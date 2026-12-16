@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   buildPhilippinesFromRtdCsv,
   iemopFuel,
+  isPhilippineNight,
   parseIemopLocalTimestamp,
   parseIemopRtdCsv,
 } from "../../src/data/philippines.json";
@@ -54,5 +56,37 @@ describe("philippines IEMOP RTD", () => {
   it("sums plants at the same interval", () => {
     const { solar } = parseIemopRtdCsv(rtdFixture());
     expect(solar.length).toBe(24);
+  });
+
+  it("knows day from night in December and June", () => {
+    // Manila sunset: 17:27 PHT on 15 Dec, 18:27 PHT on 21 Jun.
+    expect(isPhilippineNight("2026-12-15T09:15:00.000Z")).toBe(false); // 17:15
+    expect(isPhilippineNight("2026-12-15T10:00:00.000Z")).toBe(true); // 18:00
+    expect(isPhilippineNight("2026-06-21T10:15:00.000Z")).toBe(false); // 18:15
+    expect(isPhilippineNight("2026-06-21T11:00:00.000Z")).toBe(true); // 19:00
+    expect(isPhilippineNight("2026-12-15T04:00:00.000Z")).toBe(false); // noon
+    expect(isPhilippineNight("2026-12-15T16:00:00.000Z")).toBe(true); // midnight
+  });
+
+  it("counts a solar-plus-storage plant by day but not after dark, and leaves wind alone", () => {
+    const csv = [
+      "RUN_TIME,MKT_TYPE,TIME_INTERVAL,REGION_NAME,RESOURCE_NAME,RESOURCE_TYPE,SCHED_MW,LMP",
+      "x,RTD,12/15/2026 12:00:00 PM,CLUZ,01TERRASOL_G01,G,600,0",
+      "x,RTD,12/15/2026 8:00:00 PM,CLUZ,01TERRASOL_G01,G,650,0",
+      "x,RTD,12/15/2026 8:00:00 PM,CLUZ,01BALWIND_G01,G,40,0",
+    ].join("\n");
+    const { solar, wind } = parseIemopRtdCsv(csv);
+    expect(solar.map((p) => p.mw)).toEqual([600, 0]);
+    expect(wind.map((p) => p.mw)).toEqual([40]);
+  });
+
+  it("ships a last-good snapshot that is IEMOP data, not this file's fixture", () => {
+    const snapshot = JSON.parse(readFileSync("data/snapshots/last-good/philippines.json", "utf8"));
+    const fixture = buildPhilippinesFromRtdCsv(rtdFixture());
+    for (const id of ["philippines-solar", "philippines-wind"]) {
+      expect(snapshot[id].generationProfile).not.toEqual(fixture[id].generationProfile);
+    }
+    // 12:00-20:59 UTC is 20:00-04:59 in Manila.
+    expect(snapshot["philippines-solar"].generationProfile.slice(12, 21)).toEqual(Array(9).fill(0));
   });
 });

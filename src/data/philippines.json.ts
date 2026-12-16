@@ -10,11 +10,19 @@
  *
  * Fuel split: RESOURCE_NAME contains SOL (solar) or WIND (wind); RESOURCE_TYPE G.
  * Battery suffixes (_BAT) are skipped. Not T1a.
+ *
+ * Some solar resources are solar-plus-storage plants dispatched as one unit
+ * (01TERRASOL_G01, MTerra Solar, ran at 600-770 MW for hours after sunset on
+ * 2026-12-15). RTD does not split panel output from battery discharge, so solar
+ * MW is counted as zero while the sun is down. Daytime MW from those plants can
+ * still include discharge, and energy stored by day and sent after dark is not
+ * counted at all.
  */
 
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchBytes } from "../lib/fetch.js";
+import { solarDeclination } from "../lib/globe-camera.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unzipFirstText } from "../lib/unzip.js";
@@ -25,6 +33,15 @@ const WIND_REGION_ID = "philippines-wind";
 const RTD_BASE = "https://www.iemop.ph/wp-content/uploads/downloads/data/RTD";
 const PH_OFFSET_HOURS = 8;
 const DAYS = 2;
+const RAD = Math.PI / 180;
+/** Sun altitude counted as dark. Below the horizon by enough (about 16 min) to
+ *  absorb the equation of time, which solarAltitude ignores. */
+const DARK_ALTITUDE_DEG = -4;
+/** West Luzon (last sunset) and east Mindanao (first sunrise). */
+const DAYLIGHT_POINTS = [
+  { lat: 15, lon: 120 },
+  { lat: 7, lon: 126 },
+];
 const NOTE =
   "IEMOP WESM RTD SCHED_MW (public ZIP). Generation is dispatched MW by SOL/WIND resource name. " +
   "No available-capacity column — waste unpublished. Missing ≠ zero. Not T1a.";
@@ -58,6 +75,22 @@ export function iemopFuel(resourceName: string): "solar" | "wind" | null {
   return null;
 }
 
+function solarAltitude(date: Date, lat: number, lon: number): number {
+  const solarHour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
+  const hourAngle = (solarHour - 12) * 15 * RAD;
+  const dec = solarDeclination(date) * RAD;
+  const sin =
+    Math.sin(lat * RAD) * Math.sin(dec) +
+    Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(hourAngle);
+  return Math.asin(sin) / RAD;
+}
+
+/** True when the sun is down across the whole country. */
+export function isPhilippineNight(utcTimestamp: string): boolean {
+  const date = new Date(utcTimestamp);
+  return DAYLIGHT_POINTS.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
+}
+
 function headerIndex(header: string[], name: string): number {
   return header.findIndex((h) => h.trim().toUpperCase() === name);
 }
@@ -65,6 +98,8 @@ function headerIndex(header: string[], name: string): number {
 /**
  * Parse one RTD CSV into solar/wind MW points. Duplicate timestamps (many
  * plants) are summed. intervalHours is the median step, default 5 minutes.
+ * Solar MW after dark is battery discharge and is kept as a zero point, so the
+ * hour still averages over every interval.
  */
 export function parseIemopRtdCsv(csv: string): { solar: CurtailmentPoint[]; wind: CurtailmentPoint[] } {
   const lines = csv.split(/\r?\n/).filter((line) => line.length > 0);
@@ -92,7 +127,8 @@ export function parseIemopRtdCsv(csv: string): { solar: CurtailmentPoint[]; wind
     const mw = Number(cols[mwIdx]);
     if (!Number.isFinite(mw) || mw < 0) continue;
     const bucket = fuel === "solar" ? solar : wind;
-    bucket.set(iso, (bucket.get(iso) ?? 0) + mw);
+    const counted = fuel === "solar" && isPhilippineNight(iso) ? 0 : mw;
+    bucket.set(iso, (bucket.get(iso) ?? 0) + counted);
     stamps.push(Date.parse(iso));
   }
 
@@ -155,7 +191,7 @@ export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, Regi
       SOLAR_REGION_ID,
       "solar",
       solar,
-      `${NOTE} — solar resources (SOL in RESOURCE_NAME).`,
+      `${NOTE} — solar resources (SOL in RESOURCE_NAME). Output after dark is battery discharge from solar-plus-storage plants and is not counted.`,
       { minPoints: 12 },
     ),
     [WIND_REGION_ID]: unpublishedGenerationRegion(
