@@ -11,6 +11,14 @@ No tier, golden or snapshot change, and no change to the figures when IEMOP answ
 - **Change.** The loader throws when solar or wind has no interval for a UTC hour, so `withFallback` serves the last-good snapshot. Solar zeros after dark count as present. Each ZIP gets one retry; with every request hanging, the fetch ends after 136 s, inside the 180 s loader deadline.
 - **Limit.** `RTD_YYYYMMDDHH00.zip` runs from HH-1:05 to HH:00 Manila time, so one ZIP missing on both days usually leaves its hour with a single 5-minute reading per day. That hour is not empty and is still published from those readings. Measured by leaving out each file in turn on the 14 and 15 December files, the worst case was 00 UTC solar (2.15 to 1.35 GW; 30-day solar total down 2.8%).
 
+## Dominican Republic: real fallback data, unmeasured hours no longer zero (2026-12-16)
+
+No tier or golden change. Waste stays unpublished; only the total-system generation figure moves.
+
+- **Fallback was test data.** `data/snapshots/last-good/dominican.json` (added in #1059) held the output of the unit-test fixture in `tests/data/dominican.test.ts`. A build that could not reach OC SENI would have served it. It is now a loader run on OC SENI data to 2026-12-16 03:00 Santo Domingo time, and a test fails if the fixture comes back.
+- **Unmeasured hours read as zero.** OC SENI lists all 24 hours of the current day and returns `null` for hours it has not measured yet. The loader turned each `null` into 0 MW, which lowered the averages and dated the data up to a day ahead. It now skips them. On the same files (20 unmeasured hours at 08:02 UTC) the 30-day generation figure goes from 2.174 to 2.312 TWh. The fixture's figure was 2.675 TWh.
+- **Other snapshots checked.** Every 24-hour profile in `data/snapshots/last-good/` was compared with every profile the test suite computes. No other fixture output from invented numbers was found. Quebec, Bangladesh and Uruguay match their tests because those fixtures are captures of the operators' own files; `india-grid-india` matches because its test reads the committed CEA sheets; modelled regions match because their fallback is a fixed typical shape. Files with flat or empty profiles were read by eye.
+
 ## Philippines: real fallback data, no solar after dark (2026-12-16)
 
 No tier or golden change. Waste stays unpublished; only the generation figures move.
@@ -20,7 +28,7 @@ No tier or golden change. Waste stays unpublished; only the generation figures m
 - **Limits.** Daytime MW from those plants can still include battery discharge, and energy stored by day and sent after dark is not counted.
 - **No relay.** The loader reads IEMOP directly from the build. The abed cron job `elj-philippines-relay` ran a script that never reached `main` (#281, closed) and never produced data.
 
-**Open.** `data/snapshots/last-good/dominican.json` (also #1059) matches its test fixture's values too and needs the same refresh.
+**Closed the same day.** `data/snapshots/last-good/dominican.json` (also #1059) had the same problem; see the Dominican Republic entry above.
 
 ## Atacama: CEN daily reports parsed in the build (2026-11-22)
 
@@ -1531,6 +1539,7 @@ in full and run the hook path: see **After the merge**.
   `deploy-freshness.yml`.
 - `dominican-republic` stamps `lastSuccessAt` a day ahead (OC SENI's schedule
   runs to 23:00 AST). Both freshness checks ignore future stamps.
+  Fixed 2026-12-16: the loader skips hours with no measured value.
 - Taken up by the refresh-pipeline plan (see the entry above): the alarm moved
   to Healthchecks.io in #1142, which also set `cancel-in-progress: false`, and
   the `abed` clock is its step 2, with the alarm kept off `abed`. The original

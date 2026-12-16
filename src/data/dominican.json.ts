@@ -31,8 +31,9 @@ export interface OcGenerationRow {
   FECHA: string;
   PERIODO: number;
   PROGRAMADO: number;
-  GENERACION: number;
-  DESVIACION: number;
+  /** null for hours of the current day that OC has not measured yet. */
+  GENERACION: number | null;
+  DESVIACION: number | null;
 }
 
 export function parseOcGeneration(payload: { GetGeneracionReprogramada?: OcGenerationRow[] }): CurtailmentPoint[] {
@@ -49,6 +50,8 @@ export function parseOcGeneration(payload: { GetGeneracionReprogramada?: OcGener
       0,
       0,
     );
+    // Number(null) is 0, which would publish an unmeasured hour as zero output.
+    if (row.GENERACION == null) continue;
     const mw = Number(row.GENERACION);
     if (!Number.isFinite(mw) || mw < 0) continue;
     byTs.set(new Date(utc).toISOString(), mw);
