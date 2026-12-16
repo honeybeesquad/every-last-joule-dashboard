@@ -33,6 +33,12 @@ const WIND_REGION_ID = "philippines-wind";
 const RTD_BASE = "https://www.iemop.ph/wp-content/uploads/downloads/data/RTD";
 const PH_OFFSET_HOURS = 8;
 const DAYS = 2;
+/**
+ * Least interval time a UTC hour needs, summed over the days read. A ZIP runs
+ * from HH-1:05 to HH:00, so one complete day gives an hour 55 to 60 min, and a
+ * ZIP missing on both days leaves it at most 10 min (the :00 readings).
+ */
+const MIN_MINUTES_PER_HOUR = 30;
 const FETCH_CONCURRENCY = 6;
 /**
  * One retry, for a dropped connection. With every request hanging, 48 ZIPs at
@@ -182,16 +188,20 @@ function mergePoints(parts: CurtailmentPoint[][]): CurtailmentPoint[] {
 }
 
 /**
- * Throws when a UTC hour has no interval on any day. timeOfDayAverageGW gives
- * such an hour 0 GW, which would publish missing data as zero generation;
- * throwing makes withFallback serve the last-good snapshot. A point of 0 MW
- * (solar after dark) counts as present.
+ * Throws when a UTC hour has under MIN_MINUTES_PER_HOUR of intervals over all
+ * days. timeOfDayAverageGW gives an empty hour 0 GW, which would publish
+ * missing data as zero generation, and an hour with only its :00 readings is
+ * far off on the solar ramps. Throwing makes withFallback serve the last-good
+ * snapshot. A point of 0 MW (solar after dark) counts as present.
  */
 function assertEveryUtcHour(fuel: "solar" | "wind", points: CurtailmentPoint[]): void {
-  const seen = new Set(points.map((p) => new Date(p.utcTimestamp).getUTCHours()));
-  const missing = Array.from({ length: 24 }, (_, h) => h).filter((h) => !seen.has(h));
-  if (missing.length > 0) {
-    throw new Error(`IEMOP RTD ${fuel}: no interval for UTC hour(s) ${missing.join(", ")}`);
+  const hours = new Array<number>(24).fill(0);
+  for (const p of points) hours[new Date(p.utcTimestamp).getUTCHours()] += p.intervalHours ?? 0;
+  const short = hours.flatMap((h, utc) => (Math.round(h * 60) < MIN_MINUTES_PER_HOUR ? [utc] : []));
+  if (short.length > 0) {
+    throw new Error(
+      `IEMOP RTD ${fuel}: under ${MIN_MINUTES_PER_HOUR} min of intervals for UTC hour(s) ${short.join(", ")}`,
+    );
   }
 }
 

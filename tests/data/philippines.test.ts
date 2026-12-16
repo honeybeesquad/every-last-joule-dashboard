@@ -128,25 +128,39 @@ describe("philippines hour coverage", () => {
   });
 
   it("accepts an hour missing on one day when the other day has it", () => {
-    const csvs = STAMPS.filter((s) => !["202612151000", "202612151100"].includes(s)).map((s) => hourlyCsv(s));
-    expect(buildPhilippinesFromRtdCsvs(csvs)["philippines-wind"].generationProfile).toEqual(Array(24).fill(0.1));
+    for (const gone of STAMPS) {
+      const csvs = STAMPS.filter((s) => s !== gone).map((s) => hourlyCsv(s));
+      const wind = buildPhilippinesFromRtdCsvs(csvs)["philippines-wind"];
+      expect(wind.generationProfile, gone).toEqual(Array(24).fill(0.1));
+    }
   });
 
   it("throws when a UTC hour is missing on both days", () => {
-    // 10:00 Manila (02 UTC) is the last interval of file 10 and the rest of file 11.
+    // Files 10 and 11 hold 09:05 to 11:00 Manila: UTC hour 2 is empty, and UTC
+    // hour 1 keeps only its 09:00 readings.
     const csvs = STAMPS.filter((s) => !/(10|11)00$/.test(s)).map((s) => hourlyCsv(s));
-    expect(() => buildPhilippinesFromRtdCsvs(csvs)).toThrow("solar: no interval for UTC hour(s) 2");
+    expect(() => buildPhilippinesFromRtdCsvs(csvs)).toThrow("solar: under 30 min of intervals for UTC hour(s) 1, 2");
+  });
+
+  it("throws when one file is missing on both days, leaving only :00 readings", () => {
+    for (let h = 0; h < 24; h++) {
+      const csvs = STAMPS.filter((s) => !s.endsWith(`${hh(h)}00`)).map((s) => hourlyCsv(s));
+      const utc = (h - 1 - 8 + 48) % 24;
+      expect(() => buildPhilippinesFromRtdCsvs(csvs), `file ${h}`).toThrow(
+        new RegExp(`solar: under 30 min of intervals for UTC hour\\(s\\) ${utc}$`),
+      );
+    }
   });
 
   it("throws when only one fuel is missing an hour, day or night", () => {
     const without = (gone: string, files: RegExp) =>
       STAMPS.map((s) => hourlyCsv(s, ["SOL", "WIND"].filter((f) => f !== gone || !files.test(s))));
     expect(() => buildPhilippinesFromRtdCsvs(without("WIND", /(10|11)00$/))).toThrow(
-      "wind: no interval for UTC hour(s) 2",
+      "wind: under 30 min of intervals for UTC hour(s) 1, 2",
     );
     // 22:00 Manila: solar is zero then, but a missing hour is still missing.
     expect(() => buildPhilippinesFromRtdCsvs(without("SOL", /(22|23)00$/))).toThrow(
-      "solar: no interval for UTC hour(s) 14",
+      "solar: under 30 min of intervals for UTC hour(s) 13, 14",
     );
   });
 });
@@ -197,7 +211,7 @@ describe("philippines live fetch", () => {
 
   it("rejects when the files for a UTC hour fail on both days", async () => {
     stubFetch((stamp) => (/(10|11)00$/.test(stamp) ? reset() : ok(stamp)));
-    const run = expect(fetchPhilippines()).rejects.toThrow("no interval for UTC hour(s) 2");
+    const run = expect(fetchPhilippines()).rejects.toThrow("under 30 min of intervals for UTC hour(s) 1, 2");
     await vi.runAllTimersAsync();
     await run;
   });

@@ -8,8 +8,8 @@
 No tier, golden or snapshot change, and no change to the figures when IEMOP answers in full.
 
 - **Gap.** The loader accepted any 12 of its 48 hourly ZIPs and never retried. A UTC hour with no interval on either day averaged to 0 GW and would have been published as zero generation.
-- **Change.** The loader throws when solar or wind has no interval for a UTC hour, so `withFallback` serves the last-good snapshot. Solar zeros after dark count as present. Each ZIP gets one retry; with every request hanging, the fetch ends after 136 s, inside the 180 s loader deadline.
-- **Limit.** `RTD_YYYYMMDDHH00.zip` runs from HH-1:05 to HH:00 Manila time, so one ZIP missing on both days usually leaves its hour with a single 5-minute reading per day. That hour is not empty and is still published from those readings. Measured by leaving out each file in turn on the 14 and 15 December files, the worst case was 00 UTC solar (2.15 to 1.35 GW; 30-day solar total down 2.8%).
+- **Change.** The loader throws when solar or wind has under 30 minutes of intervals for a UTC hour over the two days, so `withFallback` serves the last-good snapshot. Solar zeros after dark count as present. Each ZIP gets one retry; with every request hanging, the fetch ends after 136 s, inside the 180 s loader deadline.
+- **Why 30 minutes.** `RTD_YYYYMMDDHH00.zip` runs from HH-1:05 to HH:00 Manila time, so one ZIP missing on both days usually leaves its hour with one 5-minute reading per day, not empty. Leaving out each file in turn on the 14 and 15 December files, the worst case was 00 UTC solar (2.15 to 1.35 GW; 30-day solar total down 2.8%). One complete day gives an hour 55 to 60 minutes and still passes. Simon chose on 2026-12-16 to fall back for these hours too.
 
 ## Dominican Republic: real fallback data, unmeasured hours no longer zero (2026-12-16)
 
