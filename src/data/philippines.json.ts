@@ -22,7 +22,7 @@
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchBytes } from "../lib/fetch.js";
-import { solarDeclination } from "../lib/globe-camera.js";
+import { D2R, solarDeclination } from "../lib/globe-camera.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unzipFirstText } from "../lib/unzip.js";
@@ -33,7 +33,16 @@ const WIND_REGION_ID = "philippines-wind";
 const RTD_BASE = "https://www.iemop.ph/wp-content/uploads/downloads/data/RTD";
 const PH_OFFSET_HOURS = 8;
 const DAYS = 2;
-const RAD = Math.PI / 180;
+const FETCH_CONCURRENCY = 6;
+/**
+ * One retry, for a dropped connection. With every request hanging, 48 ZIPs at
+ * 6 at a time take 8 rounds of 8 s + 1 s backoff + 8 s = 136 s, inside the
+ * 180 s loader deadline (src/lib/loader-deadline.ts). A second retry would not
+ * fit (216 s).
+ */
+const FETCH_TIMEOUT_MS = 8000;
+const FETCH_RETRIES = 1;
+const FETCH_BACKOFF_MS = 1000;
 /** Sun altitude counted as dark. Below the horizon by enough (about 16 min) to
  *  absorb the equation of time, which solarAltitude ignores. */
 const DARK_ALTITUDE_DEG = -4;
@@ -77,12 +86,12 @@ export function iemopFuel(resourceName: string): "solar" | "wind" | null {
 
 function solarAltitude(date: Date, lat: number, lon: number): number {
   const solarHour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
-  const hourAngle = (solarHour - 12) * 15 * RAD;
-  const dec = solarDeclination(date) * RAD;
+  const hourAngle = (solarHour - 12) * 15 * D2R;
+  const dec = solarDeclination(date) * D2R;
   const sin =
-    Math.sin(lat * RAD) * Math.sin(dec) +
-    Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(hourAngle);
-  return Math.asin(sin) / RAD;
+    Math.sin(lat * D2R) * Math.sin(dec) +
+    Math.cos(lat * D2R) * Math.cos(dec) * Math.cos(hourAngle);
+  return Math.asin(sin) / D2R;
 }
 
 /** True when the sun is down across the whole country. */
@@ -172,6 +181,20 @@ function mergePoints(parts: CurtailmentPoint[][]): CurtailmentPoint[] {
   return Array.from(map.values()).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
+/**
+ * Throws when a UTC hour has no interval on any day. timeOfDayAverageGW gives
+ * such an hour 0 GW, which would publish missing data as zero generation;
+ * throwing makes withFallback serve the last-good snapshot. A point of 0 MW
+ * (solar after dark) counts as present.
+ */
+function assertEveryUtcHour(fuel: "solar" | "wind", points: CurtailmentPoint[]): void {
+  const seen = new Set(points.map((p) => new Date(p.utcTimestamp).getUTCHours()));
+  const missing = Array.from({ length: 24 }, (_, h) => h).filter((h) => !seen.has(h));
+  if (missing.length > 0) {
+    throw new Error(`IEMOP RTD ${fuel}: no interval for UTC hour(s) ${missing.join(", ")}`);
+  }
+}
+
 export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, RegionData> {
   const parsed = [];
   for (const csv of csvs) {
@@ -186,6 +209,8 @@ export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, Regi
   if (solar.length < 12 || wind.length < 12) {
     throw new Error(`IEMOP RTD missing solar or wind series (solar ${solar.length}, wind ${wind.length})`);
   }
+  assertEveryUtcHour("solar", solar);
+  assertEveryUtcHour("wind", wind);
   return {
     [SOLAR_REGION_ID]: unpublishedGenerationRegion(
       SOLAR_REGION_ID,
@@ -232,8 +257,9 @@ async function fetchOneZip(stamp: string): Promise<string | null> {
   const url = `${RTD_BASE}/RTD_${stamp}.zip`;
   try {
     const bytes = await fetchBytes(url, {
-      timeoutMs: 8000,
-      retries: 0,
+      timeoutMs: FETCH_TIMEOUT_MS,
+      retries: FETCH_RETRIES,
+      backoffBaseMs: FETCH_BACKOFF_MS,
       headers: { "user-agent": "Mozilla/5.0", accept: "application/zip,*/*" },
     });
     return unzipFirstText(bytes);
@@ -242,8 +268,9 @@ async function fetchOneZip(stamp: string): Promise<string | null> {
   }
 }
 
-async function run(): Promise<Record<string, RegionData>> {
-  const csvs = await mapWithConcurrency(rtdStamps(), 6, fetchOneZip);
+/** The live fetch that withFallback runs; exported for tests. */
+export async function fetchPhilippines(): Promise<Record<string, RegionData>> {
+  const csvs = await mapWithConcurrency(rtdStamps(), FETCH_CONCURRENCY, fetchOneZip);
   const present = csvs.filter((c): c is string => c != null);
   if (present.length < 12) {
     throw new Error(`IEMOP RTD: only ${present.length} hourly ZIPs fetched, need at least 12`);
@@ -253,7 +280,7 @@ async function run(): Promise<Record<string, RegionData>> {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<Record<string, RegionData>>("philippines", () => run(), {
+  withFallback<Record<string, RegionData>>("philippines", () => fetchPhilippines(), {
     regionTier: "estimated" as const,
     tagLive: (r) => r,
     tagCached: (c) => c as Record<string, RegionData>,
