@@ -23,6 +23,8 @@ import { mountSiteChrome } from "./components/site-chrome.js";
 import { mountExplorer } from "./components/explorer.js";
 import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
+import { figureDate, hhmm, imageFilename, mountSaveImage, mountShare, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
+import { composePost } from "./components/share-image.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
 import { HOME_LIST_LIMIT, holdListWhilePressed, updateHomeList } from "./components/rail-rows.js";
 import { qualityBucket } from "./lib/region-quality.js";
@@ -108,9 +110,13 @@ document.getElementById("app-root").innerHTML = `
       </header>
     </div>
 
-    <section class="c2-panel c2-hero" aria-labelledby="pct-readout">
+    <section class="c2-panel c2-hero" id="coverage" aria-labelledby="pct-readout">
       <div class="c2-wrap">
         <p class="c2-label">01 · Hashrate this waste could cover · <span id="hero-time">—</span></p>
+        <div class="c2-actions">
+          ${shareButtonHTML({ kind: "coverage", tone: "gold" })}
+          <button type="button" class="c2-btn c2-btn--outline" id="save-image">Save image</button>
+        </div>
         <div class="c2-hero-body">
           <div class="c2-hero-copy">
             <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
@@ -143,9 +149,12 @@ document.getElementById("app-root").innerHTML = `
       </div>
     </section>
 
-    <section class="c2-panel c2-gold" aria-labelledby="gold-label">
+    <section class="c2-panel c2-gold" id="now" aria-labelledby="gold-label">
       <div class="c2-wrap">
-        <p class="c2-label" id="gold-label">02 · Right now · <span id="gold-time">—</span></p>
+        <div class="c2-row">
+          <p class="c2-label" id="gold-label">02 · Right now · <span id="gold-time">—</span></p>
+          ${shareButtonHTML({ kind: "now", tone: "night-gold" })}
+        </div>
         <div class="c2-figure-row">
           <p class="c2-big num-tabular" id="gw-readout" aria-live="polite" aria-atomic="true">—</p>
           <p class="c2-big-text" id="gw-words">of renewable electricity turned away, on the 30-day average for this hour.</p>
@@ -169,9 +178,12 @@ document.getElementById("app-root").innerHTML = `
       </div>
     </section>
 
-    <section class="c2-panel c2-cyan" aria-labelledby="hotspots-title">
+    <section class="c2-panel c2-cyan" id="largest" aria-labelledby="hotspots-title">
       <div class="c2-wrap">
-        <h2 class="c2-label" id="hotspots-title">03 · Largest at <span id="rail-time">—</span></h2>
+        <div class="c2-row">
+          <h2 class="c2-label" id="hotspots-title">03 · Largest at <span id="rail-time">—</span></h2>
+          ${shareButtonHTML({ kind: "largest", tone: "night-cyan" })}
+        </div>
         <p class="c2-units-note" id="hotspot-units-note" hidden></p>
         <ol class="c2-list" id="hotspot-list"></ol>
         <div class="c2-row c2-list-foot">
@@ -637,6 +649,10 @@ function dayProfile(activeMode) {
   return dayProfiles.get(activeMode);
 }
 
+// What Share this and Save image carry: the figures as renderAt() last
+// showed them, so a share never disagrees with the screen.
+const shown = { pct: "", gw: "", hour: 0, rows: [] };
+
 const GW_WORDS = {
   avg30d: "of renewable electricity turned away, on the 30-day average for this hour.",
   last24h: "of renewable electricity turned away at this hour, over the last 24 hours.",
@@ -661,7 +677,10 @@ function renderAt(hour) {
   const renewableEHs = ehsFromGW(renewableGW);
   const renewablePct = feeds.cbeci.hashrateEHps > 0 ? (renewableEHs / feeds.cbeci.hashrateEHps) * 100 : 0;
 
-  document.getElementById("pct-readout").textContent = `${renewablePct.toFixed(0)}%`;
+  shown.pct = `${renewablePct.toFixed(0)}%`;
+  shown.gw = renewableGW.toFixed(1);
+  shown.hour = wrappedHour;
+  document.getElementById("pct-readout").textContent = shown.pct;
   document.getElementById("hero-time").textContent = stamp;
   document.getElementById("gold-label").firstChild.textContent = clock.realTime ? "02 · Right now · " : "02 · At ";
   document.getElementById("gold-time").textContent = stamp;
@@ -707,6 +726,9 @@ function renderAt(hour) {
   const lowHour = profile.indexOf(Math.min(...profile));
   document.getElementById("day-peak").textContent =
     `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`;
+
+  shown.rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, 3)
+    .map(({ region, gw }) => ({ name: region.name, value: fmtGW(gw) }));
 
   const shareView = units.value === "share";
 
@@ -920,6 +942,44 @@ mountExplorer({
   },
   clock,
   phoneQuery: phoneLayout,
+});
+
+// Share this (src/components/share.js): each panel shares its own figure
+// and a link to itself.
+for (const button of document.querySelectorAll(".c2-home [data-share]")) {
+  const kind = button.dataset.share;
+  mountShare(button, {
+    payload: () => ({
+      title: "Every Last Joule",
+      text: shareText(kind, { ...shown, mode: mode.value }),
+      url: shareUrl(window.location, kind === "coverage" ? "" : kind),
+    }),
+  });
+}
+// Save image: the 1080×1350 post image (src/components/share-image.js).
+mountSaveImage(document.getElementById("save-image"), {
+  async compose() {
+    // Freeze the figures at the click: the clock may be playing while the
+    // image draws, and the image, its file name and its text must agree.
+    const snap = { ...shown, rows: [...shown.rows], mode: mode.value ?? "avg30d" };
+    const date = figureDate(new Date(), snap.hour, snap.mode);
+    const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const image = await composePost({
+      pct: snap.pct,
+      stamp: `${day} · ${hhmm(snap.hour)} UTC`,
+      lead: "of the Bitcoin network could run on renewable energy that grids wasted on an average day.",
+      gw: snap.gw,
+      gwWords: GW_WORDS[snap.mode] ?? GW_WORDS.avg30d,
+      globe: document.getElementById("globe-canvas"),
+      mark: document.querySelector(".c2-header .app-mark"),
+    });
+    return {
+      canvas: image,
+      filename: imageFilename({ pct: snap.pct, date, hour: snap.hour }),
+      title: "Every Last Joule",
+      text: `${shareText("coverage", snap)} ${shareUrl(window.location)}`,
+    };
+  },
 });
 
 // "Find your grid": a region's own name goes to its page; anything else

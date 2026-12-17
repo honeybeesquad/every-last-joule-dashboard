@@ -3568,6 +3568,7 @@ main > h1:first-child {
   --c2-cyan: #67e8f9;
   --c2-cream: #fff8e0;
   --c2-rule: #1b2440;
+  --c2-shadow: rgb(0 0 0 / 0.35);
   --c2-gutter: clamp(18px, 4.4vw, 64px);
 }
 
@@ -3669,8 +3670,17 @@ body:has(.c2-home) { max-width: none; }
 
 /* 01 - the hero, night. */
 .c2-hero { border-top: 1px solid var(--c2-rule); }
-.c2-hero > .c2-wrap { display: flex; flex-direction: column; gap: 10px; padding-block: 36px 40px; }
-.c2-hero-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; }
+.c2-hero > .c2-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label actions" "body body" "legend legend" "caption caption" "foot foot";
+  align-items: center;
+  gap: 10px 24px;
+  padding-block: 36px 40px;
+}
+.c2-hero .c2-label { grid-area: label; }
+.c2-actions { grid-area: actions; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.c2-hero-body { grid-area: body; display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; }
 .c2-hero-copy { flex: 1 1 480px; min-width: 0; }
 .c2-pct {
   margin: 0;
@@ -3697,6 +3707,7 @@ body:has(.c2-home) { max-width: none; }
   aspect-ratio: 1 / 1;
 }
 .c2-legend {
+  grid-area: legend;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3715,8 +3726,8 @@ body:has(.c2-home) { max-width: none; }
 .c2-dot--solar { background: var(--fuel-solar); }
 .c2-dot--wind { background: var(--fuel-wind); }
 .c2-dot--hydro { background: var(--fuel-hydro); }
-.c2-caption { margin: 0; font: 500 13px/1.5 var(--font-mono); }
-.c2-hero-foot { margin-top: 6px; }
+.c2-caption { grid-area: caption; margin: 0; font: 500 13px/1.5 var(--font-mono); }
+.c2-hero-foot { grid-area: foot; margin-top: 6px; }
 .c2-site { display: inline-flex; align-items: center; gap: 10px; font: 800 17px/1 var(--font-display); }
 .c2-site-dot {
   width: 14px;
@@ -3933,6 +3944,53 @@ body:has(.c2-home) { max-width: none; }
   font: 700 14px/1 var(--font-display);
 }
 
+/* Share this and Save image (PR 2): the share sheet on touch screens, else
+   a small menu under the button. */
+.c2-home .c2-btn:disabled { opacity: 0.6; cursor: progress; }
+.c2-share { position: relative; display: inline-flex; }
+.c2-share-btn { gap: 10px; }
+.c2-share-btn svg { flex: none; width: 18px; height: 18px; }
+.c2-home .c2-share-btn--gold { background: var(--c2-gold); color: var(--c2-night); }
+.c2-home .c2-share-btn--night-gold { background: var(--c2-night); color: var(--c2-gold); }
+.c2-home .c2-share-btn--night-cyan { background: var(--c2-night); color: var(--c2-cyan); }
+.c2-row .c2-share-btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.c2-share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 8px;
+  border: 2px solid var(--c2-cream);
+  border-radius: 16px;
+  background: var(--c2-night);
+  color: var(--c2-cream);
+  box-shadow: 0 12px 32px var(--c2-shadow);
+}
+.c2-share-menu[hidden] { display: none; }
+.c2-home .c2-share-menu { --c2-ring: var(--c2-cream); }
+.c2-share-menu :is(button, a) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c2-cream);
+  font: 700 15px/1 var(--font-display);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.c2-share-menu :is(button, a):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c2-cream) 14%, transparent); outline-offset: -3px; }
+.c2-share-status { margin: 4px 14px 2px; font: 500 13px/1.4 var(--font-mono); }
+.c2-share-status:empty { display: none; }
+
 /* Footer, night. */
 .c2-footer-body { display: flex; flex-wrap: wrap; gap: 24px 56px; padding-block: 40px 24px; }
 .c2-footer-brand { flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px; }
@@ -3957,7 +4015,24 @@ body:has(.c2-home) { max-width: none; }
   .c2-home .app-lockup .app-mark { width: 30px; height: 30px; }
   .c2-home .app-lockup .app-wordmark { font-size: 20px; }
   .c2-label { font-size: 12px; }
-  .c2-hero > .c2-wrap { padding-block: 22px 30px; }
+  .c2-hero > .c2-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "body" "actions" "legend" "caption" "foot";
+    padding-block: 22px 30px;
+  }
+  .c2-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .c2-actions :is(.c2-share, .c2-share-btn, .c2-btn) { width: 100%; }
+  .c2-actions .c2-btn { min-height: 50px; }
+  /* In the gold and cyan rows Share this is a round icon button. */
+  .c2-row .c2-share-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+  .c2-row .c2-share-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .c2-pct { font-size: 128px; line-height: 0.84; }
   .c2-lead { margin-top: 20px; font-size: 25px; line-height: 1.12; }
   .c2-sub { margin-top: 14px; font-size: 16px; }
