@@ -71,6 +71,20 @@ export function imageFilename({ pct, date, hour }) {
   return `every-last-joule-${n}pct-${d}-${hhmm(hour).replace(":", "")}utc.png`;
 }
 
+/**
+ * The day a figure belongs to, for the image's stamp and file name. A 30-day
+ * average is stamped with the day it was saved. In the last-24-hours window
+ * an hour later than the current one is yesterday's.
+ */
+export function figureDate(now, hour, mode = "avg30d") {
+  if (mode !== "last24h") return now;
+  const nowHour = now.getUTCHours() + now.getUTCMinutes() / 60;
+  return hour > nowHour ? new Date(now.getTime() - 86_400_000) : now;
+}
+
+/** The visitor closed the share sheet: not a failure. */
+const closedSheet = (error) => error?.name === "AbortError";
+
 /** A touch screen with a share sheet: phones and tablets, not desktops. */
 export function hasShareSheet(nav = navigator, win = window) {
   return typeof nav.share === "function" && Boolean(win.matchMedia?.("(pointer: coarse)")?.matches);
@@ -125,10 +139,11 @@ export function mountShare(button, { payload }) {
     if (hasShareSheet()) {
       try {
         await navigator.share(payload());
-      } catch {
-        // The visitor closed the sheet, or the browser refused: nothing to undo.
+        return;
+      } catch (error) {
+        if (closedSheet(error)) return;
+        // The browser refused the sheet: offer the menu instead.
       }
-      return;
     }
     if (isOpen()) close();
     else open();
@@ -136,11 +151,12 @@ export function mountShare(button, { payload }) {
   const onMenu = async (event) => {
     const act = event.target.closest("[data-act]")?.dataset.act;
     if (act === "copy") {
+      const { url } = payload();
       try {
-        await navigator.clipboard.writeText(payload().url);
+        await navigator.clipboard.writeText(url);
         status.textContent = "Link copied.";
       } catch {
-        status.textContent = "Couldn't copy here. The link is in the address bar.";
+        status.textContent = `Couldn't copy here. The link: ${url}`;
       }
     } else if (act === "x" || act === "linkedin") {
       close();
@@ -191,10 +207,11 @@ export function mountSaveImage(button, { compose }) {
       if (file && hasShareSheet() && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title, text });
-        } catch {
-          // The visitor closed the sheet: nothing to undo.
+          return;
+        } catch (error) {
+          if (closedSheet(error)) return;
+          // Refused, as iOS can be once drawing has used up the tap: download instead.
         }
-        return;
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");

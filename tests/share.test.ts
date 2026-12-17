@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { hasShareSheet, hhmm, imageFilename, intentLinks, mountShare, shareText, shareUrl } from "../src/components/share.js";
+import { figureDate, hasShareSheet, hhmm, imageFilename, intentLinks, mountSaveImage, mountShare, shareText, shareUrl } from "../src/components/share.js";
 import { wrapLines } from "../src/components/share-image.js";
 
 // Share this and Save image on the C2 home page
@@ -46,6 +46,17 @@ describe("links and file names", () => {
     expect(imageFilename({ pct: "252%", date: new Date("2026-12-16T09:01:00Z"), hour: 9 }))
       .toBe("every-last-joule-252pct-2026-12-16-0900utc.png");
     expect(hhmm(23.99)).toBe("23:59");
+  });
+});
+
+describe("figureDate", () => {
+  const now = new Date("2026-12-17T05:20:00Z");
+  it("stamps a 30-day average with the day it was saved", () => {
+    expect(figureDate(now, 18, "avg30d")).toBe(now);
+  });
+  it("puts a later hour in the last-24-hours window on yesterday", () => {
+    expect(figureDate(now, 18, "last24h").toISOString().slice(0, 10)).toBe("2026-12-16");
+    expect(figureDate(now, 5, "last24h").toISOString().slice(0, 10)).toBe("2026-12-17");
   });
 });
 
@@ -96,6 +107,21 @@ describe("mountShare", () => {
     expect(menu().querySelector(".c2-share-status")!.textContent).toBe("Link copied.");
   });
 
+  it.each([
+    ["refused", "NotAllowedError", false],
+    ["closed by the visitor", "AbortError", true],
+  ])("when the share sheet is %s (%s), the menu stays hidden: %s", async (_label, name, hidden) => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    const share = vi.fn().mockRejectedValue(Object.assign(new Error(name), { name }));
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    const { button, menu } = setup();
+    button.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(menu().hidden).toBe(hidden);
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+
   it("opens the share sheet on a touch screen that has one", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
     const share = vi.fn().mockResolvedValue(undefined);
@@ -107,5 +133,37 @@ describe("mountShare", () => {
     expect(share).toHaveBeenCalledWith({ title: "Every Last Joule", text: "39.7 GW", url: "https://everylastjoule.com/#now" });
     expect(menu().hidden).toBe(true);
     Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+});
+
+describe("mountSaveImage", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  it("downloads the PNG when the share sheet refuses the file", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    const refused = Object.assign(new Error("no activation"), { name: "NotAllowedError" });
+    Object.defineProperty(navigator, "share", { value: vi.fn().mockRejectedValue(refused), configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    const createObjectURL = vi.fn(() => "blob:test");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const clicks: string[] = [];
+    const realClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { clicks.push(this.download); };
+    document.body.innerHTML = '<button type="button" id="save-image">Save image</button>';
+    const button = document.getElementById("save-image") as HTMLButtonElement;
+    const canvas = { toBlob: (cb: (b: Blob) => void) => cb(new Blob(["png"], { type: "image/png" })) };
+    mountSaveImage(button, { compose: async () => ({ canvas, filename: "x.png", title: "t", text: "s" }) });
+    button.click();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    HTMLAnchorElement.prototype.click = realClick;
+    expect(clicks).toEqual(["x.png"]);
+    expect(button.textContent).toBe("Save image");
+    expect(button.disabled).toBe(false);
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true });
   });
 });

@@ -23,7 +23,7 @@ import { mountSiteChrome } from "./components/site-chrome.js";
 import { mountExplorer } from "./components/explorer.js";
 import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
-import { hhmm, imageFilename, mountSaveImage, mountShare, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
+import { figureDate, hhmm, imageFilename, mountSaveImage, mountShare, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
 import { composePost } from "./components/share-image.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
 import { homeRow, HOME_LIST_LIMIT } from "./components/rail-rows.js";
@@ -930,21 +930,21 @@ mountSaveImage(document.getElementById("save-image"), {
   async compose() {
     // Freeze the figures at the click: the clock may be playing while the
     // image draws, and the image, its file name and its text must agree.
-    const snap = { ...shown, rows: [...shown.rows] };
-    const now = new Date();
-    const day = now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const snap = { ...shown, rows: [...shown.rows], mode: mode.value ?? "avg30d" };
+    const date = figureDate(new Date(), snap.hour, snap.mode);
+    const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const image = await composePost({
       pct: snap.pct,
       stamp: `${day} · ${hhmm(snap.hour)} UTC`,
       lead: "of the Bitcoin network could run on renewable energy that grids wasted on an average day.",
       gw: snap.gw,
-      gwWords: GW_WORDS[mode.value] ?? GW_WORDS.avg30d,
+      gwWords: GW_WORDS[snap.mode] ?? GW_WORDS.avg30d,
       globe: document.getElementById("globe-canvas"),
       mark: document.querySelector(".c2-header .app-mark"),
     });
     return {
       canvas: image,
-      filename: imageFilename({ pct: snap.pct, date: now, hour: snap.hour }),
+      filename: imageFilename({ pct: snap.pct, date, hour: snap.hour }),
       title: "Every Last Joule",
       text: `${shareText("coverage", snap)} ${shareUrl(window.location)}`,
     };
