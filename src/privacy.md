@@ -25,7 +25,7 @@ Every Last Joule (everylastjoule.com) is run by Simon Collins in New Zealand. Se
 - **An old light or dark choice.** Until December 2026 the site had a mode switch that saved your choice on your device (in local storage, under `elj-theme`). The site no longer has the switch and no longer reads or saves that choice. It was never sent to us.
 - **Email you send.** If you email us, we keep your message and address so we can reply and act on it.
 
-That is the complete list. The site has no newsletter signup and no form that sends information anywhere. The region filter on the [Regions](./regions) page runs in your browser. The site's fonts, map data and scripts all load from this domain. There are no advertising or cross-site trackers.
+That is the complete list. The site has no newsletter signup and no form that sends information anywhere. The region filter on the [Regions](./regions) page runs in your browser. The "Find your grid" box on the home page opens a region's page, or the Regions page with what you typed in its address, so that text reaches the host's request logs like any page address. The site's fonts, map data and scripts all load from this domain. There are no advertising or cross-site trackers.
 
 ## How it is used
 

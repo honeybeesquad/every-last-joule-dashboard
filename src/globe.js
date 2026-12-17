@@ -254,8 +254,30 @@ export async function mountGlobe(canvas, initial) {
   const pillarBirthTimes = new Map(); // repId → DOMHighResTimeStamp
 
   /**
-   * Hit-test: given client coords, return the closest pillar group within
-   * `threshold` pixels on the near hemisphere, or null.
+   * What G1 draws for a pillar unit at an hour: waste bars, a generation-only
+   * dot, or nothing. renderG1() and hitTestRegion() share it, so a hover or a
+   * click finds only pillars that are drawn.
+   */
+  function g1UnitAmounts(group, hour) {
+    const gwByRegion = group.map((r) => {
+      const data = state.regionData[r.id];
+      return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
+    });
+    const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
+    const genByRegion = group.map((r) => {
+      const data = state.regionData[r.id];
+      return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
+    });
+    const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
+    const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
+    const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
+    const showGen = unpublished || totalGenGW > 0.01;
+    return { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen };
+  }
+
+  /**
+   * Hit-test: given client coords, return the closest drawn pillar group
+   * within `threshold` pixels on the near hemisphere, or null.
    */
   function hitTestRegion(clientX, clientY, threshold = 20) {
     const rect = canvas.getBoundingClientRect();
@@ -273,6 +295,7 @@ export async function mountGlobe(canvas, initial) {
     const py = clientY - rect.top;
 
     const units = buildPillarUnitsForState();
+    const hour = ((state.utcHour % 24) + 24) % 24;
     let bestUnit = null;
     let bestDist2 = threshold * threshold;
     for (const unit of units) {
@@ -285,10 +308,11 @@ export async function mountGlobe(canvas, initial) {
       const dx = targetX - px;
       const dy = point[1] - py;
       const d2 = dx * dx + dy * dy;
-      if (d2 < bestDist2) {
-        bestDist2 = d2;
-        bestUnit = unit;
-      }
+      if (d2 >= bestDist2) continue;
+      const { showWaste, showGen } = g1UnitAmounts(unit.regions, hour);
+      if (!showWaste && !showGen) continue;
+      bestDist2 = d2;
+      bestUnit = unit;
     }
     // Return single region for units of one; region array for stacked pillars.
     if (!bestUnit) return null;
@@ -981,22 +1005,16 @@ export async function mountGlobe(canvas, initial) {
     const pillarUnits = buildPillarUnitsForState();
     const visibleThisFrame = new Set();
 
+    // A phone's inline globe draws no selection (see shownSelection()).
+    const selectedId = shownSelection();
+    // Under reduced motion nothing redraws on its own, so pillars start at full length.
+    const grows = !reducedMotionQuery?.matches;
+
     for (const unit of pillarUnits) {
       const group = unit.regions;
       const rep = group[0];
-      const gwByRegion = group.map((r) => {
-        const data = state.regionData[r.id];
-        return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
-      });
-      const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
-      const genByRegion = group.map((r) => {
-        const data = state.regionData[r.id];
-        return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
-      });
-      const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
-      const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
-      const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
-      const showGen = unpublished || totalGenGW > 0.01;
+      const { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen } =
+        g1UnitAmounts(group, hour);
       if (!showWaste && !showGen) continue;
 
       const dist = d3.geoDistance([rep.lon, rep.lat], center);
@@ -1007,7 +1025,7 @@ export async function mountGlobe(canvas, initial) {
       const repId = rep.id;
       visibleThisFrame.add(repId);
       if (!pillarBirthTimes.has(repId)) pillarBirthTimes.set(repId, renderNow);
-      const birthT = easeOutCubic(Math.min(1, (renderNow - pillarBirthTimes.get(repId)) / BIRTH_MS));
+      const birthT = grows ? easeOutCubic(Math.min(1, (renderNow - pillarBirthTimes.get(repId)) / BIRTH_MS)) : 1;
 
       const anchorX = point[0] + unit.offsetPx;
       const anchorY = point[1];
@@ -1116,7 +1134,7 @@ export async function mountGlobe(canvas, initial) {
         drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
       }
 
-      if (rep.id === state.selectedRegionId) {
+      if (rep.id === selectedId) {
         const glowR = (4 + Math.sqrt(totalWasteGW) * 5) * birthT;
         ctx.save();
         ctx.globalAlpha = repAlpha * 0.9;
@@ -1341,11 +1359,13 @@ export async function mountGlobe(canvas, initial) {
     // Skip if we just exited a pinch — the finger lift is not a tap.
     if (onRegionClick && traveled < CLICK_MAX_TRAVEL_PX && event.type === "pointerup" && !suppressNextClick) {
       const hit = hitTestRegion(event.clientX, event.clientY);
-      onRegionClick(hit, { clientX: event.clientX, clientY: event.clientY });
       const hitId = hit ? (Array.isArray(hit) ? hit[0].id : hit.id) : null;
       // Track selection for visual highlight; the rich tooltip is owned by
-      // mountRegionTooltip() (callback passed in via onRegionClick).
+      // mountRegionTooltip() (callback passed in via onRegionClick). A second
+      // click on the selected pillar deselects it, and the page gets null so
+      // its card closes with the ring.
       state.selectedRegionId = hitId === state.selectedRegionId ? null : hitId;
+      onRegionClick(state.selectedRegionId ? hit : null, { clientX: event.clientX, clientY: event.clientY });
       render();
     }
     suppressNextClick = false;
