@@ -34,10 +34,14 @@ jobs:
 
       - name: Find stuck automation PRs
         id: stuck
+        # A GitHub API error here must not skip the CSV checks below. It leaves
+        # `count` empty, and the last step then fails the run.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          : > /tmp/stuck-prs.txt
           gh pr list --state open --limit 200 \
             --json number,title,headRefName,createdAt,isCrossRepository > /tmp/open-prs.json
           python3 scripts/ci/stuck_automation_prs.py /tmp/open-prs.json > /tmp/stuck-prs.txt
@@ -185,7 +189,7 @@ jobs:
           STALE_COUNT: ${{ steps.freshness.outputs.stale_count }}
           STUCK_COUNT: ${{ steps.stuck.outputs.count }}
         run: |
-          if [ "$STUCK_COUNT" -gt 0 ]; then
+          if [ "${STUCK_COUNT:-0}" -gt 0 ]; then
             title="[relay] ${STUCK_COUNT} automation PR(s) stuck: data is not reaching main"
           else
             title="[relay] ${STALE_COUNT} relay check(s) failing: abed or Britta may be down"
@@ -206,9 +210,9 @@ jobs:
 
           **How to verify:** SSH to Britta and run the relay script manually. The committed CSV at \`data/historical/colombia-vertimientos-daily.csv\` should update within minutes.
 
-          **Dashboard impact:** the Colombia region will self-report \`sourceStatus: "degraded"\` on the next Vercel build (amber ring on the globe pillar), as wired in \`src/data/colombia.json.ts\`.
+          **Dashboard impact:** if the Colombia CSV is listed, the Colombia region will self-report \`sourceStatus: "degraded"\` on the next Vercel build (amber ring on the globe pillar), as wired in \`src/data/colombia.json.ts\`.
 
-          This issue will be auto-closed when a subsequent check finds all relay CSVs fresh again.
+          This issue will be auto-closed when a subsequent check finds all relay CSVs fresh and no automation PR stuck.
           EOF
           )
 
@@ -222,17 +226,20 @@ jobs:
           fi
 
       - name: Auto-close stale relay issues when all CSVs are fresh
-        if: steps.freshness.outputs.all_fresh == 'true'
+        if: steps.freshness.outputs.all_fresh == 'true' && steps.stuck.outputs.count == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           open=$(gh issue list --label "auto-relay-stale" --state open --json number --jq '.[].number')
           for n in $open; do
-            gh issue close "$n" --comment "Auto-closed: all relay CSVs are fresh again (newest row within 4-day threshold)."
+            gh issue close "$n" --comment "Auto-closed: all relay CSVs are fresh (newest row within 4-day threshold) and no automation PR is stuck."
           done
 
       - name: Fail the run when an automation PR is stuck
         if: steps.stuck.outputs.count != '0'
         run: |
+          if [ ! -s /tmp/stuck-prs.txt ]; then
+            echo "::error::could not check for stuck automation PRs; see the first step's log"
+          fi
           sed 's/^- /::error::/' /tmp/stuck-prs.txt
           exit 1

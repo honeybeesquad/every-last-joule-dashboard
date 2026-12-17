@@ -75,5 +75,8 @@ describe("stuck automation PRs", () => {
     ].map((name) => text.indexOf(name));
     expect(order.every((i) => i > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // A failed PR lookup must not skip the CSV checks, and must still fail the run.
+    expect(text.slice(order[0], order[1])).toContain("continue-on-error: true");
+    expect(text.slice(order[3])).toContain("if: steps.stuck.outputs.count != '0'");
   });
 });
