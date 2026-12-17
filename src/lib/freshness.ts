@@ -33,6 +33,16 @@ export function relayFreshness(
  */
 export const UNKNOWN_TIME = "1970-01-01T00:00:00.000Z";
 
+/**
+ * The four-digit year a record's data is from, for labels such as
+ * "modeled · 2024". Null when there is none to show, including `UNKNOWN_TIME`:
+ * a record with no known fetch time must not be labelled as 1970 data.
+ */
+export function vintageYear(lastUpdated: unknown): string | null {
+  if (typeof lastUpdated !== "string" || lastUpdated === UNKNOWN_TIME) return null;
+  return lastUpdated.match(/^(\d{4})/)?.[1] ?? null;
+}
+
 /** Convert source anchor labels such as "2024" or "2025-Q1" to ISO timestamps. */
 export function coerceLastSuccessAt(value: string, fallback = UNKNOWN_TIME): string {
   const year = value.match(/^(\d{4})$/);

@@ -11,7 +11,12 @@ roster shrinks by two regions:** T3 336 → 334 and total 549 → 547 in
 `scripts/ci/golden/tier-counts.json`, and the dashboard's "regions we track"
 copy falls with it (it reads `REGIONS.length`). No region changes tier, and no
 waste or generation figure changes (SPA published none). The fix changes what is
-published, the served JSON and the history rows, not what the main globes draw.
+published (the served JSON, the history rows and the tooltip's generation rows,
+which a record with no series no longer shows) more than what the main globes
+draw: a record with no series keeps its dashed ring. Once the snapshot is
+refreshed, a served copy draws its real generation where a zero was drawn.
+The tooltip's "modeled · YYYY" badge (`vintageYear` in `src/lib/freshness.ts`)
+shows no year for `UNKNOWN_TIME`, where it would have said 1970.
 
 **What was wrong.** `src/data/eia-vre-bas.json.ts` caught every failed fetch
 of a balancing authority (BA) and published 24 hours of zero generation for it.
@@ -62,7 +67,9 @@ golden counts and the count claims in `src/methodology.md`,
 - The same defect remains in ENTSO-E `allowEmpty` zones and Argentina's last
   fallback: `unpublishedEmptyRegion` on a failed fetch, with a current stamp and
   no `degraded`.
-- On 30 Sep, 12 BA and fuel pairs (`fpl-wind`, `aeci-solar` and ten more) were
+- A failed BA's tooltip badge says "modeled", with nothing to show it is
+  degraded: the badge for estimated and anchored tiers ignores `sourceStatus`.
+- On 30 Sep, 13 BA and fuel pairs (`fpl-wind`, `aeci-solar` and eleven more) were
   zero series stamped with the build time, which is what `eia-iso.ts` does when
   EIA returns no rows for a fuel. A transient empty answer looks the same.
 
