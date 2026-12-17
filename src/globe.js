@@ -110,6 +110,21 @@ function unitVec(lon, lat) {
 
 export async function mountGlobe(canvas, initial) {
   const ctx = canvas.getContext("2d");
+  // The C2 redesign (docs/superpowers/plans/2026-12-17-c2-redesign.md, section
+  // 1): the dashboard draws the whole G1 globe whatever data-theme says, with
+  // a smaller radius so the halo and the longest pillars stay inside a square
+  // canvas, a brighter halo, longer pillars, an 18 degree tilt and an idle
+  // spin of 5 degrees a second. The paper figure (no `look`) keeps G1 exactly
+  // as it was.
+  const C2 = initial.look === "c2";
+  const G1_LOOK = C2
+    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18 }
+    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15 };
+  // Below this canvas size (a phone column) the radius and pillars use their
+  // small values, as the phone board draws them.
+  const G1_SMALL_PX = 480;
+  const g1Radius = (size) => size * (size < G1_SMALL_PX ? G1_LOOK.radiusSmall : G1_LOOK.radius);
+  const g1Pillar = (size) => (size < G1_SMALL_PX ? G1_LOOK.pillarSmall : G1_LOOK.pillar);
   const { countries, land, borders } = await loadAtlas(initial.topologyUrl);
   const mountSize = Math.min(canvas.clientWidth || 0, canvas.clientHeight || 0) || 720;
   const dots = precomputeLandDots(countries, gridStepFor(mountSize));
@@ -126,7 +141,7 @@ export async function mountGlobe(canvas, initial) {
     utcHour: initial.utcHour,
     mode: initial.mode ?? "avg30d",
     unitMode: initial.unitMode ?? "MW",
-    rotation: [-10, -15, 0],
+    rotation: C2 ? [-wrapLongitude((12 - initial.utcHour) * 15 + 40), -G1_LOOK.tilt, 0] : [-10, -G1_LOOK.tilt, 0],
     dragging: false,
     zoomScale: 1.0,
     selectedRegionId: null,
@@ -249,7 +264,7 @@ export async function mountGlobe(canvas, initial) {
     const size = Math.min(width, height);
     if (!width || !height) return null;
     const projection = d3.geoOrthographic()
-      .scale(size * 0.46 * state.zoomScale)
+      .scale(g1Radius(size) * state.zoomScale)
       .translate([width / 2, height / 2])
       .clipAngle(90)
       .rotate(state.rotation);
@@ -378,8 +393,8 @@ export async function mountGlobe(canvas, initial) {
   // below: its look is part of a published artefact.
   // ---------------------------------------------------------------------------
   const themeOf = () => document.documentElement.getAttribute("data-theme");
-  const isLight = () => themeOf() === "light";
-  const isDark = () => themeOf() === "dark";
+  const isLight = () => !C2 && themeOf() === "light";
+  const isDark = () => !C2 && themeOf() === "dark";
   const usesG1 = () => !isLight() && !isDark();
 
   // Off-screen pause (the dashboard asks for it; the paper figure does not):
@@ -834,7 +849,8 @@ export async function mountGlobe(canvas, initial) {
     const size = Math.min(width, height);
     if (!width || !height) return;
 
-    const R = size * 0.46 * state.zoomScale;
+    const R = g1Radius(size) * state.zoomScale;
+    const pillarScale = g1Pillar(size);
     const projection = d3.geoOrthographic()
       .scale(R)
       .translate([width / 2, height / 2])
@@ -864,8 +880,8 @@ export async function mountGlobe(canvas, initial) {
     // soft ~23deg terminator instead of a hard edge that competed with data.
     const haloR = R * 1.32;
     const halo = ctx.createRadialGradient(cx, cy, R, cx, cy, haloR);
-    halo.addColorStop(0, `rgba(${tokens.brandRGB},0.22)`);
-    halo.addColorStop(0.18, `rgba(${tokens.brandRGB},0.07)`);
+    halo.addColorStop(0, `rgba(${tokens.brandRGB},${G1_LOOK.halo[0]})`);
+    halo.addColorStop(0.18, `rgba(${tokens.brandRGB},${G1_LOOK.halo[1]})`);
     halo.addColorStop(1, `rgba(${tokens.brandRGB},0)`);
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -1037,7 +1053,7 @@ export async function mountGlobe(canvas, initial) {
           const w = widths[bi];
           const off = (bi - (bars.length - 1) / 2) * gap;
           const bx = anchorX + px * off, by = anchorY + py * off;
-          const H = (3 + weight * 48) * birthT * foreshort * (0.4 + 0.45 * k);
+          const H = (3 + weight * 48) * birthT * foreshort * (0.4 + 0.45 * k) * pillarScale;
           const tx = bx + dx * H, ty = by + dy * H;
           const col = fuelColor[bar.fuel], tip = fuelTip[bar.fuel];
 
@@ -1359,6 +1375,10 @@ export async function mountGlobe(canvas, initial) {
       zoomDark(Math.pow(0.997, Math.max(-100, Math.min(100, px))), event.clientX, event.clientY);
       return;
     }
+    // C2: the globe sits in the page's first panel, so a plain wheel scrolls
+    // the page; Ctrl/Cmd + wheel (and a trackpad pinch) zooms. In the
+    // full-screen explorer there is no page to scroll, so any wheel zooms.
+    if (C2 && !state.exploring && !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
     // Normalise delta across deltaMode values (0=pixels, 1=lines, 2=pages).
     // Cap page-mode at 200 pixel-equivalent to avoid a single event zooming
@@ -1416,7 +1436,7 @@ export async function mountGlobe(canvas, initial) {
         // Cap delta to 50ms: prevents GC pauses / scheduling hiccups from
         // producing a visible jump in rotation angle.
         const dt = Math.min(now - lastFrameTs, 50);
-        const step = 0.03 * (dt / 16);
+        const step = (G1_LOOK.spinDegPerSec * dt) / 1000;
         state.rotation[0] = wrapLongitude(state.rotation[0] + step);
       }
       render();

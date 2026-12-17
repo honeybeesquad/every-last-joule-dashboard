@@ -55,7 +55,7 @@ describe("the doc pages' header", () => {
     expect(lockup.querySelector("svg.app-mark")).not.toBeNull();
     expect(lockup.querySelector(".app-wordmark-accent")?.textContent).toBe("Joule");
     expect(header.querySelector("nav#app-nav.app-nav")?.getAttribute("aria-label")).toBe("Primary");
-    expect(header.querySelector("#theme-toggle-mount")).not.toBeNull();
+    expect(header.querySelector("#theme-toggle-mount")).toBeNull();
   });
 
   it("uses root paths, which Framework rewrites relative to each page", () => {
