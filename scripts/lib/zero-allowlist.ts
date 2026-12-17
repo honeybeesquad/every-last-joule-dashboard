@@ -22,23 +22,6 @@ export interface ZeroAllowlistEntry {
 }
 
 export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
-  // Germany netztransparenz measured curtailment: renewable redispatch is concentrated
-  // in the northern 50Hertz/TenneT zones; Amprion (W/inland Germany) measures ~0 renewable
-  // curtailment (confirmed across May-2025 + May-2026 windows). Measured-zero is accurate,
-  // NOT a dead feed — the loader picks up nonzero data in windier months. reviewBy is set
-  // post-winter to re-confirm Amprion stays low through a high-wind season.
-  {
-    regionId: "germany-amprion-wind",
-    addedDate: "2026-06-25",
-    reviewBy: "2026-12-25",
-    note: "netztransparenz measured: Amprion (W Germany) has negligible renewable redispatch curtailment; ~0 confirmed across May 2025 + May 2026. Curtailment concentrates in 50Hertz/TenneT (north).",
-  },
-  {
-    regionId: "germany-amprion-solar",
-    addedDate: "2026-06-25",
-    reviewBy: "2026-12-25",
-    note: "netztransparenz measured: Amprion (W Germany) has negligible renewable redispatch curtailment; ~0 confirmed across May 2025 + May 2026. Curtailment concentrates in 50Hertz/TenneT (north).",
-  },
   {
     regionId: "aemo-tas-solar",
     addedDate: "2026-05-12",
@@ -131,12 +114,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     note: "Small Balkan zone; limited renewable installed base; A75 legitimately zero for the window. Re-confirmed 2026-09-05: ENTSO-E feed alive — 52 of 54 zones carry positive signal in the same snapshot.",
   },
   {
-    regionId: "uruguay",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-01-31",
-    note: "ADME: very small grid; renewable curtailment frequently zero. Re-confirmed 2026-09-05 by a live loader run: adme.com.uy returned HTTP 200, the loader parsed the 2026-08 Restricciones Operativas workbook and emitted sourceStatus=live with peakGW 0. Zero is the true reading, not a dead feed.",
-  },
-  {
     regionId: "nyiso-rest-solar",
     addedDate: "2026-05-12",
     reviewBy: "2027-04-01",
@@ -147,19 +124,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     addedDate: "2026-06-07",
     reviewBy: "2027-04-15",
     note: "Very small island grid (~170 MW solar); curtailment minimal. Confirmed legitimate by 2026-06-07 live fetch (0.0000 GW peak). Re-confirmed 2026-09-05: eria_jukyu feed alive — 11 of 12 Japan areas carry positive signal in the same snapshot.",
-  },
-  // Chubu reads zero because OCCTO curtailment is strongly seasonal (spring
-  // peak, mid-year ~0), not because the feed is dead. The 2026-08-20 fix
-  // restored the fetch after Chuden began deleting standalone monthly CSVs
-  // once republished into the yearly archive; the recovered August file
-  // parses 922 rows with zero curtailment throughout. reviewBy lands in the
-  // autumn shoulder, when a persistent zero would no longer be explicable
-  // by season and should be re-diagnosed rather than re-exempted.
-  {
-    regionId: "japan-chubu",
-    addedDate: "2026-08-20",
-    reviewBy: "2026-11-20",
-    note: "OCCTO eria_jukyu seasonality: curtailment peaks in spring and sits at ~0 mid-year. Fetch confirmed healthy 2026-08-20 (922 August rows parsed, zero curtailment throughout) after the yearly-zip fallback landed.",
   },
   // NZ hydro reads zero because the ≤$0/MWh nodal-price proxy almost never
   // fires, not because the feed is dead: the 2026-08-01 live fetch parsed

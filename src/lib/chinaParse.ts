@@ -8,7 +8,8 @@
 // HONESTY NOTE: this CSV carries *generation*, not *curtailment*. It lets us
 // refresh the China regions' annual energy anchor from a live-monthly source
 // (replacing the hardcoded annual NEA anchor). The curtailment RATE
-// (弃风率/弃光率) is still taken from the published NEA figure — it is NOT in
+// (弃风率/弃光率) comes from the monitoring centre's published provincial
+// bulletins (data/china-curtailment-bulletins.csv, via scripts/refresh-china.ts) — it is NOT in
 // this file. CRITICAL: refreshing the anchor does NOT promote the region. The
 // region stays T3-modelled (typical shape scaled to a published anchor) with
 // sourceProvenance "modelled-fallback" and sourceStatus "cached" — it is NOT
@@ -28,6 +29,25 @@ import {
 import { applyUncertainty } from "./uncertainty.js";
 
 export type Fuel = "wind" | "solar" | "hydro";
+
+/**
+ * Placeholder curtailment rate for provinces whose published utilisation is
+ * 100.0% over the window. Kept from the 2024 method so the typical-shape profile
+ * is not zero-area; applied only when the computed rate is below it, and every
+ * label built from it says it is a placeholder, not a published rate.
+ */
+export const RATE_FLOOR = 0.0005;
+export const FLOOR_PCT = `${(RATE_FLOOR * 100).toFixed(2)}%`;
+
+/**
+ * Whether a store row's rate is the placeholder floor. Uses the row's
+ * rateFloored flag; rows written before the flag existed (2026-11-19) fall back
+ * to comparing the rate against the floor.
+ */
+export function isAnchorFloored(row: { rateFloored?: boolean; curtailmentRate?: number }): boolean {
+  if (typeof row.rateFloored === "boolean") return row.rateFloored;
+  return typeof row.curtailmentRate === "number" && row.curtailmentRate <= RATE_FLOOR;
+}
 
 export interface ProvinceFuelAnnual {
   province: string;
@@ -166,14 +186,16 @@ export function latestAnnualGenerationFromFile(
 export function chinaAnchor(
   regionId: string,
   storePath = join(process.cwd(), "data", "china-anchors.json"),
-): { annualTWh: number; latestMonth: string; source: string } | null {
+): { annualTWh: number; latestMonth: string; source: string; rateFloored: boolean } | null {
   if (!existsSync(storePath)) return null;
   try {
     const store = JSON.parse(readFileSync(storePath, "utf-8")) as {
-      anchors: Array<{ regionId: string; annualTWh: number; latestMonth: string; source: string }>;
+      anchors: Array<{ regionId: string; annualTWh: number; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
     };
     const row = store.anchors.find((a) => a.regionId === regionId);
-    return row ? { annualTWh: row.annualTWh, latestMonth: row.latestMonth, source: row.source } : null;
+    return row
+      ? { annualTWh: row.annualTWh, latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
+      : null;
   } catch {
     return null;
   }
@@ -185,7 +207,8 @@ export function chinaAnchor(
  *
  * IMPORTANT — honesty contract (see docs/methodology/tier-classification-guide.md §5):
  * the anchor (data/china-anchors.json, produced by scripts/refresh-china.ts from
- * Ember's monthly generation × a published NEA curtailment rate) is a *published
+ * Ember's monthly generation and the monitoring centre's trailing-12-month curtailment
+ * rate, curtailed = generation × rate / (1 − rate)) is a *published
  * annual* figure. The region still emits a modelled typical-shape profile, so it
  * stays T3-modelled with sourceProvenance "modelled-fallback" — it is NOT
  * promoted to live-domestic-anchored, and sourceStatus is "cached" (the anchor
@@ -242,6 +265,29 @@ function buildTypicalRegionByFuel(
 }
 
 /**
+ * Wind/solar shares of an anchored mixed region, from its anchors; the loader's
+ * fixed share only when both anchors are zero. When both rates are the
+ * placeholder floor they are equal and cancel, so the ratio is Ember's
+ * generation ratio (floorCaveat says the rates are placeholders).
+ */
+export function anchoredFuelShare(
+  windTWh: number,
+  solarTWh: number,
+  fallback: { wind: number; solar: number },
+): { wind: number; solar: number } {
+  const total = windTWh + solarTWh;
+  return total > 0 ? { wind: windTWh / total, solar: solarTWh / total } : fallback;
+}
+
+/** Caveat for a mixed region whose wind and/or solar rate is the placeholder floor. */
+export function floorCaveat(windFloored: boolean, solarFloored: boolean): string {
+  if (windFloored && solarFloored) return `; both rates are a ${FLOOR_PCT} placeholder floor (published utilisation ~100%), not published rates`;
+  if (windFloored) return `; the wind rate is a ${FLOOR_PCT} placeholder floor (published utilisation ~100%), not a published rate`;
+  if (solarFloored) return `; the solar rate is a ${FLOOR_PCT} placeholder floor (published utilisation ~100%), not a published rate`;
+  return "";
+}
+
+/**
  * Build a China *mixed* (wind+solar combined) RegionData that consumes the
  * refreshed anchor store when present, otherwise falls back to the loader's
  * hardcoded typical-shape mixed anchor. Mirrors buildChinaRegionFromAnchor but
@@ -273,7 +319,7 @@ export function buildChinaMixedRegionFromAnchors(
   const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarPeakHourUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath);
   const profile = wind.profile.map((v, h) => v + solar.profile[h]);
   const latestMonth = windAnchor.latestMonth >= solarAnchor.latestMonth ? windAnchor.latestMonth : solarAnchor.latestMonth;
-  const source = `Ember China subnational generation (trailing 12mo) × NEA 2024 curtailment rate — combined wind+solar anchor`;
+  const source = `Ember China subnational generation (trailing 12mo) at monitoring-centre trailing-12-month curtailment rate, curtailed = generation × rate / (1 − rate) — combined wind+solar anchor`;
   const base: RegionData = {
     regionId,
     profile,
@@ -284,8 +330,10 @@ export function buildChinaMixedRegionFromAnchors(
     lastSuccessAt: new Date(`${latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
     sourceStatus: "cached",
-    sourceNote: `${source}; combined ${wind.totalTWh.toFixed(4)} (wind) + ${solar.totalTWh.toFixed(4)} (solar) TWh/30d`,
-    fuelShare,
+    sourceNote: `${source}; combined ${wind.totalTWh.toFixed(4)} (wind) + ${solar.totalTWh.toFixed(4)} (solar) TWh/30d${floorCaveat(windAnchor.rateFloored, solarAnchor.rateFloored)}`,
+    // Anchor-based split; hours are attributed from the per-fuel profiles.
+    fuelShare: anchoredFuelShare(wind.totalTWh, solar.totalTWh, fuelShare),
+    fuelProfiles: { wind: wind.profile, solar: solar.profile },
   };
   return applyUncertainty(base, { regionTier: "estimated", profileKind: "mixed" });
 }
