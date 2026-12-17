@@ -34,8 +34,9 @@ jobs:
 
       - name: Find stuck automation PRs
         id: stuck
-        # A GitHub API error here must not skip the CSV checks below. It leaves
-        # `count` empty, and the last step then fails the run.
+        # A GitHub API error here must not skip the CSV checks below. The
+        # steps that depend on it test its outcome as well as `count`: a missing
+        # output is null, and GitHub evaluates null == '0' as true.
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -226,7 +227,7 @@ jobs:
           fi
 
       - name: Auto-close stale relay issues when all CSVs are fresh
-        if: steps.freshness.outputs.all_fresh == 'true' && steps.stuck.outputs.count == '0'
+        if: steps.freshness.outputs.all_fresh == 'true' && steps.stuck.outcome == 'success' && steps.stuck.outputs.count == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -236,7 +237,7 @@ jobs:
           done
 
       - name: Fail the run when an automation PR is stuck
-        if: steps.stuck.outputs.count != '0'
+        if: steps.stuck.outcome != 'success' || steps.stuck.outputs.count != '0'
         run: |
           if [ ! -s /tmp/stuck-prs.txt ]; then
             echo "::error::could not check for stuck automation PRs; see the first step's log"

@@ -77,6 +77,13 @@ describe("stuck automation PRs", () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // A failed PR lookup must not skip the CSV checks, and must still fail the run.
     expect(text.slice(order[0], order[1])).toContain("continue-on-error: true");
-    expect(text.slice(order[3])).toContain("if: steps.stuck.outputs.count != '0'");
+    // `count` is null then, and GitHub evaluates null == '0' as true, so both
+    // conditions have to test the outcome.
+    expect(text.slice(order[3])).toContain(
+      "if: steps.stuck.outcome != 'success' || steps.stuck.outputs.count != '0'",
+    );
+    expect(text).toContain(
+      "if: steps.freshness.outputs.all_fresh == 'true' && steps.stuck.outcome == 'success' && steps.stuck.outputs.count == '0'",
+    );
   });
 });
