@@ -12,7 +12,7 @@
 
 </header>
 
-**Effective 24 September 2026.**
+**Effective 17 December 2026.**
 
 ## Who runs this site
 
@@ -22,10 +22,10 @@ Every Last Joule (everylastjoule.com) is run by Simon Collins in New Zealand. Se
 
 - **Visit statistics.** The site counts visits with Vercel Web Analytics. Each page view records the page, the site that linked you here, your browser, operating system and device type, and your approximate location (country, region and city). Web Analytics sets no cookies. Vercel says page views are not tied to an individual or an IP address, and a visitor's session is discarded after 24 hours. We see the results only as totals.
 - **Server logs.** Vercel hosts the site. Like any web host, its servers receive your IP address and browser details with each request, and they keep request logs to run and secure the service.
-- **Your light or dark choice.** If you use the mode switch, your browser saves that choice on your device (in local storage, under `elj-theme`). It is never sent to us.
+- **An old light or dark choice.** Until December 2026 the site had a mode switch that saved your choice on your device (in local storage, under `elj-theme`). The site no longer has the switch and no longer reads or saves that choice. It was never sent to us.
 - **Email you send.** If you email us, we keep your message and address so we can reply and act on it.
 
-That is the complete list. The site has no newsletter signup and no form that sends information anywhere. The region filter on the [Regions](./regions) page runs in your browser. The site's fonts, map data and scripts all load from this domain. There are no advertising or cross-site trackers.
+That is the complete list. The site has no newsletter signup and no form that sends information anywhere. The region filter on the [Regions](./regions) page runs in your browser. The "Find your grid" box on the home page opens a region's page, or the Regions page with what you typed in its address, so that text reaches the host's request logs like any page address. The site's fonts, map data and scripts all load from this domain. There are no advertising or cross-site trackers.
 
 ## How it is used
 

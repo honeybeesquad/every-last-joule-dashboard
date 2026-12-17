@@ -6,9 +6,9 @@ import config from "../observablehq.config";
 
 // The boot script is the first thing every page runs. These run the exact
 // string observablehq.config.ts inlines into <head>, against a fake
-// prefers-color-scheme, so the dark default (a first visit is dark whatever
-// the OS prefers), D2 (the old "sunfire"/"deepcurrent" values map to dark)
-// and the paper figure's pin are all pinned to what ships.
+// prefers-color-scheme, so the one look (every page dark since the C2
+// redesign, whatever is stored or preferred) and the paper figure's pin are
+// pinned to what ships.
 
 type Listener = (e: { matches: boolean }) => void;
 
@@ -74,44 +74,20 @@ describe("theme boot script", () => {
     });
   });
 
-  describe("a stored choice", () => {
-    it.each(["light", "dark"])("%s wins over the default and the OS", (stored) => {
+  describe("a choice stored by the retired mode switch", () => {
+    it.each(["light", "dark", "sunfire", "deepcurrent", "vellum"])("%s is ignored: the page is dark", (stored) => {
       fakeColorScheme(stored === "light");
       localStorage.setItem(THEME_STORAGE_KEY, stored);
-      expect(boot()).toBe(stored);
+      expect(boot()).toBe("dark");
     });
 
-    it("light wins even when the OS prefers dark", () => {
-      fakeColorScheme(true);
+    it("is left where it is, not rewritten or read", () => {
+      fakeColorScheme(false);
+      const read = vi.spyOn(Storage.prototype, "getItem");
       localStorage.setItem(THEME_STORAGE_KEY, "light");
-      expect(boot()).toBe("light");
-    });
-
-    it("that is not a mode falls back to dark", () => {
-      fakeColorScheme(false);
-      localStorage.setItem(THEME_STORAGE_KEY, "vellum");
-      expect(boot()).toBe("dark");
-    });
-
-    it("that cannot be read (storage blocked) falls back to dark", () => {
-      fakeColorScheme(false);
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("SecurityError"); });
-      expect(boot()).toBe("dark");
-    });
-  });
-
-  describe("values from the old theme picker (D2)", () => {
-    it.each(["sunfire", "deepcurrent"])("%s maps to dark, even when the OS prefers light", (old) => {
-      fakeColorScheme(false);
-      localStorage.setItem(THEME_STORAGE_KEY, old);
-      expect(boot()).toBe("dark");
-    });
-
-    it("is read, not rewritten", () => {
-      fakeColorScheme(false);
-      localStorage.setItem(THEME_STORAGE_KEY, "deepcurrent");
       boot();
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("deepcurrent");
+      expect(read).not.toHaveBeenCalled();
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     });
   });
 

@@ -110,6 +110,21 @@ function unitVec(lon, lat) {
 
 export async function mountGlobe(canvas, initial) {
   const ctx = canvas.getContext("2d");
+  // The C2 redesign (docs/superpowers/plans/2026-12-17-c2-redesign.md, section
+  // 1): the dashboard draws the whole G1 globe whatever data-theme says, with
+  // a smaller radius so the halo and the longest pillars stay inside a square
+  // canvas, a brighter halo, longer pillars, an 18 degree tilt and an idle
+  // spin of 5 degrees a second. The paper figure (no `look`) keeps G1 exactly
+  // as it was.
+  const C2 = initial.look === "c2";
+  const G1_LOOK = C2
+    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18 }
+    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15 };
+  // Below this canvas size (a phone column) the radius and pillars use their
+  // small values, as the phone board draws them.
+  const G1_SMALL_PX = 480;
+  const g1Radius = (size) => size * (size < G1_SMALL_PX ? G1_LOOK.radiusSmall : G1_LOOK.radius);
+  const g1Pillar = (size) => (size < G1_SMALL_PX ? G1_LOOK.pillarSmall : G1_LOOK.pillar);
   const { countries, land, borders } = await loadAtlas(initial.topologyUrl);
   const mountSize = Math.min(canvas.clientWidth || 0, canvas.clientHeight || 0) || 720;
   const dots = precomputeLandDots(countries, gridStepFor(mountSize));
@@ -126,7 +141,7 @@ export async function mountGlobe(canvas, initial) {
     utcHour: initial.utcHour,
     mode: initial.mode ?? "avg30d",
     unitMode: initial.unitMode ?? "MW",
-    rotation: [-10, -15, 0],
+    rotation: C2 ? [-wrapLongitude((12 - initial.utcHour) * 15 + 40), -G1_LOOK.tilt, 0] : [-10, -G1_LOOK.tilt, 0],
     dragging: false,
     zoomScale: 1.0,
     selectedRegionId: null,
@@ -239,8 +254,30 @@ export async function mountGlobe(canvas, initial) {
   const pillarBirthTimes = new Map(); // repId → DOMHighResTimeStamp
 
   /**
-   * Hit-test: given client coords, return the closest pillar group within
-   * `threshold` pixels on the near hemisphere, or null.
+   * What G1 draws for a pillar unit at an hour: waste bars, a generation-only
+   * dot, or nothing. renderG1() and hitTestRegion() share it, so a hover or a
+   * click finds only pillars that are drawn.
+   */
+  function g1UnitAmounts(group, hour) {
+    const gwByRegion = group.map((r) => {
+      const data = state.regionData[r.id];
+      return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
+    });
+    const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
+    const genByRegion = group.map((r) => {
+      const data = state.regionData[r.id];
+      return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
+    });
+    const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
+    const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
+    const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
+    const showGen = unpublished || totalGenGW > 0.01;
+    return { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen };
+  }
+
+  /**
+   * Hit-test: given client coords, return the closest drawn pillar group
+   * within `threshold` pixels on the near hemisphere, or null.
    */
   function hitTestRegion(clientX, clientY, threshold = 20) {
     const rect = canvas.getBoundingClientRect();
@@ -249,7 +286,7 @@ export async function mountGlobe(canvas, initial) {
     const size = Math.min(width, height);
     if (!width || !height) return null;
     const projection = d3.geoOrthographic()
-      .scale(size * 0.46 * state.zoomScale)
+      .scale(g1Radius(size) * state.zoomScale)
       .translate([width / 2, height / 2])
       .clipAngle(90)
       .rotate(state.rotation);
@@ -258,6 +295,7 @@ export async function mountGlobe(canvas, initial) {
     const py = clientY - rect.top;
 
     const units = buildPillarUnitsForState();
+    const hour = ((state.utcHour % 24) + 24) % 24;
     let bestUnit = null;
     let bestDist2 = threshold * threshold;
     for (const unit of units) {
@@ -270,10 +308,11 @@ export async function mountGlobe(canvas, initial) {
       const dx = targetX - px;
       const dy = point[1] - py;
       const d2 = dx * dx + dy * dy;
-      if (d2 < bestDist2) {
-        bestDist2 = d2;
-        bestUnit = unit;
-      }
+      if (d2 >= bestDist2) continue;
+      const { showWaste, showGen } = g1UnitAmounts(unit.regions, hour);
+      if (!showWaste && !showGen) continue;
+      bestDist2 = d2;
+      bestUnit = unit;
     }
     // Return single region for units of one; region array for stacked pillars.
     if (!bestUnit) return null;
@@ -378,8 +417,8 @@ export async function mountGlobe(canvas, initial) {
   // below: its look is part of a published artefact.
   // ---------------------------------------------------------------------------
   const themeOf = () => document.documentElement.getAttribute("data-theme");
-  const isLight = () => themeOf() === "light";
-  const isDark = () => themeOf() === "dark";
+  const isLight = () => !C2 && themeOf() === "light";
+  const isDark = () => !C2 && themeOf() === "dark";
   const usesG1 = () => !isLight() && !isDark();
 
   // Off-screen pause (the dashboard asks for it; the paper figure does not):
@@ -779,11 +818,22 @@ export async function mountGlobe(canvas, initial) {
   }
 
   // Hover (mouse only) hands the region to the page, which opens the detail
-  // card (region-tooltip.js); a tap selects instead.
+  // card (region-tooltip.js); a tap selects instead. G1 hands over what its
+  // click hit-test finds: a region, or the regions of a stacked pillar.
   let hoverId = null;
   function hoverAt(event) {
     if (typeof initial.onRegionHover !== "function") return;
-    const hit = event && event.pointerType === "mouse" ? hitMark(event.clientX, event.clientY) : null;
+    const mouse = event && event.pointerType === "mouse";
+    if (usesG1()) {
+      const hit = mouse ? hitTestRegion(event.clientX, event.clientY) : null;
+      const id = hit ? (Array.isArray(hit) ? hit.map((r) => r.id).join("+") : hit.id) : null;
+      canvas.style.cursor = id ? "pointer" : "";
+      if (id === hoverId) return;
+      hoverId = id;
+      initial.onRegionHover(hit, event ? { clientX: event.clientX, clientY: event.clientY } : null);
+      return;
+    }
+    const hit = mouse ? hitMark(event.clientX, event.clientY) : null;
     const id = hit?.id ?? null;
     canvas.style.cursor = id ? "pointer" : "";
     if (id === hoverId) return;
@@ -834,7 +884,8 @@ export async function mountGlobe(canvas, initial) {
     const size = Math.min(width, height);
     if (!width || !height) return;
 
-    const R = size * 0.46 * state.zoomScale;
+    const R = g1Radius(size) * state.zoomScale;
+    const pillarScale = g1Pillar(size);
     const projection = d3.geoOrthographic()
       .scale(R)
       .translate([width / 2, height / 2])
@@ -864,8 +915,8 @@ export async function mountGlobe(canvas, initial) {
     // soft ~23deg terminator instead of a hard edge that competed with data.
     const haloR = R * 1.32;
     const halo = ctx.createRadialGradient(cx, cy, R, cx, cy, haloR);
-    halo.addColorStop(0, `rgba(${tokens.brandRGB},0.22)`);
-    halo.addColorStop(0.18, `rgba(${tokens.brandRGB},0.07)`);
+    halo.addColorStop(0, `rgba(${tokens.brandRGB},${G1_LOOK.halo[0]})`);
+    halo.addColorStop(0.18, `rgba(${tokens.brandRGB},${G1_LOOK.halo[1]})`);
     halo.addColorStop(1, `rgba(${tokens.brandRGB},0)`);
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -954,22 +1005,16 @@ export async function mountGlobe(canvas, initial) {
     const pillarUnits = buildPillarUnitsForState();
     const visibleThisFrame = new Set();
 
+    // A phone's inline globe draws no selection (see shownSelection()).
+    const selectedId = shownSelection();
+    // Under reduced motion nothing redraws on its own, so pillars start at full length.
+    const grows = !reducedMotionQuery?.matches;
+
     for (const unit of pillarUnits) {
       const group = unit.regions;
       const rep = group[0];
-      const gwByRegion = group.map((r) => {
-        const data = state.regionData[r.id];
-        return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
-      });
-      const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
-      const genByRegion = group.map((r) => {
-        const data = state.regionData[r.id];
-        return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
-      });
-      const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
-      const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
-      const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
-      const showGen = unpublished || totalGenGW > 0.01;
+      const { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen } =
+        g1UnitAmounts(group, hour);
       if (!showWaste && !showGen) continue;
 
       const dist = d3.geoDistance([rep.lon, rep.lat], center);
@@ -980,7 +1025,7 @@ export async function mountGlobe(canvas, initial) {
       const repId = rep.id;
       visibleThisFrame.add(repId);
       if (!pillarBirthTimes.has(repId)) pillarBirthTimes.set(repId, renderNow);
-      const birthT = easeOutCubic(Math.min(1, (renderNow - pillarBirthTimes.get(repId)) / BIRTH_MS));
+      const birthT = grows ? easeOutCubic(Math.min(1, (renderNow - pillarBirthTimes.get(repId)) / BIRTH_MS)) : 1;
 
       const anchorX = point[0] + unit.offsetPx;
       const anchorY = point[1];
@@ -1037,7 +1082,7 @@ export async function mountGlobe(canvas, initial) {
           const w = widths[bi];
           const off = (bi - (bars.length - 1) / 2) * gap;
           const bx = anchorX + px * off, by = anchorY + py * off;
-          const H = (3 + weight * 48) * birthT * foreshort * (0.4 + 0.45 * k);
+          const H = (3 + weight * 48) * birthT * foreshort * (0.4 + 0.45 * k) * pillarScale;
           const tx = bx + dx * H, ty = by + dy * H;
           const col = fuelColor[bar.fuel], tip = fuelTip[bar.fuel];
 
@@ -1089,7 +1134,7 @@ export async function mountGlobe(canvas, initial) {
         drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
       }
 
-      if (rep.id === state.selectedRegionId) {
+      if (rep.id === selectedId) {
         const glowR = (4 + Math.sqrt(totalWasteGW) * 5) * birthT;
         ctx.save();
         ctx.globalAlpha = repAlpha * 0.9;
@@ -1182,7 +1227,7 @@ export async function mountGlobe(canvas, initial) {
 
   canvas.addEventListener("pointermove", (event) => {
     if (!pointerPositions.has(event.pointerId)) {
-      if (!usesG1()) hoverAt(event);
+      hoverAt(event);
       return;
     }
     pointerPositions.set(event.pointerId, [event.clientX, event.clientY]);
@@ -1314,11 +1359,13 @@ export async function mountGlobe(canvas, initial) {
     // Skip if we just exited a pinch — the finger lift is not a tap.
     if (onRegionClick && traveled < CLICK_MAX_TRAVEL_PX && event.type === "pointerup" && !suppressNextClick) {
       const hit = hitTestRegion(event.clientX, event.clientY);
-      onRegionClick(hit, { clientX: event.clientX, clientY: event.clientY });
       const hitId = hit ? (Array.isArray(hit) ? hit[0].id : hit.id) : null;
       // Track selection for visual highlight; the rich tooltip is owned by
-      // mountRegionTooltip() (callback passed in via onRegionClick).
+      // mountRegionTooltip() (callback passed in via onRegionClick). A second
+      // click on the selected pillar deselects it, and the page gets null so
+      // its card closes with the ring.
       state.selectedRegionId = hitId === state.selectedRegionId ? null : hitId;
+      onRegionClick(state.selectedRegionId ? hit : null, { clientX: event.clientX, clientY: event.clientY });
       render();
     }
     suppressNextClick = false;
@@ -1330,7 +1377,7 @@ export async function mountGlobe(canvas, initial) {
     if ((state.dragging || isPinching) && event.buttons === 0) {
       releasePointer(event);
     }
-    if (!usesG1() && !pointerPositions.has(event.pointerId)) hoverAt(null);
+    if (!pointerPositions.has(event.pointerId)) hoverAt(null);
   });
 
   // Scroll-wheel zoom (desktop trackpad + mouse wheel).
@@ -1359,6 +1406,10 @@ export async function mountGlobe(canvas, initial) {
       zoomDark(Math.pow(0.997, Math.max(-100, Math.min(100, px))), event.clientX, event.clientY);
       return;
     }
+    // C2: the globe sits in the page's first panel, so a plain wheel scrolls
+    // the page; Ctrl/Cmd + wheel (and a trackpad pinch) zooms. In the
+    // full-screen explorer there is no page to scroll, so any wheel zooms.
+    if (C2 && !state.exploring && !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
     // Normalise delta across deltaMode values (0=pixels, 1=lines, 2=pages).
     // Cap page-mode at 200 pixel-equivalent to avoid a single event zooming
@@ -1416,7 +1467,7 @@ export async function mountGlobe(canvas, initial) {
         // Cap delta to 50ms: prevents GC pauses / scheduling hiccups from
         // producing a visible jump in rotation angle.
         const dt = Math.min(now - lastFrameTs, 50);
-        const step = 0.03 * (dt / 16);
+        const step = (G1_LOOK.spinDegPerSec * dt) / 1000;
         state.rotation[0] = wrapLongitude(state.rotation[0] + step);
       }
       render();
@@ -1456,12 +1507,15 @@ export async function mountGlobe(canvas, initial) {
       // Everywhere, "Now" follows the wall clock, which moves the sun 0.004
       // deg a second: a redraw every frame for that would be all cost, so
       // ticks under 15 s of clock time wait. Every other change (mode,
-      // follow, data) draws at once, and G1 keeps its own loop.
+      // follow, data) draws at once. G1 keeps its own loop: while it runs, a
+      // clock tick only sets the hour for the loop's next frame, so G1 draws
+      // once per frame (30 fps on phones), not twice.
       const clockOnly = Object.keys(next).every((k) => k === "utcHour" || (k === "mode" && next.mode === state.mode));
       const prev = lastDrawnHour;
       if (next.follow === true) state.lonShift = 0;
       Object.assign(state, next);
       if ("follow" in next) viewChanged();
+      if (clockOnly && usesG1() && rafId != null) return;
       if (clockOnly && next.utcHour != null && prev != null && !usesG1()) {
         if (phoneStill() && Math.floor(next.utcHour) === Math.floor(prev)) return;
         if (Math.abs(next.utcHour - prev) < 1 / 240) return;
