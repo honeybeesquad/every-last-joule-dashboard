@@ -794,11 +794,22 @@ export async function mountGlobe(canvas, initial) {
   }
 
   // Hover (mouse only) hands the region to the page, which opens the detail
-  // card (region-tooltip.js); a tap selects instead.
+  // card (region-tooltip.js); a tap selects instead. G1 hands over what its
+  // click hit-test finds: a region, or the regions of a stacked pillar.
   let hoverId = null;
   function hoverAt(event) {
     if (typeof initial.onRegionHover !== "function") return;
-    const hit = event && event.pointerType === "mouse" ? hitMark(event.clientX, event.clientY) : null;
+    const mouse = event && event.pointerType === "mouse";
+    if (usesG1()) {
+      const hit = mouse ? hitTestRegion(event.clientX, event.clientY) : null;
+      const id = hit ? (Array.isArray(hit) ? hit.map((r) => r.id).join("+") : hit.id) : null;
+      canvas.style.cursor = id ? "pointer" : "";
+      if (id === hoverId) return;
+      hoverId = id;
+      initial.onRegionHover(hit, event ? { clientX: event.clientX, clientY: event.clientY } : null);
+      return;
+    }
+    const hit = mouse ? hitMark(event.clientX, event.clientY) : null;
     const id = hit?.id ?? null;
     canvas.style.cursor = id ? "pointer" : "";
     if (id === hoverId) return;
@@ -1198,7 +1209,7 @@ export async function mountGlobe(canvas, initial) {
 
   canvas.addEventListener("pointermove", (event) => {
     if (!pointerPositions.has(event.pointerId)) {
-      if (!usesG1()) hoverAt(event);
+      hoverAt(event);
       return;
     }
     pointerPositions.set(event.pointerId, [event.clientX, event.clientY]);
@@ -1346,7 +1357,7 @@ export async function mountGlobe(canvas, initial) {
     if ((state.dragging || isPinching) && event.buttons === 0) {
       releasePointer(event);
     }
-    if (!usesG1() && !pointerPositions.has(event.pointerId)) hoverAt(null);
+    if (!pointerPositions.has(event.pointerId)) hoverAt(null);
   });
 
   // Scroll-wheel zoom (desktop trackpad + mouse wheel).
@@ -1476,12 +1487,15 @@ export async function mountGlobe(canvas, initial) {
       // Everywhere, "Now" follows the wall clock, which moves the sun 0.004
       // deg a second: a redraw every frame for that would be all cost, so
       // ticks under 15 s of clock time wait. Every other change (mode,
-      // follow, data) draws at once, and G1 keeps its own loop.
+      // follow, data) draws at once. G1 keeps its own loop: while it runs, a
+      // clock tick only sets the hour for the loop's next frame, so G1 draws
+      // once per frame (30 fps on phones), not twice.
       const clockOnly = Object.keys(next).every((k) => k === "utcHour" || (k === "mode" && next.mode === state.mode));
       const prev = lastDrawnHour;
       if (next.follow === true) state.lonShift = 0;
       Object.assign(state, next);
       if ("follow" in next) viewChanged();
+      if (clockOnly && usesG1() && rafId != null) return;
       if (clockOnly && next.utcHour != null && prev != null && !usesG1()) {
         if (phoneStill() && Math.floor(next.utcHour) === Math.floor(prev)) return;
         if (Math.abs(next.utcHour - prev) < 1 / 240) return;
