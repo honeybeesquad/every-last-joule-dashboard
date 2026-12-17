@@ -8,7 +8,7 @@
 No site, tier, golden, loader or data-file change in this entry's PR.
 
 - **Decided.** Simon chose direction C2, "Poster with the globe", after two rounds on the design canvas: full-width night, gold, cyan and cream panels around the whole G1 globe, as one look in place of the light (Almanac) and dark (Horizon) modes.
-- **Plan.** `docs/superpowers/plans/2026-12-17-c2-redesign.md` is the active plan: four PRs (home page, sharing, region pages with live figures, doc pages and clean-up). None is built.
+- **Plan.** `docs/superpowers/plans/2026-12-17-c2-redesign.md` is the active plan: four PRs (home page; sharing; region pages with live figures and link previews; doc pages and clean-up). None has merged yet.
 - **Reference.** `docs/design/c2/` holds the seven approved boards as standalone pages and JPEG previews. Their figures are the 16 Dec 2026 09:00 UTC snapshot, typed in by hand.
 
 ## Relay data unblocked; stuck automation PRs now raise an alert (2026-12-17)
