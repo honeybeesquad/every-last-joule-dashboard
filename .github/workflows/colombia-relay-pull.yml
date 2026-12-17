@@ -119,20 +119,11 @@ jobs:
           set -euo pipefail
           BRANCH="automation/relay-pull"
 
-          git add data/historical/colombia-vertimientos-daily.csv \
-                  data/historical/india-rajasthan-gen-daily.csv \
-                  data/historical/india-gujarat-gen-daily.csv \
-                  data/historical/india-tamil-nadu-gen-daily.csv \
-                  data/historical/india-andhra-pradesh-gen-daily.csv \
-                  data/historical/india-maharashtra-gen-daily.csv \
-                  data/historical/india-gujarat-nldc-curtailed-daily.csv \
-                  data/historical/india-nldc-remc-vre-daily.csv \
-                  data/historical/peru-coes-per-plant.csv \
-                  data/historical/puerto-rico-genera.csv \
-                  data/historical/argentina-cammesa.csv \
-                  data/historical/mexico-generacion.csv \
-                  data/historical/abed-heartbeat.json \
-                  2>/dev/null || true
+          # Stage the directory, not a list of files. The list had drifted: it
+          # named 5 of the 19 India state files copied above, so the other 14
+          # could never be committed. The checkout is fresh, so only files the
+          # previous step wrote can differ here.
+          git add data/historical/
 
           if git diff --cached --quiet; then
             echo "No new rows — nothing to commit."
