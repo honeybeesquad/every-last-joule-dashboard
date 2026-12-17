@@ -3962,6 +3962,7 @@ body:has(.c2-home) { max-width: none; }
   box-shadow: 0 12px 32px var(--c2-shadow);
 }
 .c2-share-menu[hidden] { display: none; }
+.c2-home .c2-share-menu { --c2-ring: var(--c2-cream); }
 .c2-share-menu :is(button, a) {
   display: flex;
   align-items: center;
