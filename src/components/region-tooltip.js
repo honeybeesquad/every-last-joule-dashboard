@@ -1,5 +1,6 @@
 import { regionGWAtHour, generationGWAtHour } from "../lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
+import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
 
 /**
@@ -285,12 +286,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
   // `lastUpdated` (e.g. "2024", "2024-Q1", or an ISO string) so the badge
   // tells the reader the data year without misrepresenting it as a fresh fetch.
   function vintageLabel(data) {
-    const raw = data?.lastUpdated;
-    if (typeof raw === "string" && raw.length >= 4) {
-      const yearMatch = raw.match(/^(\d{4})/);
-      if (yearMatch) return yearMatch[1];
-    }
-    return null;
+    return vintageYear(data?.lastUpdated);
   }
 
   // Tier-aware freshness badge.

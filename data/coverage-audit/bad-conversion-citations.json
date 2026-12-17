@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 563,
+  "totalValidationDocs": 561,
   "docsCitingBadConversionCheck": 7,
-  "docsNotCiting": 556,
-  "pctCited": 1.24,
+  "docsNotCiting": 554,
+  "pctCited": 1.25,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -2470,16 +2470,6 @@
     },
     {
       "file": "south-sudan.md",
-      "cited": false,
-      "matchedPatterns": []
-    },
-    {
-      "file": "spa-solar.md",
-      "cited": false,
-      "matchedPatterns": []
-    },
-    {
-      "file": "spa-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
