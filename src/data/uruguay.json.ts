@@ -3,9 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "url";
-import { fetchText } from "../lib/fetch.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
-import { withFallback } from "../lib/resilient.js";
+import { fetchBytes as fetchBytesWithAbort, fetchText } from "../lib/fetch.js";
+import { softStopMs } from "../lib/loader-deadline.js";
+import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "../lib/profile.js";
+import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
 const REGION_ID = "uruguay";
@@ -20,7 +21,8 @@ const RESTRICTIONS_URL = "https://www.adme.com.uy/panelControl/ro_excel.php";
  * The primary path through `info_consignas.php` parses live and is preferred;
  * this set only kicks in on parse failure. Refresh by:
  *   curl https://www.adme.com.uy/info_consignas.php | grep -oE 'consignas_[a-z0-9_-]+' | sort -u
- * and reconciling against this set. Last refreshed: 2026-04-29.
+ * and reconciling against this set. Last refreshed: 2026-04-29; Juan Pablo Terra and
+ * El Naranjal added 2026-11-21 from the 2026-09 workbook's header.
  */
 export const FALLBACK_RENEWABLE_PLANTS = new Set([
   "18 de julio",
@@ -38,10 +40,12 @@ export const FALLBACK_RENEWABLE_PLANTS = new Set([
   "cuchilla del peralta i",
   "del litoral",
   "dicano",
+  "el naranjal", // solar, Salto; in the 2026-09 workbook, missing from the 2026-04-29 list
   "engraw export & import co",
   "fenima",
   "florida i",
   "florida ii",
+  "juan pablo terra", // UTE wind, Artigas; second-largest restricted plant in 2026-09, missing from the 2026-04-29 list
   "julieta",
   "kiyu",
   "la jacinta",
@@ -103,13 +107,16 @@ function decodeHtml(value: string): string {
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
 }
 
-function normalizePlantName(value: string): string {
+export function normalizePlantName(value: string): string {
   return decodeHtml(value)
     .replace(/<[^>]*>/g, " ")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\bp\s*\.?\s*e\s*\.?/gi, "")
-    .replace(/\bp\s*\.?\s*f\s*\.?/gi, "")
+    // "P.E." / "P. E." / "PE" (parque eólico) and "P.F." (parque fotovoltaico) as
+    // whole words only: until 2026-11-21 these also ate the "Pe" of "Peralta"
+    // and "Petilcoran", so fallback names never matched those columns.
+    .replace(/\bp\s*\.\s*[ef]\b\s*\.?/gi, "")
+    .replace(/\bp[ef](?![a-z])/gi, "")
     .replace(/\beolico\b/gi, "")
     .replace(/\bsolar\b/gi, "")
     .replace(/\s+/g, " ")
@@ -199,6 +206,53 @@ function parseUruguayLocalHour(value: string): string | null {
   )).toISOString();
 }
 
+const ZIP_LOCAL_HEADER = [0x50, 0x4b, 0x03, 0x04]; // "PK\x03\x04"
+
+/**
+ * ADME's `ro_excel.php` runs with PHP `display_errors` on: every response is
+ * `text/html`, 6–12 MB of PHP warnings, then the xlsx bytes. Probed from a NZ
+ * residential network on 2026-11-21 (GET is the only method it accepts; no
+ * header or parameter turns the warnings off). Returns the xlsx from the first
+ * zip local-file header, and the warning text before it.
+ */
+export function splitAdmeWorkbookResponse(body: Uint8Array): { xlsx: Uint8Array; prefix: string } {
+  for (let i = 0; i + 3 < body.length; i++) {
+    if (body[i] === ZIP_LOCAL_HEADER[0] && body[i + 1] === ZIP_LOCAL_HEADER[1]
+      && body[i + 2] === ZIP_LOCAL_HEADER[2] && body[i + 3] === ZIP_LOCAL_HEADER[3]) {
+      // The whole prefix: the `$valores` warning can come after megabytes of others.
+      return { xlsx: body.subarray(i), prefix: new TextDecoder("latin1").decode(body.subarray(0, i)) };
+    }
+  }
+  throw new Error("ADME restrictions response held no xlsx (no zip signature)");
+}
+
+/**
+ * A month ADME has not yet filled in still gets a workbook, with every plant
+ * column at zero, and the warnings in front of it name `$valores` (2026-10 and
+ * 2026-11 on 2026-11-21, while 2026-09 and earlier warned only of missing
+ * array keys). The control panel's `ultimo_mes` names such a month, so it is
+ * not a reliable latest-published month.
+ */
+export function isUnpublishedAdmeMonth(prefix: string): boolean {
+  return /Undefined variable \$valores/.test(prefix);
+}
+
+/**
+ * True when every plant cell in the workbook is zero or blank: the shape of a
+ * month ADME has not filled in (all 127 columns, all 744 hours, for 2026-10).
+ * A published month has non-zero cells somewhere (1,219 in 2026-09), so this
+ * backs up the `$valores` signal should ADME turn its warnings off.
+ */
+export function isEmptyAdmeWorkbook(zipBytes: Uint8Array): boolean {
+  const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
+  const rows = parseWorksheet(unzipText(zipBytes, "xl/worksheets/sheet1.xml"), sharedStrings);
+  for (const [rowNumber, row] of rows) {
+    if (rowNumber === 1) continue;
+    for (const [col, value] of row) if (col > 0 && parseNumber(value) !== 0) return false;
+  }
+  return true;
+}
+
 export function parseAdmeRestrictionsXlsx(zipBytes: Uint8Array, renewablePlants: Set<string>): CurtailmentPoint[] {
   const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
   const rows = parseWorksheet(unzipText(zipBytes, "xl/worksheets/sheet1.xml"), sharedStrings);
@@ -226,6 +280,10 @@ export function parseAdmeRestrictionsXlsx(zipBytes: Uint8Array, renewablePlants:
   return points.sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
+function previousMonth({ year, month }: { year: number; month: number }): { year: number; month: number } {
+  return month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+}
+
 function latestCompleteMonth(controlPanelHtml: string): { year: number; month: number } {
   const years = Array.from(controlPanelHtml.matchAll(/name="ultimo_anio"\s+value="(\d{4})"/g)).map((m) => Number(m[1]));
   const months = Array.from(controlPanelHtml.matchAll(/name="ultimo_mes"\s+value="(\d{1,2})"/g)).map((m) => Number(m[1]));
@@ -234,20 +292,15 @@ function latestCompleteMonth(controlPanelHtml: string): { year: number; month: n
   );
   if (pairs.length === 0) {
     const now = new Date();
-    return { year: now.getUTCFullYear(), month: now.getUTCMonth() };
+    // The month before this one, 1-based (getUTCMonth is 0-based, so 0 means January → last December).
+    const m = now.getUTCMonth();
+    return m === 0 ? { year: now.getUTCFullYear() - 1, month: 12 } : { year: now.getUTCFullYear(), month: m };
   }
   return pairs.sort((a, b) => (b.year - a.year) || (b.month - a.month))[0];
 }
 
-function lastThirtyDays(points: CurtailmentPoint[]): CurtailmentPoint[] {
-  const latestMs = Math.max(...points.map((p) => new Date(p.utcTimestamp).getTime()).filter(Number.isFinite));
-  if (!Number.isFinite(latestMs)) return [];
-  const startMs = latestMs - 30 * 24 * 3600 * 1000;
-  return points.filter((p) => new Date(p.utcTimestamp).getTime() > startMs);
-}
-
 export function buildUruguayRegionData(points: CurtailmentPoint[], sourceNote: string): RegionData {
-  const window = lastThirtyDays(points);
+  const window = trailingDays(points, 30);
   if (window.length === 0) throw new Error("ADME restrictions workbook contained no parseable hourly rows");
   const lastUpdated = window.at(-1)?.utcTimestamp ?? new Date().toISOString();
   return {
@@ -263,24 +316,68 @@ export function buildUruguayRegionData(points: CurtailmentPoint[], sourceNote: s
   };
 }
 
-async function fetchBytes(url: string): Promise<Uint8Array> {
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } });
-  if (!res.ok) throw new Error(`ADME workbook HTTP ${res.status} for ${url}`);
-  return new Uint8Array(await res.arrayBuffer());
+/**
+ * Per-request cap on an ADME workbook. ADME builds each 6–12 MB response on
+ * the fly (PHP warnings ahead of the workbook): standalone it answers in
+ * 2–3 s, but in the production build of 2026-11-22 07:10 UTC the first
+ * request passed the old flat 40 s cap and the region fell back to its May
+ * snapshot.
+ */
+export const ADME_REQUEST_CAP_MS = 90_000;
+
+/**
+ * When the month walk must stop: at the loader's soft stop (a share of
+ * withFallback's live deadline, counted from when withFallback started the
+ * loader, so the control-panel requests count against it), or 150 s from now
+ * when no deadline is set.
+ */
+export function admeWalkDeadline(budget: LoaderBudget, now = Date.now()): number {
+  return budget.deadlineMs > 0 ? budget.startedAt + softStopMs(budget.deadlineMs) : now + 150_000;
 }
 
-async function run(): Promise<RegionData> {
+/** The timeout for the next workbook request, or null once the walk is out of time. */
+export function admeRequestTimeoutMs(deadline: number, now = Date.now()): number | null {
+  const remaining = deadline - now;
+  return remaining > 0 ? Math.min(remaining, ADME_REQUEST_CAP_MS) : null;
+}
+
+async function fetchWorkbook(url: string, deadline: number): Promise<Uint8Array> {
+  const timeoutMs = admeRequestTimeoutMs(deadline);
+  if (timeoutMs === null) throw new Error(`ADME month walk out of time before ${url}`);
+  const started = Date.now();
+  // The shared fetch helper: withFallback's deadline aborts it, so a request
+  // never outlives the loader.
+  const bytes = await fetchBytesWithAbort(url, { timeoutMs, retries: 0, headers: { "user-agent": "Mozilla/5.0" } });
+  console.warn(`ADME workbook ${(bytes.length / 1e6).toFixed(1)} MB in ${((Date.now() - started) / 1000).toFixed(1)} s: ${url}`);
+  return bytes;
+}
+
+async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() }): Promise<RegionData> {
   const [controlPanelHtml, consignasHtml] = await Promise.all([
     fetchText(CONTROL_PANEL_URL, { timeoutMs: 30000, retries: 1, headers: { "user-agent": "Mozilla/5.0" } }),
     fetchText(INFO_CONSIGNAS_URL, { timeoutMs: 30000, retries: 1, headers: { "user-agent": "Mozilla/5.0" } }),
   ]);
   const latest = latestCompleteMonth(controlPanelHtml);
   const plants = parseAdmeConsignaPlantNames(consignasHtml);
-  for (const name of FALLBACK_RENEWABLE_PLANTS) plants.add(name);
+  // Normalised like the header and the consignas names, or "menafra solar" never meets "Menafra Solar".
+  for (const name of FALLBACK_RENEWABLE_PLANTS) plants.add(normalizePlantName(name));
 
-  const url = `${RESTRICTIONS_URL}?anod=${latest.year}&mesd=${String(latest.month).padStart(2, "0")}&anoh=${latest.year}&mesh=${String(latest.month).padStart(2, "0")}`;
-  const points = parseAdmeRestrictionsXlsx(await fetchBytes(url), plants);
-  return buildUruguayRegionData(points, `ADME control-panel hourly Restricciones Operativas workbook (${latest.year}-${String(latest.month).padStart(2, "0")}); renewable plant columns matched from info_consignas.php and fallback plant registry. Source: ${url}`);
+  // Walk back from the month the control panel names to the newest one ADME
+  // has filled in; three steps covers the two-month lag seen on 2026-11-21.
+  const deadline = admeWalkDeadline(budget);
+  let month = latest;
+  for (let step = 0; step < 4; step++, month = previousMonth(month)) {
+    const mm = String(month.month).padStart(2, "0");
+    const url = `${RESTRICTIONS_URL}?anod=${month.year}&mesd=${mm}&anoh=${month.year}&mesh=${mm}`;
+    const { xlsx, prefix } = splitAdmeWorkbookResponse(await fetchWorkbook(url, deadline));
+    if (isUnpublishedAdmeMonth(prefix) || isEmptyAdmeWorkbook(xlsx)) {
+      console.warn(`ADME ${month.year}-${mm} not published yet; trying the month before`);
+      continue;
+    }
+    const points = parseAdmeRestrictionsXlsx(xlsx, plants);
+    return buildUruguayRegionData(points, `ADME control-panel hourly Restricciones Operativas workbook (${month.year}-${mm}, the newest month ADME has published); renewable plant columns matched from info_consignas.php and fallback plant registry. Source: ${url}`);
+  }
+  throw new Error(`ADME has published no Restricciones Operativas month from ${latest.year}-${String(latest.month).padStart(2, "0")} back four months`);
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

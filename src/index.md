@@ -220,6 +220,8 @@ const regionData = {
   "pjm-solar":   feeds.pjm.solar,
   "spp-wind":    feeds.spp.wind,
   "spp-solar":   feeds.spp.solar,
+  "swpw-wind":   feeds.swpw.wind,
+  "swpw-solar":  feeds.swpw.solar,
   // NYISO — zones D+E (wind-only carve-out) takes 75% of the wind component;
   // remaining 25% stays in nyiso-rest-wind. NYISO Power Trends 2024.
   "nyiso-zones-d-e":  splitRegion(feeds.nyiso.wind, "nyiso-zones-d-e", 0.75, "Zones D+E share (75% of NYISO wind curtailment per Power Trends 2024)"),
@@ -333,9 +335,9 @@ const regionData = {
   // malta reverted live→estimated 2026-05-11; flows from `...statics`.
   montenegro: feeds.entsoe.montenegro,
   "north-macedonia-wind": feeds.entsoe["north-macedonia-wind"],
-  "north-macedonia-solar": feeds.entsoe["north-macedonia-solar"],
+  // north-macedonia-solar and serbia-solar are estimated statics. ENTSO-E no
+  // longer emits them; a lookup here was undefined until the statics spread.
   "serbia-wind": feeds.entsoe["serbia-wind"],
-  "serbia-solar": feeds.entsoe["serbia-solar"],
   "slovakia-wind": feeds.entsoe["slovakia-wind"],
   "slovakia-solar": feeds.entsoe["slovakia-solar"],
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
@@ -436,15 +438,27 @@ const regionData = {
   "india-punjab": feeds.indiaPunjab,
   "india-odisha": feeds.indiaOdisha,
   "india-chhattisgarh": feeds.indiaChhattisgarh,
+  "india-kerala": feeds.indiaKerala,
+  "india-haryana": feeds.indiaHaryana,
+  "india-assam": feeds.indiaAssam,
+  "india-himachal-pradesh": feeds.indiaHimachalPradesh,
+  "india-uttarakhand": feeds.indiaUttarakhand,
+  "india-rest": feeds.indiaRest,
   "pakistan-wind":  feeds.pakistan.wind,
   "pakistan-solar": feeds.pakistan.solar,
   iran: feeds.iran,
   "iraq-mainland": feeds.iraqMainland,
   kurdistan: feeds.kurdistan,
   bangladesh: feeds.bangladesh,
+  guatemala: feeds.guatemala,
+  yukon: feeds.yukon,
+  "el-salvador": feeds.elSalvador,
+  bolivia: feeds.bolivia,
+  nicaragua: feeds.nicaragua,
   mongolia: feeds.mongolia,
   "british-columbia": feeds.britishColumbia,
-  quebec: feeds.quebec,
+  quebec: feeds.quebec.hydro,
+  "quebec-wind": feeds.quebec.wind,
   manitoba: feeds.manitoba,
   saskatchewan: feeds.saskatchewan,
   // Colombia: T1b-CSV loader reads committed XM API data (Britta daily relay).
@@ -504,6 +518,10 @@ const regionData = {
   ...feeds.philippines,
   // OC SENI total generation; supersedes IRENA invented waste in statics.
   ...feeds.dominican,
+  // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
+  ...feeds.edfSei,
+  // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
+  ...feeds.spainIslands,
   "india-grid-india": feeds.indiaGridIndia,
 };
 

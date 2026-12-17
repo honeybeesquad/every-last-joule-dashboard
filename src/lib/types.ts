@@ -135,8 +135,22 @@ export interface RegionData {
    * which publishes wind and solar constrained-off in parallel) compute this
    * ratio from observed volumes so Bahia or Piauí can appear correctly in
    * BOTH the wind and solar hotspot columns proportional to real curtailment.
+   *
+   * On a region with `wasteStatus: "unpublished"` (zero waste) it is the split
+   * of observed renewable GENERATION, used only to colour and bucket the
+   * region; it implies no curtailment mix. `src/data/edf-sei.json.ts` emits it
+   * this way for the five EDF SEI islands.
    */
   fuelShare?: Partial<Record<"solar" | "wind" | "hydro", number>>;
+  /**
+   * Optional per-fuel 24-hour profiles (GW, UTC hours) that sum to `profile`.
+   * Emitted by the mixed-region builders that construct the region from
+   * separate fuel profiles (`buildTypicalMixedRegion`,
+   * `buildChinaMixedRegionFromAnchors`). When present, `fuelShareAtHour` splits
+   * each hour by these profiles (wind and hydro totals match exactly; solar in
+   * local darkness is dropped); otherwise it uses the flat annual `fuelShare`.
+   */
+  fuelProfiles?: Partial<Record<"solar" | "wind" | "hydro", number[]>>;
   /**
    * Confidence tier for the emitted peakGW value. Derived deterministically
    * from the loader's Region.tier and (for statics) the profile kind.

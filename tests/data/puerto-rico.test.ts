@@ -19,16 +19,30 @@ function csvFromHours(n: number): string {
 }
 
 describe("puerto-rico PREPA relay", () => {
-  it("parses the committed CSV without inventing a diurnal from a short lake", () => {
+  // The relay appends to this file every day, so assert only what stays true as
+  // it grows. A row-count ceiling here failed `verify` on every relay PR from
+  // 2026-11-20 (#1680) and held back the other relay feeds with it.
+  it("parses the committed CSV", () => {
     expect(existsSync(CSV_PATH)).toBe(true);
-    const text = readFileSync(CSV_PATH, "utf8");
-    const rows = parsePrepaCsv(text);
+    const rows = parsePrepaCsv(readFileSync(CSV_PATH, "utf8"));
     expect(rows.length).toBeGreaterThanOrEqual(1);
-    expect(rows.length).toBeLessThan(24);
-    expect(rows[0].utcTimestamp).toBe("2026-09-20T11:22:21Z");
-    expect(rows[0].solarMw).toBe(19.78);
-    expect(rows[0].windMw).toBe(1.5);
-    const data = buildPuertoRicoFromCsv(text);
+    expect(rows[0]).toEqual({
+      utcTimestamp: "2026-09-20T11:22:21Z",
+      solarMw: 19.78,
+      windMw: 1.5,
+      systemMw: 2040,
+    });
+  });
+
+  it("does not invent a diurnal from a short lake", () => {
+    // The file's first two rows, as captured on 2026-09-20.
+    const data = buildPuertoRicoFromCsv(
+      [
+        "utc_timestamp,solar_mw,wind_mw,system_mw,source_updated_local,fetched_at_utc",
+        "2026-09-20T11:22:21Z,19.78,1.5,2040,9/20/2026 7:22:21 AM,2026-09-20T11:24:09Z",
+        "2026-09-20T11:28:18Z,19.85,2.3,2015,9/20/2026 7:28:18 AM,2026-09-20T11:30:53Z",
+      ].join("\n"),
+    );
     expect(data.solar.wasteStatus).toBe("unpublished");
     expect(data.wind.wasteStatus).toBe("unpublished");
     expect(data.solar.generationTotalTWh).toBe(0);

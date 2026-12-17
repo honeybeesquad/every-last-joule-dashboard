@@ -1,109 +1,776 @@
 # STATUS — single source of truth for "where is the project right now"
 
-**Last verified against git:** 2026-09-30 (a failed EIA-930 balancing authority is published degraded, not as current zeros, and SPA, which EIA-930 carries as hydro only, is removed: roster 536 → 534, T3 327 → 325, **#1174**; see the entry below). Also 2026-09-30 (`LOADER_FETCH_TIMEOUT_MS=0` now means no per-request timeout, where it aborted every request at once, **#1168**; see the entry below). Also 2026-09-29 (step 3b's first day: six refreshes through the CLI, all green with success pings; three dispatches match the abed clock's timer and rule; Vercel made no git build of `main`; see the step 3b entry below). Also 2026-09-29 (#1155 in production: its first two builds went live with 197 of 530 region records live, as before, and the second logged the prefetch's `deadline 180s, hard cap 300s`; Vercel sets no `LOADER_*` variable; see the loader prefetch entry). Also 2026-09-29 (seventeen statics anchors dropped because each claimed at least the country's recorded generation of its fuel: modelled waste falls 4.45 TWh/yr, 17 regions become unpublished grid markers, no tier moves, and a test keeps every statics anchor below national generation, **#1154**; see the statics-anchor entry below). Also 2026-09-29 (the unwired Nigeria probe, its test and its niggrid backfill script deleted with the owner's approval, **#1152**; see the Nigeria entry below). Also 2026-09-29 (`/region/nigeria` described the unwired Niggrid probe at "~0.05 TWh/yr" while the dashboard serves `statics.json` at 0.5 TWh/yr; the source prose and link now describe the served data and mark its anchor unverified, with the tier and the data unchanged, **#1151**; see the Nigeria entry below). Also 2026-09-29 (the loader prefetch no longer fails or stalls a build on its own errors: an error fails only its loader, the hard cap now stops the loader's whole process group, and `LOADER_DEADLINE_MS=0` means no deadline in the prefetch as it does in the loaders, **#1155**; see the entry below). Also 2026-09-29 (the "HTTP 400" from `ercot-native` in the trial's build logs is a disabled probe that the loader prefetch ran, not lost data: production's ERCOT regions are live through EIA, the ERCOT credentials work but no build needs them now, and the prefetch runs only loaders the site reads, **#1150**; see the entry below). Also 2026-09-29 (step 3b, **#1149**: production deploys through the Vercel CLI from `data-refresh.yml`, on the 3-hourly schedule and on each push to `main` that changes the site; Vercel's own git builds for `main` are off; the fixed 3a trial passed first, 197 of 197 live records and all 19 keyed feeds; see the entry below). Also 2026-09-29 (the ignore step builds a push that changes only site pages or validation records; its `*.md` exclusion matched at any depth; **#1153**, see the entry below). Also 2026-09-29 (step 3 trial's first runs: the CLI build worked, in 7 min, and was not skipped; the comparison failed on a `vercel curl` flag, fixed in **#1147**; see the step 3 trial entry below). Also 2026-09-28 (step 3 trial, **#1145**: production built on Vercel through the CLI without going live, and compared with production; manual only, needs `VERCEL_TOKEN`; see the entry below). Also 2026-09-28 (a refresh clock for `abed`, step 2 of the refresh-pipeline plan, **#1143**: it dispatches a refresh when production is over 3 h 15 min old; runs once installed there, which by 29 Sep it appears to be, see the step 3b entry; see the entry below). Also 2026-09-28 (the refresh alarm moves to Healthchecks.io, off GitHub's scheduler: step 1 of the refresh-pipeline plan, **#1142**, merged; see the entry below). Also 2026-09-28 (sessions merge their own PRs once reviewed and green: `CLAUDE.md` "Merging PRs", **#1140**; see the entry below). Also 2026-09-28 (the #1134 fix in production: a refresh run by hand built the hook deployment of a skipped automation commit, which the old script skipped, the case that froze production; see "After the merge" in the entry below). Also 2026-09-27 (scheduled rebuilds were being skipped: production served one build from 04:42 UTC on 24 Sep to at least 27 Sep while every workflow stayed green, which Vercel's deployment records confirm; fix and freshness alarms merged in **#1134**; see the entry below). Also 2026-09-24 (dark is the default mode: a first visit opens dark whatever the OS prefers; see the entry below). Also 2026-09-24 (no Google Fonts request: `globalStylesheets: []`, and `/privacy` no longer names Google; see the entry below). Also 2026-09-24 (`/privacy` page for the Meta app review; see the entry below). Also 2026-09-24 (dark globe zooms with a plain scroll over it; see the entry below). Also 2026-09-24 (dark timeline ribbon stretches to the dock's width; see the entry below). Also 2026-09-24 (dark globe opens zoomed out, and keeps turning after a drag; see the entry below). Also 2026-09-24 (dark globe zooms out to the whole sphere; see the entry below). Also 2026-09-24 (dark globe zoom, tilt and borders; see the entry below). Also 2026-09-24 (0.5× playback restored as the default speed; see the D4 line in the redesign entry). Also 2026-09-24 (Nightgrid + Daylight: both modes recoloured, set in the brand system's Schibsted Grotesk and IBM Plex Mono, and the mark back in its gold and cyan; stacked on PR 5; see the entry below). Also 2026-09-24 (light/dark redesign PR 5, clean-up: the paper figure's palette renamed from "sunfire" to "embed", four unused faces and dead CSS deleted, the plan archived as shipped; stacked on PR 4; see the entries below). Also 2026-09-24 (light/dark redesign PR 4, tablet and phone in both modes, the globe explorer, the dark bottom sheet and the doc pages' new header, stacked on PR 3; see the entries below). Also 2026-09-24 (light/dark redesign PR 3, dark desktop: the Horizon stage, horizon globe, ribbon and glass dock; PR 1 **#1087** and PR 2 **#1091** merged 2026-09-23; see the entries below). Also 2026-09-23 (light/dark redesign PR 2, light desktop: the Almanac grid, engraved globe and small-multiples timeline; see the entry below). Also 2026-09-23 (light/dark redesign PR 1, theme plumbing: the site's modes are now light (Almanac) and dark (Horizon), with Geist, Geist Mono and Newsreader; see the entries below). Also 2026-09-20 (TSO-grid completeness — `wasteStatus` + unpublished generation grids. Golden T1a 160, T1b 26, T1c 1, T2 22, T3 327, total 536. This is a **grid-completeness** program, distinct from the 2026-06 comprehensiveness waste-depth program. Also 2026-09-20 (brand face site-wide — Schibsted Grotesk became `--font-display` and `--font-body` in both themes; superseded 2026-09-23 by the redesign's faces, see the entries below. Also 2026-09-20 (page-loader brand mark — the loading screen's pulsing bullet is now the animated Spectrum mark; assets generated and committed under `src/brand/`, see the entry below. Also 2026-09-19 (v1.4.0 version DOI `10.5281/zenodo.22837934` recorded after mint. Also 2026-09-19 (v1.4.0 dataset bump — metadata unpinned from v1.3.2; GitHub release `v1.4.0` published. Also 2026-09-18 (paper and methodology reframe on `docs/paper-and-methodology-reframe` — public methodology, DARI essay, Scientific Data drafts, and `docs/dari/paper.html` now describe live HEAD: 459 regions, renewables only. Also 2026-09-15 (Rajasthan source label now names CEA×Ember 6.3 TWh vs RRVPNL PDF 0.052 TWh — issue #964; Colombia vertimientos CSV current through 2026-09-13, #620 closed. Also 2026-09-14 (tier-count prose gated — `ci:tier-count-docs` **#1003** covers the four documents #981 did not, and fixed `live-data-paths.md`'s 66-vs-160 T1a claim; see the entry below. Also 2026-09-11 (public copy rewrite **#968** — Claudish slogans gone from About/dashboard/paper; live site says 459 regions, renewables-only. See the Copy entry below. Also 2026-09-10 (secret rotation — EIA key rotated and SEC-1 closed; ENTSO-E token deliberately deferred while the Transparency Platform migration is unstable; see the "Secret rotation" entry below). Also 2026-09-10 (loader prefetch + deadline — Vercel builds were serial and uncapped; see the "Build time" entry below. Also 2026-09-10 (globe overlay + paper figure — **#966**). Also 2026-09-06 (curtailment-share metric + units toggle - the dashboard can now express curtailment as a share of generation, but only for the 22 region ids where that is not circular; see the "Curtailment share" entry below. Also 2026-09-06 (Cyprus - a four-month-old decorative TSOC probe replaced with a measured ENTSO-E shape, and PR #280's solar→wind flip disproved; see the Cyprus entry below. Also 2026-09-06 (loader registry - the positional loader wiring that caused the 3-month rotation is gone; both pages now derive their fetch list and payload record from one keyed registry, `src/lib/data-loaders.js`. See the "Loader registry" entry below. Also 2026-09-06 (AEMO per-plant emission gap - 7 of the 10 named plants were being dropped by a noise floor and a 12x energy-unit error; see the 2026-09-06 entry below. Also 2026-09-06 (embed/globe production break - a missing comma killed the paper iframe, and a 3-month-old loader-order rotation was serving six regions the wrong data on the live dashboard too; see the 2026-09-06 entry below. Previously 2026-09-05 (zero-allowlist expiry review - CI had failed every run since 2026-09-01 on an expired review gate, not on breakage; see the 2026-09-05 entry below. Previously 2026-08-20 (honesty / data-label fixes — see the 2026-08-20 entry below: T3-modelled regions no longer stamped `live` [PR #812]; Mexico profile now integrates to its anchor; paper `sourceStatus` description corrected. Earlier 2026-08-19 sweep: the rolling Parquet history was never a time series (**PR #787**), South Africa dead on a stale Eskom URL (**PR #785**), health-alert allowlist incomplete (**PR #784**), `abed` XM capture failing nightly since 2026-08-09 (**PR #786**). Germany creds are **resolved** — they have been in Vercel Production since 2026-08-01. Colombia vertimientos CSV is current through 2026-09-13 ([#620](https://github.com/honeybeesquad/every-last-joule-dashboard/issues/620) closed 2026-08-19; last pull **#1009**); the EIA key was **rotated 2026-09-10** (**#975**, SEC-1 closed) and no longer does. Previously 2026-07-17: ENTSO-E token 401 fixed, NZ hydro **#470**, Node 20→24 **#487**. Previously 2026-06-25: **#313** Germany measured curtailment; Spain ESIOS parked. Previously: 2026-06-24 data-accuracy sprint #290–#298 + comprehensiveness program #301/#305/#306; #163/#149; #128–#132)))))
+**Last verified against git:** 2026-12-18 (a failed EIA-930 balancing authority is published degraded, not as current zeros, and SPA, which EIA-930 carries as hydro only, is removed: golden T3 336 → 334, total 549 → 547, **#1174**; see the entry below). Also 2026-12-17 (relay data unblocked and stuck automation PRs alert, **#1952**; see the entry below). Also 2026-11-22 (Atacama: the CEN daily-PDF path now runs in Vercel builds, with pdf.js replacing the missing `pdftotext` binary; production moves from the August monthly XLSX, about 0.158 TWh/30d, to the daily reports, about 0.586 TWh for 21 Oct to 20 Nov; no tier change. See the entry below). Also 2026-11-22 (Uruguay live in production: the first build after #1701 (08:01 UTC, `dpl_A9E2TdAh3rUyb8sWu56wHkEfnWgj`) fetched ADME's 2026-09 workbook in 2.3 s with no fallback; the committed snapshot and magnitude baseline move from the frozen May zero to 0.0132 TWh/30d, and the zero-allowlist entry is removed. See the entry below). Earlier 2026-11-22 (Uruguay still on its May snapshot in production after #1689: the ADME workbook request hit its flat 40 s cap in the 07:10 UTC build; the month walk now runs to the loader's soft stop with a 90 s cap per request. No data or tier change by itself. See the entry below). Also 2026-11-22 (SPP West: `swpw-wind` / `swpw-solar` move from estimated to live on the SWPW rows of the same SPP VER Curtailments report, with EIA-930 SWPW generation attached in production; golden T1a 160→162, T3 338→336, total 549; about +0.023 TWh/30d. See the entry below). Also 2026-11-21 (SPP wind and solar on measured curtailment from SPP's VER Curtailments report, replacing EIA × a flat 4% / 3%; the 30-day total rises from about 0.38 to about 0.98 TWh; no tier change. See the entry below). Also 2026-11-21 (CAISO back on measured curtailment from the Daily Renewable Report, replacing the EIA × flat-rate fallback it had served since about May; similar November total, no tier change. See the entry below). Also 2026-11-21 (Uruguay's ADME loader skips the PHP warnings in front of the workbook and steps back past unpublished months; restores live data, no tier change. See the entry below). Also 2026-11-21 (Japan Tohoku's host stopped resolving; the loader now stops at the first DNS failure instead of spending 75 s; no data change. See the entry below). Also 2026-11-21 (ENTSO-E retries a failed zone once before falling back to its June last-good record; no data change. See the entry below). Also 2026-11-21 (`germany-amprion-wind` / `-solar` zero-allowlist entries removed ahead of their 2026-12-25 expiry: both carry signal in every production build since September; no data change. See the CI entry below). Also 2026-11-21 (CI red since 2026-11-20 on the expired `japan-chubu` zero-allowlist entry; entry removed and the committed snapshot refreshed from production, no data, tier or count change. See the entry below). Also 2026-11-19 (EDF SEI loader falls back per island instead of all five at once; no data, tier or count change. See the EDF SEI entry). Also 2026-11-19 (Inner Mongolia moves to the full-year 2024 Mengxi rate, 93.7% / 93.7%, from Jan–Nov 95.4% / 94.7%: +4.356 TWh/yr, no tier move; see the entry below). Also 2026-11-18 (EDF SEI island grids: Corsica added, Réunion / Guadeloupe / Martinique / French Guiana wired to EDF SEI real-time generation; waste unpublished; T3 337→338, total 548→549. See the entry below). Also 2026-11-18 (Bolivia CNDC 15-minute solar generation wired, waste unpublished; 0.1 TWh/yr modelled static dropped with sign-off; no tier move; see the Bolivia entry below). Also 2026-11-18 (El Salvador UT hourly solar generation wired, waste unpublished; 0.2 TWh/yr modelled static dropped with sign-off; no tier move; see the El Salvador entry below). Also 2026-11-18 (Yukon Energy hourly generation wired, waste unpublished, no tier move; see the Yukon entry below). Also 2026-11-19 (/history Figure 4 y-axis ticks read 12.5 and 37.5, not 13 and 38, on branch `fix/history-axis-tick-precision` - **#1090**; chart code only, see the entry below). Also 2026-11-19 (doc pages keep one 18px phone gutter, not three: CSS only, no data change; see the entry below). Also 2026-11-19 (Light globe needles rise from the ground, #1111, UI only; see its entry below). Also 2026-11-19 (Guatemala AMM hourly solar generation wired, waste unpublished, no tier move; see the Guatemala entry below). Also 2026-11-19 (Spain island systems on REE REData daily generation: `canary-islands-wind`, `canary-islands-solar` and `balearic-islands-solar` added as T3 generation-only regions, waste unpublished, no mainland rate borrowed. Golden T3 334→337 / total 545→548, T1/T2 unchanged, not T1a. See the Spain island systems entry below). Also 2026-11-18 (Quebec on Hydro-Québec open data plus `quebec-wind`, golden T3 333→334 / total 544→545; see the entry below). Also 2026-11-18 (roster probe: ten uncollected grids plus Faroe re-checked; five publish generation, none publishes curtailment. No tier move. See the roster probe entry below). Also 2026-11-18 (Inner Mongolia source labels corrected to a Mengxi-only rate; no data change). Also 2026-11-18 (`qatar` and `kuwait` added as unpublished TSO-grid markers, golden T3 331→333 / total 542→544, no waste figure; Inner Mongolia Mengxi/Mengdong split investigated and not done; see the entry below). Also 2026-10-27 (Vercel no longer deploys, or comments on, the `automation/*` PR branches; see the entry below). Also 2026-10-19 (CEA relay pull refuses a gen-daily copy that carries Excel serial 45944 or drops a committed day. No tier move. See the CEA relay guard entry). Also 2026-10-19 (feed honesty: Argentina CAMMESA 5-minute generation, Jordan/Israel/Vietnam waste unpublished, flat solar profiles kept, Mexico relay freshness. No tier moves. See the feed-honesty entry below). Also 2026-10-19 (Bangalore NLDC relay: droplet cron at 02:00 UTC pushes Gujarat T2 CSVs into `every-last-joule-data-relay`; `colombia-relay-pull.yml` copies them. No tier move. See the Gujarat NLDC entry). Also 2026-10-19 (`india-rajasthan` T3→T2 on RRVPNL PDF event energy, 0.052 TWh Jan–May 2026 not annualised, golden T2 23→24 / T3 332→331 / total 542, not T1a, stacked on Gujarat T2 already on main. See the Rajasthan T2 entry below). Also 2026-10-19 (`india-gujarat` T3→T2 on Grid-India NLDC REMC daily VRE MU, 1.285 TWh / 601 days ~0.78 TWh/yr annualised, golden T2 22→23 / T3 333→332 / total 542, not T1a. See the Gujarat NLDC entry below). Also 2026-10-19 (India nationwide CEA residual: Kerala, Haryana, Assam, Himachal Pradesh, Uttarakhand and `india-rest` added as T3 official-lead CEA×Ember regions, golden T3 327→333 / total 536→542, not T1a. See the India CEA entry below). Also 2026-10-19 (India CEA coverage: the 12 dashboard states plus an Eastern residual now have header-aware gen-re CSVs through 2026-10-15; a 2025-10-14 Excel serial-date parse error that added ~46 TWh of fake solar to every existing state sheet is repaired; Karnataka/MP/TG/UP/Punjab/Odisha/Chhattisgarh exit the no-CSV T3 stubs; Grid-India sums all 12 sheets; india-east no longer double-counts Odisha. No tier moves. See the India CEA entry below). Also 2026-10-01 (error messages from `src/lib/fetch.ts` no longer quote a keyed URL's credential: a failed EIA, ENTSO-E or KPX request put its key into the build log and, for South Korea, a served note, and `redactUrl` now masks it at the source, **#1179**; see the entry below). Also 2026-09-30 (the ENTSO-E loader stops at 90% of `withFallback`'s deadline and returns the zones it fetched, falling back zone by zone for the rest, and a failed request no longer passes for an empty answer, **#1173**; see the entry below). Also 2026-09-30 (`LOADER_FETCH_TIMEOUT_MS=0` now means no per-request timeout, where it aborted every request at once, **#1168**; see the entry below). Also 2026-09-29 (step 3b's first day: six refreshes through the CLI, all green with success pings; three dispatches match the abed clock's timer and rule; Vercel made no git build of `main`; see the step 3b entry below). Also 2026-09-29 (#1155 in production: its first two builds went live with 197 of 530 region records live, as before, and the second logged the prefetch's `deadline 180s, hard cap 300s`; Vercel sets no `LOADER_*` variable; see the loader prefetch entry). Also 2026-09-29 (seventeen statics anchors dropped because each claimed at least the country's recorded generation of its fuel: modelled waste falls 4.45 TWh/yr, 17 regions become unpublished grid markers, no tier moves, and a test keeps every statics anchor below national generation, **#1154**; see the statics-anchor entry below). Also 2026-09-29 (the unwired Nigeria probe, its test and its niggrid backfill script deleted with the owner's approval, **#1152**; see the Nigeria entry below). Also 2026-09-29 (`/region/nigeria` described the unwired Niggrid probe at "~0.05 TWh/yr" while the dashboard serves `statics.json` at 0.5 TWh/yr; the source prose and link now describe the served data and mark its anchor unverified, with the tier and the data unchanged, **#1151**; see the Nigeria entry below). Also 2026-09-29 (the loader prefetch no longer fails or stalls a build on its own errors: an error fails only its loader, the hard cap now stops the loader's whole process group, and `LOADER_DEADLINE_MS=0` means no deadline in the prefetch as it does in the loaders, **#1155**; see the entry below). Also 2026-09-29 (the "HTTP 400" from `ercot-native` in the trial's build logs is a disabled probe that the loader prefetch ran, not lost data: production's ERCOT regions are live through EIA, the ERCOT credentials work but no build needs them now, and the prefetch runs only loaders the site reads, **#1150**; see the entry below). Also 2026-09-29 (step 3b, **#1149**: production deploys through the Vercel CLI from `data-refresh.yml`, on the 3-hourly schedule and on each push to `main` that changes the site; Vercel's own git builds for `main` are off; the fixed 3a trial passed first, 197 of 197 live records and all 19 keyed feeds; see the entry below). Also 2026-09-29 (the ignore step builds a push that changes only site pages or validation records; its `*.md` exclusion matched at any depth; **#1153**, see the entry below). Also 2026-09-29 (step 3 trial's first runs: the CLI build worked, in 7 min, and was not skipped; the comparison failed on a `vercel curl` flag, fixed in **#1147**; see the step 3 trial entry below). Also 2026-09-28 (step 3 trial, **#1145**: production built on Vercel through the CLI without going live, and compared with production; manual only, needs `VERCEL_TOKEN`; see the entry below). Also 2026-09-28 (a refresh clock for `abed`, step 2 of the refresh-pipeline plan, **#1143**: it dispatches a refresh when production is over 3 h 15 min old; runs once installed there, which by 29 Sep it appears to be, see the step 3b entry; see the entry below). Also 2026-09-28 (the refresh alarm moves to Healthchecks.io, off GitHub's scheduler: step 1 of the refresh-pipeline plan, **#1142**, merged; see the entry below). Also 2026-09-28 (sessions merge their own PRs once reviewed and green: `CLAUDE.md` "Merging PRs", **#1140**; see the entry below). Also 2026-09-28 (the #1134 fix in production: a refresh run by hand built the hook deployment of a skipped automation commit, which the old script skipped, the case that froze production; see "After the merge" in the entry below). Also 2026-09-27 (scheduled rebuilds were being skipped: production served one build from 04:42 UTC on 24 Sep to at least 27 Sep while every workflow stayed green, which Vercel's deployment records confirm; fix and freshness alarms merged in **#1134**; see the entry below). Also 2026-09-24 (dark is the default mode: a first visit opens dark whatever the OS prefers; see the entry below). Also 2026-09-24 (no Google Fonts request: `globalStylesheets: []`, and `/privacy` no longer names Google; see the entry below). Also 2026-09-24 (`/privacy` page for the Meta app review; see the entry below). Also 2026-09-24 (dark globe zooms with a plain scroll over it; see the entry below). Also 2026-09-24 (dark timeline ribbon stretches to the dock's width; see the entry below). Also 2026-09-24 (dark globe opens zoomed out, and keeps turning after a drag; see the entry below). Also 2026-09-24 (dark globe zooms out to the whole sphere; see the entry below). Also 2026-09-24 (dark globe zoom, tilt and borders; see the entry below). Also 2026-09-24 (0.5× playback restored as the default speed; see the D4 line in the redesign entry). Also 2026-09-24 (Nightgrid + Daylight: both modes recoloured, set in the brand system's Schibsted Grotesk and IBM Plex Mono, and the mark back in its gold and cyan; stacked on PR 5; see the entry below). Also 2026-09-24 (light/dark redesign PR 5, clean-up: the paper figure's palette renamed from "sunfire" to "embed", four unused faces and dead CSS deleted, the plan archived as shipped; stacked on PR 4; see the entries below). Also 2026-09-24 (light/dark redesign PR 4, tablet and phone in both modes, the globe explorer, the dark bottom sheet and the doc pages' new header, stacked on PR 3; see the entries below). Also 2026-09-24 (light/dark redesign PR 3, dark desktop: the Horizon stage, horizon globe, ribbon and glass dock; PR 1 **#1087** and PR 2 **#1091** merged 2026-09-23; see the entries below). Also 2026-09-23 (light/dark redesign PR 2, light desktop: the Almanac grid, engraved globe and small-multiples timeline; see the entry below). Also 2026-09-23 (light/dark redesign PR 1, theme plumbing: the site's modes are now light (Almanac) and dark (Horizon), with Geist, Geist Mono and Newsreader; see the entries below). Also 2026-09-20 (TSO-grid completeness — `wasteStatus` + unpublished generation grids. Golden T1a 160, T1b 26, T1c 1, T2 22, T3 327, total 536. This is a **grid-completeness** program, distinct from the 2026-06 comprehensiveness waste-depth program. Also 2026-09-20 (brand face site-wide — Schibsted Grotesk became `--font-display` and `--font-body` in both themes; superseded 2026-09-23 by the redesign's faces, see the entries below. Also 2026-09-20 (page-loader brand mark — the loading screen's pulsing bullet is now the animated Spectrum mark; assets generated and committed under `src/brand/`, see the entry below. Also 2026-09-19 (v1.4.0 version DOI `10.5281/zenodo.22837934` recorded after mint. Also 2026-09-19 (v1.4.0 dataset bump — metadata unpinned from v1.3.2; GitHub release `v1.4.0` published. Also 2026-09-18 (paper and methodology reframe on `docs/paper-and-methodology-reframe` — public methodology, DARI essay, Scientific Data drafts, and `docs/dari/paper.html` now describe live HEAD: 459 regions, renewables only. Also 2026-09-15 (Rajasthan source label now names CEA×Ember 6.3 TWh vs RRVPNL PDF 0.052 TWh — issue #964; Colombia vertimientos CSV current through 2026-09-13, #620 closed. Also 2026-09-14 (tier-count prose gated — `ci:tier-count-docs` **#1003** covers the four documents #981 did not, and fixed `live-data-paths.md`'s 66-vs-160 T1a claim; see the entry below. Also 2026-09-11 (public copy rewrite **#968** — Claudish slogans gone from About/dashboard/paper; live site says 459 regions, renewables-only. See the Copy entry below. Also 2026-09-10 (secret rotation — EIA key rotated and SEC-1 closed; ENTSO-E token deliberately deferred while the Transparency Platform migration is unstable; see the "Secret rotation" entry below). Also 2026-09-10 (loader prefetch + deadline — Vercel builds were serial and uncapped; see the "Build time" entry below. Also 2026-09-10 (globe overlay + paper figure — **#966**). Also 2026-09-06 (curtailment-share metric + units toggle - the dashboard can now express curtailment as a share of generation, but only for the 22 region ids where that is not circular; see the "Curtailment share" entry below. Also 2026-09-06 (Cyprus - a four-month-old decorative TSOC probe replaced with a measured ENTSO-E shape, and PR #280's solar→wind flip disproved; see the Cyprus entry below. Also 2026-09-06 (loader registry - the positional loader wiring that caused the 3-month rotation is gone; both pages now derive their fetch list and payload record from one keyed registry, `src/lib/data-loaders.js`. See the "Loader registry" entry below. Also 2026-09-06 (AEMO per-plant emission gap - 7 of the 10 named plants were being dropped by a noise floor and a 12x energy-unit error; see the 2026-09-06 entry below. Also 2026-09-06 (embed/globe production break - a missing comma killed the paper iframe, and a 3-month-old loader-order rotation was serving six regions the wrong data on the live dashboard too; see the 2026-09-06 entry below. Previously 2026-09-05 (zero-allowlist expiry review - CI had failed every run since 2026-09-01 on an expired review gate, not on breakage; see the 2026-09-05 entry below. Previously 2026-08-20 (honesty / data-label fixes — see the 2026-08-20 entry below: T3-modelled regions no longer stamped `live` [PR #812]; Mexico profile now integrates to its anchor; paper `sourceStatus` description corrected. Earlier 2026-08-19 sweep: the rolling Parquet history was never a time series (**PR #787**), South Africa dead on a stale Eskom URL (**PR #785**), health-alert allowlist incomplete (**PR #784**), `abed` XM capture failing nightly since 2026-08-09 (**PR #786**). Germany creds are **resolved** — they have been in Vercel Production since 2026-08-01. Colombia vertimientos CSV is current through 2026-09-13 ([#620](https://github.com/honeybeesquad/every-last-joule-dashboard/issues/620) closed 2026-08-19; last pull **#1009**); the EIA key was **rotated 2026-09-10** (**#975**, SEC-1 closed) and no longer does. Previously 2026-07-17: ENTSO-E token 401 fixed, NZ hydro **#470**, Node 20→24 **#487**. Previously 2026-06-25: **#313** Germany measured curtailment; Spain ESIOS parked. Previously: 2026-06-24 data-accuracy sprint #290–#298 + comprehensiveness program #301/#305/#306; #163/#149; #128–#132)))))
 **Active branch:** `main` (production: `.github/workflows/data-refresh.yml` deploys it to everylastjoule.com through the Vercel CLI every 3 h and on each push that changes the site; Vercel's own git builds for `main` are off since step 3b, **#1149**)
 
-## A failed EIA-930 balancing authority is published degraded, not as current zeros; SPA removed (2026-09-30)
+## A failed EIA-930 balancing authority is published degraded, not as current zeros; SPA removed (2026-12-18)
 
-**#1174**, from `claude/vre-ba-failed-fetch-honesty`. **The roster shrinks by
-two regions, which needs the owner's sign-off:** T3 327 → 325 and total
-536 → 534 in `scripts/ci/golden/tier-counts.json`, and the dashboard's
-"regions we track" copy falls with it (it reads `REGIONS.length`). No region
-changes tier, no waste or generation figure changes (SPA published none). The
-fix changes what is published, the served JSON and the history rows, not what
-the main globes draw: see the follow-ups.
+**#1174**, from `claude/vre-ba-failed-fetch-honesty` (written 2026-09-30, brought
+up to date with `main` and merged 2026-12-18 with the owner's sign-off). **The
+roster shrinks by two regions:** T3 336 → 334 and total 549 → 547 in
+`scripts/ci/golden/tier-counts.json`, and the dashboard's "regions we track"
+copy falls with it (it reads `REGIONS.length`). No region changes tier, and no
+waste or generation figure changes (SPA published none). The fix changes what is
+published, the served JSON and the history rows, not what the main globes draw.
 
 **What was wrong.** `src/data/eia-vre-bas.json.ts` caught every failed fetch
 of a balancing authority (BA) and published 24 hours of zero generation for it.
 `withFallback` then stamped the record `sourceStatus: "cached"` with
-`lastSuccessAt` = the build time (`stampLive`), so a failed BA looked like a
-working one whose generation was zero. On 29 Sep (run 36602248741) 15 of the 16
-BAs from `tva` to `epe` (all but `ldwp`) timed out, at the build's 15 s request
-timeout, and SPA hit the retired-feed guard. Nothing showed it: rings carry no
-status, the grids cannot be hovered, and monitoring could not tell them apart
-(the PR description has the trace). The committed last-good snapshot was 38 of
-38 such records: #1053 committed a run made without `EIA_API_KEY`, and
-`withFallback` writes whatever a loader returns as the new last-good.
+`lastSuccessAt` = the build time, so a failed BA looked like a working one whose
+generation was zero. On 29 Sep (run 36602248741) 15 of the 16 BAs from `tva` to
+`epe` (all but `ldwp`) timed out. The committed last-good snapshot that `main`
+still carried until this change was 36 such zero records, from a run #1053 made
+without `EIA_API_KEY`.
 
 **Fix (`src/data/eia-vre-bas.json.ts`).** Each record of a failed BA is
 published as its last-good copy or, with none usable, without a generation
 series. Never as a zero the failure path invents.
-- Both are `degraded` whatever their age (`cached` already means "modelled
-  record built this run") and keep the time of the last real fetch; a record
-  with no usable copy gets `UNKNOWN_TIME`, the epoch (now exported from
-  `src/lib/freshness.ts`).
-- A copy needs a real 24-point series fetched within 30 days (the series is a
-  trailing 30-day window) and not after now. A zero series recorded under the
-  old "generation fetch failed (" note is not served.
+- Both are `degraded` whatever their age and keep the time of the last real
+  fetch; a record with no usable copy gets `UNKNOWN_TIME`, the epoch (now
+  exported from `src/lib/freshness.ts`).
+- A copy needs a real 24-point series fetched within 30 days and not after now.
+  A zero series recorded under the old "generation fetch failed (" note is not
+  served.
 - A record with no usable copy keeps `wasteStatus: "unpublished"` and waste
-  zeros and drops `generationProfile` (unknown, not zero). That departs from
-  "unpublished records emit a series", so `dataset/SCHEMA.md`, the JSON schema
-  and `types.ts` now say so; `validate-snapshots.ts` still rejects one in a
-  committed snapshot, which is wanted. `degraded` also now means such a
-  record: `SCHEMA.md`, the schema and `CHANGELOG.md` say so.
-- When withFallback serves the whole snapshot (the loader runs past its
-  deadline, or every BA fails) `loadEiaVreBas` gives every record the same rules
-  and sets `stalenessThresholdHours: 0`, so no copy is ever `cached`. A run in
-  which every BA failed throws, as the ENTSO-E and Norway loaders do, so it is
-  never stored as the new last-good.
-- The failure reason has `api_key=` redacted before it reaches a served note or
-  the log (`fetchJSON`'s HTTP errors quote the request URL).
-- `data/snapshots/last-good/eia-vre-bas.json` is regenerated from a real run on
-  30 Sep (36 records, totals within a few per cent of production). A test fails
-  if it holds a failure, lacks a series or lists other ids.
+  zeros and drops `generationProfile` (unknown, not zero). `dataset/SCHEMA.md`,
+  the JSON schema, `types.ts` and `CHANGELOG.md` say so, and say what `degraded`
+  now means.
+- When withFallback serves the whole snapshot, `loadEiaVreBas` gives every
+  record the same rules and sets `stalenessThresholdHours: 0`. A run in which
+  every BA failed throws, so it is never stored as the new last-good.
+- `data/snapshots/last-good/eia-vre-bas.json` is the PR's real run of 30 Sep
+  (34 records once SWPW, which left this loader in #1698, is dropped). It is
+  older than 30 days, so today a failed BA is published with no series rather
+  than that copy. A test fails if the file holds a failure, lacks a series or
+  lists other ids.
 
 **SPA is hydro only.** EIA-930 API, 30 Sep 2026: its hourly rows for the last
-30 days are 725, all `WAT`, and a query for `WND` or `SUN` over 2015 to 2026
-returns none. Its daily route has one block (3 to 13 Jun 2024) where seven fuel
-codes carry the same number, a fill artefact the hourly rows do not have. So the
-feed is alive and never had wind or solar, and the retired-feed message it drew
-every build was wrong (the message in `src/lib/eia-iso.ts` no longer says so).
-Removed as WACM was (#795): the `regions.ts`, `tier-resolution` and validation
-doc entries, the generated roster and bad-conversion files, the golden counts
-and the count claims in `src/methodology.md`, `docs/methodology/uncertainty.md`
-and `dataset/README.md`.
-
-**Verified.** `npm run typecheck && npm test && npm run ci:gates` and
-`npm run validate` pass. Removing each part of the fix fails a test (4 for the
-two status stamps, 4 for an all-failed run that resolves, 3 each for the age cap
-and the whole-snapshot rules, 1 or 2 for the other guards). Against the real EIA
-API with a dummy key (every request an HTTP 403) the notes carried
-`api_key=REDACTED`, the key appeared in no output or log, all 36 records were
-`degraded` with the snapshot's series, and the snapshot file was left as it was.
+30 days were 725, all `WAT`, and a query for `WND` or `SUN` over 2015 to 2026
+returned none. Removed as WACM was (#795): the `regions.ts`, `tier-resolution`
+and validation doc entries, the generated roster and bad-conversion files, the
+golden counts and the count claims in `src/methodology.md`,
+`docs/methodology/uncertainty.md` and `dataset/README.md`.
 
 **Follow-ups.**
-- The last-good copy is a stopgap. It reads the committed snapshot and no build
-  commits that back, so it serves a failed BA for 30 days after someone last
-  refreshed the file (to 30 Oct 2026 for this one), then falls to the no-series
-  record. To refresh: run `npx tsx src/data/eia-vre-bas.json.ts > /dev/null`
-  with `EIA_API_KEY` set and commit the snapshot; its test refuses a run in
-  which a BA failed.
+- Refresh the last-good snapshot: run `npx tsx src/data/eia-vre-bas.json.ts > /dev/null`
+  with `EIA_API_KEY` set and commit it; its test refuses a run in which a BA
+  failed. No build commits it back, so it ages out again 30 days later.
 - A failed BA is still invisible on the main dashboard: rings carry no status,
-  and `degraded` shows only as the amber ring on `/embed/globe`. A stale or
-  unavailable ring style is a design decision. The tooltip would print
-  "modeled · 1970" for a record with no usable copy if these grids were ever
-  hoverable.
-- No alarm: `health-check.yml` counts cached and degraded alike (about 200
-  records are structurally cached, #822) and the freshness check reads live
-  records only. Whether a count of degraded eia-vre-bas records should page is
-  the owner's call.
+  and `degraded` shows only as the amber ring on `/embed/globe`.
+- No alarm: `health-check.yml` counts cached and degraded alike, and the
+  freshness check reads live records only.
 - The same defect remains in ENTSO-E `allowEmpty` zones and Argentina's last
   fallback: `unpublishedEmptyRegion` on a failed fetch, with a current stamp and
   no `degraded`.
-- `src/lib/fetch.ts` quotes the request URL in HTTP errors and `withFallback`
-  logs them, so a keyed URL (`api_key=`, `securityToken=`, `serviceKey=`) can
-  reach a log, and in `south-korea.json.ts` (dormant: its key is configured
-  nowhere) a served note, wherever a loader passes `err.message` on. This
-  change redacts only this loader.
-- Zero generation is still published where this change does not reach: 12 BA
-  and fuel pairs (`fpl-wind`, `aeci-solar` and ten more; three checked against
-  the API) are zero series stamped with the build time, which is what
-  `eia-iso.ts` does when EIA returns no rows for a fuel. A transient empty
-  answer for one fuel looks the same, overwrites that fuel's good copy, and
-  could later be served as a copy. A BA whose feed stops but still returns older
-  rows passes as current until its window empties.
-- 15 of 19 BAs timed out in one build (15 s a request, one retry, 4 BAs at a
-  time). Why EIA was slow is not known.
+- On 30 Sep, 12 BA and fuel pairs (`fpl-wind`, `aeci-solar` and ten more) were
+  zero series stamped with the build time, which is what `eia-iso.ts` does when
+  EIA returns no rows for a fuel. A transient empty answer looks the same.
+
+## Relay data unblocked; stuck automation PRs now raise an alert (2026-12-17)
+
+No tier, golden, loader or data-file change in this entry's PR.
+
+- **Blocked since 2026-11-20.** `tests/data/puerto-rico.test.ts` required the committed PREPA file to have under 24 rows. The relay appends to it every day, so `verify` failed on every push to the `automation/relay-pull` PR (#1680), which also carries Colombia, NLDC India, Argentina, Mexico and the abed heartbeat. The relay itself was healthy. The short-lake case now uses the file's first two rows as a fixture, and the committed file is only checked for things that stay true as it grows.
+- **14 India state files could not be committed.** `colombia-relay-pull.yml` copied 19 and staged 5. It now stages `data/historical/`.
+- **India CEA is still stuck at 2026-10-15.** Britta's copies are rejected by `accept_india_gen_daily.py`: five carry Excel serial 45944, and the other six present drop 367 committed days. They need re-seeding on Britta.
+- **Alert.** `relay-freshness.yml` lists any `automation/*` PR open for more than 48 hours in its issue, retitles the issue to say so, and fails the run. Issue #1683 had blamed abed for four weeks.
+
+## Philippines: a missing hour is no longer published as zero (2026-12-16)
+
+No tier, golden or snapshot change, and no change to the figures when IEMOP answers in full.
+
+- **Gap.** The loader accepted any 12 of its 48 hourly ZIPs and never retried. A UTC hour with no interval on either day averaged to 0 GW and would have been published as zero generation.
+- **Change.** The loader throws when solar or wind has under 30 minutes of intervals for a UTC hour over the two days, so `withFallback` serves the last-good snapshot. Solar zeros after dark count as present. Each ZIP gets one retry; with every request hanging, the fetch ends after 136 s, inside the 180 s loader deadline.
+- **Why 30 minutes.** `RTD_YYYYMMDDHH00.zip` runs from HH-1:05 to HH:00 Manila time, so one ZIP missing on both days usually leaves its hour with one 5-minute reading per day, not empty. Leaving out each file in turn on the 14 and 15 December files, the worst case was 00 UTC solar (2.15 to 1.35 GW; 30-day solar total down 2.8%). One complete day gives an hour 55 to 60 minutes and still passes. Simon chose on 2026-12-16 to fall back for these hours too.
+
+## Dominican Republic: real fallback data, unmeasured hours no longer zero (2026-12-16)
+
+No tier or golden change. Waste stays unpublished; only the total-system generation figure moves.
+
+- **Fallback was test data.** `data/snapshots/last-good/dominican.json` (added in #1059) held the output of the unit-test fixture in `tests/data/dominican.test.ts`. A build that could not reach OC SENI would have served it. It is now a loader run on OC SENI data to 2026-12-16 03:00 Santo Domingo time, and a test fails if the fixture comes back.
+- **Unmeasured hours read as zero.** OC SENI lists all 24 hours of the current day and returns `null` for hours it has not measured yet. The loader turned each `null` into 0 MW, which lowered the averages and dated the data up to a day ahead. It now skips them. On the same files (20 unmeasured hours at 08:02 UTC) the 30-day generation figure goes from 2.174 to 2.312 TWh. The fixture's figure was 2.675 TWh.
+- **Other snapshots checked.** Every 24-hour profile in `data/snapshots/last-good/` was compared with every profile the test suite computes. No other fixture output from invented numbers was found. Quebec, Bangladesh and Uruguay match their tests because those fixtures are captures of the operators' own files; `india-grid-india` matches because its test reads the committed CEA sheets; modelled regions match because their fallback is a fixed typical shape. Files with flat or empty profiles were read by eye.
+
+## Philippines: real fallback data, no solar after dark (2026-12-16)
+
+No tier or golden change. Waste stays unpublished; only the generation figures move.
+
+- **Fallback was test data.** `data/snapshots/last-good/philippines.json` (added in #1059) held the output of the unit-test fixture in `tests/data/philippines.test.ts`, to the last digit. A build that could not reach IEMOP would have served it. It is now a loader run on IEMOP files to 2026-12-15 23:00 Manila time, and a test fails if the fixture comes back.
+- **Solar at night.** IEMOP dispatches solar-plus-storage plants as one resource. `01TERRASOL_G01` (MTerra Solar) ran at 600 to 770 MW for hours after sunset on 2026-12-15, and the loader filed that as solar. Solar MW now counts as zero while the sun is down across the country. The 30-day solar generation figure goes from 0.893 to 0.818 TWh on the same files; daytime hours are unchanged.
+- **Limits.** Daytime MW from those plants can still include battery discharge, and energy stored by day and sent after dark is not counted.
+- **No relay.** The loader reads IEMOP directly from the build. The abed cron job `elj-philippines-relay` ran a script that never reached `main` (#281, closed) and never produced data.
+
+**Closed the same day.** `data/snapshots/last-good/dominican.json` (also #1059) had the same problem; see the Dominican Republic entry above.
+
+## Atacama: CEN daily reports parsed in the build (2026-11-22)
+
+**What changed.** `atacama-chile.json.ts` reads CEN's daily *Resumen Ejecutivo de Operación* PDFs for the day's solar reduction (MWh) and spreads it over the measured hourly shape of the latest monthly XLSX. That path needed poppler's `pdftotext` binary, which Vercel's build image lacks, so every production build fell back to the monthly XLSX alone (on 2026-11-22, the August 2026 workbook). The binary is replaced by `src/lib/pdf-text.ts`, a pure-JavaScript text extractor on Mozilla pdf.js (`pdfjs-dist` 4.10.38, pinned, new runtime dependency).
+
+- Checked in a Vercel sandbox (iad1) on 33 daily reports (18 Oct to 20 Nov 2026): the solar reduction parsed from pdf.js text equals the one parsed from `pdftotext -layout` on all 33.
+- Size: production served 0.158 TWh/30d from the August XLSX. The 30 most recent daily reports (21 Oct to 20 Nov) sum to 0.586 TWh, so Atacama's 30-day total rises about 0.43 TWh/30d and is current to the day before. No tier change; the monthly XLSX stays the fallback.
+- Sign-off: this changes a headline total; Simon approved merging it on 2026-11-22.
+- Labels: `regions.ts` source and `docs/validation/atacama.md` now name the daily PDFs and the XLSX fallback.
+
+**Source issue found, not fixed.** CEN's report for 30 Oct 2026 repeats 29 Oct's reduction figures for both wind (6,024.73 MWh) and solar (14,205.99 MWh), though its generation figures differ. The loader takes the published figure as is; a duplicate-day guard is a possible follow-up.
+
+## Uruguay: live in production, zero-allowlist entry removed (2026-11-22)
+
+**Evidence.** The first production build after #1701 (`dpl_A9E2TdAh3rUyb8sWu56wHkEfnWgj`, 08:01 UTC) logged `ADME workbook 6.5 MB in 2.3 s` for 2026-09 after finding 2026-10 not yet published, with no fallback line. A loader run from a Vercel sandbox in iad1 at 11:00 UTC gave the same month: 0.0132 TWh/30d, peak 0.091 GW, wind 96% / solar 4%, `sourceStatus: live`.
+
+**Change.**
+- `data/snapshots/last-good/uruguay.json` is the sandbox run's output, replacing the all-zero snapshot built from the 2026-03 (March) workbook (last success 2026-05-04). It comes from a loader run on the same `main` commit and the same ADME month as production; it was not copied from the production build output.
+- `magnitude-baseline.json`: `uruguay` 0 → 0.013176, hand-edited.
+- `scripts/lib/zero-allowlist.ts`: the `uruguay` entry is removed. The region now carries signal, and an entry on a region that curtails would hide a silent feed failure. ADME's March, July and August 2026 workbooks were genuine zeros, so this can recur. If a later month is zero and the snapshot is refreshed, both `npm run validate` (all-zero live tier) and `ci:magnitude-golden` (0 against 0.0132) will fail. Then re-add the entry with that month's evidence and set the baseline to 0 deliberately in the same commit.
+- No tier change. The dataset total rises by about 0.013 TWh/30d. This is the restoration #1689 set out to deliver.
+
+## Uruguay: ADME workbook timeout in production builds (2026-11-22)
+
+**What happened.** #1689 fixed the ADME parsing, but production kept serving the May snapshot (`degraded`, 0 TWh). The 07:10 UTC production build logged `[uruguay] live fetch failed after 40.7s: The operation was aborted due to timeout`: the first workbook request passed the loader's flat 40 s per-request cap. Run standalone from a Vercel sandbox in iad1 the same day, the same merged loader returned September 2026, 0.0132 TWh/30d, live, with each 6–12 MB response arriving in 2–3 s, so the slowness is ADME's on-the-fly response under build-time conditions, not a parse failure.
+
+**Change.** `uruguay.json.ts` drops the flat 40 s per-request cap. The month walk now runs until the loader's soft stop (90% of withFallback's live deadline, counted from when withFallback started the loader, so the control-panel requests count against it; 150 s when no deadline is set), with each request capped at 90 s. Workbook requests go through the shared `src/lib/fetch.ts` helper, so withFallback's deadline aborts them, and each workbook's size and download time is logged. No data, tier or count change by itself; the uruguay zero-allowlist entry stays until production shows data.
+
+## SPP West on measured curtailment (2026-11-22)
+
+**What changed.** `swpw-wind` and `swpw-solar` (SPP RTO West, the former WACM balancing authority, taken over by SPP on 2026-04-01) move from `estimated` to `live`. Their curtailment now comes from the `BAA=SWPW` rows of SPP's daily VER Curtailments report, read by the same parser as `spp-*` (wind/solar Redispatch + Manual per 5-minute interval; CurtailedForEnergy is a subset of Redispatch and is left out). EIA-930 respondent SWPW, the same balancing authority, supplies generation as an independent basis. They had been generation-only rows in `eia-vre-bas.json.ts` with waste unpublished.
+
+- New loader `src/data/swpw.json.ts`; `spp.json.ts`'s parser, region builder and fetcher take a BAA argument (default `SPP`, so `spp-*` is unchanged). The swpw config line leaves `eia-vre-bas.json.ts`, and its snapshot keys move to `data/snapshots/last-good/swpw.json`.
+- When the report cannot be read (portal.spp.org drops traffic from some networks, though it works from Vercel builds in iad1), the loader throws and `withFallback` serves the last measured snapshot, stamped cached. A generation-only record is never served under the live tier, and a failed fetch never overwrites the measured snapshot.
+- The committed `swpw.json` snapshot is measured: 30 days 2026-10-22 to 2026-11-20 from the SWPW rows of the report, pulled through a Vercel sandbox in iad1 and parsed with a byte-for-byte copy of `parseSppVerCurtailments` (checked identical on the test fixture), then written by `withFallback`. It carries no EIA-930 generation; production builds attach it.
+- Tier: golden T1a 160→162, T3 338→336, total 549 unchanged (`tier-counts.json`, `methodology.md`, `uncertainty.md`, `live-data-paths.md`, `dataset/README.md`, `regions.test.ts`). Magnitude baselines added from that snapshot: solar 0.021005, wind 0.001742 TWh/30d.
+- Size: 0.0017 TWh wind and 0.0210 TWh solar per 30 days, so about +0.023 TWh/30d to the dataset.
+- Sign-off: Simon approved wiring SWPW on 2026-11-22, provided the mapping is methodologically sound (it is: same BA in both sources, same measured columns as SPP).
+
+**Follow-ups.** `swpw` keeps its pre-existing map point (35.5, -101.0, the Texas panhandle), which sits outside SPP West's footprint in Colorado/Wyoming; worth moving in a separate change.
+
+## SPP on measured curtailment: the VER Curtailments report (2026-11-21)
+
+No tier or golden change (`spp-wind` / `spp-solar` stay T1a). **Totals change:** until now both regions were EIA-930 SWPP generation × a flat 4% (wind) / 3% (solar). SPP publishes measured 5-minute curtailment per fuel and balancing authority in its VER Curtailments report on `portal.spp.org`, which drops traffic from New Zealand and from cloud dev containers but answered from a Vercel sandbox in `iad1` on 2026-11-21.
+
+- **Change:** the loader reads `https://portal.spp.org/file-browser-api/download/ver-curtailments?path=/YYYY/MM/VER-Curtailments-YYYYMMDD.csv` for each of the last 33 days (eight at a time, no retry), drops a day with fewer than 264 five-minute intervals as partial, and keeps the 30 newest; the total is scaled by the 5-minute intervals held against 30 days' worth (a missing day or blank row is missing, not zero) and the note says so, and with fewer than 20 days it falls back to the old EIA estimate, which now runs alongside rather than after. Curtailment is Redispatch + Manual for the SPP balancing authority, bucketed into UTC hours by interval start. SWPW (SPP RTO West) rows are left out: they belong to the separate `swpw-wind` / `swpw-solar` regions, still labelled waste unpublished. `CurtailedForEnergy` is left out as a subset of Redispatch: across 35 days (17 Oct to 20 Nov 2026, about 20,000 rows) it is never larger than Redispatch and never non-zero when Redispatch is zero. SPP does not document the columns, so that is an inference from the data.
+- **Data effect once deployed:** the 30 days to 2026-11-20 total 0.970 TWh wind and 0.014 TWh solar for the SPP BA, against 0.368 and 0.013 TWh/30d from the EIA estimate in the 2026-11-21 build, so about +0.60 TWh/30d. That implies roughly 10% of SPP wind curtailed this autumn, not 4%. EIA-930 SWPP generation is still attached, now with `generationBasis: "measured-independent"` instead of `derived-from-generation`, so the dashboard will show an SPP curtailment share where it showed "n/a - derived". The EIA window runs to the latest hour and the report's to the end of yesterday.
+- **Check:** the parser's total on the first two hours of the 2026-11-19 file (3,182.6 MWh wind) matches an independent `awk` sum of the same rows; the 30-day figures above are `awk` sums over the raw files in the sandbox.
+- `regions.ts` `source` / `sourceUrl` and both validation docs now name the report. Tests: `tests/data/spp-ver.test.ts`, fixture `tests/fixtures/spp/ver-curtailments-20261119-head.csv`.
+- **Follow-up:** the same report carries measured SWPW curtailment (about 0.002 TWh wind and 0.021 TWh solar in the same 30 days), which could replace the `swpw-*` regions' "unpublished" label; that is a tier change and needs sign-off.
+
+## Uruguay back on ADME data: the workbook sits behind PHP warnings (2026-11-21)
+
+No tier or golden change. `uruguay` had served its committed last-good record (an all-zero March 2026 workbook, `degraded`) since 2026-10-23. Probed from a NZ residential network on 2026-11-21 (samples on branch `claude/project-thread-jg1ok9-probes`):
+
+- **Cause:** ADME's `ro_excel.php` runs with PHP `display_errors` on. Every response is `200 text/html`: 6–12 MB of PHP warnings, then the xlsx. `unzip` stopped accepting the prefix. The loader now cuts the body at the first zip signature (`splitAdmeWorkbookResponse`).
+- **Unpublished months:** a month ADME has not filled in still gets a workbook, every plant at zero, and its warnings name `Undefined variable $valores` (2026-10 and 2026-11 on 2026-11-21). The control panel's `ultimo_mes` names that month. The loader now steps back to the newest month that has neither that warning nor an all-zero workbook (the second check backs up the first if ADME turns its warnings off), up to four months, each request bounded at 40 s. The 2026-09-05 re-confirmation of Uruguay's zero ("the loader parsed the 2026-07 workbook … peakGW 0") was probably this artefact, and so was the committed March snapshot: September 2026 carries 13,176 MWh of restrictions.
+- **Plant matching:** the name normaliser's `P.E.` / `P.F.` rule had no word boundary on the right, so it turned "Peralta" into "ralta" and "Petilcoran" into "tilcoran". The consignas names went through the same normaliser, so production matched, but the fallback list never matched Cuchilla del Peralta I, Peralta I/II GCEE, Petilcoran or Menafra Solar. The fallback names are now normalised too, and Juan Pablo Terra (wind) and El Naranjal (solar), both in the September workbook, are added. From the fallback list alone, the September workbook now matches all 13,176 MWh (it matched 9,729 MWh before).
+- **Data effect once deployed:** Uruguay goes from 0 to about 0.013 TWh per 30 days (September, the newest published month). This restores a live feed, with no anchor or rate. The `uruguay` zero-allowlist entry stays until production shows the September record. Then it should be removed and the snapshot refreshed from production, as for `japan-chubu`.
+- Tests: `tests/data/uruguay.test.ts`, with fixtures `tests/fixtures/adme/ro_2026-09.xlsx` and `ro_2026-10_unpublished.xlsx`.
+
+## Japan Tohoku: host gone, the loader stops at the first DNS failure (2026-11-21)
+
+No data, tier or count change. On 2026-11-21 `setsuden.nw.tohoku-epco.co.jp` stopped resolving: its own name servers answer with no A record. Tohoku Electric Power Network had suspended でんき予報 on 2026-10-22 after a PHP vulnerability notice and resumed "some services" on 2026-10-28; the Wayback Machine last captured the host on 2026-11-16. No new location is announced, and the homepage still links to the old host. `japan-tohoku-solar` / `-wind` were live until the 2026-11-19 builds and now fall back to the committed June 2026 last-good record, marked `degraded`. The loader used to spend about 75 s of every build on three attempts at each of 30 days; it now stops at an ENOTFOUND (`isDnsFailure`): before any day is fetched it falls back straight away, and later in the run it keeps the days already fetched. A temporary resolver failure (EAI_AGAIN) is retried as before. When the host returns, the loader picks it up with no change.
+
+## ENTSO-E: a zone that fails gets a second try before it falls back (2026-11-21)
+
+No data, tier or count change. In November about six ENTSO-E zones a build (Italy CSUD/North/Sicily, Netherlands solar, Norway NO2, Sweden North, Kosovo solar) lost a request to a per-request timeout and were served from `data/snapshots/last-good/entsoe.json`, whose records date from June 2026, marked `degraded`. Norway NO2 was live in only 87% of builds. `collectEntsoeZones` now retries each zone that failed in the first pass once more, a few at a time, while the budget lasts; a zone that fails twice, or that the budget stop reaches, falls back exactly as before. There is no second pass when no zone answered at all (an outage or a bad token) or when the loader has no budget. The build log says how many the second pass recovered. Test: `tests/data/entsoe-slow.test.ts` ("retries a zone that failed in the first pass").
+
+**Still open:** the committed last-good snapshots that every loader falls back to are not refreshed from production, so any fallback serves months-old data. See the region-health audit entry.
+
+## CAISO back on measured curtailment: the Daily Renewable Report (2026-11-21)
+
+No tier or golden change (`caiso-solar` / `caiso-wind` stay T1a). Since about May 2026 the CAISO loader's measured path, OASIS `SLD_REN_CURTAIL`, has returned nothing (on 2026-11-21 it answers error 1001, "Invalid Parameters", for versions 1–3), so every build served the fallback, EIA-930 CISO generation × a flat 4.25% (solar) / 4.2% (wind). CAISO's last Production and Curtailments workbook (June–December 2025) says 5-minute curtailment is now published only in the Daily Renewable Report.
+
+- **Change:** the loader reads `https://www.caiso.com/documents/daily-renewable-report-<mon>-<dd>-<yyyy>.html` for each of the last 33 days (eight at a time, no retry, the build's per-request timeout) and keeps the 30 newest it can parse; with fewer than 30 the total is scaled to 30 days and the note says so. Hours are elapsed from Pacific midnight, so 23- and 25-hour DST days map correctly. Each report declares its chart series inline; the hourly MWh per fuel is the sum of the six `curt_hr_tot_<solar|wind>_<econ|ss|oi>_<local|system>_mwh` series (economic, self-schedule and operator-instruction curtailment, local and system), hour 0 at Pacific midnight. Fewer than 20 days parsed and the loader falls back to the EIA estimate, as before. The dead OASIS code is removed.
+- **Check:** the 2026-11-19 report's fuel series sum to 7,899 MWh solar + 4,379 MWh wind = 12,280 MWh, its own daily total.
+- **Data effect once deployed:** about the same total, a different split. The report's last 15 days (to 2026-11-19) average 0.21 TWh per 30 days, against 0.212 TWh/30d (0.149 solar + 0.063 wind) from the EIA estimate in the 2026-11-21 build; in November wind is a larger share than the flat rates gave (36% on 2026-11-19, not 30%). The summer months will differ more: June 2026 was 1.45 TWh by the report's own month totals.
+- `regions.ts` `source` / `sourceUrl` and both validation docs now name the report. Tests: `tests/data/caiso-daily-report.test.ts`, fixtures `tests/fixtures/caiso/daily-renewable-report-{nov-19,jun-02}-2026.html`.
+
+## CI unblocked: `japan-chubu` zero-allowlist entry removed (2026-11-21)
+
+No tier, count or headline change; production data unchanged.
+
+- **Symptom:** every CI `verify` run failed from 2026-11-20, including the automation history-snapshot and Nicaragua-capture PRs. `npm run validate` fails once a zero-allowlist entry passes its `reviewBy`; `japan-chubu`'s was 2026-11-20. Vercel builds were not failing: no ERROR deployment in the project, and production kept deploying every 3 h.
+- **Re-diagnosis:** the zero has gone. Production's `japan-chubu` record (build 2026-11-21 19:09Z) is live with signal: peak 0.0117 GW, 0.0014 TWh/30d, and the deployed-build rows in `curtailment_history.parquet` carry the same non-zero profile through 19 Nov. Only the committed `data/snapshots/last-good/japan-chubu.json` was still the all-zero August record.
+- **Fix:** that snapshot is replaced with the production record, and the allowlist entry is removed rather than bumped (the Rye Park rule: a region that carries signal should not stay exempt from the silent-failure alarm).
+- **Amprion entries removed too (same day, follow-up PR):** `germany-amprion-wind` / `-solar` were due on 2026-12-25. In `curtailment_history.parquet` both are non-zero in every deployed build since 2026-09 (November: wind about 0.011 TWh/30d, solar about 0.002 TWh/30d). The committed `germany-curtailment.json` snapshot is already non-zero, so `validate` does not need the exemption. Earlier builds did read zero (all of July, and part of August), so a summer month can still read zero. If a committed snapshot ever does, the gate will flag it for a fresh look rather than pass it silently.
+- **Next expiry:** `new-zealand-hydro` on 2027-01-15, then `uruguay` on 2027-01-31.
+
+## Mixed regions split hour by hour from per-fuel profiles (2026-11-19)
+
+PR from `claude/magical-goodall-nv660q`, approved by Simon. No tier move; **no region's totalTWh changes**; per-fuel attribution moves.
+
+- `RegionData.fuelProfiles` (optional, schema and `dataset/SCHEMA.md` updated) carries per-fuel 24-hour profiles that sum to `profile`. They are emitted by `buildTypicalMixedRegion` (Manitoba, Kerala, Telangana) and `buildChinaMixedRegionFromAnchors` (Tianjin, Fujian, Guangdong, Zhejiang).
+- `fuelShareAtHour` splits each hour from those profiles: each fuel's GW over the hour's total. Solar is masked in local darkness, and the masked part is dropped, not handed to wind. So wind and hydro 24-hour totals match their profiles exactly, and only the dark-hour tail of the synthetic solar shape goes unattributed. Taiwan's loader also emits `fuelProfiles`.
+  - **Before:** the solar fraction was dropped at night, e.g. Tianjin's night output was counted at 55%.
+  - **Unchanged:** mixed regions without `fuelProfiles` keep the flat split, including that night gap. These are Morocco, the India loaders other than Kerala and Telangana, and the statics-built mixed rows.
+- The China mixed regions now serve their anchor ratio as `fuelShare`: Tianjin 29/71 (was 55/45), Guangdong 42/58, Zhejiang 42/58 and Fujian 52/48. Tianjin and Guangdong move to the solar column and colour.
+- Snapshots updated: the four China mixed regions. The Manitoba, Kerala, Telangana and Taiwan snapshots are left as they were; the live build emits their profiles. `validate-snapshots.ts` checks `fuelProfiles` (keys, length, values, sum to `profile`).
+- **Open (pre-existing):** a fresh Taiwan loader run fails the envelope check (peak 0.123 GW, high bound 0.077). `buildMixed` spreads the wind region's uncertainty band onto the combined profile. The committed April snapshot predates this.
+
+## Sichuan hydro static relabelled as an upper bound (2026-11-19)
+
+PR from `claude/magical-goodall-nv660q`, approved by Simon. **No number moves**: `sichuan` stays 30 TWh/yr; no tier or provenance change.
+
+- `src/lib/regions.ts`, `src/data/statics.json.ts` and `docs/validation/sichuan.md` now say the figure is an upper bound, not a central estimate. NEA 2024 basin rates (lowest: Dadu 93.21%) applied to all 2024 Sichuan hydro (404.5 TWh) give about 29.5 TWh. The earlier citations ("NEA 2024 / Sichuan hydro-spill proxy" and "Ember China Electricity Review 2025") disagreed with each other; the second is kept as "previously cited".
+- Open: a central estimate needs published Dadu and Yalong basin generation.
+
+## Eight more China provinces on the bulletin rates (2026-11-19)
+
+PR from `claude/magical-goodall-nv660q`, follow-up 2 of #1636, approved by Simon ("wire them"). No tier move; no region added or removed.
+
+- `WIRED_PROVINCES` adds Beijing, Tianjin, Shanghai, Hainan, Chongqing, Guizhou, Sichuan and Guangxi. Their loaders now read `data/china-anchors.json` (60 anchors, was 44); the existing 44 anchors are unchanged.
+- The 10 affected regions are `china-beijing`, `china-tianjin`, `china-shanghai`, `china-hainan`, `china-chongqing-solar`, `china-guizhou-solar`, `sichuan-wind`, `sichuan-solar`, `guangxi-wind` and `guangxi-solar`. Together they go from 1.573 to 5.649 TWh/yr (+4.08 TWh/yr, +0.335 TWh/30d). Beijing falls (0.28 to 0.012 TWh/yr; near-100% solar utilisation). Guizhou solar, Guangxi and Hainan rise most.
+- On top of #1664: China 13.83 to 14.16 TWh/30d, dataset 29.43 to 29.77 TWh/30d (+1.1%).
+- **Not represented:** wind curtailment in provinces with no wind region (Hainan 0.35, Guizhou 0.15, Beijing 0.03 TWh/yr). The Sichuan 30 TWh hydro static is unchanged.
+- **Also fixed (review):**
+  - **Floored rates.** These carry a `rateFloored` flag and are labelled "placeholder floor … not a published rate", including mixed regions. Rates under 1% show two decimals.
+  - **Validation pages.** The Source URL is synced as well as the Source line.
+  - **Hydro notes.** The Hubei, Hunan, Chongqing and Guizhou hydro snapshot notes had picked up a sandbox "fetch failed" error (Hubei and Hunan since #1636). They are restored.
+- **Mixed splits and night attribution:** done, entry above.
+
+## China anchors use curtailed = generation × rate / (1 − rate) (2026-11-19)
+
+PR from `claude/magical-goodall-nv660q`, follow-up 1 of #1636, signed off by Simon. No tier move.
+
+- `scripts/refresh-china.ts` computed each China anchor as generation × rate. The rate is curtailed / (generation + curtailed), so that understated curtailment by a factor of (1 − rate). It now uses generation × rate / (1 − rate), the gen × (1/U − 1) that `docs/methodology/china-provinces.md` already gave.
+- The 44 anchors go from 137.225 to 151.166 TWh/yr (+13.94 TWh/yr). The 42 anchor-driven regions go from 11.347 to 12.493 TWh/30d. Against the 2026-11-19 07:21Z deployed build (which includes #1636), China goes from 12.68 to 13.83 TWh/30d and the dataset from 28.29 to 29.43 TWh/30d (+4.1%).
+- The China source strings now say "at monitoring-centre curtailment rate …; curtailed = generation × rate / (1 − rate)".
+
+## China trailing-12-month curtailment rates from the monthly bulletins (2026-11-18)
+
+PR from `claude/magical-goodall-nv660q`. It moves headline totals; Simon signed off (CLAUDE.md rule 3).
+
+- `data/china-curtailment-bulletins.csv`: the monitoring centre's provincial wind/solar utilisation bulletins, transcribed from the published table images, 2025-01 to 2026-03 (monthly and year to date, with repost and image URLs). February 2025 was not retrieved. No bulletin after Jan–Mar 2026 (released 2026-05-08) was found. Cells read through repost watermarks are flagged in `note`.
+- `scripts/refresh-china.ts` drops the hand-typed 2024 rate table and computes a 2025-04..2026-03 rate per province and fuel. `data/china-anchors.json` is regenerated: 44 anchors, Ember generation through 2026-09.
+- Inner Mongolia stays unsplit, as #1646 decided: the 蒙西 trailing-12-month rate (wind 9.7%, PV 8.3%) on whole-province Ember generation, labelled Mengxi-only. Splitting would give wind 16.8 TWh/yr on Inner Mongolia Power Group dispatch-area shares, or 18.6 on geographic shares, against 20.5 unsplit. Which boundary the centre's 蒙西 uses is unsettled (`docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`). This supersedes #1646's full-year 2024 Mengxi rate.
+- Effect against the 2026-11-19 06:11Z deployed build, which already includes #1646, on the 42 anchor-driven China regions: 6.796 → 11.347 TWh/30d (+4.551 TWh/30d, +55.4 TWh/yr; +3.9 of that is Ember's newer generation, +51.5 is the rate change). China 8.13 → 12.68 TWh/30d; the dataset is 23.74 → 28.29 TWh/30d (+19.2%).
+- `npm run refresh-china` rewrites the rate and window quoted in the China `source:` strings and validation pages from the store, and a test fails on drift. The CSV's year-to-date bracketing check is a test.
+- Headline change approved by Simon (2026-11-18/19). Follow-ups he chose: the formula fix gen × rate / (1 − rate) (done, entry above), wiring the 8 unwired provinces (done, entry above), and leaving the Sichuan 30 TWh static pending a primary spill figure.
+- **No tier moved.** All stay `estimated` (T3) with `sourceProvenance: "modelled-fallback"`. `CHINA_PROVINCE_CALIBRATIONS` stays deleted (see below).
+- Method and caveats: `docs/methodology/china-provinces.md`, section "Trailing-12-month bulletin rates".
+
+## Inner Mongolia on the full-year 2024 Mengxi rate (2026-11-19)
+
+**Superseded** by the trailing-12-month bulletin rates (entry above): Inner Mongolia is now served at the 蒙西 2025-04..2026-03 rate (wind 9.7%, PV 8.3%; 20.461 / 7.031 TWh/yr), still unsplit. The figures below are historical.
+
+On `claude/sharp-lovelace-395b93`. No tier move, golden unchanged. **The dataset's total moves: +4.356 TWh/yr.**
+
+- `inner-mongolia-wind` and `inner-mongolia-solar` used 95.4% / 94.7% utilisation, which is **Jan–Nov 2024** (the centre's November release). The full-year 2024 Mengxi figure is 93.7% for both, from the monitoring centre's province table (solarzoom reprint, centre watermark). Mengxi solar 93.7% is also in cpnn 表4. Cowork checked both first-hand on 2026-11-19.
+- The rate goes from 4.6% / 5.3% to 6.3% / 6.3%. The anchors become 13.213 TWh/yr wind (from 9.648) and 4.984 TWh/yr solar (from 4.193), on the committed Ember trailing-12-month generation. That is about +0.36 TWh per 30 days on the dashboard.
+- Changed: `scripts/refresh-china.ts` (the rate and its provenance comment), `data/china-anchors.json` (two rows), `data/snapshots/last-good/inner-mongolia.json` (rebuilt from the loader), the `regions.ts` source strings and the two validation docs. The research note is updated.
+- **Open:** the other provinces' rates in `refresh-china.ts` carry the same cpnn citation and "full-year / M1-11" hedge and have not been re-checked. Some may also be Jan–Nov.
+
+## Nicaragua: CNDC hourly solar captured nightly, waste unpublished (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-nicaragua`. No tier move (stays `estimated` / T3), golden unchanged, no waste served before or after (Nicaragua was an unpublished marker).
+
+CNDC's `graficos/consultarGeneracionPorTipo` serves only the current Nicaragua-time day and takes no date parameter, so a live loader would see a full day on two of eight builds. Instead, `.github/workflows/nicaragua-capture.yml` runs `scripts/capture/nicaragua-cndc.ts` at 02:40, 03:40 and 05:40 UTC (20:40, 21:40 and 23:40 local; three runs because GitHub delays scheduled runs and a day cannot be fetched after local midnight), merges the day's SOLAR hours into `data/historical/nicaragua-cndc-solar-hourly.csv` (a later capture of the same hour replaces an earlier one), and lands it through an `automation/nicaragua-capture` auto-merge PR, as `history-append.yml` does. The CSV on that branch is merged in first, so a night still waiting on an unmerged PR is not dropped by the next night's force-push. CSV-only pushes do not deploy; the next 3-hourly refresh picks them up.
+
+`src/data/nicaragua.json.ts` reads the CSV. A day counts when it has local hours 00:00–19:00 (hours 20–23 read as zero); the latest 14 such days make the profile. Until seven exist, it serves an empty unpublished record whose note says how many are captured, with `sourceStatus: "degraded"`, so Nicaragua will show as degraded for about a week. After that, `relayFreshness` marks it degraded if the capture stops for four days. `nicaragua` leaves `TSO_GRID_MARKERS` and the markers' last-good snapshot, and joins `LIVE_UNPUBLISHED_GEN`. The CSV is seeded with the first manual capture (2026-11-18, hours 0–14).
+
+## Shared fixed-offset day window for the AMM, UT and CNDC loaders (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-local-days`. Refactor only: no data, tier, golden or served-value change. `src/lib/local-days.ts` adds `completeLocalDays(now, utcOffsetHours, days)`, the complete local days ending yesterday in a zone with no daylight saving. `guatemala`, `el-salvador` and `bolivia` each had their own copy; their `windowDays` exports now call it. Tests: `tests/local-days.test.ts`.
+
+## NZ-blocked grid sites: egress findings written up (2026-11-18)
+
+On `docs/nz-blocked-grid-sites-egress`. Docs only: `docs/research/2026-11-18-nz-blocked-grid-sites-egress.md`.
+NordVPN's India and Vietnam exits are virtual (Singapore, Hong Kong); Taiwan and Israel are genuine. Taipower's
+`genary.json` is open from residential NZ and 403 from the Taiwan exit, the opposite of what `regions.ts` says.
+Noga opens from Israel but its production-mix API needs a reCAPTCHA token, so it stops there. Tamil Nadu's SLDC
+is `tnebsldc.org` (not `tnsldc.com`, which does not resolve); its daily LD Centre Statement is IP-blocked outside
+India and needs the Bangalore droplet, which this session could not log in to. **Not changed:** no data, loader,
+`regions.ts` entry or tier.
+
+## abed relays: pushes hardened; PREPA, CAMMESA and CENACE scheduled; append-only loaders windowed to 30 days (2026-11-18)
+
+On `ops/abed-relay-push-hardening`. No tier move. Golden unchanged.
+
+- **Pushes:** every abed pusher now sources `scripts/relay/relay-git.sh`, which clears a leftover rebase,
+  pushes `HEAD:main` with an explicit identity and retries stranded commits. From 2026-11-04 to 2026-11-18 no abed
+  push landed (a rebase without a git identity, once the Bangalore droplet became a second writer); that was
+  repaired on abed on 2026-11-18 and this makes it not recur. The healthcheck no longer reports a stale lake on
+  days 2–3 of each month (on days 1–4 a lake written on or after the previous month's last day counts as fresh),
+  and the pushers take a lock on the shared clone.
+- **Relays installed on abed (cron):** PREPA hourly (never installed before; the dashboard held two
+  2026-09-20 snapshots), CAMMESA daily through NordVPN Argentina, CENACE daily (direct). Britta has no ELJ
+  scheduler since 2026-08-22. `colombia-relay-pull.yml` copies `argentina-cammesa.csv` and
+  `mexico-generacion.csv` as well, and all three abed files only through `scripts/relay/accept_append_only.py`.
+- **Loaders:** `totalTWh30d` sums whatever it is given, so an append-only relay file would have grown its
+  "30-day" generation without limit (simulated: Mexico solar 1.9 → 11.4 TWh with five months appended). The
+  Argentina and Mexico loaders and the shared `unpublishedGenerationRegion` now keep the trailing 30 days
+  (`trailingDays` in `src/lib/profile.ts`). **Served change:** Mexico generation on the committed May file drops
+  ~3.5% (solar 1.916 → 1.848 TWh, wind 1.587 → 1.534 TWh) because May has 31 days. Generation only; waste stays
+  unpublished. Other callers pass ≤14 days and are unchanged.
+- **Tests:** the Mexico and Argentina tests derive freshness and the short-window note from the CSV instead of
+  pinning the June/May snapshots, so a growing relay file cannot fail `verify` the way the Gujarat pin did.
+- **Data gaps:** CENACE serves only the latest month (June–September 2026 missing); CAMMESA 2026-10-19 refused.
+
+## /history Figure 4 labelled two gridlines with the wrong value (2026-11-19)
+
+Branch `fix/history-axis-tick-precision` (**#1090**, opened 2026-09-23, brought
+up to date with `main` 2026-11-19). Chart code only
+(`src/lib/history-charts.ts`) plus tests; **#1088** listed it under "Not
+fixed here". Figure 4, "Summed `total_twh_30d` across the archive",
+labelled its y-axis 0, 13, 25, 38 and 50. Its gridlines sit at 0, 12.5, 25,
+37.5 and 50 TWh. Reproduced from the committed
+`data/historical/history-trends.json` on #1088's head, 3edca789, which
+merged as c06a09a2.
+
+**Cause.** `tickFormatter()` tried 0-3 decimals and kept the first precision
+whose labels were distinct. Figure 4's axis tops out at `niceMax(33.27)` =
+50, where whole numbers are already distinct, so it rounded 12.5 and 37.5.
+Its own doc example failed the same way: it printed 0 / 625 / 1250 / 1875 /
+2500 GWh in TWh as "0.0, 0.6, 1.3, 1.9, 2.5". The rule dates from the page's
+launch in **#934**.
+
+**Fix.** It now takes the fewest decimals, 0-3, at which every label reads
+back as its tick value, at one precision across the axis. A 1e-9 relative
+tolerance absorbs float noise in the tick values. Figure 4 reads 0.0, 12.5,
+25.0, 37.5, 50.0. If no precision up to 3 is exact, the old distinctness
+rule is the fallback. On a `niceMax` axis that only happens when the top
+gridline is below 1. The committed test checks that every label reads back
+as its gridline on 66 distinct `niceMax` axes (display maxima 1 to 1e8, at
+scale 1 and 1000).
+
+**Verified** 2026-09-23, before the light/dark redesign, on a production
+build (Node 24, `/history` loader rerun). The built `/history.html`
+differed from that day's main's in Figure 4's five y-tick `<text>` elements
+only. Figures 1-3 still read 0 / 2500 / 5000 / 7500 /
+10000 GWh, 0 / 25 / 50 / 75 / 100 TWh and 0 / 125 / 250 / 375 / 500 regions.
+In headless Chromium, in both themes at 320, 375, 390 and 1280, every y-tick
+label on all four figures equalled the value at its gridline. Figure 4's
+tick ink started at x = 14 and touched no other text. The nearest was the unit
+label, 3.6 units above "50.0", as before. `/history` kept `scrollWidth` =
+`clientWidth`. `tests/history-charts.test.ts` gains seven cases. The five
+that assert exact labels fail against main's code. The two that pin
+whole-number axes and the fallback pass on both.
+
+**Re-checked 2026-11-19** after merging `main` (STATUS.md was the only
+conflict). Since 2026-09-23, `main` changed `history-charts.ts` and its test
+only in comments (**#1094**), and `data/historical/history-trends.json` has not
+changed since **#934**, so Figure 4's axis still tops out at 50 and
+`tickFormatter` on `main` still rounds 12.5 and 37.5. On Node 24.20,
+`npm run typecheck`, `npm test` and `npm run ci:gates` pass, and the
+five-fail / two-pass split against `main`'s `tickFormatter` still holds. The
+production build and browser checks above were not rerun. The `.hc-tick` and
+`.hc-axis-label` rules are unchanged, but the theme and font work since
+(**#1087**, **#1098**, **#1107**) changed the font stacks and how the faces
+load, so the x = 14 and 3.6-unit figures describe the September page, not
+today's.
+
+## Doc-page phone gutters collapsed to one (2026-11-19)
+
+Branch `fix/doc-page-gutters`. CSS only (`src/style.css`). This is the
+follow-up to #1083, opened 2026-09-23 and brought up to date with `main`
+(through the light/dark redesign) on 2026-11-19. At ≤640px the doc pages
+stacked three gutters on each side: the body's `padding-inline: 4vw`,
+Framework's 2rem `#observablehq-center` margin, and `.methodology-doc`'s own
+18px. On `main` the text starts 65px from each edge at 375 (63px at 320).
+#1082 had already dropped the first two on the dashboard.
+
+**Fix.** The `:has(.app-shell)` rules from #1082 now also match
+`.methodology-doc`, so the doc's 18px is the only gutter left. The back link
+and Framework's pager sit outside `.methodology-doc`, and at ≤700px they now
+get the same 18px. On `main` "← Dashboard" keeps its 32px desktop padding and
+starts 14px right of the text, and the pager starts 18px left of it.
+
+**Verified** on 2026-11-18 in `observable preview` with Playwright, comparing
+this branch with `main`'s `style.css` on `/about`, `/methodology`, `/paper`,
+`/privacy`, `/regions`, `/history`, `/region/caiso-wind` and the dashboard, in
+both modes. At 320, 375 and 640 the text, back link, pager (where the page has
+one) and region provenance panel are all 18px from both edges; at 641 and 700
+all of them sit at 50px. `scrollWidth` = `clientWidth` on every page at every
+width. None of those positions changes at 768, and the dashboard's are
+identical at every width. **Unchanged:** the redesign's phone site header keeps its own
+20/16px inset, 2px off the text's 18px; above 700px the pager still sits 32px
+left of the text (desktop rules, not touched here).
+
+## Light globe: needles rise from the ground (2026-11-19)
+
+**#1111**, from `feat/light-needle-rise` (opened 2026-09-24, brought up to date with `main` on 2026-11-19). On the
+light (engraved) globe each needle now grows from its base over 650 ms (ease-out) when it first appears: on data
+load, when its GW crosses `MIN_GW_DRAWN`, or on switching into light mode. Turning over the limb does not count as
+appearing, so a turning globe does not keep starting rises at its edge. `src/globe-engraved.js` records when each
+needle (record + fuel) was first seen and reports `rising`; `src/globe.js` asks for one animation frame at a time
+only while a needle is still rising, so light mode still draws on change with no idle loop (#1054). A rise frame is
+skipped when a drag or scrub has already drawn, keeps that draw's `fast` mode, reuses the cached line screen (never
+`exact`), and does not count as camera motion.
+`prefers-reduced-motion` and the phone's still picture draw full length at once, and `destroy()` cancels a pending
+frame. Dark mode and the paper figure are unchanged.
+
+**Verified:** gates pass. In a local build in headless Chrome at 1440×900, after switching into light mode, the
+canvas holds short stubs at 68 ms and full-length needles by 910 ms, the rise frames stop at about 650 ms, an idle
+light globe runs no rise frames, and there are no page errors. A rise rebuilds the line screen about as often as
+`main` does over the same 900 ms (13 against 11 rebuilds); each rise frame still redraws the whole light globe. **Not changed:** no data, loader, `regions.ts` entry
+or tier.
+
+## Bolivia: CNDC 15-minute solar generation; 0.1 TWh/yr modelled static dropped (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-bolivia`. No tier move (stays `estimated` / T3), golden unchanged. **Modelled waste falls 0.1 TWh/yr** (owner sign-off 2026-11-18): `bolivia` leaves `statics.json.ts`, where it carried an IRENA-derived 0.1 TWh/yr anchor that was not a CNDC figure. Statics canonical count 107 → 106.
+
+`src/data/bolivia.json.ts` reads CNDC's `wp-json/cndc/v1/rt/generacion?fecha=` for the 14 complete Bolivia-time days before today (UTC−4). Each day's `SOLAR` series is 96 quarter-hour MW values from local 00:00; the loader emits them through `unpublishedGenerationRegion`. A day that fails to download, or is not JSON, is skipped (at least 7 complete days are needed); CNDC marks an unmeasured quarter-hour with -1 (always at 23:30, and on the current day's unfilled tail): a -1 or null at night (00:00–04:59, 20:00–23:59) reads as zero, one in 05:00–19:59 makes the day incomplete. A payload that is not a series list, a missing or duplicated `SOLAR` series, a series for another day, a length other than 96, or any negative other than -1, or a value above 600 MW, fails the run, so `withFallback` serves last-good. `bolivia` joins `LIVE_UNPUBLISHED_GEN`. CNDC's old `gene/dat/gene.php` is 404 since its 2026 redesign.
+
+First live run (2026-11-18): 14 days 2026-11-04 → 2026-11-17, hourly solar peak ~0.13 GW, 0.029 TWh per 30 days (~0.35 TWh/yr), in line with CNDC's own 0.355 TWh of solar in 2025. Against that annual total, the dropped static would mean over a quarter of solar output curtailed. History starts 2025-01-01 (not yet backfilled).
+
+## El Salvador: UT hourly solar generation; 0.2 TWh/yr modelled static dropped (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-el-salvador`. No tier move (stays `estimated` / T3), golden unchanged. **Modelled waste falls 0.2 TWh/yr** (the owner signed off on 2026-11-18): `el-salvador` leaves `statics.json.ts`, where it carried an IRENA-derived 0.2 TWh/yr anchor that was not a UT figure. Statics canonical count 108 → 107.
+
+`src/data/el-salvador.json.ts` GETs UT's Operación Diaria page once for its ASP.NET hidden fields, then POSTs the page's own DevExpress pivot callback (`FechaConsulta`) for each of the 14 complete El Salvador-time days before today (UTC−6). It takes the Solar technology's hourly MWh and emits generation through `unpublishedGenerationRegion`. The pivot omits hours with no records, which for solar are night hours, so a missing hour outside 06:00–16:59 is read as zero and a day missing (or null at) any hour inside it is skipped. A day that fails to download is skipped, as are up to two non-callback answers (error or session pages) per run (at least 7 complete days are needed); a third non-callback answer, a pivot for another day, a missing Solar technology, a duplicate hour, a value below −1 MWh or above 1,200 MWh fails the run, so `withFallback` serves last-good. `el-salvador` joins `LIVE_UNPUBLISHED_GEN`.
+
+First live run (2026-11-18): 14 days 2026-11-04 → 2026-11-17, solar peak ~0.28 GW, 0.066 TWh per 30 days (~0.8 TWh/yr). Against that run-rate (14 November days scaled to a year, not an annual total), the dropped 0.2 TWh/yr static would mean about a quarter of all solar output curtailed. UT's series goes back to at least 2018 (not yet backfilled).
+
+## EDF SEI island grids: generation collected, waste unpublished (2026-11-18)
+
+On `claude/friendly-babbage-hlchxz`. Population change: T3 337→338, total 548→549 (Corsica is new; merged after Qatar, Kuwait, quebec-wind and the three Spanish island regions). No tier move. Not T1a.
+
+One loader, `src/data/edf-sei.json.ts` (`feeds.edfSei`), reads EDF SEI's real-time generation mix for `corsica` (new), `reunion`, `guadeloupe`, `martinique` and `french-guiana`. All five stay `tier: "estimated"`, now `kind: "mixed"` and `sourceProvenance: "official-lead"`.
+
+- **Source.** The EDF SEI portals (`opendata-corse|reunion|guadeloupe|martinique|guyane.edf.fr`) now run Koumoul Data Fair, not Opendatasoft. The loader calls `/data-fair/api/v1/datasets/<slug>/lines`. Public, Licence Ouverte 2.0, no account or key. The old ODS catalogue path returns HTTP 410.
+- **What is emitted.** One `generationProfile` per island: the sum of the solar, wind and hydro columns that island has (Martinique: solar + wind; French Guiana: solar + hydro; Corsica's hydro includes micro-hydro). The per-fuel 30-day GWh are in each `sourceNote`, and `fuelShare` carries the observed generation split so `fuel.ts` colours each island by its dominant fuel instead of the unsplit-mixed hydro default. On these rows `fuelShare` is a generation split, not a curtailment mix; `types.ts`, `dataset/SCHEMA.md` and the snapshot schema now say so. There are no per-fuel region rows.
+- **Window and freshness.** The window is the unbroken run of rows ending at the newest one (a gap over 6 hours ends it), so stray orphan rows are dropped. A run whose newest row is over 24 hours old is stamped `degraded`. Each island falls back on its own (2026-11-19 follow-up): an island whose portal fails keeps its last-good record, `cached`, or `degraded` past 24 hours, while the others stay fresh; all five failing serves the whole snapshot.
+- **Limits of the feed.** EDF marks every row "Estimé" (telemetry and estimates, not metered). It is a rolling window: about 14 days at 15-minute steps for Corsica, about 24 hours at 5-minute steps for the other four. `generationTotalTWh` is the window's diurnal mean × 30 days, so four islands' 30-day figure rests on one day. Martinique's wind column read 0 MW through the whole window on 2026-11-18 (the consolidated hourly data shows up to 12 MW in 2019-2024).
+- **Waste.** `wasteStatus: "unpublished"`, zero `profile`, no curtailment rate applied.
+- **Dropped anchor.** `french-guiana` left `statics.json.ts`: its provisional 0.05 TWh/yr Pattern-D waste figure (a placeholder, not a measurement) is no longer served. Served waste falls by ~0.004 TWh per 30 days. Statics canonical count 109 → 108.
+- **Markers and roster.** `reunion`, `martinique`, `guadeloupe` left `tso-grid-markers`. The roster CSV moves these four from `no-public-series` / `not-collecting` to `live-tso` (loader `edf-sei`) and adds Corsica.
+
+Not done, and not claimed: no curtailment is wired. EDF SEI publishes "Limitations de production au titre de la sûreté système" per island (monthly maximum hours of PV disconnection or limitation, and from 2019 the share of power-electronics-interfaced renewables accepted; 2016-01 to 2023-12, e.g. <https://opendata-corse.edf.fr/datasets/deconnexions-des-installations-photovoltaiques-corse>). It is hours and percent, not energy, and ends in 2023. The consolidated hourly dataset (`production-d-electricite-par-filiere-et-couts-de-production-au-pas-horaire-<island>`) ended at 2024-12-31 when checked, so it is not used for the trailing window. Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy are not added.
+
+## Yukon: Yukon Energy hourly hydro + wind + solar, waste unpublished (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-yukon`. No tier move (stays `estimated` / T3), golden unchanged, no waste served before or after.
+
+`src/data/yukon.json.ts` reads the `rows_chart_past_day` array embedded in Yukon Energy's Electricity Generation page (25 hourly rows, MWh by hydro / wind / solar / thermal, stamps at −07:00), keeps the latest 24, reads each stamp as the end of its hour, and emits hydro + wind + solar through `unpublishedGenerationRegion` (`hydro-seasonal`). Thermal is excluded. A missing array, a non-numeric value, a value below −1 MWh, an hour above 400 MWh, a gap or duplicate in the 24 kept hours, or a newest hour more than 36 h old fails the run, so `withFallback` serves last-good. With 24 hours only, the 30-day figure is that day's profile × 30. `yukon` leaves `TSO_GRID_MARKERS` (and the markers' last-good snapshot) and joins `LIVE_UNPUBLISHED_GEN`. First live run: ~0.05–0.06 GW flat, 0.041 TWh per 30 days (~0.5 TWh/yr).
+
+Not used yet: Yukon Energy's hourly per-unit workbook (`YEC_data_2021_2025_Aug_2026.xlsx`, hydro and thermal, 2020-02 → 2026-01), which a backfill could use.
+
+## Guatemala: AMM hourly solar generation, waste unpublished (2026-11-18)
+
+On `claude/modest-shannon-u9gszu-guatemala`. No tier move (stays `estimated` / T3), golden unchanged, no waste served before or after.
+
+`src/data/guatemala.json.ts` reads AMM's `graficaCombustible?dt=DD/MM/YYYY` for the 14 complete Guatemala-time days before today, takes the `IRRADIACIÓN` (solar) rows, hour-ending 1–24 at UTC−6, and emits generation through `unpublishedGenerationRegion`, with the 30-day figure set to the window's mean complete day × 30 (so a skipped day is not counted as zero). Null solar values are missing, not zero; night readings down to −25 MW (plant auxiliary load) are clamped to zero. A day that fails to download is skipped (at least 7 complete days are needed); a day that downloads but does not parse (an unparseable or duplicated solar hour, no `IRRADIACIÓN` row at all, or three or more days with a non-JSON body; one such body is skipped like a missed download), or carries solar above 1,500 MW or below −25 MW, fails the run so `withFallback` serves last-good. The stale `guatemala` record was removed from the markers' last-good snapshot, so a markers fallback cannot overwrite the AMM feed. `guatemala` leaves `TSO_GRID_MARKERS`, joins `LIVE_UNPUBLISHED_GEN` in the roster, and gets an explicit `guatemala: feeds.guatemala` key in `index.md` and `embed/globe.md`. `sourceProvenance` moves from `modelled-fallback` to `official-lead`, as for Bangladesh.
+
+Live run (2026-11-18): 14 days 2026-11-04 → 2026-11-17, 0.096 TWh per 30 days, solar peak ~0.42 GW. That run-rate (~1.2 TWh/yr) is about 4× OWID's 0.28 TWh for 2024. AMM's own series explains it: sampled solar peaks rise from ~107 MW (2025-06-15) to ~467 MW (2026-10-15). It is not a parse error. AMM returns nothing before about 2025-05-20.
+
+## Spain island systems on REE REData daily generation (2026-11-18)
+
+[honeybeesquad/every-last-joule-dashboard#1619](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/1619), from `claude/intelligent-fermat-hirulq`. Population change: T3 334→337, total 545→548 (merged onto `main` after qatar/kuwait and `quebec-wind`; this PR adds three). T1a 160, T1b 26, T1c 1 and T2 24 are unchanged. Not T1a. No served waste changes: all three regions emit a zero waste profile.
+
+New regions, from one loader (`src/data/spain-islands.json.ts`, registry key `spainIslands`):
+
+- `canary-islands-wind` and `canary-islands-solar` — REE electric system `canarias`, geo id 8742.
+- `balearic-islands-solar` — REE electric system `baleares`, geo id 8743.
+
+What the data is:
+
+- **Generation only, `wasteStatus: "unpublished"`.** REData carries no curtailment series for these systems. No rate is borrowed from mainland Spain or anywhere else.
+- **Daily totals, not hourly.** The request for this work assumed `time_trunc=hour`. That returns HTTP 400 on `generacion/estructura-generacion`, for the peninsula as well as the islands (probed 2026-11-18); the widget serves day, month and year. Simon chose to build on the daily series. The 30-day generation total is REE's. The 24-hour `generationProfile` is not measured: solar is the repo's typical solar curve centred on local solar noon, wind is flat at the daily mean. Both integrate to the 30-day total.
+- **First run (2026-11-18), 30 settled days 2026-10-18 to 2026-11-16:** Canary wind 60.4 GWh, Canary solar PV 28.2 GWh, Balearic solar PV 39.1 GWh.
+- **Settled days only.** Asked for a range ending on the fetch date, REData returns a full-day figure for the day still in progress. The loader leaves out the fetch date and the day before it, takes the 30 calendar days up to that cutoff (a missing day is not replaced by an older one), and needs 25 of them. Whether REE revises older days was not tested.
+
+Left out, with the evidence:
+
+- **Balearic wind.** REData returns no wind row for the Balearic system at day resolution.
+- **Ceuta and Melilla.** REData 2025 year totals: Ceuta solar 0.0 GWh, Melilla solar 0.1 GWh, no wind in either.
+- **El Hierro "Hydroeolian"** (wind-pumped hydro) is its own REData row and is not added to Canary wind.
+
+Open items:
+
+- **Token request (2026-11-19).** The owner emailed `consultasios@ree.es` for an ESIOS token. REE replied pointing to its 2026-09-18 notice: tokens are now requested only through the web form at https://www.esios.ree.es/en/token. No token yet; the form has not been submitted from this project.
+- **Measured curtailment may sit in ESIOS.** If REE publishes curtailment for the island systems it would be behind `ESIOS_API_TOKEN`, the token already being waited on for `spain-esios.json.ts`. `api.esios.ree.es/indicators` answered 403 without a token on 2026-11-18, so the indicator list has not been searched for island curtailment indicators. Do that when the token arrives.
+- **Bot wall.** `apidatos.ree.es` is behind Incapsula. From a cloud container on 2026-11-18 it answered 403 to about a third of requests. The loader retries a 403 three times (no other failure is retried) and otherwise serves the committed snapshot (`data/snapshots/last-good/spain-islands.json`), which reads `degraded` once it is over 24 hours old. How often the GitHub runner that builds production gets through is not yet known: watch the three regions' `sourceStatus` after the first refreshes.
+- **An hourly source is unverified.** REE's demand-tracking pages for the islands may serve sub-hourly generation by technology. Not probed.
+- The REData documentation page was blocked by the same wall. The geo ids and series ids (wind 10291, solar PV 1458, total 10296) come from successful responses.
+
+Also in this change: `scripts/ci/golden/tier-counts.json`, `data/coverage-audit/tso-grid-roster.csv` (three `live-tso` rows, and the REE ESIOS row now names the islands), `docs/validation/` pages for the three ids, and the gated counts in `src/methodology.md`, `docs/methodology/uncertainty.md` and `dataset/README.md`.
+
+## Quebec on Hydro-Québec open data, plus `quebec-wind` (2026-11-18)
+
+On `claude/awesome-wozniak-g9zd3l`. **No tier moved:** `quebec` stays `estimated` (T3). One new T3 region, `quebec-wind`.
+Golden T3 333→334, total 544→545 (after merging qatar/kuwait from `main`). Not T1a.
+
+- `quebec.json.ts` reads Hydro-Québec's `production.json` (Données Québec `sources-production-electricite-quebec`, HackQC):
+  hourly MW by source, a rolling yesterday-plus-today file in Quebec local time. Hydro (`hydraulique`) goes to `quebec`
+  and wind (`eolien`, 1.9–3.1 GW on 17–18 Nov) to the new `quebec-wind`. Both are `wasteStatus: "unpublished"`, with
+  generation in `generationProfile` and a zero `profile`. Placeholder hours (`{ total: 0 }`) are skipped, not read as zero.
+- **Totals move:** the "Hydro-Quebec fallback" (a typical seasonal shape scaled to an unsourced ~0.3 TWh/yr surplus
+  anchor) is gone. Served Quebec waste falls from 0.033 TWh/30 d in the last snapshot to zero-unpublished. The
+  `source` string and sourceNote say what replaced it.
+- Part B, research only: `docs/research/2026-11-18-hydro-quebec-spill-flows.md`. Hourly spilled flows exist for ~98
+  structures, but only in a ~10-day rolling window. Converting them to energy needs per-station head (published) and
+  efficiency (assumed), plus a split of spill into capacity-limited, discretionary, regulatory and outage spill. Best
+  honest tier: anchored-equivalent. No figure is taken from it.
+
+## Roster probe: "no public series" grids that do publish (2026-11-18)
+
+On `claude/modest-shannon-u9gszu`. No tier move, no data change, golden unchanged. Research note: `docs/research/2026-11-18-no-public-series-probe.md`.
+
+Probed the operators behind `nova-scotia`, `prince-edward-island`, `new-brunswick`, `yukon`, `guatemala`, `nicaragua`, `costa-rica`, `el-salvador`, `bolivia`, `saskatchewan` and the Faroe Islands (SEV, no region) from a datacentre IP. Five publish a usable generation series and answered: AMM Guatemala (hourly, from 2025-05-20), CNDC Nicaragua (hourly, current day only), UT El Salvador (hourly, 2018 onward), Yukon Energy (24 h hourly on the page; hourly per-unit hydro/thermal workbook 2020-02 → 2026-01) and CNDC Bolivia (15-minute, 2025 onward). SaskPower and NS Power publish snapshots only; NB Power publishes no generation. ICE, SEV and the PEI government API answer 403 to a datacentre IP. None publishes curtailment or spill.
+
+`tso-grid-roster.ts` now overrides those ten regions' rows with what the probe found (`PROBE_2026_11_18`) and adds an SEV operator row. Guatemala, Nicaragua, Yukon and PEI move from `no-public-series` to `not-collecting`; Saskatchewan's loader key is `saskatchewan`, not `statics`. Nothing is wired yet. Flagged, not changed: the Saskatchewan loader's probe always falls through to a typical wind shape at an uncited ~0.15 TWh/yr.
+
+## Relay pull unblocked: the Gujarat NLDC test no longer pins an end date (2026-11-18)
+
+On `fix/gujarat-nldc-test-unpin`. `tests/data/india-gujarat.test.ts` required the Gujarat NLDC CSV to end on exactly
+2026-10-18. The Bangalore droplet regenerates the file daily, one day longer each run, so from 2026-10-21 every refresh of the
+`automation/relay-pull` PR ([#1399](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/1399)) failed
+`verify` while `colombia-relay-pull.yml` itself ran green. Nothing from the relay reached `main` for four weeks:
+Colombia vertimientos, the abed heartbeat and the Gujarat NLDC CSVs all sat in that PR. The test now pins a floor
+(last date ≥ 2026-10-18), a ceiling (no later than tomorrow) and ISO dates in strictly increasing order, so a rewind, truncation, future date or duplicate
+day still fails it. Separately, abed's relay clone had stopped pushing on 2026-11-04 (a rebase with no git identity,
+once the droplet became a second writer); that was repaired on abed the same day and is outside this diff.
+**Not changed:** no data, loader, `regions.ts` entry or tier.
+
+## Qatar and Kuwait unpublished grid markers; Mengxi/Mengdong not split (2026-11-18)
+
+On `claude/sharp-lovelace-395b93`. Population change: T3 331→333, total 542→544. T1/T2 unchanged. No waste figure.
+
+- `qatar` (Kahramaa) and `kuwait` (MEW) are wave-4 unpublished grid markers in `src/lib/tso-grid-markers.ts`: solar, zero waste profile, `wasteStatus: "unpublished"`, T3 `estimated` / `modelled-fallback`. The roster's Kahramaa row now names `qatar`, and a new `MEW Kuwait` row names `kuwait`.
+- Both ids meant flare-gas regions in dataset v1.2.0–v1.3.2 and were purged by #242. Neither parquet history (`curtailment_history`, `curtailment_backfill`) carries a row under either id, so the solar marker does not mix with old flare rows. Anyone comparing against v1.3.2 should know the id changed meaning.
+- **Inner Mongolia not split.** The monitoring centre publishes 蒙西/蒙东 utilisation, but no published by-fuel generation split exists for a trailing year (calendar 2024 only, ≥6 MW plants, secondary source, scope unreconciled). The regions are unchanged. See `docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`. The served rate (95.4% wind / 94.7% solar) is already Mengxi-only in `scripts/refresh-china.ts`. Unverified snippets give Mengxi full-year 2024 as 93.7% / 93.7%, so whether the rate needs revising is open, pending a first-hand read and owner sign-off.
+- **Labels only (same day, follow-up PR):** the `inner-mongolia-wind`/`-solar` `source` strings, validation docs and served `sourceNote` (via `scripts/refresh-china.ts`, `data/china-anchors.json` and the last-good snapshot) now say the rate is Mengxi-only on whole-province generation. The loader's hardcoded 8.0 / 4.6 TWh/yr fallback note no longer claims NEA as its source. That fallback is used only without a `data/china-anchors.json` row. Served data, anchor and tier are unchanged. The research note's first version, which called 95.4% a whole-province rate, is corrected.
+
+## Vercel stays quiet on the automation PRs (2026-10-27)
+
+**#1308**, from `claude/vercel-quiet-automation-prs`. `vercel.json` adds `"automation/*": false` to `git.deploymentEnabled`.
+Vercel for GitHub had posted a "1 Skipped Deployment" comment on every `automation/history-snapshot` and
+`automation/relay-pull` PR (four to six a day by late October). Those PRs are opened with `AUTOMATION_TOKEN` under
+Simon's account, so GitHub emailed him each comment as the thread's author. With no deployment there is no comment.
+Nothing is lost: `scripts/build/vercel-ignore.sh` already skipped those builds, and the only required check is
+`verify`. Other branches keep their previews and comments. Vercel documents the glob form (minimatch) under
+`git.deploymentEnabled`. **Verified 2026-10-27:** #1443, the first `automation/history-snapshot` PR after the merge
+(opened 01:07 UTC), carries no `vercel[bot]` comment and no Vercel status, where #1442 had both, and it auto-merged
+on `verify`. No `automation/relay-pull` PR has run since, so that branch is covered by the same glob but not yet seen.
+**Not changed:** no data, loader, `regions.ts` entry or tier.
+
+## CEA relay pull refuses a poisoned gen-daily copy (2026-10-19)
+
+On `fix/india-cea-relay-overwrite-guard`. No tier move. Golden unchanged.
+
+`colombia-relay-pull.yml` copied Britta's `india-*-gen-daily.csv` whenever the relay had the file. Those copies still store Excel serial 45944 as solar on 2025-10-14 and end ~60 days before the committed series. A full dispatch on 2026-10-19 opened [#1365](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/1365) with that regression and was closed. The pull now runs `scripts/relay/accept_india_gen_daily.py`: a daily value outside 0–400 GWh, or a date the dashboard already has and the relay file lacks, leaves the committed CSV in place. A longer plausible file still copies. Colombia, Peru, PREPA, and the Bangalore NLDC CSVs are unchanged.
+
+## Feed honesty: Argentina interval, unpublished waste, flat solar profiles (2026-10-19)
+
+On `fix/feed-honesty-argentina-jordan`. No tier moves. Golden stays 542 / T1a 160 / T1b 26 / T1c 1 / T2 24 / T3 331.
+
+- Argentina CAMMESA `eolica` is 5-minute MW. `intervalHours` is 5/60, so a 30-day window is no longer counted as twelve times the energy. A file shorter than 25 days (the committed June window) scales the diurnal mean to 30 days and says so. `sourceStatus` is `relayFreshness` (4 days); the June file is `degraded`. Waste stays unpublished.
+- Jordan's 0.5 TWh/yr static is deleted. It was winning the page spread over the loader. Jordan, Israel, and Vietnam emit unpublished waste (zero profile). Their `source` strings already said waste was unpublished. Served waste falls by the old 0.5 + 1.2 + 4 TWh/yr anchors (~0.47 TWh over 30 days). Statics canonical count 110 → 109.
+- `serbia-solar` and `north-macedonia-solar` are no longer looked up on ENTSO-E before the statics spread. A test rejects any explicit key written before `...feeds.statics` that statics also emits.
+- The solar night mask skips a profile whose 24 hours are equal, so Gujarat and Rajasthan keep the flat series their loaders wrote. A peaked solar profile is still zeroed at local night.
+- Mexico CENACE generation stamps `relayFreshness` instead of a hardcoded `cached`. The committed file ends 2026-05-31, so it reads `degraded`. Generation totals are unchanged.
+- Docs: `totalTWh` is `sum(profile GW) × 30 / 1000`. ENTSO-E A75 is generation; Germany's measured waste is netztransparenz. A77 is plant outages, not a curtailment product.
+
+India fuel drops (Tamil Nadu solar, Karnataka / Andhra Pradesh / Madhya Pradesh wind) and the SLDC `T1a` stamp stay with the India session.
+
+## Rajasthan T2 on RRVPNL PDF energy, not annualised (2026-10-19)
+
+On `feat/india-rajasthan-t2-rrvpnl`, stacked on Gujarat T2 (#1361) already on `main`. Population change: T2 23→24, T3 332→331, total 542. Not T1a.
+
+`india-rajasthan` now plots the committed RRVPNL `re-curtailment` PDF floor: **0.052 TWh** across Jan–May 2026 (75 event rows, 52 medium-confidence manual-from-scan, 0.050 solar / 0.002 wind). The 30-day dashboard figure is that floor × 30/151 (≈0.010 TWh/30d). The source string does **not** annualise to a TWh/yr. Profile is flat 24/7 — events are not an hourly series. `sourceProvenance: verified`. Issue [#964](https://github.com/honeybeesquad/every-last-joule-dashboard/issues/964).
+
+This replaces CEA×Ember ~4.6 TWh/yr (~71 TWh solar × 6%), which overstated the published floor by ~50×. The CEA generation CSV remains in the Grid-India sum; it is no longer this region's waste source.
+
+Not done, and not claimed: no T1a, no Karnataka instruction-PDF energy, no Rajasthan PDF annualisation, Maharashtra stays T2 on MSLDC, Gujarat stays T2 on NLDC REMC daily MU (not RRVPNL). NLDC Rajasthan ~0.28 TWh/yr is a research remainder and is not this region's source.
+
+## Gujarat T2 on Grid-India NLDC REMC daily MU (2026-10-19)
+
+On `feat/india-nldc-remc-daily`. Population change: T2 22→23, T3 333→332, total 542. Not T1a.
+
+`india-gujarat` now plots Grid-India NLDC REMC daily VRE PDFs (`DAILY_VRE_REPORT`): **1.291 TWh** across 602 published days (2025-01-01 → 2026-10-18, 212 nonzero), annualised to **~0.78 TWh/yr** (950.7 GWh solar + 340.5 GWh wind). The 30-day dashboard figure is that annualised total × 30/365. Profile is flat 24/7 — daily MU, not an hourly series. `sourceProvenance: verified`. The extra day versus the T2 promotion snapshot is 2026-10-18 (5.98 GWh solar); 2026-10-17 is unpublished.
+
+This replaces CEA×Ember ~1.4 TWh/yr (~46 TWh solar × 3%), which overstated the measured NLDC series by ~1.8×. The CEA generation CSV remains in the Grid-India unpublished sum; it is no longer this region's waste source.
+
+Parser notes: 2025-01–2025-05 PDFs list Wind MU / Solar MU / Wind MW / Solar MW; from 2025-06 the columns are Wind MW / Wind MU / Solar MW / Solar MU. The first table only (real-time system constraints). Emergency TRAS Down is excluded. ISTS station rows are not summed into the state. Duplicate PDFs for the same operating day are dropped.
+
+Not done, and not claimed: no T1a, no Karnataka instruction-PDF energy, Maharashtra stays T2 on MSLDC (NLDC Maharashtra ~67 GWh/yr vs MSLDC ~27 GWh/yr — different publication), Rajasthan is T2 on the RRVPNL PDF floor (not NLDC). `india-grid-india` is not T2'd from a national NLDC sum. Tamil Nadu / Karnataka / Andhra NLDC RE State rows are near-zero and are not treated as complete SLDC coverage. GSLDC DSM / REC / "certificates blocked" pages are not curtailment.
+
+The Grid-India CDN TLS-resets from GitHub/Vercel. Daily refresh of the committed Gujarat CSV is the Bangalore droplet (`docs/ops/bangalore-nldc-push.sh`, 02:00 UTC) → `every-last-joule-data-relay` → `colombia-relay-pull.yml`. First Bangalore push landed 2026-10-19 (relay `0793597`, 602 days through 2026-10-18, 1.291 TWh, ~0.78 TWh/yr). The dashboard CSV now includes 2026-10-18 (5.98 GWh solar). A full `colombia-relay-pull.yml` dispatch was closed (#1365): Britta's CEA `*-gen-daily.csv` copies still carry the 2025-10-14 Excel serial (45944 GWh) and truncate ~60 later days. The pull now refuses that copy.
+
+
+## India nationwide CEA residual: 17 named states + east + rest (2026-10-19)
+
+On `feat/india-nationwide-cea`. Population change: T3 327→333, total 536→542. T1/T2 unchanged. Not T1a.
+
+CEA All-India wind+solar for Oct 2025–Sep 2026 is ~305 TWh. The previous 12 dashboard states covered ~99%. This adds the leftover named VRE states and a residual of remaining CEA State-Wise rows:
+
+| Region | Trailing-365 solar (to 2026-10-15) | Wind | Ember rate | Modelled waste |
+|---|---|---|---|---|
+| Kerala | 0.47 TWh | 0.13 TWh | 1% mixed | ≈0.006 TWh/yr |
+| Haryana | 0.41 TWh | 0 | 1% | ≈0.004 TWh/yr |
+| Assam | 0.36 TWh | 0 | 1% | ≈0.004 TWh/yr |
+| Uttarakhand | 0.18 TWh | 0 | 1% | ≈0.002 TWh/yr |
+| Himachal Pradesh | 0.13 TWh | 0 | 1% | ≈0.001 TWh/yr |
+| India rest | 0.087 TWh | 0 | 1% | ≈0.0009 TWh/yr |
+
+`india-rest` is Chandigarh, Delhi, J&K, Ladakh, Goa, Pondicherry, Daman & Diu, Dadra & Nagar Haveli, Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Tripura. It is not All India. Grid-India now sums 19 CEA sheets (17 named + east + rest) as unpublished generation.
+
+Karnataka validation MANUAL copies no longer describe the retired 0.5 TWh POSOCO stub as the plotted series.
+
+## India CEA coverage: 12 states wired, 45944 serial-date row repaired (2026-10-19)
+
+Shipped as **#1355**. No tier moves, no golden change, no new regions in that PR.
+
+CEA All-India wind+solar for Oct 2025–Sep 2026 is ~305 TWh. The 12 dashboard states covered ~99% of that. The leftover 0.6% (Kerala, Haryana, Assam, Himachal, Uttarakhand and near-zero UTs) is now in the nationwide residual entry above. Bihar is inside `india-east` rather than uncovered.
+
+What was broken, and what this changes:
+
+1. **Excel serial 45944.** The 2025-10-14 workbook used a State / State Code / Date / Wind / Solar layout. The old positional parser stored the date serial as solar GWh (~45.9 TWh) on every existing state CSV. Rajasthan's plotted CEA×Ember 6% path moved **6.3 → 4.6 TWh/yr** (~71 TWh solar, not ~98). Gujarat 2.4→1.4, Andhra Pradesh 1.7→0.35. The RRVPNL 0.052 TWh Jan–May 2026 PDF floor is still not annualised and is still not what the dashboard plots (issue #964).
+2. **Seven loaders had no CSV.** Karnataka, Madhya Pradesh, Telangana, Uttar Pradesh, Punjab, Odisha and Chhattisgarh were already in `regions.ts` and `data-loaders.js` but emitted the no-CSV T3 stubs (Karnataka last-good still said "No KSLDC CSV" at 0.5 TWh). Each now has 470 CEA days, 2025-05-09 → 2026-10-15.
+3. **Odisha was labelled wind with zero CEA wind.** Once the CSV landed, `computeCurtailedEnergy(csv.windTWh)` would have emitted 0. Kind and profile are solar; ~0.57 TWh solar × 1% ≈ 0.006 TWh/yr.
+4. **`india-east` double-counted Odisha.** The 0.2 TWh ERLDC stub is replaced by CEA residual Eastern solar excluding Odisha (Bihar + West Bengal + Jharkhand + Sikkim) × 1% ≈ 0.006 TWh/yr.
+5. **Grid-India summed 5 of 12 state sheets.** It now sums all 12. Waste stays unpublished.
+6. **Relay pull / bootstrap only knew 5 states.** Both now copy/write the 12 states plus `india-east`. Parser is header-aware (first Wind, first Solar, skip cumulative) and rejects daily values > 400 GWh.
+
+Not done, and not claimed in that PR: no T1a, no Karnataka instruction-PDF energy, no Rajasthan PDF annualisation, Maharashtra stays T2 on MSLDC. The leftover named states landed in the nationwide residual entry above.
+
+## `fetch.ts` error messages no longer quote a keyed URL's credential (2026-10-01)
+
+**#1179**, from `claude/redact-fetch-error-urls`. `src/lib/fetch.ts` put the whole request
+URL into four error messages: `HTTP <status> <text> for <url>` and `fetch skipped:
+<reason> (<url>)` in `withRetries` (behind `fetchJSON`, `fetchText` and `fetchBytes`), and
+`HTTP <status> for <url>` and `timeout after <n>ms for <url>` in `fetchHttp1Bytes`. EIA's
+`api_key`, ENTSO-E's `securityToken` and KPX's `serviceKey` travel in the query string, so
+a failing keyed request carried its key into `withFallback`'s `live fetch failed` line (in
+the build log, which `vercel deploy --logs` copies into the public Actions log), into the
+loaders' own warnings (the EIA ISO loaders, ERCOT, CAISO, Norway, ENTSO-E, Cyprus) and,
+from `src/data/south-korea.json.ts`, into a served `sourceNote`. Nothing had leaked: the
+30 Sep review of #1174 found no key in the last 14 refresh-run logs, a timeout is a native
+"This operation was aborted" with no URL, and `DATA_GO_KR_SERVICE_KEY` is configured
+nowhere (a Korean-identity key was not obtainable; see the South Korea entry below), so
+the served note was one environment variable from a public leak.
+
+`redactUrl` (new, exported) replaces the value of each query parameter whose name ends in
+`key`, `token`, `secret` or `password`, in any case, with `REDACTED`, and leaves the rest
+of the URL as it was (`…?api_key=REDACTED&frequency=hourly`). The four messages pass their
+URL through it and are otherwise unchanged, so `isNotFoundError`
+(`src/lib/japan-area-csv.ts`), which reads the `HTTP 404 ` prefix, still matches. No
+loader changed: the EIA ISO, ERCOT, CAISO, Norway, ENTSO-E, Cyprus and South Korea loaders
+all reach these messages through `fetch.ts`. The errors `fetch` itself raises for a URL it
+cannot use ("Failed to parse URL from <url>", as for a base constant that came out
+undefined) quote the URL whole too, so `withRetries` rebuilds such an error with the URL
+through `redactUrl` (same message and name, no cause); any other error, a network failure
+with its cause included, and an error for a URL with nothing to mask are kept as they are.
+`tests/fetch.test.ts` gains 31 tests (20 of `redactUrl`; 8 of the messages: an HTTP error
+from each of `fetchJSON`, `fetchText` and `fetchBytes`, three attempts and then the last
+error, `fetch skipped`, and `fetchHttp1Bytes`'s HTTP error, 404 and timeout; 3 of the
+rebuilt error), every credential in them a `test-dummy` value, and
+`tests/data/south-korea.test.ts` one (a failed KPX request keeps the `serviceKey` out of the
+served note and the log). 30 of the 32 fail against the old `fetch.ts`; the other two pin
+what the fix must keep (the error for a keyless URL, and a network failure's cause). With
+dummy keys and a stubbed 403 the old file printed all three keys through `withFallback`, an
+EIA ISO loader and `fetchEntsoeZone`, and published `serviceKey=<key>` in the South Korea
+note; the new one prints none of them.
+
+**Not changed.** `describeFetchFailure` in `src/data/eia-vre-bas.json.ts` is the stopgap
+in the still-open **#1174**, and stays as it is there: once #1174 has merged, its `api_key`
+regex is redundant and the function can shrink to the length cap, with its tests in
+`tests/data/eia-vre-bas-failure.test.ts`. Only the query string is read: a credential in
+the path or in `user:pass@` is not masked (`fetch` refuses the latter and quotes it), nor is
+one under a name that does not end in `key`, `token`, `secret` or `password` (`appid`,
+`auth`, `sig`); no loader sends either (ESIOS sends its token in a header and
+netztransparenz its secret in a POST body). A refused connection, a DNS failure and a
+timeout carry no URL (probed on Node 26; the repo runs 24). `fetchHttp1Bytes`'s own
+`new URL(url)` throws "Invalid URL" with the URL in its `input` property; its only callers
+are the keyless Japan loaders. The mask also hides a malformed credential that the old
+message showed (surrounding quotes, a trailing newline, the text `undefined`):
+`EIA_API_KEY` and `ENTSOE_API_TOKEN` are read untrimmed, so a bad value now reads
+`REDACTED` like a good one. `src/lib/resilient.ts` and the loaders' own `err.message`
+prints are untouched: they print what `fetch.ts` now redacts. Loaders that format their own
+message from a URL without `fetch.ts` (AEMO, Chile, Uruguay, Ontario, WA-SWIS, Brazil-NE,
+and Germany curtailment's log line) carry no credential parameter today; one that adds a
+keyed URL should call `redactUrl`, and add its parameter's name to `CREDENTIAL_PARAM` if
+that name does not end in one of the four words. No data file, `regions.ts` entry or tier.
+
+## The ENTSO-E loader stops before its deadline and keeps the zones it fetched (2026-09-30)
+
+**#1173**, from `claude/entsoe-stop-before-deadline`: the follow-up the step 3b entry's 13:02 incident left. No data file,
+`regions.ts` entry, tier or golden file changes, and the committed snapshot is untouched.
+
+**It recurred while this sat open.** `curtailment_history.parquet` has six builds from 29 Sep to 12 Oct with all 18
+`allowEmpty` zones missing and `spain-wind` dated 17 Jun: 29 Sep 13:10, 2 Oct 13:08, 7 Oct 18:09, 8 Oct 14:12, and
+12 Oct 14:09 and 18:12 UTC. The `data-refresh` logs for 7 Oct 18:01, 8 Oct 14:04 and both 12 Oct runs each read
+`live fetch exceeded 180s deadline`. Those 50 refresh logs (6 to 12 Oct) hold no `HTTP 401` and no `HTTP 429`, so it
+is ENTSO-E answering slowly, not the token or a rate limit. The builds between recovered on their own, because the
+loader re-fetches a 30-day window on every build; there is no gap to backfill. A social count of 518 instead of 536
+on 13 Oct read one of these builds.
+
+**The choice.** (b), filling the zones a whole-loader fallback lacks with unpublished markers, restores the 18 but
+still serves all 54 zones as June `degraded`, including ones ENTSO-E had just answered. (a), stopping the loader itself,
+keeps the zones it fetched, gives every other zone its own last-good record and label, and keeps the 18 as a side
+effect. (a) was built; (b) was not.
+
+**What changed.**
+- **The budget.** `withFallback` passes its loader a `LoaderBudget { deadlineMs, startedAt }` (`src/lib/resilient.ts`).
+  No other loader takes it: 40 call sites pass a named function and 39 of those take no parameter, and every other
+  call site passes a `() =>` arrow. `softStopMs(deadlineMs)` (`src/lib/loader-deadline.ts`) is 90% of the deadline, 162 s
+  of 180 s.
+- **The stop.** `run` in `src/data/entsoe.json.ts` is now the exported `collectEntsoeZones(budget)`. At the stop it
+  aborts its open requests, starts no others, and answers each zone it did not finish as it already answered a failed
+  zone: the last-good record, `cached` under 24 h old and `degraded` past that, keeping its own `lastSuccessAt`; or, for
+  an `allowEmpty` zone with none, an unpublished marker whose note says it was not fetched. `loadEntsoe()` is exported
+  so a test can run the real loader.
+- **A failed request is not an empty answer** (`src/lib/entsoe.ts`). It used to come back as zero points. So an
+  `allowEmpty` zone whose requests failed was returned as a fresh "A75 empty in-window" record, which would also have
+  replaced real last-good data with zeros once the snapshot holds it, and `netherlands-wind` (two technologies) was
+  built `live` from B19 alone when its B18 request timed out at 13:04:55 on 29 Sep (that run was then cut off at the
+  deadline, so production did not serve it). Either now falls back on the zone's last-good record. ENTSO-E's own "no data" answer (HTTP 200) is still an empty record. A failure is logged once per zone,
+  with the reason undici keeps in `cause` ("fetch failed (read ECONNRESET)", or the inner errors of an
+  `AggregateError` from a host with several addresses), and without the API token.
+- **The all-zones-failed throw is gone.** Since 20 Sep the `allowEmpty` zones counted a failed request as an answer, so
+  the throw could only fire on a missing token. Counting failures honestly would have made it fire on every total
+  outage, and `withFallback` would then have served the snapshot whole and dropped the 18 again. A missing token is now
+  checked first and fails at once, with the same result as before. When no zone answers, the loader serves every
+  last-good record and marker and logs `ENTSO-E answered no zone`.
+
+**Labels.** Fetched before the stop: `live` (`cached` for the 18, which are estimated-tier, as `withFallback` always
+stamps them). Last-good record under 24 h old: `cached`. Older: `degraded`, still dated by its own `lastSuccessAt`, so
+June stays June. A marker made by the fallback: `wasteStatus: "unpublished"`, zero generation, `degraded` (not the
+`cached` an estimated-tier zone otherwise gets, because nothing was fetched and its `lastSuccessAt` is only the time it
+was made; added 13 Oct so a marker can't pass for a fresh reading in a count of regions reporting); its note says
+the zone was not fetched, or that the fetch failed, and does not say the A75 was empty. (A zone ENTSO-E answers empty,
+which six do in every healthy run, still gets the "A75 empty in-window" record, as before.)
+
+**Checked.**
+- 26 tests in `tests/data/entsoe-slow.test.ts` run the real loader (72 zones, `withFallback`'s stamping, the fetch
+  layer's timeouts, retries and aborts) against a stubbed `fetch`, fake timers and the prefetch's knobs (15 s per request,
+  one retry). 16 of them fail against a fresh checkout of `main` (4a94f97c), through a shim that exports its `run` under the new
+  names; the other 10 describe behaviour that is unchanged.
+  `tests/resilient.test.ts` adds 4, and its snapshot is now removed after each test, because `ci:tier-coherence` fails on
+  one left in `data/snapshots/last-good`.
+- The loader run as a real process with a preloaded `fetch` that answers ten zones and then stalls
+  (`LOADER_DEADLINE_MS=15000`, in a temp directory with a copy of the snapshot). `main`: 15 s, 54 zones, all `degraded`,
+  `malta` missing, `spain-wind` `degraded`. Here: stopped at 13.5 s of 15 s, 72 zones (12 live, 42 last-good `degraded`,
+  18 markers), `spain-wind` live.
+- Five refreshes on 29 Sep in which ENTSO-E answered normally (08:04, 09:44, 17:03, 18:02, 22:11) logged no failed
+  ENTSO-E request and no failed zone, and six zones answering "no data" each time, so failing a zone on a failed
+  request changes nothing when ENTSO-E answers normally. (08:04 and 17:03 had EIA fallbacks, which are other loaders.)
+- `npm run typecheck`, `npm test` (248 files, 1870 tests) and `npm run ci:gates` exit 0, with `ci:tally-golden` and
+  `ci:magnitude-golden` unchanged.
+- **Not seen in production yet.** The stop shows in a build log as `ENTSO-E stopped at 162s of its 180s budget: N zones
+  fetched, M kept from the last-good snapshot, K unpublished markers`, and only when ENTSO-E stalls.
+
+**Trade-offs.**
+- A run that would have finished between 162 s and 180 s is now cut at 162 s, and the zones it had not finished keep
+  their last-good records for that build. When ENTSO-E answers normally the loader takes well under that: two
+  refreshes after the incident took 38.8 s and 17.5 s.
+- A stall or total outage now returns instead of throwing, so `withFallback` writes the snapshot in the build's own
+  checkout with the fallback records and the markers (stamped `lastSuccessAt` now, though never fetched). On Vercel
+  that checkout is discarded. On a machine that keeps it, `data/snapshots/last-good/entsoe.json` is rewritten and a
+  later fallback reads those markers as last-good. A fast total outage already did this from 20 Sep, when the
+  `allowEmpty` zones landed (#1053); a slow one is what changed.
+
+**Follow-up.**
+- A zone with no last-good record that is not `allowEmpty` still fails the loader, and `withFallback` then serves the
+  snapshot whole: the incident again, and the case (b) would cover. None exists today, since the 54 zones in the snapshot
+  are exactly the non-`allowEmpty` ones, and a test now fails if one is added without a record. A new zone needs
+  `allowEmpty` or a last-good record, which is a data PR (read "Gate hazard confirmed" below first).
+- `src/data/norway.json.ts` fell back for NO3 in the same run and could take the budget the same way.
+- The stop aborts through `abortInflightFetches`, the latch `withFallback` uses at its own deadline. It stays tripped
+  for the rest of the process, which is safe because Observable and the prefetch run each loader as its own process. A
+  scoped `AbortSignal` option on `fetchText` would let a loader stop without it.
+- The token redaction is in `src/lib/entsoe.ts` only. `withRetries` (`src/lib/fetch.ts`) puts the whole request URL in
+  every error message, so `norway.json.ts`, `germany-curtailment.json.ts` and `cyprus.json.ts`, which build the same
+  `securityToken` URLs, still log it where their failures are printed; redacting in `withRetries` would cover all.
+- The snapshot is still from 17 Jun (the step 3b entry's follow-up); refreshing it is a data PR of its own.
+- `bosnia-and-herzegovina` and `montenegro` (no technologies) are stamped `live` on every build from a stored record,
+  whatever ENTSO-E does. Unchanged here.
 
 ## `LOADER_FETCH_TIMEOUT_MS=0` means no per-request timeout (2026-09-30)
 
@@ -533,8 +1200,8 @@ run sent Healthchecks a success ping.
   - **Follow-up:** the last-good snapshots these fallbacks read are months old (ENTSO-E's from 17 Jun, Norway's
     from 13 May, the US loaders' from 25 Apr to 16 Jun), and no automation commits them; a build writes fresh ones
     only into its own checkout, which Vercel discards. Refreshing them is a data PR of its own: most are also
-    `ci:magnitude-golden`'s input, so read "Gate hazard confirmed" below first. Separately, the ENTSO-E loader's
-    whole-loader fallback could keep the 18 zones its snapshot lacks, as its per-zone fallback already does.
+    `ci:magnitude-golden`'s input, so read "Gate hazard confirmed" below first. Separately, the ENTSO-E loader now
+    stops before that deadline and keeps the zones it fetched and the 18 it lacks (**#1173**, the entry above).
 - **Vercel made no git build of `main`.** Its deployment list, read through the Vercel connector, holds one
   production deployment per refresh, each created within seconds of its deploy step starting, with the commit it
   deployed. None was created by the merge push or the six history pushes themselves, and the history branch's
@@ -944,6 +1611,7 @@ in full and run the hook path: see **After the merge**.
   `deploy-freshness.yml`.
 - `dominican-republic` stamps `lastSuccessAt` a day ahead (OC SENI's schedule
   runs to 23:00 AST). Both freshness checks ignore future stamps.
+  Fixed 2026-12-16: the loader skips hours with no measured value.
 - Taken up by the refresh-pipeline plan (see the entry above): the alarm moved
   to Healthchecks.io in #1142, which also set `cancel-in-progress: false`, and
   the `abed` clock is its step 2, with the alarm kept off `abed`. The original
@@ -1565,8 +2233,9 @@ the nearest is the top tick label, 3.6-5.2 units away. `/history` keeps
 start-anchored at x ≥ 0. All four fail against main's code.
 
 **Not fixed here.** Figure 4's y-axis ticks read "13" and "38" at the 12.5
-and 37.5 gridlines. `tickFormatter` stops at the first precision that gives
-distinct labels, and whole numbers do, so it rounds both.
+and 37.5 gridlines. `tickFormatter` stopped at the first precision that gave
+distinct labels, and whole numbers did, so it rounded both. Fixed by
+**#1090** (see the entry above).
 
 ## Doc pages laid out wider than a phone (2026-09-23)
 
@@ -1873,7 +2542,7 @@ Country T3 stubs are not TSO collection. This program adds operational generatio
 - OC SENI `GetGeneracionReprogramadaJSon` (`dominican.json.ts`) — total-system MW. Invented 0.5/0.3 TWh IRENA waste dropped.
 - PGCB hourly solar (`bangladesh.json.ts`) — invented 0.1 TWh repo estimate dropped.
 - CEA gen-re state CSVs summed (`india-grid-india.json.ts`) — national TSO row, not an SLDC substitute.
-- ESIOS parser (`spain-esios.json.ts`) — returns `{}` without `ESIOS_API_TOKEN`; does **not** overwrite ENTSO Spain T1a. Indicator 704 is mixed-fuel; no invented split.
+- ESIOS parser (`spain-esios.json.ts`) — returns `{}` without `ESIOS_API_TOKEN`; does **not** overwrite ENTSO Spain T1a. Indicator 704 is mixed-fuel; no invented split. The same token may unlock measured curtailment for the Canary and Balearic systems (unchecked; see the 2026-11-18 Spain islands entry).
 - KPX `PvAmountByLocHr` parser behind `DATA_GO_KR_SERVICE_KEY`; Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists.
 - ADME Uruguay was already live waste (not a gap).
 - Noga 403, Taipower geo-blocked, NLDC timeout, Landsnet/NEPCO/EMA/Gulf still have no public series from this IP. Pakistan NPMV 1.34 TWh and Iceland Orkustofnun 5.3 TWh kept until a TSO series exists.
@@ -2721,7 +3390,7 @@ Breakdown by blocker: **IRENA-sourced 79** (barred by failure mode 2, no feed ex
 - **Track 2 — economic/self-curtailment: CONCLUDED, already-captured.** A probe + a stopped pilot showed AEMO flags negative-price self-curtailment as `SEMIDISPATCHCAP=1`, which `aemo.json` already counts — so AEMO's economic curtailment is already in our number (more complete than limitation #1 implied); no clean *additional* dataset exists without the heavy, double-count-prone `BIDPEROFFER` bid-stack method (left as "only if wanted"). CAISO already-captured + OASIS endpoint dead; ERCOT 60-day-lag; others none / modelling forbidden.
 - **Track 3 — two-sided data: SHIPPED (#305).** Exposed gross renewable generation (`generationProfile` / `generationTotalTWh`) alongside curtailment for ~67 EIA-ISO + ENTSO-E regions; optional schema fields; invariant `generationTotalTWh ≥ totalTWh` tested. Additive — headline unchanged.
 - **Track 4 — comprehensiveness scorecard: SHIPPED (#306).** `npm run scorecard` → `docs/comprehensiveness-scorecard.md` + `data/scorecard.json`: measured 40.6% / anchored 5.2% / modelled 54.2% by region; measured 60.6% of the 18.7 TWh/30d total; provenance + freshness (framed as fallback-corpus age, NOT prod staleness — prod rebuilds 3-hourly). The living credibility metric. **Follow-up (4b): auto re-validate T3 anchors vs IRENA/Ember — needs external data sourcing.**
-- **Net finding:** both *measurement-acquisition* tracks hit genuine access walls, so the dataset's measured coverage is near its practical ceiling and the remaining gaps are hard-access, not low-effort; the two *depth* tracks shipped. **Parked items needing a human:** (a) **Spain ESIOS token** — free; email `consultasios@ree.es` subject "Personal token request" (≤24h) → unlocks Spain **measured** curtailment (ERNI / *energía renovable no integrada*, MWh, machine-readable via `api.esios.ree.es`; curtailment = the "Bajar"/downward direction; Spain hit record ~10–11% renewable curtailment summer 2025). Confirmed real by probe 2026-06-25 (NOT an A77 myth); public token-free `apidatos.ree.es` lacks it. The next EU measured prize after Germany; build mirrors `germany-curtailment.json.ts`. Recipe in memory `spain-esios-curtailment-access`. (b) AEMO `BIDPEROFFER` bid-stack → positive-price economic curtailment. **Germany is DONE (#313)** — its only remaining human action is adding `NETZTRANSPARENZ_CLIENT_ID` + `NETZTRANSPARENZ_CLIENT_SECRET` as Vercel env vars (Production) so prod refreshes live; until then prod serves the committed measured snapshot.
+- **Net finding:** both *measurement-acquisition* tracks hit genuine access walls, so the dataset's measured coverage is near its practical ceiling and the remaining gaps are hard-access, not low-effort; the two *depth* tracks shipped. **Parked items needing a human:** (a) **Spain ESIOS token** — free; request it through the web form at https://www.esios.ree.es/en/token (the "Token Request" icon at the top right of any ESIOS page). The email route, `consultasios@ree.es` with subject "Personal token request", closed on 2026-09-18: REE's notice of that date says email requests are no longer accepted, and an email sent on 2026-11-19 was answered only with links to the form → unlocks Spain **measured** curtailment (ERNI / *energía renovable no integrada*, MWh, machine-readable via `api.esios.ree.es`; curtailment = the "Bajar"/downward direction; Spain hit record ~10–11% renewable curtailment summer 2025). Confirmed real by probe 2026-06-25 (NOT an A77 myth); public token-free `apidatos.ree.es` lacks it. The next EU measured prize after Germany; build mirrors `germany-curtailment.json.ts`. Recipe in memory `spain-esios-curtailment-access`. (b) AEMO `BIDPEROFFER` bid-stack → positive-price economic curtailment. **Germany is DONE (#313)** — its only remaining human action is adding `NETZTRANSPARENZ_CLIENT_ID` + `NETZTRANSPARENZ_CLIENT_SECRET` as Vercel env vars (Production) so prod refreshes live; until then prod serves the committed measured snapshot.
 
 **Globe data-quality encoding (PR #128, 2026-06-07):**
 - Pillar opacity encodes data-quality bucket: measured 1.0 / anchored 0.8 / estimated 0.62 — fuel hue preserved

@@ -1,0 +1,89 @@
+/**
+ * The relay pull's staging step and the stuck-PR alarm. Both exist because
+ * relay data stopped reaching `main` without a useful alert: see #1680.
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const ROOT = join(__dirname, "..");
+const workflow = (name: string) => readFileSync(join(ROOT, ".github/workflows", name), "utf8");
+
+describe("colombia-relay-pull.yml", () => {
+  const text = workflow("colombia-relay-pull.yml");
+
+  it("stages the whole directory every relay file is copied into", () => {
+    const adds = [...text.matchAll(/^ *git add (.*)$/gm)].map((m) => m[1]);
+    expect(adds).toEqual(["data/historical/"]);
+    // Nothing is copied from the relay clone to anywhere else.
+    const joined = text.replace(/\\\n\s*/g, "");
+    const copies = [...joined.matchAll(/(?:^ *cp |accept_append_only\.py )"?\/tmp\/relay\/\S+\s+"?(\S+)/gm)];
+    expect(copies.length).toBeGreaterThan(4);
+    for (const [, destination] of copies) expect(destination).toMatch(/^data\/historical\//);
+    expect(joined).toContain('dst="data/historical/india-${state}-gen-daily.csv"');
+  });
+});
+
+describe("stuck automation PRs", () => {
+  const pr = (number: number, headRefName: string, createdAt: string, isCrossRepository = false) => ({
+    number,
+    headRefName,
+    createdAt,
+    isCrossRepository,
+    title: `title ${number}`,
+  });
+
+  function run(prs: unknown[]): string[] {
+    const file = join(mkdtempSync(join(tmpdir(), "stuck-prs-")), "prs.json");
+    writeFileSync(file, JSON.stringify(prs));
+    const out = execFileSync(
+      "python3",
+      [join(ROOT, "scripts/ci/stuck_automation_prs.py"), file, "2026-12-17T00:00:00Z"],
+      { encoding: "utf8" },
+    );
+    return out.split("\n").filter(Boolean);
+  }
+
+  it("reports only this repo's automation PRs older than 48 hours, oldest first", () => {
+    const lines = run([
+      pr(1, "automation/history-snapshot", "2026-12-16T21:00:00Z"),
+      pr(2, "automation/nicaragua-capture", "2026-12-14T23:00:00Z"),
+      pr(3, "automation/relay-pull", "2026-11-20T01:14:15Z"),
+      pr(4, "fix/something", "2026-09-30T00:00:00Z"),
+      pr(5, "automation/relay-pull", "2026-09-30T00:00:00Z", true),
+    ]);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("PR #3 (automation/relay-pull) has been open 26.9 days");
+    expect(lines[1]).toContain("PR #2 ");
+  });
+
+  it("prints nothing when none is stuck", () => {
+    expect(run([pr(1, "automation/relay-pull", "2026-12-15T00:00:00Z")])).toEqual([]);
+  });
+
+  it("fails the freshness run only after the issue is updated", () => {
+    const text = workflow("relay-freshness.yml");
+    const order = [
+      "- name: Find stuck automation PRs",
+      "- name: Check relay CSV freshness",
+      "- name: Open or update staleness issue",
+      "- name: Fail the run when an automation PR is stuck",
+    ].map((name) => text.indexOf(name));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // A failed PR lookup must not skip the CSV checks, and must still fail the run.
+    expect(text.slice(order[0], order[1])).toContain("continue-on-error: true");
+    // `count` is null then, and GitHub evaluates null == '0' as true, so both
+    // conditions have to test the outcome.
+    expect(text.slice(order[3])).toContain(
+      "if: steps.stuck.outcome != 'success' || steps.stuck.outputs.count != '0'",
+    );
+    expect(text).toContain(
+      "if: steps.freshness.outputs.all_fresh == 'true' && steps.stuck.outcome == 'success' && steps.stuck.outputs.count == '0'",
+    );
+  });
+});

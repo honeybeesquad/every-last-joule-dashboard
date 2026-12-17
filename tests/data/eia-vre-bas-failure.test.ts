@@ -242,7 +242,7 @@ describe("when every BA fails", () => {
   it("fails the run, naming the first reason, so a failure is never stored as the new last-good", async () => {
     await expect(
       buildEiaVreBasData({ fetchPair: failing(...BAS), lastGood: await snapshotFrom(iso(HOUR_MS)), now }),
-    ).rejects.toThrow("All 18 EIA-930 balancing authorities failed (first error: This operation was aborted)");
+    ).rejects.toThrow(`All ${BAS.length} EIA-930 balancing authorities failed (first error: This operation was aborted)`);
   });
 });
 
@@ -302,7 +302,7 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(NOW.toISOString());
       expect(out[id].generationProfile).toBeDefined();
-      expect(out[id].sourceNote).toContain("All 18 EIA-930 balancing authorities failed");
+      expect(out[id].sourceNote).toContain(`All ${BAS.length} EIA-930 balancing authorities failed`);
     }
     expect(readFileSync(snapshotPath(), "utf8")).toBe(before);
   });
@@ -321,7 +321,7 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
   });
 
   it("fails as every loader does when every BA fails and there is no snapshot", async () => {
-    await expect(loadEiaVreBas({ fetchPair: failing(...BAS), now })).rejects.toThrow("All 18 EIA-930 balancing authorities failed");
+    await expect(loadEiaVreBas({ fetchPair: failing(...BAS), now })).rejects.toThrow(`All ${BAS.length} EIA-930 balancing authorities failed`);
   });
 
   it("gives a loader that runs past its deadline the same rules, and never labels a copy `cached`", async () => {

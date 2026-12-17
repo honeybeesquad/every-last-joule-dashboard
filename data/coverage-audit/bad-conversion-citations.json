@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 548,
+  "totalValidationDocs": 561,
   "docsCitingBadConversionCheck": 7,
-  "docsNotCiting": 541,
-  "pctCited": 1.28,
+  "docsNotCiting": 554,
+  "pctCited": 1.25,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -223,6 +223,11 @@
     },
     {
       "file": "bahrain.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "balearic-islands-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -517,6 +522,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "canary-islands-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "canary-islands-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "central-african-republic.md",
       "cited": false,
       "matchedPatterns": []
@@ -753,6 +768,11 @@
     },
     {
       "file": "congo-republic.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "corsica.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1224,6 +1244,11 @@
       ]
     },
     {
+      "file": "india-assam.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "india-chhattisgarh.md",
       "cited": false,
       "matchedPatterns": []
@@ -1246,11 +1271,26 @@
       ]
     },
     {
+      "file": "india-haryana.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "india-himachal-pradesh.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "india-karnataka.md",
       "cited": true,
       "matchedPatterns": [
         "bad[\\s-]conversions?\\s+check"
       ]
+    },
+    {
+      "file": "india-kerala.md",
+      "cited": false,
+      "matchedPatterns": []
     },
     {
       "file": "india-madhya-pradesh.md",
@@ -1287,6 +1327,11 @@
       ]
     },
     {
+      "file": "india-rest.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "india-south.md",
       "cited": false,
       "matchedPatterns": []
@@ -1305,6 +1350,11 @@
     },
     {
       "file": "india-uttar-pradesh.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "india-uttarakhand.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1570,6 +1620,11 @@
     },
     {
       "file": "kurdistan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "kuwait.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2184,12 +2239,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "qatar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "qinghai-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
       "file": "qinghai-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "quebec-wind.md",
       "cited": false,
       "matchedPatterns": []
     },

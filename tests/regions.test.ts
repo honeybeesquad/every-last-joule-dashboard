@@ -122,10 +122,19 @@ describe("regions", () => {
     // nothing in magnitude. Owner chose removal over repointing to SWPW. 461 − 2 = 459.
     // 2026-09-20: TSO-grid completeness. Replaced florida/tva/austria/lithuania/latvia
     // (−5) with unpublished EIA/ENTSO fuels + missing-grid markers (+82). 459 + 77 = 536.
-    // 2026-09-30: removed spa-wind + spa-solar — EIA-930 carries only hydro for
-    // Southwestern Power Administration (no wind or solar row at any hour), so
-    // there was nothing to collect. 536 − 2 = 534.
-    expect(REGIONS.length).toBe(534);
+    // 2026-10-19: India nationwide CEA residual (Kerala, Haryana, Assam, HP,
+    // Uttarakhand, rest). 536 + 6 = 542. T3 modelled, not T1a.
+    // 2026-11-18: qatar (Kahramaa) + kuwait (MEW) unpublished grid markers. 542 + 2 = 544.
+    // 2026-11-18: quebec-wind added (T3, Hydro-Québec open-data generation, waste unpublished). 544 + 1 = 545.
+    // 2026-11-18: Spain's island systems on REE REData daily generation
+    // (canary-islands-wind, canary-islands-solar, balearic-islands-solar).
+    // Waste unpublished. 545 + 3 = 548. T3, not T1a.
+    // 2026-11-18: corsica added on the EDF SEI real-time generation loader
+    // (waste unpublished). 548 + 1 = 549. T3, not T1a.
+    // 2026-12-18: removed spa-wind + spa-solar (#1174) — EIA-930 carries only hydro
+    // for Southwestern Power Administration (no wind or solar row at any hour), so
+    // there was nothing to collect. 549 − 2 = 547.
+    expect(REGIONS.length).toBe(547);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -203,10 +212,12 @@ describe("regions", () => {
     const liveTiers = ["live", "live-domestic-anchored", "live-neighbour-anchored"] as const;
     const liveTotal = REGIONS.filter((r) => liveTiers.includes(r.tier as typeof liveTiers[number])).length;
     // 2026-06-23: removed 12 broken Ontario per-plant regions (T1a). T1a: 172→160; total live: 199→187.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(160);
+    // 2026-11-22: swpw-wind/swpw-solar estimated → live on SPP VER Curtailments
+    // measured SWPW curtailment. T1a: 160→162; total live: 187→189.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(162);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(26);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(187);
+    expect(liveTotal).toBe(189);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -237,10 +248,12 @@ describe("regions", () => {
     // 2026-06-10: peru-solar T1a→T1b. T1a: 150→149; T1b: 9→10.
     // 2026-06-17: Japan hokkaido + tohoku split solar→solar+wind (hokuriku left solar-only). Net +2 T1a live. T1a: 148→150; total: 175→177.
     // 2026-06-23: removed 12 broken Ontario per-plant regions (T1a). T1a: 172→160; total live: 199→187.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(160);
+    // 2026-11-22: swpw-wind/swpw-solar estimated → live on SPP VER Curtailments
+    // measured SWPW curtailment. T1a: 160→162; total live: 187→189.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(162);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(26);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(187);
+    expect(liveTotal).toBe(189);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -333,11 +346,20 @@ describe("regions", () => {
     // 2026-08-19: wacm removal was T2 not T3.
     // 2026-09-20: TSO-grid completeness unpublished grids. 249 − 4 (florida/tva/lithuania/latvia)
     // + 82 new T3 = 327.
-    // 2026-09-30: spa-wind + spa-solar removed (hydro-only BA). 327 − 2 = 325.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(325);
+    // 2026-10-19: India nationwide CEA residual (+6 estimated). 327 + 6 = 333.
+    // 2026-10-19: india-gujarat T3 → T2 on NLDC REMC daily MU. 333 - 1 = 332.
+    // 2026-10-19: india-rajasthan T3 → T2 on RRVPNL PDFs. 332 - 1 = 331.
+    // 2026-11-18: qatar + kuwait unpublished grid markers (+2 estimated). 331 + 2 = 333.
+    // 2026-11-18: quebec-wind added (T3). 333 + 1 = 334.
+    // 2026-11-18: Canary Islands wind + solar, Balearic Islands solar (REE REData
+    // daily generation, waste unpublished). 334 + 3 = 337.
+    // 2026-11-18: corsica added (EDF SEI generation, waste unpublished). 337 + 1 = 338.
+    // 2026-11-22: swpw-wind/swpw-solar estimated → live (SPP VER measured). 338 - 2 = 336.
+    // 2026-12-18: spa-wind + spa-solar removed (hydro-only BA, #1174). 336 − 2 = 334.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(334);
   });
 
-  it("has 22 anchored regions (6 flat-profile + 16 EIA-930 US BAs)", () => {
+  it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -345,15 +367,19 @@ describe("regions", () => {
     // 2026-08-19: removed wacm-wind + wacm-solar (dead EIA-930 respondent,
     // retired 2026-04-01, permanently 0.0 TWh/30d). 18 EIA-930 US BAs -> 16. 25 -> 23.
     // 2026-09-20: Austria APG left T2 (generation unpublished on ENTSO A75). 23 -> 22.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
+    // 2026-10-19: india-gujarat promoted estimated -> anchored on measured
+    // Grid-India NLDC REMC daily VRE MU (1.291 TWh / 602 days, ~0.78 TWh/yr). 22 -> 23.
+    // 2026-10-19: india-rajasthan promoted estimated -> anchored on measured
+    // RRVPNL re-curtailment PDFs (0.052 TWh Jan–May 2026, not annualised). 23 -> 24.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(24);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {
     const allowedBundledBacklog = new Set([
       // Phase 3c: still mixed (insufficient per-fuel sourcing)
       "china-guangdong", "china-zhejiang", "china-fujian", "china-tianjin",
-      // India (static mixed — geoblocked)
-      "india-maharashtra", "india-telangana",
+      // India (static mixed — geoblocked / CEA residual)
+      "india-maharashtra", "india-telangana", "india-kerala",
       // Morocco (static mixed)
       "morocco",
       // Phase 2 T3-static mixed
@@ -367,6 +393,9 @@ describe("regions", () => {
       "alaska-railbelt", "new-brunswick", "nunavut",
       // OC SENI total-system generation; operator does not fuel-split
       "dominican-republic",
+      // EDF SEI islands: one row per island carrying solar + wind + hydro
+      // generation summed. No curtailment is bundled: waste is unpublished.
+      "corsica", "reunion", "guadeloupe", "martinique", "french-guiana",
     ]);
 
     const mixedIds = REGIONS.filter((r) => r.kind === "mixed").map((r) => r.id).sort();

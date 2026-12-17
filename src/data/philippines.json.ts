@@ -10,11 +10,19 @@
  *
  * Fuel split: RESOURCE_NAME contains SOL (solar) or WIND (wind); RESOURCE_TYPE G.
  * Battery suffixes (_BAT) are skipped. Not T1a.
+ *
+ * Some solar resources are solar-plus-storage plants dispatched as one unit
+ * (01TERRASOL_G01, MTerra Solar, ran at 600-770 MW for hours after sunset on
+ * 2026-12-15). RTD does not split panel output from battery discharge, so solar
+ * MW is counted as zero while the sun is down. Daytime MW from those plants can
+ * still include discharge, and energy stored by day and sent after dark is not
+ * counted at all.
  */
 
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchBytes } from "../lib/fetch.js";
+import { D2R, solarDeclination } from "../lib/globe-camera.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unzipFirstText } from "../lib/unzip.js";
@@ -25,6 +33,30 @@ const WIND_REGION_ID = "philippines-wind";
 const RTD_BASE = "https://www.iemop.ph/wp-content/uploads/downloads/data/RTD";
 const PH_OFFSET_HOURS = 8;
 const DAYS = 2;
+/**
+ * Least interval time a UTC hour needs, summed over the days read. A ZIP runs
+ * from HH-1:05 to HH:00, so one complete day gives an hour 55 to 60 min, and a
+ * ZIP missing on both days leaves it at most 10 min (the :00 readings).
+ */
+const MIN_MINUTES_PER_HOUR = 30;
+const FETCH_CONCURRENCY = 6;
+/**
+ * One retry, for a dropped connection. With every request hanging, 48 ZIPs at
+ * 6 at a time take 8 rounds of 8 s + 1 s backoff + 8 s = 136 s, inside the
+ * 180 s loader deadline (src/lib/loader-deadline.ts). A second retry would not
+ * fit (216 s).
+ */
+const FETCH_TIMEOUT_MS = 8000;
+const FETCH_RETRIES = 1;
+const FETCH_BACKOFF_MS = 1000;
+/** Sun altitude counted as dark. Below the horizon by enough (about 16 min) to
+ *  absorb the equation of time, which solarAltitude ignores. */
+const DARK_ALTITUDE_DEG = -4;
+/** West Luzon (last sunset) and east Mindanao (first sunrise). */
+const DAYLIGHT_POINTS = [
+  { lat: 15, lon: 120 },
+  { lat: 7, lon: 126 },
+];
 const NOTE =
   "IEMOP WESM RTD SCHED_MW (public ZIP). Generation is dispatched MW by SOL/WIND resource name. " +
   "No available-capacity column — waste unpublished. Missing ≠ zero. Not T1a.";
@@ -58,6 +90,22 @@ export function iemopFuel(resourceName: string): "solar" | "wind" | null {
   return null;
 }
 
+function solarAltitude(date: Date, lat: number, lon: number): number {
+  const solarHour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
+  const hourAngle = (solarHour - 12) * 15 * D2R;
+  const dec = solarDeclination(date) * D2R;
+  const sin =
+    Math.sin(lat * D2R) * Math.sin(dec) +
+    Math.cos(lat * D2R) * Math.cos(dec) * Math.cos(hourAngle);
+  return Math.asin(sin) / D2R;
+}
+
+/** True when the sun is down across the whole country. */
+export function isPhilippineNight(utcTimestamp: string): boolean {
+  const date = new Date(utcTimestamp);
+  return DAYLIGHT_POINTS.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
+}
+
 function headerIndex(header: string[], name: string): number {
   return header.findIndex((h) => h.trim().toUpperCase() === name);
 }
@@ -65,6 +113,8 @@ function headerIndex(header: string[], name: string): number {
 /**
  * Parse one RTD CSV into solar/wind MW points. Duplicate timestamps (many
  * plants) are summed. intervalHours is the median step, default 5 minutes.
+ * Solar MW after dark is battery discharge and is kept as a zero point, so the
+ * hour still averages over every interval.
  */
 export function parseIemopRtdCsv(csv: string): { solar: CurtailmentPoint[]; wind: CurtailmentPoint[] } {
   const lines = csv.split(/\r?\n/).filter((line) => line.length > 0);
@@ -92,7 +142,8 @@ export function parseIemopRtdCsv(csv: string): { solar: CurtailmentPoint[]; wind
     const mw = Number(cols[mwIdx]);
     if (!Number.isFinite(mw) || mw < 0) continue;
     const bucket = fuel === "solar" ? solar : wind;
-    bucket.set(iso, (bucket.get(iso) ?? 0) + mw);
+    const counted = fuel === "solar" && isPhilippineNight(iso) ? 0 : mw;
+    bucket.set(iso, (bucket.get(iso) ?? 0) + counted);
     stamps.push(Date.parse(iso));
   }
 
@@ -136,6 +187,24 @@ function mergePoints(parts: CurtailmentPoint[][]): CurtailmentPoint[] {
   return Array.from(map.values()).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
+/**
+ * Throws when a UTC hour has under MIN_MINUTES_PER_HOUR of intervals over all
+ * days. timeOfDayAverageGW gives an empty hour 0 GW, which would publish
+ * missing data as zero generation, and an hour with only its :00 readings is
+ * far off on the solar ramps. Throwing makes withFallback serve the last-good
+ * snapshot. A point of 0 MW (solar after dark) counts as present.
+ */
+function assertEveryUtcHour(fuel: "solar" | "wind", points: CurtailmentPoint[]): void {
+  const hours = new Array<number>(24).fill(0);
+  for (const p of points) hours[new Date(p.utcTimestamp).getUTCHours()] += p.intervalHours ?? 0;
+  const short = hours.flatMap((h, utc) => (Math.round(h * 60) < MIN_MINUTES_PER_HOUR ? [utc] : []));
+  if (short.length > 0) {
+    throw new Error(
+      `IEMOP RTD ${fuel}: under ${MIN_MINUTES_PER_HOUR} min of intervals for UTC hour(s) ${short.join(", ")}`,
+    );
+  }
+}
+
 export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, RegionData> {
   const parsed = [];
   for (const csv of csvs) {
@@ -150,12 +219,14 @@ export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, Regi
   if (solar.length < 12 || wind.length < 12) {
     throw new Error(`IEMOP RTD missing solar or wind series (solar ${solar.length}, wind ${wind.length})`);
   }
+  assertEveryUtcHour("solar", solar);
+  assertEveryUtcHour("wind", wind);
   return {
     [SOLAR_REGION_ID]: unpublishedGenerationRegion(
       SOLAR_REGION_ID,
       "solar",
       solar,
-      `${NOTE} — solar resources (SOL in RESOURCE_NAME).`,
+      `${NOTE} — solar resources (SOL in RESOURCE_NAME). Output after dark is battery discharge from solar-plus-storage plants and is not counted.`,
       { minPoints: 12 },
     ),
     [WIND_REGION_ID]: unpublishedGenerationRegion(
@@ -196,8 +267,9 @@ async function fetchOneZip(stamp: string): Promise<string | null> {
   const url = `${RTD_BASE}/RTD_${stamp}.zip`;
   try {
     const bytes = await fetchBytes(url, {
-      timeoutMs: 8000,
-      retries: 0,
+      timeoutMs: FETCH_TIMEOUT_MS,
+      retries: FETCH_RETRIES,
+      backoffBaseMs: FETCH_BACKOFF_MS,
       headers: { "user-agent": "Mozilla/5.0", accept: "application/zip,*/*" },
     });
     return unzipFirstText(bytes);
@@ -206,8 +278,9 @@ async function fetchOneZip(stamp: string): Promise<string | null> {
   }
 }
 
-async function run(): Promise<Record<string, RegionData>> {
-  const csvs = await mapWithConcurrency(rtdStamps(), 6, fetchOneZip);
+/** The live fetch that withFallback runs; exported for tests. */
+export async function fetchPhilippines(): Promise<Record<string, RegionData>> {
+  const csvs = await mapWithConcurrency(rtdStamps(), FETCH_CONCURRENCY, fetchOneZip);
   const present = csvs.filter((c): c is string => c != null);
   if (present.length < 12) {
     throw new Error(`IEMOP RTD: only ${present.length} hourly ZIPs fetched, need at least 12`);
@@ -217,7 +290,7 @@ async function run(): Promise<Record<string, RegionData>> {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<Record<string, RegionData>>("philippines", () => run(), {
+  withFallback<Record<string, RegionData>>("philippines", () => fetchPhilippines(), {
     regionTier: "estimated" as const,
     tagLive: (r) => r,
     tagCached: (c) => c as Record<string, RegionData>,

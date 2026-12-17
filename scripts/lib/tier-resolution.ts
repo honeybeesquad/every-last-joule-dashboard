@@ -124,8 +124,8 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // `tier: "estimated"` on 2026-05-03 to make tier honesty match emitted data
   // (Sci-Data integrity); flip back to `tier: "live"` plus remove these
   // entries once each loader's live path is actually wired up.
-  "india-rajasthan": "solar",
-  "india-gujarat": "solar",
+  "india-rajasthan": "flat",  // T2 measured RRVPNL PDF event energy; not a 24h series, so not a solar archetype
+  "india-gujarat": "flat",    // T2 measured NLDC REMC daily MU; daily energy only, no intraday shape claimed
   "india-karnataka": "solar",
   "india-andhra-pradesh": "solar",
   "india-tamil-nadu": "wind",
@@ -134,8 +134,14 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "india-telangana": "mixed",
   "india-uttar-pradesh": "solar",
   "india-punjab": "solar",
-  "india-odisha": "wind",
+  "india-odisha": "solar",
   "india-chhattisgarh": "solar",
+  "india-kerala": "mixed",
+  "india-haryana": "solar",
+  "india-assam": "solar",
+  "india-himachal-pradesh": "solar",
+  "india-uttarakhand": "solar",
+  "india-rest": "solar",
   indonesia: "solar",
   iran: "solar",
   "iraq-mainland": "solar",
@@ -175,6 +181,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "philippines-wind": "wind",
   paraguay: "hydro-seasonal",
   quebec: "hydro-seasonal",
+  "quebec-wind": "wind",
   "russia-mainland": "hydro-seasonal",
   saskatchewan: "wind",
   "saudi-solar": "solar",
@@ -209,7 +216,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   barbados: "solar",
   bolivia: "solar",
   ecuador: "mixed",
-  "french-guiana": "solar",
+  "french-guiana": "mixed",
   // Phase-2.7 Pattern-D — Africa bulk-add (2026-04-27).
   // 26 net-new T3-modelled statics. Map value mirrors the StaticSpec.kind
   // collapse done inside `buildStaticRegion` (hydro→mixed for tier
@@ -409,6 +416,10 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "alaska-railbelt": "mixed",
   "puerto-rico-wind": "wind",
   "puerto-rico-solar": "solar",
+  // REE REData daily generation; waste unpublished (spain-islands.json.ts).
+  "canary-islands-wind": "wind",
+  "canary-islands-solar": "solar",
+  "balearic-islands-solar": "solar",
   guam: "solar",
   "us-virgin-islands": "solar",
   "american-samoa": "solar",
@@ -426,12 +437,15 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   macau: "solar",
   "malaysia-sarawak": "hydro-seasonal",
   "malaysia-sabah": "solar",
-  reunion: "solar",
-  martinique: "solar",
-  guadeloupe: "solar",
+  reunion: "mixed",
+  martinique: "mixed",
+  guadeloupe: "mixed",
+  corsica: "mixed",
   "new-caledonia": "solar",
   "french-polynesia": "solar",
   "wallis-and-futuna": "solar",
+  qatar: "solar",
+  kuwait: "solar",
   "india-grid-india": "solar",
 };
 

@@ -92,6 +92,7 @@ Last generated: 2026-08-20
 | Ontario Solar | live | solar | 0 | [ontario-solar](./ontario-solar.md) |
 | Ontario Wind | live | wind | 0 | [ontario-wind](./ontario-wind.md) |
 | Quebec | estimated | hydro | 0 | [quebec](./quebec.md) |
+| Quebec Wind | estimated | wind | 0 | [quebec-wind](./quebec-wind.md) |
 | Saskatchewan | estimated | wind | 0 | [saskatchewan](./saskatchewan.md) |
 | Switzerland | live-neighbour-anchored | solar | 7 | [switzerland](./switzerland.md) |
 | Atacama | live | solar | 0 | [atacama](./atacama.md) |
@@ -217,7 +218,7 @@ Last generated: 2026-08-20
 | Grenada | estimated | solar | 0 | [grenada](./grenada.md) |
 | Guatemala | estimated | solar | 0 | [guatemala](./guatemala.md) |
 | Central America (SIEPAC) | estimated | solar | 0 | [guatemala-siepac](./guatemala-siepac.md) |
-| French Guiana | estimated | solar | 0 | [french-guiana](./french-guiana.md) |
+| French Guiana | estimated | mixed | 0 | [french-guiana](./french-guiana.md) |
 | Honduras | estimated | solar | 0 | [honduras](./honduras.md) |
 | Croatia Solar | live | solar | 0 | [croatia-solar](./croatia-solar.md) |
 | Croatia Wind | live | wind | 0 | [croatia-wind](./croatia-wind.md) |
@@ -226,18 +227,24 @@ Last generated: 2026-08-20
 | Hungary Wind | live | wind | 0 | [hungary-wind](./hungary-wind.md) |
 | Indonesia | estimated | solar | 0 | [indonesia](./indonesia.md) |
 | Andhra Pradesh | estimated | solar | 0 | [india-andhra-pradesh](./india-andhra-pradesh.md) |
+| Assam | estimated | solar | 0 | [india-assam](./india-assam.md) |
 | Chhattisgarh | estimated | solar | 0 | [india-chhattisgarh](./india-chhattisgarh.md) |
 | India East | estimated | solar | 0 | [india-east](./india-east.md) |
-| Gujarat | estimated | solar | 0 | [india-gujarat](./india-gujarat.md) |
+| India rest | estimated | solar | 0 | [india-rest](./india-rest.md) |
+| Gujarat | anchored | solar | 0 | [india-gujarat](./india-gujarat.md) |
+| Haryana | estimated | solar | 0 | [india-haryana](./india-haryana.md) |
+| Himachal Pradesh | estimated | solar | 0 | [india-himachal-pradesh](./india-himachal-pradesh.md) |
 | Karnataka | estimated | solar | 0 | [india-karnataka](./india-karnataka.md) |
+| Kerala | estimated | mixed | 0 | [india-kerala](./india-kerala.md) |
 | Madhya Pradesh | estimated | solar | 0 | [india-madhya-pradesh](./india-madhya-pradesh.md) |
 | Maharashtra | anchored | mixed | 0 | [india-maharashtra](./india-maharashtra.md) |
-| Odisha | estimated | wind | 0 | [india-odisha](./india-odisha.md) |
+| Odisha | estimated | solar | 0 | [india-odisha](./india-odisha.md) |
 | Punjab | estimated | solar | 0 | [india-punjab](./india-punjab.md) |
-| Rajasthan | estimated | solar | 0 | [india-rajasthan](./india-rajasthan.md) |
+| Rajasthan | anchored | solar | 0 | [india-rajasthan](./india-rajasthan.md) |
 | Tamil Nadu | estimated | wind | 0 | [india-tamil-nadu](./india-tamil-nadu.md) |
 | Telangana | estimated | mixed | 0 | [india-telangana](./india-telangana.md) |
 | Uttar Pradesh | estimated | solar | 0 | [india-uttar-pradesh](./india-uttar-pradesh.md) |
+| Uttarakhand | estimated | solar | 0 | [india-uttarakhand](./india-uttarakhand.md) |
 | Ireland (Republic) Solar | live | solar | 0 | [ireland-republic-solar](./ireland-republic-solar.md) |
 | Ireland (Republic) Wind | live | wind | 0 | [ireland-republic-wind](./ireland-republic-wind.md) |
 | Iran | estimated | solar | 0 | [iran](./iran.md) |

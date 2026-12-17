@@ -174,6 +174,31 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     }
   });
 
+  it("copies Bangalore NLDC Gujarat CSVs in colombia-relay-pull.yml", () => {
+    const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
+    expect(text).toContain("bangalore-nldc-push.sh");
+    expect(text).toContain("india-gujarat-nldc-curtailed-daily.csv");
+    expect(text).toContain("india-nldc-remc-vre-daily.csv");
+    expect(text).toMatch(/cp \/tmp\/relay\/india-gujarat-nldc-curtailed-daily\.csv/);
+    expect(text).toMatch(/cp \/tmp\/relay\/india-nldc-remc-vre-daily\.csv/);
+  });
+
+  it("copies a CEA gen-daily file only through the overwrite guard", () => {
+    const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
+    expect(text).toContain('python3 scripts/relay/accept_india_gen_daily.py "$src" "$dst"');
+    expect(text).not.toContain('cp "$src" "$dst"');
+  });
+
+  it("copies abed's append-only relay CSVs only through the append-only guard, and stages them", () => {
+    const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
+    expect(text).toContain("for f in puerto-rico-genera argentina-cammesa mexico-generacion; do");
+    expect(text).toContain('python3 scripts/relay/accept_append_only.py \\\n                "/tmp/relay/$f.csv" "data/historical/$f.csv"');
+    for (const f of ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion"]) {
+      expect(text).not.toMatch(new RegExp(`cp /tmp/relay/${f}\\.csv`));
+    }
+    expect(text).toMatch(/\n +git add data\/historical\/\n/);
+  });
+
   it("reads an ordered paths list the way GitHub does", () => {
     const list = ["**", "!docs/**", "docs/validation/**", "!*.md"];
     expect(triggers("docs/validation/x.md", list)).toBe(true);
@@ -215,6 +240,13 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     // Otherwise every merge builds twice, and the two race for production.
     const vercel = JSON.parse(readFileSync(join(__dirname, "..", "vercel.json"), "utf8"));
     expect(vercel.git?.deploymentEnabled?.main).toBe(false);
+  });
+
+  it("Vercel does not deploy the automation PR branches, so its bot posts no comment on them", () => {
+    // Each comment emailed the PR's author (Simon, via AUTOMATION_TOKEN),
+    // several times a day; vercel-ignore.sh skipped those builds anyway.
+    const vercel = JSON.parse(readFileSync(join(__dirname, "..", "vercel.json"), "utf8"));
+    expect(vercel.git?.deploymentEnabled?.["automation/*"]).toBe(false);
   });
 });
 

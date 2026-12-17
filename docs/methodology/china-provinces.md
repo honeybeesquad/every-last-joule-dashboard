@@ -29,7 +29,7 @@ Province-level estimates are derived independently for each province from per-pr
 
 | Province | Kind | Annual TWh before | Annual TWh after | Source chain | Confidence | Uncertainty range |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Sichuan | hydro | 30.0 | 30.0 | NEA 2024 river-basin hydro utilisation; Huaon/NBS Sichuan 2024 generation; July 2024 public spill reports | LOW | 20-36 TWh, central 30.0 |
+| Sichuan | hydro | 30.0 | 30.0 | NEA 2024 river-basin hydro utilisation; Huaon/NBS Sichuan 2024 generation; July 2024 public spill reports | LOW | Upper bound ~30 TWh (basin-rate ceiling ~29.5; see "Sichuan" below). Was "20-36 TWh, central 30.0" until 2026-11-19 |
 | Xinjiang | solar | 15.0 | 8.2 | NEA 2024 wind/PV utilisation; Huaon/NBS Xinjiang generation by fuel | MEDIUM | 6.8-10.0 TWh, central 8.2 |
 | Inner Mongolia | wind | 4.0 | 12.6 | NEA 2024 Monxi/Mongdong wind/PV utilisation; Huaon/NBS Inner Mongolia generation by fuel | MEDIUM | 10.5-15.0 TWh, central 12.6 |
 | Gansu | mixed | 3.0 | 6.1 | NEA 2024 wind/PV utilisation; Gansu MIIT 2024 generation by fuel | MEDIUM | 5.0-7.5 TWh, central 6.1 |
@@ -56,7 +56,7 @@ For hydro, NEA publishes major river-basin effective water-energy utilisation ra
 
 ## Per-province notes
 
-**Sichuan.** The mechanism is wet-season hydro spill plus occasional local transmission/export limits. NEA's 2024 river-basin table shows the Dadu River as the prominent low-utilisation southwest hydro basin, while Yalong and Jinsha were much closer to full utilisation. A July 2024 public report cited 3.37 TWh of Sichuan dispatch-controlled hydro spill for that month. Because annualising one monsoon month is uncertain, the dashboard retains 30 TWh as a low-confidence central estimate with a 20-36 TWh range.
+**Sichuan (relabelled 2026-11-19: upper bound).** The 30.0 TWh/yr figure is now presented as an upper bound, not a central estimate. NEA 2024 basin effective utilisation (国能发新能〔2025〕92号, table 5) is Dadu 93.21%, Yalong 98.36%, Jinsha middle-lower 99.86% and upper Yangtze main stem 100%. Applying the lowest (Dadu) rate to all of Sichuan's 2024 hydro output (404.5 TWh, NBS via a secondary aggregator) gives about 29.5 TWh, so 30 is about the ceiling those rates allow. A central estimate needs Dadu and Yalong basin generation, which has not been found published; the value is unchanged. The dashboard's uncertainty band for this row is the generic T3 band on hourly peak GW, not a range on the annual total. The original reasoning: The mechanism is wet-season hydro spill plus occasional local transmission/export limits. NEA's 2024 river-basin table shows the Dadu River as the prominent low-utilisation southwest hydro basin, while Yalong and Jinsha were much closer to full utilisation. A July 2024 public report cited 3.37 TWh of Sichuan dispatch-controlled hydro spill for that month. Because annualising one monsoon month is uncertain, the dashboard retains 30 TWh as a low-confidence central estimate with a 20-36 TWh range.
 
 **Xinjiang.** Curtailment is mainly wind and solar export congestion in large desert bases, but the dashboard keeps a solar-shaped profile because the region's visual timing is currently represented by a typical PV day. NEA's 2024 rates imply about 5.0 TWh wind curtailment and 3.2 TWh PV curtailment from Huaon/NBS generation data, for 8.2 TWh central.
 
@@ -90,6 +90,8 @@ The recalibrated profile peaks remain physically plausible against provincial in
 No `kind` changes were required in `src/lib/regions.ts`: Inner Mongolia remains wind; Gansu, Ningxia remain mixed; Qinghai and Xinjiang remain solar; Sichuan, Yunnan, and Tibet remain hydro-seasonal static regions. The main modelling caveat is Xinjiang: the annual source chain is wind+solar, while the dashboard still uses a solar-shaped typical profile for visual timing.
 
 ## W2 provinces (added 2026-05-02)
+
+> **Historical.** The annual TWh and fixed fuel splits in this table are the 2026-05-02 static estimates. They now serve only as loader fallbacks. Since 2026-11-19 every wind and solar row is driven by the bulletin anchors (see "Trailing-12-month bulletin rates"). Since 2026-11-19 mixed regions serve their anchor ratio and are attributed hour by hour from their per-fuel profiles (`fuelProfiles`); the fixed splits listed here are only the fallback.
 
 Nineteen additional provinces anchored to NEA 2024 provincial RE monitoring bulletin utilisation rates. Each uses the same calculation method as the phase-1 provinces: `curtailed TWh = generation TWh × (1/utilisation_rate − 1)` applied per fuel type and summed. All 19 are `T3-modelled` with ±40% envelope.
 
@@ -131,6 +133,25 @@ Province-to-grid mismatch remains. Inner Mongolia is reported by NEA as Monxi an
 ## Interconnection honesty (2026-09-20)
 
 China's operational grids are interconnection families — SGCC North / Central / East / Northeast, CSG, and Mengxi — not 31 live provincial TSOs. Until NEA or SGCC publish machine-readable dispatch, provincial Ember×NEA rows stay **modelled generation** with waste from NEA **rates** (`anchor-implied`, never `measured`). Do not advertise live TSO collection. One region per interconnection would be more honest than fake live provincials; that remap is not this change.
+
+## Trailing-12-month bulletin rates (draft, 2026-11-18)
+
+The 60 Ember-anchored rows in `data/china-anchors.json` (44 until 2026-11-19) take their curtailment rate from the national monitoring centre's monthly provincial bulletins (各省级区域新能源并网消纳情况; 全国新能源消纳监测预警中心, published as 电力行业规划研究与监测预警中心 since late 2025), not from the 2024 annual figures.
+
+- **Data.** `data/china-curtailment-bulletins.csv` holds every bulletin found for 2025-01 to 2026-03: province, month, wind and solar utilisation, monthly or year-to-date basis, repost URL and table-image URL. February 2025 was not retrieved. The 2026 bulletins publish year to date only. No bulletin after Jan–Mar 2026 (released 2026-05-08) was found.
+- **Definition.** Since 国能发电力〔2024〕44号, utilisation counts only system-caused limits: U = (gen + special-cause limited) / (gen + special-cause limited + system-cause limited). The rates are therefore a floor on total curtailment.
+- **Method.** For each province and fuel, the 12 months 2025-04..2026-03 = full-year 2025 + Jan–Mar 2026 − Jan–Mar 2025. Each window is converted to curtailed energy with Ember monthly generation, C = G × (1 − U) / U; the rate is C / (G + C). Every wired province has all three tables, so every rate rests on 12 months.
+- **Source strings.** `npm run refresh-china` rewrites the rate and window quoted in the China `source:` strings in `src/lib/regions.ts`, and the matching `docs/validation` pages, from the store. `tests/refresh-china.test.ts` fails if they drift. It also checks every year-to-date value in the CSV against the previous year-to-date value and the new month.
+- **Coverage.** Since 2026-11-19 the bulletin rates also drive Beijing, Tianjin, Shanghai, Hainan, Chongqing (solar), Guizhou (solar), Sichuan (wind, solar) and Guangxi (wind, solar). Their old static values were NEA-2024 annual estimates; only Hainan (99.8% PV utilisation) and Shanghai (100%) recorded a utilisation.
+  - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.15 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
+  - **Hydro.** The Chongqing, Guizhou and Sichuan hydro rows and Tibet are unchanged.
+- **Placeholder floor.** Where the bulletin shows 100.0% utilisation, the computed rate is 0. A 0.05% placeholder floor is used so the profile is not zero-area. It is not a published rate, and the source strings say so. As of 2026-11-19 this applies to Fujian, Shanghai and Chongqing, wind and solar.
+- **Fail loud.** All rates share one window end, the latest year-to-date table in the CSV. If any wired province or fuel lacks a needed cell or Ember month, `npm run refresh-china` exits non-zero, names the gap and writes nothing. It never falls back to another window or drops a region. Malformed utilisation cells (anything but a plain percentage in (0, 100] or blank) are rejected. `tests/data/china-anchor-coverage.test.ts` fails if any anchor-consuming loader would serve its hardcoded fallback.
+- **Anchor.** Curtailed energy = Ember trailing-12-month generation × rate / (1 − rate). Because rate = C / (G + C), this recovers C exactly; it matches the gen × (1/U − 1) in "Calculation method" above. Until 2026-11-19 the code used generation × rate, which understated curtailment by a factor of (1 − rate), or 13.94 TWh/yr across these anchors (signed off by Simon). Special-cause limits sit in the bulletin numerator and cannot be separated, so the figure is still a floor.
+- **Inner Mongolia.** The bulletins report 蒙西 (Mengxi) and 蒙东 (Mengdong) separately; Ember has one provincial row. The 蒙西 trailing-12-month rate (wind 9.7%, PV 8.3%) is applied to whole-province generation, and the source note says the rate is Mengxi-only.
+  - **Why not split.** No published by-fuel generation split exists for a trailing year. It is also unsettled whether the centre's 蒙西 covers the Inner Mongolia Power Group dispatch area or all of geographic western Inner Mongolia (`docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`).
+  - **Range.** Splitting would give wind 16.8 TWh/yr on IMPG-area shares (Mengxi Q1 2025 grid-delivered data) or 18.6 on geographic shares (2024 plants of 6 MW and above), against 20.5 unsplit. PV would be 6.8 to 6.9 against 7.0.
+- **Tiers.** No tier moved. The regions stay `estimated` (T3-modelled) with `sourceProvenance: "modelled-fallback"`.
 
 ## Sources
 
