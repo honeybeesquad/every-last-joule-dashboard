@@ -26,12 +26,12 @@ import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
 import { figureDate, hhmm, imageFilename, mountSaveImage, mountShare, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
 import { composePost } from "./components/share-image.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
-import { homeRow, HOME_LIST_LIMIT } from "./components/rail-rows.js";
+import { HOME_LIST_LIMIT, holdListWhilePressed, updateHomeList } from "./components/rail-rows.js";
 import { qualityBucket } from "./lib/region-quality.js";
-import { aggregateAtHour, ehsFromGW } from "./lib/calc.js";
+import { aggregateAtHour, ASIC_JPER_TH, ehsFromGW } from "./lib/calc.js";
 import { REGIONS } from "./lib/regions.js";
 import { DATA_LOADERS, loadDataFiles } from "./lib/data-loaders.js";
-import { FUEL_ORDER, FUEL_LABEL, getFuelColor, fuelShare, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
+import { FUEL_ORDER, FUEL_LABEL, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
 import { curtailmentShare, shareUnavailable, formatShare } from "./lib/generation-share.js";
 import { splitRegion } from "./lib/split-region.js";
 import { finalizeRegionData } from "./lib/region-data-finalize.js";
@@ -123,7 +123,7 @@ document.getElementById("app-root").innerHTML = `
             <p class="c2-lead">of the Bitcoin network could run on renewable energy that grids wasted on an average day.</p>
             <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: what operators publish.</b></p>
             <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
-            <p class="c2-stats">Could support <span id="supportable-readout" class="num-tabular">—</span> · network <span id="hashrate-readout" class="num-tabular">—</span> · 16 J/TH</p>
+            <p class="c2-stats">Could support <span id="supportable-readout" class="num-tabular">—</span> · network <span id="hashrate-readout" class="num-tabular">—</span> · ${ASIC_JPER_TH} J/TH</p>
           </div>
           <section class="c2-globe" aria-label="Globe">
             <div class="globe-placeholder" id="globe-placeholder" aria-live="polite">
@@ -196,7 +196,7 @@ document.getElementById("app-root").innerHTML = `
     <section class="c2-panel c2-cream" id="data" aria-labelledby="db-title">
       <div class="c2-wrap">
         <p class="c2-label">04 · The database</p>
-        <h2 class="c2-h2" id="db-title">${REGIONS.length} regions. ${COUNTRY_COUNT} countries. Hourly. Open.</h2>
+        <h2 class="c2-h2" id="db-title">${REGIONS.length} regions. ${COUNTRY_COUNT} countries and territories. Hourly. Open.</h2>
         <div class="c2-db">
           <div class="c2-db-copy">
             <p>The record behind every number: provenance, calibration rate and confidence tier on every row. Free to use and share under CC BY 4.0.</p>
@@ -774,25 +774,30 @@ function renderAt(hour) {
       .sort((a, b) => b.gw - a.gw)
       .slice(0, HOME_LIST_LIMIT);
 
-    listEl.innerHTML =
-      ranked.map(({ region, fuel, share, gw }, i) => homeRow({
+    updateHomeList(listEl, [
+      ...ranked.map(({ region, fuel, share, gw }, i) => ({
         rank: i + 1, region, fuel, ...quality(region),
         value: formatShare(share), unit: "", title: `${fmtGW(gw)} GW at this hour`,
-      })).join("")
-      + (unavailable.length
-        ? `<li class="c2-item-head">No measured share · ${
-            unavailable.length === withoutShareEntries.length
-              ? `${withoutShareEntries.length} regions`
-              : `${unavailable.length} of ${withoutShareEntries.length}`
-          }</li>`
-          + unavailable.map(({ region, fuel }) => {
+      })),
+      ...(unavailable.length
+        ? [
+            {
+              head: `No measured share · ${
+                unavailable.length === withoutShareEntries.length
+                  ? `${withoutShareEntries.length} regions`
+                  : `${unavailable.length} of ${withoutShareEntries.length}`
+              }`,
+            },
+            ...unavailable.map(({ region, fuel }) => {
               const why = shareUnavailable(region, regionData[region.id]);
-              return homeRow({
+              return {
                 region, fuel, ...quality(region), value: why.label, unit: "",
                 title: why.reason, extraClass: "c2-item-unavailable",
-              });
-            }).join("")
-        : "");
+              };
+            }),
+          ]
+        : []),
+    ]);
 
     const scoredTotal = scored.filter((e) => e.share !== null).length;
     moreEl.textContent = scoredTotal > ranked.length
@@ -802,9 +807,9 @@ function renderAt(hour) {
   }
 
   const rows = railEntries.sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
-  listEl.innerHTML = rows.map(({ region, fuel, gw }, i) => homeRow({
+  updateHomeList(listEl, rows.map(({ region, fuel, gw }, i) => ({
     rank: i + 1, region, fuel, ...quality(region), value: fmtGW(gw),
-  })).join("");
+  })));
 
   // Say plainly that the list is cut. It shows the top HOME_LIST_LIMIT of
   // every region-fuel pair currently curtailing; a list that silently stops
@@ -813,6 +818,8 @@ function renderAt(hour) {
     ? `${railEntries.length - rows.length} more curtailing at this hour`
     : `${railEntries.length} curtailing at this hour`;
 }
+
+holdListWhilePressed(document.getElementById("hotspot-list"));
 
 const canvas = document.getElementById("globe-canvas");
 canvas.hidden = true;
@@ -860,8 +867,10 @@ const regionTooltip = mountRegionTooltip({
   regions: REGIONS,
 });
 
-// A click selects a pillar (G1 rings it) and a mouse hover opens the detail
-// card, which closes a moment after the pointer leaves both the mark and the card.
+// A click on a pillar (a tap in the explorer) selects it, which G1 rings, and
+// opens its detail card; a click on empty globe closes it. A mouse hover opens
+// the card too, and it closes a moment after the pointer leaves both the
+// pillar and the card.
 let hoverOpened = false;
 let hoverCloseTimer = null;
 function closeHoverCardSoon() {
@@ -894,6 +903,13 @@ globe = await mountGlobe(canvas, {
     } else if (hoverOpened) {
       closeHoverCardSoon();
     }
+  },
+  onRegionClick(hit, anchor) {
+    // A click keeps the card open after the pointer leaves.
+    clearTimeout(hoverCloseTimer);
+    hoverOpened = false;
+    if (hit) regionTooltip.show(hit, anchor);
+    else regionTooltip.hide();
   },
 });
 canvas.hidden = false;
@@ -958,6 +974,8 @@ const findInput = document.getElementById("find-input");
 findForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const query = findInput.value.trim();
+  const findMsg = document.getElementById("find-msg");
+  findMsg.textContent = query ? "" : "Type a grid, region or country.";
   if (!query) {
     findInput.focus();
     return;

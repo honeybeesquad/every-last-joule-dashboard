@@ -73,3 +73,83 @@ export function homeRow({
     `</li>`
   );
 }
+
+/**
+ * What a home row shows besides its value and title: a change here rebuilds the list.
+ * @param {{ rank?: number | null, region: { id: string }, fuel: string, bucket: string,
+ *   stale?: boolean, unit?: string, extraClass?: string }} row
+ * @returns {string}
+ */
+export function homeRowKey({ rank = null, region, fuel, bucket, stale = false, unit = "GW", extraClass = "" }) {
+  return [rank ?? "", region.id, fuel, bucket, stale ? "stale" : "", unit, extraClass].join("|");
+}
+
+/**
+ * Put rows into the home list, rebuilding it only when the rows themselves
+ * change: who, in what order, how tagged. renderAt() runs every frame while
+ * the clock plays, and a rebuild then would replace the region link under the
+ * pointer or the keyboard focus about 60 times a second, so a click or Enter
+ * would never land. Otherwise each value and title is updated in place.
+ *
+ * A rebuild waits while a pointer is pressed in the list (the next frame
+ * catches up), and puts the focus back on the same region's link.
+ *
+ * @param {HTMLElement} listEl
+ * @param {Array<{ head: string } | Parameters<typeof homeRow>[0]>} items
+ *   a section heading, or the same object homeRow() takes
+ * @returns {boolean} true when the list was rebuilt
+ */
+export function updateHomeList(listEl, items) {
+  const keyOf = (item) => ("head" in item ? `head|${item.head}` : homeRowKey(item));
+  const shape = items.map(keyOf).join("\n");
+  if (listEl.dataset.shape !== shape) {
+    if (listEl.dataset.pressed === "true") return false;
+    const active = listEl.ownerDocument.activeElement;
+    const focusedHref = active && listEl.contains(active) ? active.getAttribute("href") : null;
+    listEl.innerHTML = items
+      .map((item) => ("head" in item ? `<li class="c2-item-head">${esc(item.head)}</li>` : homeRow(item)))
+      .join("");
+    listEl.dataset.shape = shape;
+    if (focusedHref) {
+      [...listEl.querySelectorAll("a[href]")].find((a) => a.getAttribute("href") === focusedHref)?.focus();
+    }
+    return true;
+  }
+  items.forEach((item, i) => {
+    if ("head" in item) return;
+    const li = listEl.children[i];
+    const valueEl = li?.querySelector(".c2-value");
+    if (!valueEl) return;
+    let text = valueEl.firstChild;
+    if (!text || text.nodeType !== 3) {
+      text = listEl.ownerDocument.createTextNode("");
+      valueEl.prepend(text);
+    }
+    if (text.nodeValue !== item.value) text.nodeValue = item.value;
+    const title = item.title ?? "";
+    if ((li.getAttribute("title") ?? "") !== title) {
+      if (title) li.setAttribute("title", title);
+      else li.removeAttribute("title");
+    }
+  });
+  return false;
+}
+
+/**
+ * Hold rebuilds while a pointer is pressed in the list, so the press and
+ * release of a click land on the same link (see updateHomeList()).
+ * @returns {() => void} cleanup
+ */
+export function holdListWhilePressed(listEl) {
+  const win = listEl.ownerDocument.defaultView;
+  const press = () => { listEl.dataset.pressed = "true"; };
+  const release = () => { delete listEl.dataset.pressed; };
+  listEl.addEventListener("pointerdown", press);
+  win.addEventListener("pointerup", release, true);
+  win.addEventListener("pointercancel", release, true);
+  return () => {
+    listEl.removeEventListener("pointerdown", press);
+    win.removeEventListener("pointerup", release, true);
+    win.removeEventListener("pointercancel", release, true);
+  };
+}

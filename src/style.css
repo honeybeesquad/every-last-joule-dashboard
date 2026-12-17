@@ -2391,6 +2391,7 @@ html.is-exploring body { overflow: hidden; }
   width: auto;
   height: auto;
   min-height: 0;
+  max-width: none;
   max-height: none;
   aspect-ratio: auto;
   margin: 0;
@@ -3636,7 +3637,14 @@ body:has(.c2-home) { max-width: none; }
 .c2-home .c2-btn--cream { background: var(--c2-cream); color: var(--c2-night); }
 .c2-home .c2-btn--night { background: var(--c2-night); color: var(--c2-cream); }
 .c2-home .c2-btn--outline { background: transparent; color: inherit; border-color: currentColor; }
-.c2-home :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* Focus rings sit outside the control, on the panel, so their colour is the
+   panel's: cream on night, night on gold, cyan and cream, gold in the night
+   search box. A control's own text colour can match the panel behind it. */
+.c2-home { --c2-ring: var(--c2-cream); }
+.c2-home :is(.c2-gold, .c2-cyan, .c2-cream) { --c2-ring: var(--c2-night); }
+.c2-home .c2-strip { --c2-ring: var(--c2-cream); }
+.c2-home .c2-find { --c2-ring: var(--c2-gold); }
+.c2-home :focus-visible { outline: 3px solid var(--c2-ring); outline-offset: 3px; }
 
 /* Header: the shared header classes, set in C2's type with a gold DOI pill. */
 .c2-home .c2-header { min-height: 76px; padding: 10px 0; border-bottom: 0; }
@@ -3900,7 +3908,7 @@ body:has(.c2-home) { max-width: none; }
   color: var(--c2-night);
   font: 500 17px/1 var(--font-body);
 }
-.c2-find input::placeholder { color: var(--c2-night); opacity: 0.7; }
+.c2-find input::placeholder { color: var(--c2-night); opacity: 1; }
 .c2-find button {
   flex: none;
   height: 54px;
@@ -3912,7 +3920,6 @@ body:has(.c2-home) { max-width: none; }
   font: 800 16px/1 var(--font-display);
   cursor: pointer;
 }
-.c2-find :focus-visible { outline-color: var(--c2-gold); }
 .c2-find-msg { margin: 10px 0 0; min-height: 0; font-size: 15px; }
 .c2-find-msg:empty { display: none; }
 .c2-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

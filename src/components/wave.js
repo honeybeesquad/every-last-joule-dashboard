@@ -58,6 +58,9 @@ export function waveGeometry(profile, width, height, top) {
   return { path: `M0 ${height} L${pts.join(" L")} L${width} ${height} Z`, y };
 }
 
+/** How far a finger must move sideways on the wave before it scrubs, in CSS px. */
+export const TOUCH_SLOP_PX = 8;
+
 /** Where a key moves the hour to, or null for a key the slider ignores. */
 export function hourAfterKey(key, hour) {
   const h = ((hour % 24) + 24) % 24;
@@ -152,22 +155,52 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
     drawHour(clock.hour);
   }
 
-  // Scrubbing: a drag or click pauses playback and moves the clock.
+  // Scrubbing: a drag or click pauses playback and moves the clock. A finger
+  // scrubs only once it moves sideways, or on a tap, so a page scroll that
+  // starts on the wave leaves the clock alone: touch-action: pan-y hands
+  // vertical moves to the browser, which then cancels the pointer.
   let dragging = null;
+  let pending = null; // a touch that has not yet moved sideways: { id, x, y }
   const scrubTo = (event) => {
     const r = host.getBoundingClientRect();
     clock.pause();
     clock.scrub(hourAtX(event.clientX - r.left, r.width));
   };
-  const onDown = (event) => {
-    if (event.button !== undefined && event.button !== 0) return;
+  const startScrub = (event) => {
     dragging = event.pointerId;
     host.setPointerCapture?.(event.pointerId);
     host.classList.add("is-scrubbing");
     scrubTo(event);
   };
-  const onMove = (event) => { if (dragging === event.pointerId) scrubTo(event); };
+  const onDown = (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.pointerType === "touch") {
+      pending = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      return;
+    }
+    startScrub(event);
+  };
+  const onMove = (event) => {
+    if (dragging === event.pointerId) {
+      scrubTo(event);
+      return;
+    }
+    if (pending?.id !== event.pointerId) return;
+    const dx = Math.abs(event.clientX - pending.x);
+    const dy = Math.abs(event.clientY - pending.y);
+    if (dx >= TOUCH_SLOP_PX && dx > dy) {
+      pending = null;
+      startScrub(event);
+    }
+  };
   const onUp = (event) => {
+    if (pending?.id === event.pointerId) {
+      const tap = event.type === "pointerup"
+        && Math.hypot(event.clientX - pending.x, event.clientY - pending.y) < TOUCH_SLOP_PX;
+      pending = null;
+      if (tap) scrubTo(event);
+      return;
+    }
     if (dragging !== event.pointerId) return;
     dragging = null;
     host.classList.remove("is-scrubbing");
