@@ -865,12 +865,16 @@ const regionTooltip = mountRegionTooltip({
   regionData,
   getMode: () => mode.value,
   regions: REGIONS,
+  // However the card closes, the pillar's ring goes with it.
+  onHide: () => globe?.update({ selectedRegionId: null }),
 });
 
 // A click on a pillar (a tap in the explorer) selects it, which G1 rings, and
-// opens its detail card; a click on empty globe closes it. A mouse hover opens
-// the card too, and it closes a moment after the pointer leaves both the
-// pillar and the card.
+// opens its detail card, pinned until it closes; a click on empty globe or a
+// second click on the pillar closes it. Without a pinned card, a mouse hover
+// opens the card too, and it closes a moment after the pointer leaves both
+// the pillar and the card.
+let pinned = false;
 let hoverOpened = false;
 let hoverCloseTimer = null;
 function closeHoverCardSoon() {
@@ -896,6 +900,10 @@ globe = await mountGlobe(canvas, {
   describe: true,
   pauseOffscreen: true,
   onRegionHover(region, anchor) {
+    // A clicked card stays put while the pointer crosses other pillars on
+    // the way to it; closing it (×, Escape, a click outside) ends the pin.
+    if (pinned && !regionTooltip.element.hidden) return;
+    pinned = false;
     if (region) {
       clearTimeout(hoverCloseTimer);
       hoverOpened = true;
@@ -905,9 +913,9 @@ globe = await mountGlobe(canvas, {
     }
   },
   onRegionClick(hit, anchor) {
-    // A click keeps the card open after the pointer leaves.
     clearTimeout(hoverCloseTimer);
     hoverOpened = false;
+    pinned = Boolean(hit);
     if (hit) regionTooltip.show(hit, anchor);
     else regionTooltip.hide();
   },
@@ -924,7 +932,14 @@ mountExplorer({
   trigger: document.getElementById("explore-btn"),
   close: document.getElementById("explorer-close"),
   bar: document.getElementById("explorer-bar"),
-  globe,
+  // Leaving the explorer by any route (its button, Escape, the back
+  // gesture) closes a card left open in it.
+  globe: {
+    setExplorer(on) {
+      globe.setExplorer(on);
+      if (!on) regionTooltip.hide();
+    },
+  },
   clock,
   phoneQuery: phoneLayout,
 });

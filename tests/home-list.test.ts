@@ -63,6 +63,31 @@ describe("updateHomeList", () => {
     expect(updateHomeList(list, [row("a", 1, "13%"), { head: "No measured share · 4 regions" }, row("c", 0, "Circular")])).toBe(true);
   });
 
+  it("moves the focus to the link in the same place when the focused region leaves the list", () => {
+    const list = setup();
+    updateHomeList(list, [row("a", 1, "3.1"), row("b", 2, "2.0"), row("c", 3, "1.0")]);
+    (list.querySelector('a[href="./region/b"]') as HTMLAnchorElement).focus();
+    updateHomeList(list, [row("a", 1, "3.1"), row("c", 2, "2.2"), row("d", 3, "1.1")]);
+    expect(document.activeElement!.getAttribute("href")).toBe("./region/c");
+  });
+
+  it("holds only for the main button, and a context menu releases the hold", () => {
+    const list = setup();
+    const release = holdListWhilePressed(list);
+    updateHomeList(list, [row("a", 1, "3.1"), row("b", 2, "2.0")]);
+    const press = (button: number) => {
+      const event = new MouseEvent("pointerdown", { bubbles: true, button });
+      list.querySelector("a")!.dispatchEvent(event);
+    };
+    press(2);
+    expect(list.dataset.pressed).toBeUndefined();
+    press(0);
+    expect(list.dataset.pressed).toBe("true");
+    window.dispatchEvent(new Event("contextmenu"));
+    expect(list.dataset.pressed).toBeUndefined();
+    release();
+  });
+
   it("waits to rebuild while a pointer is pressed in the list", () => {
     const list = setup();
     const release = holdListWhilePressed(list);

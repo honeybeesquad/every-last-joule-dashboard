@@ -3784,7 +3784,16 @@ body:has(.c2-home) { max-width: none; }
   -webkit-user-select: none;
   user-select: none;
 }
+/* The wave is gold above and night below, so its ring is night with a cream
+   line inside it: one of the two always shows. */
 .c2-wave:focus-visible { outline: 3px solid var(--c2-night); outline-offset: -3px; }
+.c2-wave:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--c2-cream);
+  pointer-events: none;
+}
 .c2-wave-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .c2-wave-area { fill: var(--c2-night); }
 .c2-wave-line { stroke: var(--c2-gold); stroke-width: 3; }

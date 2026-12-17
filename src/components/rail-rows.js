@@ -92,7 +92,8 @@ export function homeRowKey({ rank = null, region, fuel, bucket, stale = false, u
  * would never land. Otherwise each value and title is updated in place.
  *
  * A rebuild waits while a pointer is pressed in the list (the next frame
- * catches up), and puts the focus back on the same region's link.
+ * catches up), and puts the focus back on the same region's link, or on the
+ * link in the same place if that region has left the list.
  *
  * @param {HTMLElement} listEl
  * @param {Array<{ head: string } | Parameters<typeof homeRow>[0]>} items
@@ -105,13 +106,17 @@ export function updateHomeList(listEl, items) {
   if (listEl.dataset.shape !== shape) {
     if (listEl.dataset.pressed === "true") return false;
     const active = listEl.ownerDocument.activeElement;
-    const focusedHref = active && listEl.contains(active) ? active.getAttribute("href") : null;
+    const hadFocus = Boolean(active && listEl.contains(active));
+    const focusedHref = hadFocus ? active.getAttribute("href") : null;
+    const focusedAt = hadFocus ? [...listEl.querySelectorAll("a[href]")].indexOf(active) : -1;
     listEl.innerHTML = items
       .map((item) => ("head" in item ? `<li class="c2-item-head">${esc(item.head)}</li>` : homeRow(item)))
       .join("");
     listEl.dataset.shape = shape;
-    if (focusedHref) {
-      [...listEl.querySelectorAll("a[href]")].find((a) => a.getAttribute("href") === focusedHref)?.focus();
+    if (hadFocus) {
+      const links = [...listEl.querySelectorAll("a[href]")];
+      const same = links.find((a) => a.getAttribute("href") === focusedHref);
+      (same ?? links[Math.min(Math.max(focusedAt, 0), links.length - 1)])?.focus();
     }
     return true;
   }
@@ -142,14 +147,15 @@ export function updateHomeList(listEl, items) {
  */
 export function holdListWhilePressed(listEl) {
   const win = listEl.ownerDocument.defaultView;
-  const press = () => { listEl.dataset.pressed = "true"; };
+  // Only the main button follows a link. A browser can drop the pointerup
+  // after a context menu or a drag, so those release the hold too.
+  const press = (event) => { if ((event.button ?? 0) === 0) listEl.dataset.pressed = "true"; };
   const release = () => { delete listEl.dataset.pressed; };
+  const releasing = ["pointerup", "pointercancel", "contextmenu", "dragstart", "blur"];
   listEl.addEventListener("pointerdown", press);
-  win.addEventListener("pointerup", release, true);
-  win.addEventListener("pointercancel", release, true);
+  for (const type of releasing) win.addEventListener(type, release, true);
   return () => {
     listEl.removeEventListener("pointerdown", press);
-    win.removeEventListener("pointerup", release, true);
-    win.removeEventListener("pointercancel", release, true);
+    for (const type of releasing) win.removeEventListener(type, release, true);
   };
 }

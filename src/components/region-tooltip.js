@@ -9,14 +9,18 @@ import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../l
  * at the same site) a stacked area chart is drawn instead.
  *
  * API:
- *   const tooltip = mountRegionTooltip({ clock, regionData, getMode, regions });
+ *   const tooltip = mountRegionTooltip({ clock, regionData, getMode, regions, onHide });
  *   tooltip.show(regionOrGroup, { clientX, clientY });
  *   tooltip.hide();
  *
  * `regionOrGroup` is either a single Region object or an array of Regions
  * sharing the same lat/lon (stacked composite pillar).
+ *
+ * `onHide`, if given, runs whenever an open card closes, however it closes
+ * (the × button, Escape, a click outside, or hide()), so the page can clear
+ * the globe's selection ring with it.
  */
-export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
+export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide }) {
   const el = document.createElement("div");
   el.className = "region-tooltip";
   el.hidden = true;
@@ -418,9 +422,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
   }
 
   function hide() {
+    const wasOpen = !el.hidden;
     currentGroup = null;
     el.hidden = true;
     if (clockSub) { clockSub(); clockSub = null; }
+    if (wasOpen) onHide?.();
   }
 
   // Dismiss on Escape or click outside
