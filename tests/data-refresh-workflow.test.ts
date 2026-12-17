@@ -195,8 +195,8 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     expect(text).toContain('python3 scripts/relay/accept_append_only.py \\\n                "/tmp/relay/$f.csv" "data/historical/$f.csv"');
     for (const f of ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion"]) {
       expect(text).not.toMatch(new RegExp(`cp /tmp/relay/${f}\\.csv`));
-      expect(text).toContain(`data/historical/${f}.csv \\`);
     }
+    expect(text).toMatch(/\n +git add data\/historical\/\n/);
   });
 
   it("reads an ordered paths list the way GitHub does", () => {

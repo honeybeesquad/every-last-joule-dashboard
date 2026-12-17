@@ -8,6 +8,11 @@ name: Relay CSV freshness check
 # opens or updates a deduplicated GitHub issue labelled "auto-relay-stale".
 # Auto-closes the issue when all relay CSVs are fresh again.
 #
+# Also reports any automation/* PR open for more than 48 hours. Those PRs
+# auto-merge once `verify` passes, so an old one means `verify` is failing and
+# the data it carries is not reaching main, however healthy the relay is. The
+# run fails as well, after the issue is updated.
+#
 # To add more relay CSVs: append their paths to RELAY_CSV_PATHS below.
 
 on:
@@ -18,6 +23,7 @@ on:
 permissions:
   issues: write
   contents: read
+  pull-requests: read
 
 jobs:
   check:
@@ -25,6 +31,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Find stuck automation PRs
+        id: stuck
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh pr list --state open --limit 200 \
+            --json number,title,headRefName,createdAt,isCrossRepository > /tmp/open-prs.json
+          python3 scripts/ci/stuck_automation_prs.py /tmp/open-prs.json > /tmp/stuck-prs.txt
+          cat /tmp/stuck-prs.txt
+          echo "count=$(wc -l < /tmp/stuck-prs.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
       - name: Check relay CSV freshness
         id: freshness
@@ -136,6 +154,14 @@ jobs:
               # Absent until the first beat lands post-deploy; warn, don't alert.
               print("::warning::no abed heartbeat file yet (expected after first 23:30 NZST healthcheck run)")
 
+          # A stuck PR explains stale CSVs better than a dead relay does, so it
+          # goes first in the list.
+          with open("/tmp/stuck-prs.txt", encoding="utf-8") as fh:
+              stuck = [line.rstrip("\n") for line in fh if line.strip()]
+          if stuck:
+              all_fresh = False
+              stale_items = stuck + stale_items
+
           write_output("all_fresh", "true" if all_fresh else "false")
           write_multiline("stale_list", "\n".join(stale_items))
           write_output("stale_count", str(len(stale_items)))
@@ -157,16 +183,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STALE_LIST: ${{ steps.freshness.outputs.stale_list }}
           STALE_COUNT: ${{ steps.freshness.outputs.stale_count }}
+          STUCK_COUNT: ${{ steps.stuck.outputs.count }}
         run: |
-          title="[relay] ${STALE_COUNT} relay CSV(s) stale — Britta cron may be down"
+          if [ "$STUCK_COUNT" -gt 0 ]; then
+            title="[relay] ${STUCK_COUNT} automation PR(s) stuck: data is not reaching main"
+          else
+            title="[relay] ${STALE_COUNT} relay check(s) failing: abed or Britta may be down"
+          fi
           body=$(cat <<EOF
-          Automated relay-freshness check run at $(date -u +"%Y-%m-%dT%H:%M:%SZ") found stale relay CSV(s).
+          Automated relay-freshness check run at $(date -u +"%Y-%m-%dT%H:%M:%SZ") found a problem.
 
-          **Stale CSVs (newest row older than 4 days):**
+          **Failing checks:**
 
           ${STALE_LIST}
 
           **Likely causes (Colombia + heartbeat live on abed since 2026-08-19; India/VN/TW on Britta):**
+          0. If a stuck PR is listed, start there: open its failing \`verify\` run. Stale CSVs and an old heartbeat below it are usually the result, not the cause.
           1. NordVPN rotated the NordLynx key the \`elj-co\` tunnel is built from — the 2026-07 outage. Symptom: \`sudo wg show elj-co\` on abed shows no handshake, 0 B received. Recipe: docs/ops/abed-capture-service.md "Credential rotation".
           2. abed offline or its cron dead — check the abed heartbeat line above.
           3. India CSVs stale — Britta-side; check \`~/code/elj-relay/logs/cron-*.log\` on Britta.
@@ -183,6 +215,7 @@ jobs:
           existing=$(gh issue list --label "auto-relay-stale" --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             echo "Updating existing auto-relay-stale issue #$existing"
+            gh issue edit "$existing" --title "$title"
             gh issue comment "$existing" --body "$body"
           else
             gh issue create --title "$title" --body "$body" --label "auto-relay-stale"
@@ -197,3 +230,9 @@ jobs:
           for n in $open; do
             gh issue close "$n" --comment "Auto-closed: all relay CSVs are fresh again (newest row within 4-day threshold)."
           done
+
+      - name: Fail the run when an automation PR is stuck
+        if: steps.stuck.outputs.count != '0'
+        run: |
+          sed 's/^- /::error::/' /tmp/stuck-prs.txt
+          exit 1
