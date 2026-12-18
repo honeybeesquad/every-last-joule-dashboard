@@ -35,7 +35,7 @@ interface ProfileRecord {
 /**
  * Check one record. `skip` when there is nothing to compare: no 24-point
  * profile, no numeric total, or a total and profile that are both zero.
- * `no-shape` when the total is above rounding but the profile is all zero.
+ * `no-shape` when the total is above zero but the profile is all zero.
  */
 export function checkWindow(record: ProfileRecord): WindowCheck {
   const { profile, totalTWh } = record;
