@@ -59,7 +59,7 @@ describe("evaluate", () => {
   });
 
   it("fails an unlisted failure, and one listed only for the other source", () => {
-    const failures = evaluate([rec("tr", 1), rec("ie", 120)], listed, "snapshot");
+    const failures = evaluate([rec("tr", 1), rec("ie", 120), rec("gb", 56)], listed, "snapshot");
     expect(failures).toHaveLength(2);
     expect(failures[0]).toMatch(/^tr: covers 1\.00 days/);
     expect(failures[1]).toMatch(/^ie: .*not a listed exception/);
@@ -68,6 +68,12 @@ describe("evaluate", () => {
   it("fails a listed region that now passes, so a fix must remove its entry", () => {
     const failures = evaluate([rec("gb", 30)], listed, "payload");
     expect(failures).toEqual([expect.stringMatching(/^gb: now passes in the payload; remove "payload"/)]);
+  });
+
+  it("in the snapshot check, fails an entry whose region has no checked record", () => {
+    const gone: Record<string, WindowException> = { old: { in: ["snapshot"], planItem: "1.4", reason: "short window, gone" } };
+    expect(evaluate([rec("ok", 30)], gone, "snapshot")).toEqual([expect.stringMatching(/^old: listed for the snapshot but has no checked record/)]);
+    expect(evaluate([rec("ok", 30)], gone, "payload")).toEqual([]);
   });
 
   it("checks only regions present, and only live tiers", () => {

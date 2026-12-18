@@ -623,7 +623,7 @@
         "snapshot": 2.82,
         "payload": 2.82
       },
-      "reason": "ENTSO-E: a stale May record (sourceStatus degraded); the A03 parser skips omitted positions."
+      "reason": "ENTSO-E: a stale record from May (sourceStatus degraded) served from the snapshot. Why its total covers under 3 days is not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
     },
     "moldova-wind": {
       "in": [
@@ -635,7 +635,7 @@
         "snapshot": 2.41,
         "payload": 2.41
       },
-      "reason": "ENTSO-E: a stale May record (sourceStatus degraded); the A03 parser skips omitted positions."
+      "reason": "ENTSO-E: a stale record from May (sourceStatus degraded) served from the snapshot. Why its total covers under 3 days is not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
     },
     "new-zealand-geo": {
       "in": [

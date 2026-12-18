@@ -8,9 +8,10 @@
  * each with the plan item that fixes it and where it fails: `snapshot` (the
  * committed last-good file) and/or `payload` (what production serves). The
  * gate fails when
- *   - a live record fails and is not listed for that source, or
+ *   - a live record fails and is not listed for that source,
  *   - a listed record passes in that source (the fix must remove the entry,
- *     so a fix proves itself and the list cannot go stale).
+ *     so a fix proves itself and the list cannot go stale), or
+ *   - in the snapshot check, a region listed for it has no checked record.
  *
  * Modes:
  *   (none)          check data/snapshots/last-good/*.json  (source "snapshot")
@@ -63,6 +64,7 @@ export function evaluate(
   records: ReadonlyArray<Record<string, unknown> & { regionId: string }>,
   exceptions: Record<string, WindowException>,
   source: Source,
+  { complete = source === "snapshot" }: { complete?: boolean } = {},
 ): string[] {
   const failing = new Map<string, string>();
   const seen = new Set<string>();
@@ -85,10 +87,15 @@ export function evaluate(
     }
   }
   for (const [id, exception] of Object.entries(exceptions)) {
-    if (exception.in.includes(source) && seen.has(id) && !failing.has(id)) {
+    if (!exception.in.includes(source) || failing.has(id)) continue;
+    if (seen.has(id)) {
       failures.push(
         `${id}: now passes in the ${source}; remove "${source}" from its exception (plan ${exception.planItem}) in this PR`,
       );
+    } else if (complete) {
+      // The committed snapshots are the whole set: a listed region with no
+      // checked record there is gone, renamed or mistyped.
+      failures.push(`${id}: listed for the ${source} but has no checked record there; remove or correct the entry`);
     }
   }
   return failures;
@@ -126,7 +133,12 @@ function main(argv: string[]): number {
     return 2;
   }
 
-  const files = argv.filter((a) => !a.startsWith("--"));
+  const flags = argv.filter((a) => a.startsWith("-"));
+  if (flags.length > 0) {
+    console.error(`unknown option(s): ${flags.join(" ")}. Pass JSON files, or nothing to check the snapshots.`);
+    return 2;
+  }
+  const files = argv;
   const source: Source = files.length > 0 ? "payload" : "snapshot";
   const records: Array<Record<string, unknown> & { regionId: string }> = [];
   if (source === "payload") {
