@@ -19,12 +19,6 @@
 export const WINDOW_DAYS_MIN = 27.5;
 /** Upper bound, in days: a 31-day month plus a few hours. */
 export const WINDOW_DAYS_MAX = 31.5;
-/**
- * Many committed snapshots round `totalTWh` to four decimals. A total is
- * treated as anywhere within this of its value, so rounding alone never fails
- * a record.
- */
-export const TOTAL_ROUNDING_TWH = 0.00005;
 
 export type WindowCheck =
   | { status: "skip"; reason: string }
@@ -51,14 +45,13 @@ export function checkWindow(record: ProfileRecord): WindowCheck {
     return { status: "skip", reason: "profile has a non-numeric point" };
   }
   const dailyTWh = (profile as number[]).reduce((sum, gw) => sum + gw, 0) / 1000;
-  const low = Math.max(totalTWh - TOTAL_ROUNDING_TWH, 0);
-  const high = totalTWh + TOTAL_ROUNDING_TWH;
   if (dailyTWh <= 0) {
-    return low === 0 ? { status: "skip", reason: "total and profile both zero" } : { status: "no-shape", totalTWh };
+    return totalTWh === 0 ? { status: "skip", reason: "total and profile both zero" } : { status: "no-shape", totalTWh };
   }
+  // No allowance for rounding: loaders publish unrounded totals, and an
+  // allowance would pass every small region whatever its window.
   const days = totalTWh / dailyTWh;
-  // Out only when no total within rounding of the published one fits the band.
-  if (high / dailyTWh < WINDOW_DAYS_MIN || low / dailyTWh > WINDOW_DAYS_MAX) return { status: "out", days };
+  if (days < WINDOW_DAYS_MIN || days > WINDOW_DAYS_MAX) return { status: "out", days };
   return { status: "ok", days };
 }
 

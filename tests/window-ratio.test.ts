@@ -24,10 +24,10 @@ describe("checkWindow", () => {
     }
   });
 
-  it("does not fail a total that only rounding to four decimals moved", () => {
-    // 0.0001 TWh published for a true 0.000149: 20 days as published, 30 as measured.
-    const r = { profile: Array(24).fill(0.000149 / 30 / 24 * 1000), totalTWh: 0.0001 };
-    expect(checkWindow(r).status).toBe("ok");
+  it("fails a small region as readily as a large one", () => {
+    // Turkey solar: a 1-day total of a few MWh.
+    const tiny = rec("x", 1, 0.0002);
+    expect(checkWindow(tiny).status).toBe("out");
   });
 
   it("flags a total with no shape, and skips records with nothing to compare", () => {
