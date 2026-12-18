@@ -131,6 +131,18 @@ describe("pullLastGood", () => {
     expect(readFileSync(snap(root, "a.json"), "utf-8")).toBe("{}");
   });
 
+  it("keeps the committed files it does not reach before the deadline", async () => {
+    const root = project();
+    writeFileSync(snap(root, "a.json"), JSON.stringify(rec("a", "2026-06-01T00:00:00Z")));
+    const get = async (url: string) =>
+      url.endsWith("index.json")
+        ? JSON.stringify({ builtAt: "t", files: ["a.json"] })
+        : JSON.stringify(rec("a", "2026-12-18T09:00:00Z"));
+    const result = await pullLastGood({ root, base: BASE, now: NOW, get, deadlineMs: -1 });
+    expect(result.taken).toEqual([]);
+    expect(result.kept).toEqual([{ name: "a.json", reason: "not reached before the deadline" }]);
+  });
+
   it("never writes outside the snapshot directory", async () => {
     const root = project();
     const get = async (url: string) =>

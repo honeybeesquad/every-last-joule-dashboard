@@ -584,7 +584,13 @@ export async function collectEntsoeZones(
     const ageHours = lastSuccessAt
       ? (Date.now() - new Date(lastSuccessAt).getTime()) / 3_600_000
       : Infinity;
-    return { ...prev, sourceStatus: ageHours > DEFAULT_STALENESS_THRESHOLD_HOURS ? "degraded" : "cached" };
+    // A record stored as `degraded` stood in for a failed fetch (a marker, or
+    // an old copy) and stays `degraded`: its lastSuccessAt may be only the time
+    // it was made. Since snapshots roll from build to build
+    // (scripts/lib/rolling-last-good.ts), the previous build's marker is
+    // exactly what `previous` holds after a second failure.
+    const stale = prev.sourceStatus === "degraded" || ageHours > DEFAULT_STALENESS_THRESHOLD_HOURS;
+    return { ...prev, sourceStatus: stale ? "degraded" : "cached" };
   };
 
   let stopped = false;

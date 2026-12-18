@@ -13,7 +13,7 @@
  * deploy either way, and data-refresh.yml runs this with continue-on-error.
  */
 
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync, appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -28,6 +28,11 @@ import {
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const CONCURRENCY = 8;
+/**
+ * Stop starting downloads after this, well inside the step's 5-minute limit,
+ * so the summary is always written. Files not reached stay as committed.
+ */
+const DEADLINE_MS = 3 * 60_000;
 
 async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), headers: { "cache-control": "no-cache" } });
@@ -63,6 +68,7 @@ export async function pullLastGood(opts: {
   base: string;
   now?: Date;
   get?: (url: string) => Promise<string>;
+  deadlineMs?: number;
 }): Promise<PullResult> {
   const { root, base } = opts;
   const now = opts.now ?? new Date();
@@ -88,8 +94,13 @@ export async function pullLastGood(opts: {
   const taken: string[] = [];
   const kept: Array<{ name: string; reason: string }> = [];
   const queue = [...index.files];
+  const stopAt = Date.now() + (opts.deadlineMs ?? DEADLINE_MS);
   const work = async () => {
     for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
+      if (Date.now() > stopAt) {
+        kept.push({ name, reason: "not reached before the deadline" });
+        continue;
+      }
       const path = join(dir, name);
       let remote: { text: string; parsed: unknown };
       try {
@@ -116,6 +127,7 @@ export async function pullLastGood(opts: {
         renameSync(tmp, path);
         taken.push(name);
       } catch (err) {
+        rmSync(tmp, { force: true });
         kept.push({ name, reason: `write failed: ${(err as Error).message}` });
       }
     }

@@ -5,7 +5,8 @@
  * data/snapshots/last-good/<cacheName>.json when a fetch succeeds, and reads it
  * back when one fails. A production build runs on Vercel, where those writes
  * are thrown away with the build container, so every fallback served the
- * copy committed to git: by December 2026, 56 of 148 dated from May.
+ * copy committed to git: in December 2026, 76 of 147 recorded a fetch from
+ * June or earlier.
  *
  * So each build publishes the snapshots it ended with under `/_last-good/`
  * (scripts/build/publish-last-good.ts), and `data-refresh.yml` downloads them
