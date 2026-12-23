@@ -12,6 +12,9 @@ export function splitRegion(
   ratio: number,
   note?: string,
 ): RegionData {
+  // The parent's file did not load (see loadDataFiles): pass the empty payload
+  // on, for finalizeRegionData() to drop.
+  if (!Array.isArray(source?.profile)) return source;
   const scaleArr = (arr: number[]) => arr.map((v) => v * ratio);
   const scaleNullableArr = (arr: number[] | null) => (Array.isArray(arr) ? scaleArr(arr) : arr);
   const sourcePeakGW = source.peakGW ?? 0;

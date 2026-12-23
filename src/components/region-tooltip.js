@@ -2,6 +2,11 @@ import { regionGWAtHour, generationGWAtHour } from "../lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
+import { escapeHtml } from "../lib/escape-html.js";
+
+// The card is built with innerHTML, and a feed's note can quote an upstream
+// server's reply, so every value the card interpolates goes through text().
+const text = (value) => escapeHtml(String(value ?? ""));
 
 /**
  * Floating detail card anchored to a globe click. Shows region identity,
@@ -310,7 +315,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         ? `${kind} · ${vintage}`
         : kind;
       const titleAttr = `tier=${tier}; lastUpdated=${data?.lastUpdated ?? "?"}`;
-      return `<span class="${klass}" title="${titleAttr}">◆ ${labelText}</span>`;
+      return `<span class="${klass}" title="${text(titleAttr)}">◆ ${text(labelText)}</span>`;
     }
 
     if (!data) return "";
@@ -323,7 +328,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
     const klass = `region-tooltip-freshness-${status}`;
     const icon = status === "live" ? "●" : "⚠";
     const label = status === "live" ? `live · ${age}` : `${status} · ${age}`;
-    return `<span class="${klass}" title="sourceStatus=${status}; lastSuccessAt=${data.lastSuccessAt ?? "?"}; lastUpdated=${data.lastUpdated ?? "?"}">${icon} ${label}</span>`;
+    const titleAttr = `sourceStatus=${status}; lastSuccessAt=${data.lastSuccessAt ?? "?"}; lastUpdated=${data.lastUpdated ?? "?"}`;
+    return `<span class="${klass}" title="${text(titleAttr)}">${icon} ${text(label)}</span>`;
   }
 
   function show(regionOrGroup, anchor) {
@@ -355,8 +361,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         <button class="region-tooltip-close" aria-label="Close">&times;</button>
         <div class="region-tooltip-header">
           <div class="region-tooltip-titles">
-            <span class="region-tooltip-name">${rep.name.replace(/ (Wind|Solar|Hydro)$/, "")}</span>
-            <span class="region-tooltip-country">${rep.country} · ${fuelRows}</span>
+            <span class="region-tooltip-name">${text(rep.name.replace(/ (Wind|Solar|Hydro)$/, ""))}</span>
+            <span class="region-tooltip-country">${text(rep.country)} · ${fuelRows}</span>
           </div>
         </div>
         <div class="region-tooltip-stats">
@@ -366,7 +372,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         <canvas class="region-tooltip-sparkline" width="240" height="48" aria-label="24-hour curtailment profile"></canvas>
         ${wasteCaption(regionData[rep.id])}
         <div class="region-tooltip-footer">
-          ${rep.sourceUrl ? `<a href="${rep.sourceUrl}" target="_blank" rel="noopener noreferrer">${rep.source}</a>` : `<span>${rep.source ?? ""}</span>`}
+          ${rep.sourceUrl ? `<a href="${text(rep.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(rep.source)}</a>` : `<span>${text(rep.source)}</span>`}
           ${badge}
         </div>
       `;
@@ -387,8 +393,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         <div class="region-tooltip-header">
           <span class="dot" style="background:${color};box-shadow:0 0 10px ${color}66;"></span>
           <div class="region-tooltip-titles">
-            <span class="region-tooltip-name">${region.name}</span>
-            <span class="region-tooltip-country">${region.country} · ${label}</span>
+            <span class="region-tooltip-name">${text(region.name)}</span>
+            <span class="region-tooltip-country">${text(region.country)} · ${label}</span>
           </div>
         </div>
         <div class="region-tooltip-stats">
@@ -398,10 +404,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         <canvas class="region-tooltip-sparkline" width="240" height="48" aria-label="24-hour curtailment profile"></canvas>
         ${wasteCaption(data)}
         <div class="region-tooltip-footer">
-          ${region.sourceUrl ? `<a href="${region.sourceUrl}" target="_blank" rel="noopener noreferrer">${region.source}</a>` : `<span>${region.source ?? ""}</span>`}
+          ${region.sourceUrl ? `<a href="${text(region.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(region.source)}</a>` : `<span>${text(region.source)}</span>`}
           ${freshnessBadge(region, data)}
         </div>
-        ${sourceNote ? `<div class="region-tooltip-note" title="${sourceNote.replace(/"/g, "&quot;")}">${sourceNote.length > 110 ? sourceNote.slice(0, 108) + "…" : sourceNote}</div>` : ""}
+        ${sourceNote ? `<div class="region-tooltip-note" title="${text(sourceNote)}">${text(sourceNote.length > 110 ? `${sourceNote.slice(0, 108)}…` : sourceNote)}</div>` : ""}
       `;
       el.dataset.fuel = fuel;
     }
