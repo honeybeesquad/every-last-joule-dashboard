@@ -10,11 +10,12 @@
     <span id="loader-n">0</span> / <span id="loader-total">—</span> regions<span
       id="loader-source" class="loader-source" aria-hidden="true"></span>
   </div>
+  <p class="loader-help" id="loader-help">Still loading? <a href="./">Reload the page</a></p>
 </div>
 <div id="app-root"></div>
 
 ```js
-import { initLoaderProgress, trackFile } from "./components/loader-progress.js";
+import { initLoaderProgress, showLoadFailure, trackFile } from "./components/loader-progress.js";
 import { createClock } from "./components/clock.js";
 import { mountControls } from "./components/controls.js";
 import { mountModeToggle } from "./components/mode-toggle.js";
@@ -31,7 +32,7 @@ import { hotspotRow, RAIL_LIST_LIMIT } from "./components/rail-rows.js";
 import { qualityBucket } from "./lib/region-quality.js";
 import { aggregateAtHour, ehsFromGW } from "./lib/calc.js";
 import { REGIONS } from "./lib/regions.js";
-import { DATA_LOADERS, loadDataFiles } from "./lib/data-loaders.js";
+import { DATA_LOADERS, loadDataFiles, missingFilesNotice } from "./lib/data-loaders.js";
 import { FUEL_ORDER, FUEL_LABEL, getFuelColor, fuelShare, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
 import { curtailmentShare, shareUnavailable, formatShare } from "./lib/generation-share.js";
 import { splitRegion } from "./lib/split-region.js";
@@ -79,7 +80,15 @@ const FUEL_SUBTITLE = {
 // not a literal region tally, but it still lands on exactly REGIONS.length
 // once every file has resolved.
 initLoaderProgress(REGIONS.length, DATA_LOADERS.length);
-const feeds = await loadDataFiles(DATA_LOADERS, trackFile);
+const failedFiles = [];
+const feeds = await loadDataFiles(DATA_LOADERS, trackFile, { onFail: (entry) => failedFiles.push(entry) });
+// A few lost files cost a few regions, and the page opens and says so. Past a
+// tenth of them the figures would mislead, so the loading screen says the data
+// did not load instead.
+if (failedFiles.length > DATA_LOADERS.length / 10) {
+  showLoadFailure();
+  throw new Error(`${failedFiles.length} of ${DATA_LOADERS.length} data files did not load`);
+}
 
 document.getElementById("app-root").innerHTML = `
   <div class="app-shell">
@@ -102,6 +111,7 @@ document.getElementById("app-root").innerHTML = `
       <div class="hero-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</div>
       <p class="lead" id="lead-copy">of the Bitcoin network could run on renewable energy that grids wasted on an average day — curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. Lower bound: what operators publish.</p>
       <p class="data-stale-notice" id="data-stale-notice" role="status" hidden></p>
+      <p class="data-stale-notice" id="data-missing-notice" role="status" hidden></p>
       <dl class="hero-stats">
         <div class="stat">
           <dt class="stat-label" id="gw-label"><span class="label-long">Curtailed this hour</span><span class="label-short" aria-hidden="true">Curtailed now</span></dt>
@@ -561,10 +571,22 @@ finalizeRegionData(regionData, REGIONS);
     refreshedEl.replaceChildren(time, ` (${formatAge(ageHours)})`);
   }
   const notice = document.getElementById("data-stale-notice");
-  if (notice && stale) {
+  // With the stamp among the lost files its age is unknown, not old: the
+  // notice below says what did not load.
+  const stampLost = builtAt === null && failedFiles.some((entry) => entry.key === "buildInfo");
+  if (notice && stale && !stampLost) {
     notice.textContent = stamp && ageHours !== null
       ? `Stale data: last updated ${formatAge(ageHours)} (${stamp}). The site normally refreshes every few hours.`
       : "Stale data: this build carries no readable update time, so the figures may be out of date.";
+    notice.hidden = false;
+  }
+}
+
+{
+  const message = missingFilesNotice(failedFiles);
+  const notice = document.getElementById("data-missing-notice");
+  if (notice && message) {
+    notice.textContent = message;
     notice.hidden = false;
   }
 }
@@ -605,10 +627,12 @@ function renderAt(hour) {
     renewableGW += result.perRegionGW[region.id] ?? 0;
   }
   const renewableEHs = ehsFromGW(renewableGW);
-  const renewablePct = feeds.cbeci.hashrateEHps > 0 ? (renewableEHs / feeds.cbeci.hashrateEHps) * 100 : 0;
+  // Null when the hashrate file did not load: a dash, never a false 0%.
+  const hashrateEHps = feeds.cbeci.hashrateEHps > 0 ? feeds.cbeci.hashrateEHps : null;
+  const renewablePct = hashrateEHps === null ? null : (renewableEHs / hashrateEHps) * 100;
 
   document.getElementById("pct-readout").innerHTML =
-    `${renewablePct.toFixed(0)}<em class="hero-pct-sign">%</em>`;
+    `${renewablePct === null ? "—" : renewablePct.toFixed(0)}<em class="hero-pct-sign">%</em>`;
   document.getElementById("hero-time").textContent = `${hh}:${mm} UTC`;
   document.getElementById("rail-time").textContent = `UTC ${hh}:${mm}`;
   document.getElementById("figure-caption").textContent =
@@ -619,7 +643,7 @@ function renderAt(hour) {
   document.getElementById("gw-readout").innerHTML =
     `${renewableGW.toFixed(1)} <span class="stat-unit">GW</span>`;
   document.getElementById("hashrate-readout").innerHTML =
-    `${fmtEHs(feeds.cbeci.hashrateEHps)} <span class="stat-unit">EH/s</span>`;
+    `${hashrateEHps === null ? "—" : fmtEHs(hashrateEHps)} <span class="stat-unit">EH/s</span>`;
   document.getElementById("supportable-readout").innerHTML =
     `${fmtEHs(renewableEHs)} <span class="stat-unit">EH/s</span>`;
 
@@ -800,6 +824,7 @@ globe = await mountGlobe(canvas, {
   utcHour: initialHour,
   mode: mode.value,
   topologyUrl: await FileAttachment("data/countries-110m.json").url(),
+  landOptional: true,
   selectionEl: document.getElementById("globe-selection"),
   describe: true,
   pauseOffscreen: true,

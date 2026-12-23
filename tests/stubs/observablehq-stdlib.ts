@@ -8,25 +8,16 @@
  * `vitest.config.ts`) and the registry becomes importable in tests.
  *
  * The stub keeps the literal path on the returned handle, so a test can assert
- * what a row actually points at, and records `.json()` calls so a test can
- * check the fetch fan-out.
+ * what a row actually points at, and gives that path as the file's URL, so a
+ * test's own `fetch` can see which files are asked for.
  */
 
 export interface StubFileAttachment {
   /** The literal argument the registry passed to FileAttachment(). */
   path: string;
-  json: () => Promise<{ stub: true; path: string }>;
+  url: () => Promise<string>;
 }
 
-/** Every `.json()` call made through the stub, in call order. */
-export const jsonCalls: string[] = [];
-
 export function FileAttachment(path: string): StubFileAttachment {
-  return {
-    path,
-    async json() {
-      jsonCalls.push(path);
-      return { stub: true as const, path };
-    },
-  };
+  return { path, url: async () => path };
 }

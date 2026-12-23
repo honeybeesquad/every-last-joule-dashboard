@@ -28,6 +28,12 @@ describe("the site nav", () => {
     expect(pill.getAttribute("rel")).toBe("noopener");
   });
 
+  it("leaves the DOI pill out when the version file did not load", () => {
+    const nav = frag(navLinksHTML({ base: ".", dataset: {} as typeof DATASET }));
+    expect(nav.querySelector(".app-version")).toBeNull();
+    expect(nav.querySelectorAll("a")).toHaveLength(5);
+  });
+
   it("escapes what it interpolates", () => {
     const html = navLinksHTML({ dataset: { version: '1"><b>x</b>', recordUrl: 'https://a.example/"x' } });
     expect(frag(html).querySelector("b")).toBeNull();

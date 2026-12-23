@@ -799,6 +799,27 @@ code {
   color: var(--ink-soft);
 }
 
+/* The way out when the page does not open. It appears after 15 seconds by
+   CSS alone, so it also works when the page's own script never arrived; a
+   failed load shows it at once (showLoadFailure() in loader-progress.js). */
+.loader-help {
+  margin: 0;
+  max-width: min(88vw, 340px);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  visibility: hidden;
+  animation: loader-help-in 1ms linear 15s forwards;
+  pointer-events: auto;
+}
+.loader-help a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.loader-help.is-failed { visibility: visible; animation: none; }
+
+@keyframes loader-help-in {
+  to { visibility: visible; }
+}
+
 @media (max-width: 520px) {
   .loader-mark { font-size: 112px; }
 }

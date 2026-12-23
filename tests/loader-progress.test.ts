@@ -11,10 +11,11 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 // exactly as a real page load only ever initialises the loader once.
 let initLoaderProgress: typeof import("../src/components/loader-progress.js").initLoaderProgress;
 let trackFile: typeof import("../src/components/loader-progress.js").trackFile;
+let showLoadFailure: typeof import("../src/components/loader-progress.js").showLoadFailure;
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ initLoaderProgress, trackFile } = await import("../src/components/loader-progress.js"));
+  ({ initLoaderProgress, showLoadFailure, trackFile } = await import("../src/components/loader-progress.js"));
 
   document.body.innerHTML = `
     <div class="loader-rail"><div id="loader-rail-fill"></div></div>
@@ -141,5 +142,18 @@ describe("loader-progress rail and source label", () => {
     document.body.innerHTML = "";
     initLoaderProgress(459, 2);
     await expect(trackFile(Promise.resolve(1), "AEMO")).resolves.toBe(1);
+  });
+});
+
+describe("showLoadFailure", () => {
+  it("says the data didn't load, keeps the reload link, and drops the counter", () => {
+    document.body.insertAdjacentHTML("beforeend",
+      '<p class="loader-help" id="loader-help">Still loading? <a href="./">Reload the page</a></p>');
+    showLoadFailure();
+    const help = document.getElementById("loader-help")!;
+    expect(help.classList.contains("is-failed")).toBe(true);
+    expect(help.textContent).toBe("The data didn't load. Check your connection, then reload the page.");
+    expect(document.querySelector<HTMLElement>(".loader-rail")!.hidden).toBe(true);
+    expect(help.querySelector("a")!.getAttribute("href")).toBe("./");
   });
 });

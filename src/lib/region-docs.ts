@@ -133,12 +133,5 @@ export function demoteHeadings(markdown: string, by = 1): string {
     .join("\n");
 }
 
-/** Escape a string for interpolation into HTML text or a quoted attribute. */
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+// Page loaders run this file on plain Node, which needs the real extension.
+export { escapeHtml } from "./escape-html.ts";

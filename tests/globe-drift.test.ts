@@ -163,7 +163,7 @@ function loaderFiles(rel: string): string[] {
     return all.filter((e) => e.embed).map((e) => e.file);
   }
   expect(md, "dashboard must load the full registry").toContain(
-    "loadDataFiles(DATA_LOADERS, trackFile)",
+    "loadDataFiles(DATA_LOADERS, trackFile, {",
   );
   return all.map((e) => e.file);
 }
