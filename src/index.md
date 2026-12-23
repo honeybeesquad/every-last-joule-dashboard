@@ -784,6 +784,8 @@ function renderNow({ stamp, activeMode, gw, railEntries }) {
 }
 
 // 03, cyan: the largest regions at this hour.
+// The list's first rows as it last drew them, for its Share this.
+let topRows = [];
 function renderList({ stamp, railEntries }) {
   write("rail-time", stamp);
   const shareView = units.value === "share";
@@ -825,6 +827,7 @@ function renderList({ stamp, railEntries }) {
       .filter((e) => e.share !== null)
       .sort((a, b) => b.share - a.share)
       .slice(0, HOME_LIST_LIMIT);
+    topRows = ranked.map(({ region, share }) => ({ name: region.name, value: formatShare(share) }));
     const withoutShareEntries = scored.filter((e) => e.share === null);
     const unavailable = withoutShareEntries
       .sort((a, b) => b.gw - a.gw)
@@ -863,6 +866,9 @@ function renderList({ stamp, railEntries }) {
   }
 
   const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
+  topRows = rows.map(({ region, gw }) => ({
+    name: region.name, value: `${fmtGW(gw)} GW`, estimated: quality(region).bucket === "estimated",
+  }));
   updateHomeList(listEl, rows.map(({ region, fuel, gw }, i) => ({
     rank: i + 1, region, fuel, ...quality(region), value: fmtGW(gw),
   })));
@@ -1048,14 +1054,8 @@ mountExplorer({
 
 /** The figures on screen, frozen, as Share this and Save image carry them. */
 function figuresToShare() {
-  const { pct, gw, hour, activeMode, railEntries } = shown;
-  const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, 3)
-    .map(({ region, gw: value }) => ({
-      name: region.name,
-      value: fmtGW(value),
-      estimated: qualityBucket(region, regionData[region.id]) === "estimated",
-    }));
-  return { pct, gw, hour, mode: activeMode, rows };
+  const { pct, gw, hour, activeMode } = shown;
+  return { pct, gw, hour, mode: activeMode, rows: topRows, byShare: units.value === "share" };
 }
 // With the hashrate file lost there is no percentage to share; the page says why.
 document.querySelector(".c2-actions").hidden = shown.renewablePct === null;
@@ -1075,15 +1075,17 @@ for (const button of document.querySelectorAll(".c2-home [data-share]")) {
 // Save image: the 1080×1350 post image (src/components/share-image.js).
 mountSaveImage(document.getElementById("save-image"), {
   async compose() {
-    // Freeze the figures at the click: the clock may be playing while the
-    // image draws, and the image, its file name and its text must agree.
+    // Bring the page to this moment and freeze it: the clock may be playing
+    // while the image draws, the globe may be scrolled away with an old hour
+    // on it, and the image, its file name and its text must agree.
+    refreshPanels();
+    globe.drawNow();
     const snap = figuresToShare();
     const date = new Date(); // the day it was saved: neither window holds one day's figures
-    const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const image = await composePost({
       pct: snap.pct,
-      stamp: `${day} · ${hhmm(snap.hour)} UTC`,
-      lead: windowWords(snap.mode).lead,
+      stamp: date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+      lead: windowWords(snap.mode).leadAt(`${hhmm(snap.hour)} UTC`),
       gw: snap.gw,
       gwWords: windowWords(snap.mode).now,
       globe: document.getElementById("globe-canvas"),

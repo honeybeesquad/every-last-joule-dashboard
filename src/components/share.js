@@ -30,25 +30,30 @@ export function hhmm(hour) {
 /**
  * The words each panel shares. Figures arrive already formatted as the page
  * shows them, so the shared text never disagrees with the screen, and it
- * carries the page's own caveats: which time window, and which rows are
- * estimates.
+ * carries the page's own caveats: the hour, the time window, and which rows
+ * are estimates.
  *
  * @param {"coverage" | "now" | "largest"} kind
- * @param {{ pct?: string, gw?: string, hour?: number, mode?: string,
+ * @param {{ pct?: string, gw?: string, hour?: number, mode?: string, byShare?: boolean,
  *   rows?: Array<{ name: string, value: string, estimated?: boolean }> }} figures
+ *   `rows` are the list's own, in its order, with their units; `byShare` when
+ *   it ranks by share of generation, a 30-day figure that no hour changes.
  */
-export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", rows = [] } = {}) {
+export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", rows = [], byShare = false } = {}) {
   const at = `${hhmm(hour)} UTC`;
+  const words = windowWords(mode);
   switch (kind) {
     case "coverage":
-      return `${pct} ${windowWords(mode).lead}`;
+      return `${pct} ${words.leadAt(at)}`;
     case "now":
-      return `At ${at}: ${gw} GW ${windowWords(mode).now}`;
-    case "largest":
-      return rows.length
-        ? `Largest curtailment at ${at}: ${rows.slice(0, 3)
-          .map((r) => `${r.name} ${r.value} GW${r.estimated ? " (est.)" : ""}`).join(", ")}.`
-        : `Renewable curtailment by region at ${at}.`;
+      return `At ${at}: ${gw} GW ${words.now}`;
+    case "largest": {
+      if (!rows.length) return `Renewable curtailment by region at ${at}.`;
+      const top = rows.slice(0, 3).map((r) => `${r.name} ${r.value}${r.estimated ? " (est.)" : ""}`).join(", ");
+      return byShare
+        ? `Largest curtailment as a share of generation over the last 30 days, where grids publish both: ${top}.`
+        : `Largest curtailment at ${at}, ${words.by}: ${top}.`;
+    }
     default:
       return "";
   }
@@ -169,14 +174,19 @@ export function mountShare(button, { payload }) {
   };
   const onKey = (event) => { if (event.key === "Escape" && isOpen()) close({ focus: true }); };
   const onPointer = (event) => { if (isOpen() && !wrap.contains(event.target)) close(); };
+  // Tab past the last item, or back past the button, closes it too. With no
+  // next element the window itself lost focus, and the menu can stay.
+  const onFocusOut = (event) => { if (event.relatedTarget && !wrap.contains(event.relatedTarget)) close(); };
 
   button.addEventListener("click", onClick);
   menu.addEventListener("click", onMenu);
+  wrap.addEventListener("focusout", onFocusOut);
   document.addEventListener("keydown", onKey);
   document.addEventListener("pointerdown", onPointer);
   return () => {
     button.removeEventListener("click", onClick);
     menu.removeEventListener("click", onMenu);
+    wrap.removeEventListener("focusout", onFocusOut);
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("pointerdown", onPointer);
     menu.remove();

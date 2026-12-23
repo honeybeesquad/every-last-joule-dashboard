@@ -1,8 +1,10 @@
 /**
  * The 1080×1350 post image behind Save image (C2 redesign, PR 2; board:
- * docs/design/c2/post-home.jpg). A night panel with the date and hour, the
- * share of the Bitcoin network, the sentence and the globe as it is on
- * screen, over a gold band with the GW figure and the site's address.
+ * docs/design/c2/post-home.jpg). A night panel with the date it was saved, the
+ * share of the Bitcoin network, the sentence with its hour, and the globe as
+ * it is on screen, over a gold band with the GW figure and the site's address.
+ * The board stamps the hour beside the date; together they read as a moment,
+ * and the clock on the page is often hours ahead of the real one.
  *
  * Drawn in the browser from what the page already shows: the figures come in
  * as the page formats them, and the globe is the live canvas, so the image
@@ -89,16 +91,17 @@ export async function composePost({ pct, stamp, lead, gw, gwWords, globe = null,
   const cream = token("--c2-cream", "#fff8e0");
   const display = token("--font-display", '"Schibsted Grotesk", system-ui, sans-serif');
   const mono = token("--font-mono", '"IBM Plex Mono", ui-monospace, monospace');
-  await Promise.all([
+  const fonts = Promise.all([
     document.fonts?.load(`900 300px ${display}`),
     document.fonts?.load(`800 46px ${display}`),
     document.fonts?.load(`500 20px ${mono}`),
   ]).catch(() => {});
 
+  // The globe before anything is waited for: it moves on with the clock.
   ctx.fillStyle = night;
   ctx.fillRect(0, 0, W, H);
 
-  // The globe, as on screen, in the lower half of the night panel.
+  // As on screen, in the lower half of the night panel.
   if (globe && globe.width && globe.height) {
     const size = 600;
     ctx.save();
@@ -109,6 +112,7 @@ export async function composePost({ pct, stamp, lead, gw, gwWords, globe = null,
     ctx.restore();
   }
 
+  await fonts;
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 

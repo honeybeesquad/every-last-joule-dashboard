@@ -4,15 +4,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   hasShareSheet, hhmm, imageFilename, intentLinks, mountSaveImage, mountShare, openSharedPanel, shareText, shareUrl,
 } from "../src/components/share.js";
-import { wrapLines } from "../src/components/share-image.js";
+import { composePost, wrapLines } from "../src/components/share-image.js";
+import { REGIONS } from "../src/lib/regions.js";
 
 // Share this and Save image on the C2 home page
 // (docs/superpowers/plans/2026-12-17-c2-redesign.md, PR 2).
 
 describe("shareText", () => {
-  it("shares the hero's figure in the page's own words", () => {
-    expect(shareText("coverage", { pct: "252%" })).toBe(
-      "252% of the Bitcoin network could run on renewable energy that grids wasted on an average day.");
+  // On the page the hour stands above the percentage. The sentence travels
+  // without it, and the figure runs from 177% to 382% over the day.
+  it("gives the hero's figure with its hour, not as the whole day's", () => {
+    expect(shareText("coverage", { pct: "382%", hour: 5 })).toBe(
+      "382% of the Bitcoin network could run on renewable energy that grids wasted at 05:00 UTC on an average day.");
+    expect(shareText("coverage", { pct: "253%", hour: 9.5, mode: "last24h" })).toBe(
+      "253% of the Bitcoin network could run on renewable energy that grids wasted at 09:30 UTC, by the latest figures for each.");
   });
 
   it("says which hour and which time window the GW figure is", () => {
@@ -31,11 +36,33 @@ describe("shareText", () => {
   });
 
   it("names up to three of the largest regions, and says which are estimates", () => {
-    const rows = [{ name: "Xinjiang Solar", value: "3.3", estimated: true }, { name: "Inner Mongolia Wind", value: "2.7", estimated: true },
-      { name: "SPP Wind", value: "1.9" }, { name: "Paraguay", value: "1.6" }];
+    const rows = [{ name: "Xinjiang Solar", value: "3.3 GW", estimated: true }, { name: "Inner Mongolia Wind", value: "2.7 GW", estimated: true },
+      { name: "SPP Wind", value: "1.9 GW" }, { name: "Paraguay", value: "1.6 GW" }];
     expect(shareText("largest", { hour: 9, rows })).toBe(
-      "Largest curtailment at 09:00 UTC: Xinjiang Solar 3.3 GW (est.), Inner Mongolia Wind 2.7 GW (est.), SPP Wind 1.9 GW.");
+      "Largest curtailment at 09:00 UTC, on the 30-day average: Xinjiang Solar 3.3 GW (est.), Inner Mongolia Wind 2.7 GW (est.), SPP Wind 1.9 GW.");
+    expect(shareText("largest", { hour: 9, rows, mode: "last24h" })).toMatch(
+      /^Largest curtailment at 09:00 UTC, by the latest figures for each grid: Xinjiang/);
     expect(shareText("largest", { hour: 9, rows: [] })).toBe("Renewable curtailment by region at 09:00 UTC.");
+  });
+
+  it("shares the list by share of generation when that is what it shows, without an hour", () => {
+    const rows = [{ name: "Kyushu Solar", value: "1.2%" }, { name: "Hokkaido Solar", value: "0.02%" }];
+    expect(shareText("largest", { hour: 9, rows, byShare: true })).toBe(
+      "Largest curtailment as a share of generation over the last 30 days, where grids publish both: Kyushu Solar 1.2%, Hokkaido Solar 0.02%.");
+  });
+
+  it("fits a post on X with its link, even with the longest region names", () => {
+    const LINK = 24; // X counts any link as 23, and a space goes before it
+    const rows = [...REGIONS].sort((a, b) => b.name.length - a.name.length).slice(0, 3)
+      .map((region) => ({ name: region.name, value: "88.8 GW", estimated: true }));
+    for (const mode of ["avg30d", "last24h"]) {
+      for (const kind of ["coverage", "now", "largest"] as const) {
+        for (const byShare of [false, true]) {
+          const text = shareText(kind, { pct: "888%", gw: "88.8", hour: 23.9, mode, rows, byShare });
+          expect(text.length + LINK, text).toBeLessThanOrEqual(280);
+        }
+      }
+    }
   });
 });
 
@@ -83,6 +110,28 @@ describe("wrapLines", () => {
   });
 });
 
+describe("composePost", () => {
+  afterEach(() => { vi.restoreAllMocks(); Reflect.deleteProperty(document, "fonts"); });
+
+  // The page draws the globe for the image and carries on playing; a first
+  // save waits for the fonts, and the globe would have moved on by then.
+  it("copies the globe before it waits for anything", async () => {
+    const drawImage = vi.fn();
+    const context = new Proxy({} as Record<string | symbol, unknown>, {
+      get: (store, name) => name === "drawImage" ? drawImage : name === "measureText" ? () => ({ width: 100 }) : store[name] ?? (() => {}),
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
+    let loaded = () => {};
+    const load = () => new Promise<void>((resolve) => { loaded = resolve; });
+    Object.defineProperty(document, "fonts", { value: { load }, configurable: true });
+    const globe = Object.assign(document.createElement("canvas"), { width: 600, height: 600 });
+    void composePost({ pct: "252%", stamp: "24 Dec 2026", lead: "of the network", gw: "39.7", gwWords: "turned away", globe });
+    expect(drawImage).toHaveBeenCalledTimes(1);
+    expect(drawImage.mock.calls[0][0]).toBe(globe);
+    loaded();
+  });
+});
+
 describe("mountShare", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -107,6 +156,17 @@ describe("mountShare", () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(menu().hidden).toBe(true);
     expect(document.activeElement).toBe(button);
+  });
+
+  it("closes when the keyboard moves on past it, and not when the window loses focus", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const { button, menu } = setup();
+    button.click();
+    menu().dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: menu().querySelector("a") }));
+    menu().dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
+    expect(menu().hidden).toBe(false);
+    menu().dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: document.getElementById("away") }));
+    expect(menu().hidden).toBe(true);
   });
 
   it("copies the link and says so", async () => {

@@ -4254,6 +4254,8 @@ body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-
       "foot foot";
     padding-block: 10px 24px;
   }
+  /* The buttons can make the copy taller than the globe, which stays at the top. */
+  .c2-globe { align-self: start; }
   .c2-actions { display: flex; justify-content: flex-start; margin: 12px 0 0; }
   .c2-actions :is(.c2-share, .c2-share-btn, .c2-btn) { width: auto; }
   .c2-actions .c2-btn { min-height: 44px; padding: 0 20px; }
