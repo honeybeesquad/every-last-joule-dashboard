@@ -1079,10 +1079,11 @@ mountSaveImage(document.getElementById("save-image"), {
     refreshPanels();
     globe.drawNow();
     const snap = figuresToShare();
-    const date = new Date(); // the day it was saved: neither window holds one day's figures
+    // The day it was saved, where it was saved: neither window holds one day's figures.
+    const date = new Date();
     const image = await composePost({
       pct: snap.pct,
-      stamp: date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+      stamp: date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lead: windowWords(snap.mode).leadAt(`${hhmm(snap.hour)} UTC`),
       gw: snap.gw,
       gwWords: windowWords(snap.mode).now,
