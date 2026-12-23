@@ -35,7 +35,7 @@
  *
  * Returns hit targets [{ id, x, y, r, bx, by }] (needle heads) for picking.
  */
-import * as d3 from "npm:d3";
+import * as d3 from "d3-geo";
 import { D2R, dot, ortho, smooth, camera } from "./lib/globe-camera.js";
 import { easeOutCubic } from "./lib/globe-geo.js";
 import { MIN_GW_DRAWN, needleLength, headRadius, needleStyle, placeSelectionLabel } from "./lib/needles.js";

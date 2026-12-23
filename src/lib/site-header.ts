@@ -59,6 +59,8 @@ export function navLinksHTML({ base = "", current = null, dataset }: {
   const links = SITE_NAV.map((link) =>
     `<a href="${base}${link.path}"${link.key === current ? ` aria-current="page"` : ""}>${link.label}</a>`,
   ).join("");
+  // The dashboard reads the version from a data file, which can fail to load.
+  if (!dataset?.version || !dataset.recordUrl) return links;
   const pill =
     `<a class="app-version" href="${esc(dataset.recordUrl)}" target="_blank" rel="noopener"` +
     ` title="Dataset v${esc(dataset.version)} on Zenodo">v${esc(dataset.version)} · DOI</a>`;

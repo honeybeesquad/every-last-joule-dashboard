@@ -266,6 +266,16 @@ describe("data-refresh.yml and the Healthchecks.io alarm", () => {
     expect(job).toBeGreaterThanOrEqual(limits.reduce((a, b) => a + b, 0) + 15);
   });
 
+  it("starts from the live build's fallback snapshots, before the deploy, without failing the job", () => {
+    const pull = step("pull-last-good.ts");
+    expect(step("npm ci").index).toBeLessThan(pull.index);
+    expect(pull.index).toBeLessThan(step("id: deploy").index);
+    expect(pull.text).toContain("continue-on-error: true");
+    // And every build publishes them, in a way that cannot fail the build.
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf-8"));
+    expect(pkg.scripts.postbuild).toContain("(tsx scripts/build/publish-last-good.ts || true)");
+  });
+
   it("never lets a Healthchecks ping stop or fail the refresh", () => {
     for (const needle of ["ping-healthchecks.sh start", "ping-healthchecks.sh outcome"]) {
       expect(step(needle).text).toContain("continue-on-error: true");

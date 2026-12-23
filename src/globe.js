@@ -1,8 +1,8 @@
-import * as d3 from "npm:d3";
-import * as topojson from "npm:topojson-client";
+import * as d3 from "d3-geo";
+import * as topojson from "topojson-client";
 import { regionGWAtHour, generationGWAtHour } from "./lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "./lib/waste-status.js";
-import { getRegionFuelColor, getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
+import { getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
 import { readGlobeTokens } from "./lib/theme-tokens.js";
 import { buildPillarUnits } from "./lib/pillar-layout.js";
 import { qualityBucket, qualityOpacity, dotStyleFor } from "./lib/region-quality.js";
@@ -25,10 +25,29 @@ import { createHorizonRenderer } from "./globe-horizon.js";
 let atlasPromise;
 const landDotsByStep = new Map();
 
-async function loadAtlas(topologyUrl) {
+/** The atlas file, asked for again if a request fails or goes unanswered. */
+async function fetchTopology(url) {
+  for (let tries = 1; ; tries++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout?.(10_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      if (tries === 3 || (tries === 2 && error?.name === "TimeoutError")) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500 * tries ** 2));
+    }
+  }
+}
+
+/**
+ * @param {string} topologyUrl
+ * @param {boolean} optional  Draw the globe without its land if the file does
+ *   not load, rather than throw. The dashboard asks for that, so that one lost
+ *   file cannot keep it shut; the paper's figure (the embed) does not.
+ */
+async function loadAtlas(topologyUrl, optional) {
   if (!atlasPromise) {
-    atlasPromise = fetch(topologyUrl)
-      .then((response) => response.json())
+    atlasPromise = fetchTopology(topologyUrl)
       .then((topology) => ({
         countries: topojson.feature(topology, topology.objects.countries),
         // Merged land for the engraved globe's knock-out and coastline: the
@@ -36,7 +55,13 @@ async function loadAtlas(topologyUrl) {
         land: topojson.feature(topology, topology.objects.land),
         // Every border and coast once, for the horizon when zoomed in.
         borders: topojson.mesh(topology, topology.objects.countries),
-      }));
+      }))
+      .catch((error) => {
+        if (!optional) throw error;
+        console.error("[globe] the coastline file did not load:", error);
+        const none = { type: "FeatureCollection", features: [] };
+        return { countries: none, land: none, borders: { type: "MultiLineString", coordinates: [] } };
+      });
   }
   return atlasPromise;
 }
@@ -52,32 +77,50 @@ function gridStepFor(size) {
   return 1.6;
 }
 
-function precomputeLandDots(countries, step) {
-  const key = step.toFixed(2);
-  const cached = landDotsByStep.get(key);
-  if (cached) return cached;
-  const W = 2048, H = 1024;
+const MASK_W = 2048, MASK_H = 1024;
+let landMask = null;
+
+/** The land as an equirectangular alpha mask: the slow half of the dots, and the same for any pitch. */
+function landMaskOf(countries) {
+  if (landMask) return landMask;
   const mask = document.createElement("canvas");
-  mask.width = W;
-  mask.height = H;
+  mask.width = MASK_W;
+  mask.height = MASK_H;
   const mctx = mask.getContext("2d", { willReadFrequently: true });
-  const eq = d3.geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, H / 2]);
+  const eq = d3.geoEquirectangular().scale(MASK_W / (2 * Math.PI)).translate([MASK_W / 2, MASK_H / 2]);
   mctx.beginPath();
   d3.geoPath(eq, mctx)({ type: "GeometryCollection", geometries: countries.features.map((f) => f.geometry) });
   // Offscreen mask: only the alpha channel is read back, so the colour is
   // irrelevant and the same in both modes.
   mctx.fillStyle = "#fff";
   mctx.fill();
-  const px = mctx.getImageData(0, 0, W, H).data;
+  landMask = mctx.getImageData(0, 0, MASK_W, MASK_H).data;
+  return landMask;
+}
+
+/**
+ * Start on the globe while the page's data files are still on their way: fetch
+ * the coastline and draw its mask, so mountGlobe() finds both ready. Takes the
+ * same `topologyUrl` and `landOptional` as mountGlobe().
+ */
+export function preloadGlobe({ topologyUrl, landOptional = false }) {
+  return loadAtlas(topologyUrl, landOptional).then(({ countries }) => { landMaskOf(countries); });
+}
+
+function precomputeLandDots(countries, step) {
+  const key = step.toFixed(2);
+  const cached = landDotsByStep.get(key);
+  if (cached) return cached;
+  const px = landMaskOf(countries);
   const lons = [], lats = [];
   let row = 0;
   for (let lat = -58; lat <= 80; lat += step, row++) {
     const cos = Math.max(Math.cos((lat * Math.PI) / 180), 0.15);
     const lonStep = step / cos;
     for (let lon = -180 + (row % 2 ? lonStep / 2 : 0); lon < 180; lon += lonStep) {
-      const x = Math.min(W - 1, Math.floor(((lon + 180) / 360) * W));
-      const y = Math.min(H - 1, Math.floor(((90 - lat) / 180) * H));
-      if (px[(y * W + x) * 4 + 3] > 127) {
+      const x = Math.min(MASK_W - 1, Math.floor(((lon + 180) / 360) * MASK_W));
+      const y = Math.min(MASK_H - 1, Math.floor(((90 - lat) / 180) * MASK_H));
+      if (px[(y * MASK_W + x) * 4 + 3] > 127) {
         lons.push(lon);
         lats.push(lat);
       }
@@ -125,15 +168,23 @@ export async function mountGlobe(canvas, initial) {
   const G1_SMALL_PX = 480;
   const g1Radius = (size) => size * (size < G1_SMALL_PX ? G1_LOOK.radiusSmall : G1_LOOK.radius);
   const g1Pillar = (size) => (size < G1_SMALL_PX ? G1_LOOK.pillarSmall : G1_LOOK.pillar);
-  const { countries, land, borders } = await loadAtlas(initial.topologyUrl);
+  const { countries, land, borders } = await loadAtlas(initial.topologyUrl, initial.landOptional === true);
   const mountSize = Math.min(canvas.clientWidth || 0, canvas.clientHeight || 0) || 720;
   const dots = precomputeLandDots(countries, gridStepFor(mountSize));
+  landMask = null; // 8 MB, and the dots are what gets drawn
   // Cap DPR lower on narrow viewports — a 1.5x render on a 360px-wide
   // phone is visually indistinguishable from 2x but costs 45% fewer
   // pixels per frame to composite.
-  const isMobileViewport = window.matchMedia?.("(max-width: 900px)")?.matches;
-  const dprCap = isMobileViewport ? 1.5 : 2;
-  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  // A canvas on a very large, very sharp screen (a 5K monitor, or the explorer
+  // on a 4K one) stops at MAX_CANVAS_PX pixels, or each frame would fill
+  // several times what the globe was tuned for.
+  const MAX_CANVAS_PX = 6e6;
+  function pixelRatio(width, height) {
+    const cap = window.matchMedia?.("(max-width: 900px)")?.matches ? 1.5 : 2;
+    const budget = width && height ? Math.sqrt(MAX_CANVAS_PX / (width * height)) : Infinity;
+    return Math.min(window.devicePixelRatio || 1, cap, Math.max(1, budget));
+  }
+  let dpr = pixelRatio(canvas.clientWidth, canvas.clientHeight);
   const onRegionClick = typeof initial.onRegionClick === "function" ? initial.onRegionClick : null;
   const state = {
     regions: initial.regions,
@@ -321,6 +372,8 @@ export async function mountGlobe(canvas, initial) {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
+    // Asked for again each time: a window can move to a sharper screen.
+    dpr = pixelRatio(rect.width, rect.height);
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     readLabelClearance();
@@ -913,7 +966,9 @@ export async function mountGlobe(canvas, initial) {
     // body is lit from a fixed upper-left key light for form, and the actual
     // sun position is carried by the land dots' brightness bands below - a
     // soft ~23deg terminator instead of a hard edge that competed with data.
-    const haloR = R * 1.32;
+    // The halo fades to nothing within the canvas, or its cut-off edge draws a
+    // faint square round the globe. Zoomed in, the globe itself fills the canvas.
+    const haloR = C2 ? Math.max(R * 1.02, Math.min(R * 1.32, size / 2)) : R * 1.32;
     const halo = ctx.createRadialGradient(cx, cy, R, cx, cy, haloR);
     halo.addColorStop(0, `rgba(${tokens.brandRGB},${G1_LOOK.halo[0]})`);
     halo.addColorStop(0.18, `rgba(${tokens.brandRGB},${G1_LOOK.halo[1]})`);
@@ -948,6 +1003,11 @@ export async function mountGlobe(canvas, initial) {
     const terr = territoryFor(hour);
     const cv = unitVec(center[0], center[1]);
     const sv = unitVec(sunLng, sunLat);
+    // Where a dot falls on the canvas: its unit vector against the globe's
+    // right and up axes. The same points as projection(), which costs a third
+    // of the frame when it is asked for every dot.
+    const rv = unitVec(center[0] + 90, 0);
+    const uv = unitVec(center[0], center[1] + 90);
     const bandPaths = Array.from({ length: BAND_ALPHA.length }, () => new Path2D());
     const terrPaths = FUELS.map(() => [new Path2D(), new Path2D()]);
     const bandUsed = new Uint8Array(BAND_ALPHA.length);
@@ -956,23 +1016,23 @@ export async function mountGlobe(canvas, initial) {
       const x3 = dots.xyz[i * 3], y3 = dots.xyz[i * 3 + 1], z3 = dots.xyz[i * 3 + 2];
       const c = x3 * cv[0] + y3 * cv[1] + z3 * cv[2];
       if (c < 0.02) continue;
-      const pt = projection([dots.lons[i], dots.lats[i]]);
-      if (!pt) continue;
+      const px = cx + R * (x3 * rv[0] + y3 * rv[1] + z3 * rv[2]);
+      const py = cy - R * (x3 * uv[0] + y3 * uv[1] + z3 * uv[2]);
       const sc = Math.sqrt(c);
       const f = terr.fuel[i];
       if (f >= 0) {
         const inner = terr.inner[i];
         const r = (0.6 + 0.6 * sc) * k * (inner ? 1.3 : 1.1);
         const p = terrPaths[f][inner];
-        p.moveTo(pt[0] + r, pt[1]);
-        p.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+        p.moveTo(px + r, py);
+        p.arc(px, py, r, 0, Math.PI * 2);
         terrUsed[f * 2 + inner] = 1;
       } else {
         const band = dayBand(x3 * sv[0] + y3 * sv[1] + z3 * sv[2]);
         const r = (0.45 + 0.5 * sc) * k;
         const p = bandPaths[band];
-        p.moveTo(pt[0] + r, pt[1]);
-        p.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+        p.moveTo(px + r, py);
+        p.arc(px, py, r, 0, Math.PI * 2);
         bandUsed[band] = 1;
       }
     }
@@ -1037,7 +1097,8 @@ export async function mountGlobe(canvas, initial) {
       const limbAlpha = 0.55 + 0.45 * visible;
 
       const repData = state.regionData[rep.id];
-      const domColor = getRegionFuelColor(rep, repData);
+      // The colours read once per theme (refreshTokens()), not from the stylesheet each time.
+      const domColor = fuelColor[dominantFuel(rep, repData)];
       const repBucket = qualityBucket(rep, repData);
       const repDegraded = repData?.sourceStatus === "degraded";
       const repAlpha = qualityOpacity(repDegraded ? "estimated" : repBucket);

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { holdListWhilePressed, homeRowKey, updateHomeList } from "../src/components/rail-rows.js";
 
-// The home page's cyan list is redrawn by renderAt() every frame while the
+// The home page's cyan list is updated many times a second while the
 // clock plays. It must keep its region links in place unless the rows
 // themselves change, or a click or Enter never lands (review of #1955).
 

@@ -23,6 +23,7 @@ import {
   fetchHttp1Bytes,
   fetchJSON,
   fetchText,
+  plainStatusText,
   redactUrl,
   resetFetchDeadlineForTests,
 } from "../src/lib/fetch.js";
@@ -278,5 +279,37 @@ describe("an error fetch itself raises with the URL in it", () => {
     const err = await failureOf(fetchJSON(`http://127.0.0.1:${port}/x?api_key=${EIA_KEY}`, { retries: 0 }));
     expect(err.cause).toBeInstanceOf(Error);
     expect(inspect(err, { depth: 6 })).not.toContain(EIA_KEY);
+  });
+});
+
+// A loader that falls back quotes this module's error message in the note the
+// region card shows, and the server chooses its own status text.
+describe("the server's status text in an error message", () => {
+  it("keeps ordinary status text as it is", () => {
+    for (const phrase of ["Not Found", "Forbidden", "Service Unavailable", "Non-Authoritative Information", ""]) {
+      expect(plainStatusText(phrase)).toBe(phrase);
+    }
+  });
+
+  it("keeps only plain characters, on one short line", () => {
+    expect(plainStatusText('<img src="x" onerror=\'go()\'>')).toBe("img src x onerror go()");
+    expect(plainStatusText("a\tb\u2028c&amp;d")).toBe("a b c amp d");
+    expect(plainStatusText("x".repeat(200))).toHaveLength(60);
+  });
+
+  it("does so in the error fetchText throws", async () => {
+    const { createServer: tcp } = await import("node:net");
+    const server = tcp((socket) => {
+      socket.once("data", () => socket.end("HTTP/1.1 500 <b>Broken</b>\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"));
+      socket.on("error", () => {});
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    try {
+      await expect(fetchText(`http://127.0.0.1:${port}/`, { retries: 0 }))
+        .rejects.toThrow(`HTTP 500 b Broken /b for http://127.0.0.1:${port}/`);
+    } finally {
+      server.close();
+    }
   });
 });
