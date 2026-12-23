@@ -1,5 +1,5 @@
-import * as d3 from "npm:d3";
-import * as topojson from "npm:topojson-client";
+import * as d3 from "d3-geo";
+import * as topojson from "topojson-client";
 import { regionGWAtHour, generationGWAtHour } from "./lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "./lib/waste-status.js";
 import { getRegionFuelColor, getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
@@ -25,10 +25,29 @@ import { createHorizonRenderer } from "./globe-horizon.js";
 let atlasPromise;
 const landDotsByStep = new Map();
 
-async function loadAtlas(topologyUrl) {
+/** The atlas file, asked for again if a request fails or goes unanswered. */
+async function fetchTopology(url) {
+  for (let tries = 1; ; tries++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout?.(10_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      if (tries === 3 || (tries === 2 && error?.name === "TimeoutError")) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500 * tries ** 2));
+    }
+  }
+}
+
+/**
+ * @param {string} topologyUrl
+ * @param {boolean} optional  Draw the globe without its land if the file does
+ *   not load, rather than throw. The dashboard asks for that, so that one lost
+ *   file cannot keep it shut; the paper's figure (the embed) does not.
+ */
+async function loadAtlas(topologyUrl, optional) {
   if (!atlasPromise) {
-    atlasPromise = fetch(topologyUrl)
-      .then((response) => response.json())
+    atlasPromise = fetchTopology(topologyUrl)
       .then((topology) => ({
         countries: topojson.feature(topology, topology.objects.countries),
         // Merged land for the engraved globe's knock-out and coastline: the
@@ -36,7 +55,13 @@ async function loadAtlas(topologyUrl) {
         land: topojson.feature(topology, topology.objects.land),
         // Every border and coast once, for the horizon when zoomed in.
         borders: topojson.mesh(topology, topology.objects.countries),
-      }));
+      }))
+      .catch((error) => {
+        if (!optional) throw error;
+        console.error("[globe] the coastline file did not load:", error);
+        const none = { type: "FeatureCollection", features: [] };
+        return { countries: none, land: none, borders: { type: "MultiLineString", coordinates: [] } };
+      });
   }
   return atlasPromise;
 }
@@ -125,7 +150,7 @@ export async function mountGlobe(canvas, initial) {
   const G1_SMALL_PX = 480;
   const g1Radius = (size) => size * (size < G1_SMALL_PX ? G1_LOOK.radiusSmall : G1_LOOK.radius);
   const g1Pillar = (size) => (size < G1_SMALL_PX ? G1_LOOK.pillarSmall : G1_LOOK.pillar);
-  const { countries, land, borders } = await loadAtlas(initial.topologyUrl);
+  const { countries, land, borders } = await loadAtlas(initial.topologyUrl, initial.landOptional === true);
   const mountSize = Math.min(canvas.clientWidth || 0, canvas.clientHeight || 0) || 720;
   const dots = precomputeLandDots(countries, gridStepFor(mountSize));
   // Cap DPR lower on narrow viewports — a 1.5x render on a 360px-wide

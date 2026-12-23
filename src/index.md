@@ -10,11 +10,12 @@
     <span id="loader-n">0</span> / <span id="loader-total">—</span> regions<span
       id="loader-source" class="loader-source" aria-hidden="true"></span>
   </div>
+  <p class="loader-help" id="loader-help">Still loading? <a href="./">Reload the page</a></p>
 </div>
 <div id="app-root"></div>
 
 ```js
-import { initLoaderProgress, trackFile } from "./components/loader-progress.js";
+import { initLoaderProgress, showLoadFailure, trackFile } from "./components/loader-progress.js";
 import { createClock } from "./components/clock.js";
 import { mountControls } from "./components/controls.js";
 import { mountModeToggle } from "./components/mode-toggle.js";
@@ -28,7 +29,7 @@ import { HOME_LIST_LIMIT, holdListWhilePressed, updateHomeList } from "./compone
 import { qualityBucket } from "./lib/region-quality.js";
 import { aggregateAtHour, ASIC_JPER_TH, ehsFromGW } from "./lib/calc.js";
 import { REGIONS } from "./lib/regions.js";
-import { DATA_LOADERS, loadDataFiles } from "./lib/data-loaders.js";
+import { DATA_LOADERS, loadDataFiles, missingFilesNotice } from "./lib/data-loaders.js";
 import { FUEL_ORDER, FUEL_LABEL, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
 import { curtailmentShare, shareUnavailable, formatShare } from "./lib/generation-share.js";
 import { splitRegion } from "./lib/split-region.js";
@@ -69,7 +70,15 @@ import { mountGlobe } from "./globe.js";
 // not a literal region tally, but it still lands on exactly REGIONS.length
 // once every file has resolved.
 initLoaderProgress(REGIONS.length, DATA_LOADERS.length);
-const feeds = await loadDataFiles(DATA_LOADERS, trackFile);
+const failedFiles = [];
+const feeds = await loadDataFiles(DATA_LOADERS, trackFile, { onFail: (entry) => failedFiles.push(entry) });
+// A few lost files cost a few regions, and the page opens and says so. Past a
+// tenth of them the figures would mislead, so the loading screen says the data
+// did not load instead.
+if (failedFiles.length > DATA_LOADERS.length / 10) {
+  showLoadFailure();
+  throw new Error(`${failedFiles.length} of ${DATA_LOADERS.length} data files did not load`);
+}
 
 // The C2 home (docs/superpowers/plans/2026-12-17-c2-redesign.md, PR 1; boards
 // in docs/design/c2/): full-width night, gold, cyan and cream panels around the
@@ -117,6 +126,7 @@ document.getElementById("app-root").innerHTML = `
             <p class="c2-lead">of the Bitcoin network could run on renewable energy that grids wasted on an average day.</p>
             <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: what operators publish.</b></p>
             <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
+            <p class="data-stale-notice c2-stale" id="data-missing-notice" role="status" hidden></p>
             <p class="c2-stats">Could support <span id="supportable-readout" class="num-tabular">—</span> · network <span id="hashrate-readout" class="num-tabular">—</span> · ${ASIC_JPER_TH} J/TH</p>
           </div>
           <section class="c2-globe" aria-label="Globe">
@@ -493,7 +503,6 @@ const regionData = {
   quebec: feeds.quebec.hydro,
   "quebec-wind": feeds.quebec.wind,
   manitoba: feeds.manitoba,
-  saskatchewan: feeds.saskatchewan,
   // Colombia: T1b-CSV loader reads committed XM API data (Britta daily relay).
   // Supersedes the T3-static entry in buildAllStatics().
   colombia: feeds.colombia,
@@ -603,6 +612,15 @@ finalizeRegionData(regionData, REGIONS);
   }
 }
 
+{
+  const message = missingFilesNotice(failedFiles);
+  const notice = document.getElementById("data-missing-notice");
+  if (notice && message) {
+    notice.textContent = message;
+    notice.hidden = false;
+  }
+}
+
 const now = new Date();
 const initialHour = now.getUTCHours() + now.getUTCMinutes() / 60;
 const clock = createClock(initialHour);
@@ -659,9 +677,11 @@ function renderAt(hour) {
     renewableGW += result.perRegionGW[region.id] ?? 0;
   }
   const renewableEHs = ehsFromGW(renewableGW);
-  const renewablePct = feeds.cbeci.hashrateEHps > 0 ? (renewableEHs / feeds.cbeci.hashrateEHps) * 100 : 0;
+  // Null when the hashrate file did not load: a dash, never a false 0%.
+  const hashrateEHps = feeds.cbeci.hashrateEHps > 0 ? feeds.cbeci.hashrateEHps : null;
+  const renewablePct = hashrateEHps === null ? null : (renewableEHs / hashrateEHps) * 100;
 
-  document.getElementById("pct-readout").textContent = `${renewablePct.toFixed(0)}%`;
+  document.getElementById("pct-readout").textContent = renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`;
   document.getElementById("hero-time").textContent = stamp;
   document.getElementById("gold-label").firstChild.textContent = clock.realTime ? "02 · Right now · " : "02 · At ";
   document.getElementById("gold-time").textContent = stamp;
@@ -672,7 +692,7 @@ function renderAt(hour) {
   document.getElementById("gw-readout").innerHTML =
     `${renewableGW.toFixed(1)}<span class="c2-unit">GW</span>`;
   document.getElementById("gw-words").textContent = GW_WORDS[activeMode] ?? GW_WORDS.avg30d;
-  document.getElementById("hashrate-readout").textContent = `${fmtEHs(feeds.cbeci.hashrateEHps)} EH/s`;
+  document.getElementById("hashrate-readout").textContent = hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`;
   document.getElementById("supportable-readout").textContent = `${fmtEHs(renewableEHs)} EH/s`;
 
   const renewableEntries = REGIONS
@@ -874,6 +894,7 @@ globe = await mountGlobe(canvas, {
   utcHour: initialHour,
   mode: mode.value,
   topologyUrl: await FileAttachment("data/countries-110m.json").url(),
+  landOptional: true,
   selectionEl: document.getElementById("globe-selection"),
   describe: true,
   pauseOffscreen: true,

@@ -75,6 +75,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # This job runs packages from PyPI, so it holds nothing that can write to the
+  # repository: it passes the Parquet file on, and `publish`, which installs
+  # nothing, pushes it. tests/workflow-tokens.test.ts keeps the two apart.
   append:
     runs-on: ubuntu-latest
     # 90 minutes: the theoretical worst case above (~69 minutes) plus a
@@ -90,8 +93,10 @@ jobs:
       github.event_name == 'schedule' ||
       github.event.workflow_run.conclusion == 'success'
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      base: ${{ steps.diff.outputs.base }}
 
     steps:
       - name: Checkout repository
@@ -100,8 +105,6 @@ jobs:
           ref: main
           # Full history not needed — just the current files.
           fetch-depth: 1
-          # PAT / App token so the resulting PR triggers the `verify` check.
-          token: ${{ secrets.AUTOMATION_TOKEN }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -115,6 +118,54 @@ jobs:
 
       - name: Append snapshot row to Parquet
         run: python scripts/append_history.py
+
+      - name: See whether the file changed
+        id: diff
+        run: |
+          set -euo pipefail
+          FILE="data/historical/curtailment_history.parquet"
+          if git diff --quiet -- "$FILE"; then
+            echo "No change to $FILE — nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pass the file to the publish job
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-snapshot
+          path: data/historical/curtailment_history.parquet
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: append
+    if: needs.append.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The commit the file was built on. On a later main, this push would
+          # quietly undo whatever had merged into the file since; from here, a
+          # clash shows up as a conflict on the PR.
+          ref: ${{ needs.append.outputs.base }}
+          fetch-depth: 1
+          # PAT / App token so the resulting PR triggers the `verify` check.
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+
+      - name: Take the new file
+        uses: actions/download-artifact@v4
+        with:
+          name: history-snapshot
+          path: data/historical
 
       - name: Open / refresh auto-merge PR
         env:

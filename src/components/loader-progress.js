@@ -13,6 +13,7 @@
  * Usage:
  *   initLoaderProgress(totalRegions, totalFiles)
  *   trackFile(promise, label)  — wraps a FileAttachment promise
+ *   showLoadFailure()          — the data did not arrive: say so, offer a reload
  */
 
 let counterEl = null;
@@ -75,4 +76,19 @@ export function trackFile(promise, label) {
 
     return result;
   });
+}
+
+/**
+ * The data did not arrive: say so on the loading screen, beside its reload
+ * link, instead of leaving the mark turning. The counter goes, because it
+ * counts a lost file as dealt with and would read as a full load.
+ */
+export function showLoadFailure() {
+  const help = document.getElementById("loader-help");
+  if (!help) return;
+  for (const el of document.querySelectorAll(".loader-counter, .loader-rail")) el.hidden = true;
+  help.classList.add("is-failed");
+  help.firstChild.nodeValue = "The data didn't load. Check your connection, then ";
+  help.querySelector("a").textContent = "reload the page";
+  help.append(".");
 }

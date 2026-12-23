@@ -16,8 +16,12 @@ function isUniformProfile(profile: readonly number[]): boolean {
  * crash that #224 made non-fatal for index.md. Centralising here fixes that and
  * keeps the two pages from diverging again.
  *
- * Three passes over the assembled `regionData` (mutated in place, then returned):
+ * Four passes over the assembled `regionData` (mutated in place, then returned):
  *
+ *   0. Drop regions whose file did not load. `loadDataFiles()` hands the page
+ *      an empty payload for such a file, so its regions arrive here undefined
+ *      or as `{}`. Every consumer already handles a region that is absent;
+ *      none handles one without a profile.
  *   1. Canonical-shape integrity check — **non-fatal** (logs, never throws).
  *      Loaders can still be resolving at page init, so a hard throw would halt
  *      the whole dashboard. Surface for monitoring, but always render. (#224.)
@@ -38,6 +42,11 @@ export function finalizeRegionData(
   regionData: Record<string, RegionData>,
   regions: readonly Region[],
 ): Record<string, RegionData> {
+  // 0. Regions whose file did not load.
+  for (const id of Object.keys(regionData)) {
+    if (!Array.isArray(regionData[id]?.profile)) delete regionData[id];
+  }
+
   // 1. Integrity check — non-fatal (see #224).
   try {
     assertCanonicalRegionData(regionData, regions);

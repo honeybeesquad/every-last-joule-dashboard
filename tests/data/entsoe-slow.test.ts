@@ -450,6 +450,20 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(result.malta.sourceNote).not.toMatch(/empty in-window/);
     });
 
+    it("keeps the previous build's marker degraded when the zone fails again, however recent", async () => {
+      writeSnapshot(junesSnapshot());
+      setBehaviour("http500", byId("malta"));
+      const marker = (await (await runFor(60_000)).done).malta;
+      expect(marker.sourceStatus).toBe("degraded");
+
+      // The next build starts from the snapshot the first one wrote (rolling
+      // last-good), with the marker in it, and malta fails again.
+      writeSnapshot({ ...junesSnapshot(), malta: marker });
+      const result = await (await runFor(60_000)).done;
+
+      expect(result.malta.sourceStatus).toBe("degraded");
+    });
+
     it("still takes ENTSO-E's own 'no data' answer as an empty record, not a failure", async () => {
       writeSnapshot(junesSnapshot());
       setBehaviour("empty", byId("kosovo-wind"));
