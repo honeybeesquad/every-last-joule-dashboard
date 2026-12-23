@@ -24,6 +24,7 @@ import { mountSiteChrome } from "./components/site-chrome.js";
 import { mountExplorer } from "./components/explorer.js";
 import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
+import { atMostEvery, watchOnScreen } from "./lib/pacing.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
 import { HOME_LIST_LIMIT, holdListWhilePressed, updateHomeList } from "./components/rail-rows.js";
 import { qualityBucket } from "./lib/region-quality.js";
@@ -36,7 +37,7 @@ import { splitRegion } from "./lib/split-region.js";
 import { finalizeRegionData } from "./lib/region-data-finalize.js";
 import { countPublishedWasteRegions } from "./lib/waste-status.js";
 import { deployFreshness, formatAge, formatUtcStamp } from "./lib/freshness.js";
-import { mountGlobe } from "./globe.js";
+import { mountGlobe, preloadGlobe } from "./globe.js";
 
 // The "Largest at" list shows HOME_LIST_LIMIT (5) rows ranked across every
 // fuel, and says how many more are curtailing under the list, so the cut is
@@ -71,7 +72,12 @@ import { mountGlobe } from "./globe.js";
 // once every file has resolved.
 initLoaderProgress(REGIONS.length, DATA_LOADERS.length);
 const failedFiles = [];
-const feeds = await loadDataFiles(DATA_LOADERS, trackFile, { onFail: (entry) => failedFiles.push(entry) });
+const feedsLoading = loadDataFiles(DATA_LOADERS, trackFile, { onFail: (entry) => failedFiles.push(entry) });
+// The globe's coastline comes down with the data files, and its land is worked
+// out while they arrive, instead of after them. mountGlobe() reports a failure.
+const topologyUrl = await FileAttachment("data/countries-110m.json").url();
+preloadGlobe({ topologyUrl, landOptional: true }).catch(() => {});
+const feeds = await feedsLoading;
 // A few lost files cost a few regions, and the page opens and says so. Past a
 // tenth of them the figures would mislead, so the loading screen says the data
 // did not load instead.
@@ -82,7 +88,7 @@ if (failedFiles.length > DATA_LOADERS.length / 10) {
 
 // The C2 home (docs/superpowers/plans/2026-12-17-c2-redesign.md, PR 1; boards
 // in docs/design/c2/): full-width night, gold, cyan and cream panels around the
-// whole G1 globe. Every figure below is filled by renderAt() from the same
+// whole G1 globe. Every figure below is filled by renderPanels() from the same
 // helpers as before; the markup adds none of its own.
 const COUNTRY_COUNT = new Set(REGIONS.map((region) => region.country)).size;
 const TIER_COUNTS = REGIONS.reduce((counts, region) => {
@@ -120,27 +126,25 @@ document.getElementById("app-root").innerHTML = `
     <section class="c2-panel c2-hero" aria-labelledby="pct-readout">
       <div class="c2-wrap">
         <p class="c2-label">01 · Hashrate this waste could cover · <span id="hero-time">—</span></p>
-        <div class="c2-hero-body">
-          <div class="c2-hero-copy">
-            <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
-            <p class="c2-lead">of the Bitcoin network could run on renewable energy that grids wasted on an average day.</p>
-            <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: what operators publish.</b></p>
-            <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
-            <p class="data-stale-notice c2-stale" id="data-missing-notice" role="status" hidden></p>
-            <p class="c2-stats">Could support <span id="supportable-readout" class="num-tabular">—</span> · network <span id="hashrate-readout" class="num-tabular">—</span> · ${ASIC_JPER_TH} J/TH</p>
-          </div>
-          <section class="c2-globe" aria-label="Globe">
-            <div class="globe-placeholder" id="globe-placeholder" aria-live="polite">
-              <span class="globe-placeholder-label">Computing land mask…</span>
-            </div>
-            <canvas id="globe-canvas" role="img" aria-label="Globe of curtailed renewable energy by region"></canvas>
-            <div class="globe-selection" id="globe-selection" hidden></div>
-            <button type="button" class="explorer-close" id="explorer-close" aria-label="Close the globe">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-            </button>
-            <div class="explorer-bar" id="explorer-bar"></div>
-          </section>
+        <div class="c2-hero-copy">
+          <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
+          <p class="c2-lead">of the Bitcoin network could run on renewable energy that grids wasted on an average day.</p>
+          <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: what operators publish.</b></p>
+          <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
+          <p class="data-stale-notice c2-stale" id="data-missing-notice" role="status" hidden></p>
         </div>
+        <section class="c2-globe" aria-label="Globe">
+          <div class="globe-placeholder" id="globe-placeholder" aria-live="polite">
+            <span class="globe-placeholder-label">Computing land mask…</span>
+          </div>
+          <canvas id="globe-canvas" role="img" aria-label="Globe of curtailed renewable energy by region"></canvas>
+          <div class="globe-selection" id="globe-selection" hidden></div>
+          <button type="button" class="explorer-close" id="explorer-close" aria-label="Close the globe">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <div class="explorer-bar" id="explorer-bar"></div>
+        </section>
+        <p class="c2-stats">Could support <span id="supportable-readout" class="num-tabular">—</span> · network <span id="hashrate-readout" class="num-tabular">—</span> · ${ASIC_JPER_TH} J/TH</p>
         <div class="c2-legend" role="group" aria-label="Legend: data quality and fuel">
           ${LEGEND_QUALITY.map(([label, alpha]) => `<span class="c2-legend-item"><span class="c2-legend-bar" style="opacity:${alpha}" aria-hidden="true"></span>${label}</span>`).join("")}
           ${FUEL_ORDER.map((fuel) => `<span class="c2-legend-item"><span class="c2-dot c2-dot--${fuel}" aria-hidden="true"></span>${FUEL_LABEL[fuel]}</span>`).join("")}
@@ -158,7 +162,7 @@ document.getElementById("app-root").innerHTML = `
         <p class="c2-label" id="gold-label">02 · Right now · <span id="gold-time">—</span></p>
         <div class="c2-figure-row">
           <p class="c2-big num-tabular" id="gw-readout" aria-live="polite" aria-atomic="true">—</p>
-          <p class="c2-big-text" id="gw-words">of renewable electricity turned away, on the 30-day average for this hour.</p>
+          <p class="c2-big-text" id="gw-words">of renewable electricity turned away, on the <span class="c2-nowrap">30-day</span> average for this hour.</p>
         </div>
         <div class="c2-play-row">
           <div class="c2-controls" id="timeline-controls"></div>
@@ -660,7 +664,8 @@ const GW_WORDS = {
   last24h: "of renewable electricity turned away at this hour, over the last 24 hours.",
 };
 
-function renderAt(hour) {
+// Everything the panels show at an hour, worked out once for all of them.
+function figuresAt(hour) {
   const wrappedHour = ((hour % 24) + 24) % 24;
   const activeMode = mode.value ?? "avg30d";
   // Pass the fractional hour so the aggregate tweens between integer hours;
@@ -668,8 +673,6 @@ function renderAt(hour) {
   const result = aggregateAtHour(regionData, feeds.cbeci, wrappedHour, activeMode);
   const hh = String(Math.floor(wrappedHour)).padStart(2, "0");
   const mm = String(Math.floor((wrappedHour % 1) * 60)).padStart(2, "0");
-  const words = MODE_WORDS[activeMode] ?? MODE_WORDS.avg30d;
-  const stamp = `${hh}:${mm} UTC`;
 
   // Renewable curtailment aggregate — the dataset is renewables-only.
   let renewableGW = 0;
@@ -681,38 +684,54 @@ function renderAt(hour) {
   const hashrateEHps = feeds.cbeci.hashrateEHps > 0 ? feeds.cbeci.hashrateEHps : null;
   const renewablePct = hashrateEHps === null ? null : (renewableEHs / hashrateEHps) * 100;
 
+  let rows = null;
+  return {
+    stamp: `${hh}:${mm} UTC`,
+    activeMode,
+    renewableGW,
+    renewableEHs,
+    hashrateEHps,
+    renewablePct,
+    // One entry across every fuel, for the fuel mix and the list, worked out
+    // only when a panel asks. A region contributes a row per fuel it curtails
+    // in, which is how the names already read ("Bahia Solar", "Bahia Wind"),
+    // so the rows stay comparable.
+    get railEntries() {
+      rows ??= FUEL_ORDER.flatMap((fuel) =>
+        REGIONS.filter(isRenewable)
+          .map((region) => ({
+            region,
+            fuel,
+            gw: (result.perRegionGW[region.id] ?? 0) * fuelShareAtHour(region, fuel, hour, regionData[region.id]),
+          }))
+          .filter(({ gw }) => gw > 0)
+      );
+      return rows;
+    },
+  };
+}
+
+// 01, night: the headline number and the lines round the globe.
+function renderHero({ stamp, activeMode, renewableEHs, hashrateEHps, renewablePct }) {
+  const words = MODE_WORDS[activeMode] ?? MODE_WORDS.avg30d;
   document.getElementById("pct-readout").textContent = renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`;
   document.getElementById("hero-time").textContent = stamp;
-  document.getElementById("gold-label").firstChild.textContent = clock.realTime ? "02 · Right now · " : "02 · At ";
-  document.getElementById("gold-time").textContent = stamp;
-  document.getElementById("rail-time").textContent = stamp;
   document.getElementById("figure-caption").textContent =
     `Curtailment by region at ${stamp}, ${words.long}. Pillar length scales with the square root of GW.`;
-
-  document.getElementById("gw-readout").innerHTML =
-    `${renewableGW.toFixed(1)}<span class="c2-unit">GW</span>`;
-  document.getElementById("gw-words").textContent = GW_WORDS[activeMode] ?? GW_WORDS.avg30d;
   document.getElementById("hashrate-readout").textContent = hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`;
   document.getElementById("supportable-readout").textContent = `${fmtEHs(renewableEHs)} EH/s`;
+}
 
-  const renewableEntries = REGIONS
-    .filter(isRenewable)
-    .map((region) => ({ region, gw: result.perRegionGW[region.id] ?? 0 }));
+// 02, gold: the GW figure, the fuel mix and the day's peak and low.
+function renderNow({ stamp, activeMode, renewableGW, railEntries }) {
+  document.getElementById("gold-label").firstChild.textContent = clock.realTime ? "02 · Right now · " : "02 · At ";
+  document.getElementById("gold-time").textContent = stamp;
+  document.getElementById("gw-readout").innerHTML =
+    `${renewableGW.toFixed(1)}<span class="c2-unit">GW</span>`;
+  // The words are this page's own, so they can carry markup: "30-day" stays on one line.
+  document.getElementById("gw-words").innerHTML =
+    (GW_WORDS[activeMode] ?? GW_WORDS.avg30d).replace("30-day", '<span class="c2-nowrap">30-day</span>');
 
-  // One ranked list across every fuel. A region contributes a row per fuel it
-  // curtails in, which is how the names already read ("Bahia Solar", "Bahia
-  // Wind"), so the rows stay comparable.
-  const railEntries = FUEL_ORDER.flatMap((fuel) =>
-    renewableEntries
-      .map(({ region, gw }) => ({
-        region,
-        fuel,
-        gw: gw * fuelShareAtHour(region, fuel, hour, regionData[region.id]),
-      }))
-      .filter(({ gw }) => gw > 0)
-  );
-
-  // The fuel mix at this hour, from the same rows.
   const fuelGW = Object.fromEntries(FUEL_ORDER.map((fuel) => [fuel, 0]));
   for (const { fuel, gw } of railEntries) fuelGW[fuel] += gw;
   const fuelTotal = FUEL_ORDER.reduce((sum, fuel) => sum + fuelGW[fuel], 0);
@@ -727,7 +746,11 @@ function renderAt(hour) {
   const lowHour = profile.indexOf(Math.min(...profile));
   document.getElementById("day-peak").textContent =
     `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`;
+}
 
+// 03, cyan: the largest regions at this hour.
+function renderList({ stamp, railEntries }) {
+  document.getElementById("rail-time").textContent = stamp;
   const shareView = units.value === "share";
 
   // The share view answers a different question from the rest of the page, so
@@ -804,7 +827,7 @@ function renderAt(hour) {
     return;
   }
 
-  const rows = railEntries.sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
+  const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
   updateHomeList(listEl, rows.map(({ region, fuel, gw }, i) => ({
     rank: i + 1, region, fuel, ...quality(region), value: fmtGW(gw),
   })));
@@ -816,6 +839,39 @@ function renderAt(hour) {
     ? `${railEntries.length - rows.length} more curtailing at this hour`
     : `${railEntries.length} curtailing at this hour`;
 }
+
+// The clock ticks on every frame, which is right for the globe and far too
+// often for figures to be read: on a mid-range phone, updating them all every
+// frame took most of the processor, even with all of them scrolled away. So
+// they update ten times a second, and only in a panel that is on screen. A
+// panel that was away catches up as it comes back, and when the clock stops
+// the last update lands on the hour it stopped at.
+const panels = [
+  { el: document.querySelector(".c2-hero"), render: renderHero },
+  { el: document.querySelector(".c2-gold"), render: renderNow },
+  { el: document.querySelector(".c2-cyan"), render: renderList },
+].map((panel) => ({ ...panel, onScreen: true, stale: true }));
+function renderPanels({ all = false } = {}) {
+  const due = panels.filter((panel) => panel.stale && (all || panel.onScreen));
+  if (!due.length) return;
+  const figures = figuresAt(clock.hour);
+  for (const panel of due) {
+    panel.render(figures);
+    panel.stale = false;
+  }
+}
+function refreshPanels() {
+  for (const panel of panels) panel.stale = true;
+  renderPanels({ all: true });
+}
+const renderPanelsSoon = atMostEvery(100, renderPanels);
+for (const panel of panels) {
+  watchOnScreen(panel.el, (onScreen) => {
+    panel.onScreen = onScreen;
+    if (onScreen) renderPanels();
+  });
+}
+window.addEventListener("beforeprint", refreshPanels);
 
 holdListWhilePressed(document.getElementById("hotspot-list"));
 
@@ -837,7 +893,7 @@ mountModeToggle(document.getElementById("mode-toggle"), {
   initial: mode.value,
   onChange(nextMode) {
     mode.value = nextMode;
-    renderAt(clock.hour);
+    refreshPanels();
     wave.update();
     globe?.update({ utcHour: clock.hour, mode: nextMode });
   },
@@ -847,7 +903,7 @@ mountUnitsToggle(document.getElementById("units-toggle"), {
   initial: units.value,
   onChange(nextUnits) {
     units.value = nextUnits;
-    renderAt(clock.hour);
+    refreshPanels();
     // Deliberately NOT forwarded to the globe or the wave. Only 22 of the
     // regions can show an honest share, so a share-scaled globe would blank
     // the map, and pillar height encodes absolute magnitude by design. Both
@@ -893,7 +949,7 @@ globe = await mountGlobe(canvas, {
   regionData,
   utcHour: initialHour,
   mode: mode.value,
-  topologyUrl: await FileAttachment("data/countries-110m.json").url(),
+  topologyUrl,
   landOptional: true,
   selectionEl: document.getElementById("globe-selection"),
   describe: true,
@@ -924,8 +980,9 @@ document.getElementById("globe-placeholder")?.remove();
 
 // "Explore the globe" opens it full screen, with its own play button and
 // scrubber (src/components/explorer.js). On phones the inline globe keeps
-// spinning but takes no touch, so a swipe over it scrolls the page.
-const phoneLayout = window.matchMedia("(max-width: 640px)");
+// spinning but takes no touch, so a swipe over it scrolls the page. Every
+// layout has the explorer, so it stays open when a phone is turned on its side
+// (no `phoneQuery`).
 mountExplorer({
   stage: document.querySelector(".c2-globe"),
   trigger: document.getElementById("explore-btn"),
@@ -940,7 +997,6 @@ mountExplorer({
     },
   },
   clock,
-  phoneQuery: phoneLayout,
 });
 
 // "Find your grid": a region's own name goes to its page; anything else
@@ -971,5 +1027,8 @@ if (pageLoader) {
 }
 
 clock.subscribe((hour) => globe.update({ utcHour: hour, mode: mode.value }));
-clock.subscribe(renderAt);
+clock.subscribe(() => {
+  for (const panel of panels) panel.stale = true;
+  renderPanelsSoon();
+});
 ```

@@ -86,12 +86,12 @@ export function homeRowKey({ rank = null, region, fuel, bucket, stale = false, u
 
 /**
  * Put rows into the home list, rebuilding it only when the rows themselves
- * change: who, in what order, how tagged. renderAt() runs every frame while
- * the clock plays, and a rebuild then would replace the region link under the
- * pointer or the keyboard focus about 60 times a second, so a click or Enter
+ * change: who, in what order, how tagged. The page updates it many times a
+ * second while the clock plays, and a rebuild each time would replace the
+ * region link under the pointer or the keyboard focus, so a click or Enter
  * would never land. Otherwise each value and title is updated in place.
  *
- * A rebuild waits while a pointer is pressed in the list (the next frame
+ * A rebuild waits while a pointer is pressed in the list (the next update
  * catches up), and puts the focus back on the same region's link, or on the
  * link in the same place if that region has left the list.
  *

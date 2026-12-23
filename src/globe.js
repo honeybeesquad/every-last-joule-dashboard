@@ -77,32 +77,50 @@ function gridStepFor(size) {
   return 1.6;
 }
 
-function precomputeLandDots(countries, step) {
-  const key = step.toFixed(2);
-  const cached = landDotsByStep.get(key);
-  if (cached) return cached;
-  const W = 2048, H = 1024;
+const MASK_W = 2048, MASK_H = 1024;
+let landMask = null;
+
+/** The land as an equirectangular alpha mask: the slow half of the dots, and the same for any pitch. */
+function landMaskOf(countries) {
+  if (landMask) return landMask;
   const mask = document.createElement("canvas");
-  mask.width = W;
-  mask.height = H;
+  mask.width = MASK_W;
+  mask.height = MASK_H;
   const mctx = mask.getContext("2d", { willReadFrequently: true });
-  const eq = d3.geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, H / 2]);
+  const eq = d3.geoEquirectangular().scale(MASK_W / (2 * Math.PI)).translate([MASK_W / 2, MASK_H / 2]);
   mctx.beginPath();
   d3.geoPath(eq, mctx)({ type: "GeometryCollection", geometries: countries.features.map((f) => f.geometry) });
   // Offscreen mask: only the alpha channel is read back, so the colour is
   // irrelevant and the same in both modes.
   mctx.fillStyle = "#fff";
   mctx.fill();
-  const px = mctx.getImageData(0, 0, W, H).data;
+  landMask = mctx.getImageData(0, 0, MASK_W, MASK_H).data;
+  return landMask;
+}
+
+/**
+ * Start on the globe while the page's data files are still on their way: fetch
+ * the coastline and draw its mask, so mountGlobe() finds both ready. Takes the
+ * same `topologyUrl` and `landOptional` as mountGlobe().
+ */
+export function preloadGlobe({ topologyUrl, landOptional = false }) {
+  return loadAtlas(topologyUrl, landOptional).then(({ countries }) => { landMaskOf(countries); });
+}
+
+function precomputeLandDots(countries, step) {
+  const key = step.toFixed(2);
+  const cached = landDotsByStep.get(key);
+  if (cached) return cached;
+  const px = landMaskOf(countries);
   const lons = [], lats = [];
   let row = 0;
   for (let lat = -58; lat <= 80; lat += step, row++) {
     const cos = Math.max(Math.cos((lat * Math.PI) / 180), 0.15);
     const lonStep = step / cos;
     for (let lon = -180 + (row % 2 ? lonStep / 2 : 0); lon < 180; lon += lonStep) {
-      const x = Math.min(W - 1, Math.floor(((lon + 180) / 360) * W));
-      const y = Math.min(H - 1, Math.floor(((90 - lat) / 180) * H));
-      if (px[(y * W + x) * 4 + 3] > 127) {
+      const x = Math.min(MASK_W - 1, Math.floor(((lon + 180) / 360) * MASK_W));
+      const y = Math.min(MASK_H - 1, Math.floor(((90 - lat) / 180) * MASK_H));
+      if (px[(y * MASK_W + x) * 4 + 3] > 127) {
         lons.push(lon);
         lats.push(lat);
       }
@@ -153,12 +171,20 @@ export async function mountGlobe(canvas, initial) {
   const { countries, land, borders } = await loadAtlas(initial.topologyUrl, initial.landOptional === true);
   const mountSize = Math.min(canvas.clientWidth || 0, canvas.clientHeight || 0) || 720;
   const dots = precomputeLandDots(countries, gridStepFor(mountSize));
+  landMask = null; // 8 MB, and the dots are what gets drawn
   // Cap DPR lower on narrow viewports — a 1.5x render on a 360px-wide
   // phone is visually indistinguishable from 2x but costs 45% fewer
   // pixels per frame to composite.
-  const isMobileViewport = window.matchMedia?.("(max-width: 900px)")?.matches;
-  const dprCap = isMobileViewport ? 1.5 : 2;
-  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  // A canvas on a very large, very sharp screen (a 5K monitor, or the explorer
+  // on a 4K one) stops at MAX_CANVAS_PX pixels, or each frame would fill
+  // several times what the globe was tuned for.
+  const MAX_CANVAS_PX = 6e6;
+  function pixelRatio(width, height) {
+    const cap = window.matchMedia?.("(max-width: 900px)")?.matches ? 1.5 : 2;
+    const budget = width && height ? Math.sqrt(MAX_CANVAS_PX / (width * height)) : Infinity;
+    return Math.min(window.devicePixelRatio || 1, cap, Math.max(1, budget));
+  }
+  let dpr = pixelRatio(canvas.clientWidth, canvas.clientHeight);
   const onRegionClick = typeof initial.onRegionClick === "function" ? initial.onRegionClick : null;
   const state = {
     regions: initial.regions,
@@ -346,6 +372,8 @@ export async function mountGlobe(canvas, initial) {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
+    // Asked for again each time: a window can move to a sharper screen.
+    dpr = pixelRatio(rect.width, rect.height);
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     readLabelClearance();
@@ -938,7 +966,9 @@ export async function mountGlobe(canvas, initial) {
     // body is lit from a fixed upper-left key light for form, and the actual
     // sun position is carried by the land dots' brightness bands below - a
     // soft ~23deg terminator instead of a hard edge that competed with data.
-    const haloR = R * 1.32;
+    // The halo fades to nothing within the canvas, or its cut-off edge draws a
+    // faint square round the globe. Zoomed in, the globe itself fills the canvas.
+    const haloR = C2 ? Math.max(R * 1.02, Math.min(R * 1.32, size / 2)) : R * 1.32;
     const halo = ctx.createRadialGradient(cx, cy, R, cx, cy, haloR);
     halo.addColorStop(0, `rgba(${tokens.brandRGB},${G1_LOOK.halo[0]})`);
     halo.addColorStop(0.18, `rgba(${tokens.brandRGB},${G1_LOOK.halo[1]})`);

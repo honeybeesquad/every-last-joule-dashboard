@@ -3,6 +3,8 @@ import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
+import { placeCard } from "../lib/card-position.js";
+import { atMostEvery } from "../lib/pacing.js";
 
 // The card is built with innerHTML, and a feed's note can quote an upstream
 // server's reply, so every value the card interpolates goes through text().
@@ -229,26 +231,34 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     }
   }
 
+  // The card's own size is measured, not assumed: a long note makes it half as
+  // tall again. The space it may use is the window, less the margins the
+  // stylesheet keeps in scroll-margin (which carry the phone's notch and home
+  // bar, readable only from CSS), less the explorer's play bar when the card
+  // still fits above it.
+  let lastAnchor = null;
   function positionAnchor(anchor) {
-    if (!anchor) {
-      el.style.left = `${window.innerWidth / 2 - 130}px`;
-      el.style.top  = `${window.innerHeight / 2 - 80}px`;
-      return;
-    }
-    const { clientX, clientY } = anchor;
-    const margin = 14;
-    const w = 260;
-    const h = 180;
-    // Prefer right of cursor; flip left if too close to right edge.
-    let x = clientX + margin;
-    if (x + w > window.innerWidth - 8) x = clientX - margin - w;
-    x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
-    // Prefer slightly above cursor.
-    let y = clientY - h / 2;
-    y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
+    lastAnchor = anchor ?? null;
+    const style = getComputedStyle(el);
+    const edge = (side) => Number.parseFloat(style[`scrollMargin${side}`]) || 8;
+    const card = { width: el.offsetWidth, height: el.offsetHeight };
+    const area = {
+      left: edge("Left"),
+      top: edge("Top"),
+      right: window.innerWidth - edge("Right"),
+      bottom: window.innerHeight - edge("Bottom"),
+    };
+    const bar = document.querySelector(".is-exploring .explorer-bar")?.getBoundingClientRect();
+    if (bar && bar.top - 8 - area.top >= card.height) area.bottom = Math.min(area.bottom, bar.top - 8);
+    const { left, top } = placeCard(anchor ? { x: anchor.clientX, y: anchor.clientY } : null, card, area);
+    el.style.left = `${Math.round(left)}px`;
+    el.style.top = `${Math.round(top)}px`;
   }
+  // A turned phone or a resized window moves its edges: keep the card inside.
+  window.addEventListener("resize", () => { if (!el.hidden) positionAnchor(lastAnchor); });
+
+  // The clock ticks every frame; the card's figures and curve keep up at ten a second.
+  const liveSoon = atMostEvery(100, updateLive);
 
   function wasteCaption(data) {
     if (wasteStatusOf(data) === "unpublished") {
@@ -420,7 +430,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     positionAnchor(anchor);
     el.querySelector(".region-tooltip-close")?.addEventListener("click", hide, { once: true });
     requestAnimationFrame(() => updateLive());
-    if (!clockSub) clockSub = clock.subscribe(() => updateLive());
+    if (!clockSub) clockSub = clock.subscribe(liveSoon);
   }
 
   function hide() {
@@ -428,6 +438,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     currentGroup = null;
     el.hidden = true;
     if (clockSub) { clockSub(); clockSub = null; }
+    liveSoon.cancel();
     if (wasOpen) onHide();
   }
 

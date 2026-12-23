@@ -18,6 +18,8 @@
  *   window; it is called again on update().
  * @returns {{ update(): void, destroy(): void }}
  */
+import { watchOnScreen } from "../lib/pacing.js";
+
 const NS = "http://www.w3.org/2000/svg";
 
 /** Hour pill text, "09:00" or "09:30". */
@@ -80,6 +82,8 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
   svg.setAttribute("class", "c2-wave-svg");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
+  // The drawing is in whole pixels and the box may not be: fit it edge to edge.
+  svg.setAttribute("preserveAspectRatio", "none");
   const area = document.createElementNS(NS, "path");
   area.setAttribute("class", "c2-wave-area");
   const line = document.createElementNS(NS, "line");
@@ -111,8 +115,11 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
     svg.setAttribute("viewBox", `0 0 ${size.w} ${size.h}`);
   }
 
+  // On a large monitor the wave stands taller than the board's 300px, and its
+  // pill and knob grow with it.
+  const grow = () => Math.max(1, size.h / 300);
   function pillMetrics() {
-    const font = size.w < 600 ? 12 : 15;
+    const font = size.w < 600 ? 12 : Math.round(15 * grow());
     return { font, w: font * 4.4, h: font * 1.9 };
   }
 
@@ -135,7 +142,7 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
     line.setAttribute("y2", String(size.h));
     knob.setAttribute("cx", x.toFixed(1));
     knob.setAttribute("cy", geom.y(valueAtHour(values, h)).toFixed(1));
-    knob.setAttribute("r", size.w < 600 ? "11" : "10");
+    knob.setAttribute("r", size.w < 600 ? "11" : (10 * grow()).toFixed(1));
     pill.setAttribute("x", (cx - pm.w / 2).toFixed(1));
     pill.setAttribute("y", "1");
     pill.setAttribute("width", pm.w.toFixed(1));
@@ -220,7 +227,14 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
 
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(redraw) : null;
   ro?.observe(host);
-  const unsubscribe = clock.subscribe((hour) => drawHour(hour));
+  // Scrolled away, the wave leaves the clock's ticks alone and catches up on
+  // the way back.
+  let onScreen = true;
+  const unwatch = watchOnScreen(host, (now) => {
+    onScreen = now;
+    if (now) drawHour(clock.hour);
+  });
+  const unsubscribe = clock.subscribe((hour) => { if (onScreen) drawHour(hour); });
   redraw();
 
   return {
@@ -231,6 +245,7 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
     },
     destroy() {
       ro?.disconnect();
+      unwatch();
       unsubscribe?.();
       host.removeEventListener("pointerdown", onDown);
       host.removeEventListener("pointermove", onMove);
