@@ -1,4 +1,3 @@
-import { credentialFromEnv } from "./credential.js";
 import { fetchJSON } from "./fetch.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
 import { withFallback } from "./resilient.js";
@@ -18,6 +17,18 @@ export interface EIAResponse {
     }>;
   };
   warnings?: unknown;
+}
+
+/**
+ * One request to the EIA API, under the site's own name. Node's fetch calls
+ * itself "node" when it is given no User-Agent, and since 18 December 2026 the
+ * EIA has answered that with 403 and an "Access Denied" page. It does so after
+ * checking the key, so the refusal looked like a bad key and was not one.
+ */
+export function fetchEia(url: string): Promise<EIAResponse> {
+  return fetchJSON<EIAResponse>(url, {
+    headers: { "User-Agent": "every-last-joule-build/1.0 (+https://everylastjoule.com)" },
+  });
 }
 
 export interface EiaIsoConfig {
@@ -280,14 +291,14 @@ async function fetchFueltype(
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  return fetchJSON<EIAResponse>(`${API_BASE}?${params.toString()}`);
+  return fetchEia(`${API_BASE}?${params.toString()}`);
 }
 
 export function buildEiaIsoRegion(config: EiaIsoConfig) {
   const parse = (windRaw: EIAResponse, solarRaw?: EIAResponse) => parseEiaIsoRegion(config, windRaw, solarRaw);
 
   const run = async (): Promise<RegionData> => {
-    const apiKey = credentialFromEnv("EIA_API_KEY");
+    const apiKey = process.env.EIA_API_KEY;
     if (!apiKey) throw new Error("EIA_API_KEY not set");
     const [wind, solar] = await Promise.all([
       fetchFueltype(apiKey, config.respondent, "WND"),
@@ -360,7 +371,7 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
 
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-    const apiKey = credentialFromEnv("EIA_API_KEY");
+    const apiKey = process.env.EIA_API_KEY;
     if (!apiKey) throw new Error("EIA_API_KEY not set");
     const [windRaw, solarRaw] = await Promise.all([
       fetchFueltype(apiKey, config.respondent, "WND"),

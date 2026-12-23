@@ -1,9 +1,8 @@
-import { credentialFromEnv } from "../lib/credential.js";
-import { fetchJSON, fetchText } from "../lib/fetch.js";
+import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { adaptCachedAggregateToPerFuel } from "../lib/eia-iso.js";
+import { adaptCachedAggregateToPerFuel, fetchEia } from "../lib/eia-iso.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
@@ -241,7 +240,7 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
     console.warn(`CAISO measured curtailment unavailable; falling back to the EIA estimate: ${(err as Error).message}`);
   }
 
-  const apiKey = credentialFromEnv("EIA_API_KEY");
+  const apiKey = process.env.EIA_API_KEY;
   if (!apiKey) throw new Error("EIA_API_KEY not set");
 
   const now = new Date();
@@ -266,8 +265,8 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
     return `${API_BASE}?${params.toString()}`;
   };
   const [solar, wind] = await Promise.all([
-    fetchJSON<EIAResponse>(makeUrl("SUN")),
-    fetchJSON<EIAResponse>(makeUrl("WND")).catch((err) => {
+    fetchEia(makeUrl("SUN")),
+    fetchEia(makeUrl("WND")).catch((err) => {
       console.warn(`CAISO WND fetch failed, continuing solar-only: ${(err as Error).message}`);
       return undefined;
     }),

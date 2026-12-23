@@ -289,8 +289,8 @@ describe("an error fetch itself raises with the URL in it", () => {
   });
 });
 
-// The EIA answers 403 both to a wrong key and to a missing one, and says which
-// in the body.
+// The EIA answers 403 to a wrong key, to a missing one and to a client it will
+// not serve. Only the first two come with a code.
 describe("the API's own error code in an error message", () => {
   const refusedWith = (body: string) =>
     failureOf(fetchJSON(`${baseUrl}/refused/${encodeURIComponent(body)}?api_key=${EIA_KEY}`, { retries: 0 }));
@@ -312,6 +312,22 @@ describe("the API's own error code in an error message", () => {
     ["is in an empty body", ""],
   ])("is left out when it %s", async (_why, body) => {
     expect((await refusedWith(body)).message).toBe(plain(body));
+  });
+
+  it("is left out when the reply does not say it is JSON", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response('{"error":{"code":"API_KEY_INVALID"}}', {
+        status: 403,
+        statusText: "Forbidden",
+        headers: { "content-type": "text/html" },
+      }),
+    );
+    try {
+      const err = await failureOf(fetchJSON("https://eia.test/x", { retries: 0 }));
+      expect(err.message).toBe("HTTP 403 Forbidden for https://eia.test/x");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("never quotes the rest of the body, which can repeat the key", async () => {

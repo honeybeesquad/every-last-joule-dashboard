@@ -92,10 +92,11 @@ export function plainStatusText(statusText: string): string {
 
 /**
  * The code a JSON API gives with a refusal, as `{"error": {"code": ...}}`. The
- * EIA answers 403 both to a key it does not know (API_KEY_INVALID) and to a
- * request without one (API_KEY_MISSING), so the status alone does not say what
- * to fix. Only a short constant is kept, because the server writes the body and
- * the result goes where the status text does. "" for any other body.
+ * EIA answers 403 to a wrong key (API_KEY_INVALID), to a missing one
+ * (API_KEY_MISSING) and, with an HTML page and no code, to a client it will not
+ * serve, so the status alone does not say what to fix. Only a short constant is
+ * kept, because the server writes the body and the result goes where the status
+ * text does. "" for any other body.
  */
 async function refusalCode(res: Response): Promise<string> {
   try {

@@ -1,5 +1,4 @@
-import { credentialFromEnv } from "../lib/credential.js";
-import { fetchJSON } from "../lib/fetch.js";
+import { fetchEia } from "../lib/eia-iso.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
@@ -125,11 +124,11 @@ async function fetchFueltype(apiKey: string, fueltype: "WND" | "SUN"): Promise<E
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  return fetchJSON<EIAResponse>(`${API_BASE}?${params.toString()}`);
+  return fetchEia(`${API_BASE}?${params.toString()}`);
 }
 
 const run = async (): Promise<Record<"ercot-east-wind" | "ercot-east-solar" | "ercot-west-wind" | "ercot-west-solar", RegionData>> => {
-  const apiKey = credentialFromEnv("EIA_API_KEY");
+  const apiKey = process.env.EIA_API_KEY;
   if (!apiKey) throw new Error("EIA_API_KEY not set");
   const [wind, solar] = await Promise.all([
     fetchFueltype(apiKey, "WND"),
