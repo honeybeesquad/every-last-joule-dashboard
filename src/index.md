@@ -25,6 +25,7 @@ import { mountExplorer } from "./components/explorer.js";
 import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
 import { atMostEvery, watchOnScreen } from "./lib/pacing.js";
+import { setText } from "./lib/set-text.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
 import { HOME_LIST_LIMIT, holdListWhilePressed, updateHomeList } from "./components/rail-rows.js";
 import { qualityBucket } from "./lib/region-quality.js";
@@ -159,9 +160,9 @@ document.getElementById("app-root").innerHTML = `
 
     <section class="c2-panel c2-gold" aria-labelledby="gold-label">
       <div class="c2-wrap">
-        <p class="c2-label" id="gold-label">02 · Right now · <span id="gold-time">—</span></p>
+        <p class="c2-label" id="gold-label">02 · <span id="gold-when">Right now ·</span> <span id="gold-time">—</span></p>
         <div class="c2-figure-row">
-          <p class="c2-big num-tabular" id="gw-readout" aria-live="polite" aria-atomic="true">—</p>
+          <p class="c2-big num-tabular" id="gw-readout" aria-live="polite" aria-atomic="true"><span id="gw-number">—</span><span class="c2-unit">GW</span></p>
           <p class="c2-big-text" id="gw-words">of renewable electricity turned away, on the <span class="c2-nowrap">30-day</span> average for this hour.</p>
         </div>
         <div class="c2-play-row">
@@ -714,46 +715,67 @@ function figuresAt(hour) {
   };
 }
 
+// Put a line on the page, if it has changed since the last time: most updates
+// change one or two of a panel's lines, and each write costs a layout. `html`
+// is for the few lines with markup of this page's own; none carries feed text.
+const written = new Map();
+function write(id, text, { html = false } = {}) {
+  if (written.get(id) === text) return;
+  written.set(id, text);
+  const el = document.getElementById(id);
+  if (html) el.innerHTML = text;
+  else setText(el, text);
+}
+
+// A screen reader announces the two headline figures when they change, which is
+// right after a scrub and a constant stream while the clock plays: so they are
+// quiet until it stops.
+function announceAtRest(id) {
+  const el = document.getElementById(id);
+  const live = clock.playing ? "off" : "polite";
+  if (el.getAttribute("aria-live") !== live) el.setAttribute("aria-live", live);
+}
+
 // 01, night: the headline number and the lines round the globe.
 function renderHero({ stamp, activeMode, renewableEHs, hashrateEHps, renewablePct }) {
   const words = MODE_WORDS[activeMode] ?? MODE_WORDS.avg30d;
-  document.getElementById("pct-readout").textContent = renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`;
-  document.getElementById("hero-time").textContent = stamp;
-  document.getElementById("figure-caption").textContent =
-    `Curtailment by region at ${stamp}, ${words.long}. Pillar length scales with the square root of GW.`;
-  document.getElementById("hashrate-readout").textContent = hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`;
-  document.getElementById("supportable-readout").textContent = `${fmtEHs(renewableEHs)} EH/s`;
+  announceAtRest("pct-readout");
+  write("pct-readout", renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`);
+  write("hero-time", stamp);
+  write("figure-caption", `Curtailment by region at ${stamp}, ${words.long}. Pillar length scales with the square root of GW.`);
+  write("hashrate-readout", hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`);
+  write("supportable-readout", `${fmtEHs(renewableEHs)} EH/s`);
 }
 
 // 02, gold: the GW figure, the fuel mix and the day's peak and low.
 function renderNow({ stamp, activeMode, renewableGW, railEntries }) {
-  document.getElementById("gold-label").firstChild.textContent = clock.realTime ? "02 · Right now · " : "02 · At ";
-  document.getElementById("gold-time").textContent = stamp;
-  document.getElementById("gw-readout").innerHTML =
-    `${renewableGW.toFixed(1)}<span class="c2-unit">GW</span>`;
-  // The words are this page's own, so they can carry markup: "30-day" stays on one line.
-  document.getElementById("gw-words").innerHTML =
-    (GW_WORDS[activeMode] ?? GW_WORDS.avg30d).replace("30-day", '<span class="c2-nowrap">30-day</span>');
+  write("gold-when", clock.realTime ? "Right now ·" : "At");
+  write("gold-time", stamp);
+  announceAtRest("gw-readout");
+  write("gw-number", renewableGW.toFixed(1));
+  // "30-day" stays on one line.
+  write("gw-words", (GW_WORDS[activeMode] ?? GW_WORDS.avg30d)
+    .replace("30-day", '<span class="c2-nowrap">30-day</span>'), { html: true });
 
   const fuelGW = Object.fromEntries(FUEL_ORDER.map((fuel) => [fuel, 0]));
   for (const { fuel, gw } of railEntries) fuelGW[fuel] += gw;
   const fuelTotal = FUEL_ORDER.reduce((sum, fuel) => sum + fuelGW[fuel], 0);
-  document.getElementById("fuel-mix").innerHTML = [...FUEL_ORDER]
+  write("fuel-mix", [...FUEL_ORDER]
     .sort((a, b) => fuelGW[b] - fuelGW[a])
     .map((fuel) => `<li><span class="c2-dot c2-dot--${fuel}" aria-hidden="true"></span>${FUEL_LABEL[fuel]} ${
       fuelTotal > 0 ? Math.round((fuelGW[fuel] / fuelTotal) * 100) : 0}%</li>`)
-    .join("");
+    .join(""), { html: true });
 
   const profile = dayProfile(activeMode);
   const peakHour = profile.indexOf(Math.max(...profile));
   const lowHour = profile.indexOf(Math.min(...profile));
-  document.getElementById("day-peak").textContent =
-    `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`;
+  write("day-peak",
+    `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`);
 }
 
 // 03, cyan: the largest regions at this hour.
 function renderList({ stamp, railEntries }) {
-  document.getElementById("rail-time").textContent = stamp;
+  write("rail-time", stamp);
   const shareView = units.value === "share";
 
   // The share view answers a different question from the rest of the page, so
@@ -824,9 +846,9 @@ function renderList({ stamp, railEntries }) {
     ]);
 
     const scoredTotal = scored.filter((e) => e.share !== null).length;
-    moreEl.textContent = scoredTotal > ranked.length
+    setText(moreEl, scoredTotal > ranked.length
       ? `${ranked.length} of ${scoredTotal} with a measured share`
-      : `${scoredTotal} with a measured share`;
+      : `${scoredTotal} with a measured share`);
     return;
   }
 
@@ -838,9 +860,9 @@ function renderList({ stamp, railEntries }) {
   // Say plainly that the list is cut. It shows the top HOME_LIST_LIMIT of
   // every region-fuel pair currently curtailing; a list that silently stops
   // reads as complete.
-  moreEl.textContent = railEntries.length > rows.length
+  setText(moreEl, railEntries.length > rows.length
     ? `${railEntries.length - rows.length} more curtailing at this hour`
-    : `${railEntries.length} curtailing at this hour`;
+    : `${railEntries.length} curtailing at this hour`);
 }
 
 // The clock ticks on every frame, which is right for the globe and far too
@@ -875,6 +897,9 @@ for (const panel of panels) {
   });
 }
 window.addEventListener("beforeprint", refreshPanels);
+// Every figure is in place before the page is first painted, while the globe is
+// still being made, so nothing moves as the loading screen fades.
+renderPanels({ all: true });
 
 holdListWhilePressed(document.getElementById("hotspot-list"));
 

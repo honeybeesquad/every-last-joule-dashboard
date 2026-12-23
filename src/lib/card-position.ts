@@ -37,3 +37,16 @@ export function placeCard(point: Point | null, card: Size, area: Area, gap = 14)
     top: within(under ? point.y + gap : point.y - gap - card.height, area.top, lastTop),
   };
 }
+
+/**
+ * At the side of the space away from the point, for the explorer on a phone
+ * held sideways: the globe stands in the middle with room at both sides, and a
+ * card beside the point would cover it.
+ */
+export function dockCard(point: Point, card: Size, area: Area): { left: number; top: number } {
+  const pointIsRight = point.x > (area.left + area.right) / 2;
+  return {
+    left: pointIsRight ? area.left : Math.max(area.left, area.right - card.width),
+    top: within((area.top + area.bottom - card.height) / 2, area.top, area.bottom - card.height),
+  };
+}

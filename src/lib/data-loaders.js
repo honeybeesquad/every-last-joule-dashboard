@@ -37,7 +37,8 @@
  *   key    Identifier the pages read the payload as (`feeds.<key>`). Kebab-cased
  *          it must equal the data file's stem — `tests/globe-drift.test.ts`
  *          asserts that pairing, which is what makes a rotation unrepresentable.
- *   file   The FileAttachment. Lazy: nothing is fetched until `.json()`.
+ *   file   The FileAttachment. Lazy: nothing is fetched until `loadDataFiles()`
+ *          asks for its URL.
  *   label  Human-readable source name shown in the dashboard loading terminal.
  *   embed  Set `false` to keep an entry off `/embed/globe`. Only dashboard
  *          chrome is exempt: `zenodoVersion` (the version badge, a live Zenodo

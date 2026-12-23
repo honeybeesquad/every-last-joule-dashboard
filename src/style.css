@@ -3607,15 +3607,17 @@ main > h1:first-child {
   --c2-rule: #1b2440;
 }
 
-/* The dashboard owns its gutters and ground at every width. */
-html:has(.c2-home),
-body:has(.c2-home) { background: var(--c2-night); }
-body:has(.c2-home) { max-width: none; }
-#observablehq-center:has(.c2-home),
-#observablehq-main:has(.c2-home) { margin: 0; }
+/* The dashboard owns its gutters and ground at every width. Keyed to the empty
+   root in the page's own HTML, not to .c2-home, which a script adds later: the
+   page would jump as its margins went. */
+html:has(#app-root),
+body:has(#app-root) { background: var(--c2-night); }
+body:has(#app-root) { max-width: none; }
+#observablehq-center:has(#app-root),
+#observablehq-main:has(#app-root) { margin: 0; }
 @media (max-width: 640px) {
-  body:has(.c2-home) { padding-inline: 0; }
-  #observablehq-center:has(.c2-home) { margin-inline: 0; }
+  body:has(#app-root) { padding-inline: 0; }
+  #observablehq-center:has(#app-root) { margin-inline: 0; }
 }
 
 .c2-home {
@@ -4049,12 +4051,18 @@ body:has(.c2-home) { max-width: none; }
 .c2-footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 0 calc(34 * var(--c2-u)); font: 700 calc(14 * var(--c2-t))/1.6 var(--font-display); }
 
 /* Framework's "Next page" pager: the footer links cover it on the home page. */
-#observablehq-center:has(.c2-home) > #observablehq-footer { display: none; }
+#observablehq-center:has(#app-root) > #observablehq-footer { display: none; }
 
 /* The explorer's card and bar on C2's night. */
 .c2-home .c2-globe.is-exploring { background: var(--c2-night); }
-/* The card's quiet lines at full strength, as all C2 text is, and in type a
-   phone can show. The card sits outside .c2-home, on the body. */
+/* The region card sits outside .c2-home, on the body. A little wider than the
+   shared one, and wider again in a low window, where a tall card has no room. */
+body:has(.c2-home) .region-tooltip { width: min(280px, calc(100vw - 20px)); }
+@media (min-width: 560px) and (max-height: 500px) {
+  body:has(.c2-home) .region-tooltip { width: 300px; }
+}
+/* Its quiet lines at full strength, as all C2 text is, and in type a phone
+   can show. */
 body:has(.c2-home) .region-tooltip :is(
   .region-tooltip-close, .region-tooltip-country, .region-tooltip-stat > span:first-child, .region-tooltip-note,
   .region-tooltip-freshness-modeled, .region-tooltip-freshness-anchored

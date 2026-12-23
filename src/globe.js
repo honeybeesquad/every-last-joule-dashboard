@@ -2,7 +2,7 @@ import * as d3 from "d3-geo";
 import * as topojson from "topojson-client";
 import { regionGWAtHour, generationGWAtHour } from "./lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "./lib/waste-status.js";
-import { getRegionFuelColor, getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
+import { getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
 import { readGlobeTokens } from "./lib/theme-tokens.js";
 import { buildPillarUnits } from "./lib/pillar-layout.js";
 import { qualityBucket, qualityOpacity, dotStyleFor } from "./lib/region-quality.js";
@@ -1003,6 +1003,11 @@ export async function mountGlobe(canvas, initial) {
     const terr = territoryFor(hour);
     const cv = unitVec(center[0], center[1]);
     const sv = unitVec(sunLng, sunLat);
+    // Where a dot falls on the canvas: its unit vector against the globe's
+    // right and up axes. The same points as projection(), which costs a third
+    // of the frame when it is asked for every dot.
+    const rv = unitVec(center[0] + 90, 0);
+    const uv = unitVec(center[0], center[1] + 90);
     const bandPaths = Array.from({ length: BAND_ALPHA.length }, () => new Path2D());
     const terrPaths = FUELS.map(() => [new Path2D(), new Path2D()]);
     const bandUsed = new Uint8Array(BAND_ALPHA.length);
@@ -1011,23 +1016,23 @@ export async function mountGlobe(canvas, initial) {
       const x3 = dots.xyz[i * 3], y3 = dots.xyz[i * 3 + 1], z3 = dots.xyz[i * 3 + 2];
       const c = x3 * cv[0] + y3 * cv[1] + z3 * cv[2];
       if (c < 0.02) continue;
-      const pt = projection([dots.lons[i], dots.lats[i]]);
-      if (!pt) continue;
+      const px = cx + R * (x3 * rv[0] + y3 * rv[1] + z3 * rv[2]);
+      const py = cy - R * (x3 * uv[0] + y3 * uv[1] + z3 * uv[2]);
       const sc = Math.sqrt(c);
       const f = terr.fuel[i];
       if (f >= 0) {
         const inner = terr.inner[i];
         const r = (0.6 + 0.6 * sc) * k * (inner ? 1.3 : 1.1);
         const p = terrPaths[f][inner];
-        p.moveTo(pt[0] + r, pt[1]);
-        p.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+        p.moveTo(px + r, py);
+        p.arc(px, py, r, 0, Math.PI * 2);
         terrUsed[f * 2 + inner] = 1;
       } else {
         const band = dayBand(x3 * sv[0] + y3 * sv[1] + z3 * sv[2]);
         const r = (0.45 + 0.5 * sc) * k;
         const p = bandPaths[band];
-        p.moveTo(pt[0] + r, pt[1]);
-        p.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+        p.moveTo(px + r, py);
+        p.arc(px, py, r, 0, Math.PI * 2);
         bandUsed[band] = 1;
       }
     }
@@ -1092,7 +1097,8 @@ export async function mountGlobe(canvas, initial) {
       const limbAlpha = 0.55 + 0.45 * visible;
 
       const repData = state.regionData[rep.id];
-      const domColor = getRegionFuelColor(rep, repData);
+      // The colours read once per theme (refreshTokens()), not from the stylesheet each time.
+      const domColor = fuelColor[dominantFuel(rep, repData)];
       const repBucket = qualityBucket(rep, repData);
       const repDegraded = repData?.sourceStatus === "degraded";
       const repAlpha = qualityOpacity(repDegraded ? "estimated" : repBucket);

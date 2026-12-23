@@ -3,8 +3,9 @@ import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
-import { placeCard } from "../lib/card-position.js";
+import { dockCard, placeCard } from "../lib/card-position.js";
 import { atMostEvery } from "../lib/pacing.js";
+import { setText } from "../lib/set-text.js";
 
 // The card is built with innerHTML, and a feed's note can quote an upstream
 // server's reply, so every value the card interpolates goes through text().
@@ -218,7 +219,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
         return s + (d ? regionGWAtHour(d, clock.hour, mode) : 0);
       }, 0);
       const nowEl = el.querySelector("[data-now]");
-      if (nowEl) nowEl.textContent = `${nowGW.toFixed(2)} GW`;
+      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
       drawStackedSparkline(canvas, currentGroup);
     } else {
       const region = currentGroup[0];
@@ -226,7 +227,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       if (!data) return;
       const nowGW = regionGWAtHour(data, clock.hour, mode);
       const nowEl = el.querySelector("[data-now]");
-      if (nowEl) nowEl.textContent = `${nowGW.toFixed(2)} GW`;
+      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
       drawSparkline(canvas, data);
     }
   }
@@ -236,6 +237,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   // stylesheet keeps in scroll-margin (which carry the phone's notch and home
   // bar, readable only from CSS), less the explorer's play bar when the card
   // still fits above it.
+  const LOW_WINDOW_PX = 500; // a phone on its side; the stylesheet's low-window layout
   let lastAnchor = null;
   function positionAnchor(anchor) {
     lastAnchor = anchor ?? null;
@@ -250,12 +252,18 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     };
     const bar = document.querySelector(".is-exploring .explorer-bar")?.getBoundingClientRect();
     if (bar && bar.top - 8 - area.top >= card.height) area.bottom = Math.min(area.bottom, bar.top - 8);
-    const { left, top } = placeCard(anchor ? { x: anchor.clientX, y: anchor.clientY } : null, card, area);
+    const point = anchor ? { x: anchor.clientX, y: anchor.clientY } : null;
+    const { left, top } = bar && point && window.innerHeight <= LOW_WINDOW_PX
+      ? dockCard(point, card, area)
+      : placeCard(point, card, area);
     el.style.left = `${Math.round(left)}px`;
     el.style.top = `${Math.round(top)}px`;
   }
-  // A turned phone or a resized window moves its edges: keep the card inside.
-  window.addEventListener("resize", () => { if (!el.hidden) positionAnchor(lastAnchor); });
+  // A turned phone moves the window's edges, and can change the card's width a
+  // moment later: keep the card inside through both.
+  const placeAgain = () => { if (!el.hidden) positionAnchor(lastAnchor); };
+  window.addEventListener("resize", placeAgain);
+  if (typeof ResizeObserver === "function") new ResizeObserver(placeAgain).observe(el);
 
   // The clock ticks every frame; the card's figures and curve keep up at ten a second.
   const liveSoon = atMostEvery(100, updateLive);

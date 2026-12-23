@@ -18,7 +18,8 @@
  *   window; it is called again on update().
  * @returns {{ update(): void, destroy(): void }}
  */
-import { watchOnScreen } from "../lib/pacing.js";
+import { atMostEvery, watchOnScreen } from "../lib/pacing.js";
+import { setText } from "../lib/set-text.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -123,35 +124,46 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
     return { font, w: font * 4.4, h: font * 1.9 };
   }
 
+  /** What a resize or a new time window changes: the silhouette, and the size of everything on it. */
   function drawShape() {
     if (!size.w || !size.h) return;
     const pm = pillMetrics();
     geom = waveGeometry(values, size.w, size.h, pm.h + 12);
     area.setAttribute("d", geom.path);
-  }
-
-  function drawHour(hour) {
-    if (!geom) return;
-    const h = ((hour % 24) + 24) % 24;
-    const x = (size.w * h) / 24;
-    const pm = pillMetrics();
-    const cx = Math.max(pm.w / 2 + 1, Math.min(size.w - pm.w / 2 - 1, x));
-    line.setAttribute("x1", x.toFixed(1));
-    line.setAttribute("x2", x.toFixed(1));
     line.setAttribute("y1", String(pm.h + 1));
     line.setAttribute("y2", String(size.h));
-    knob.setAttribute("cx", x.toFixed(1));
-    knob.setAttribute("cy", geom.y(valueAtHour(values, h)).toFixed(1));
     knob.setAttribute("r", size.w < 600 ? "11" : (10 * grow()).toFixed(1));
-    pill.setAttribute("x", (cx - pm.w / 2).toFixed(1));
     pill.setAttribute("y", "1");
     pill.setAttribute("width", pm.w.toFixed(1));
     pill.setAttribute("height", pm.h.toFixed(1));
     pill.setAttribute("rx", (pm.h / 2).toFixed(1));
-    label.setAttribute("x", cx.toFixed(1));
     label.setAttribute("y", (1 + pm.h / 2).toFixed(1));
     label.setAttribute("font-size", String(pm.font));
-    label.textContent = waveTime(h);
+    drawn = null;
+  }
+
+  /**
+   * What the clock moves. At the default speed the line crosses a phone at
+   * about 3px a second, so most ticks would redraw the panel for a twentieth
+   * of a pixel: those are skipped.
+   */
+  let drawn = null; // { x, time } as last drawn
+  function drawHour(hour) {
+    if (!geom) return;
+    const h = ((hour % 24) + 24) % 24;
+    const x = (size.w * h) / 24;
+    const time = waveTime(h);
+    if (drawn && drawn.time === time && Math.abs(drawn.x - x) < 0.5) return;
+    drawn = { x, time };
+    const pm = pillMetrics();
+    const cx = Math.max(pm.w / 2 + 1, Math.min(size.w - pm.w / 2 - 1, x));
+    line.setAttribute("x1", x.toFixed(1));
+    line.setAttribute("x2", x.toFixed(1));
+    knob.setAttribute("cx", x.toFixed(1));
+    knob.setAttribute("cy", geom.y(valueAtHour(values, h)).toFixed(1));
+    pill.setAttribute("x", (cx - pm.w / 2).toFixed(1));
+    label.setAttribute("x", cx.toFixed(1));
+    setText(label, time);
     host.setAttribute("aria-valuenow", String(Math.floor(h)));
     host.setAttribute("aria-valuetext", describe(h));
   }
@@ -227,14 +239,16 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
 
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(redraw) : null;
   ro?.observe(host);
-  // Scrolled away, the wave leaves the clock's ticks alone and catches up on
+  // 30 draws a second at most, which a drag or the 8x speed can ask for. And
+  // scrolled away, the wave leaves the clock's ticks alone and catches up on
   // the way back.
+  const drawSoon = atMostEvery(32, () => drawHour(clock.hour));
   let onScreen = true;
   const unwatch = watchOnScreen(host, (now) => {
     onScreen = now;
     if (now) drawHour(clock.hour);
   });
-  const unsubscribe = clock.subscribe((hour) => { if (onScreen) drawHour(hour); });
+  const unsubscribe = clock.subscribe(() => { if (onScreen) drawSoon(); });
   redraw();
 
   return {
@@ -247,6 +261,7 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
       ro?.disconnect();
       unwatch();
       unsubscribe?.();
+      drawSoon.cancel();
       host.removeEventListener("pointerdown", onDown);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerup", onUp);
