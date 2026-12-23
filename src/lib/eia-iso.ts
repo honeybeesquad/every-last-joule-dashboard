@@ -1,3 +1,4 @@
+import { credentialFromEnv } from "./credential.js";
 import { fetchJSON } from "./fetch.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
 import { withFallback } from "./resilient.js";
@@ -286,7 +287,7 @@ export function buildEiaIsoRegion(config: EiaIsoConfig) {
   const parse = (windRaw: EIAResponse, solarRaw?: EIAResponse) => parseEiaIsoRegion(config, windRaw, solarRaw);
 
   const run = async (): Promise<RegionData> => {
-    const apiKey = process.env.EIA_API_KEY;
+    const apiKey = credentialFromEnv("EIA_API_KEY");
     if (!apiKey) throw new Error("EIA_API_KEY not set");
     const [wind, solar] = await Promise.all([
       fetchFueltype(apiKey, config.respondent, "WND"),
@@ -359,7 +360,7 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
 
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-    const apiKey = process.env.EIA_API_KEY;
+    const apiKey = credentialFromEnv("EIA_API_KEY");
     if (!apiKey) throw new Error("EIA_API_KEY not set");
     const [windRaw, solarRaw] = await Promise.all([
       fetchFueltype(apiKey, config.respondent, "WND"),

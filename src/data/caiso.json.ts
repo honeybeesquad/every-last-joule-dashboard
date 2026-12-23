@@ -1,3 +1,4 @@
+import { credentialFromEnv } from "../lib/credential.js";
 import { fetchJSON, fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
@@ -240,7 +241,7 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
     console.warn(`CAISO measured curtailment unavailable; falling back to the EIA estimate: ${(err as Error).message}`);
   }
 
-  const apiKey = process.env.EIA_API_KEY;
+  const apiKey = credentialFromEnv("EIA_API_KEY");
   if (!apiKey) throw new Error("EIA_API_KEY not set");
 
   const now = new Date();
