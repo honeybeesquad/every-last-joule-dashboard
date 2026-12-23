@@ -18,13 +18,13 @@ function isUniformProfile(profile: readonly number[]): boolean {
  *
  * Four passes over the assembled `regionData` (mutated in place, then returned):
  *
- *   0. Drop regions whose file did not load. `loadDataFiles()` hands the page
+ *   0. Canonical-shape integrity check — **non-fatal** (logs, never throws).
+ *      Loaders can still be resolving at page init, so a hard throw would halt
+ *      the whole dashboard. Surface for monitoring, but always render. (#224.)
+ *   1. Drop regions whose file did not load. `loadDataFiles()` hands the page
  *      an empty payload for such a file, so its regions arrive here undefined
  *      or as `{}`. Every consumer already handles a region that is absent;
  *      none handles one without a profile.
- *   1. Canonical-shape integrity check — **non-fatal** (logs, never throws).
- *      Loaders can still be resolving at page init, so a hard throw would halt
- *      the whole dashboard. Surface for monitoring, but always render. (#224.)
  *   2. Solar-night masking — zero out sub-horizon hours for `kind: "solar"`
  *      regions. Several grid feeds (CAISO, PJM, MISO, SPP, NYISO, ERCOT, BPA)
  *      report a non-zero "solar" floor at local night; curtailment outside
@@ -42,16 +42,17 @@ export function finalizeRegionData(
   regionData: Record<string, RegionData>,
   regions: readonly Region[],
 ): Record<string, RegionData> {
-  // 0. Regions whose file did not load.
-  for (const id of Object.keys(regionData)) {
-    if (!Array.isArray(regionData[id]?.profile)) delete regionData[id];
-  }
-
-  // 1. Integrity check — non-fatal (see #224).
+  // 0. Integrity check — non-fatal (see #224). Before step 1, so that a record
+  // that is there and unreadable is reported as malformed, not as missing.
   try {
     assertCanonicalRegionData(regionData, regions);
   } catch (err) {
     console.error("[region-data-integrity]", (err && (err as Error).message) || err);
+  }
+
+  // 1. Drop regions whose file did not load.
+  for (const id of Object.keys(regionData)) {
+    if (!Array.isArray(regionData[id]?.profile)) delete regionData[id];
   }
 
   // 2. Solar-physics correction.

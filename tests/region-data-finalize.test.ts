@@ -37,7 +37,7 @@ describe("finalizeRegionData", () => {
     vi.restoreAllMocks();
   });
 
-  it("drops regions whose file did not load, and reports them as missing", () => {
+  it("drops regions whose file did not load, and reports them", () => {
     // loadDataFiles() hands the page `{}` for a lost file, so `feeds.x` is `{}`
     // and `feeds.x.wind` is undefined by the time they get here.
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -48,7 +48,7 @@ describe("finalizeRegionData", () => {
       "lost-half": undefined,
     } as unknown as Record<string, RegionData>;
     expect(Object.keys(finalizeRegionData(data, regions))).toEqual(["kept"]);
-    expect(String(error.mock.calls[0]?.[1])).toMatch(/lost-file/);
+    expect(String(error.mock.calls[0]?.[1])).toMatch(/malformed: lost-file, lost-half/);
   });
 
   it("does not throw when regionData does not match REGIONS — it logs instead (propagates the #224 non-fatal integrity check)", () => {
