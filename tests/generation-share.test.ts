@@ -212,8 +212,9 @@ describe("formatShare", () => {
 });
 
 // The home page's "% of generation" list says its figures do not move with the
-// clock, but it was built from the regions curtailing at one hour: with the
-// feeds of December 2026 it showed no share at all for 15 hours of the day.
+// clock, but it was built from the regions curtailing at one hour: on
+// production's feeds of 23 December 2026 its top five was wrong for 12 hours
+// of the day, and it was empty for three.
 describe("rankByShare", () => {
   const independent = (totalTWh: number, generationTotalTWh: number, profile = new Array(24).fill(0)) =>
     record({ generationBasis: "measured-independent", totalTWh, generationTotalTWh, profile });

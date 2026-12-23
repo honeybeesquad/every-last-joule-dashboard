@@ -9,20 +9,26 @@ import { mountGlobe } from "../src/globe.js";
 
 let draws = 0;
 let scrolledAway: (away: boolean) => void = () => {};
-/** The colours of the current picture's fillRects: its ground, if it has one, comes first. */
-let grounds: unknown[] = [];
+/** How each picture starts: "cleared", or the colour its ground is painted in. */
+let starts: unknown[] = [];
 /** Every point the current picture draws a line to: the pillars' sides and tips. */
 let tips: Array<[number, number]> = [];
 
-/** A canvas context that takes every call; one clearRect starts each picture. */
+/** A canvas context that takes every call. A picture starts with the whole canvas cleared or painted. */
 function context() {
   const gradient = { addColorStop() {} };
   const target: Record<string | symbol, unknown> = {};
   return new Proxy(target, {
     get(store, name) {
       if (name in store) return store[name];
-      if (name === "clearRect") return () => { draws += 1; grounds = []; tips = []; };
-      if (name === "fillRect") return () => { grounds.push(store.fillStyle); };
+      if (name === "clearRect" || name === "fillRect") {
+        return (x: number, y: number, w: number, h: number) => {
+          if (x !== 0 || y !== 0 || w !== 400 || h !== 400) return;
+          draws += 1;
+          tips = [];
+          starts.push(name === "clearRect" ? "cleared" : store.fillStyle);
+        };
+      }
       if (name === "lineTo") return (x: number, y: number) => { tips.push([x, y]); };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
       if (name === "measureText") return () => ({ width: 10 });
@@ -34,6 +40,7 @@ function context() {
 
 beforeEach(() => {
   draws = 0;
+  starts = [];
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => context() as never);
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -105,12 +112,14 @@ describe("drawNow", () => {
     globe.destroy();
   });
 
-  it("paints the ground it is given, and only then", async () => {
+  // Chrome prints a cleared canvas as white, and the white shows at the edge
+  // even under a painted ground, so with one nothing is cleared.
+  it("paints the ground it is given instead of clearing the canvas", async () => {
     const globe = await mounted();
+    starts = [];
     globe.drawNow({ ground: "#0a0f1c" });
-    expect(grounds[0]).toBe("#0a0f1c");
     globe.drawNow();
-    expect(grounds).not.toContain("#0a0f1c");
+    expect(starts).toEqual(["#0a0f1c", "cleared"]);
     globe.destroy();
   });
 });
