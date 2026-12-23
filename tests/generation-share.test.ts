@@ -16,6 +16,7 @@ import {
   curtailmentShare,
   formatShare,
   hasIndependentGeneration,
+  rankByShare,
   shareUnavailable,
 } from "../src/lib/generation-share";
 import { parseEiaIsoRegion, parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../src/lib/eia-iso";
@@ -207,5 +208,25 @@ describe("formatShare", () => {
   it("uses two decimals below 1% so small shares do not collapse to 0%", () => {
     expect(formatShare(0.0007)).toBe("0.07%");
     expect(formatShare(0)).toBe("0.00%");
+  });
+});
+
+// The home page's "% of generation" list says its figures do not move with the
+// clock, but it was built from the regions curtailing at one hour: with the
+// feeds of December 2026 it showed no share at all for 15 hours of the day.
+describe("rankByShare", () => {
+  const independent = (totalTWh: number, generationTotalTWh: number, profile = new Array(24).fill(0)) =>
+    record({ generationBasis: "measured-independent", totalTWh, generationTotalTWh, profile });
+  const at = (id: string): Region => ({ ...REGION, id });
+
+  it("ranks every region that has a share, whatever its hours", () => {
+    const noonOnly = new Array(24).fill(0).map((_, h) => (h === 3 ? 1 : 0));
+    const ranked = rankByShare([at("low"), at("none"), at("noon"), at("zero"), at("circular")], {
+      low: independent(0.01, 1),
+      noon: independent(0.05, 1, noonOnly),
+      zero: independent(0, 1),
+      circular: record({ generationBasis: "derived-from-generation", totalTWh: 0.5, generationTotalTWh: 1 }),
+    });
+    expect(ranked.map(({ region, share }) => [region.id, share])).toEqual([["noon", 0.05], ["low", 0.01], ["zero", 0]]);
   });
 });

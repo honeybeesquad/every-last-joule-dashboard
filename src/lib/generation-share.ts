@@ -123,6 +123,23 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
   return describe("no-generation");
 }
 
+/**
+ * Every region that has an honest share, largest first. The share covers the
+ * whole 30 days, so no hour decides who is on the list: built from the regions
+ * curtailing at one hour, it was empty for 15 hours of the day.
+ */
+export function rankByShare(
+  regions: Region[],
+  regionData: Record<string, RegionData | undefined>,
+): Array<{ region: Region; share: number }> {
+  return regions
+    .flatMap((region) => {
+      const share = curtailmentShare(regionData[region.id]);
+      return share === null ? [] : [{ region, share }];
+    })
+    .sort((a, b) => b.share - a.share);
+}
+
 /** Format a 0..1 fraction as a percentage string. Two significant places below 1%. */
 export function formatShare(fraction: number): string {
   const pct = fraction * 100;
