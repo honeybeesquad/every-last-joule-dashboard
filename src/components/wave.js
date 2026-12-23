@@ -239,7 +239,7 @@ export function mountWave(host, { clock, profile, describe = (h) => `${waveTime(
 
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(redraw) : null;
   ro?.observe(host);
-  // 30 draws a second at most, which a drag or the 8x speed can ask for. And
+  // About 30 draws a second at most, which a drag or the 8x speed can ask for. And
   // scrolled away, the wave leaves the clock's ticks alone and catches up on
   // the way back.
   const drawSoon = atMostEvery(32, () => drawHour(clock.hour));

@@ -38,6 +38,11 @@ export function placeCard(point: Point | null, card: Size, area: Area, gap = 14)
   };
 }
 
+/** Whether a card placed there hides the point that opened it. */
+export function hides(at: { left: number; top: number }, card: Size, point: Point): boolean {
+  return point.x > at.left && point.x < at.left + card.width && point.y > at.top && point.y < at.top + card.height;
+}
+
 /**
  * At the side of the space away from the point, for the explorer on a phone
  * held sideways: the globe stands in the middle with room at both sides, and a
