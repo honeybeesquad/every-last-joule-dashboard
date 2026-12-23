@@ -17,6 +17,6 @@ The seven boards Simon approved for the C2 redesign, exported from the design ca
 - The figures are the 16 Dec 2026 09:00 UTC snapshot from everylastjoule.com, typed in by hand. The build computes them; copy none into code.
 - The globe in these pages is a stand-alone port of G1 written for the canvas, with a fixed sun and its own land lattice. Change `renderG1()` to match its settings (plan, section 1) rather than porting this one.
 - The pages load their fonts from Google Fonts; the site serves its own copies from `src/fonts/`.
-- The master is the design canvas in Simon's Claude account: https://claude.ai/artifact/QWcyksHV14RVipy87eDdUi
+- The master is the design canvas in Simon's Claude account, which only he can open: https://claude.ai/artifact/QWcyksHV14RVipy87eDdUi
 
 ![Home, desktop](home-desktop.jpg)
