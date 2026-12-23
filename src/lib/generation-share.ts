@@ -126,8 +126,8 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
 /**
  * Every region that has an honest share, largest first. The share covers the
  * whole 30 days, so no hour decides who is on the list. Built from the regions
- * curtailing at one hour, its top five was wrong for 12 hours of the day and
- * empty for three (production's feeds, 23 December 2026).
+ * curtailing at one hour, its top five was wrong for 12 hours of the day, and
+ * for two of them it was empty (production's feeds, 23 December 2026).
  */
 export function rankByShare(
   regions: Region[],
