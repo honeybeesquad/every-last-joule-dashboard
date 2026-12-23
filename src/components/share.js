@@ -21,6 +21,9 @@ const SHARE_ICON =
   `stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/>` +
   `<path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 
+/** Room for words in a post on X: 280 characters, less a space and the link, which counts as 23. */
+const POST_CHARS = 280 - 24;
+
 /** "09:00", from a fractional UTC hour. */
 export function hhmm(hour) {
   const h = ((hour % 24) + 24) % 24;
@@ -31,15 +34,17 @@ export function hhmm(hour) {
  * The words each panel shares. Figures arrive already formatted as the page
  * shows them, so the shared text never disagrees with the screen, and it
  * carries the page's own caveats: the hour, the time window, and which rows
- * are estimates.
+ * are estimates or come from a stale feed.
  *
  * @param {"coverage" | "now" | "largest"} kind
- * @param {{ pct?: string, gw?: string, hour?: number, mode?: string, byShare?: boolean,
- *   rows?: Array<{ name: string, value: string, estimated?: boolean }> }} figures
- *   `rows` are the list's own, in its order, with their units; `byShare` when
- *   it ranks by share of generation, a 30-day figure that no hour changes.
+ * @param {{ pct?: string, gw?: string, hour?: number, mode?: string, rankedByShare?: number,
+ *   rows?: Array<{ name: string, value: string, estimated?: boolean, stale?: boolean }> }} figures
+ *   `rows` are the list's own, in its order, with their units. When the list
+ *   ranks by share of generation, a 30-day figure that no hour changes,
+ *   `rankedByShare` is how many regions it ranks: far fewer than publish both
+ *   figures, so the sentence says out of how many.
  */
-export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", rows = [], byShare = false } = {}) {
+export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", rows = [], rankedByShare = 0 } = {}) {
   const at = `${hhmm(hour)} UTC`;
   const words = windowWords(mode);
   switch (kind) {
@@ -49,10 +54,17 @@ export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", 
       return `At ${at}: ${gw} GW ${words.now}`;
     case "largest": {
       if (!rows.length) return `Renewable curtailment by region at ${at}.`;
-      const top = rows.slice(0, 3).map((r) => `${r.name} ${r.value}${r.estimated ? " (est.)" : ""}`).join(", ");
-      return byShare
-        ? `Largest curtailment as a share of generation over the last 30 days, where grids publish both: ${top}.`
-        : `Largest curtailment at ${at}, ${words.by}: ${top}.`;
+      const lead = rankedByShare
+        ? `Largest curtailment as a share of generation over the last 30 days, among the ${rankedByShare} regions Every Last Joule can measure it for`
+        : `Largest curtailment at ${at}, ${words.by}`;
+      const top = rows.slice(0, 3).map((r) => {
+        const tags = [r.estimated && "est.", r.stale && "stale"].filter(Boolean).join(", ");
+        return `${r.name} ${r.value}${tags && ` (${tags})`}`;
+      });
+      // Three rows, or as many as fit a post beside its link.
+      const text = () => `${lead}: ${top.join(", ")}.`;
+      while (top.length > 1 && text().length > POST_CHARS) top.pop();
+      return text();
     }
     default:
       return "";
@@ -73,11 +85,11 @@ export function intentLinks({ text, url }) {
   };
 }
 
-/** "every-last-joule-252pct-2026-12-16-0900utc.png": the day it was saved, as the image's stamp has it, and the hour it shows. */
+/** "every-last-joule-252pct-0900utc-saved-2026-12-16.png": the hour it shows, and the day it was saved as its stamp has it. */
 export function imageFilename({ pct, date, hour }) {
   const n = String(pct).replace(/[^0-9.]/g, "") || "0";
   const d = [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((v) => String(v).padStart(2, "0")).join("-");
-  return `every-last-joule-${n}pct-${d}-${hhmm(hour).replace(":", "")}utc.png`;
+  return `every-last-joule-${n}pct-${hhmm(hour).replace(":", "")}utc-saved-${d}.png`;
 }
 
 /**

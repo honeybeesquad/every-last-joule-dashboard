@@ -822,7 +822,9 @@ function renderList({ stamp, railEntries }) {
     // omission would read as the latter. The ranked ones are the same at every
     // hour, as the note above the list says; the rest are the hour's largest.
     const ranked = shareRanking.slice(0, HOME_LIST_LIMIT);
-    topRows = ranked.map(({ region, share }) => ({ name: region.name, value: formatShare(share) }));
+    topRows = ranked.map(({ region, share }) => ({
+      name: region.name, value: formatShare(share), stale: quality(region).stale,
+    }));
     const withoutShareEntries = railEntries.filter(({ region }) => curtailmentShare(regionData[region.id]) === null);
     const unavailable = withoutShareEntries
       .sort((a, b) => b.gw - a.gw)
@@ -864,9 +866,10 @@ function renderList({ stamp, railEntries }) {
   }
 
   const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
-  topRows = rows.map(({ region, gw }) => ({
-    name: region.name, value: `${fmtGW(gw)} GW`, estimated: quality(region).bucket === "estimated",
-  }));
+  topRows = rows.map(({ region, gw }) => {
+    const { bucket, stale } = quality(region);
+    return { name: region.name, value: `${fmtGW(gw)} GW`, estimated: bucket === "estimated", stale };
+  });
   updateHomeList(listEl, rows.map(({ region, fuel, gw }, i) => ({
     rank: i + 1, region, fuel, ...quality(region), value: fmtGW(gw),
   })));
@@ -1053,7 +1056,7 @@ mountExplorer({
 /** The figures on screen, frozen, as Share this and Save image carry them. */
 function figuresToShare() {
   const { pct, gw, hour, activeMode } = shown;
-  return { pct, gw, hour, mode: activeMode, rows: topRows, byShare: units.value === "share" };
+  return { pct, gw, hour, mode: activeMode, rows: topRows, rankedByShare: units.value === "share" ? shareRanking.length : 0 };
 }
 // With the hashrate file lost there is no percentage to share; the page says why.
 document.querySelector(".c2-actions").hidden = shown.renewablePct === null;

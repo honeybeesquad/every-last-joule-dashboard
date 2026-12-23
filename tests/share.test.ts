@@ -46,20 +46,29 @@ describe("shareText", () => {
   });
 
   it("shares the list by share of generation when that is what it shows, without an hour", () => {
-    const rows = [{ name: "Kyushu Solar", value: "1.2%" }, { name: "Hokkaido Solar", value: "0.02%" }];
-    expect(shareText("largest", { hour: 9, rows, byShare: true })).toBe(
-      "Largest curtailment as a share of generation over the last 30 days, where grids publish both: Kyushu Solar 1.2%, Hokkaido Solar 0.02%.");
+    const rows = [{ name: "Kyushu Solar", value: "1.2%" }, { name: "Hokkaido Solar", value: "0.02%", stale: true }];
+    expect(shareText("largest", { hour: 9, rows, rankedByShare: 11 })).toBe(
+      "Largest curtailment as a share of generation over the last 30 days, among the 11 regions Every Last Joule can "
+      + "measure it for: Kyushu Solar 1.2%, Hokkaido Solar 0.02% (stale).");
   });
 
-  it("fits a post on X with its link, even with the longest region names", () => {
+  // A stale feed's last figures can be months old, and the page tags its rows.
+  it("carries the page's Stale tag", () => {
+    const rows = [{ name: "Victoria Wind", value: "1.9 GW", stale: true }, { name: "Xinjiang Solar", value: "1.2 GW", estimated: true, stale: true }];
+    expect(shareText("largest", { hour: 23, rows, mode: "last24h" })).toBe(
+      "Largest curtailment at 23:00 UTC, by the latest figures for each grid: Victoria Wind 1.9 GW (stale), Xinjiang Solar 1.2 GW (est., stale).");
+  });
+
+  it("fits a post on X with its link, by naming fewer regions where their names are long", () => {
     const LINK = 24; // X counts any link as 23, and a space goes before it
     const rows = [...REGIONS].sort((a, b) => b.name.length - a.name.length).slice(0, 3)
-      .map((region) => ({ name: region.name, value: "88.8 GW", estimated: true }));
+      .map((region) => ({ name: region.name, value: "88.8 GW", estimated: true, stale: true }));
     for (const mode of ["avg30d", "last24h"]) {
       for (const kind of ["coverage", "now", "largest"] as const) {
-        for (const byShare of [false, true]) {
-          const text = shareText(kind, { pct: "888%", gw: "88.8", hour: 23.9, mode, rows, byShare });
+        for (const rankedByShare of [0, 22]) {
+          const text = shareText(kind, { pct: "888%", gw: "88.8", hour: 23.9, mode, rows, rankedByShare });
           expect(text.length + LINK, text).toBeLessThanOrEqual(280);
+          if (kind === "largest") expect(text).toContain(rows[0].name);
         }
       }
     }
@@ -81,9 +90,9 @@ describe("links and file names", () => {
 
   it("names the saved image by figure, date and hour", () => {
     expect(imageFilename({ pct: "252%", date: new Date(2026, 11, 16, 9, 1), hour: 9 }))
-      .toBe("every-last-joule-252pct-2026-12-16-0900utc.png");
+      .toBe("every-last-joule-252pct-0900utc-saved-2026-12-16.png");
     // The local day, like the stamp: a New Zealand morning is still the day before in UTC.
-    expect(imageFilename({ pct: "252%", date: new Date(2026, 11, 17, 0, 30), hour: 9 })).toContain("-2026-12-17-");
+    expect(imageFilename({ pct: "252%", date: new Date(2026, 11, 17, 0, 30), hour: 9 })).toContain("-saved-2026-12-17.png");
     expect(hhmm(23.99)).toBe("23:59");
   });
 });
