@@ -571,7 +571,10 @@ finalizeRegionData(regionData, REGIONS);
     refreshedEl.replaceChildren(time, ` (${formatAge(ageHours)})`);
   }
   const notice = document.getElementById("data-stale-notice");
-  if (notice && stale) {
+  // With the stamp among the lost files its age is unknown, not old: the
+  // notice below says what did not load.
+  const stampLost = builtAt === null && failedFiles.some((entry) => entry.key === "buildInfo");
+  if (notice && stale && !stampLost) {
     notice.textContent = stamp && ageHours !== null
       ? `Stale data: last updated ${formatAge(ageHours)} (${stamp}). The site normally refreshes every few hours.`
       : "Stale data: this build carries no readable update time, so the figures may be out of date.";

@@ -57,7 +57,7 @@ import { FileAttachment } from "observablehq:stdlib";
 /**
  * @typedef {object} DataLoaderEntry
  * @property {string} key
- * @property {{json: () => Promise<any>}} file
+ * @property {{url: () => Promise<string>}} file
  * @property {string} label
  * @property {boolean} [embed]
  */
@@ -97,8 +97,8 @@ export const DATA_LOADERS = [
   { key: "chileWind",           file: FileAttachment("../data/chile-wind.json"),           label: "Chile Wind" },
   { key: "statics",             file: FileAttachment("../data/statics.json"),              label: "Static regions" },
   { key: "anchor",              file: FileAttachment("../data/anchor.json"),               label: "Anchor data" },
-  { key: "northSea",            file: FileAttachment("../data/north-sea.json"),            label: "North Sea" },
-  { key: "brazilNE",            file: FileAttachment("../data/brazil-ne.json"),            label: "Brazil North-East" },
+  { key: "northSea",            file: FileAttachment("../data/north-sea.json"),            label: "Great Britain" },
+  { key: "brazilNE",            file: FileAttachment("../data/brazil-ne.json"),            label: "Brazil" },
   { key: "ontario",             file: FileAttachment("../data/ontario.json"),              label: "Ontario" },
   { key: "alberta",             file: FileAttachment("../data/alberta.json"),              label: "Alberta" },
   { key: "ireland",             file: FileAttachment("../data/ireland.json"),              label: "Ireland" },
@@ -265,14 +265,21 @@ const STALL_MS = 10_000;
 
 class StalledError extends Error {}
 
+/** What Framework's own `file.json()` does, with a signal that can call it off. */
+async function fetchJson(file, signal) {
+  const response = await fetch(await file.url(), { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 /**
  * Fetch every entry in parallel and return a record keyed by `entry.key`.
  *
  * Each key travels with its own payload through the whole pipeline — there is
  * no second list to line up against — so the #203 rotation is not
- * representable here either. `entry.file.json()` is called synchronously
- * before the first `await`, so the fetches overlap exactly as the old
- * `Promise.all([...])` did; HTTP/2 multiplexes them.
+ * representable here either. Every request goes out before any answer is
+ * waited for, so the fetches overlap exactly as the old `Promise.all([...])`
+ * did; HTTP/2 multiplexes them.
  *
  * The page needs 150-odd files, and one lost request used to leave the visitor
  * on the loading screen for good. A file that fails is now requested up to
@@ -301,14 +308,21 @@ export async function loadDataFiles(entries, wrap, { onFail, retryWaitsMs = RETR
   function request(entry) {
     return new Promise((resolve, reject) => {
       const started = Date.now();
+      const calledOff = new AbortController();
       let timer;
       const check = () => {
         const left = lastArrival ? stallMs - (Date.now() - Math.max(started, lastArrival)) : stallMs;
-        if (left <= 0) reject(new StalledError(`${entry.label}: no reply`));
-        else timer = setTimeout(check, left);
+        if (left > 0) {
+          timer = setTimeout(check, left);
+          return;
+        }
+        reject(new StalledError(`${entry.label}: no reply`));
+        // Chrome and Firefox hold a second request for a file behind an
+        // unfinished first one, so the retry is never sent unless this one ends.
+        calledOff.abort();
       };
       timer = setTimeout(check, stallMs);
-      entry.file.json().then(
+      fetchJson(entry.file, calledOff.signal).then(
         (payload) => {
           clearTimeout(timer);
           lastArrival = Date.now();
