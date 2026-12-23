@@ -28,6 +28,9 @@ export const SITE_NAV: readonly NavLink[] = [
   { key: "about", label: "About", path: "/about" },
 ];
 
+/** Zenodo's DOI for the dataset as a whole: it always leads to the latest release. From dataset/CITATION.cff. */
+export const DATASET_CONCEPT_DOI = "10.5281/zenodo.19835411";
+
 /** The dataset version shown in the DOI pill, and where it links. */
 export interface DatasetVersion {
   version: string;

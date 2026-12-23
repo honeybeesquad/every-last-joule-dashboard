@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  DATASET_CONCEPT_DOI,
   SITE_NAV, currentNavKey, datasetVersionFromCitation, menuButtonHTML, navLinksHTML, siteHeaderHTML,
 } from "../src/lib/site-header";
 
@@ -74,6 +75,13 @@ describe("the doc pages' header", () => {
     expect(button.getAttribute("aria-controls")).toBe("app-nav");
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(button.getAttribute("aria-label")).toBe("Menu");
+  });
+});
+
+describe("the dataset's concept DOI", () => {
+  it("is the one dataset/CITATION.cff gives, so the links still work without a version", () => {
+    const cff = readFileSync(join(__dirname, "..", "dataset", "CITATION.cff"), "utf8");
+    expect(cff).toMatch(new RegExp(`value: "${DATASET_CONCEPT_DOI}"\\s*\\n\\s*description: "Zenodo concept DOI`));
   });
 });
 

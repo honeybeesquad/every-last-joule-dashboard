@@ -1,7 +1,8 @@
 export function mountModeToggle(container, { initial = "avg30d", onChange }) {
   const modes = [
     ["avg30d", "30-day avg", "Average of each hour over the last 30 days"],
-    ["last24h", "Last 24 h", "The last 24 hours as measured"],
+    // See src/lib/window-words.ts for what this window holds.
+    ["last24h", "Latest day", "The latest full UTC day for grids that publish one, the 30-day average for the rest"],
   ];
   let active = initial;
 

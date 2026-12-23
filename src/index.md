@@ -22,7 +22,8 @@ import { mountModeToggle } from "./components/mode-toggle.js";
 import { mountUnitsToggle } from "./components/units-toggle.js";
 import { mountSiteChrome } from "./components/site-chrome.js";
 import { mountExplorer } from "./components/explorer.js";
-import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
+import { DATASET_CONCEPT_DOI, navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
+import { windowWords } from "./lib/window-words.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
 import { hhmm, imageFilename, mountSaveImage, mountShare, openSharedPanel, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
 import { composePost } from "./components/share-image.js";
@@ -101,7 +102,11 @@ const TIER_COUNTS = REGIONS.reduce((counts, region) => {
 }, { measured: 0, anchored: 0, estimated: 0 });
 const esc = (value) =>
   String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const DATASET = feeds.zenodoVersion;
+// Without its version file the dataset's links go to the concept DOI, which
+// always leads to the latest release, and the release number is left out.
+const DATASET = feeds.zenodoVersion?.recordUrl
+  ? feeds.zenodoVersion
+  : { version: null, doi: DATASET_CONCEPT_DOI, recordUrl: `https://doi.org/${DATASET_CONCEPT_DOI}` };
 const FIND_CHIPS = ["ercot-west-wind", "caiso-solar", "aemo-sa-wind", "new-zealand-hydro"]
   .map((id) => REGIONS.find((region) => region.id === id))
   .filter(Boolean);
@@ -135,7 +140,7 @@ document.getElementById("app-root").innerHTML = `
         </div>
         <div class="c2-hero-copy">
           <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
-          <p class="c2-lead">of the Bitcoin network could run on renewable energy that grids wasted on an average day.</p>
+          <p class="c2-lead" id="hero-lead">${windowWords().lead}</p>
           <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: what operators publish.</b></p>
           <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
           <p class="data-stale-notice c2-stale" id="data-missing-notice" role="status" hidden></p>
@@ -224,7 +229,7 @@ document.getElementById("app-root").innerHTML = `
               <div><dt>Measured</dt><dd>${TIER_COUNTS.measured}</dd></div>
               <div><dt>Anchored</dt><dd>${TIER_COUNTS.anchored}</dd></div>
               <div><dt>Estimated</dt><dd>${TIER_COUNTS.estimated}</dd></div>
-              <div><dt>Latest release</dt><dd>v${esc(DATASET.version)}</dd></div>
+              ${DATASET.version ? `<div><dt>Latest release</dt><dd>v${esc(DATASET.version)}</dd></div>` : ""}
             </dl>
           </div>
           <form class="c2-find" id="find-grid" role="search" novalidate>
@@ -648,12 +653,6 @@ const mode = typeof Mutable === "function" ? Mutable("avg30d") : { value: "avg30
 // "absolute" (GW) | "share" (% of measured generation). See units-toggle.js.
 const units = { value: "absolute" };
 
-// The hero caption and the timeline label name the time window.
-const MODE_WORDS = {
-  avg30d: { long: "30-day average", short: "30-day avg" },
-  last24h: { long: "last 24 hours", short: "last 24 h" },
-};
-
 // Display format: 2 decimals for sub-GW values so small-grid regions
 // don't collapse to "0.0 GW" (e.g. Peru 0.02, Baltics 0.02, NYISO 0.03).
 // 1 decimal for values ≥ 1 GW where that granularity matters less.
@@ -674,11 +673,6 @@ function dayProfile(activeMode) {
   }
   return dayProfiles.get(activeMode);
 }
-
-const GW_WORDS = {
-  avg30d: "of renewable electricity turned away, on the 30-day average for this hour.",
-  last24h: "of renewable electricity turned away at this hour, over the last 24 hours.",
-};
 
 // Everything the panels show at an hour, worked out once for all of them.
 function figuresAt(hour) {
@@ -753,11 +747,12 @@ function announceAtRest(id) {
 
 // 01, night: the headline number and the lines round the globe.
 function renderHero({ stamp, activeMode, pct, renewableEHs, hashrateEHps }) {
-  const words = MODE_WORDS[activeMode] ?? MODE_WORDS.avg30d;
+  const words = windowWords(activeMode);
   announceAtRest("pct-readout");
   write("pct-readout", pct);
   write("hero-time", stamp);
-  write("figure-caption", `Curtailment by region at ${stamp}, ${words.long}. Pillar length scales with the square root of GW.`);
+  write("hero-lead", words.lead);
+  write("figure-caption", `Curtailment by region at ${stamp}, ${words.caption}. Pillar length scales with the square root of GW.`);
   write("hashrate-readout", hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`);
   write("supportable-readout", `${fmtEHs(renewableEHs)} EH/s`);
 }
@@ -769,7 +764,7 @@ function renderNow({ stamp, activeMode, gw, railEntries }) {
   announceAtRest("gw-readout");
   write("gw-number", gw);
   // "30-day" stays on one line.
-  write("gw-words", (GW_WORDS[activeMode] ?? GW_WORDS.avg30d)
+  write("gw-words", windowWords(activeMode).now
     .replace("30-day", '<span class="c2-nowrap">30-day</span>'), { html: true });
 
   const fuelGW = Object.fromEntries(FUEL_ORDER.map((fuel) => [fuel, 0]));
