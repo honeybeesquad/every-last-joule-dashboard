@@ -35,8 +35,8 @@ import { qualityBucket } from "./lib/region-quality.js";
 import { aggregateAtHour, ASIC_JPER_TH, ehsFromGW } from "./lib/calc.js";
 import { REGIONS } from "./lib/regions.js";
 import { DATA_LOADERS, loadDataFiles, missingFilesNotice } from "./lib/data-loaders.js";
-import { FUEL_ORDER, FUEL_LABEL, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
-import { curtailmentShare, shareUnavailable, formatShare } from "./lib/generation-share.js";
+import { FUEL_ORDER, FUEL_LABEL, dominantFuel, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
+import { curtailmentShare, shareUnavailable, formatShare, rankByShare } from "./lib/generation-share.js";
 import { splitRegion } from "./lib/split-region.js";
 import { finalizeRegionData } from "./lib/region-data-finalize.js";
 import { countPublishedWasteRegions } from "./lib/waste-status.js";
@@ -201,7 +201,7 @@ document.getElementById("app-root").innerHTML = `
     <section class="c2-panel c2-cyan" id="largest" aria-labelledby="hotspots-title">
       <div class="c2-wrap">
         <div class="c2-row c2-label-row">
-          <h2 class="c2-label" id="hotspots-title">03 · Largest at <span id="rail-time">—</span></h2>
+          <h2 class="c2-label" id="hotspots-title">03 · Largest <span id="rail-time">—</span></h2>
           ${shareButtonHTML({ kind: "largest", tone: "night-cyan" })}
         </div>
         <p class="c2-units-note" id="hotspot-units-note" hidden></p>
@@ -783,12 +783,13 @@ function renderNow({ stamp, activeMode, gw, railEntries }) {
     `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`);
 }
 
-// 03, cyan: the largest regions at this hour.
+// 03, cyan: the largest regions at this hour, or by share of what they generated.
+const shareRanking = rankByShare(REGIONS, regionData);
 // The list's first rows as it last drew them, for its Share this.
 let topRows = [];
 function renderList({ stamp, railEntries }) {
-  write("rail-time", stamp);
   const shareView = units.value === "share";
+  write("rail-time", shareView ? "share over 30 days" : `at ${stamp}`);
 
   // The share view answers a different question from the rest of the page, so
   // it says so rather than silently re-labelling the figures above it. The
@@ -818,26 +819,24 @@ function renderList({ stamp, railEntries }) {
     // view. Regions whose share would be circular or undenominated are NOT
     // dropped: they are listed below the ranked ones with the reason, because
     // "no honest share" and "no curtailment" are different facts and an
-    // omission would read as the latter.
-    const scored = railEntries.map((entry) => ({
-      ...entry,
-      share: curtailmentShare(regionData[entry.region.id]),
-    }));
-    const ranked = scored
-      .filter((e) => e.share !== null)
-      .sort((a, b) => b.share - a.share)
-      .slice(0, HOME_LIST_LIMIT);
+    // omission would read as the latter. The ranked ones are the same at every
+    // hour, as the note above the list says; the rest are the hour's largest.
+    const ranked = shareRanking.slice(0, HOME_LIST_LIMIT);
     topRows = ranked.map(({ region, share }) => ({ name: region.name, value: formatShare(share) }));
-    const withoutShareEntries = scored.filter((e) => e.share === null);
+    const withoutShareEntries = railEntries.filter(({ region }) => curtailmentShare(regionData[region.id]) === null);
     const unavailable = withoutShareEntries
       .sort((a, b) => b.gw - a.gw)
       .slice(0, HOME_LIST_LIMIT);
 
     updateHomeList(listEl, [
-      ...ranked.map(({ region, fuel, share, gw }, i) => ({
-        rank: i + 1, region, fuel, ...quality(region),
-        value: formatShare(share), unit: "", title: `${fmtGW(gw)} GW at this hour`,
-      })),
+      ...ranked.map(({ region, share }, i) => {
+        const { totalTWh, generationTotalTWh } = regionData[region.id];
+        return {
+          rank: i + 1, region, fuel: dominantFuel(region, regionData[region.id]), ...quality(region),
+          value: formatShare(share), unit: "",
+          title: `${(totalTWh * 1000).toFixed(2)} of ${(generationTotalTWh * 1000).toFixed(0)} GWh over 30 days`,
+        };
+      }),
       ...(unavailable.length
         ? [
             {
@@ -858,10 +857,9 @@ function renderList({ stamp, railEntries }) {
         : []),
     ]);
 
-    const scoredTotal = scored.filter((e) => e.share !== null).length;
-    setText(moreEl, scoredTotal > ranked.length
-      ? `${ranked.length} of ${scoredTotal} with a measured share`
-      : `${scoredTotal} with a measured share`);
+    setText(moreEl, shareRanking.length > ranked.length
+      ? `${ranked.length} of ${shareRanking.length} with a measured share`
+      : `${shareRanking.length} with a measured share`);
     return;
   }
 
