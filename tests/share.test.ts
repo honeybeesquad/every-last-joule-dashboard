@@ -50,6 +50,8 @@ describe("shareText", () => {
     expect(shareText("largest", { hour: 9, rows, rankedByShare: 11 })).toBe(
       "Largest curtailment as a share of generation over the last 30 days, among the 11 regions Every Last Joule can "
       + "measure it for: Kyushu Solar 1.2%, Hokkaido Solar 0.02% (stale).");
+    expect(shareText("largest", { hour: 9, rows: rows.slice(0, 1), rankedByShare: 1 })).toContain(
+      "over the last 30 days, in the one region Every Last Joule can measure it for: Kyushu Solar 1.2%.");
   });
 
   // A stale feed's last figures can be months old, and the page tags its rows.

@@ -55,7 +55,8 @@ export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", 
     case "largest": {
       if (!rows.length) return `Renewable curtailment by region at ${at}.`;
       const lead = rankedByShare
-        ? `Largest curtailment as a share of generation over the last 30 days, among the ${rankedByShare} regions Every Last Joule can measure it for`
+        ? `Largest curtailment as a share of generation over the last 30 days, ${
+          rankedByShare === 1 ? "in the one region" : `among the ${rankedByShare} regions`} Every Last Joule can measure it for`
         : `Largest curtailment at ${at}, ${words.by}`;
       const top = rows.slice(0, 3).map((r) => {
         const tags = [r.estimated && "est.", r.stale && "stale"].filter(Boolean).join(", ");
