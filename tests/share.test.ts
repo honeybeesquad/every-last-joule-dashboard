@@ -80,8 +80,10 @@ describe("links and file names", () => {
   });
 
   it("names the saved image by figure, date and hour", () => {
-    expect(imageFilename({ pct: "252%", date: new Date("2026-12-16T09:01:00Z"), hour: 9 }))
+    expect(imageFilename({ pct: "252%", date: new Date(2026, 11, 16, 9, 1), hour: 9 }))
       .toBe("every-last-joule-252pct-2026-12-16-0900utc.png");
+    // The local day, like the stamp: a New Zealand morning is still the day before in UTC.
+    expect(imageFilename({ pct: "252%", date: new Date(2026, 11, 17, 0, 30), hour: 9 })).toContain("-2026-12-17-");
     expect(hhmm(23.99)).toBe("23:59");
   });
 });

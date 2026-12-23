@@ -73,10 +73,10 @@ export function intentLinks({ text, url }) {
   };
 }
 
-/** "every-last-joule-252pct-2026-12-16-0900utc.png" */
+/** "every-last-joule-252pct-2026-12-16-0900utc.png": the day it was saved, as the image's stamp has it, and the hour it shows. */
 export function imageFilename({ pct, date, hour }) {
   const n = String(pct).replace(/[^0-9.]/g, "") || "0";
-  const d = date.toISOString().slice(0, 10);
+  const d = [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((v) => String(v).padStart(2, "0")).join("-");
   return `every-last-joule-${n}pct-${d}-${hhmm(hour).replace(":", "")}utc.png`;
 }
 
