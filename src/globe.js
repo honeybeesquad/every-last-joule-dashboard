@@ -966,10 +966,13 @@ export async function mountGlobe(canvas, initial) {
 
     ctx.save();
     ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
+    // Painted instead of cleared, not after it: on paper the cleared white
+    // would still show as a grey line round the canvas.
     if (ground) {
       ctx.fillStyle = ground;
       ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
     }
 
     // --- Sphere: outer halo, lit body, shadow, then land, then rim. ---
