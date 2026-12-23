@@ -53,6 +53,31 @@ describe("where the region card goes", () => {
     expect(box()).toEqual({ left: 8, top: 20 });
   });
 
+  // The side of the globe is only free in a wide window: at 320x454 a card put
+  // there covered the pillar that was tapped.
+  it("goes over or under the pillar in a small upright window, however low it is", () => {
+    setWindow(320, 454);
+    document.body.innerHTML = `<div class="is-exploring"><div class="explorer-bar"></div></div>`;
+    document.querySelector(".explorer-bar")!.getBoundingClientRect = () => ({ top: 390 }) as DOMRect;
+    const { tooltip, region, box } = setup(180);
+    tooltip.show(region, { clientX: 200, clientY: 150 });
+    expect(box().top).toBeGreaterThan(150);
+  });
+
+  // An iPhone SE: above the play bar there is no room for a card clear of a
+  // pillar near the middle of the globe, and there is over it.
+  it("goes over the play bar when only that keeps the tapped pillar in view", () => {
+    setWindow(375, 553);
+    document.body.innerHTML = `<div class="is-exploring"><div class="explorer-bar"></div></div>`;
+    document.querySelector(".explorer-bar")!.getBoundingClientRect = () => ({ top: 489 }) as DOMRect;
+    const { tooltip, region, box } = setup(240);
+    tooltip.show(region, { clientX: 190, clientY: 245 });
+    expect(box().top).toBe(259);
+    // Near the bottom it goes over the pillar, and the bar stays clear.
+    tooltip.show(region, { clientX: 190, clientY: 400 });
+    expect(box().top).toBe(146);
+  });
+
   it("moves back inside when the phone is turned", () => {
     setWindow(390, 664);
     const { tooltip, region, box } = setup(240);

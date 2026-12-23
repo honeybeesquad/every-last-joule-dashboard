@@ -3,7 +3,7 @@ import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
-import { dockCard, placeCard } from "../lib/card-position.js";
+import { dockCard, hides, placeCard } from "../lib/card-position.js";
 import { atMostEvery } from "../lib/pacing.js";
 import { setText } from "../lib/set-text.js";
 
@@ -232,32 +232,38 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     }
   }
 
+  // A phone on its side: the stylesheet's low-window layout, by the same sizes.
+  const isLowWindow = () => window.innerWidth >= 560 && window.innerHeight <= 500;
+
   // The card's own size is measured, not assumed: a long note makes it half as
   // tall again. The space it may use is the window, less the margins the
   // stylesheet keeps in scroll-margin (which carry the phone's notch and home
-  // bar, readable only from CSS), less the explorer's play bar when the card
-  // still fits above it.
-  const LOW_WINDOW_PX = 500; // a phone on its side; the stylesheet's low-window layout
+  // bar, readable only from CSS). In the explorer it stays clear of the play
+  // bar where it fits above it, unless that would hide the pillar that was
+  // tapped and going over the bar would not, as on a small phone.
   let lastAnchor = null;
   function positionAnchor(anchor) {
     lastAnchor = anchor ?? null;
     const style = getComputedStyle(el);
     const edge = (side) => Number.parseFloat(style[`scrollMargin${side}`]) || 8;
     const card = { width: el.offsetWidth, height: el.offsetHeight };
-    const area = {
+    const whole = {
       left: edge("Left"),
       top: edge("Top"),
       right: window.innerWidth - edge("Right"),
       bottom: window.innerHeight - edge("Bottom"),
     };
     const bar = document.querySelector(".is-exploring .explorer-bar")?.getBoundingClientRect();
-    if (bar && bar.top - 8 - area.top >= card.height) area.bottom = Math.min(area.bottom, bar.top - 8);
+    const fitsAboveBar = bar && bar.top - 8 - whole.top >= card.height;
+    const area = fitsAboveBar ? { ...whole, bottom: Math.min(whole.bottom, bar.top - 8) } : whole;
     const point = anchor ? { x: anchor.clientX, y: anchor.clientY } : null;
-    const { left, top } = bar && point && window.innerHeight <= LOW_WINDOW_PX
-      ? dockCard(point, card, area)
-      : placeCard(point, card, area);
-    el.style.left = `${Math.round(left)}px`;
-    el.style.top = `${Math.round(top)}px`;
+    let at = bar && point && isLowWindow() ? dockCard(point, card, area) : placeCard(point, card, area);
+    if (fitsAboveBar && point && hides(at, card, point)) {
+      const overBar = placeCard(point, card, whole);
+      if (!hides(overBar, card, point)) at = overBar;
+    }
+    el.style.left = `${Math.round(at.left)}px`;
+    el.style.top = `${Math.round(at.top)}px`;
   }
   // A turned phone moves the window's edges, and can change the card's width a
   // moment later: keep the card inside through both.

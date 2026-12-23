@@ -33,7 +33,13 @@
       ]
     },
     {
-      "source": "/(_file|_import|_node|_npm|_observablehq|fonts)/(.*)",
+      "source": "/_file/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=2592000" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=2592000" }
       ]

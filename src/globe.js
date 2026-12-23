@@ -29,7 +29,8 @@ const landDotsByStep = new Map();
 async function fetchTopology(url) {
   for (let tries = 1; ; tries++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout?.(10_000) });
+      // A repeat goes past the browser's cache, which can hold the failed reply.
+      const response = await fetch(url, { signal: AbortSignal.timeout?.(10_000), cache: tries > 1 ? "reload" : "default" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
@@ -1584,6 +1585,14 @@ export async function mountGlobe(canvas, initial) {
         return;
       }
       render();
+    },
+    /** Draw the hour it is on even while scrolled away: for a printed page, or a saved image. */
+    drawNow() {
+      const onScreen = visible;
+      visible = true;
+      render();
+      visible = onScreen;
+      dirty = false;
     },
     /** Enter or leave the phone explorer (src/components/explorer.js). */
     setExplorer(on) {

@@ -909,7 +909,6 @@ for (const panel of panels) {
     if (onScreen) renderPanels();
   });
 }
-window.addEventListener("beforeprint", refreshPanels);
 // Every figure is in place before the page is first painted, while the globe is
 // still being made, so nothing moves as the loading screen fades.
 renderPanels({ all: true });
@@ -1018,6 +1017,13 @@ globe = await mountGlobe(canvas, {
 });
 canvas.hidden = false;
 document.getElementById("globe-placeholder")?.remove();
+
+// A printed page holds one moment, so whatever is scrolled away catches up first.
+window.addEventListener("beforeprint", () => {
+  refreshPanels();
+  wave.update();
+  globe.drawNow();
+});
 
 // "Explore the globe" opens it full screen, with its own play button and
 // scrubber (src/components/explorer.js). On phones the inline globe keeps
