@@ -24,7 +24,7 @@ import { mountSiteChrome } from "./components/site-chrome.js";
 import { mountExplorer } from "./components/explorer.js";
 import { navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
-import { figureDate, hhmm, imageFilename, mountSaveImage, mountShare, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
+import { hhmm, imageFilename, mountSaveImage, mountShare, openSharedPanel, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
 import { composePost } from "./components/share-image.js";
 import { atMostEvery, watchOnScreen } from "./lib/pacing.js";
 import { setText } from "./lib/set-text.js";
@@ -1049,7 +1049,11 @@ mountExplorer({
 function figuresToShare() {
   const { pct, gw, hour, activeMode, railEntries } = shown;
   const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, 3)
-    .map((entry) => ({ name: entry.region.name, value: fmtGW(entry.gw) }));
+    .map(({ region, gw: value }) => ({
+      name: region.name,
+      value: fmtGW(value),
+      estimated: qualityBucket(region, regionData[region.id]) === "estimated",
+    }));
   return { pct, gw, hour, mode: activeMode, rows };
 }
 // With the hashrate file lost there is no percentage to share; the page says why.
@@ -1073,14 +1077,14 @@ mountSaveImage(document.getElementById("save-image"), {
     // Freeze the figures at the click: the clock may be playing while the
     // image draws, and the image, its file name and its text must agree.
     const snap = figuresToShare();
-    const date = figureDate(new Date(), snap.hour, snap.mode);
+    const date = new Date(); // the day it was saved: neither window holds one day's figures
     const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const image = await composePost({
       pct: snap.pct,
       stamp: `${day} · ${hhmm(snap.hour)} UTC`,
-      lead: "of the Bitcoin network could run on renewable energy that grids wasted on an average day.",
+      lead: windowWords(snap.mode).lead,
       gw: snap.gw,
-      gwWords: GW_WORDS[snap.mode] ?? GW_WORDS.avg30d,
+      gwWords: windowWords(snap.mode).now,
       globe: document.getElementById("globe-canvas"),
       mark: document.querySelector(".c2-header .app-mark"),
     });
@@ -1114,6 +1118,8 @@ findForm.addEventListener("submit", (event) => {
 });
 
 // Dismiss the loading screen now that the globe and all data are ready.
+// Everything is drawn: a shared link can go to its panel, behind the loading screen.
+openSharedPanel();
 const pageLoader = document.getElementById("page-loader");
 if (pageLoader) {
   pageLoader.classList.add("is-fading");

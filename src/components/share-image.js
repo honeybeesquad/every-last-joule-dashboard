@@ -144,10 +144,17 @@ export async function composePost({ pct, stamp, lead, gw, gwWords, globe = null,
   ctx.fillText("GW", X - 4 + numW + 8, base);
   const unitW = ctx.measureText("GW").width;
   const textX = X + numW + unitW + 44;
-  ctx.font = `800 32px ${display}`;
   spacing(ctx, -0.3);
-  const lines = wrapLines(gwWords, W - X - textX, (t) => ctx.measureText(t).width);
-  lines.forEach((line, i) => ctx.fillText(line, textX, base - 6 - (lines.length - 1 - i) * 37));
+  // Four lines fit beside the figure. The latest-day window's words are the
+  // longer ones, so their type steps down until they do.
+  let size = 32, lines;
+  for (; ; size -= 2) {
+    ctx.font = `800 ${size}px ${display}`;
+    lines = wrapLines(gwWords, W - X - textX, (t) => ctx.measureText(t).width);
+    if (lines.length <= 4 || size <= 20) break;
+  }
+  const step = Math.round(size * 1.16);
+  lines.forEach((line, i) => ctx.fillText(line, textX, base - 6 - (lines.length - 1 - i) * step));
 
   // The site's address and the caveat.
   const foot = H - 42;

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { figureDate, hasShareSheet, hhmm, imageFilename, intentLinks, mountSaveImage, mountShare, shareText, shareUrl } from "../src/components/share.js";
+import {
+  hasShareSheet, hhmm, imageFilename, intentLinks, mountSaveImage, mountShare, openSharedPanel, shareText, shareUrl,
+} from "../src/components/share.js";
 import { wrapLines } from "../src/components/share-image.js";
 
 // Share this and Save image on the C2 home page
@@ -15,16 +17,24 @@ describe("shareText", () => {
 
   it("says which hour and which time window the GW figure is", () => {
     expect(shareText("now", { gw: "39.7", hour: 9 })).toBe(
-      "39.7 GW of renewable electricity turned away at 09:00 UTC, on the 30-day average for that hour.");
+      "At 09:00 UTC: 39.7 GW of renewable electricity turned away, on the 30-day average for this hour.");
     expect(shareText("now", { gw: "41.2", hour: 9.5, mode: "last24h" })).toBe(
-      "41.2 GW of renewable electricity turned away at 09:30 UTC, over the last 24 hours.");
+      "At 09:30 UTC: 41.2 GW of renewable electricity turned away at this hour, on the latest full day for grids that "
+      + "publish one and the 30-day average for the rest.");
   });
 
-  it("names up to three of the largest regions", () => {
-    const rows = [{ name: "Xinjiang Solar", value: "3.3" }, { name: "Inner Mongolia Wind", value: "2.7" },
+  it("doesn't call the latest-day window an average day, or the last 24 hours", () => {
+    for (const kind of ["coverage", "now"] as const) {
+      const text = shareText(kind, { pct: "253%", gw: "41.2", hour: 9, mode: "last24h" });
+      expect(text).not.toMatch(/average day|24 hours/);
+    }
+  });
+
+  it("names up to three of the largest regions, and says which are estimates", () => {
+    const rows = [{ name: "Xinjiang Solar", value: "3.3", estimated: true }, { name: "Inner Mongolia Wind", value: "2.7", estimated: true },
       { name: "SPP Wind", value: "1.9" }, { name: "Paraguay", value: "1.6" }];
     expect(shareText("largest", { hour: 9, rows })).toBe(
-      "Largest curtailment at 09:00 UTC: Xinjiang Solar 3.3 GW, Inner Mongolia Wind 2.7 GW, SPP Wind 1.9 GW.");
+      "Largest curtailment at 09:00 UTC: Xinjiang Solar 3.3 GW (est.), Inner Mongolia Wind 2.7 GW (est.), SPP Wind 1.9 GW.");
     expect(shareText("largest", { hour: 9, rows: [] })).toBe("Renewable curtailment by region at 09:00 UTC.");
   });
 });
@@ -49,14 +59,18 @@ describe("links and file names", () => {
   });
 });
 
-describe("figureDate", () => {
-  const now = new Date("2026-12-17T05:20:00Z");
-  it("stamps a 30-day average with the day it was saved", () => {
-    expect(figureDate(now, 18, "avg30d")).toBe(now);
+describe("openSharedPanel", () => {
+  it("goes to the panel a shared link names, once it is drawn", () => {
+    document.body.innerHTML = `<section id="now"></section>`;
+    const scroll = vi.fn();
+    document.getElementById("now")!.scrollIntoView = scroll;
+    expect(openSharedPanel("#now")).toBe(document.getElementById("now"));
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
-  it("puts a later hour in the last-24-hours window on yesterday", () => {
-    expect(figureDate(now, 18, "last24h").toISOString().slice(0, 10)).toBe("2026-12-16");
-    expect(figureDate(now, 5, "last24h").toISOString().slice(0, 10)).toBe("2026-12-17");
+
+  it("stays at the top without an anchor, or with one the page doesn't have", () => {
+    document.body.innerHTML = "";
+    for (const hash of ["", "#", "#nowhere", "#%E0%A4%A", "#a b<i>"]) expect(openSharedPanel(hash)).toBeNull();
   });
 });
 

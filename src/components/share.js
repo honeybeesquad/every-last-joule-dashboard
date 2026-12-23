@@ -14,6 +14,8 @@
  * The text builders and URL helpers are pure, and tested in tests/share.test.ts.
  */
 
+import { windowWords } from "../lib/window-words.js";
+
 const SHARE_ICON =
   `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" ` +
   `stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/>` +
@@ -27,23 +29,25 @@ export function hhmm(hour) {
 
 /**
  * The words each panel shares. Figures arrive already formatted as the page
- * shows them, so the shared text never disagrees with the screen.
+ * shows them, so the shared text never disagrees with the screen, and it
+ * carries the page's own caveats: which time window, and which rows are
+ * estimates.
  *
  * @param {"coverage" | "now" | "largest"} kind
  * @param {{ pct?: string, gw?: string, hour?: number, mode?: string,
- *   rows?: Array<{ name: string, value: string }> }} figures
+ *   rows?: Array<{ name: string, value: string, estimated?: boolean }> }} figures
  */
 export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", rows = [] } = {}) {
   const at = `${hhmm(hour)} UTC`;
-  const window = mode === "last24h" ? "over the last 24 hours" : "on the 30-day average for that hour";
   switch (kind) {
     case "coverage":
-      return `${pct} of the Bitcoin network could run on renewable energy that grids wasted on an average day.`;
+      return `${pct} ${windowWords(mode).lead}`;
     case "now":
-      return `${gw} GW of renewable electricity turned away at ${at}, ${window}.`;
+      return `At ${at}: ${gw} GW ${windowWords(mode).now}`;
     case "largest":
       return rows.length
-        ? `Largest curtailment at ${at}: ${rows.slice(0, 3).map((r) => `${r.name} ${r.value} GW`).join(", ")}.`
+        ? `Largest curtailment at ${at}: ${rows.slice(0, 3)
+          .map((r) => `${r.name} ${r.value} GW${r.estimated ? " (est.)" : ""}`).join(", ")}.`
         : `Renewable curtailment by region at ${at}.`;
     default:
       return "";
@@ -72,14 +76,15 @@ export function imageFilename({ pct, date, hour }) {
 }
 
 /**
- * The day a figure belongs to, for the image's stamp and file name. A 30-day
- * average is stamped with the day it was saved. In the last-24-hours window
- * an hour later than the current one is yesterday's.
+ * Take a visitor who followed a shared link (/#now, /#largest) to its panel.
+ * The browser looks for the anchor as the page opens, before the page's script
+ * has drawn the panels, finds nothing and stays at the top. Call this once they
+ * are drawn. Returns the panel, or null.
  */
-export function figureDate(now, hour, mode = "avg30d") {
-  if (mode !== "last24h") return now;
-  const nowHour = now.getUTCHours() + now.getUTCMinutes() / 60;
-  return hour > nowHour ? new Date(now.getTime() - 86_400_000) : now;
+export function openSharedPanel(hash = window.location.hash, doc = document) {
+  const panel = hash.length > 1 ? doc.getElementById(hash.slice(1)) : null;
+  panel?.scrollIntoView();
+  return panel;
 }
 
 /** The visitor closed the share sheet: not a failure. */
