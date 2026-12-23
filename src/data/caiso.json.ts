@@ -233,7 +233,7 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
   return buildCaisoMeasuredRegions(days);
 }
 
-const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
+export const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
   try {
     return await fetchCaisoDailyReports();
   } catch (err) {

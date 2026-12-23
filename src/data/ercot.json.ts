@@ -127,7 +127,7 @@ async function fetchFueltype(apiKey: string, fueltype: "WND" | "SUN"): Promise<E
   return fetchEia(`${API_BASE}?${params.toString()}`);
 }
 
-const run = async (): Promise<Record<"ercot-east-wind" | "ercot-east-solar" | "ercot-west-wind" | "ercot-west-solar", RegionData>> => {
+export const run = async (): Promise<Record<"ercot-east-wind" | "ercot-east-solar" | "ercot-west-wind" | "ercot-west-solar", RegionData>> => {
   const apiKey = process.env.EIA_API_KEY;
   if (!apiKey) throw new Error("EIA_API_KEY not set");
   const [wind, solar] = await Promise.all([

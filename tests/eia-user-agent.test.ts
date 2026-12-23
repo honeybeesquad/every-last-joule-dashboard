@@ -1,13 +1,15 @@
 /**
  * The EIA refuses Node's default User-Agent, "node". From 18 to 23 December
  * 2026 it answered every request from the build with 403 and an "Access Denied"
- * page, whatever the key, and 64 US regions kept their figures of the 18th.
+ * page, with the old key and a new one, and 64 US regions kept their figures of the 18th.
  * Every EIA request therefore names the site.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { run as runCaiso } from "../src/data/caiso.json";
+import { run as runErcot } from "../src/data/ercot.json";
 import { buildEiaIsoRegion, buildEiaIsoRegionPerFuel, fetchEia, type EiaIsoConfig } from "../src/lib/eia-iso.js";
 import { resetFetchDeadlineForTests } from "../src/lib/fetch.js";
 
@@ -21,14 +23,17 @@ const config: EiaIsoConfig = {
   solarRate: 0.05,
 };
 
-/** The User-Agent of each request, from an EIA that answers with a day of rows. */
+/** The User-Agent of each request to the EIA, which answers with a day of rows. */
 let names: (string | null)[];
 
 beforeEach(() => {
   resetFetchDeadlineForTests();
   vi.stubEnv("EIA_API_KEY", "test-dummy");
   names = [];
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    // Every other host is down, which sends the CAISO loader to the EIA.
+    if (new URL(url).hostname !== "api.eia.gov") return new Response("", { status: 404 });
     names.push(new Headers(init.headers).get("user-agent"));
     const fueltype = new URL(url).searchParams.get("facets[fueltype][]");
     const data = Array.from({ length: 24 }, (_, h) => ({
@@ -43,23 +48,26 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("EIA requests", () => {
   it("name the site", async () => {
-    await fetchEia("https://api.eia.test/v2/x?api_key=test-dummy");
+    await fetchEia("https://api.eia.gov/v2/x?api_key=test-dummy");
     expect(names).toEqual([SITE]);
   });
 
   it.each([
-    ["buildEiaIsoRegion", buildEiaIsoRegion(config)],
-    ["buildEiaIsoRegionPerFuel", buildEiaIsoRegionPerFuel(config)],
-  ])("name the site from %s, for wind and for solar", async (_name, loader) => {
-    await loader.run();
+    ["buildEiaIsoRegion", buildEiaIsoRegion(config).run],
+    ["buildEiaIsoRegionPerFuel", buildEiaIsoRegionPerFuel(config).run],
+    ["the ERCOT loader", runErcot],
+    ["the CAISO loader, when its own reports are down", runCaiso],
+  ])("name the site from %s, for wind and for solar", async (_name, run) => {
+    await run();
     expect(names).toEqual([SITE, SITE]);
   });
 
-  it("go through fetchEia in every file that has the EIA's address", () => {
+  it("go through fetchEia, and not fetchJSON, in every file that has the EIA's address", () => {
     const files = ["src/data", "src/lib"].flatMap((dir) =>
       readdirSync(dir)
         .filter((file) => /\.(?:ts|js)$/.test(file))
