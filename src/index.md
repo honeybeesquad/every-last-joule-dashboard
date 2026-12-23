@@ -1002,7 +1002,7 @@ document.getElementById("globe-placeholder")?.remove();
 window.addEventListener("beforeprint", () => {
   refreshPanels();
   wave.update();
-  globe.drawNow();
+  globe.drawNow({ ground: getComputedStyle(canvas).getPropertyValue("--c2-night") });
 });
 
 // "Explore the globe" opens it full screen, with its own play button and

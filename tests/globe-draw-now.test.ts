@@ -9,15 +9,21 @@ import { mountGlobe } from "../src/globe.js";
 
 let draws = 0;
 let scrolledAway: (away: boolean) => void = () => {};
+/** The colours of the current picture's fillRects: its ground, if it has one, comes first. */
+let grounds: unknown[] = [];
+/** Every point the current picture draws a line to: the pillars' sides and tips. */
+let tips: Array<[number, number]> = [];
 
-/** A canvas context that takes every call; one fillRect or clearRect starts each picture. */
+/** A canvas context that takes every call; one clearRect starts each picture. */
 function context() {
   const gradient = { addColorStop() {} };
   const target: Record<string | symbol, unknown> = {};
   return new Proxy(target, {
     get(store, name) {
       if (name in store) return store[name];
-      if (name === "clearRect") return () => { draws += 1; };
+      if (name === "clearRect") return () => { draws += 1; grounds = []; tips = []; };
+      if (name === "fillRect") return () => { grounds.push(store.fillStyle); };
+      if (name === "lineTo") return (x: number, y: number) => { tips.push([x, y]); };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
       if (name === "measureText") return () => ({ width: 10 });
       if (String(name).startsWith("create")) return () => gradient;
@@ -39,35 +45,72 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
-  // No idle loop: only what is asked for draws.
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("reduced-motion"), addEventListener() {}, removeEventListener() {},
-  }));
+  // No frames unless a test asks for one, so only what is called for draws.
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", async () => { throw new Error("no network here"); });
 });
 afterEach(() => { document.body.innerHTML = ""; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+/** Eight solar regions round the equator, so some face the viewer whichever way the globe opens. */
+const regions = Array.from({ length: 8 }, (_, i) => ({
+  id: `r${i}`, name: `Region ${i}`, country: "TST", lat: 0, lon: i * 45 - 180, tier: "live", kind: "solar", source: "", sourceUrl: "",
+}));
+const regionData = Object.fromEntries(regions.map(({ id }) => [id, {
+  regionId: id, profile: new Array(24).fill(4), latestProfile: null, totalTWh: 1, peakGW: 4,
+  lastUpdated: "2026-12-01T00:00:00Z", lastSuccessAt: "2026-12-01T00:00:00Z",
+}]));
+
+async function mounted() {
+  document.body.innerHTML = `<section><canvas></canvas></section>`;
+  const canvas = document.querySelector("canvas")!;
+  canvas.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 }) as DOMRect;
+  return mountGlobe(canvas, {
+    look: "c2", regions, regionData, utcHour: 0, mode: "avg30d",
+    topologyUrl: "nowhere.json", landOptional: true, pauseOffscreen: true,
+  });
+}
+
 describe("drawNow", () => {
   it("draws a globe that is scrolled away, once, and leaves it paused", async () => {
-    document.body.innerHTML = `<section><canvas></canvas></section>`;
-    const canvas = document.querySelector("canvas")!;
-    canvas.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 }) as DOMRect;
-    const globe = await mountGlobe(canvas, {
-      look: "c2", regions: [], regionData: {}, utcHour: 0, mode: "avg30d",
-      topologyUrl: "nowhere.json", landOptional: true, pauseOffscreen: true,
-    });
+    const globe = await mounted();
     scrolledAway(true);
     draws = 0;
-    globe.update({ utcHour: 5 });
+    globe.update({ utcHour: 5, mode: "last24h" });
     expect(draws).toBe(0);
     globe.drawNow();
-    const one = draws;
-    expect(one).toBeGreaterThan(0);
-    globe.update({ utcHour: 6 });
-    expect(draws).toBe(one);
+    expect(draws).toBe(1);
+    globe.update({ utcHour: 6, mode: "avg30d" });
+    expect(draws).toBe(1);
     // Back in view, it catches up by itself, as before.
     scrolledAway(false);
-    expect(draws).toBeGreaterThan(one);
+    expect(draws).toBe(2);
+    globe.destroy();
+  });
+
+  // A pillar that comes round the edge grows for a third of a second. The
+  // globe turns on while it is scrolled away, so a single frame drawn then
+  // had the pillars of a whole continent at no length at all.
+  it("draws every pillar at its full length, not as it starts to grow", async () => {
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const globe = await mounted();
+    globe.drawNow();
+    const still = tips;
+    expect(still.length).toBeGreaterThan(0);
+    now += 1000;
+    globe.update({ selectedRegionId: null });
+    expect(tips).toEqual(still);
+    globe.destroy();
+  });
+
+  it("paints the ground it is given, and only then", async () => {
+    const globe = await mounted();
+    globe.drawNow({ ground: "#0a0f1c" });
+    expect(grounds[0]).toBe("#0a0f1c");
+    globe.drawNow();
+    expect(grounds).not.toContain("#0a0f1c");
     globe.destroy();
   });
 });

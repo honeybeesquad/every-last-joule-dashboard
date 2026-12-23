@@ -498,7 +498,7 @@ export async function mountGlobe(canvas, initial) {
       // The label card belongs to the redesign's globes; G1 marks a
       // selection with its own ring.
       if (selectionEl) selectionEl.hidden = true;
-      renderG1();
+      renderG1(opts);
     }
     describe();
   }
@@ -931,7 +931,13 @@ export async function mountGlobe(canvas, initial) {
     );
   }
 
-  function renderG1() {
+  /**
+   * @param {{ still?: boolean, ground?: string }} [opts] `still`: a finished
+   *   picture rather than a frame of a moving one, so pillars that have just
+   *   come round the edge stand at full length. `ground`: painted behind the
+   *   globe, for paper, because Chrome prints a cleared canvas as white.
+   */
+  function renderG1({ still = false, ground } = {}) {
     const renderNow = performance.now();
     const width = canvas.width / dpr;
     const height = canvas.height / dpr;
@@ -961,6 +967,10 @@ export async function mountGlobe(canvas, initial) {
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
+    if (ground) {
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     // --- Sphere: outer halo, lit body, shadow, then land, then rim. ---
     // Day and night are no longer two flat ocean fills with a hairline. The
@@ -1069,7 +1079,7 @@ export async function mountGlobe(canvas, initial) {
     // A phone's inline globe draws no selection (see shownSelection()).
     const selectedId = shownSelection();
     // Under reduced motion nothing redraws on its own, so pillars start at full length.
-    const grows = !reducedMotionQuery?.matches;
+    const grows = !still && !reducedMotionQuery?.matches;
 
     for (const unit of pillarUnits) {
       const group = unit.regions;
@@ -1586,11 +1596,14 @@ export async function mountGlobe(canvas, initial) {
       }
       render();
     },
-    /** Draw the hour it is on even while scrolled away: for a printed page, or a saved image. */
-    drawNow() {
+    /**
+     * Draw a finished picture of the hour it is on, even while scrolled away:
+     * for a printed page (which passes its `ground`), or a saved image.
+     */
+    drawNow({ ground } = {}) {
       const onScreen = visible;
       visible = true;
-      render();
+      render({ still: true, ground });
       visible = onScreen;
       dirty = false;
     },

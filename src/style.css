@@ -3897,6 +3897,12 @@ body:has(#app-root) { max-width: none; }
 .c2-wave-knob { fill: var(--c2-gold); stroke: var(--c2-night); stroke-width: 4; }
 .c2-wave-pill { fill: var(--c2-night); }
 .c2-wave-pill-text { fill: var(--c2-gold); font-family: var(--font-mono); font-weight: 500; }
+/* Paper is another width than the window, and the wave stretches to fit it. The
+   shape and the hour's line can; the knob and the pill can't, and the panel's
+   label gives the hour. */
+@media print {
+  :is(.c2-wave-knob, .c2-wave-pill, .c2-wave-pill-text) { display: none; }
+}
 .c2-strip { background: var(--c2-night); color: var(--c2-cream); }
 .c2-ticks { position: relative; height: calc(30 * var(--c2-t)); font: 500 calc(13 * var(--c2-t))/1 var(--font-mono); }
 .c2-ticks span { position: absolute; top: calc(9 * var(--c2-t)); transform: translateX(-50%); }
