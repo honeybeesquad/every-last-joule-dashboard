@@ -131,7 +131,10 @@ describe("regions", () => {
     // Waste unpublished. 545 + 3 = 548. T3, not T1a.
     // 2026-11-18: corsica added on the EDF SEI real-time generation loader
     // (waste unpublished). 548 + 1 = 549. T3, not T1a.
-    expect(REGIONS.length).toBe(549);
+    // 2026-12-18: removed spa-wind + spa-solar (#1174) — EIA-930 carries only hydro
+    // for Southwestern Power Administration (no wind or solar row at any hour), so
+    // there was nothing to collect. 549 − 2 = 547.
+    expect(REGIONS.length).toBe(547);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -352,7 +355,8 @@ describe("regions", () => {
     // daily generation, waste unpublished). 334 + 3 = 337.
     // 2026-11-18: corsica added (EDF SEI generation, waste unpublished). 337 + 1 = 338.
     // 2026-11-22: swpw-wind/swpw-solar estimated → live (SPP VER measured). 338 - 2 = 336.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(336);
+    // 2026-12-18: spa-wind + spa-solar removed (hydro-only BA, #1174). 336 − 2 = 334.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(334);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {

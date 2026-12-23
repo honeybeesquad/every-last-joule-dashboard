@@ -57,7 +57,7 @@ import { FileAttachment } from "observablehq:stdlib";
 /**
  * @typedef {object} DataLoaderEntry
  * @property {string} key
- * @property {{json: () => Promise<any>}} file
+ * @property {{url: () => Promise<string>}} file
  * @property {string} label
  * @property {boolean} [embed]
  */
@@ -97,8 +97,8 @@ export const DATA_LOADERS = [
   { key: "chileWind",           file: FileAttachment("../data/chile-wind.json"),           label: "Chile Wind" },
   { key: "statics",             file: FileAttachment("../data/statics.json"),              label: "Static regions" },
   { key: "anchor",              file: FileAttachment("../data/anchor.json"),               label: "Anchor data" },
-  { key: "northSea",            file: FileAttachment("../data/north-sea.json"),            label: "North Sea" },
-  { key: "brazilNE",            file: FileAttachment("../data/brazil-ne.json"),            label: "Brazil North-East" },
+  { key: "northSea",            file: FileAttachment("../data/north-sea.json"),            label: "Great Britain" },
+  { key: "brazilNE",            file: FileAttachment("../data/brazil-ne.json"),            label: "Brazil" },
   { key: "ontario",             file: FileAttachment("../data/ontario.json"),              label: "Ontario" },
   { key: "alberta",             file: FileAttachment("../data/alberta.json"),              label: "Alberta" },
   { key: "ireland",             file: FileAttachment("../data/ireland.json"),              label: "Ireland" },
@@ -187,7 +187,6 @@ export const DATA_LOADERS = [
   { key: "britishColumbia",     file: FileAttachment("../data/british-columbia.json"),     label: "British Columbia" },
   { key: "quebec",              file: FileAttachment("../data/quebec.json"),               label: "Québec" },
   { key: "manitoba",            file: FileAttachment("../data/manitoba.json"),             label: "Manitoba" },
-  { key: "saskatchewan",        file: FileAttachment("../data/saskatchewan.json"),         label: "Saskatchewan" },
   { key: "turkey",              file: FileAttachment("../data/turkey.json"),               label: "Turkey" },
   { key: "colombia",            file: FileAttachment("../data/colombia.json"),             label: "Colombia" },
   { key: "eiaVreBas",           file: FileAttachment("../data/eia-vre-bas.json"),           label: "EIA VRE balancing authorities" },
@@ -230,25 +229,134 @@ export const DATA_LOADERS = [
  */
 export const EMBED_DATA_LOADERS = DATA_LOADERS.filter((entry) => entry.embed !== false);
 
+/** Files that hold no region: losing one leaves the GW figures whole. */
+const NOT_REGIONS = new Set(["cbeci", "anchor", "zenodoVersion", "buildInfo"]);
+
+/**
+ * What the page says when files did not load: which figures that touches, and
+ * what to do about it. Empty when no figure is affected.
+ *
+ * @param {DataLoaderEntry[]} failed
+ * @returns {string}
+ */
+export function missingFilesNotice(failed) {
+  const regional = failed.filter((entry) => !NOT_REGIONS.has(entry.key));
+  const parts = [];
+  if (regional.length === 1) {
+    parts.push(`One data file (${regional[0].label}) didn't load, so its regions are missing from these figures.`);
+  } else if (regional.length > 1) {
+    parts.push(`${regional.length} data files didn't load, so their regions are missing from these figures.`);
+  }
+  if (failed.some((entry) => entry.key === "cbeci")) {
+    parts.push("Bitcoin's hashrate didn't load, so its share can't be worked out.");
+  }
+  return parts.length ? `${parts.join(" ")} Reload the page to try again.` : "";
+}
+
+/** Waits before a failed file is requested again, in ms. */
+const RETRY_WAITS_MS = [500, 2000];
+
+/**
+ * Give up on a request once files have started to arrive and then none has
+ * for this long. It counts from the last arrival of any file, so a slow
+ * connection that is still delivering is never cut off.
+ */
+const STALL_MS = 10_000;
+
+class StalledError extends Error {}
+
+/** What Framework's own `file.json()` does, with a signal that can call it off. */
+async function fetchJson(file, signal) {
+  const response = await fetch(await file.url(), { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 /**
  * Fetch every entry in parallel and return a record keyed by `entry.key`.
  *
  * Each key travels with its own payload through the whole pipeline — there is
  * no second list to line up against — so the #203 rotation is not
- * representable here either. `entry.file.json()` is called synchronously
- * before the first `await`, so the fetches overlap exactly as the old
- * `Promise.all([...])` did; HTTP/2 multiplexes them.
+ * representable here either. Every request goes out before any answer is
+ * waited for, so the fetches overlap exactly as the old `Promise.all([...])`
+ * did; HTTP/2 multiplexes them.
+ *
+ * The page needs 150-odd files, and one lost request used to leave the visitor
+ * on the loading screen for good. A file that fails is now requested up to
+ * twice more, and one that stalls once more. If it still does not arrive:
+ *   - with `onFail`, the page is told and its key gets an empty payload, so
+ *     `feeds.x.wind` and `...feeds.x` read as missing regions, which
+ *     finalizeRegionData() drops;
+ *   - without it, the whole load rejects, as before. The embed relies on that:
+ *     the paper's figure must be complete or absent, never quietly short.
  *
  * @param {DataLoaderEntry[]} entries
  * @param {(promise: Promise<any>, label: string) => Promise<any>} [wrap]
  *   Optional per-file wrapper. The dashboard passes `trackFile` from
  *   `components/loader-progress.js` so the loading terminal advances as each
  *   source resolves; the embed has no terminal and passes nothing.
+ * @param {object} [options]
+ * @param {(entry: DataLoaderEntry, error: unknown) => void} [options.onFail]
+ * @param {number[]} [options.retryWaitsMs]
+ * @param {number} [options.stallMs]
  * @returns {Promise<Record<string, any>>}
  */
-export async function loadDataFiles(entries, wrap) {
+export async function loadDataFiles(entries, wrap, { onFail, retryWaitsMs = RETRY_WAITS_MS, stallMs = STALL_MS } = {}) {
+  let lastArrival = 0; // 0 until the first file lands
+
+  /** One request, abandoned when the page as a whole has gone quiet. */
+  function request(entry) {
+    return new Promise((resolve, reject) => {
+      const started = Date.now();
+      const calledOff = new AbortController();
+      let timer;
+      const check = () => {
+        const left = lastArrival ? stallMs - (Date.now() - Math.max(started, lastArrival)) : stallMs;
+        if (left > 0) {
+          timer = setTimeout(check, left);
+          return;
+        }
+        reject(new StalledError(`${entry.label}: no reply`));
+        // Chrome and Firefox hold a second request for a file behind an
+        // unfinished first one, so the retry is never sent unless this one ends.
+        calledOff.abort();
+      };
+      timer = setTimeout(check, stallMs);
+      fetchJson(entry.file, calledOff.signal).then(
+        (payload) => {
+          clearTimeout(timer);
+          lastArrival = Date.now();
+          resolve(payload);
+        },
+        (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
+  }
+
+  async function load(entry) {
+    let error;
+    for (let tries = 0; tries <= retryWaitsMs.length; tries++) {
+      try {
+        return await request(entry);
+      } catch (err) {
+        // Two stalls in a row are enough: each one costs the visitor stallMs.
+        const stalledTwice = err instanceof StalledError && error instanceof StalledError;
+        error = err;
+        if (stalledTwice || tries === retryWaitsMs.length) break;
+        await new Promise((resolve) => setTimeout(resolve, retryWaitsMs[tries]));
+      }
+    }
+    if (!onFail) throw error;
+    console.error(`[data-loaders] ${entry.label} did not load:`, error);
+    onFail(entry, error);
+    return {};
+  }
+
   const pending = entries.map(async (entry) => {
-    const promise = entry.file.json();
+    const promise = load(entry);
     return [entry.key, await (wrap ? wrap(promise, entry.label) : promise)];
   });
   return Object.fromEntries(await Promise.all(pending));

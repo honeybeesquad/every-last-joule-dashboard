@@ -30,19 +30,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # This job runs packages from npm, so it holds nothing that can write to the
+  # repository: it passes the CSV on, and `publish`, which installs nothing,
+  # pushes it. tests/workflow-tokens.test.ts keeps the two apart.
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      base: ${{ steps.diff.outputs.base }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
-          token: ${{ secrets.AUTOMATION_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
@@ -61,6 +65,53 @@ jobs:
 
       - name: Capture today's CNDC solar hours
         run: npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"
+
+      - name: See whether the file changed
+        id: diff
+        run: |
+          set -euo pipefail
+          FILE="data/historical/nicaragua-cndc-solar-hourly.csv"
+          if git diff --quiet -- "$FILE"; then
+            echo "No change to $FILE — nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pass the file to the publish job
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nicaragua-capture
+          path: data/historical/nicaragua-cndc-solar-hourly.csv
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: capture
+    if: needs.capture.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The commit the file was built on. On a later main, this push would
+          # quietly undo whatever had merged into the file since; from here, a
+          # clash shows up as a conflict on the PR.
+          ref: ${{ needs.capture.outputs.base }}
+          fetch-depth: 1
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+
+      - name: Take the captured file
+        uses: actions/download-artifact@v4
+        with:
+          name: nicaragua-capture
+          path: data/historical
 
       - name: Open / refresh auto-merge PR
         env:

@@ -3,6 +3,12 @@ import { splitRegion } from "../src/lib/split-region";
 import type { RegionData } from "../src/lib/types";
 
 describe("splitRegion", () => {
+  it("passes a parent that did not load straight through, for the finalize step to drop", () => {
+    const empty = {} as RegionData;
+    expect(splitRegion(empty, "child", 0.5)).toBe(empty);
+    expect(splitRegion(undefined as unknown as RegionData, "child", 0.5)).toBeUndefined();
+  });
+
   it("propagates observedStdGW proportionally and keeps empirical T1 bounds", () => {
     const parent: RegionData = {
       regionId: "parent",

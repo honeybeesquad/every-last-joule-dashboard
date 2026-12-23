@@ -82,6 +82,15 @@ export function redactUrl(url: string | URL): string {
 }
 
 /**
+ * The server chooses its status text, and a loader that falls back quotes this
+ * module's error message in the note the region card shows. Keep letters,
+ * digits and plain punctuation, on one short line.
+ */
+export function plainStatusText(statusText: string): string {
+  return statusText.replace(/[^A-Za-z0-9 .,()/-]+/g, " ").replace(/ +/g, " ").trim().slice(0, 60).trimEnd();
+}
+
+/**
  * `fetch` quotes the URL itself, whole, when it cannot make a request of one
  * ("Failed to parse URL from <url>": a base constant that came out undefined,
  * say), which puts the key back in the message. Such an error is replaced by one
@@ -120,7 +129,7 @@ async function withRetries<T>(
     const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), Math.min(timeoutMs, MAX_TIMER_MS)) : undefined;
     try {
       const res = await fetch(url, { method, headers, body, signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText} for ${redactUrl(url)}`.trimEnd());
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${plainStatusText(res.statusText)} for ${redactUrl(url)}`.replace("  ", " "));
       const data = await read(res);
       return data;
     } catch (err) {
