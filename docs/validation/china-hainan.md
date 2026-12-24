@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** CHN
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Ember China subnational generation (trailing 12mo, solar) at monitoring-centre curtailment rate 4.8% (trailing 12 months 2025-04..2026-03, system-caused limits only); curtailed = generation × rate / (1 − rate); solar only (Hainan wind, ~4.7 TWh/yr generation, has no region); refreshed anchor, T3-modelled shape
+- **Source:** Ember China subnational generation (trailing 12mo, solar) at curtailment rate 5.1% (12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only); curtailed = generation × rate / (1 − rate); solar only (Hainan wind, ~4.7 TWh/yr generation, has no region); refreshed anchor, T3-modelled shape
 - **Source URL:** [https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv)
 - **Loader:** [`china-hainan.json.ts`](../../src/data/china-hainan.json.ts)
 - **Structural gap:** no

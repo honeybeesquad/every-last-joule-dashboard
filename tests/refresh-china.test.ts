@@ -4,9 +4,12 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   buildAnchors,
-  ttmRate,
+  rateWindow,
+  rateBasis,
   parseBulletinCsv,
+  parseNationalCsv,
   latestYtdPeriod,
+  NEA_TO_CENTRE_POINTS,
   RATE_FLOOR,
   WIRED_PROVINCES,
   syncRegionsText,
@@ -17,75 +20,123 @@ import {
   REGIONS_PATH,
   VALIDATION_DOCS_DIR,
 } from "../scripts/refresh-china.js";
-import { chinaAnchor } from "../src/lib/chinaParse.js";
+import { chinaAnchor, parseEmberMonthlyCsv } from "../src/lib/chinaParse.js";
 
-// Ember fixture: 2025-01..2026-03 monthly generation for Xinjiang wind/solar
-// (1.0 TWh/month wind, 0.5 TWh/month solar) plus Hainan wind (not wired).
-function emberCsv(): string {
+// Ember fixture, 2025-01..2026-07. TWh a month: Xinjiang wind 1 and solar 0.5, Gansu
+// wind 3 and solar 0.5, and the national rows that they add up to.
+const MONTHLY_TWH: Record<string, [wind: number, solar: number]> = {
+  Xinjiang: [1, 0.5],
+  Gansu: [3, 0.5],
+  "China (total)": [4, 1],
+};
+function emberCsv(monthly = MONTHLY_TWH): string {
   const lines = ["Area,ISO 3 code,Province,Province code,Date,Electricity source,Is aggregated source,Generation (TWh)"];
-  for (let t = 2025 * 12; t <= 2026 * 12 + 2; t++) {
+  for (let t = 2025 * 12; t <= 2026 * 12 + 6; t++) {
     const ym = `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}-01`;
-    lines.push(`China,CHN,Xinjiang,XJ,${ym},Wind,False,1.0`);
-    lines.push(`China,CHN,Xinjiang,XJ,${ym},Solar,False,0.5`);
-    lines.push(`China,CHN,Hainan,HI,${ym},Wind,False,0.2`);
+    for (const [province, [wind, solar]] of Object.entries(monthly)) {
+      lines.push(`China,CHN,${province},XX,${ym},Wind,False,${wind}`, `China,CHN,${province},XX,${ym},Solar,False,${solar}`);
+    }
   }
   return lines.join("\n");
 }
 
 const HEADER =
   "province_zh,province,period,basis,window,wind_utilisation_pct,solar_utilisation_pct,centre_published,source_url,table_image_url,note";
-// Three YTD tables: Jan–Mar 2025, full 2025, Jan–Mar 2026.
-const BULLETINS = [
-  HEADER,
-  "新疆,Xinjiang,2025-03,ytd,2025-01..2025-03,90.0,80.0,2025-05-07,u,i,",
-  "新疆,Xinjiang,2025-12,ytd,2025-01..2025-12,92.0,90.0,2026-02-06,u,i,",
-  "新疆,Xinjiang,2026-03,ytd,2026-01..2026-03,88.0,,2026-05-08,u,i,solar cell illegible",
-  "海南,Hainan,2025-03,ytd,2025-01..2025-03,90.0,90.0,2025-05-07,u,i,",
-  "海南,Hainan,2025-12,ytd,2025-01..2025-12,90.0,90.0,2026-02-06,u,i,",
-  "海南,Hainan,2026-03,ytd,2026-01..2026-03,90.0,90.0,2026-05-08,u,i,",
-].join("\n");
+type Row = [zh: string, period: string, basis: "monthly" | "ytd", wind: number | "", solar: number | ""];
+const bulletinCsv = (rows: Row[]): string => [HEADER, ...rows.map(([zh, period, basis, w, s]) => `${zh},x,${period},${basis},x,${w},${s},x,u,i,`)].join("\n");
+
+const MONTHS_2025 = Array.from({ length: 12 }, (_, i) => `2025-${String(i + 1).padStart(2, "0")}`);
+// 2025: a monthly table each month. 2026: year-to-date tables to March, with a national row.
+const ROWS: Row[] = [
+  ...MONTHS_2025.flatMap((m): Row[] => [["新疆", m, "monthly", 80, 90], ["甘肃", m, "monthly", 95, 90]]),
+  ["新疆", "2026-01", "ytd", 80, 90], ["新疆", "2026-02", "ytd", 75, 90], ["新疆", "2026-03", "ytd", 80, 90],
+  ["甘肃", "2026-01", "ytd", 95, 90], ["甘肃", "2026-02", "ytd", 95, 90], ["甘肃", "2026-03", "ytd", 95, 90],
+  ["全国", "2026-03", "ytd", 90, 90],
+];
+const BULLETINS = bulletinCsv(ROWS);
+
+const NATIONAL_HEADER = "period,window,wind_utilisation_pct,solar_utilisation_pct,published,source_url,note";
+const NATIONAL = `${NATIONAL_HEADER}\n2026-06,x,85,88,x,u,`;
 
 const curtailed = (u: number, g: number) => (g * (100 - u)) / u;
 
-const XJ = { Xinjiang: "新疆" };
+const WIRED = { Xinjiang: "新疆", Gansu: "甘肃" };
 
-describe("refresh-china ttmRate", () => {
-  const bulletins = parseBulletinCsv(BULLETINS);
-  const monthly = (v: number) => {
-    const m = new Map<string, number>();
-    for (let t = 2025 * 12; t <= 2026 * 12 + 2; t++) m.set(`${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`, v);
-    return m;
-  };
+describe("refresh-china rateWindow", () => {
+  const rates = (bulletins = BULLETINS, national = NATIONAL, ember = emberCsv()) =>
+    rateWindow(parseEmberMonthlyCsv(ember), parseBulletinCsv(bulletins), parseNationalCsv(national), WIRED);
+  /** BULLETINS without the rows that match. */
+  const without = (drop: (r: Row) => boolean) => bulletinCsv(ROWS.filter((r) => !drop(r)));
 
-  it("uses the latest YTD period across all rows as the shared window end", () => {
-    expect(latestYtdPeriod(bulletins)).toBe("2026-03");
+  it("covers the 12 months to the newest figure, provincial or national", () => {
+    expect(latestYtdPeriod(parseBulletinCsv(BULLETINS))).toBe("2026-03");
+    const r = rates();
+    expect([r.months[0], r.months.length, r.months[11], r.provincialTo]).toEqual(["2025-07", 12, "2026-06", "2026-03"]);
+    // Without a newer national figure the window ends with the provincial tables.
+    expect(rates(BULLETINS, NATIONAL_HEADER).months[11]).toBe("2026-03");
   });
 
-  it("combines full year + latest YTD − prior same-period YTD in curtailed-energy terms", () => {
-    const r = ttmRate(bulletins, "新疆", "wind", monthly(1.0), "2026-03");
-    if (!r.ok) throw new Error(r.reason);
-    const C = curtailed(92, 12) + curtailed(88, 3) - curtailed(90, 3);
-    expect(r.rate).toBeCloseTo(C / (12 + C), 10);
-    expect(r.windowStart).toBe("2025-04");
-    expect(r.windowEnd).toBe("2026-03");
-    expect(r.monthsCovered).toBe(12);
-    expect(r.tables).toEqual(["2025-03", "2025-12", "2026-03"]);
+  it("takes a month's own table first", () => {
+    expect(rates().ratio("Xinjiang", "wind", "2025-10")).toBeCloseTo(curtailed(80, 1), 10);
   });
 
-  it("fails on a blank latest cell instead of moving to another window", () => {
-    // Xinjiang solar is blank in 2026-03; the 2025-12 table must NOT be used instead.
-    const r = ttmRate(bulletins, "新疆", "solar", monthly(0.5), "2026-03");
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reason).toContain("2026-03");
-    expect(ttmRate(bulletins, "西藏", "wind", monthly(1), "2026-03").ok).toBe(false);
+  it("takes the difference of two year-to-date tables where there is no monthly figure", () => {
+    const r = rates();
+    expect(r.ratio("Xinjiang", "wind", "2026-01")).toBeCloseTo(curtailed(80, 1), 10); // January: its own table
+    expect(r.ratio("Xinjiang", "wind", "2026-02")).toBeCloseTo(curtailed(75, 2) - curtailed(80, 1), 10);
+    // Rounded tables can put a month just below zero; that month is served as zero.
+    const dip = BULLETINS.replace("新疆,x,2026-03,ytd,x,80", "新疆,x,2026-03,ytd,x,90");
+    expect(rates(dip).ratio("Xinjiang", "wind", "2026-03")).toBe(0);
   });
 
-  it("fails when Ember generation is missing for a window month", () => {
-    const m = monthly(1.0);
-    m.delete("2025-07");
-    const r = ttmRate(bulletins, "新疆", "wind", m, "2026-03");
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reason).toContain("Ember generation missing");
+  it("shares the national curtailment out between the provinces, on their pattern a year earlier", () => {
+    const r = rates();
+    const months = ["2026-04", "2026-05", "2026-06"];
+    const sum = (province: "Xinjiang" | "Gansu", twh: number) => months.reduce((t, m) => t + r.ratio(province, "wind", m) * twh, 0);
+    // The provinces add up to January-June at the NEA's rate, on the centre's basis, less January-March at the centre's.
+    expect(sum("Xinjiang", 1) + sum("Gansu", 3)).toBeCloseTo(curtailed(85 + NEA_TO_CENTRE_POINTS.wind, 24) - curtailed(90, 12), 10);
+    // Each ratio is last year's times one shared factor.
+    const factor = r.ratio("Xinjiang", "wind", "2026-05") / r.ratio("Xinjiang", "wind", "2025-05");
+    expect(factor).toBeGreaterThan(1);
+    expect(r.ratio("Gansu", "wind", "2026-05") / r.ratio("Gansu", "wind", "2025-05")).toBeCloseTo(factor, 10);
+  });
+
+  it("starts the national year again in January, and needs December's figure to do it", () => {
+    const fullYear = `${NATIONAL}\n2026-12,x,86,88,x,u,`;
+    const long = emberCsv() + "\n" + Array.from({ length: 8 }, (_, i) => {
+      const ym = i < 5 ? `2026-${String(i + 8).padStart(2, "0")}-01` : `2027-0${i - 4}-01`;
+      return Object.entries(MONTHLY_TWH).map(([p, [w, s]]) => `China,CHN,${p},XX,${ym},Wind,False,${w}\nChina,CHN,${p},XX,${ym},Solar,False,${s}`).join("\n");
+    }).join("\n");
+    const r = rates(BULLETINS, `${fullYear}\n2027-03,x,88,88,x,u,`, long);
+    const q1 = ["2027-01", "2027-02", "2027-03"].reduce((t, m) => t + r.ratio("Xinjiang", "wind", m) + r.ratio("Gansu", "wind", m) * 3, 0);
+    expect(q1).toBeCloseTo(curtailed(88 + NEA_TO_CENTRE_POINTS.wind, 12), 10);
+    expect(() => rates(BULLETINS, `${NATIONAL}\n2027-03,x,88,88,x,u,`, long).ratio("Xinjiang", "wind", "2027-01")).toThrow(/figure for 2026-12 is missing/);
+  });
+
+  it("throws, naming the gap, instead of guessing", () => {
+    const noOctober = without(([zh, period]) => zh === "新疆" && period === "2025-10");
+    expect(() => rates(noOctober).ratio("Xinjiang", "wind", "2025-10")).toThrow(/新疆 wind: no monthly utilisation for 2025-10/);
+    const noNational = without(([zh]) => zh === "全国");
+    expect(() => rates(noNational).ratio("Xinjiang", "wind", "2026-04")).toThrow(/national wind: no year-to-date utilisation for 2026-03/);
+    const noMay = emberCsv().split("\n").filter((l) => !l.includes("Gansu,XX,2026-05-01,Wind")).join("\n");
+    expect(() => rates(BULLETINS, NATIONAL, noMay).ratio("Xinjiang", "wind", "2026-04")).toThrow(/Gansu wind: Ember generation missing for 2026-05/);
+  });
+
+  it("refuses to share the national figure out when a province is missing", () => {
+    // Tibet was left out for months because Ember calls it "Tibet (Xizang)".
+    const extra = emberCsv({ ...MONTHLY_TWH, "Tibet (Xizang)": [1, 0.1], "China (total)": [5, 1.1] });
+    expect(() => rates(BULLETINS, NATIONAL, extra).ratio("Xinjiang", "wind", "2026-04")).toThrow(/does not add up to Ember's national row/);
+  });
+});
+
+describe("refresh-china parseNationalCsv", () => {
+  it("sorts the figures and rejects malformed, partial or repeated ones", () => {
+    const parse = (...rows: string[]) => parseNationalCsv([NATIONAL_HEADER, ...rows].join("\n"));
+    expect(parse("2026-09,x,92.1,93.1,x,u,", "2026-06,x,90.9,91.4,x,u,").map((r) => r.period)).toEqual(["2026-06", "2026-09"]);
+    expect(() => parse("2026-6,x,90,91,x,u,")).toThrow(/YYYY-MM/);
+    expect(() => parse("2026-06,x,90,,x,u,")).toThrow(/both wind and solar/);
+    expect(() => parse("2026-06,x,90%,91,x,u,")).toThrow(/not a plain percentage/);
+    expect(() => parse("2026-06,x,90,91,x,u,", "2026-06,x,91,91,x,u,")).toThrow(/2026-06 appears twice/);
   });
 });
 
@@ -107,89 +158,78 @@ describe("refresh-china parseBulletinCsv", () => {
   });
 
   it("rejects a duplicate province/period/basis row instead of letting the first win", () => {
-    const dup = [BULLETINS, "新疆,Xinjiang,2026-03,ytd,2026-01..2026-03,87.0,85.0,2026-05-08,u,i,corrected"].join("\n");
-    expect(() => parseBulletinCsv(dup)).toThrow(/duplicates row 4/);
+    const dup = [HEADER, "新疆,x,2026-03,ytd,x,80,90,x,u,i,", "新疆,x,2026-03,ytd,x,87,85,x,u,i,corrected"].join("\n");
+    expect(() => parseBulletinCsv(dup)).toThrow(/duplicates row 2/);
   });
 
   it("keeps a blank cell as an explicit gap (null)", () => {
-    expect(parseBulletinCsv(BULLETINS).find((r) => r.provinceZh === "新疆" && r.period === "2026-03")!.solar).toBeNull();
+    expect(parseBulletinCsv(bulletinCsv([["新疆", "2026-03", "ytd", 88, ""]]))[0].solar).toBeNull();
   });
 });
 
 describe("refresh-china buildAnchors", () => {
-  const filled = BULLETINS.replace("2026-03,ytd,2026-01..2026-03,88.0,,", "2026-03,ytd,2026-01..2026-03,88.0,85.0,");
+  /** Every table at 100%, so the computed rate is zero. */
+  const ALL_CLEAR = bulletinCsv(ROWS.map(([zh, period, basis]) => [zh, period, basis, 100, 100]));
+  const build = (bulletins = BULLETINS, national = NATIONAL, wired: Record<string, string> = WIRED) => buildAnchors(emberCsv(), bulletins, national, wired);
 
-  it("computes annualTWh = curtailed energy: Ember trailing-12mo generation × rate / (1 − rate)", () => {
-    const anchors = buildAnchors(emberCsv(), filled, XJ);
-    const xjWind = anchors.find((a) => a.regionId === "xinjiang-wind")!;
-    const C = curtailed(92, 12) + curtailed(88, 3) - curtailed(90, 3);
-    const rate = Math.round((C / (12 + C)) * 10000) / 10000;
-    expect(xjWind.curtailmentRate).toBe(rate);
-    expect(xjWind.annualGenerationTWh).toBeCloseTo(12, 6);
-    // rate = C / (G + C), so G × rate / (1 − rate) recovers C; the unrounded rate is used.
-    expect(xjWind.annualTWh).toBeCloseTo(Math.round(C * 1000) / 1000, 6);
-    expect(xjWind.rateWindow).toBe("2025-04..2026-03");
-    expect(xjWind.latestMonth).toBe("2026-03");
+  it("takes each calendar month's newest generation at its newest rate", () => {
+    const xjWind = build().find((a) => a.regionId === "xinjiang-wind")!;
+    // Generation runs to July 2026 and rates to June 2026, so July is July 2026 at July 2025's rate.
+    expect(xjWind.latestMonth).toBe("2026-07");
+    expect([xjWind.rateWindow, xjWind.rateProvincialTo]).toEqual(["2025-07..2026-06", "2026-03"]);
+    expect(xjWind.monthlyTWh[6]).toBeCloseTo(curtailed(80, 1), 6);
+    expect(xjWind.monthlyTWh[1]).toBeCloseTo(curtailed(75, 2) - curtailed(80, 1), 6); // February 2026
+    const C = xjWind.monthlyTWh.reduce((a, b) => a + b, 0);
+    expect(xjWind.annualTWh).toBeCloseTo(C, 3);
+    expect(xjWind.annualGenerationTWh).toBe(12);
+    // rate = C / (G + C), so G × rate / (1 − rate) recovers C.
+    expect(xjWind.curtailmentRate).toBe(Math.round((C / (12 + C)) * 10000) / 10000);
     expect(xjWind.source).toContain("国能发电力〔2024〕44号");
   });
 
+  it("says in the source which months rest on provincial tables and which on the national rate", () => {
+    expect(build()[0].source).toMatch(/12 months 2025-07\.\.2026-06: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out/);
+    const provincialOnly = build(BULLETINS, NATIONAL_HEADER)[0].source;
+    expect(provincialOnly).toContain("12 months 2025-04..2026-03: monitoring-centre provincial tables;");
+    expect(provincialOnly).not.toContain("NEA national rate");
+  });
+
   it("skips provinces whose loaders do not consume the store", () => {
-    // Hainan has bulletin rates but is not wired.
-    const anchors = buildAnchors(emberCsv(), filled, XJ);
+    // Gansu has generation and rates but is not wired. No national step, which needs every province.
+    const anchors = build(BULLETINS, NATIONAL_HEADER, { Xinjiang: "新疆" });
     expect(anchors.map((a) => a.regionId).sort()).toEqual(["xinjiang-solar", "xinjiang-wind"]);
   });
 
   it("throws, naming the gap, when a wired province cannot be computed", () => {
-    // BULLETINS has Xinjiang solar blank for 2026-03.
-    expect(() => buildAnchors(emberCsv(), BULLETINS, XJ)).toThrow(/新疆 solar: no year-to-date utilisation for 2026-03/);
+    const blank = bulletinCsv(ROWS.map((r): Row => (r[0] === "新疆" && r[1] === "2026-03" ? [r[0], r[1], r[2], r[3], ""] : r)));
+    expect(() => build(blank, NATIONAL_HEADER)).toThrow(/新疆 solar: no monthly utilisation for 2026-03, and no year-to-date one for 2026-03/);
+    expect(() => build(BULLETINS, NATIONAL_HEADER, { ...WIRED, Yunnan: "云南" })).toThrow(/云南 wind: no Ember generation rows/);
   });
 
-  it("throws when a wired province has no Ember rows at all", () => {
-    expect(() => buildAnchors(emberCsv(), filled, { ...XJ, Gansu: "甘肃" })).toThrow(/甘肃 wind/);
-  });
-
-  it("flags floored rows and labels them as a placeholder, not a published rate", () => {
-    const allClear = filled.replace(/新疆,Xinjiang,(\d{4}-\d{2}),ytd,([^,]+),[^,]+,[^,]*,/g, "新疆,Xinjiang,$1,ytd,$2,100.0,100.0,");
-    const xjWind = buildAnchors(emberCsv(), allClear, XJ).find((a) => a.regionId === "xinjiang-wind")!;
+  it("applies the 0.05% floor only below it, and labels it as a placeholder, not a published rate", () => {
+    const xjWind = build(ALL_CLEAR, NATIONAL_HEADER).find((a) => a.regionId === "xinjiang-wind")!;
     expect(xjWind.rateFloored).toBe(true);
+    expect(xjWind.curtailmentRate).toBe(RATE_FLOOR);
+    expect(xjWind.annualTWh).toBeCloseTo((12 * RATE_FLOOR) / (1 - RATE_FLOOR), 3);
+    expect(xjWind.source).toContain("placeholder floor");
     expect(xjWind.source).toContain("not a published rate");
-    const frag = rateFragment({ regionId: "xinjiang-wind", curtailmentRate: RATE_FLOOR, rateWindow: "2025-04..2026-03", rateFloored: true });
+    expect(build().every((a) => !a.rateFloored)).toBe(true);
+    const row = { regionId: "x", curtailmentRate: RATE_FLOOR, rateWindow: "2025-07..2026-06", rateProvincialTo: "2026-03" };
+    const frag = rateFragment({ ...row, rateFloored: true });
     expect(frag).toContain("placeholder floor");
     expect(frag).not.toMatch(/floor[^(]*\(.*\(/); // one "(" only, so the sync regex still matches
     // A rate equal to the floor but not floored is shown as that rate (two decimals under 1%).
-    expect(rateFragment({ regionId: "x", curtailmentRate: RATE_FLOOR, rateWindow: "w", rateFloored: false })).toContain("rate 0.05%");
+    expect(rateFragment({ ...row, rateFloored: false })).toContain("rate 0.05%");
     // An older store row with no flag falls back to comparing against the floor.
-    expect(rateFragment({ regionId: "x", curtailmentRate: RATE_FLOOR, rateWindow: "w" })).toContain("placeholder floor");
+    expect(rateFragment(row)).toContain("placeholder floor");
   });
 
-  it("applies the 0.05% floor only below it, and says so in the source", () => {
-    const allClear = filled.replace(/新疆,Xinjiang,(\d{4}-\d{2}),ytd,([^,]+),[^,]+,[^,]*,/g, "新疆,Xinjiang,$1,ytd,$2,100.0,100.0,");
-    const xjWind = buildAnchors(emberCsv(), allClear, XJ).find((a) => a.regionId === "xinjiang-wind")!;
-    expect(xjWind.curtailmentRate).toBe(RATE_FLOOR);
-    expect(xjWind.source).toContain("floor");
-  });
-});
-
-describe("refresh-china Inner Mongolia scope", () => {
-  // The bulletins report 蒙西 and 蒙东 separately; with no settled generation split,
-  // the 蒙西 rate is applied to Ember's whole-province row and the source says so.
-  it("uses the 蒙西 rate on whole-province generation and labels the scope", () => {
-    const lines = ["Area,ISO 3 code,Province,Province code,Date,Electricity source,Is aggregated source,Generation (TWh)"];
-    for (let t = 2025 * 12; t <= 2026 * 12 + 2; t++) {
-      const ym = `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}-01`;
-      lines.push(`China,CHN,Inner Mongolia,NM,${ym},Wind,False,1.0`);
-      lines.push(`China,CHN,Inner Mongolia,NM,${ym},Solar,False,1.0`);
-    }
-    const csv = [
-      HEADER,
-      "蒙西,x,2025-03,ytd,2025-01..2025-03,90.0,90.0,2025-05-07,u,i,",
-      "蒙西,x,2025-12,ytd,2025-01..2025-12,90.0,90.0,2026-02-06,u,i,",
-      "蒙西,x,2026-03,ytd,2026-01..2026-03,90.0,90.0,2026-05-08,u,i,",
-      "蒙东,x,2025-03,ytd,2025-01..2025-03,99.0,99.0,2025-05-07,u,i,",
-      "蒙东,x,2025-12,ytd,2025-01..2025-12,99.0,99.0,2026-02-06,u,i,",
-      "蒙东,x,2026-03,ytd,2026-01..2026-03,99.0,99.0,2026-05-08,u,i,",
-    ].join("\n");
-    const wind = buildAnchors(lines.join("\n"), csv, { "Inner Mongolia": WIRED_PROVINCES["Inner Mongolia"] }).find(
+  it("uses the 蒙西 rate on whole-province Inner Mongolia generation and labels the scope", () => {
+    // The bulletins report 蒙西 and 蒙东 separately, and no settled generation split exists.
+    const rows = MONTHS_2025.flatMap((m): Row[] => [["蒙西", m, "monthly", 90, 90], ["蒙东", m, "monthly", 99, 99]]);
+    const ember = emberCsv({ "Inner Mongolia": [1, 1] });
+    const ytd: Row[] = [["蒙西", "2025-12", "ytd", 90, 90]];
+    const wind = buildAnchors(ember, bulletinCsv([...rows, ...ytd]), NATIONAL_HEADER, { "Inner Mongolia": WIRED_PROVINCES["Inner Mongolia"] }).find(
       (a) => a.regionId === "inner-mongolia-wind",
     )!;
     expect(wind.curtailmentRate).toBe(0.1); // 蒙西 90.0% utilisation; 蒙东 ignored
@@ -203,7 +243,7 @@ describe("committed sources stay in step with the store", () => {
 
   it("regions.ts China rate/window fragments match data/china-anchors.json", () => {
     const { text, touched } = syncRegionsText(regions, store);
-    expect(touched.length).toBe(50);
+    expect(touched.length).toBe(52);
     expect(text, "run `npm run refresh-china` to resync regions.ts").toBe(regions);
   });
 
@@ -229,18 +269,17 @@ describe("committed sources stay in step with the store", () => {
   });
 
   it("labels a mixed region whose rates are placeholder floors", () => {
-    const line = '  { id: "zz-mixed", source: "x at monitoring-centre trailing-12-month curtailment rate (2025-04..2026-03, system-caused limits only) — y", sourceUrl: "u" },';
-    const anchors = [
-      { regionId: "zz-mixed-wind", curtailmentRate: RATE_FLOOR, rateWindow: "2025-04..2026-03", rateFloored: true },
-      { regionId: "zz-mixed-solar", curtailmentRate: RATE_FLOOR, rateWindow: "2025-04..2026-03", rateFloored: true },
-    ];
+    const line = '  { id: "zz-mixed", source: "x at month-by-month curtailment rates (2025-04..2026-03: y; system-caused limits only) — y", sourceUrl: "u" },';
+    const row = { curtailmentRate: RATE_FLOOR, rateWindow: "2025-10..2026-09", rateProvincialTo: "2026-03", rateFloored: true };
+    const anchors = [{ regionId: "zz-mixed-wind", ...row }, { regionId: "zz-mixed-solar", ...row }];
     const { text } = syncRegionsText(line, anchors);
+    expect(text).toContain(`curtailment rates (2025-10..2026-09: ${rateBasis(row)}; `);
     expect(text).toContain(`both rates a ${(RATE_FLOOR * 100).toFixed(2)}% placeholder floor`);
     expect(syncRegionsText(text, anchors).text).toBe(text); // still idempotent
   });
 
   it("copies $ sequences literally rather than expanding them", () => {
-    const line = '  { id: "xinjiang-wind", source: "x × monitoring-centre curtailment rate 1.0% (trailing 12 months 2025-04..2026-03, system-caused limits only); US$&1", sourceUrl: "u" },';
+    const line = '  { id: "xinjiang-wind", source: "x × curtailment rate 1.0% (12 months 2025-04..2026-03: y; system-caused limits only); US$&1", sourceUrl: "u" },';
     const { text } = syncRegionsText(line, store);
     expect(text).toContain("US$&1");
     expect(syncValidationDoc("- **Source:** old", "cost $& and $1")).toBe("- **Source:** cost $& and $1");
@@ -254,16 +293,26 @@ describe("committed sources stay in step with the store", () => {
   });
 });
 
-describe("committed bulletin CSV", () => {
-  const rows = parseBulletinCsv(readFileSync(join(process.cwd(), "data", "china-curtailment-bulletins.csv"), "utf-8"));
+describe("committed utilisation tables", () => {
+  const read = (file: string) => readFileSync(join(process.cwd(), "data", file), "utf-8");
+  const rows = parseBulletinCsv(read("china-curtailment-bulletins.csv"));
 
-  it("has the three tables every wired province needs for the 2025-04..2026-03 window", () => {
-    for (const zh of Object.values(WIRED_PROVINCES)) {
-      for (const period of ["2025-03", "2025-12", "2026-03"]) {
-        const r = rows.find((x) => x.provinceZh === zh && x.period === period && x.basis === "ytd");
-        expect(r, `${zh} ${period}`).toBeDefined();
-        expect(r!.wind, `${zh} ${period} wind`).not.toBeNull();
-        expect(r!.solar, `${zh} ${period} solar`).not.toBeNull();
+  it("give every wired province a wind and a solar rate for each month of the store's window", () => {
+    // Level generation, because Ember's file is not in the repo: this checks for gaps, not for amounts.
+    const provinces = Object.keys(WIRED_PROVINCES);
+    const months = Array.from({ length: 24 }, (_, i) => `${2025 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`);
+    const generation = months.flatMap((date) =>
+      (["wind", "solar"] as const).flatMap((fuel) => [
+        ...provinces.map((province) => ({ province, fuel, date, generationTWh: 1 })),
+        { province: "China (total)", fuel, date, generationTWh: provinces.length },
+      ]),
+    );
+    const window = rateWindow(generation, rows, parseNationalCsv(read("china-national-utilisation.csv")));
+    const store = JSON.parse(read("china-anchors.json")).anchors[0];
+    expect(`${window.months[0]}..${window.months[11]}`).toBe(store.rateWindow);
+    for (const province of provinces) {
+      for (const fuel of ["wind", "solar"] as const) {
+        for (const month of window.months) expect(window.ratio(province, fuel, month), `${province} ${fuel} ${month}`).toBeGreaterThanOrEqual(0);
       }
     }
   });
@@ -311,12 +360,13 @@ describe("chinaAnchor store reader", () => {
       store,
       JSON.stringify({
         generatedAt: "2026-08-20T00:00:00Z",
-        anchors: [{ regionId: "xinjiang-wind", annualTWh: 5.031, latestMonth: "2024-12", source: "x" }],
+        anchors: [{ regionId: "xinjiang-wind", annualTWh: 12, monthlyTWh: Array(12).fill(1), latestMonth: "2024-12", source: "x" }],
       }),
     );
     const a = chinaAnchor("xinjiang-wind", store);
     expect(a).not.toBeNull();
-    expect(a!.annualTWh).toBeCloseTo(5.031, 3);
+    expect(a!.annualTWh).toBe(12);
+    expect(a!.monthlyTWh).toHaveLength(12);
     expect(chinaAnchor("atlantis-wind", store)).toBeNull();
   });
 });

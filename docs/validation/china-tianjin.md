@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** CHN
 - **Tier:** estimated
 - **Kind:** mixed
-- **Source:** Ember China subnational generation at monitoring-centre trailing-12-month curtailment rate (2025-04..2026-03, system-caused limits only); curtailed = generation × rate / (1 − rate) — Tianjin mixed wind+solar
+- **Source:** Ember China subnational generation at month-by-month curtailment rates (2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only); curtailed = generation × rate / (1 − rate) — Tianjin mixed wind+solar
 - **Source URL:** [https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv)
 - **Loader:** [`china-tianjin.json.ts`](../../src/data/china-tianjin.json.ts)
 - **Structural gap:** no

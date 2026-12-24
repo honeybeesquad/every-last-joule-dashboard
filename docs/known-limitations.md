@@ -42,15 +42,15 @@ Coordinador Eléctrico Nacional publishes a documented developer portal with SIP
 
 CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Informe de Novedades CDC directory. These PDFs include national daily solar and wind reduction totals from real-time operation, so the Atacama/Chile solar loader now uses the daily solar-reduction totals as the primary freshness source. The PDFs are daily but aggregate, not hourly; to avoid replacing measured data with a generic shape, the loader still parses the latest monthly `Reducciones-de-Energia-Eolica-Solar-Hidro-en-el-SEN_*_PE-PFV_Publicar.xlsx` workbook and uses its `Resumen-DiarioHorario-Solar` sheet as the measured hourly apportionment shape. If the daily PDF path or PDF text extraction fails, the loader uses the monthly XLSX directly. If both live paths fail, `withFallback` serves the last-good snapshot rather than a typical solar profile.
 
-### 10. China provincial regions are calibrated annual estimates, not hourly observations
+### 10. China provincial regions are modelled estimates, not hourly observations
 
-The 27 Chinese provincial regions in the dataset (8 calibrated provinces from phase 1 + 19 new provinces added in W2, 2026-05-02) are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): a published annual anchor combined with a typical diurnal/seasonal shape, envelope ±40% of `peakGW`. All provinces are calibrated against NEA 2024 wind/PV utilisation rates and public provincial generation data; see `docs/methodology/china-provinces.md`.
+China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 187.5 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
 
-**Bottom-up sum vs. national ceiling.** The province-level estimates are derived independently for each province using per-province generation data and NEA-published provincial utilisation rates — they are not allocated from a national budget. The bottom-up sum of all 27 provinces is approximately 88.9 TWh/year (65.4 TWh original 8 + 23.5 TWh W2 19), compared to the NEA-implied 2024 national total of about 84.7 TWh. The ~4 TWh apparent excess is within the uncertainty range of the Sichuan hydro estimate alone (20–36 TWh, LOW confidence), which is the largest single source of imprecision in the block. The bottom-up total is therefore consistent with the national figure once Sichuan uncertainty is taken into account. No double-counting exists: all 27 provinces are geographically non-overlapping and each derives its anchor from independent source data.
-
-The province-level uncertainty range for the full block is roughly 65–110 TWh/year, dominated by hydro-spill uncertainty in Sichuan, Yunnan, and Tibet/Xizang.
-
-Hourly shape remains synthetic. Xinjiang uses a typical solar shape even though the annual source chain includes both wind and solar. Sichuan, Yunnan, and Tibet/Xizang use hydro-seasonal profiles because the public data identifies annual or seasonal spill risk, not measured hourly curtailed output. These regions should be read as annual magnitude estimates with defensible source chains, not as measured dispatch traces.
+- **After March 2026 the split between provinces is an estimate.** The monitoring centre stopped publishing provincial tables, so later months share out the NEA's national figure on each province's pattern a year earlier. Tried on January to March 2026, that put 16% of the wind and 24% of the solar curtailment in the wrong province.
+- **The rates are a floor.** They count only limits caused by the power system.
+- **The season is last year's.** The 30 days get the curtailment of their calendar months in the latest twelve months of data, not this month's weather or demand.
+- **One daily shape.** Provinces with wind and solar rows get a typical day for each. No hourly dispatch-down figure is public.
+- **Hydro is weaker still.** The Sichuan row (30 TWh a year) is an upper bound, not a central estimate, and the other hydro rows are annual estimates.
 
 ### 11. Flare regions were flat because flare is flat — historical, the bucket is now empty
 

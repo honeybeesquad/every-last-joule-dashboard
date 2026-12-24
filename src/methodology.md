@@ -53,7 +53,7 @@ ENTSO-E zones that are still generation × rate are listed in [the rate audit](h
 
 **T2-annual-calibrated (24 regions, ±20% peakGW envelope).** `tier: "anchored"`. Eight annual-anchored regions with no hourly shape (Murmansk wind, four Chinese hydro provinces, Maharashtra MSLDC monthly totals, Gujarat NLDC REMC daily MU, Rajasthan RRVPNL PDF event energy). Sixteen EIA-930 second-tier US balancing authorities (eight BAs, wind and solar) whose hourly shape is live but whose rate is Ember/LBNL/IRP rather than the BA’s own register — Path B in `docs/methodology/live-data-paths.md`, which is why they are T2. Austria APG was demoted off this list when generation moved to unpublished ENTSO A75.
 
-**T3-modelled (333 regions, ±40% peakGW envelope).** A typical shape (solar, wind, hydro-seasonal, mixed, overnight) scaled to a published annual anchor, or a TSO-collected generation grid whose waste is unpublished. China’s provincial block is the largest; the [China audit](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/china-provinces.md) puts the bottom-up total a little above the NEA-implied national figure. Also most of South Asia, Africa, the Middle East, Latin America outside Brazil/Atacama, Hawaii, unpublished EIA/ENTSO grids, and twelve named Peruvian plants. Ireland, South Africa, and Peru’s three national aggregates have since moved onto live feeds. Kenya geothermal uses the overnight profile in §2.3.
+**T3-modelled (333 regions, ±40% peakGW envelope).** A typical shape (solar, wind, hydro-seasonal, mixed, overnight) scaled to a published annual anchor, or a TSO-collected generation grid whose waste is unpublished. China’s provincial block is the largest: 187.5 TWh a year of wind and solar, from [published generation and curtailment rates](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/china-provinces.md). Also most of South Asia, Africa, the Middle East, Latin America outside Brazil/Atacama, Hawaii, unpublished EIA/ENTSO grids, and twelve named Peruvian plants. Ireland, South Africa, and Peru’s three national aggregates have since moved onto live feeds. Kenya geothermal uses the overnight profile in §2.3.
 
 `confidenceTier` is derived from `Region.tier` by [`src/lib/uncertainty.ts::deriveTier`](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/src/lib/uncertainty.ts).
 
@@ -67,7 +67,9 @@ Where a loader sees more than one technology, `fuelShare = { solar, wind, hydro 
 
 **Kenya geothermal venting** is a raised-cosine bump centred on UTC 23:30 (EPRA’s 0000–0500 local window, UTC+3), scaled by EPRA’s monthly totals.
 
-Solar and wind take their shape from the 30-day window. No extra seasonal layer.
+**China’s wind and solar** get the curtailment of the calendar months that the 30 days fall in, not a twelfth of the year. Each month is its latest generation (Ember) at its latest curtailment rate: provincial tables to March 2026, then the NEA’s national rate shared out between the provinces. The months run from 9.0 TWh (July) to 25.7 TWh (February).
+
+Other solar and wind rows have no extra seasonal layer.
 
 ## 3. Comparison basis: Bitcoin network consumption
 

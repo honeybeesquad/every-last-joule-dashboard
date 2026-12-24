@@ -1,8 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { RegionData } from "../../src/lib/types.js";
+import { REGION_ANCHOR_ALIAS } from "../../scripts/refresh-china.js";
 
 // Every wind/solar region whose loader consumes data/china-anchors.json must
 // actually find its anchor in the committed store. If one does not, the loader
@@ -26,9 +27,16 @@ function collect(v: unknown, out: RegionData[]): void {
   for (const x of Object.values(v)) collect(x, out);
 }
 
+const store: Array<{ regionId: string; monthlyTWh: number[] }> = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf8")).anchors;
+const june = (id: string) => store.find((a) => a.regionId === id)?.monthlyTWh[5];
+
 describe("China anchor store coverage", () => {
-  it("finds the 30 anchor-consuming loaders", () => {
-    expect(consumers.length).toBe(30);
+  // The 30 days to 30 June are June, so each region must serve its anchor's June energy.
+  beforeAll(() => void vi.useFakeTimers({ now: new Date("2026-06-30T12:00:00Z"), toFake: ["Date"] }));
+  afterAll(() => void vi.useRealTimers());
+
+  it("finds the 31 anchor-consuming loaders", () => {
+    expect(consumers.length).toBe(31);
   });
 
   it.each(consumers)("%s takes every wind/solar region from the committed store, not the fallback", async (file) => {
@@ -42,6 +50,8 @@ describe("China anchor store coverage", () => {
     for (const r of anchored) {
       expect(r.sourceNote, r.regionId).not.toMatch(/Typical-shape fallback/);
       expect(r.sourceNote, r.regionId).toMatch(/monitoring-centre/);
+      const expected = june(REGION_ANCHOR_ALIAS[r.regionId] ?? r.regionId) ?? june(`${r.regionId}-wind`)! + june(`${r.regionId}-solar`)!;
+      expect(r.totalTWh, r.regionId).toBeCloseTo(expected, 5);
     }
   });
 });

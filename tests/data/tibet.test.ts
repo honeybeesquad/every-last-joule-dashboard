@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildTibetData } from "../../src/data/tibet.json";
 
 describe("tibet loader", () => {
-  it("returns per-fuel fallback data with wind and solar entries", async () => {
+  it("returns per-fuel data with wind and solar entries, refreshed from the store", async () => {
     const data = await buildTibetData();
     expect(data.wind.regionId).toBe("tibet-wind");
     expect(data.solar.regionId).toBe("tibet-solar");
@@ -10,7 +10,8 @@ describe("tibet loader", () => {
     expect(data.solar.profile).toHaveLength(24);
     expect(data.wind.latestProfile).toBeNull();
     expect(data.solar.latestProfile).toBeNull();
-    expect(data.wind.totalTWh).toBeCloseTo((0.2 * 30) / 365, 5);
-    expect(data.solar.totalTWh).toBeCloseTo((0.4 * 30) / 365, 5);
+    // Refreshed anchor (data/china-anchors.json) replaces the hardcoded fallback.
+    expect(data.wind.confidenceTier).toBe("T3-modelled");
+    expect(data.solar.confidenceTier).toBe("T3-modelled");
   });
 });

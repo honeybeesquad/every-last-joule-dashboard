@@ -8,8 +8,9 @@
 // HONESTY NOTE: this CSV carries *generation*, not *curtailment*. It lets us
 // refresh the China regions' annual energy anchor from a live-monthly source
 // (replacing the hardcoded annual NEA anchor). The curtailment RATE
-// (弃风率/弃光率) comes from the monitoring centre's published provincial
-// bulletins (data/china-curtailment-bulletins.csv, via scripts/refresh-china.ts) — it is NOT in
+// (弃风率/弃光率) comes from published utilisation: the monitoring centre's provincial
+// tables, then the NEA's national figures (data/china-curtailment-bulletins.csv and
+// data/china-national-utilisation.csv, via scripts/refresh-china.ts) — it is NOT in
 // this file. CRITICAL: refreshing the anchor does NOT promote the region. The
 // region stays T3-modelled (typical shape scaled to a published anchor) with
 // sourceProvenance "modelled-fallback" and sourceStatus "cached" — it is NOT
@@ -25,6 +26,7 @@ import {
   buildTypicalSolarRegion,
   buildTypicalHydroRegion,
   buildTypicalMixedRegion,
+  seasonalScaleFactor,
 } from "./typical-profiles.js";
 import { applyUncertainty } from "./uncertainty.js";
 
@@ -94,7 +96,7 @@ export const PROVINCE_TO_REGION: Record<string, string> = {
   Sichuan: "sichuan",
   Yunnan: "yunnan",
   Guangxi: "guangxi",
-  Tibet: "tibet",
+  "Tibet (Xizang)": "tibet",
 };
 
 const FUEL_MAP: Record<string, Fuel> = {
@@ -186,20 +188,22 @@ export function latestAnnualGenerationFromFile(
 export function chinaAnchor(
   regionId: string,
   storePath = join(process.cwd(), "data", "china-anchors.json"),
-): { annualTWh: number; latestMonth: string; source: string; rateFloored: boolean } | null {
+): { annualTWh: number; monthlyTWh: number[]; latestMonth: string; source: string; rateFloored: boolean } | null {
   if (!existsSync(storePath)) return null;
   try {
     const store = JSON.parse(readFileSync(storePath, "utf-8")) as {
-      anchors: Array<{ regionId: string; annualTWh: number; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
+      anchors: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[]; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
     };
     const row = store.anchors.find((a) => a.regionId === regionId);
     return row
-      ? { annualTWh: row.annualTWh, latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
+      ? { annualTWh: row.annualTWh, monthlyTWh: row.monthlyTWh, latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
       : null;
   } catch {
     return null;
   }
 }
+
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /**
  * Build a China RegionData that consumes the refreshed anchor store when
@@ -207,9 +211,11 @@ export function chinaAnchor(
  *
  * IMPORTANT — honesty contract (see docs/methodology/tier-classification-guide.md §5):
  * the anchor (data/china-anchors.json, produced by scripts/refresh-china.ts from
- * Ember's monthly generation and the monitoring centre's trailing-12-month curtailment
- * rate, curtailed = generation × rate / (1 − rate)) is a *published
- * annual* figure. The region still emits a modelled typical-shape profile, so it
+ * Ember's monthly generation and published utilisation, curtailed = generation ×
+ * rate / (1 − rate)) is an annual figure with its twelve calendar months. The 30
+ * days to `now` get their own months' energy, not a twelfth of the year's: China
+ * curtails nearly three times as much in February as in July.
+ * The region still emits a modelled typical-shape profile, so it
  * stays T3-modelled with sourceProvenance "modelled-fallback" — it is NOT
  * promoted to live-domestic-anchored, and sourceStatus is "cached" (the anchor
  * is a committed, periodically-refreshed file, not a live fetch this build).
@@ -217,9 +223,9 @@ export function chinaAnchor(
  * When the store is absent the loader's own hardcoded (estimated) anchor is used
  * unchanged.
  *
- * The only thing the store improves is the *freshness of the annual anchor*
- * (2026 trailing-12mo generation instead of the 2024 NEA press release) — a
- * genuine data-quality gain, but not a tier promotion.
+ * The only things the store improves are the freshness of the annual anchor
+ * (2026 trailing-12mo generation instead of the 2024 NEA press release) and its
+ * season — a genuine data-quality gain, but not a tier promotion.
  */
 export function buildChinaRegionFromAnchor(
   regionId: string,
@@ -228,6 +234,7 @@ export function buildChinaRegionFromAnchor(
   fallbackAnnualTWh: number,
   fallbackNote: string,
   storePath?: string,
+  now: Date = new Date(),
 ): RegionData {
   const fallback = buildTypicalRegionByFuel(regionId, fuel, peakHourUtc, fallbackAnnualTWh, fallbackNote);
   const anchor = chinaAnchor(regionId, storePath);
@@ -235,7 +242,12 @@ export function buildChinaRegionFromAnchor(
   // Fresher anchor present -> rebuild with the refreshed annualTWh, but keep the
   // region honestly T3-modelled (typical shape, published anchor). The envelope is
   // recomputed by applyUncertainty so peakGW stays within [low, high].
-  const annualTWh = anchor.annualTWh;
+  const season = seasonalScaleFactor(
+    // Per day, not per month: February's energy falls in 28 days.
+    anchor.monthlyTWh.map((v, m) => ((v / DAYS_IN_MONTH[m]) * 365) / 12 / anchor.annualTWh),
+    now,
+  );
+  const annualTWh = anchor.annualTWh * season;
   const refreshed = buildTypicalRegionByFuel(regionId, fuel, peakHourUtc, annualTWh, anchor.source);
   const enriched: RegionData = {
     ...refreshed,
@@ -247,7 +259,7 @@ export function buildChinaRegionFromAnchor(
     lastSuccessAt: new Date(`${anchor.latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
     sourceStatus: "cached",
-    sourceNote: anchor.source,
+    sourceNote: `${anchor.source} — current 30-day seasonal factor ${season.toFixed(2)}×`,
   };
   return applyUncertainty(enriched, { regionTier: "estimated", profileKind: fuel === "hydro" ? "hydro-seasonal" : fuel });
 }
@@ -307,6 +319,7 @@ export function buildChinaMixedRegionFromAnchors(
   solarPeakHourUtc = 7,
   windPeakHourUtc = 15,
   storePath?: string,
+  now: Date = new Date(),
 ): RegionData {
   const fallback = buildTypicalMixedRegion(
     regionId, fallbackAnnualTWh, fuelShare, fallbackNote, "2024", solarPeakHourUtc, windPeakHourUtc,
@@ -315,11 +328,11 @@ export function buildChinaMixedRegionFromAnchors(
   const solarAnchor = chinaAnchor(`${regionId}-solar`, storePath);
   if (!windAnchor || !solarAnchor) return fallback;
 
-  const wind = buildChinaRegionFromAnchor(`${regionId}-wind`, "wind", windPeakHourUtc, fallbackAnnualTWh * (fuelShare.wind ?? 0), fallbackNote, storePath);
-  const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarPeakHourUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath);
+  const wind = buildChinaRegionFromAnchor(`${regionId}-wind`, "wind", windPeakHourUtc, fallbackAnnualTWh * (fuelShare.wind ?? 0), fallbackNote, storePath, now);
+  const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarPeakHourUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath, now);
   const profile = wind.profile.map((v, h) => v + solar.profile[h]);
   const latestMonth = windAnchor.latestMonth >= solarAnchor.latestMonth ? windAnchor.latestMonth : solarAnchor.latestMonth;
-  const source = `Ember China subnational generation (trailing 12mo) at monitoring-centre trailing-12-month curtailment rate, curtailed = generation × rate / (1 − rate) — combined wind+solar anchor`;
+  const source = `Ember China subnational generation (trailing 12mo) at monitoring-centre and NEA curtailment rates, month by month, curtailed = generation × rate / (1 − rate) — combined wind+solar anchor`;
   const base: RegionData = {
     regionId,
     profile,

@@ -2,19 +2,21 @@
 // write a refreshed per-region curtailment anchor store (china-anchors.json).
 //
 // This is the "scraper that updates the database" the user asked for. It does
-// NOT touch the 27 per-province loaders directly; it produces china-anchors.json,
+// NOT touch the per-province loaders directly; it produces china-anchors.json,
 // which the loaders can consume via chinaAnchor() (see src/lib/chinaParse.ts).
 //
-// HONESTY: Ember CSV = generation, not curtailment. We annualise the trailing
-// 12 months of generation per province+fuel, then apply a trailing-12-month
-// curtailment rate computed from the monitoring centre's published provincial
-// utilisation bulletins (data/china-curtailment-bulletins.csv) — never an
-// invented rate (see ttmRate below). The store
-// (china-anchors.json) refreshes the regions' ANNUAL ANCHOR only. It does NOT
-// promote them: a region that consumes an anchor stays T3-modelled with
-// sourceProvenance "modelled-fallback" and sourceStatus "cached" (see
-// src/lib/chinaParse.ts + tier-classification-guide.md §5). No "live" / T1b
-// claim is made — no public live hourly Chinese curtailment feed exists.
+// HONESTY: Ember CSV = generation, not curtailment. We take the newest twelve
+// months of generation per province+fuel and apply a rate to each month,
+// computed from published utilisation: the monitoring centre's provincial tables
+// (data/china-curtailment-bulletins.csv), then the NEA's national figures
+// (data/china-national-utilisation.csv) shared out between the provinces, which
+// is an estimate and is labelled as one (see rateWindow below). The store
+// (china-anchors.json) refreshes the regions' ANCHOR only: a year of curtailed
+// energy, by calendar month. It does NOT promote them: a region that consumes an
+// anchor stays T3-modelled with sourceProvenance "modelled-fallback" and
+// sourceStatus "cached" (see src/lib/chinaParse.ts +
+// tier-classification-guide.md §5). No "live" / T1b claim is made — no public
+// live hourly Chinese curtailment feed exists.
 
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -33,38 +35,44 @@ const DEFAULT_CSV_URL =
 const OUT_PATH = join(process.cwd(), "data", "china-anchors.json");
 
 // ---------------------------------------------------------------------------
-// Curtailment rates: trailing 12 months from the national monitoring centre's
-// monthly bulletins (各省级区域新能源并网消纳情况).
+// Curtailment rates, month by month.
 //
-// Source: 全国新能源消纳监测预警中心, published since late 2025 as 电力行业规划研究与
-// 监测预警中心. Every bulletin used here is transcribed, with its repost URL and
-// table-image URL, in data/china-curtailment-bulletins.csv (see STATUS.md). Each bulletin gives wind and solar
-// UTILISATION (利用率) by province for the month and year to date; the 2026
-// bulletins give year to date only.
+// Sources:
+// 1. 全国新能源消纳监测预警中心, published since late 2025 as 电力行业规划研究与
+//    监测预警中心: monthly tables of wind and solar UTILISATION (利用率) by province
+//    (各省级区域新能源并网消纳情况). Every table used here is transcribed, with its
+//    repost URL and table-image URL, in data/china-curtailment-bulletins.csv (see
+//    STATUS.md). From February 2026 they give year to date only, and the one for
+//    January to March 2026 is the last: the centre has published none since
+//    (searched again on 2026-12-24).
+// 2. The NEA's quarterly press conferences: national year-to-date utilisation, in
+//    data/china-national-utilisation.csv. They run a little under the centre's
+//    tables, so they are put on the centre's basis first (NEA_TO_CENTRE_POINTS).
 //
-// DEFINITION: since 国能发电力〔2024〕44号 the bulletin counts only system-caused
+// DEFINITION: since 国能发电力〔2024〕44号 the tables count only system-caused
 // limits: U = (gen + special-cause limited) / (gen + special-cause limited +
 // system-cause limited). Curtailment for other reasons is excluded, so these
 // rates are a floor on total curtailment, not total curtailment.
 //
-// METHOD (trailing 12 months, TTM): the latest YTD table (2026-01..03) plus the
-// prior full year (2025) minus the prior year's same-month YTD (2025-01..03)
-// covers exactly the 12 months to the latest bulletin. Utilisation is not
-// additive, so each window is converted to curtailed energy using Ember's
-// monthly generation for that province+fuel and window:
-//   C_w = G_w × (1 − U_w) / U_w
-//   C = C_fullYear + C_latestYtd − C_priorSameYtd   (same for G)
-//   rate = C / (G + C)          (share of potential output curtailed)
-// The anchor is the curtailed energy that goes with Ember's trailing-12mo
-// generation at that rate: annualTWh = generation × rate / (1 − rate). Because
-// rate is curtailed / (generation + curtailed), this is exact; the older
-// generation × rate understated curtailment by a factor of (1 − rate)
-// (changed 2026-11-19, signed off by Simon). Special-cause limits sit in the
-// bulletin's numerator and cannot be separated, so the result is still a floor.
+// METHOD. Utilisation is not additive, so it is turned into curtailed energy with
+// Ember's generation for the same province, fuel and months: C = G × (1 − U) / U.
+// A month's ratio C / G comes from
+//   a. its own provincial table;
+//   b. else the difference between two provincial year-to-date tables;
+//   c. else, after the last provincial table, the province's ratio in the same
+//      month a year earlier, times one factor per fuel and national figure, set so
+//      that all provinces add up to the national curtailed energy. The national
+//      total is published; the split between provinces is an estimate. The same
+//      step tried on January to March 2026, from the 2025 tables, put 16% of the
+//      wind and 24% of the solar curtailment in the wrong province.
+// The anchor is, for each calendar month, the newest generation times the newest
+// ratio. So a window of 30 days gets that season's curtailment, not a twelfth of
+// the year's (changed 2026-12-24). Special-cause limits sit in the numerator of U
+// and cannot be separated, so the result is still a floor.
 //
 // HONESTY: no rate is invented. A province gets an anchor only if it is in
-// WIRED_PROVINCES (the provinces whose loaders already consume the store) AND
-// has the three bulletin windows. Inner Mongolia is reported as two grids,
+// WIRED_PROVINCES (the provinces whose loaders already consume the store) and
+// has a rate for every month. Inner Mongolia is reported as two grids,
 // 蒙西 (Mengxi) and 蒙东 (Mengdong), while Ember has one provincial row. No
 // published by-fuel generation split exists for a trailing year, and it is not
 // settled whether the centre's 蒙西 covers the Inner Mongolia Power Group dispatch
@@ -115,6 +123,8 @@ export const WIRED_PROVINCES: Record<string, string> = {
   Guizhou: "贵州",
   Sichuan: "四川",
   Guangxi: "广西",
+  // Wired 2026-12-24: Ember's name for it had been missed.
+  "Tibet (Xizang)": "西藏",
 };
 
 /**
@@ -139,9 +149,9 @@ export interface BulletinRow {
 
 function parseUtilisation(raw: string, where: string): number | null {
   if (raw === "") return null; // illegible / not published: explicit gap
-  if (!/^\d{1,3}(\.\d+)?$/.test(raw)) throw new Error(`bulletin CSV ${where}: utilisation "${raw}" is not a plain percentage (use digits only, or leave blank)`);
+  if (!/^\d{1,3}(\.\d+)?$/.test(raw)) throw new Error(`${where}: utilisation "${raw}" is not a plain percentage (use digits only, or leave blank)`);
   const v = Number(raw);
-  if (!(v > 0 && v <= 100)) throw new Error(`bulletin CSV ${where}: utilisation ${v} is outside (0, 100]`);
+  if (!(v > 0 && v <= 100)) throw new Error(`${where}: utilisation ${v} is outside (0, 100]`);
   return v;
 }
 
@@ -160,8 +170,8 @@ export function parseBulletinCsv(text: string): BulletinRow[] {
       provinceZh: r.province_zh,
       period: r.period,
       basis: r.basis,
-      wind: parseUtilisation(r.wind_utilisation_pct ?? "", `${where} wind`),
-      solar: parseUtilisation(r.solar_utilisation_pct ?? "", `${where} solar`),
+      wind: parseUtilisation(r.wind_utilisation_pct ?? "", `bulletin CSV ${where} wind`),
+      solar: parseUtilisation(r.solar_utilisation_pct ?? "", `bulletin CSV ${where} solar`),
     };
   });
 }
@@ -177,91 +187,161 @@ export function latestYtdPeriod(bulletins: BulletinRow[]): string {
   return periods.at(-1)!;
 }
 
-export interface TtmRate {
-  rate: number; // fraction of potential output curtailed, before any floor
-  windowStart: string; // YYYY-MM
-  windowEnd: string; // YYYY-MM
-  monthsCovered: number;
-  /** YYYY-MM periods of the bulletin tables used. */
-  tables: string[];
-}
-
 function addMonths(ym: string, n: number): string {
   const [y, m] = ym.split("-").map(Number);
   const t = y * 12 + (m - 1) + n;
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 }
 
-/** Ember generation summed over [from, to] inclusive (YYYY-MM); null if any month is missing. */
-function genOver(monthly: Map<string, number>, from: string, to: string): number | null {
-  let sum = 0;
-  for (let ym = from; ym <= to; ym = addMonths(ym, 1)) {
-    const g = monthly.get(ym);
-    if (g === undefined) return null;
-    sum += g;
-  }
-  return sum;
+/** The months from `from` to `to`, both included (YYYY-MM). */
+function monthRange(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let ym = from; ym <= to; ym = addMonths(ym, 1)) out.push(ym);
+  return out;
 }
 
-export type TtmResult = ({ ok: true } & TtmRate) | { ok: false; reason: string };
+const NATIONAL_PATH = join(process.cwd(), "data", "china-national-utilisation.csv");
+
+export interface NationalRow {
+  period: string; // YYYY-MM: the figure covers January to this month
+  wind: number; // utilisation, percent
+  solar: number;
+}
+
+/** Parse the committed NEA figures, oldest first. Throws on a malformed or duplicate row. */
+export function parseNationalCsv(text: string): NationalRow[] {
+  const rows = parseDelimitedRows(text).map((r, i) => {
+    const where = `national row ${i + 2} (${r.period})`;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.period ?? "")) throw new Error(`${where}: period must be YYYY-MM`);
+    const wind = parseUtilisation(r.wind_utilisation_pct ?? "", `${where} wind`);
+    const solar = parseUtilisation(r.solar_utilisation_pct ?? "", `${where} solar`);
+    if (wind === null || solar === null) throw new Error(`${where}: needs both wind and solar`);
+    return { period: r.period!, wind, solar };
+  });
+  rows.sort((a, b) => a.period.localeCompare(b.period));
+  rows.forEach((r, i) => {
+    if (r.period === rows[i - 1]?.period) throw new Error(`national figure for ${r.period} appears twice`);
+  });
+  return rows;
+}
+
+type WindSolar = "wind" | "solar";
+const WIND_SOLAR: readonly WindSolar[] = ["wind", "solar"];
 
 /**
- * Trailing-12-month curtailment rate for one province+fuel, ending at `latest`
- * (the shared window end from latestYtdPeriod), weighted by Ember monthly
- * generation. Never falls back to another window: if a needed table cell or
- * generation month is missing it returns { ok: false, reason }.
+ * Added to an NEA figure to put it on the monitoring centre's basis. The NEA's
+ * national utilisation was this far under the centre's table in both periods of
+ * 2025 with a figure to one decimal: 93.2% against 93.4% for wind and 94.0%
+ * against 94.3% for solar to June, 94.0% against 94.2% and 94.7% against 95.0% to
+ * September. Without it the year to September 2026 would be 5.7 TWh higher.
  */
-export function ttmRate(
+export const NEA_TO_CENTRE_POINTS: Record<WindSolar, number> = { wind: 0.2, solar: 0.3 };
+
+/** Ember's national rows. They equal the sum of its provinces and the NEA's published generation. */
+const EMBER_NATIONAL = "China (total)";
+
+export interface RateWindow {
+  /** The twelve months with a rate, oldest first. */
+  months: string[];
+  /** The last month with provincial tables. Later months share out the national figure. */
+  provincialTo: string;
+  /** Curtailed over generated energy. Throws, naming the gap, when a table or a month of generation is missing. */
+  ratio: (province: string, fuel: WindSolar, month: string) => number;
+}
+
+/** The curtailment ratios behind the anchors: steps a to c of METHOD above. */
+export function rateWindow(
+  generationRows: ReturnType<typeof parseEmberMonthlyCsv>,
   bulletins: BulletinRow[],
-  provinceZh: string,
-  fuel: "wind" | "solar",
-  emberMonthly: Map<string, number>,
-  latest: string,
-): TtmResult {
-  const [ly, lm] = latest.split("-");
-  const util = (period: string): number | null =>
-    bulletins.find((b) => b.provinceZh === provinceZh && b.basis === "ytd" && b.period === period)?.[fuel] ?? null;
-  const curtailed = (u: number, g: number) => (g * (100 - u)) / u;
-  const need = (period: string): number | { ok: false; reason: string } => {
-    const u = util(period);
-    return u === null ? { ok: false, reason: `${provinceZh} ${fuel}: no year-to-date utilisation for ${period}` } : u;
-  };
-  const gen = (from: string, to: string): number | { ok: false; reason: string } => {
-    const g = genOver(emberMonthly, from, to);
-    return g === null ? { ok: false, reason: `${provinceZh} ${fuel}: Ember generation missing in ${from}..${to}` } : g;
+  national: NationalRow[],
+  provinces: Record<string, string> = WIRED_PROVINCES,
+): RateWindow {
+  const generation = new Map(generationRows.map((r) => [`${r.province}|${r.fuel}|${r.date}`, r.generationTWh]));
+  const cells = new Map(bulletins.map((b) => [`${b.provinceZh}|${b.basis}|${b.period}`, b]));
+  const cell = (zh: string, basis: BulletinRow["basis"], period: string, fuel: WindSolar): number | null =>
+    cells.get(`${zh}|${basis}|${period}`)?.[fuel] ?? null;
+  const generated = (province: string, fuel: WindSolar, from: string, to: string): number =>
+    monthRange(from, to).reduce((sum, month) => {
+      const g = generation.get(`${province}|${fuel}|${month}`);
+      if (g === undefined) throw new Error(`${province} ${fuel}: Ember generation missing for ${month}`);
+      return sum + g;
+    }, 0);
+  /** Curtailed TWh from January to `to`, from a year-to-date utilisation. */
+  const curtailedYtd = (province: string, fuel: WindSolar, to: string, utilisation: number): number =>
+    (generated(province, fuel, `${to.slice(0, 4)}-01`, to) * (100 - utilisation)) / utilisation;
+
+  const provincialTo = latestYtdPeriod(bulletins);
+  const later = national.filter((n) => n.period > provincialTo);
+  const end = later.at(-1)?.period ?? provincialTo;
+
+  const tableRatio = (province: string, fuel: WindSolar, month: string): number => {
+    const zh = provinces[province];
+    const own = cell(zh, "monthly", month, fuel);
+    if (own !== null) return (100 - own) / own;
+    const ytd = (to: string): number => {
+      const u = cell(zh, "ytd", to, fuel);
+      if (u === null) throw new Error(`${zh} ${fuel}: no monthly utilisation for ${month}, and no year-to-date one for ${to}`);
+      return curtailedYtd(province, fuel, to, u);
+    };
+    const added = ytd(month) - (month.endsWith("-01") ? 0 : ytd(addMonths(month, -1)));
+    const g = generated(province, fuel, month, month);
+    return g > 0 ? Math.max(0, added) / g : 0; // rounding can leave a clean month just below zero
   };
 
-  const uLatest = need(latest);
-  if (typeof uLatest !== "number") return uLatest;
-  const gLatest = gen(`${ly}-01`, latest);
-  if (typeof gLatest !== "number") return gLatest;
-
-  if (lm === "12") {
-    return { ok: true, rate: 1 - uLatest / 100, windowStart: `${ly}-01`, windowEnd: latest, monthsCovered: 12, tables: [latest] };
-  }
-  const prevYear = String(Number(ly) - 1);
-  const fullYear = `${prevYear}-12`;
-  const priorSame = `${prevYear}-${lm}`;
-  const uFull = need(fullYear);
-  if (typeof uFull !== "number") return uFull;
-  const uPrior = need(priorSame);
-  if (typeof uPrior !== "number") return uPrior;
-  const gFull = gen(`${prevYear}-01`, fullYear);
-  if (typeof gFull !== "number") return gFull;
-  const gPrior = gen(`${prevYear}-01`, priorSame);
-  if (typeof gPrior !== "number") return gPrior;
-
-  const G = gFull + gLatest - gPrior;
-  if (G <= 0) return { ok: false, reason: `${provinceZh} ${fuel}: non-positive generation over the window` };
-  const C = Math.max(0, curtailed(uFull, gFull) + curtailed(uLatest, gLatest) - curtailed(uPrior, gPrior));
-  return {
-    ok: true,
-    rate: C / (G + C),
-    windowStart: addMonths(priorSame, 1),
-    windowEnd: latest,
-    monthsCovered: 12,
-    tables: [priorSame, fullYear, latest],
+  const nationalYtd = (fuel: WindSolar, to: string): number => {
+    const nea = national.find((n) => n.period === to);
+    const u = cell("全国", "ytd", to, fuel) ?? (nea && nea[fuel] + NEA_TO_CENTRE_POINTS[fuel]);
+    if (u === undefined) throw new Error(`national ${fuel}: no year-to-date utilisation for ${to}`);
+    return curtailedYtd(EMBER_NATIONAL, fuel, to, u);
   };
+
+  const factors = new Map<string, number>();
+  /** What last year's ratios must be multiplied by to reach the national figure that covers `month`. */
+  const factor = (fuel: WindSolar, month: string): number => {
+    const i = later.findIndex((n) => month <= n.period);
+    const to = later[i].period;
+    const key = `${fuel}|${to}`;
+    let value = factors.get(key);
+    if (value === undefined) {
+      const after = i === 0 ? provincialTo : later[i - 1].period;
+      const newYear = after.slice(0, 4) !== to.slice(0, 4);
+      if (newYear && !after.endsWith("-12")) throw new Error(`national ${fuel}: the figure for ${after.slice(0, 4)}-12 is missing`);
+      const target = nationalYtd(fuel, to) - (newYear ? 0 : nationalYtd(fuel, after));
+      const from = addMonths(after, 1);
+      let provincial = 0;
+      let atLastYearsRatios = 0;
+      for (const province of Object.keys(provinces)) {
+        for (const m of monthRange(from, to)) {
+          const g = generated(province, fuel, m, m);
+          provincial += g;
+          atLastYearsRatios += ratio(province, fuel, addMonths(m, -12)) * g;
+        }
+      }
+      if (Math.abs(provincial / generated(EMBER_NATIONAL, fuel, from, to) - 1) > 0.01) {
+        throw new Error(`national ${fuel}: the provinces' generation does not add up to Ember's national row for ${from}..${to}, so the national rate cannot be shared out`);
+      }
+      value = target / atLastYearsRatios;
+      if (!Number.isFinite(value) || value <= 0) {
+        throw new Error(`national ${fuel}: ${target.toFixed(2)} TWh curtailed after ${after} to ${to} cannot be shared out`);
+      }
+      factors.set(key, value);
+    }
+    return value;
+  };
+
+  const ratio = (province: string, fuel: WindSolar, month: string): number =>
+    month <= provincialTo
+      ? tableRatio(province, fuel, month)
+      : factor(fuel, month) * ratio(province, fuel, addMonths(month, -12));
+
+  return { months: monthRange(addMonths(end, -11), end), provincialTo, ratio };
+}
+
+/** Where a window's rates come from, for every label built from them. No parentheses: RATE_RE stops at the first ")". */
+export function rateBasis(a: { rateWindow: string; rateProvincialTo: string }): string {
+  return a.rateProvincialTo >= a.rateWindow.slice(-7)
+    ? "monitoring-centre provincial tables"
+    : `monitoring-centre provincial tables to ${a.rateProvincialTo}, then the NEA national rate shared out on each province's pattern a year earlier`;
 }
 
 interface AnchorRow {
@@ -270,9 +350,11 @@ interface AnchorRow {
   annualGenerationTWh: number;
   curtailmentRate: number;
   annualTWh: number; // generation × rate / (1 − rate): curtailed energy
+  /** The same energy by calendar month, January first. */
+  monthlyTWh: number[];
   latestMonth: string;
-  rateWindow: string; // YYYY-MM..YYYY-MM of the bulletin window behind the rate
-  rateMonthsCovered: number;
+  rateWindow: string; // YYYY-MM..YYYY-MM: the twelve months behind the rate
+  rateProvincialTo: string; // YYYY-MM: the last of them with provincial tables
   /** True when the computed rate was below RATE_FLOOR and the placeholder floor was used. */
   rateFloored: boolean;
   source: string;
@@ -281,68 +363,76 @@ interface AnchorRow {
 export function buildAnchors(
   csvText: string,
   bulletinText: string,
+  nationalText: string,
   wired: Record<string, string> = WIRED_PROVINCES,
 ): AnchorRow[] {
   const rows = parseEmberMonthlyCsv(csvText);
-  const bulletins = parseBulletinCsv(bulletinText);
-  const latest = latestYtdPeriod(bulletins);
-  const failures: string[] = [];
-  const failedRegions = new Set<string>();
-  // group by province+fuel, sort desc, take trailing 12 months
-  const byKey = new Map<string, ReturnType<typeof parseEmberMonthlyCsv>>();
+  const rates = rateWindow(rows, parseBulletinCsv(bulletinText), parseNationalCsv(nationalText), wired);
+  const window = `${rates.months[0]}..${rates.months[11]}`;
+  const byKey = new Map<string, Map<string, number>>();
   for (const r of rows) {
     const k = `${r.province}|${r.fuel}`;
-    if (!byKey.has(k)) byKey.set(k, []);
-    byKey.get(k)!.push(r);
+    if (!byKey.has(k)) byKey.set(k, new Map());
+    byKey.get(k)!.set(r.date, r.generationTWh);
   }
+
+  // Every wired province must get both anchors; otherwise its loader would
+  // silently serve the hardcoded fallback. Fail the refresh instead (no write).
+  const failures: string[] = [];
+  for (const [province, zh] of Object.entries(wired)) {
+    for (const fuel of WIND_SOLAR) {
+      if (!byKey.has(`${province}|${fuel}`)) failures.push(`${zh} ${fuel}: no Ember generation rows for ${province}`);
+    }
+  }
+
   const out: AnchorRow[] = [];
-  for (const [k, list] of byKey) {
+  for (const [k, monthly] of byKey) {
     const [province, fuel] = k.split("|") as [string, Fuel];
-    if (fuel === "hydro") continue;
     const provinceZh = wired[province];
-    if (!provinceZh) continue; // loader does not consume the store -> no anchor
-    const monthly = new Map(list.map((r) => [r.date, r.generationTWh]));
-    const ttm = ttmRate(bulletins, provinceZh, fuel, monthly, latest);
-    if (!ttm.ok) {
-      failures.push(ttm.reason); // never invent, never fall back to another window
-      failedRegions.add(`${province}|${fuel}`);
+    if (fuel === "hydro" || !provinceZh) continue; // no rate, or a loader that does not read the store
+    const latestMonth = [...monthly.keys()].sort().at(-1)!;
+    const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
+    const generation = new Array<number>(12);
+    let monthlyTWh = new Array<number>(12);
+    try {
+      for (const month of monthRange(addMonths(latestMonth, -11), latestMonth)) {
+        const g = monthly.get(month);
+        if (g === undefined) throw new Error(`${provinceZh} ${fuel}: Ember generation missing for ${month}`);
+        const i = Number(month.slice(5)) - 1;
+        generation[i] = g;
+        monthlyTWh[i] = g * rates.ratio(province, fuel, rates.months.find((m) => m.slice(5) === month.slice(5))!);
+      }
+      if (sum(generation) <= 0) throw new Error(`${provinceZh} ${fuel}: no generation in the 12 months to ${latestMonth}`);
+    } catch (err) {
+      failures.push((err as Error).message); // never invent, never fall back to another window
       continue;
     }
-    const floored = ttm.rate < RATE_FLOOR;
-    const effectiveRate = Math.max(ttm.rate, RATE_FLOOR); // unrounded: used for the anchor
-    const rate = Math.round(effectiveRate * 10000) / 10000; // rounded: stored and displayed
-    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-    const window = list.slice(0, 12);
-    const annualGen = window.reduce((s, r) => s + r.generationTWh, 0);
+    const annualGen = sum(generation);
+    const publishedRate = sum(monthlyTWh) / (annualGen + sum(monthlyTWh));
+    const floored = publishedRate < RATE_FLOOR;
+    if (floored) monthlyTWh = generation.map((g) => (g * RATE_FLOOR) / (1 - RATE_FLOOR));
+    const rate = Math.round(Math.max(publishedRate, RATE_FLOOR) * 10000) / 10000; // rounded: stored and displayed
     const regionId = regionIdFor(province, fuel); // wired provinces are always mapped; throws loudly otherwise
     const rateText = floored
       ? `${FLOOR_PCT} placeholder floor (published utilisation ~100%; not a published rate)`
       : `${formatRatePct(rate)}%`;
+    const basis = rateBasis({ rateWindow: window, rateProvincialTo: rates.provincialTo });
     out.push({
       regionId,
       fuel,
       annualGenerationTWh: Math.round(annualGen * 1000) / 1000,
       curtailmentRate: rate,
-      annualTWh: Math.round(((annualGen * effectiveRate) / (1 - effectiveRate)) * 1000) / 1000,
-      latestMonth: window[0].date,
-      rateWindow: `${ttm.windowStart}..${ttm.windowEnd}`,
-      rateMonthsCovered: ttm.monthsCovered,
+      annualTWh: Math.round(sum(monthlyTWh) * 1000) / 1000,
+      monthlyTWh: monthlyTWh.map((v) => Math.round(v * 1e6) / 1e6),
+      latestMonth,
+      rateWindow: window,
+      rateProvincialTo: rates.provincialTo,
       rateFloored: floored,
-      source: `Ember China subnational generation ${window[0].date} (trailing 12mo) at monitoring-centre curtailment rate ${rateText} (${provinceZh} ${fuel}, trailing 12 months ${ttm.windowStart}..${ttm.windowEnd} from published utilisation; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate)${RATE_SCOPE_NOTE[province] ?? ""}`,
+      source: `Ember China subnational generation ${latestMonth} (trailing 12mo) at curtailment rate ${rateText} (${provinceZh} ${fuel}, 12 months ${window}: ${basis}; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month${RATE_SCOPE_NOTE[province] ?? ""}`,
     });
   }
-  // Every wired province must get both anchors; otherwise its loader would
-  // silently serve the hardcoded fallback. Fail the refresh instead (no write).
-  for (const [province, zh] of Object.entries(wired)) {
-    for (const fuel of ["wind", "solar"] as const) {
-      const id = regionIdFor(province, fuel);
-      if (!out.some((a) => a.regionId === id) && !failedRegions.has(`${province}|${fuel}`)) {
-        failures.push(`${zh} ${fuel}: no Ember generation rows for ${province}`);
-      }
-    }
-  }
   if (failures.length > 0) {
-    throw new Error(`refresh-china: ${failures.length} wired anchor(s) could not be computed for the ${latest} window:\n  ${failures.join("\n  ")}`);
+    throw new Error(`refresh-china: ${failures.length} wired anchor(s) could not be computed for ${window}:\n  ${[...new Set(failures)].join("\n  ")}`);
   }
   return out;
 }
@@ -370,6 +460,7 @@ interface StoreAnchor {
   regionId: string;
   curtailmentRate: number;
   rateWindow: string;
+  rateProvincialTo: string;
   rateFloored?: boolean;
 }
 
@@ -385,12 +476,12 @@ export function rateFragment(a: StoreAnchor): string {
   const pct = isAnchorFloored(a)
     ? `${FLOOR_PCT} placeholder floor, published utilisation ~100%, not a published rate`
     : `${formatRatePct(a.curtailmentRate)}%`;
-  const split = a.regionId.startsWith("inner-mongolia-") ? ", 蒙西 Mengxi-only rate on whole-province generation" : "";
-  return `monitoring-centre curtailment rate ${pct} (trailing 12 months ${a.rateWindow}${split}, system-caused limits only)`;
+  const split = a.regionId.startsWith("inner-mongolia-") ? "; 蒙西 Mengxi-only rate on whole-province generation" : "";
+  return `curtailment rate ${pct} (12 months ${a.rateWindow}: ${rateBasis(a)}${split}; system-caused limits only)`;
 }
 
-const RATE_RE = /monitoring-centre curtailment rate [^()]*\(trailing 12 months [^)]*\)/;
-const WINDOW_RE = /monitoring-centre trailing-12-month curtailment rate \(\d{4}-\d{2}\.\.\d{4}-\d{2}, system-caused limits only[^)]*\)/;
+const RATE_RE = /curtailment rate [^()]*\(12 months [^)]*\)/;
+const WINDOW_RE = /month-by-month curtailment rates \(\d{4}-\d{2}\.\.\d{4}-\d{2}: [^)]*\)/;
 
 /**
  * Rewrite the rate/window fragments of every China region in regions.ts from the
@@ -399,7 +490,6 @@ const WINDOW_RE = /monitoring-centre trailing-12-month curtailment rate \(\d{4}-
  */
 export function syncRegionsText(text: string, anchors: StoreAnchor[]): { text: string; touched: string[] } {
   const byId = new Map(anchors.map((a) => [a.regionId, a]));
-  const anyWindow = anchors[0]?.rateWindow;
   const touched: string[] = [];
   const lines = text.split("\n").map((line) => {
     const m = line.match(/\{ id: "([a-z-]+)"/);
@@ -411,10 +501,10 @@ export function syncRegionsText(text: string, anchors: StoreAnchor[]): { text: s
       const fragment = rateFragment(a);
       return line.replace(RATE_RE, () => fragment); // function: no $-pattern expansion
     }
-    if (anyWindow && WINDOW_RE.test(line) && byId.has(`${id}-wind`) && byId.has(`${id}-solar`)) {
+    const w = byId.get(`${id}-wind`);
+    const so = byId.get(`${id}-solar`);
+    if (w && so && WINDOW_RE.test(line)) {
       touched.push(id);
-      const w = byId.get(`${id}-wind`)!;
-      const so = byId.get(`${id}-solar`)!;
       const floorText =
         isAnchorFloored(w) && isAnchorFloored(so)
           ? `; both rates a ${FLOOR_PCT} placeholder floor, published utilisation ~100%, not published rates`
@@ -423,7 +513,7 @@ export function syncRegionsText(text: string, anchors: StoreAnchor[]): { text: s
             : isAnchorFloored(so)
               ? `; solar rate a ${FLOOR_PCT} placeholder floor, not a published rate`
               : "";
-      const fragment = `monitoring-centre trailing-12-month curtailment rate (${anyWindow}, system-caused limits only${floorText})`;
+      const fragment = `month-by-month curtailment rates (${w.rateWindow}: ${rateBasis(w)}; system-caused limits only${floorText})`;
       return line.replace(WINDOW_RE, () => fragment);
     }
     return line;
@@ -471,11 +561,11 @@ async function main() {
 
   const bulletinArg = args.find((a) => a.startsWith("--bulletins="));
   const bulletinText = readFileSync(bulletinArg ? bulletinArg.replace("--bulletins=", "") : BULLETIN_PATH, "utf-8");
-  const anchors = buildAnchors(csvText, bulletinText);
+  const anchors = buildAnchors(csvText, bulletinText, readFileSync(NATIONAL_PATH, "utf-8"));
   const payload = {
     generatedAt: new Date().toISOString(),
     source: DEFAULT_CSV_URL,
-    rateSource: "data/china-curtailment-bulletins.csv",
+    rateSource: "data/china-curtailment-bulletins.csv, data/china-national-utilisation.csv",
     anchors,
   };
 

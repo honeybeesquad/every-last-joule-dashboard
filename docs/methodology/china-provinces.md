@@ -1,6 +1,8 @@
 # China provincial static-region methodology
 
-Retrieval date for all web sources: 2026-04-24.
+Retrieval date for all web sources: 2026-04-24, except in "Bulletin rates, month by month".
+
+> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 187.5 TWh a year over 31 provinces. The estimates before that section are history, and serve only as loader fallbacks.
 
 ## Executive summary
 
@@ -91,7 +93,7 @@ No `kind` changes were required in `src/lib/regions.ts`: Inner Mongolia remains 
 
 ## W2 provinces (added 2026-05-02)
 
-> **Historical.** The annual TWh and fixed fuel splits in this table are the 2026-05-02 static estimates. They now serve only as loader fallbacks. Since 2026-11-19 every wind and solar row is driven by the bulletin anchors (see "Trailing-12-month bulletin rates"). Since 2026-11-19 mixed regions serve their anchor ratio and are attributed hour by hour from their per-fuel profiles (`fuelProfiles`); the fixed splits listed here are only the fallback.
+> **Historical.** The annual TWh and fixed fuel splits in this table are the 2026-05-02 static estimates. They now serve only as loader fallbacks. Since 2026-11-19 every wind and solar row is driven by the bulletin anchors (see "Bulletin rates, month by month"). Since 2026-11-19 mixed regions serve their anchor ratio and are attributed hour by hour from their per-fuel profiles (`fuelProfiles`); the fixed splits listed here are only the fallback.
 
 Nineteen additional provinces anchored to NEA 2024 provincial RE monitoring bulletin utilisation rates. Each uses the same calculation method as the phase-1 provinces: `curtailed TWh = generation TWh × (1/utilisation_rate − 1)` applied per fuel type and summed. All 19 are `T3-modelled` with ±40% envelope.
 
@@ -134,23 +136,34 @@ Province-to-grid mismatch remains. Inner Mongolia is reported by NEA as Monxi an
 
 China's operational grids are interconnection families — SGCC North / Central / East / Northeast, CSG, and Mengxi — not 31 live provincial TSOs. Until NEA or SGCC publish machine-readable dispatch, provincial Ember×NEA rows stay **modelled generation** with waste from NEA **rates** (`anchor-implied`, never `measured`). Do not advertise live TSO collection. One region per interconnection would be more honest than fake live provincials; that remap is not this change.
 
-## Trailing-12-month bulletin rates (draft, 2026-11-18)
+## Bulletin rates, month by month (2026-11-18, revised 2026-12-24)
 
-The 60 Ember-anchored rows in `data/china-anchors.json` (44 until 2026-11-19) take their curtailment rate from the national monitoring centre's monthly provincial bulletins (各省级区域新能源并网消纳情况; 全国新能源消纳监测预警中心, published as 电力行业规划研究与监测预警中心 since late 2025), not from the 2024 annual figures.
+The 62 Ember-anchored rows in `data/china-anchors.json` (wind and solar in all 31 provinces) take their curtailment rate from published utilisation, not from the 2024 annual figures.
 
-- **Data.** `data/china-curtailment-bulletins.csv` holds every bulletin found for 2025-01 to 2026-03: province, month, wind and solar utilisation, monthly or year-to-date basis, repost URL and table-image URL. February 2025 was not retrieved. The 2026 bulletins publish year to date only. No bulletin after Jan–Mar 2026 (released 2026-05-08) was found.
+- **Data.** Two hand-transcribed files, each with its source URLs:
+  - `data/china-curtailment-bulletins.csv`: the national monitoring centre's provincial tables (各省级区域新能源并网消纳情况; 全国新能源消纳监测预警中心, published as 电力行业规划研究与监测预警中心 since late 2025) for 2025-01 to 2026-03, monthly or year to date. February 2025 was not retrieved. From February 2026 the tables are year to date only. The one for January to March 2026 (released 2026-05-08) is the last: a search on 2026-12-24 found no later one, and [Energy magazine](https://news.qq.com/rain/a/20260903A06BZW00) reported in September that they had stopped.
+  - `data/china-national-utilisation.csv`: the NEA's national year-to-date figures from its quarterly press conferences, for January to June and January to September 2026.
 - **Definition.** Since 国能发电力〔2024〕44号, utilisation counts only system-caused limits: U = (gen + special-cause limited) / (gen + special-cause limited + system-cause limited). The rates are therefore a floor on total curtailment.
-- **Method.** For each province and fuel, the 12 months 2025-04..2026-03 = full-year 2025 + Jan–Mar 2026 − Jan–Mar 2025. Each window is converted to curtailed energy with Ember monthly generation, C = G × (1 − U) / U; the rate is C / (G + C). Every wired province has all three tables, so every rate rests on 12 months.
+- **Method.** Utilisation is turned into curtailed energy with Ember's generation for the same months, C = G × (1 − U) / U. Each province, fuel and month gets a ratio C / G:
+  1. from its own monthly table;
+  2. else from the difference between two of its year-to-date tables (February and March 2026, and a few blank cells);
+  3. else, after March 2026, from its ratio in the same month of 2025 times one factor per fuel and quarter. The factor makes all 31 provinces add up to the national curtailed energy: wind 1.64 and 1.28, solar 1.46 and 0.86, for the second and third quarters of 2026.
+- **The split between provinces is an estimate after March 2026.** The national total is published; which province it belongs to is not. Step 3 tried on January to March 2026, where the provincial tables exist, put 16% of the wind and 24% of the solar curtailment in the wrong province.
+- **Check on the total.** Where the centre gives both, the provinces add up to 95% to 107% of its national figure.
+- **Two sources, one basis.** The NEA's national utilisation runs a little under the centre's. To June 2025 it was 93.2% against 93.4% for wind and 94.0% against 94.3% for solar ([the 2026 figures and their falls](https://eu.36kr.com/zh/p/4044349406975623)); to September 2025, [94.0% against 94.2% and 94.7% against 95.0%](https://www.sohu.com/a/950449741_117460). The script adds the same 0.2 and 0.3 points to the 2026 figures. Without that the year would be 5.7 TWh higher.
+- **Season.** The anchor holds twelve calendar months, each its newest generation times its newest ratio. The loader gives the 30 days to the build the energy of the months they fall in. Until 2026-12-24 every 30 days got a twelfth of the year. China's curtailment runs from 9.0 TWh in July to 25.7 TWh in February, the month of the New Year holiday in 2026; the centre's national tables give 25.4 TWh for that month. October to December rest on 2025's rates until the NEA publishes the full year, which it did in February for 2025.
+- **Adding a figure.** Add the row to one of the two files and run `npm run refresh-china`. Use only NEA figures given to one decimal: [the full year 2025](https://www.nea.gov.cn/20260212/742b8c6a078347b0b39de676c05c5d58/c.html) came in whole percentages, and half a point is about 6 TWh for each fuel. If provincial tables come back with a gap behind them, the script stops and names the months it cannot fill.
 - **Source strings.** `npm run refresh-china` rewrites the rate and window quoted in the China `source:` strings in `src/lib/regions.ts`, and the matching `docs/validation` pages, from the store. `tests/refresh-china.test.ts` fails if they drift. It also checks every year-to-date value in the CSV against the previous year-to-date value and the new month.
 - **Coverage.** Since 2026-11-19 the bulletin rates also drive Beijing, Tianjin, Shanghai, Hainan, Chongqing (solar), Guizhou (solar), Sichuan (wind, solar) and Guangxi (wind, solar). Their old static values were NEA-2024 annual estimates; only Hainan (99.8% PV utilisation) and Shanghai (100%) recorded a utilisation.
-  - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.15 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
-  - **Hydro.** The Chongqing, Guizhou and Sichuan hydro rows and Tibet are unchanged.
+  - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.19 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
+  - **Tibet (added 2026-12-24).** It was left out because Ember calls it "Tibet (Xizang)", and the notes said that Ember had no row for it. It has the worst utilisation in China ([64.9% solar and 68.6% wind in 2025](https://finance.ifeng.com/c/8qXg8afNDrx)). The anchors are 3.35 TWh a year of solar and 0.45 of wind, on 5.5 and 0.8 TWh generated. They replace 0.4 and 0.2, which rested on 1.11 TWh of solar generation in 2024; Ember has 3.2.
+  - **Hydro.** The Chongqing, Guizhou and Sichuan hydro rows are unchanged.
 - **Placeholder floor.** Where the bulletin shows 100.0% utilisation, the computed rate is 0. A 0.05% placeholder floor is used so the profile is not zero-area. It is not a published rate, and the source strings say so. As of 2026-11-19 this applies to Fujian, Shanghai and Chongqing, wind and solar.
-- **Fail loud.** All rates share one window end, the latest year-to-date table in the CSV. If any wired province or fuel lacks a needed cell or Ember month, `npm run refresh-china` exits non-zero, names the gap and writes nothing. It never falls back to another window or drops a region. Malformed utilisation cells (anything but a plain percentage in (0, 100] or blank) are rejected. `tests/data/china-anchor-coverage.test.ts` fails if any anchor-consuming loader would serve its hardcoded fallback.
-- **Anchor.** Curtailed energy = Ember trailing-12-month generation × rate / (1 − rate). Because rate = C / (G + C), this recovers C exactly; it matches the gen × (1/U − 1) in "Calculation method" above. Until 2026-11-19 the code used generation × rate, which understated curtailment by a factor of (1 − rate), or 13.94 TWh/yr across these anchors (signed off by Simon). Special-cause limits sit in the bulletin numerator and cannot be separated, so the figure is still a floor.
-- **Inner Mongolia.** The bulletins report 蒙西 (Mengxi) and 蒙东 (Mengdong) separately; Ember has one provincial row. The 蒙西 trailing-12-month rate (wind 9.7%, PV 8.3%) is applied to whole-province generation, and the source note says the rate is Mengxi-only.
+- **Fail loud.** All rates share one window, the twelve months to the newest official figure. If any wired province or fuel lacks a needed cell or Ember month, or the provinces' generation does not add up to Ember's national row, `npm run refresh-china` exits non-zero, names the gap and writes nothing. It never falls back to another window or drops a region. Malformed utilisation cells (anything but a plain percentage in (0, 100] or blank) are rejected. `tests/data/china-anchor-coverage.test.ts` fails if any anchor-consuming loader would serve its hardcoded fallback.
+- **Anchor.** Curtailed energy = Ember trailing-12-month generation × rate / (1 − rate), summed month by month. Because rate = C / (G + C), this recovers C exactly; it matches the gen × (1/U − 1) in "Calculation method" above. Until 2026-11-19 the code used generation × rate, which understated curtailment by a factor of (1 − rate), or 13.94 TWh/yr across these anchors (signed off by Simon). Special-cause limits sit in the bulletin numerator and cannot be separated, so the figure is still a floor.
+- **Inner Mongolia.** The bulletins report 蒙西 (Mengxi) and 蒙东 (Mengdong) separately; Ember has one provincial row. The 蒙西 rate (wind 10.4%, PV 9.0%) is applied to whole-province generation, and the source note says the rate is Mengxi-only.
   - **Why not split.** No published by-fuel generation split exists for a trailing year. It is also unsettled whether the centre's 蒙西 covers the Inner Mongolia Power Group dispatch area or all of geographic western Inner Mongolia (`docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`).
-  - **Range.** Splitting would give wind 16.8 TWh/yr on IMPG-area shares (Mengxi Q1 2025 grid-delivered data) or 18.6 on geographic shares (2024 plants of 6 MW and above), against 20.5 unsplit. PV would be 6.8 to 6.9 against 7.0.
+  - **Range (2026-11-19 figures).** Splitting would give wind 16.8 TWh/yr on IMPG-area shares (Mengxi Q1 2025 grid-delivered data) or 18.6 on geographic shares (2024 plants of 6 MW and above), against 20.5 unsplit. PV would be 6.8 to 6.9 against 7.0.
 - **Tiers.** No tier moved. The regions stay `estimated` (T3-modelled) with `sourceProvenance: "modelled-fallback"`.
 
 ## Sources

@@ -19,7 +19,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     // Hydro never consumes the anchor store, so it keeps the plain modelled note.
     const baseNote = `${(err as Error).message}; Hunan mixed wind+solar+hydro curtailment ~1.9 TWh/yr; NEA 2024 provincial RE monitoring bulletin.`;
     const hydroNote = `Typical-shape fallback: ${baseNote}`;
-    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (the store anchor uses the monitoring-centre bulletin trailing-12-month rate; see src/lib/regions.ts): ${baseNote}`;
+    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${baseNote}`;
     return {
       wind:  buildChinaRegionFromAnchor(
         "china-hunan-wind", "wind", 15, 1.9 * 0.5,

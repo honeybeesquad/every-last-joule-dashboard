@@ -11,6 +11,10 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 // RegionData stores 30d totalTWh; annual = totalTWh * 365/30.
 const annual = (r: { totalTWh: number }) => (r.totalTWh * 365) / 30;
 
+// January 1 TWh, February 2 ... December 12.
+const monthlyTWh = Array.from({ length: 12 }, (_, i) => i + 1);
+const at = (iso: string) => buildChinaRegionFromAnchor("xinjiang-wind", "wind", 15, 5.0, "fallback note", store, new Date(iso));
+
 describe("buildChinaRegionFromAnchor", () => {
   it("falls back to estimated tier when the store is absent", () => {
     const r = buildChinaRegionFromAnchor("xinjiang-wind", "wind", 15, 5.0, "fallback note", store);
@@ -23,10 +27,10 @@ describe("buildChinaRegionFromAnchor", () => {
       store,
       JSON.stringify({
         generatedAt: "2026-08-20T00:00:00Z",
-        anchors: [{ regionId: "xinjiang-wind", annualTWh: 5.031, latestMonth: "2026-06", source: "ember x" }],
+        anchors: [{ regionId: "xinjiang-wind", annualTWh: 78, monthlyTWh, latestMonth: "2026-06", source: "ember x" }],
       }),
     );
-    const r = buildChinaRegionFromAnchor("xinjiang-wind", "wind", 15, 5.0, "fallback note", store);
+    const r = at("2026-06-30T12:00:00Z");
     // No tier promotion: still T3-modelled (typical shape scaled to a published anchor).
     expect(r.confidenceTier).toBe("T3-modelled");
     // Provenance is modelled-fallback, NOT verified (guide §5: a typical-shape
@@ -36,11 +40,22 @@ describe("buildChinaRegionFromAnchor", () => {
     expect(r.sourceStatus).toBe("cached");
     // lastSuccessAt derives from latestMonth, not Date.now().
     expect(r.lastSuccessAt).toBe("2026-06-01T00:00:00.000Z");
-    // Anchor is fresher than the 5.0 fallback.
-    expect(annual(r)).toBeCloseTo(5.031, 3);
+    // The anchor's June, not the 5.0 fallback.
+    expect(r.totalTWh).toBeCloseTo(6, 10);
     // Uncertainty envelope is recomputed and in-band (low <= peakGW <= high).
     expect(r.peakGW).toBeGreaterThanOrEqual(r.uncertaintyLowGW ?? 0);
     expect(r.peakGW).toBeLessThanOrEqual(r.uncertaintyHighGW ?? 0);
+  });
+
+  it("gives the 30 days to `now` the energy of the calendar months they fall in", () => {
+    // 30 days to 28 February: all of February's 2 TWh, and 2 of January's 31 days.
+    const february = at("2027-02-28T00:00:00Z");
+    expect(february.totalTWh).toBeCloseTo(2 + (1 * 2) / 31, 10);
+    // 30 days to 10 July: 10 days of July and 20 of June.
+    expect(at("2026-07-10T23:59:00Z").totalTWh).toBeCloseTo((7 * 10) / 31 + (6 * 20) / 30, 10);
+    // The hourly profile and the note follow the total.
+    expect((february.profile.reduce((a, b) => a + b, 0) * 30) / 1000).toBeCloseTo(february.totalTWh, 6);
+    expect(february.sourceNote).toBe("ember x — current 30-day seasonal factor 0.32×");
   });
 });
 

@@ -15,7 +15,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     }
     throw new Error("live probe skipped in tests");
   } catch (err) {
-    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (the store anchor uses the monitoring-centre bulletin trailing-12-month rate; see src/lib/regions.ts): NEA 2024 provincial RE monitoring bulletin / live hourly feed unavailable (${(err as Error).message}); Guangxi wind+solar curtailment anchored at ~0.2 TWh/yr wind + ~0.3 TWh/yr solar.`;
+    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): NEA 2024 provincial RE monitoring bulletin / live hourly feed unavailable (${(err as Error).message}); Guangxi wind+solar curtailment anchored at ~0.2 TWh/yr wind + ~0.3 TWh/yr solar.`;
     return {
       wind:  buildChinaRegionFromAnchor("guangxi-wind", "wind", 15, 0.2, note + " — wind (coastal/mountain wind, CSG grid)"),
       solar: buildChinaRegionFromAnchor("guangxi-solar", "solar", 5, 0.3, note + " — solar (growing PV in Nanning/Guilin corridor)"),
