@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { parseDelimitedRows, hourlyAverage } from "../lib/csv.js";
 import { fetchText } from "../lib/fetch.js";
+import { localMonthsInWindow } from "../lib/local-days.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -78,19 +79,13 @@ export function buildFranceData(
   };
 }
 
-function monthKey(d: Date) {
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
 const run = async (): Promise<Record<string, RegionData>> => {
   const now = new Date();
-  const prev = new Date(now);
-  prev.setUTCMonth(prev.getUTCMonth() - 1);
   let windMwTotal = 0;
   let solarMwTotal = 0;
   const allWindPoints: CurtailmentPoint[] = [];
   const allSolarPoints: CurtailmentPoint[] = [];
-  for (const month of [monthKey(prev), monthKey(now)]) {
+  for (const month of localMonthsInWindow(now, 0, 30)) {
     const url = `${BASE_URL}?refine=date_heure:${month}`;
     const parsed = parseRteEco2MixCsv(await fetchText(url));
     allWindPoints.push(...parsed.windPoints);

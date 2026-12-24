@@ -16,6 +16,16 @@
 - **Fallback snapshots** keep the old hours until each loader's next successful fetch.
 - **Open.** New Zealand's total covers 61 days instead of 30 (item 1.4 of the 2026-12-16 review plan; it moves the total, so it needs sign-off). Solar in Denmark, Ireland, Northern Ireland, Türkiye and two German areas still shows at night, because those loaders split one combined profile by fuel.
 
+## Brazil read one month twice on the 31st, so its total doubled (2026-12-24)
+
+**#2054.** No tier, golden-count or anchor change. Totals change only on the days below.
+
+- **What happened.** On 31 October 2026 Brazil's 28 wind and solar rows showed 7.8 TWh per 30 days instead of 3.9, in all seven builds of that day. The global total read 29.6 TWh instead of 25.7.
+- **Why.** The loader stepped back a month with `setUTCMonth(month - 1)` on today's date. On the 31st of a month that follows a shorter one, that lands in the current month again ("31 September" is 1 October), so it read the same ONS files twice. The next dates were 31 December 2026 and 29 to 31 March 2027.
+- **Fix.** `localMonthsInWindow()` in `src/lib/local-days.ts` lists the months a window touches, once each, by the operator's own clock. Replaying 31 October on ONS's files gives 4.1 TWh with the new code and 8.2 with the old. Replaying 30 October gives 4.2 with both.
+- **France** used the same step. It averages repeated hours, so it did not double, but it would have missed up to two days at the end of March. It now uses the same function.
+- **Archive.** The seven captures of 31 October in `curtailment_history.parquet` keep the doubled values.
+
 ## EIA: requests name the site, because the EIA refuses Node's default User-Agent (2026-12-24)
 
 **#2048.** No tier, golden-count or anchor change.

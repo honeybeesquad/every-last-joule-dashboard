@@ -11,6 +11,14 @@ const csv = readFileSync(
 
 let parseOnsCurtailmentCsv: any;
 
+describe("brazil-ne monthly files", () => {
+  it("reads each file once on the 31st (regression: 31 October 2026 showed twice the curtailment)", async () => {
+    const { onsMonthlyUrls } = await import("../../src/data/brazil-ne.json.js");
+    expect(onsMonthlyUrls("ONS_", new Date("2026-12-31T12:00:00Z"))).toEqual(["ONS_2026_12.csv"]);
+    expect(onsMonthlyUrls("ONS_", new Date("2026-12-24T12:00:00Z"))).toEqual(["ONS_2026_11.csv", "ONS_2026_12.csv"]);
+  });
+});
+
 describe("brazil-ne parser", () => {
   beforeAll(async () => {
     const module = await import("../../src/data/brazil-ne.json.js");

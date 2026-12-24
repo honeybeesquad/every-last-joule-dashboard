@@ -1,9 +1,10 @@
 /**
- * Calendar days in a fixed-offset local time zone.
+ * Calendar days and months in a fixed-offset local time zone.
  *
- * For operators that publish one file or query per local day and run on a
- * flat UTC offset with no daylight saving (AMM Guatemala UTC−6, UT El Salvador
- * UTC−6, CNDC Bolivia UTC−4). Not for zones with daylight saving.
+ * For operators that publish one file or query per local day or month and run
+ * on a flat UTC offset with no daylight saving (AMM Guatemala UTC−6, UT El
+ * Salvador UTC−6, CNDC Bolivia UTC−4, ONS Brazil UTC−3). Not for zones with
+ * daylight saving.
  */
 
 const DAY_MS = 86_400_000;
@@ -22,4 +23,23 @@ export function completeLocalDays(now: Date, utcOffsetHours: number, days: numbe
   const local = new Date(now.getTime() + utcOffsetHours * 3_600_000);
   const today = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
   return Array.from({ length: days }, (_, i) => new Date(today - (days - i) * DAY_MS).toISOString().slice(0, 10));
+}
+
+/**
+ * The local calendar months that hold any of the `days` days up to `now`,
+ * oldest first, as YYYY-MM.
+ *
+ * Do not step back with `setUTCMonth(month - 1)` on today's date. On the 31st
+ * that can ask for a day the month before does not have: "31 November" is
+ * 1 December, so December is read twice and its total doubles.
+ */
+export function localMonthsInWindow(now: Date, utcOffsetHours: number, days: number): string[] {
+  const end = new Date(now.getTime() + utcOffsetHours * 3_600_000);
+  const start = new Date(end.getTime() - days * DAY_MS);
+  const months: string[] = [];
+  for (let i = 0; ; i++) {
+    const month = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
+    if (month > end) return months;
+    months.push(month.toISOString().slice(0, 7));
+  }
 }
