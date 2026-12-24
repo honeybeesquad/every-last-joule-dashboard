@@ -132,7 +132,7 @@ function december(
     })))));
 }
 
-/** Only Jari has to report: the files above do not hold the real main plants. */
+/** Only Jari counts as a main plant: the files above do not hold the real ones. */
 const mainPlants: typeof MAIN_PLANTS = {
   ...(Object.fromEntries(Object.keys(MAIN_PLANTS).map((group) => [group, {}])) as typeof MAIN_PLANTS),
   "brazil-lower-amazon-hydro": { JARI: "STO ANTONIO DO JARI" },
@@ -296,8 +296,17 @@ describe("buildBrazilHydroRegions", () => {
       const files = [december(30, () => 100, (plant) => plant !== "JARI")];
       const region = build(files, now)["brazil-lower-amazon-hydro"];
       expect(region).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: now.toISOString() });
-      expect(region.sourceNote).toMatch(/The ONS file has no hours for STO ANTONIO DO JARI, so spill there is not counted\.$/);
+      expect(region.sourceNote).toMatch(/The ONS file has hours missing for STO ANTONIO DO JARI\. They are not filled in\.$/);
       expect(region.latestProfile).toBeNull();
+    });
+
+    it("counts a main plant short of hours even if it spilled nothing in the rest", () => {
+      const status = (missing: number) => {
+        const files = [december(30, (plant) => (plant === "JARI" ? 0 : 100), (plant, ago) => plant !== "JARI" || ago >= missing)];
+        return build(files, now)["brazil-lower-amazon-hydro"].sourceStatus;
+      };
+      expect(status(60)).toBe("live");
+      expect(status(61)).toBe("degraded");
     });
 
     it("takes the latest day from before a main plant went quiet", () => {
@@ -334,6 +343,6 @@ describe("MAIN_PLANTS", () => {
 
   it("is what the loader checks a region against", () => {
     const { paraguay } = buildBrazilHydroRegions([december(30, () => 100)]);
-    expect(paraguay.sourceNote).toMatch(/no hours for ITAIPU, /);
+    expect(paraguay.sourceNote).toMatch(/hours missing for ITAIPU\./);
   });
 });

@@ -43,7 +43,10 @@ const WINDOW_DAYS = 30;
  * load, and a region whose newest hour is older reads `degraded`.
  */
 const PUBLICATION_LAG_DAYS = 3;
-/** 27.5 of the 30 days: below it, scripts/lib/window-ratio.ts would call the total short. */
+/**
+ * 27.5 of the 30 days: below it, scripts/lib/window-ratio.ts would call the
+ * total short. A region needs this many hours, and so does each main plant.
+ */
 const MIN_HOURS = 660;
 /** A region reads `degraded` when gaps in the file may hide more of its spill than this. */
 const MAX_HIDDEN_SHARE = 0.05;
@@ -266,16 +269,17 @@ interface Coverage {
   hiddenShare: number;
   /** The plants whose gaps may hide some. */
   gapsAt: string[];
-  /** Main plants with no row in the window. */
-  absent: string[];
+  /** Main plants with fewer than MIN_HOURS hours, whatever they spilled in the rest. */
+  shortMainPlants: string[];
 }
 
 /**
  * How complete a window is. Every plant in it is expected in every hour, and
  * an hour without a row may hide that plant's own average spill. That goes for
  * the hours before a plant's first row too, because a plant can join the file
- * long after it started running. One with no row in the whole window is missed
- * only if it is a main plant: three small ones without usable spill come and go.
+ * long after it started running. A plant with no row in the whole window has no
+ * average, so it is missed only if it is a main plant: three small ones without
+ * usable spill come and go.
  */
 function coverage(rows: PlantHour[], mainPlants: Record<string, string>): Coverage {
   const plants = new Map<string, { plant: string; hours: number; spillMwh: number }>();
@@ -298,22 +302,21 @@ function coverage(rows: PlantHour[], mainPlants: Record<string, string>): Covera
     plants: plants.size,
     hiddenShare: hiddenMwh > 0 ? hiddenMwh / (publishedMwh + hiddenMwh) : 0,
     gapsAt,
-    absent: Object.entries(mainPlants).filter(([code]) => !plants.has(code)).map(([, plant]) => plant),
+    shortMainPlants: Object.entries(mainPlants)
+      .filter(([code]) => (plants.get(code)?.hours ?? 0) < MIN_HOURS)
+      .map(([, plant]) => plant),
   };
 }
 
 /** What the window lacks, for `sourceNote`. Empty when it is complete. */
-function gapNote({ hiddenShare, gapsAt, absent }: Coverage): string {
-  const list = (plants: string[]): string => (plants.length > 3 ? `${plants.length} plants` : plants.join(", "));
-  const notes: string[] = [];
-  if (absent.length) notes.push(`The ONS file has no hours for ${list(absent)}, so spill there is not counted.`);
-  if (hiddenShare > MAX_HIDDEN_SHARE) {
-    notes.push(
-      `The ONS file has hours missing for ${list(gapsAt)}, which may hide about ${Math.round(hiddenShare * 100)}% ` +
-        `of the spill. They are not filled in.`,
-    );
-  }
-  return notes.join(" ");
+function gapNote({ hiddenShare, gapsAt, shortMainPlants }: Coverage): string {
+  const hidesMuch = hiddenShare > MAX_HIDDEN_SHARE;
+  const plants = [...new Set([...shortMainPlants, ...(hidesMuch ? gapsAt : [])])];
+  if (!plants.length) return "";
+  return (
+    `The ONS file has hours missing for ${plants.length > 3 ? `${plants.length} plants` : plants.join(", ")}` +
+    `${hidesMuch ? `, which may hide about ${Math.round(hiddenShare * 100)}% of the spill` : ""}. They are not filled in.`
+  );
 }
 
 function toRegion(
@@ -376,9 +379,9 @@ function keepLastGood(
  * The trailing 30 days of every region from the parsed files, oldest first.
  *
  * Each region stands alone. One with fewer than MIN_HOURS hours keeps its last
- * good record. One that lacks a main plant, or whose gaps may hide more than
- * MAX_HIDDEN_SHARE of its spill, is published as `degraded` with a note that
- * names the plants.
+ * good record. One with a main plant that short, or whose gaps may hide more
+ * than MAX_HIDDEN_SHARE of its spill, is published as `degraded` with a note
+ * that names the plants.
  *
  * Throws, so that the whole last good snapshot is served, when every region is
  * short or no plant in the country spilled anything. A basin or the Itaipu half
