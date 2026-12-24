@@ -115,12 +115,6 @@ describe("colombia loader — live XM API", () => {
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
   });
 
-  it("keeps the spill the relay has read for a day that XM lists none for now", async () => {
-    stubXm({ "2026-06-04": 9 });
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [6, ...days(25, 0)]) });
-    expect(data.totalTWh).toBeCloseTo(0.015, 10);
-  });
-
   describe("a month without spill", () => {
     it("is a measured zero while XM still lists the last wet day", async () => {
       stubXm({ "2026-05-01": 12 });
@@ -160,11 +154,16 @@ describe("colombia loader — live XM API", () => {
     expect(data.sourceStatus).toBe("cached");
   });
 
-  it("serves the relay's copy when XM's answer is older than the relay's last spill", async () => {
-    stubXm({ "2026-05-10": 30 }, "2026-05-15");
+  it.each([
+    ["the whole answer is old", { "2026-05-10": 30 }, "2026-05-15"],
+    ["the inflow is current and the spill is old", { "2026-05-10": 30 }, "2026-06-05"],
+    ["one day is gone", Object.fromEntries(days(28, 1).map((gwh, i) => [`2026-05-${String(i + 1).padStart(2, "0")}`, gwh])), "2026-06-05"],
+  ])("serves the relay's copy when XM leaves out spill the relay has read: %s", async (_why, spill, published) => {
+    stubXm(spill, published);
     const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
     expect(data.lastUpdated).toBe("2026-06-05");
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.sourceNote).toContain("from the relay's daily copy");
     expect(data.sourceStatus).toBe("cached");
   });
 });

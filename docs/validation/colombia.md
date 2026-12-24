@@ -45,9 +45,9 @@ The 2026-05-08 PR fixed two bugs in the loader's live path that had previously m
 
 XM publishes the spill as energy per day, so every hour of the day shows the same figure. The figure covers all spill, including water that the turbines had no capacity to use. In a dry season the 30 days can be zero. The record then says that the zero was measured, and every note names the last day with spill.
 
-XM lists only the days that had spill, so a day it has not published yet looks dry. The loader therefore also reads the inflow of the rivers (`AporEner`), which XM gives for every day it has published. A day with inflow and no spill counts as dry once it is three days old, because the spill can come later than the inflow. New spill counts at once. A wet day that the relay has read stays, if XM leaves it out later.
+XM lists only the days that had spill, so a day it has not published yet looks dry. The loader therefore also reads the inflow of the rivers (`AporEner`), which XM gives for every day it has published. A day with inflow and no spill counts as dry once it is three days old, because the spill can come later than the inflow. New spill counts at once.
 
-XM's answer can also be old. On 1 August 2026 a build got a series that ended on 3 April, while the relay had spill up to 28 July. So if the relay has read spill for a later day than XM's answer reaches, the loader serves the relay's copy. A figure from that copy reads `cached`, not `live`.
+XM's answer can also be old. On 1 August 2026 a build got a series that ended on 3 April, while the relay had spill up to 28 July. So if XM leaves out a day of the last two months for which the relay has read spill, the loader serves the relay's copy. A figure from that copy reads `cached`, not `live`.
 
 XM does not say when it last updated the spill series, so for a while a series that has stopped looks the same as a dry spell. A month with no spill counts as measured only while XM still lists the last wet day on record, and only for 40 days after that day: the longest dry spell since mid-2020 (28 December 2020 to 5 February 2021). Then it reads `degraded`, until someone has looked. Two spells before that ran for 80 and 109 days, so a longer one can be real.
 

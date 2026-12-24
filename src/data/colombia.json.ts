@@ -15,6 +15,8 @@ const CSV_PATH = join(__dirname, "../../data/historical/colombia-vertimientos-da
 
 /** The served figure is the spill of the 30 days up to the newest day on record. */
 const WINDOW_DAYS = 30;
+/** How far back XM is asked, in two requests of the 31 days it allows. */
+const LIVE_DAYS = 61;
 /** With fewer days on record than this, there is no figure for the month. */
 const MIN_WINDOW_DAYS = 20;
 /**
@@ -85,28 +87,29 @@ async function fetchXm(metricId: string, start: string, end: string): Promise<Ma
 /**
  * The last two months as XM gives them now. XM lists spill only for the days
  * that had some, but the inflow of the rivers for every day it has published.
- * So a day with inflow and no spill was dry, unless it is too new to tell or
- * the relay has read spill for it before.
+ * So a day with inflow and no spill was dry, unless it is too new to tell.
+ *
+ * XM's answer can be an old one: on 1 August 2026 its spill ended on 3 April,
+ * when the relay had some up to 28 July. So it throws if XM leaves out spill
+ * that the relay has read.
  */
 async function fetchLive(now: Date, relay: CsvRow[]): Promise<CsvRow[]> {
+  const daysAgo = (n: number) => isoDate(new Date(now.getTime() - n * DAY_MS));
   const twoMonths = async (metricId: string) => {
-    const halves = await Promise.all(
-      [[61, 31], [30, 0]].map(([from, to]) =>
-        fetchXm(metricId, isoDate(new Date(now.getTime() - from * DAY_MS)), isoDate(new Date(now.getTime() - to * DAY_MS))),
-      ),
-    );
+    const halves = await Promise.all([
+      fetchXm(metricId, daysAgo(LIVE_DAYS), daysAgo(31)),
+      fetchXm(metricId, daysAgo(30), daysAgo(0)),
+    ]);
     return new Map(halves.flatMap((half) => [...half]));
   };
   const [spill, inflow] = await Promise.all([twoMonths("VertEner"), twoMonths("AporEner")]);
-  const readBefore = new Map(relay.filter(isWet).map((row) => [row.date, row.gwh]));
-  const newestDry = isoDate(new Date(now.getTime() - DRY_AFTER_DAYS * DAY_MS));
-  const rows: CsvRow[] = [];
-  for (const date of new Set([...inflow.keys(), ...spill.keys()])) {
-    const gwh = [spill.get(date), readBefore.get(date)].find((value) => value !== undefined && value >= 0);
-    const dry = !spill.has(date) && inflow.get(date)! > 0 && date <= newestDry;
-    if (gwh !== undefined || dry) rows.push({ date, gwh: gwh ?? 0 });
-  }
-  rows.sort((a, b) => a.date.localeCompare(b.date));
+  const leftOut = relay.find((row) => isWet(row) && row.date >= daysAgo(LIVE_DAYS) && !(spill.get(row.date)! > 0));
+  if (leftOut) throw new Error(`no spill listed for ${leftOut.date}, when the relay read ${leftOut.gwh} GWh`);
+  const rows = [...new Set([...inflow.keys(), ...spill.keys()])]
+    .filter((date) => spill.has(date) || (inflow.get(date)! > 0 && date <= daysAgo(DRY_AFTER_DAYS)))
+    .map((date) => ({ date, gwh: spill.get(date) ?? 0 }))
+    .filter((row) => !Number.isNaN(row.gwh))
+    .sort((a, b) => a.date.localeCompare(b.date));
   console.error(`[colombia] XM live: ${rows.length} days to ${newestDate(rows)}, ${rows.filter(isWet).length} with spill`);
   return rows;
 }
@@ -146,26 +149,17 @@ function monthOf(rows: CsvRow[]): Month {
 }
 
 /**
- * The month from XM's live answer. It can be older than the relay's copy: on 1
- * August 2026 it ended on 3 April, when the relay had spill up to 28 July. A
- * spill series that has stopped also looks like a dry month, so a month with no
- * spill counts only while XM still lists the last wet day on record, and no
- * longer than a dry spell usually lasts.
+ * The month from XM's live answer. A spill series that has stopped looks like a
+ * dry month, so a month with no spill counts only while the last wet day is in
+ * the answer, and no longer ago than a dry spell usually lasts.
  */
 async function liveMonth(now: Date, relay: CsvRow[]): Promise<Month> {
   const month = monthOf(await fetchLive(now, relay));
-  const newer = relay.find((row) => isWet(row) && row.date > month.newest);
-  if (newer) throw new Error(`the answer ends on ${month.newest}, and the relay has spill for ${newer.date}`);
-  if (month.dailyGwh > 0) return month;
-  const lastWet = month.lastWet === "unknown" ? newestDate(relay.filter(isWet)) : month.lastWet;
-  const dryDays = (Date.parse(month.newest) - Date.parse(lastWet)) / DAY_MS;
+  const dryDays = (Date.parse(month.newest) - Date.parse(month.lastWet)) / DAY_MS;
   if (!(dryDays <= LONGEST_DRY_SPELL_DAYS)) {
-    throw new Error(`no spill since ${lastWet}, longer than any dry spell since mid-2020`);
+    throw new Error(`last day with spill: ${month.lastWet}. No dry spell since mid-2020 has lasted that long`);
   }
-  if (!((await fetchXm("VertEner", lastWet, lastWet)).get(lastWet)! > 0)) {
-    throw new Error(`no spill all month, and none listed for ${lastWet}, the last wet day on record`);
-  }
-  return { ...month, lastWet };
+  return month;
 }
 
 async function run({
