@@ -166,7 +166,18 @@ jobs:
           # Their loaders tell a quiet month from a feed that has stopped, and say
           # "measured-zero" only for the first. Same list as LOADER_CHECKED_ZERO in
           # scripts/lib/zero-allowlist.ts.
-          LOADER_CHECKED_ZERO = {"colombia", "gb-england-wales-wind"}
+          LOADER_CHECKED_ZERO = {
+              "colombia",
+              "gb-england-wales-wind",
+              "germany-50hertz-wind",
+              "germany-50hertz-solar",
+              "germany-amprion-wind",
+              "germany-amprion-solar",
+              "germany-tennet-de-wind",
+              "germany-tennet-de-solar",
+              "germany-transnetbw-wind",
+              "germany-transnetbw-solar",
+          }
 
           def is_quiet_reading(record):
               # The operator publishes this waste series, and the generation the same

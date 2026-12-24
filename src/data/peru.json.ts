@@ -1,3 +1,4 @@
+import { declaredPlantsDailyMwh, type Fuel as PlantFuel } from "./peru-per-plant.json.js";
 import { fetchJSON } from "../lib/fetch.js";
 import {
   latestCompleteUtcDayProfileGW,
@@ -134,12 +135,22 @@ export function parseCoesGeneration(
   return { hydroPoints, solarPoints, windPoints };
 }
 
+/** The share of a national series that comes from plants without a region of their own. */
+function shareOfOtherPlants(points: CurtailmentPoint[], ownRegionDailyMwh: number): number {
+  const days = points.reduce((hours, p) => hours + (p.intervalHours ?? 1), 0) / 24;
+  const dailyMwh = (totalTWh30d(points) * 1_000_000) / CURTAILMENT_RATE / days;
+  return dailyMwh > 0 ? Math.max(0, 1 - ownRegionDailyMwh / dailyMwh) : 1;
+}
+
 function buildRegion(
   regionId: string,
-  points: CurtailmentPoint[],
+  nationalPoints: CurtailmentPoint[],
   fuel: "hydro" | "solar" | "wind",
   lastUpdated: string,
+  plantsDailyMwh: Record<PlantFuel, number>,
 ): RegionData {
+  const share = fuel === "hydro" ? 1 : shareOfOtherPlants(nationalPoints, plantsDailyMwh[fuel]);
+  const points = nationalPoints.map((p) => ({ ...p, mw: p.mw * share }));
   const base: RegionData = {
     regionId,
     profile: timeOfDayAverageGW(points),
@@ -148,9 +159,10 @@ function buildRegion(
     peakGW: peakGW(points),
     lastUpdated,
     lastSuccessAt: lastUpdated,
-    sourceNote: fuel === "solar"
+    sourceNote: (fuel === "solar"
       ? `COES RER Energía Dejada de Inyectar reports document southern solar curtailment (Repartición 71.63 MWh approved Feb 2026; Majes Solar 3.904 MWh approved Nov 2025). Live magnitude uses COES daily solar generation by company distributed over a daylight-only southern Peru solar profile × ${CURTAILMENT_RATE * 100}% calibration; fuel type: ${fuel}`
-      : `COES SINAC generation-by-fuel endpoint; ${fuel} half-hourly × ${CURTAILMENT_RATE * 100}% curtailment calibration (derived from ~0.8 TWh/yr published vertimiento anchor); fuel type: ${fuel}`,
+      : `COES SINAC generation-by-fuel endpoint; ${fuel} half-hourly × ${CURTAILMENT_RATE * 100}% curtailment calibration (derived from ~0.8 TWh/yr published vertimiento anchor); fuel type: ${fuel}`) +
+      (fuel === "hydro" ? "" : `; the ${fuel} plants shown on their own (${Math.round((1 - share) * 100)}% of the output) are left out`),
     fuelShare: { [fuel]: 1 },
   };
   return applyUncertainty(base, {
@@ -180,6 +192,29 @@ function normalizeCachedPeru(cached: unknown): Record<string, RegionData> {
     };
   }
   return cached as Record<string, RegionData>;
+}
+
+export function buildPeruRegions(
+  { hydroPoints, solarPoints, windPoints }: PeruParsed,
+  plantsDailyMwh: Record<PlantFuel, number>,
+): Record<string, RegionData> {
+  if (hydroPoints.length === 0 && solarPoints.length === 0 && windPoints.length === 0) {
+    throw new Error("COES generation endpoint returned no renewable points");
+  }
+  if (solarPoints.length === 0) {
+    throw new Error("COES generation endpoint returned no solar points");
+  }
+
+  const allPoints = [...hydroPoints, ...solarPoints, ...windPoints];
+  const lastUpdated = allPoints
+    .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp))
+    .at(-1)?.utcTimestamp ?? new Date().toISOString();
+
+  const out: Record<string, RegionData> = {};
+  if (hydroPoints.length > 0) out["peru-hydro"] = buildRegion("peru-hydro", hydroPoints, "hydro", lastUpdated, plantsDailyMwh);
+  if (solarPoints.length > 0) out["peru-solar"] = buildRegion("peru-solar", solarPoints, "solar", lastUpdated, plantsDailyMwh);
+  if (windPoints.length > 0) out["peru-wind"] = buildRegion("peru-wind", windPoints, "wind", lastUpdated, plantsDailyMwh);
+  return out;
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
@@ -226,23 +261,7 @@ const run = async (): Promise<Record<string, RegionData>> => {
     try { await fetchDay(date); } catch { /* individual days may publish late */ }
   }
 
-  if (hydroPoints.length === 0 && solarPoints.length === 0 && windPoints.length === 0) {
-    throw new Error("COES generation endpoint returned no renewable points");
-  }
-  if (solarPoints.length === 0) {
-    throw new Error("COES generation endpoint returned no solar points");
-  }
-
-  const allPoints = [...hydroPoints, ...solarPoints, ...windPoints];
-  const lastUpdated = allPoints
-    .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp))
-    .at(-1)?.utcTimestamp ?? new Date().toISOString();
-
-  const out: Record<string, RegionData> = {};
-  if (hydroPoints.length > 0) out["peru-hydro"] = buildRegion("peru-hydro", hydroPoints, "hydro", lastUpdated);
-  if (solarPoints.length > 0) out["peru-solar"] = buildRegion("peru-solar", solarPoints, "solar", lastUpdated);
-  if (windPoints.length > 0) out["peru-wind"] = buildRegion("peru-wind", windPoints, "wind", lastUpdated);
-  return out;
+  return buildPeruRegions({ hydroPoints, solarPoints, windPoints }, declaredPlantsDailyMwh());
 };
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

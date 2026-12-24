@@ -1,121 +1,12 @@
 import { pathToFileURL } from "node:url";
-import {
-  fetchBytes,
-  fetchLatestWorkbook,
-  parseCenNumber,
-  parseCoordinadorSolarXlsx,
-} from "./chile-cen-reductions.js";
+import { fetchLatestWorkbook, parseCoordinadorSolarXlsx } from "./chile-cen-reductions.js";
+import { dailyReductionsToHourlyPoints, fetchRecentDailyReductions } from "./chile-daily-summary.js";
 import { hourlyAverage } from "../lib/csv.js";
-import { pdfToText } from "../lib/pdf-text.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
+import {
+  latestCompleteUtcDayProfileGW, peakGW, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d,
+} from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-
-const DAILY_SUMMARY_LOOKBACK_DAYS = 45;
-const DAILY_SUMMARY_TARGET_DAYS = 30;
-const DAILY_SUMMARY_FETCH_BATCH_SIZE = 6;
-
-export interface DailySolarReductionSummary {
-  date: string;
-  solarReductionMwh: number;
-  url: string;
-}
-
-export function parseDailySolarReductionText(text: string, date: string, url = ""): DailySolarReductionSummary {
-  const section = /Reducci[oó]n Energ[ií]a[\s\S]*?(?:Generaci[oó]n Real y Programada|Generaci[oó]n por Fuente Total)/i.exec(text)?.[0] ?? text;
-  const row = /^.*\bSolar\s+([\d.,]+)\s+([\d.,]+)\s+[-\d.,]+\s*%\s+([\d.,]+)\s+[\d.,]+\s*%/im.exec(section);
-  if (!row) throw new Error(`Chile daily summary ${date} missing solar reduction row`);
-
-  const solarReductionMwh = parseCenNumber(row[3]);
-  if (!Number.isFinite(solarReductionMwh) || solarReductionMwh < 0) {
-    throw new Error(`Chile daily summary ${date} contained invalid solar reduction ${row[3]}`);
-  }
-
-  return { date, solarReductionMwh, url };
-}
-
-function dailySummaryUrls(date: Date): string[] {
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return [
-    `https://www.coordinador.cl/wp-content/uploads/${year}/${month}/Resumen-Ejecutivo-de-Operacion-${day}-${month}-${year}-V1.pdf`,
-    `https://www.coordinador.cl/wp-content/uploads/${year}/${month}/Resumen-Ejecutivo-de-Operacion-${day}-${month}-${year}-V1-1.pdf`,
-  ];
-}
-
-async function fetchDailySummary(date: Date): Promise<DailySolarReductionSummary | null> {
-  const dateKey = date.toISOString().slice(0, 10);
-  for (const url of dailySummaryUrls(date)) {
-    const res = await fetchBytes(url, { headers: { "user-agent": "Mozilla/5.0" } });
-    if (res.status === 404) continue;
-    if (!res.ok) throw new Error(`Chile daily summary HTTP ${res.status} for ${url}`);
-    const contentType = res.headers.get("content-type") ?? "";
-    if (!contentType.includes("pdf")) continue;
-    return parseDailySolarReductionText(await pdfToText(new Uint8Array(await res.arrayBuffer())), dateKey, url);
-  }
-  return null;
-}
-
-async function fetchRecentDailySummaries(now = new Date()): Promise<DailySolarReductionSummary[]> {
-  const summaries: DailySolarReductionSummary[] = [];
-  const errors: string[] = [];
-  for (
-    let startAge = 1;
-    startAge <= DAILY_SUMMARY_LOOKBACK_DAYS && summaries.length < DAILY_SUMMARY_TARGET_DAYS;
-    startAge += DAILY_SUMMARY_FETCH_BATCH_SIZE
-  ) {
-    const dates = Array.from({ length: DAILY_SUMMARY_FETCH_BATCH_SIZE }, (_, i) =>
-      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - startAge - i)),
-    ).filter((date) => {
-      const age = Math.round((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - date.getTime()) / 86_400_000);
-      return age <= DAILY_SUMMARY_LOOKBACK_DAYS;
-    });
-    const batch = await Promise.all(
-      dates.map((date) =>
-        fetchDailySummary(date).catch((err: Error) => {
-          errors.push(`${date.toISOString().slice(0, 10)}: ${err.message}`);
-          return null;
-        }),
-      ),
-    );
-    summaries.push(...batch.filter((summary): summary is DailySolarReductionSummary => summary !== null));
-  }
-  summaries.sort((a, b) => a.date.localeCompare(b.date));
-  const latest = summaries.slice(-DAILY_SUMMARY_TARGET_DAYS);
-  if (latest.length < 7) {
-    throw new Error(
-      `Chile daily summaries yielded only ${latest.length} parseable days` +
-        (errors.length ? ` (${errors.length} failed; first: ${errors[0]})` : ""),
-    );
-  }
-  return latest;
-}
-
-function hourlyShapeFractions(points: CurtailmentPoint[]): number[] {
-  const sums = new Array(24).fill(0);
-  for (const point of points) {
-    const hour = new Date(point.utcTimestamp).getUTCHours();
-    sums[hour] += Math.max(0, point.mw);
-  }
-  const total = sums.reduce((sum, value) => sum + value, 0);
-  if (total <= 0) throw new Error("Chile monthly XLSX contained no positive solar reduction shape");
-  return sums.map((value) => value / total);
-}
-
-export function dailySummariesToHourlyPoints(
-  summaries: DailySolarReductionSummary[],
-  monthlyShapePoints: CurtailmentPoint[],
-): CurtailmentPoint[] {
-  const fractions = hourlyShapeFractions(monthlyShapePoints);
-  return summaries.flatMap((summary) => {
-    const [year, month, day] = summary.date.split("-").map(Number);
-    return fractions.map((fraction, hour) => ({
-      utcTimestamp: new Date(Date.UTC(year, month - 1, day, hour)).toISOString(),
-      mw: summary.solarReductionMwh * fraction,
-    }));
-  });
-}
 
 function buildRegionData(points: CurtailmentPoint[], sourceNote: string): RegionData {
   return {
@@ -144,8 +35,8 @@ async function fetchMonthlyRegion(): Promise<{ data: RegionData; points: Curtail
 const run = async (): Promise<RegionData> => {
   const monthly = await fetchMonthlyRegion();
   try {
-    const summaries = await fetchRecentDailySummaries();
-    const points = dailySummariesToHourlyPoints(summaries, monthly.points);
+    const summaries = await fetchRecentDailyReductions("solar");
+    const points = thirtyDayWindow(dailyReductionsToHourlyPoints(summaries, monthly.points), "Chile daily summaries");
     return buildRegionData(
       points,
       `Coordinador Chile daily Resumen Ejecutivo solar reductions (${summaries.length} daily PDFs through ${summaries.at(-1)?.date}) apportioned with measured monthly XLSX hourly shape from ${monthly.url}; latest daily PDF ${summaries.at(-1)?.url}`,

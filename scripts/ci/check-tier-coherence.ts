@@ -44,9 +44,6 @@ const NON_REGION_FILES = new Set(["cbeci.json"]);
  * That is the preferred fix; the allow-list is the escape hatch.
  */
 const KNOWN_AGGREGATE_IDS = new Set<string>([
-  // pre-split denmark.json — canonical split is denmark-east + denmark-west
-  // via entsoe.json, retained for legacy fallback in src/index.md.
-  "denmark",
   // pre-split iso-ne.json — canonical split is iso-ne-maine-vermont +
   // iso-ne-rest, retained for legacy fallback.
   "iso-ne",

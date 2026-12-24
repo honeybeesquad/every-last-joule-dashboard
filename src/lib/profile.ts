@@ -73,6 +73,27 @@ export function trailingDays<T extends { utcTimestamp: string }>(points: T[], da
   return points.filter((p) => Date.parse(p.utcTimestamp) > startMs);
 }
 
+/** 27.5 of 30 days. Below it scripts/lib/window-ratio.ts calls a 30-day total short. */
+export const MIN_WINDOW_HOURS = 660;
+
+/**
+ * The 30 days up to the newest point, for a series with one point per interval.
+ * Throws when they hold fewer than MIN_WINDOW_HOURS hours of data: their sum is
+ * published as a 30-day total, so a feed that starts late or has long gaps must
+ * not pass for a quiet month.
+ */
+export function thirtyDayWindow<T extends { utcTimestamp: string; intervalHours?: number }>(
+  points: T[],
+  name: string,
+): T[] {
+  const window = trailingDays(points, 30);
+  const hours = window.reduce((sum, p) => sum + (p.intervalHours ?? 1), 0);
+  if (hours < MIN_WINDOW_HOURS) {
+    throw new Error(`${name}: ${hours} hours of data in 30 days, and a 30-day total needs ${MIN_WINDOW_HOURS}`);
+  }
+  return window;
+}
+
 /**
  * Total TWh observed across the supplied points. Each point contributes MW
  * times its represented duration in hours; hourly loaders can omit the

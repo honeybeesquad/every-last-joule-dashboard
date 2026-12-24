@@ -339,22 +339,8 @@ const regionData = {
   ...feeds.france,
   "netherlands-wind": feeds.entsoe["netherlands-wind"],
   "netherlands-solar": feeds.entsoe["netherlands-solar"],
-  // Denmark split by Energinet PriceArea × fuel. DK1 (Jutland/Fyn) hosts
-  // most onshore wind and interconnects with Germany; DK2 (Zealand) is
-  // across Øresund from Sweden. Zone share: 75% DK1 / 25% DK2 of combined
-  // wind+solar generation. Fuel share: observed 30-day split from the
-  // loader's fuelShare field (falls back to 70/30 wind/solar for first
-  // boot before any data has loaded).
-  ...(() => {
-    const wShare = feeds.denmark.fuelShare?.wind ?? 0.7;
-    const sShare = feeds.denmark.fuelShare?.solar ?? 0.3;
-    return {
-      "denmark-west-wind":  splitRegion(feeds.denmark, "denmark-west-wind",  0.75 * wShare, "DK1 wind: 75% zone × observed wind fuel-share"),
-      "denmark-west-solar": splitRegion(feeds.denmark, "denmark-west-solar", 0.75 * sShare, "DK1 solar: 75% zone × observed solar fuel-share"),
-      "denmark-east-wind":  splitRegion(feeds.denmark, "denmark-east-wind",  0.25 * wShare, "DK2 wind: 25% zone × observed wind fuel-share"),
-      "denmark-east-solar": splitRegion(feeds.denmark, "denmark-east-solar", 0.25 * sShare, "DK2 solar: 25% zone × observed solar fuel-share"),
-    };
-  })(),
+  // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.
+  ...feeds.denmark,
   "greece-wind": feeds.entsoe["greece-wind"],
   "greece-solar": feeds.entsoe["greece-solar"],
   "romania-wind": feeds.entsoe["romania-wind"],

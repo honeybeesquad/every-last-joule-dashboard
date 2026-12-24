@@ -11,11 +11,94 @@ const csv = readFileSync(
 
 let parseOnsCurtailmentCsv: any;
 
-describe("brazil-ne monthly files", () => {
-  it("reads each file once on the 31st (regression: 31 October 2026 showed twice the curtailment)", async () => {
-    const { onsMonthlyUrls } = await import("../../src/data/brazil-ne.json.js");
-    expect(onsMonthlyUrls("ONS_", new Date("2026-12-31T12:00:00Z"))).toEqual(["ONS_2026_12.csv"]);
-    expect(onsMonthlyUrls("ONS_", new Date("2026-12-24T12:00:00Z"))).toEqual(["ONS_2026_11.csv", "ONS_2026_12.csv"]);
+/**
+ * `days` days of half hours ending 23:30 on 23 December in Brasília. `mw` gives
+ * a plant's cut and output in a half hour, or null when it has no row there.
+ */
+type Plant = [state: string, mw: (halfHour: number, daysAgo: number) => { cut?: number; output: number | "" } | null];
+function onsFile(days: number, plants: Plant[]): string {
+  const newest = Date.UTC(2026, 11, 23, 23, 30);
+  const rows: string[] = [];
+  for (let ago = days * 48 - 1; ago >= 0; ago--) {
+    const time = new Date(newest - ago * 1_800_000).toISOString().slice(0, 19).replace("T", " ");
+    for (const [state, mw] of plants) {
+      const row = mw(47 - (ago % 48), Math.floor(ago / 48));
+      if (!row) continue;
+      const limited = row.cut === undefined ? "" : "50";
+      rows.push(`${state};${time};${row.output};${limited};999;${row.cut ?? ""};ENE`);
+    }
+  }
+  return ["id_estado;din_instante;val_geracao;val_geracaolimitada;val_geracaoreferencia;val_geracaonaorealizadaapurada;cod_razaorestricao", ...rows].join("\n");
+}
+
+describe("buildBrazilRegions", () => {
+  const now = new Date("2026-12-24T21:00:00Z");
+  const build = async (csvText: string, at = now) => {
+    const { buildBrazilRegions, parseOnsCurtailmentCsvDetailed } = await import("../../src/data/brazil-ne.json.js");
+    return buildBrazilRegions("wind", [parseOnsCurtailmentCsvDetailed(csvText)], at) as Record<string, any>;
+  };
+  const steady: Plant = ["RN", () => ({ output: 300 })];
+
+  it("averages over every half hour, so the hourly shape adds up to the total", async () => {
+    // Cut by 200 MW from 06:00 to 12:00 on every third day only.
+    const rn: Plant = ["RN", (h, daysAgo) => ({
+      output: 300,
+      ...(daysAgo % 3 === 0 && h >= 12 && h < 24 && { cut: 200 }),
+    })];
+    const region = (await build(onsFile(33, [rn])))["brazil-rn-wind"];
+    // 10 days × 6 h × 200 MW, over the last 30 of the 33 days.
+    expect(region.totalTWh).toBeCloseTo(0.012, 9);
+    // 06:00 to 12:00 in Brasília is 09:00 to 15:00 UTC, and a third of 200 MW.
+    expect(region.profile[9]).toBeCloseTo(0.2 / 3, 9);
+    expect(region.profile[15]).toBe(0);
+    const { checkWindow } = await import("../../scripts/lib/window-ratio.js");
+    expect(checkWindow(region)).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
+    expect(region).toMatchObject({ wasteStatus: "measured", sourceStatus: "live", lastUpdated: "2026-12-24T02:30:00.000Z" });
+  });
+
+  it("carries what the same plants generated, so the share lost is measured", async () => {
+    const { curtailmentShare } = await import("../../src/lib/generation-share.js");
+    const region = (await build(onsFile(30, [["RN", () => ({ output: 300, cut: 60 })]])))["brazil-rn-wind"];
+    expect(region.generationTotalTWh).toBeCloseTo(0.216, 9);
+    expect(curtailmentShare(region)).toBeCloseTo(0.2, 9);
+  });
+
+  it("leaves the output out when the file has a blank in it", async () => {
+    const rn: Plant = ["RN", (h, daysAgo) => ({ output: h === 5 && daysAgo === 2 ? "" : 300, cut: 60 })];
+    const region = (await build(onsFile(30, [rn])))["brazil-rn-wind"];
+    expect(region.totalTWh).toBeCloseTo(0.0432, 9);
+    expect(region.generationTotalTWh).toBeUndefined();
+  });
+
+  it("counts the days before a state's first plant joined the file", async () => {
+    const newcomer: Plant = ["GO", (_, daysAgo) => (daysAgo < 6 ? { output: 100, cut: 50 } : null)];
+    const region = (await build(onsFile(30, [steady, newcomer])))["brazil-go-wind"];
+    // 6 days × 24 h × 50 MW, averaged over 30 days.
+    expect(region.totalTWh).toBeCloseTo(0.0072, 9);
+    expect(region.profile[12]).toBeCloseTo(0.01, 9);
+  });
+
+  it("gives a state without a plant in the file a zero that says why", async () => {
+    const regions = await build(onsFile(30, [steady]));
+    expect(Object.keys(regions)).toHaveLength(14);
+    expect(regions["brazil-mt-wind"]).toMatchObject({
+      totalTWh: 0, sourceStatus: "live", lastUpdated: "2026-12-24T02:30:00.000Z",
+      sourceNote: expect.stringContaining("lists no wind plant here (MT)"),
+    });
+    expect(regions["brazil-mt-wind"].wasteStatus).toBeUndefined();
+    // A plant that was never cut is a finding instead.
+    expect(regions["brazil-rn-wind"]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero" });
+  });
+
+  it("stops, so the last good snapshot is served, when the files hold too few days", async () => {
+    await expect(build(onsFile(20, [steady]))).rejects.toThrow(/480 hours of data in 30 days/);
+    await expect(build("")).rejects.toThrow(/0 hours of data/);
+  });
+
+  it("does not call the figures live once ONS is more than three days late", async () => {
+    const regions = await build(onsFile(30, [steady]), new Date("2026-12-28T00:00:00Z"));
+    expect(regions["brazil-rn-wind"].sourceStatus).toBe("degraded");
+    expect(regions["brazil-mt-wind"].sourceStatus).toBe("degraded");
   });
 });
 
@@ -55,14 +138,14 @@ describe("brazil-ne parser", () => {
   const HEADER =
     "id_subsistema;nom_subsistema;id_estado;nom_estado;nom_usina;id_ons;ceg;din_instante;val_geracao;val_geracaolimitada;val_disponibilidade;val_geracaoreferencia;val_geracaoreferenciafinal;cod_razaorestricao;cod_origemrestricao;dsc_restricao";
 
-  it("skips unconstrained rows (blank val_geracaolimitada) and computes curtailment as reference minus verified generation (ONS GNRa definition)", () => {
+  it("counts an unconstrained row (blank val_geracaolimitada) as no cut, and a constrained one as reference minus verified generation (ONS GNRa definition)", () => {
     const sample = [
       HEADER,
       "N;NORTE;MA;MARANHAO;PLANT A;A;-;2026-03-01 00:00:00;12.757;;389.1;20.721;;;;",
       "N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-03-01 00:00:00;1.2;1.5;386.265;3;;ENE;SIS;",
     ].join("\n");
     const points = parseOnsCurtailmentCsv(sample);
-    // Plant A has no cap → skipped. Plant B: ref(3) − verified generation(1.2) = 1.8 MW —
+    // Plant A has no cap → nothing cut. Plant B: ref(3) − verified generation(1.2) = 1.8 MW —
     // NOT ref − cap (1.5): ONS defines frustrated generation against what was actually
     // generated, and the cap does not bind in most constrained intervals.
     // ONS feed is half-hourly, so each point carries intervalHours: 0.5.

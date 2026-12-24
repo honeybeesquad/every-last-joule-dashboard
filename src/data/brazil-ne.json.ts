@@ -1,8 +1,9 @@
-import { fetchText } from "../lib/fetch.js";
-import { localMonthsInWindow } from "../lib/local-days.js";
-import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
+import { relayFreshness } from "../lib/freshness.js";
+import { fetchOnsMonthlyFiles, ONS_PUBLICATION_LAG_DAYS, ONS_UTC_OFFSET_HOURS } from "../lib/ons-files.js";
+import { thirtyDayWindow } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
+import { measuredWasteRegion } from "../lib/waste-status.js";
 import { pathToFileURL } from "url";
 
 const WIND_CSV_URL =
@@ -73,7 +74,15 @@ export interface OnsReasonPoint {
 }
 
 export interface OnsParsed {
+  /** Every half hour the file has a row for, oldest first. */
+  halfHours: Array<{ utcTimestamp: string; intervalHours: number }>;
+  /**
+   * The cut in each state, for every half hour in which the file lists a plant
+   * there: zero where ONS set no limit.
+   */
   points: Record<BrazilStateId, CurtailmentPoint[]>;
+  /** What the same plants generated in the same half hours. NaN where the file leaves a plant's output blank. */
+  generation: Record<BrazilStateId, CurtailmentPoint[]>;
   reasons: Record<BrazilStateId, OnsReasonPoint[]>;
 }
 
@@ -84,9 +93,22 @@ function parseOnsNumber(raw: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** "2026-12-22 14:30:00" in Brasília to an ISO UTC time; null when it is not a timestamp. */
+function utcTime(local: string): string | null {
+  const m = local.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+  if (!m) return null;
+  const [year, month, day, hour, minute, second] = m.slice(1).map(Number);
+  return new Date(Date.UTC(year, month - 1, day, hour - ONS_UTC_OFFSET_HOURS, minute, second)).toISOString();
+}
+
 /**
  * Pure parser: CSV text → timestamped points grouped by state cluster, plus the
  * same energy split by restriction reason. Exported for tests.
+ *
+ * The file has a row for every plant in every half hour, limited or not. A row
+ * without a limit counts as a cut of zero. Leaving it out, as this loader did
+ * until 2026-12, made each hour's average an average over the limited half
+ * hours alone, 1.4 times too high for the country.
  *
  * Curtailed MW follows ONS's own definition of frustrated generation —
  * `val_geracaonaorealizadaapurada` (GNRa) in the dictionary published with the
@@ -105,8 +127,9 @@ function parseOnsNumber(raw: string | undefined): number | null {
 export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   const normalized = csv.replace(/^﻿/, "").trim();
   const points = makeEmptyBuckets();
+  const generation = makeEmptyBuckets();
   const reasons = makeEmptyReasonBuckets();
-  const out: OnsParsed = { points, reasons };
+  const out: OnsParsed = { halfHours: [], points, generation, reasons };
   if (!normalized) return out;
 
   const lines = normalized.split(/\r?\n/);
@@ -128,7 +151,8 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     throw new Error("ONS CSV missing required columns");
   }
 
-  const totals = new Map<string, Map<string, number>>();
+  const times = new Map<string, string | null>();
+  const totals = new Map<string, Map<string, { curtailedMw: number; generationMw: number }>>();
   const reasonTotals = new Map<string, Map<string, Record<OnsReason, number>>>();
 
   for (let i = 1; i < lines.length; i++) {
@@ -136,20 +160,22 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     if (!line) continue;
 
     const cells = line.split(";");
-    const localTimestamp = cells[timestampIndex]?.trim();
-    if (!localTimestamp) continue;
+    const localTimestamp = cells[timestampIndex]?.trim() ?? "";
+    let utcTimestamp = times.get(localTimestamp);
+    if (utcTimestamp === undefined) times.set(localTimestamp, (utcTimestamp = utcTime(localTimestamp)));
+    if (utcTimestamp === null) continue;
     const state = cells[stateIndex]?.trim().toUpperCase();
     const regionId = STATE_TO_REGION[state] ?? "brazil-other";
 
-    // Null cap = ONS set no limit in this interval (per the dictionary) — not curtailment.
     const limitedMw = parseOnsNumber(cells[limitedIndex]);
-    if (limitedMw === null) continue;
-
     const generationMw = parseOnsNumber(cells[generationIndex]);
     const referenceMw = parseOnsNumber(cells[referenceIndex]);
     const gnraMw = gnraIndex === -1 ? null : parseOnsNumber(cells[gnraIndex]);
     let curtailedMw: number;
-    if (gnraMw !== null) {
+    if (limitedMw === null) {
+      // Null cap = ONS set no limit in this interval (per the dictionary) — nothing curtailed.
+      curtailedMw = 0;
+    } else if (gnraMw !== null) {
       curtailedMw = Math.max(0, gnraMw);
     } else if (generationMw !== null && referenceMw !== null) {
       curtailedMw = Math.max(0, referenceMw - generationMw);
@@ -158,25 +184,12 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
       curtailedMw = Math.max(0, (referenceMw ?? 0) - limitedMw);
     }
 
-    const match = localTimestamp.match(
-      /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/
-    );
-    if (!match) continue;
-
-    const [, year, month, day, hour, minute, second] = match;
-    const utcMs = Date.UTC(
-      Number(year),
-      Number(month) - 1,
-      Number(day),
-      Number(hour) + 3,
-      Number(minute),
-      Number(second)
-    );
-    const utcTimestamp = new Date(utcMs).toISOString();
-
     let bucket = totals.get(regionId);
-    if (!bucket) totals.set(regionId, (bucket = new Map<string, number>()));
-    bucket.set(utcTimestamp, (bucket.get(utcTimestamp) ?? 0) + curtailedMw);
+    if (!bucket) totals.set(regionId, (bucket = new Map()));
+    let halfHour = bucket.get(utcTimestamp);
+    if (!halfHour) bucket.set(utcTimestamp, (halfHour = { curtailedMw: 0, generationMw: 0 }));
+    halfHour.curtailedMw += curtailedMw;
+    halfHour.generationMw += generationMw === null ? NaN : Math.max(0, generationMw);
 
     const reason = (reasonIndex === -1 ? "" : cells[reasonIndex]?.trim().toUpperCase() ?? "") as OnsReason;
     if (curtailedMw > 0 && ONS_REASONS.includes(reason)) {
@@ -188,10 +201,15 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     }
   }
 
+  const intervalHours = ONS_INTERVAL_HOURS;
+  out.halfHours = Array.from(times.values())
+    .filter((utcTimestamp): utcTimestamp is string => utcTimestamp !== null)
+    .sort()
+    .map((utcTimestamp) => ({ utcTimestamp, intervalHours }));
   for (const regionId of Object.keys(points) as BrazilStateId[]) {
-    points[regionId] = Array.from(totals.get(regionId)?.entries() ?? [])
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw: Math.max(0, mw), intervalHours: ONS_INTERVAL_HOURS }));
+    const rows = Array.from(totals.get(regionId)?.entries() ?? []).sort(([a], [b]) => a.localeCompare(b));
+    points[regionId] = rows.map(([utcTimestamp, { curtailedMw }]) => ({ utcTimestamp, mw: curtailedMw, intervalHours }));
+    generation[regionId] = rows.map(([utcTimestamp, { generationMw }]) => ({ utcTimestamp, mw: generationMw, intervalHours }));
     reasons[regionId] = Array.from(reasonTotals.get(regionId)?.entries() ?? [])
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([utcTimestamp, mwByReason]) => ({ utcTimestamp, mwByReason }));
@@ -268,78 +286,73 @@ function makeEmptyReasonBuckets(): Record<BrazilStateId, OnsReasonPoint[]> {
   };
 }
 
-/** The monthly files that hold the last 30 days, oldest first. ONS files by local month (UTC−3). */
-export function onsMonthlyUrls(baseUrl: string, now: Date): string[] {
-  return localMonthsInWindow(now, -3, 30).map((month) => `${baseUrl}${month.replace("-", "_")}.csv`);
+/**
+ * The 30 days up to the newest half hour in `files`, state by state.
+ *
+ * A state counts every half hour of the window, also those before its first
+ * plant joined the file, so its total and its average cover the same days.
+ */
+export function buildBrazilRegions(
+  fuel: BrazilFuel,
+  files: OnsParsed[],
+  now: Date,
+): Partial<Record<BrazilRegionId, RegionData>> {
+  const window = thirtyDayWindow(files.flatMap((file) => file.halfHours), `ONS ${fuel} cuts`);
+  const newest = window.at(-1)!.utcTimestamp;
+  const inWindow = new Set(window.map((halfHour) => halfHour.utcTimestamp));
+  const out: Partial<Record<BrazilRegionId, RegionData>> = {};
+
+  for (const stateId of Object.keys(makeEmptyBuckets()) as BrazilStateId[]) {
+    const regionId: BrazilRegionId = `${stateId}-${fuel}`;
+    const state = stateId.replace("brazil-", "").toUpperCase();
+    const series = (kind: "points" | "generation"): CurtailmentPoint[] => {
+      const mw = new Map(files.flatMap((file) => file[kind][stateId]).map((p) => [p.utcTimestamp, p.mw]));
+      return window.map((halfHour) => ({ ...halfHour, mw: mw.get(halfHour.utcTimestamp) ?? 0 }));
+    };
+
+    if (!files.some((file) => file.points[stateId].some((p) => inWindow.has(p.utcTimestamp)))) {
+      out[regionId] = {
+        regionId,
+        profile: new Array(24).fill(0),
+        latestProfile: null,
+        totalTWh: 0,
+        peakGW: 0,
+        lastUpdated: newest,
+        lastSuccessAt: newest,
+        sourceNote: `ONS's constrained-off file lists no ${fuel} plant here (${state}), so there is nothing to cut.`,
+        sourceStatus: relayFreshness(newest, now, ONS_PUBLICATION_LAG_DAYS),
+      };
+      continue;
+    }
+
+    const reasons = files.flatMap((file) => file.reasons[stateId]).filter((p) => inWindow.has(p.utcTimestamp));
+    const generation = series("generation");
+    out[regionId] = measuredWasteRegion(
+      regionId,
+      series("points"),
+      `ONS Brazil direct constrained-off ${fuel} curtailment (${state}; ONS GNRa definition, ` +
+        `reference − verified generation on limited half-hours${describeReasonShares(reasonShares(reasons))})`,
+      {
+        now,
+        staleAfterDays: ONS_PUBLICATION_LAG_DAYS,
+        ...(generation.every((p) => Number.isFinite(p.mw)) && { generation }),
+      },
+    );
+  }
+  return out;
 }
 
 const run = async (): Promise<Record<BrazilRegionId, RegionData>> => {
   const now = new Date();
-  const windUrls = onsMonthlyUrls(WIND_CSV_URL, now);
-  const solarUrls = onsMonthlyUrls(SOLAR_CSV_URL, now);
-  const windPoints = makeEmptyBuckets();
-  const solarPoints = makeEmptyBuckets();
-  const windReasons = makeEmptyReasonBuckets();
-  const solarReasons = makeEmptyReasonBuckets();
-
-  async function fillFrom(
-    urls: string[],
-    sink: Record<BrazilStateId, CurtailmentPoint[]>,
-    reasonSink: Record<BrazilStateId, OnsReasonPoint[]>,
-  ) {
-    for (const url of urls) {
-      try {
-        const csv = await fetchText(url);
-        const parsed = parseOnsCurtailmentCsvDetailed(csv);
-        for (const regionId of Object.keys(sink) as BrazilStateId[]) {
-          sink[regionId].push(...parsed.points[regionId]);
-          reasonSink[regionId].push(...parsed.reasons[regionId]);
-        }
-      } catch (err) {
-        console.warn(`ons fetch skipped: ${url}: ${(err as Error).message}`);
-      }
-    }
-  }
-
-  await fillFrom(windUrls, windPoints, windReasons);
-  await fillFrom(solarUrls, solarPoints, solarReasons);
-
-  const cutoff = now.getTime() - 30 * 24 * 3600 * 1000;
-  const inWindow = <T extends { utcTimestamp: string }>(items: T[]): T[] =>
-    items.filter((item) => new Date(item.utcTimestamp).getTime() >= cutoff);
-  const out = {} as Record<BrazilRegionId, RegionData>;
-  const buildRegion = (
-    stateId: BrazilStateId,
-    fuel: BrazilFuel,
-    points: CurtailmentPoint[],
-    reasonPoints: OnsReasonPoint[],
-  ): RegionData => {
-    const regionId = `${stateId}-${fuel}` as BrazilRegionId;
-    const state = stateId.replace("brazil-", "").toUpperCase();
-    return {
-      regionId,
-      profile: timeOfDayAverageGW(points),
-      latestProfile: latestCompleteUtcDayProfileGW(points),
-      totalTWh: totalTWh30d(points),
-      peakGW: peakGW(points),
-      lastUpdated: points.at(-1)?.utcTimestamp ?? new Date().toISOString(),
-      lastSuccessAt: points.at(-1)?.utcTimestamp ?? new Date().toISOString(),
-      sourceNote:
-        `ONS Brazil direct constrained-off ${fuel} curtailment (${state}; ONS GNRa definition, ` +
-        `reference − verified generation on limited half-hours${describeReasonShares(reasonShares(reasonPoints))})`,
-    };
+  const regions = async (fuel: BrazilFuel, baseUrl: string) => {
+    const files: OnsParsed[] = [];
+    for await (const csv of fetchOnsMonthlyFiles(baseUrl, now)) files.push(parseOnsCurtailmentCsvDetailed(csv));
+    return buildBrazilRegions(fuel, files, now);
   };
-
-  for (const stateId of Object.keys(windPoints) as BrazilStateId[]) {
-    out[`${stateId}-wind` as BrazilRegionId] = buildRegion(
-      stateId, "wind", inWindow(windPoints[stateId]), inWindow(windReasons[stateId]),
-    );
-    out[`${stateId}-solar` as BrazilRegionId] = buildRegion(
-      stateId, "solar", inWindow(solarPoints[stateId]), inWindow(solarReasons[stateId]),
-    );
-  }
-
-  return out;
+  return {
+    ...(await regions("wind", WIND_CSV_URL)),
+    ...(await regions("solar", SOLAR_CSV_URL)),
+  } as Record<BrazilRegionId, RegionData>;
 };
 
 function splitLegacyBrazilCache(
@@ -375,9 +388,6 @@ function splitLegacyBrazilCache(
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   withFallback<Record<BrazilRegionId, RegionData> | Record<BrazilStateId, RegionData>>("brazil-ne", run, {
     regionTier: "live" as const,
-    tagLive: (r) => Object.fromEntries(
-      Object.entries(r).map(([k, v]) => [k, { ...v, sourceStatus: "live" as const }]),
-    ) as Record<BrazilRegionId, RegionData>,
     tagCached: (c) => splitLegacyBrazilCache(
       Object.fromEntries(
         Object.entries(c).map(([k, v]) => [k, { ...v, sourceStatus: "cached" as const }]),

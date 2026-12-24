@@ -147,9 +147,23 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * (`src/data/colombia.json.ts`). England and Wales have 2% of the wind cut in
  * Great Britain; their loader wants a row from some British wind farm, most of
  * them Scottish, at least every five days (`src/data/gb-wind.json.ts`).
+ * TransnetBW cut no wind or solar in November 2026; Germany's loader wants some
+ * other measure from the same operator in the last ten days
+ * (`src/data/germany-curtailment.json.ts`).
  * `health-check.yml` has the same list.
  */
-export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia", "gb-england-wales-wind"]);
+export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
+  "colombia",
+  "gb-england-wales-wind",
+  "germany-50hertz-wind",
+  "germany-50hertz-solar",
+  "germany-amprion-wind",
+  "germany-amprion-solar",
+  "germany-tennet-de-wind",
+  "germany-tennet-de-solar",
+  "germany-transnetbw-wind",
+  "germany-transnetbw-solar",
+]);
 
 /**
  * A zero that its own record vouches for: the operator's waste series was read

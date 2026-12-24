@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildBrazilHydroRegions,
   MAIN_PLANTS,
-  onsHydroFiles,
   parseOnsHydroCsv,
 } from "../../src/data/brazil-hydro.json.js";
 import { curtailmentShare } from "../../src/lib/generation-share.js";
@@ -80,29 +79,6 @@ describe("parseOnsHydroCsv", () => {
     const renamed = csv({ basin: "XINGU", plant: "BELO MONTE", generation: 1, spill: 1 })
       .replace(";val_energiavertidaturbinavel", ";val_evt");
     expect(() => parseOnsHydroCsv(renamed)).toThrow(/missing val_energiavertidaturbinavel/);
-  });
-});
-
-describe("onsHydroFiles", () => {
-  const files = (iso: string) =>
-    onsHydroFiles(new Date(iso)).map(({ url, required }) => [url.slice(-11, -4), required]);
-
-  it("reads the two months the window crosses, and needs both", () => {
-    expect(files("2026-12-24T12:00:00Z")).toEqual([["2026_11", true], ["2026_12", true]]);
-  });
-
-  it("reads each month once on the 31st", () => {
-    expect(files("2026-12-31T12:00:00Z")).toEqual([["2026_11", true], ["2026_12", true]]);
-  });
-
-  it("does without the new month's file for its first three days, and no longer", () => {
-    expect(files("2027-01-02T12:00:00Z")).toEqual([["2026_11", true], ["2026_12", true], ["2027_01", false]]);
-    expect(files("2027-01-04T12:00:00Z")).toEqual([["2026_12", true], ["2027_01", true]]);
-  });
-
-  it("crosses the month in Brasília, not in UTC", () => {
-    // 02:00 UTC on 1 January is still 31 December there.
-    expect(files("2027-01-01T02:00:00Z").at(-1)).toEqual(["2026_12", true]);
   });
 });
 

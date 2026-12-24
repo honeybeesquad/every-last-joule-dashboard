@@ -245,16 +245,7 @@ const regionData = {
   ...feeds.france,
   "netherlands-wind": feeds.entsoe["netherlands-wind"],
   "netherlands-solar": feeds.entsoe["netherlands-solar"],
-  ...(() => {
-    const wShare = feeds.denmark.fuelShare?.wind ?? 0.7;
-    const sShare = feeds.denmark.fuelShare?.solar ?? 0.3;
-    return {
-      "denmark-west-wind":  splitRegion(feeds.denmark, "denmark-west-wind",  0.75 * wShare, "DK1 wind"),
-      "denmark-west-solar": splitRegion(feeds.denmark, "denmark-west-solar", 0.75 * sShare, "DK1 solar"),
-      "denmark-east-wind":  splitRegion(feeds.denmark, "denmark-east-wind",  0.25 * wShare, "DK2 wind"),
-      "denmark-east-solar": splitRegion(feeds.denmark, "denmark-east-solar", 0.25 * sShare, "DK2 solar"),
-    };
-  })(),
+  ...feeds.denmark,
   "greece-wind": feeds.entsoe["greece-wind"],
   "greece-solar": feeds.entsoe["greece-solar"],
   "romania-wind": feeds.entsoe["romania-wind"],

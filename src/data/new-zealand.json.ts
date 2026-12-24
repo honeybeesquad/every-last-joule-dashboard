@@ -1,7 +1,9 @@
 import { pathToFileURL } from "node:url";
 import { parseDelimitedRows } from "../lib/csv.js";
 import { fetchText } from "../lib/fetch.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
+import {
+  latestCompleteUtcDayProfileGW, peakGW, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d,
+} from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
@@ -54,7 +56,7 @@ export interface NzParsed {
   windPoints: CurtailmentPoint[];
   solarPoints: CurtailmentPoint[];
   geoPoints: CurtailmentPoint[];
-  /** Per-fuel aggregated curtailment MW over the 30-day window. */
+  /** Per-fuel sums of the points above. */
   windMwTotal: number;
   solarMwTotal: number;
   geoMwTotal: number;
@@ -127,6 +129,25 @@ export function parseEmiGenerationCsv(csv: string): NzParsed {
     windMwTotal: windPoints.reduce((s, p) => s + p.mw, 0),
     solarMwTotal: solarPoints.reduce((s, p) => s + p.mw, 0),
     geoMwTotal: geoPoints.reduce((s, p) => s + p.mw, 0),
+  };
+}
+
+/** The newest 30 days in the monthly files, which come oldest first. */
+export function newestThirtyDays(files: NzParsed[]): NzParsed {
+  const window = (series: "points" | "windPoints" | "solarPoints" | "geoPoints") =>
+    thirtyDayWindow(files.flatMap((file) => file[series]), "NZ EMI");
+  const total = (points: CurtailmentPoint[]) => points.reduce((sum, p) => sum + p.mw, 0);
+  const windPoints = window("windPoints");
+  const solarPoints = window("solarPoints");
+  const geoPoints = window("geoPoints");
+  return {
+    points: window("points"),
+    windPoints,
+    solarPoints,
+    geoPoints,
+    windMwTotal: total(windPoints),
+    solarMwTotal: total(solarPoints),
+    geoMwTotal: total(geoPoints),
   };
 }
 
@@ -228,17 +249,8 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData; geo: Region
       console.warn(`nz emi month skipped ${key}: ${(err as Error).message}`);
     }
   }
-  fetched.reverse(); // oldest month first, so the last point is the newest hour
-  const parsed: NzParsed = {
-    points: fetched.flatMap((p) => p.points),
-    windPoints: fetched.flatMap((p) => p.windPoints),
-    solarPoints: fetched.flatMap((p) => p.solarPoints),
-    geoPoints: fetched.flatMap((p) => p.geoPoints),
-    windMwTotal: fetched.reduce((sum, p) => sum + p.windMwTotal, 0),
-    solarMwTotal: fetched.reduce((sum, p) => sum + p.solarMwTotal, 0),
-    geoMwTotal: fetched.reduce((sum, p) => sum + p.geoMwTotal, 0),
-  };
-  if (!parsed.points.length) throw new Error("NZ EMI returned no usable Generation_MD rows");
+  // Oldest month first, so the last point is the newest hour.
+  const parsed = newestThirtyDays(fetched.reverse());
   if (parsed.solarMwTotal === 0) throw new Error("NZ EMI returned no solar generation points");
   if (parsed.windMwTotal === 0) throw new Error("NZ EMI returned no wind generation points");
   if (parsed.geoMwTotal === 0) throw new Error("NZ EMI returned no geothermal generation points");
