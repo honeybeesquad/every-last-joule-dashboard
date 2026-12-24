@@ -64,6 +64,10 @@ Two live consequences remain. `scripts/validation/figure4_coverage_map.py` still
 
 Brazil NE wind and solar constrained-off rows are grouped by the ONS `id_estado` state field. This is intentionally not a manually curated `id_ons` prefix rule. ONS documents `id_estado`, `id_ons`, and ANEEL `ceg` fields in the constrained-off dictionaries; plant sets may carry `ceg = "-"`, so ANEEL SIGA remains a periodic cross-check rather than a row-by-row join for every constrained-off entry. See `docs/methodology/flare-ercot-brazil.md#brazil-ne`.
 
+### 11b. Brazil hydro counts only the spill that idle turbines could have used
+
+Brazil's ten hydro basins and the two halves of Itaipu use ONS's hourly *energia vertida turbinável*: the smaller of the energy in the usable spilled water and the capacity the plant had spare. Flood water beyond the turbines' reach is not counted. ONS does not give the reason a turbine stood idle, so low demand, transmission limits and capacity held in reserve all count. Itaipu is measured whole and split equally by treaty. Paraguay's half of Yacyretá and its Acaray plant are not in the file, so Paraguay's row is a floor. The figures are strongly seasonal: about 81% of the 2018 to 2025 total fell between January and May. See `docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md`.
+
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`.

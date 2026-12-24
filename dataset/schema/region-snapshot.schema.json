@@ -122,7 +122,7 @@
     "generationTotalTWh": {
       "type": "number",
       "minimum": 0,
-      "description": "Trailing-30-day total gross renewable generation in TWh. Companion to totalTWh (curtailment). generationTotalTWh >= totalTWh must hold (cannot curtail more than was generated)."
+      "description": "Trailing-30-day total gross renewable generation in TWh. Companion to totalTWh (curtailment). Expected to be at least totalTWh; the exception is hydro, where a basin can spill more usable water than it generates from in a wet window (the Xingu in Brazil did in April and May 2020)."
     },
     "generationBasis": {
       "type": "string",

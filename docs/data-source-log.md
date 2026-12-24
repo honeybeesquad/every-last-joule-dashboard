@@ -377,6 +377,27 @@ This remains a direct curtailment feed, not a calibrated proxy. See `docs/method
 
 ---
 
+## Brazil hydro and Itaipu: ONS usable spill (used, 2026-12-24)
+
+**Feed used:** ONS *Energia Vertida Turbinável*, hourly by plant: `https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/energia_vertida_turbinavel_ho/ENERGIA_VERTIDA_TURBINAVEL_YYYY_MM.csv` (about 17 MB a month, semicolon-separated, no key, CC-BY). [Dataset page and dictionary](https://dados.ons.org.br/dataset/energia-vertida-turbinavel).
+
+**Implementation:** `src/data/brazil-hydro.json.ts` sums `val_energiavertidaturbinavel` (spill the turbines could have used) and `val_geracao` (generation) over the plants of each river basin, for the 30 days to the newest hour. It feeds ten basin regions, `brazil-itaipu-hydro` and `paraguay`.
+
+- Stamps are Brasília time (UTC−3) at the start of the hour. ONS adds each day the evening after it ends, so a new month's file can be missing for its first two or three days; the loader does without it then, and fails to the last good copy if any other month is missing.
+- Itaipu is on the Paraná but is kept apart, and split equally between the two countries (article XIII of the 1973 treaty).
+- A blank figure is missing, not zero: the row is left out of both sums.
+- A region with fewer than 660 hours in the window keeps its own last good copy, and the others go on.
+- A region reads `degraded`, and its note names the plants, in two cases. Plants are told apart by ONS's code (`cod_usina`).
+  - One of its main plants has fewer than 660 hours in the window. Those are the 43 plants in `MAIN_PLANTS` that each gave at least 5% of their region's usable spill from 2018 to 2026.
+  - The hours missing may hide over 5% of its spill, at each plant's own average over the window.
+- ONS's files for 2025 and 2026 do this twice: on the Teles Pires on 5 to 7 September 2025, when Juruena joined the file, and in the lower Amazon from 27 October to 28 November 2025, because the file has no rows for Santo Antônio do Jari and Cachoeira Caldeirão from 23 to 29 October.
+- In the files for 2018 to 2026 (11.6 million rows) no main plant was out for more than a week, no row lacked either figure, no plant had two rows for one hour, and no plant changed its name, code or basin. Three plants come and go (Fontes, Nilo Peçanha and Henry Borden), with 0.001 TWh of usable spill between them.
+- The loader throws, and the last good copy of every region is served, if every region is short, if no plant in Brazil spilled, or if the file names a basin that is not in `BASINS`. That could be a new name for one of them, whose plants would then be misplaced or counted twice. ONS has added two basins since 2015 (the Xingu and the Santa Maria da Vitória) and renamed none. A single basin at zero is normal and is published as `measured-zero`.
+
+**Checks and nine years of totals:** `docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md`.
+
+---
+
 ## ENTSO-E regional expansion (used)
 
 The ENTSO-E loader remains for zones where direct TSO CSV access is not yet viable:
@@ -460,7 +481,7 @@ These regions intentionally use typical-shape fallback profiles after one-day li
 
 - Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile.
 - Uruguay: ADME/UTE probed; national wind fallback, 0.4 TWh/yr, wind profile.
-- Paraguay: Itaipu/ANDE probed; Itaipu hydro spill fallback, 10 TWh/yr, near-flat hydro profile.
+- Paraguay: Itaipu/ANDE probed; Itaipu hydro spill fallback, 10 TWh/yr, near-flat hydro profile. (Superseded 2026-12-24 by half of the spill ONS measures at Itaipu; see "Brazil hydro and Itaipu" above.)
 - Mexico: CENACE public reports and SENER mirror path probed; northern solar fallback, 1.2 TWh/yr, solar profile peaking UTC 19:00.
 - Japan: OCCTO/JEPX/METI probed; Kyushu solar fallback, 1.7 TWh/yr, solar profile peaking UTC 03:00.
 - Vietnam: EVN/EVNEPS/NSMO/EAV/MOIT/IEA/VWEM re-probed in the 2026 section above; no accessible hourly feed found, so the existing `vietnam.json.ts` typical solar fallback remains.

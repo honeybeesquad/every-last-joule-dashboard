@@ -23,6 +23,7 @@ import { join, basename } from "node:path";
 import {
   zeroAllowlistIds,
   expiredZeroAllowlistEntries,
+  isPublishedZero,
 } from "./lib/zero-allowlist.js";
 
 interface PerRegion {
@@ -44,6 +45,7 @@ interface PerRegion {
   wasteStatus?: unknown;
   generationProfile?: unknown;
   generationTotalTWh?: unknown;
+  generationBasis?: unknown;
 }
 
 // Required matches dataset/schema/region-snapshot.schema.json which in
@@ -236,7 +238,8 @@ function validate(obj: unknown, ctx: string): string[] {
     if (LIVE_TIER_SET.has(r.confidenceTier) && !KNOWN_ZERO_LIVE_ALLOWLIST.has(r.regionId)) {
       // Unpublished waste is zeros by contract (generation lives on
       // generationProfile). That is not a silent upstream failure.
-      if (r.wasteStatus === "unpublished") {
+      // Nor is a zero the operator published beside generation above zero.
+      if (r.wasteStatus === "unpublished" || isPublishedZero(r)) {
         // skip waste zero-check
       } else {
       const anyPositive = (arr: unknown): boolean =>

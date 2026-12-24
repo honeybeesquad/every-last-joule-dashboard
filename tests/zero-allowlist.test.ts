@@ -3,6 +3,7 @@ import {
   ZERO_ALLOWLIST,
   zeroAllowlistIds,
   expiredZeroAllowlistEntries,
+  isPublishedZero,
 } from "../scripts/lib/zero-allowlist.js";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,5 +64,25 @@ describe("expiry logic", () => {
     expect(
       expiredZeroAllowlistEntries(onTheDay).map((e) => e.regionId),
     ).toContain(first.regionId);
+  });
+});
+
+describe("isPublishedZero", () => {
+  const basin = {
+    wasteStatus: "measured-zero",
+    generationBasis: "measured-independent",
+    generationTotalTWh: 1.9,
+  };
+
+  it("accepts a zero the operator published beside generation above zero", () => {
+    expect(isPublishedZero(basin)).toBe(true);
+  });
+
+  it("does not excuse a zero that nothing else in the record backs up", () => {
+    expect(isPublishedZero({ ...basin, generationTotalTWh: 0 })).toBe(false);
+    expect(isPublishedZero({ ...basin, generationTotalTWh: undefined })).toBe(false);
+    expect(isPublishedZero({ ...basin, generationBasis: "derived-from-generation" })).toBe(false);
+    expect(isPublishedZero({ ...basin, wasteStatus: "measured" })).toBe(false);
+    expect(isPublishedZero({})).toBe(false);
   });
 });
