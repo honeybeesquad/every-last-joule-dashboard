@@ -78,16 +78,9 @@ function gridStepFor(size) {
   return 1.6;
 }
 
-// The see-through globe (the dashboard's): how strongly its body tints the
-// page, and how strongly the far side's land, lit land and pillars show
-// through it. Faint enough that the near side always reads first.
-const GLASS_BODY_ALPHA = 0.4;
-const FAR_LAND_ALPHA = 0.27;
-const FAR_FUEL_ALPHA = 0.42;
-const FAR_PILLAR_ALPHA = 0.5;
-// Its near land: brighter at night than BAND_ALPHA, so a continent in the dark
-// still shows, and clear of the far side's at every hour.
-const GLASS_BAND_ALPHA = [0.32, 0.38, 0.45, 0.53, 0.62, 0.71, 0.8].map((a) => +(a * 0.8).toFixed(3));
+// The dashboard's land: brighter at night than BAND_ALPHA, so a continent in the
+// dark still shows.
+const C2_BAND_ALPHA = [0.32, 0.38, 0.45, 0.53, 0.62, 0.71, 0.8].map((a) => +(a * 0.8).toFixed(3));
 
 const MASK_W = 2048, MASK_H = 1024;
 let landMask = null;
@@ -173,8 +166,8 @@ export async function mountGlobe(canvas, initial) {
   // as it was.
   const C2 = initial.look === "c2";
   const G1_LOOK = C2
-    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18, seeThrough: true }
-    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15, seeThrough: false };
+    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18, bandAlpha: C2_BAND_ALPHA }
+    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15, bandAlpha: BAND_ALPHA };
   // Below this canvas size (a phone column) the radius and pillars use their
   // small values, as the phone board draws them.
   const G1_SMALL_PX = 480;
@@ -945,60 +938,6 @@ export async function mountGlobe(canvas, initial) {
     );
   }
 
-  /** A pillar unit's bars, one per fuel per region, with their widths and spacing. */
-  function g1Bars(group, gwByRegion, hour, k) {
-    const bars = barsForUnit(group.map((r, i) => {
-      const data = state.regionData[r.id];
-      const share = {};
-      for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
-      return { gw: gwByRegion[i], share };
-    }));
-    const widths = bars.map((b) => Math.min(3.2, 1.2 + 0.75 * Math.sqrt(b.gw)) * Math.sqrt(k));
-    return { bars, widths, gap: Math.max(...widths, 1) * 2.1 + 1 };
-  }
-
-  /**
-   * The pillars on the far side of a see-through globe: the same bars at the
-   * same lengths, as plain faint lines, so they never pass for the near ones.
-   * They take no hover or click; turning the globe brings them round.
-   */
-  function drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale, seen }) {
-    ctx.lineCap = "round";
-    for (const unit of buildPillarUnitsForState()) {
-      const v = vecFor(unit.regions[0]);
-      const c = v[0] * cv[0] + v[1] * cv[1] + v[2] * cv[2];
-      if (c >= 0) continue;
-      const { gwByRegion, showWaste } = g1UnitAmounts(unit.regions, hour);
-      if (!showWaste) continue;
-      // Already full length as it comes round the edge: no growth from nothing.
-      pillarBirthTimes.set(unit.regions[0].id, -Infinity);
-      seen.add(unit.regions[0].id);
-      let dx = v[0] * rv[0] + v[1] * rv[1] + v[2] * rv[2];
-      let dy = -(v[0] * uv[0] + v[1] * uv[1] + v[2] * uv[2]);
-      const ax = cx + R * dx + unit.offsetPx, ay = cy + R * dy;
-      const len = Math.hypot(dx, dy);
-      if (len > 1e-3) { dx /= len; dy /= len; } else { dx = 0; dy = -1; }
-      const { bars, widths, gap } = g1Bars(unit.regions, gwByRegion, hour, k);
-      bars.forEach((bar, bi) => {
-        const off = (bi - (bars.length - 1) / 2) * gap;
-        const bx = ax - dy * off, by = ay + dx * off;
-        const H = (3 + Math.sqrt(bar.gw) * 48) * (0.35 - 0.65 * c) * (0.4 + 0.45 * k) * pillarScale;
-        const member = unit.regions[bar.member];
-        const data = state.regionData[member.id];
-        const quality = qualityOpacity(data?.sourceStatus === "degraded" ? "estimated" : qualityBucket(member, data));
-        ctx.globalAlpha = FAR_PILLAR_ALPHA * quality;
-        ctx.strokeStyle = fuelColor[bar.fuel];
-        ctx.lineWidth = widths[bi] * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + dx * H, by + dy * H);
-        ctx.stroke();
-      });
-    }
-    ctx.lineCap = "butt";
-    ctx.globalAlpha = 1;
-  }
-
   /**
    * @param {{ still?: boolean, ground?: string }} [opts] `still`: a finished
    *   picture rather than a frame of a moving one, so pillars that have just
@@ -1058,27 +997,21 @@ export async function mountGlobe(canvas, initial) {
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-    // Round a see-through globe only the ring: inside, the halo would fill it.
-    if (G1_LOOK.seeThrough) ctx.arc(cx, cy, R, 0, Math.PI * 2, true);
     ctx.fill();
 
     const body = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.36, 0, cx - R * 0.28, cy - R * 0.36, R * 1.5);
     body.addColorStop(0, tokens.bodyHi);
     body.addColorStop(0.55, tokens.bodyMid);
     body.addColorStop(1, tokens.bodyLo);
-    // See-through: the body is a tint over the page, so the far side of the
-    // Earth, drawn on it below, reads as seen through glass.
-    ctx.globalAlpha = G1_LOOK.seeThrough ? GLASS_BODY_ALPHA : 1;
     ctx.fillStyle = body;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
 
     // A shadow darkens whatever it falls on, in either mode, so black is
     // theme-neutral here: on paper it reads as the sphere's shaded side.
     const shade = ctx.createRadialGradient(cx + R * 0.44, cy + R * 0.4, 0, cx + R * 0.44, cy + R * 0.4, R * 1.4);
-    shade.addColorStop(0, `rgba(0,0,0,${G1_LOOK.seeThrough ? 0.12 : 0.35})`);
+    shade.addColorStop(0, "rgba(0,0,0,0.35)");
     shade.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = shade;
     ctx.beginPath();
@@ -1099,23 +1032,13 @@ export async function mountGlobe(canvas, initial) {
     const bandPaths = Array.from({ length: BAND_ALPHA.length }, () => new Path2D());
     const terrPaths = FUELS.map(() => [new Path2D(), new Path2D()]);
     const bandUsed = new Uint8Array(BAND_ALPHA.length);
-    // The far side's land, unlit and then by fuel.
-    const farLand = G1_LOOK.seeThrough ? new Path2D() : null;
-    const farTerr = G1_LOOK.seeThrough ? FUELS.map(() => new Path2D()) : null;
     const terrUsed = new Uint8Array(6);
     for (let i = 0; i < dots.n; i++) {
       const x3 = dots.xyz[i * 3], y3 = dots.xyz[i * 3 + 1], z3 = dots.xyz[i * 3 + 2];
       const c = x3 * cv[0] + y3 * cv[1] + z3 * cv[2];
-      if (c < 0.02 && !(farLand && c < -0.02)) continue;
+      if (c < 0.02) continue;
       const px = cx + R * (x3 * rv[0] + y3 * rv[1] + z3 * rv[2]);
       const py = cy - R * (x3 * uv[0] + y3 * uv[1] + z3 * uv[2]);
-      if (c < 0) {
-        // Squares, not circles: a third of the cost, and the same at this size.
-        const far = terr.fuel[i] >= 0 ? farTerr[terr.fuel[i]] : farLand;
-        const d = (0.75 + 0.75 * Math.sqrt(-c)) * k;
-        far.rect(px - d / 2, py - d / 2, d, d);
-        continue;
-      }
       const sc = Math.sqrt(c);
       const f = terr.fuel[i];
       if (f >= 0) {
@@ -1134,19 +1057,9 @@ export async function mountGlobe(canvas, initial) {
         bandUsed[band] = 1;
       }
     }
-    const visibleThisFrame = new Set();
-    if (farLand) {
-      ctx.fillStyle = `rgba(${tokens.dotNeutralRGB},${FAR_LAND_ALPHA})`;
-      ctx.fill(farLand);
-      ctx.globalAlpha = FAR_FUEL_ALPHA;
-      FUELS.forEach((f, i) => { ctx.fillStyle = fuelColor[f]; ctx.fill(farTerr[i]); });
-      ctx.globalAlpha = 1;
-      drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale, seen: visibleThisFrame });
-    }
-    const bandAlpha = G1_LOOK.seeThrough ? GLASS_BAND_ALPHA : BAND_ALPHA;
     for (let b = 0; b < bandPaths.length; b++) {
       if (!bandUsed[b]) continue;
-      ctx.fillStyle = `rgba(${tokens.dotNeutralRGB},${bandAlpha[b]})`;
+      ctx.fillStyle = `rgba(${tokens.dotNeutralRGB},${G1_LOOK.bandAlpha[b]})`;
       ctx.fill(bandPaths[b]);
     }
     for (let f = 0; f < FUELS.length; f++) {
@@ -1171,6 +1084,7 @@ export async function mountGlobe(canvas, initial) {
 
     // --- Pillars: one bar per fuel per region, never stacked. ---
     const pillarUnits = buildPillarUnitsForState();
+    const visibleThisFrame = new Set();
 
     const selectedId = shownSelection();
     // Under reduced motion nothing redraws on its own, so pillars start at full length.
@@ -1230,7 +1144,14 @@ export async function mountGlobe(canvas, initial) {
       const px = -dy, py = dx;
 
       if (showWaste) {
-        const { bars, widths, gap } = g1Bars(group, gwByRegion, hour, k);
+        const bars = barsForUnit(group.map((r, i) => {
+          const data = state.regionData[r.id];
+          const share = {};
+          for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
+          return { gw: gwByRegion[i], share };
+        }));
+        const widths = bars.map((b) => Math.min(3.2, 1.2 + 0.75 * Math.sqrt(b.gw)) * Math.sqrt(k));
+        const gap = Math.max(...widths, 1) * 2.1 + 1;
         bars.forEach((bar, bi) => {
           const member = group[bar.member];
           const mData = state.regionData[member.id];
