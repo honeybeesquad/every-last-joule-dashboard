@@ -112,6 +112,13 @@ describe("buildBrazilRegions", () => {
     expect(regions["brazil-rn-wind"]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero" });
   });
 
+  it("keeps the last good record of a state that had plants and is gone from the files", async () => {
+    const uncut = (await build(onsFile(30, [steady])))["brazil-rn-wind"];
+    const regions = await build(onsFile(30, [["CE", () => ({ output: 300 })]]), now, { "brazil-rn-wind": uncut });
+    expect(regions["brazil-rn-wind"]).toEqual({ ...uncut, sourceStatus: "cached" });
+    expect(regions["brazil-ce-wind"].sourceStatus).toBe("live");
+  });
+
   it("stops, so the last good snapshot is served, when the files hold too few days", async () => {
     await expect(build(onsFile(20, [steady]))).rejects.toThrow(/480 hours of data in 30 days/);
     await expect(build("")).rejects.toThrow(/0 hours of data/);

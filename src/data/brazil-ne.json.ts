@@ -294,7 +294,7 @@ function makeEmptyReasonBuckets(): Record<BrazilStateId, OnsReasonPoint[]> {
  * ONS lists every plant in every half hour. So where a state has no row, either
  * its first plant had yet to join the file, which counts as zero, or the file has
  * a gap, which is left out. A state with under MIN_WINDOW_HOURS hours left keeps
- * its last good record.
+ * its last good record, and so does one without any row that had plants before.
  */
 export function buildBrazilRegions(
   fuel: BrazilFuel,
@@ -313,6 +313,11 @@ export function buildBrazilRegions(
     const listed = new Set(files.flatMap((file) => file.points[stateId]).map((p) => p.utcTimestamp));
 
     if (listed.size === 0) {
+      const before = lastGood[regionId];
+      if ((before?.totalTWh ?? 0) > 0 || (before?.generationTotalTWh ?? 0) > 0) {
+        out[regionId] = keepLastGood(CACHE_NAME, regionId, lastGood, "had plants before and has no row in ONS's files", now);
+        continue;
+      }
       out[regionId] = {
         regionId,
         profile: new Array(24).fill(0),

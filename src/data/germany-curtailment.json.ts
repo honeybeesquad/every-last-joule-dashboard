@@ -53,8 +53,8 @@ const DAY_MS = 24 * HOUR_MS;
 const QUIET_DAYS = 10;
 /** The newest hour is one to two days old when the file is up to date. */
 const STALE_AFTER_DAYS = 3;
-/** From this share of all cuts on, those under a name that is none of the four count as a gap. */
-const STRAY_SHARE = 0.01;
+/** Rows that cannot be read, and cuts under a fifth operator's name, are only logged up to this share of all. */
+const NEGLIGIBLE_SHARE = 0.01;
 /** Two tries for the token and two for the file, which holds 31 days, fit in the loader's 180 seconds. */
 const TOKEN_TIMEOUT_MS = 20_000;
 const FILE_TIMEOUT_MS = 60_000;
@@ -124,32 +124,47 @@ const COLUMNS = [
   "RICHTUNG", "GESAMTE_ARBEIT_MWH", "ANWEISENDER_UENB", "PRIMAERENERGIEART",
 ] as const;
 
+function readMeasure(line: string, names: readonly string[]): Measure {
+  const cells = line.split(";");
+  // A stray semicolon in a plant's name moves the columns after it.
+  if (cells.length !== names.length) throw new Error(`it has ${cells.length} cells, not ${names.length}`);
+  const cell = (name: (typeof COLUMNS)[number]) => cells[names.indexOf(name)].trim();
+  for (const zone of [cell("ZEITZONE_VON"), cell("ZEITZONE_BIS")]) {
+    if (zone !== "UTC") throw new Error(`its times are in "${zone}", not UTC`);
+  }
+  const renewableCut =
+    cell("PRIMAERENERGIEART") === "Erneuerbar" && cell("RICHTUNG").startsWith("Wirkleistungseinspeisung reduzieren");
+  return {
+    operator: cell("ANWEISENDER_UENB"),
+    renewableCut,
+    startMs: parseGermanDateTime(cell("BEGINN_DATUM"), cell("BEGINN_UHRZEIT")),
+    endMs: parseGermanDateTime(cell("ENDE_DATUM"), cell("ENDE_UHRZEIT")),
+    mwh: renewableCut ? parseGermanDecimal(cell("GESAMTE_ARBEIT_MWH")) : 0,
+  };
+}
+
+/** The file's measures without the odd row that cannot be read. Throws when more than a few cannot. */
 export function parseMeasures(csv: string): Measure[] {
   const [header = "", ...lines] = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim() !== "");
   const names = header.split(";").map((name) => name.trim());
   const missing = COLUMNS.filter((name) => !names.includes(name));
   if (missing.length > 0) throw new Error(`redispatch CSV has no column ${missing.join(", ")}`);
 
-  // A stray semicolon in a plant's name would move the columns after it.
-  const rows = lines.map((line) => line.split(";")).filter((cells) => cells.length === names.length);
-  if (rows.length < lines.length) {
-    console.warn(`[germany-curtailment] ${lines.length - rows.length} of ${lines.length} rows left out: wrong number of cells`);
-  }
-  return rows.map((cells) => {
-    const cell = (name: (typeof COLUMNS)[number]) => cells[names.indexOf(name)].trim();
-    for (const zone of [cell("ZEITZONE_VON"), cell("ZEITZONE_BIS")]) {
-      if (zone !== "UTC") throw new Error(`redispatch times are in ${zone}, not UTC`);
+  const measures: Measure[] = [];
+  const problems: string[] = [];
+  for (const line of lines) {
+    try {
+      measures.push(readMeasure(line, names));
+    } catch (err) {
+      problems.push((err as Error).message);
     }
-    const renewableCut =
-      cell("PRIMAERENERGIEART") === "Erneuerbar" && cell("RICHTUNG").startsWith("Wirkleistungseinspeisung reduzieren");
-    return {
-      operator: cell("ANWEISENDER_UENB"),
-      renewableCut,
-      startMs: parseGermanDateTime(cell("BEGINN_DATUM"), cell("BEGINN_UHRZEIT")),
-      endMs: parseGermanDateTime(cell("ENDE_DATUM"), cell("ENDE_UHRZEIT")),
-      mwh: renewableCut ? parseGermanDecimal(cell("GESAMTE_ARBEIT_MWH")) : 0,
-    };
-  });
+  }
+  if (problems.length > 0) {
+    const summary = `${problems.length} of ${lines.length} rows cannot be read; the first: ${problems[0]}`;
+    if (problems.length > NEGLIGIBLE_SHARE * lines.length) throw new Error(`redispatch CSV: ${summary}`);
+    console.warn(`[${CACHE_NAME}] ${summary}`);
+  }
+  return measures;
 }
 
 /** MWh taken out in each hour, by the hour's start, with each measure's energy spread evenly over its length. */
@@ -256,7 +271,7 @@ export function buildGermanyRegions(
     const others = [...new Set(strays.map((m) => m.operator || "nobody"))].join(", ");
     console.warn(`[${CACHE_NAME}] ${energyMwh(strays)} MWh of cuts left out, ordered by ${others}`);
   }
-  const tooManyStrays = energyMwh(strays) > STRAY_SHARE * energyMwh(cuts);
+  const tooManyStrays = energyMwh(strays) > NEGLIGIBLE_SHARE * energyMwh(cuts);
 
   const regions: Record<string, RegionData> = {};
   for (const operator of OPERATORS) {

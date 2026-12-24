@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildAtacamaRegion } from "../../src/data/atacama-chile.json";
 import { reductionPoints } from "../../src/data/chile-cen-reductions";
 import { dailyReductionsToHourlyPoints, parseDailyReductionText } from "../../src/data/chile-daily-summary";
 import { buildChileWindRegion } from "../../src/data/chile-wind.json";
@@ -84,8 +85,15 @@ describe("Chile's monthly workbook", () => {
     expect(region.totalTWh).toBeCloseTo(0.002, 9);
     expect(region.profile[15]).toBeCloseTo(0.2 / 3, 9);
     expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
-    // November's workbook on 24 December stands in for the daily summaries.
-    expect(region).toMatchObject({ wasteStatus: "measured", sourceStatus: "degraded" });
+    expect(region.wasteStatus).toBe("measured");
+  });
+
+  it("does not pass for live when it stands in for the daily summaries", () => {
+    const november = thirtyDayWindow(reductionPoints(sheet(Array.from({ length: 30 }, () => [plant("PE-A", { 12: 100 })])), "PE-"), "Chile");
+    for (const build of [buildAtacamaRegion, buildChileWindRegion]) {
+      expect(build(november, "note", new Date("2026-12-24T12:00:00Z")).sourceStatus).toBe("degraded");
+      expect(build(november, "note", new Date("2026-12-04T12:00:00Z")).sourceStatus).toBe("live");
+    }
   });
 
   it("does not pass for 30 days when it is shorter", () => {

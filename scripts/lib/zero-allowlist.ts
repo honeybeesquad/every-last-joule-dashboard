@@ -139,6 +139,9 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * TransnetBW cut no wind or solar in November 2026; Germany's loader wants some
  * other measure from the same operator in the last ten days
  * (`src/data/germany-curtailment.json.ts`).
+ * Northern Ireland lost 0.08 GWh of solar in November 2026 and can lose none in
+ * December; the workbook has a row for every half hour either way, and the Irish
+ * loader wants all of them (`src/data/ireland.json.ts`).
  * `health-check.yml` has the same list.
  */
 export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
@@ -152,6 +155,7 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
   "germany-tennet-de-solar",
   "germany-transnetbw-wind",
   "germany-transnetbw-solar",
+  "northern-ireland-solar",
 ]);
 
 /**

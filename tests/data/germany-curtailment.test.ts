@@ -98,10 +98,19 @@ describe("the redispatch file", () => {
     });
   });
 
-  it("leaves out a row whose columns have moved, and refuses a changed file", () => {
-    expect(parseMeasures([HEADER, row({ plant: "Park A; Teil 2" }), row()].join("\n"))).toHaveLength(1);
+  it.each([
+    { problem: "columns that have moved", bad: row({ plant: "Park A; Teil 2" }) },
+    { problem: "no end yet", bad: row({ to: ";", source: "Konventionell" }) },
+    { problem: "no energy", bad: row({ mwh: "" }) },
+  ])("leaves out one row in a hundred with $problem, and refuses a file with more", ({ bad }) => {
+    const good = Array.from({ length: 100 }, () => row());
+    expect(parseMeasures([HEADER, bad, ...good].join("\n"))).toHaveLength(100);
+    expect(() => parseMeasures([HEADER, bad, bad, ...good].join("\n"))).toThrow("2 of 102 rows cannot be read");
+  });
+
+  it("refuses a file whose columns or time zone have changed", () => {
     expect(() => parseMeasures(HEADER.replace("GESAMTE_ARBEIT_MWH", "ARBEIT_GWH"))).toThrow("no column GESAMTE_ARBEIT_MWH");
-    expect(() => parseMeasures([HEADER, row({ zone: "CET" })].join("\n"))).toThrow("in CET, not UTC");
+    expect(() => parseMeasures([HEADER, row({ zone: "CET" })].join("\n"))).toThrow('in "CET", not UTC');
   });
 });
 

@@ -375,7 +375,7 @@ March 2026 ONS constrained-off rows observed the following member counts in the 
 
 ONS `capacidade-geracao` was used as the installed-capacity cross-check by state because the direct ANEEL SIGA open-data CSV endpoint timed out from this NZ worktree. The ANEEL SIGA page remains the authoritative public reference for capacity by "Resumo Estadual" and "Usinas e Agentes de Geracao"; the ONS capacity table carries the ANEEL `ceg` field and is sufficient to validate state correspondence for this loader.
 
-**2026-12-25, averages:** ONS lists every plant in every half hour, limited or not, and a half hour without a limit counts as zero. So does the time before a state's first plant joins the file. Any other half hour without a row for a state is a gap and is left out. A state with under 27.5 days left keeps its last good record.
+**2026-12-25, averages:** ONS lists every plant in every half hour, limited or not, and a half hour without a limit counts as zero. So does the time before a state's first plant joins the file. Any other half hour without a row for a state is a gap and is left out. A state with under 27.5 days left keeps its last good record, and so does one that had plants and is gone from the files.
 
 This remains a direct curtailment feed, not a calibrated proxy. See `docs/methodology/flare-ercot-brazil.md#brazil-ne` for the citation chain and unresolved direct-SIGA download limitation.
 
@@ -666,7 +666,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 - CEN Informe de Novedades CDC: daily `Resumen Ejecutivo de Operación DD-MM-YYYY V1` PDFs are public and direct WordPress PDF URLs are reachable. On 2026-04-24, direct probes found `Resumen-Ejecutivo-de-Operacion-22-04-2026-V1.pdf` HTTP 200 while 23/24 April were not yet published. These PDFs include daily real/programmed generation plus "Reducción Energía Eólica y Solar durante la Operación en Tiempo Real (OTR)" with daily solar MWh and accumulated annual GWh.
 - Implementation decision: use daily Resumen Ejecutivo solar-reduction MWh as the primary recent-volume source, apportioned across the 24 UTC hours using the measured hourly shape from the monthly XLSX. This reduces freshness from monthly to daily without replacing CEN-measured curtailment with a typical shape. If the daily PDF path or its text extraction fails, the loader returns the monthly XLSX result. If both live paths fail, `withFallback` serves the last-good snapshot.
 - 2026-11-22: text extraction moved from poppler `pdftotext` (absent from Vercel's build image, so production had always fallen back to the monthly XLSX) to pdf.js in `src/lib/pdf-text.ts`. On 33 daily reports (18 Oct to 20 Nov 2026) the parsed solar reduction matched `pdftotext -layout` on every one.
-- 2026-12-25: `chile-wind` reads the wind row (`Eólica`) of the same daily summaries, spread over the day in the proportions of the workbook's wind sheet. Until then it averaged each hour of the workbook over the days that had a cut in that hour. Both regions add up the newest 30 summaries that can be read, at least 28; the floor used to be 7.
+- 2026-12-25: `chile-wind` reads the wind row (`Eólica`) of the same daily summaries, spread over the day in the proportions of the workbook's wind sheet. Until then it averaged each hour of the workbook over the days that had a cut in that hour. Both regions add up the newest 30 summaries that can be read, at least 28; the floor used to be 7. With fewer, the last workbook's own hours stand in and read `degraded`.
 - Ember / OWID / IEA cross-checks: Ember and OWID publish annual or monthly Chile electricity-generation datasets rather than public daily/hourly Chile curtailment. IEA's VRE curtailment chart cites CEN's `Reducciones de energía eólica y solar en el SEN` workbooks and includes 2025 partial-year points, useful as annual cross-check only. These are not better primary feeds for the dashboard.
 
 ---
@@ -895,6 +895,8 @@ takes at most two requests a second from one address; past that it blocks the ad
   like a quiet spell. One without any row in the file keeps its last good records. If over 1% of the cuts are under a
   name that is none of the four operators', all eight rows read `degraded` and their notes give the volume. A zero is
   published as measured only when none of this applies.
+- A row that cannot be read is left out and logged. A file with over 1% of such rows is refused, and the last good
+  snapshot is served.
 
 **Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
 would each have lost in that hour at last year's rates: output in the control area from

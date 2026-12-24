@@ -8,6 +8,8 @@ import type { CurtailmentPoint } from "../lib/types.js";
  * later. The monthly workbooks (chile-cen-reductions.ts) give the hours.
  */
 
+/** A series that ends longer ago comes from the monthly workbook, or from summaries that have stopped. */
+export const STALE_AFTER_DAYS = 10;
 const LOOKBACK_DAYS = 45;
 const TARGET_DAYS = 30;
 /** Fewer days than this do not make a 30-day total (MIN_WINDOW_HOURS in src/lib/profile.ts is 27.5 days). */

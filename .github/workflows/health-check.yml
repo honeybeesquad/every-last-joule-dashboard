@@ -175,6 +175,7 @@ jobs:
               "germany-tennet-de-solar",
               "germany-transnetbw-wind",
               "germany-transnetbw-solar",
+              "northern-ireland-solar",
           }
 
           def is_quiet_reading(record):

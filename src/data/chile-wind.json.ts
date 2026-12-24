@@ -1,6 +1,6 @@
 import { pathToFileURL } from "url";
 import { fetchLatestWorkbook, parseCoordinadorWindXlsx } from "./chile-cen-reductions.js";
-import { dailyReductionsToHourlyPoints, fetchRecentDailyReductions } from "./chile-daily-summary.js";
+import { dailyReductionsToHourlyPoints, fetchRecentDailyReductions, STALE_AFTER_DAYS } from "./chile-daily-summary.js";
 import { thirtyDayWindow } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -15,8 +15,6 @@ import { measuredWasteRegion } from "../lib/waste-status.js";
  */
 
 const REGION_ID = "chile-wind";
-/** The summaries come out one to four days later. */
-const STALE_AFTER_DAYS = 10;
 
 export function buildChileWindRegion(points: CurtailmentPoint[], sourceNote: string, now: Date): RegionData {
   return measuredWasteRegion(REGION_ID, points, sourceNote, { now, staleAfterDays: STALE_AFTER_DAYS });
