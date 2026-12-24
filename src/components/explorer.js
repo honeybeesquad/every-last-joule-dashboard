@@ -2,7 +2,7 @@
  * The globe explorer (redesign plan 6.4; phones, both modes). On a phone the
  * globe is a static picture so that a vertical swipe scrolls the page.
  * "Explore the globe" opens it full screen, where it takes touch: drag to
- * rotate, tap to select, pinch to zoom (light). A 44px close button sits at
+ * rotate, tap to select, pinch to zoom. A 44px close button sits at
  * the top right; a play button and a compact scrubber run along the bottom;
  * the selected region shows in a card above them, not beside its mark.
  *
