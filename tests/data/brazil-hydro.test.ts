@@ -35,9 +35,9 @@ describe("parseOnsHydroCsv", () => {
     ))["brazil-madeira-hydro"];
     // Brasília is three hours behind UTC, so its last hour of the day is 02:00 UTC tomorrow.
     expect(rows).toEqual([
-      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "285", plant: "JIRAU", spillMw: 300, generationMw: 1000 },
-      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "279", plant: "SAMUEL", spillMw: 10, generationMw: 50 },
-      { utcTimestamp: "2026-12-02T02:00:00.000Z", code: "285", plant: "JIRAU", spillMw: 0, generationMw: 900 },
+      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "285", plant: "JIRAU", basin: "MADEIRA", spillMw: 300, generationMw: 1000 },
+      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "279", plant: "SAMUEL", basin: "JAMARI", spillMw: 10, generationMw: 50 },
+      { utcTimestamp: "2026-12-02T02:00:00.000Z", code: "285", plant: "JIRAU", basin: "MADEIRA", spillMw: 0, generationMw: 900 },
     ]);
   });
 
@@ -214,6 +214,14 @@ describe("buildBrazilHydroRegions", () => {
       expect(Object.values(others).map((region) => region.sourceStatus)).toEqual(new Array(11).fill("live"));
     });
 
+    it("does the same when a region's only plant has left the file", () => {
+      const files = [december(30, () => 100, (plant) => plant !== "BELO MONTE")];
+      const previous = lastGood({ hours: 40 * 24, sourceStatus: "degraded" });
+      const { "brazil-xingu-hydro": xingu, ...others } = buildBrazilHydroRegions(files, now, previous);
+      expect(xingu).toEqual(previous["brazil-xingu-hydro"]);
+      expect(Object.values(others).map((region) => region.sourceStatus)).toEqual(new Array(11).fill("live"));
+    });
+
     it("keeps both halves of Itaipu on their last good records together", () => {
       const files = [december(30, () => 100, weekOff("ITAIPU"))];
       const previous = lastGood({ hours: 3 });
@@ -287,7 +295,22 @@ describe("buildBrazilHydroRegions", () => {
   it("stops, so the last good snapshot is served, when the files as a whole cannot be right", () => {
     expect(() => buildBrazilHydroRegions([december(27, () => 100)])).toThrow(/every region has under 660 hours/);
     expect(() => buildBrazilHydroRegions([december(30, () => 0)])).toThrow(/no spill at any plant/);
-    expect(() => buildBrazilHydroRegions([december(30, () => 100, (plant) => plant !== "BELO MONTE")]))
-      .toThrow(/no rows for brazil-xingu-hydro/);
+  });
+
+  describe("when the file names a basin the loader does not know", () => {
+    const time = "2026-12-22 23:00:00";
+
+    it("counts it under its subsystem while every region still reports", () => {
+      const added = parseOnsHydroCsv(csv({ subsystem: "N", basin: "TAPAJOS", plant: "NEW", time, generation: 50, spill: 20 }));
+      const regions = buildBrazilHydroRegions([december(30, () => 100), added]);
+      expect(regions["brazil-tocantins-hydro"].totalTWh).toBeCloseTo(0.072 + 20 / 1e6, 9);
+    });
+
+    it("stops when a region goes quiet too, because a renamed basin would be counted twice", () => {
+      const before = december(30, () => 100, (plant, hoursAgo) => plant !== "BELO MONTE" || hoursAgo >= 24);
+      const after = parseOnsHydroCsv(csv({ subsystem: "N", basin: "RIO XINGU", plant: "BELO MONTE", time, generation: 1000, spill: 100 }));
+      expect(() => buildBrazilHydroRegions([before, after]))
+        .toThrow(/may have renamed a basin: brazil-xingu-hydro stopped, and RIO XINGU is new/);
+    });
   });
 });

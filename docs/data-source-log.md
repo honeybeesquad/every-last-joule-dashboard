@@ -388,7 +388,7 @@ This remains a direct curtailment feed, not a calibrated proxy. See `docs/method
 - A blank figure is missing, not zero: the row is left out of both sums.
 - A region with fewer than 660 hours in the window keeps its own last good copy, and the others go on.
 - Every plant in the window (by ONS's code, `cod_usina`) is expected in every hour of it. If the hours missing may hide over 5% of a region's spill, at each plant's own average, the region reads `degraded` and its note names the plants. ONS's files for 2025 and 2026 do this twice: on the Teles Pires on 5 to 7 September 2025, when Juruena joined the file, and in the lower Amazon on 2 to 28 November 2025, because the file has no rows for Santo Antônio do Jari and Cachoeira Caldeirão from 23 to 29 October.
-- The loader throws, and the last good copy of every region is served, if a region has no rows at all (ONS may have renamed a basin, and its plants would then be counted elsewhere), if every region is short, or if no plant in Brazil spilled. A single basin at zero is normal and is published as `measured-zero`.
+- The loader throws, and the last good copy of every region is served, if every region is short, if no plant in Brazil spilled, or if a region stops while the file names a basin the loader does not know. That last case would be a renamed basin, whose plants would be counted twice; ONS has not renamed one since 2015. A single basin at zero is normal and is published as `measured-zero`.
 
 **Checks and nine years of totals:** `docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md`.
 

@@ -91,7 +91,7 @@ const GROUP_OF_BASIN = new Map<string, Group>(
   BASIN_REGION_IDS.flatMap((id) => BASINS[id].basins.map((basin) => [basin, id] as [string, Group])),
 );
 
-/** For a basin ONS adds later: the region that covers most of its subsystem. */
+/** For a basin ONS adds later (two since 2015): the region that covers most of its subsystem. */
 const GROUP_OF_SUBSYSTEM: Record<string, Group> = {
   N: "brazil-tocantins-hydro",
   NE: "brazil-sao-francisco-hydro",
@@ -125,6 +125,7 @@ export interface PlantHour extends HydroHour {
   /** ONS's number for the plant (`cod_usina`), which a change of name leaves alone. */
   code: string;
   plant: string;
+  basin: string;
 }
 
 const COLUMNS = {
@@ -183,6 +184,7 @@ export function parseOnsHydroCsv(csv: string): Record<Group, PlantHour[]> {
       utcTimestamp,
       code: cells[at.code],
       plant,
+      basin,
       spillMw: Math.max(0, spillMw),
       generationMw: Math.max(0, generationMw),
     });
@@ -323,8 +325,9 @@ function keepLastGood(
  * spill is published as `degraded`, with a note that names the plants.
  *
  * Throws, so that the whole last good snapshot is served, when
- * - a region has no rows at all: ONS has renamed something, and its plants may
- *   now be counted in another region;
+ * - a region has stopped reporting while the files name a basin this loader
+ *   does not know. ONS has not renamed a basin since 2015, but if it does, the
+ *   plants are filed under another region and would be counted twice;
  * - every region is short; or
  * - no plant in the country spilled anything. A basin or the Itaipu half can be
  *   at zero for months; the whole country never has been (the lowest month
@@ -342,8 +345,14 @@ export function buildBrazilHydroRegions(
     }),
   ) as Record<Group, { hours: HydroHour[]; covered: Coverage }>;
 
-  const absent = GROUPS.filter((group) => windows[group].hours.length === 0);
-  if (absent.length) throw new Error(`ONS hydro: no rows for ${absent.join(", ")}, so ONS may have renamed a basin or plant`);
+  const newestHour = (group: Group): string => windows[group].hours.at(-1)?.utcTimestamp ?? "";
+  const newest = GROUPS.map(newestHour).reduce((a, b) => (a > b ? a : b));
+  const stopped = GROUPS.filter((group) => newestHour(group) < newest);
+  const basins = new Set(files.flatMap((file) => GROUPS.flatMap((group) => file[group].map((row) => row.basin))));
+  const unknown = [...basins].filter((basin) => !GROUP_OF_BASIN.has(plain(basin)));
+  if (stopped.length && unknown.length) {
+    throw new Error(`ONS hydro: ONS may have renamed a basin: ${stopped.join(", ")} stopped, and ${unknown.join(", ")} is new`);
+  }
   if (GROUPS.every((group) => windows[group].hours.length < MIN_HOURS)) {
     throw new Error(`ONS hydro: every region has under ${MIN_HOURS} hours in the last ${WINDOW_DAYS} days`);
   }
