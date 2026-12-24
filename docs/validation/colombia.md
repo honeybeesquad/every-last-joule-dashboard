@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** COL
 - **Tier:** live-domestic-anchored
 - **Kind:** hydro
-- **Source:** XM SinerGox API (servapibi.xm.com.co/daily, POST MetricId=VertEner Entity=Sistema). Direct live path tried first from any Colombian-egress runner; committed CSV at data/historical/colombia-vertimientos-daily.csv is the production source-of-truth, refreshed by Britta via the elj-co WireGuard tunnel (Colombian egress). Trailing-365-day annualised total. 5-yr baseline 7.53 TWh/yr (range 0.53–13.12 TWh/yr ENSO-driven). Bimodal hydro-seasonal shape (Apr–Jun + Oct–Nov peaks). T1b, ±50% envelope.
+- **Source:** XM SinerGox API (servapibi.xm.com.co/daily, POST MetricId=VertEner Entity=Sistema). Direct live path tried first from any Colombian-egress runner; committed CSV at data/historical/colombia-vertimientos-daily.csv is the production source-of-truth, refreshed by Britta via the elj-co WireGuard tunnel (Colombian egress). Measured spill of the trailing 30 days; the day is flat because XM gives daily energy only. The years 2020–2024 ran from 0.53 to 13.12 TWh, with El Niño and La Niña. T1b, ±50% envelope.
 - **Source URL:** [https://servapibi.xm.com.co/daily](https://servapibi.xm.com.co/daily)
 - **Loader:** [`colombia.json.ts`](../../src/data/colombia.json.ts)
 - **Structural gap:** no
@@ -33,7 +33,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-The 5-year mean of 7.53 TWh/yr is held as the T3 anchor. The natural year-on-year variance (0.53–13.12 TWh/yr) exceeds the ±40% T3 envelope, so the envelope here under-states ENSO-cycle uncertainty rather than over-stating it. The honest reading is "this region's expected annual is 7.5 TWh, but it could be 0.5 TWh in a strong El Niño year or 13 TWh in a strong La Niña year." A future T1a live loader would surface this honestly month-by-month rather than collapse it to a static mean.
+Since 2026-12-24 the region serves XM's measured spill for the last 30 days. Before that it served a twelve-month mean times an assumed season, which cannot follow a year that runs from 0.53 to 13.12 TWh (2020 to 2024) with El Niño and La Niña. For the 30 days to 22 December 2026 the old method gave 527 GWh, and XM measured 84. The monthly sums of the daily series match XM's own monthly figures for 2020 to 2024 (`docs/methodology/2026-04-29-gemini-research-wave-1.md`).
 
 ## Known limitations
 
@@ -43,7 +43,7 @@ The XM SinerGox API is geoblocked outside Colombia, but is **otherwise fully ope
 
 The 2026-05-08 PR fixed two bugs in the loader's live path that had previously made it always fail-and-fallback (independent of geoblock): (1) the `XmDailyItem` interface assumed an `Values: Record<string, number>` field, but the actual API response uses `DailyEntities: Array<{Id, Value}>` with `Value` as a kWh string; (2) the loader requested all 365 days in a single call, but the API rejects windows >30 days with HTTP 400. The live path now uses 30-day chunks and parses `DailyEntities` correctly. From Britta with `elj-co` up, both the live API path and the relay-CSV path are now usable; production continues to read from the CSV (the relay's output) as the source-of-truth.
 
-T3-modelled, ±40% envelope. Bimodal hydro-seasonal shape (`HYDRO_SEASONAL_SHARES.colombia`) lagging the rainfall peaks by reservoir-fill cycle: peak May-Jun and Nov-Dec, dry windows Jan-Feb and Jul-Aug.
+XM publishes the spill as energy per day, so every hour of the day shows the same figure. The figure covers all spill, including water that the turbines had no capacity to use. In a dry season the 30 days can be zero. The record then says that the zero was measured.
 
 ## Links
 

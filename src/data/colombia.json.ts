@@ -3,7 +3,6 @@ import { dirname, join } from "path";
 import { readFileSync } from "fs";
 import { fetchJSON } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
-import { buildTypicalHydroSeasonalRegion, HYDRO_SEASONAL_SHARES } from "../lib/typical-profiles.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
 import { relayFreshness, RELAY_STALENESS_THRESHOLD_DAYS } from "../lib/freshness.js";
 import type { RegionData } from "../lib/types.js";
@@ -13,6 +12,11 @@ const XM_API_URL = "https://servapibi.xm.com.co/daily";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_PATH = join(__dirname, "../../data/historical/colombia-vertimientos-daily.csv");
+
+/** The served figure is the spill of the 30 days up to XM's newest day. */
+const WINDOW_DAYS = 30;
+/** With fewer days on record than this, withFallback serves the last good figure instead. */
+const MIN_WINDOW_DAYS = 20;
 
 interface CsvRow { date: string; gwh: number; }
 
@@ -58,7 +62,7 @@ function xmRowToCsv(it: XmDailyItem): CsvRow | null {
   return { date, gwh: kwh / 1_000_000 };
 }
 
-async function fetchXmLast365Days(): Promise<{ annualTWh: number; latestDate: string; nDays: number }> {
+async function fetchXmLast365Days(): Promise<CsvRow[]> {
   // XM's /daily endpoint rejects requests spanning more than ~30 days with
   // HTTP 400. Fetch in 12 contiguous 30-day chunks and merge.
   const end = new Date();
@@ -93,20 +97,23 @@ async function fetchXmLast365Days(): Promise<{ annualTWh: number; latestDate: st
     }
   }
   if (all.length === 0) throw new Error("XM API returned no valid VertEner rows");
-  all.sort((a, b) => a.date.localeCompare(b.date));
-  const sumGwh = all.reduce((s, r) => s + r.gwh, 0);
-  const annualTWh = (sumGwh * (365 / all.length)) / 1000;
-  return { annualTWh, latestDate: all[all.length - 1].date, nDays: all.length };
+  return all.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function readCsvRelay(csvPath = CSV_PATH): { annualTWh: number; latestDate: string; nRows: number } {
-  const raw = readFileSync(csvPath, "utf-8");
-  const rows = parseCSV(raw);
-  rows.sort((a, b) => a.date.localeCompare(b.date));
-  const tail = rows.slice(-365);
-  const sumGwh = tail.reduce((s, r) => s + r.gwh, 0);
-  const annualTWh = (sumGwh * (365 / tail.length)) / 1000;
-  return { annualTWh, latestDate: rows[rows.length - 1]?.date ?? "unknown", nRows: rows.length };
+function readCsvRelay(csvPath = CSV_PATH): CsvRow[] {
+  return parseCSV(readFileSync(csvPath, "utf-8")).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The newest day of rows sorted by date. */
+function newestDate(rows: CsvRow[]): string {
+  return rows.at(-1)?.date ?? "unknown";
+}
+
+/** Mean daily spill over the days on record in the `days` days up to the newest one. */
+function meanDailyGwh(rows: CsvRow[], days: number): { gwh: number; onRecord: number } {
+  const newest = Date.parse(newestDate(rows));
+  const window = rows.filter((r) => Date.parse(r.date) > newest - days * 86_400_000);
+  return { gwh: window.reduce((sum, r) => sum + r.gwh, 0) / window.length, onRecord: window.length };
 }
 
 async function run({
@@ -114,8 +121,7 @@ async function run({
   now = new Date(),
   csvPath = CSV_PATH,
 }: { probe?: boolean; now?: Date; csvPath?: string } = {}): Promise<RegionData> {
-  let annualTWh: number;
-  let latestDate: string;
+  let rows: CsvRow[];
   let sourceDetail: string;
 
   if (probe) {
@@ -123,9 +129,8 @@ async function run({
     // freshness floor the live path has to beat.
     const csv = readCsvRelay(csvPath);
     const fromCsv = (reason: string) => ({
-      annualTWh: csv.annualTWh,
-      latestDate: csv.latestDate,
-      sourceDetail: `CSV relay ${reason} (${csv.nRows}-day committed CSV, latest: ${csv.latestDate})`,
+      rows: csv,
+      sourceDetail: `CSV relay ${reason} (${csv.length}-day committed CSV, latest: ${newestDate(csv)})`,
     });
 
     try {
@@ -138,38 +143,53 @@ async function run({
       // `degraded` with lastSuccessAt 2026-04-03. Freshness now decides, not
       // reachability: live has to be at least as recent as the CSV to win.
       const live = await fetchXmLast365Days();
-      if (live.latestDate >= csv.latestDate) {
-        annualTWh = live.annualTWh;
-        latestDate = live.latestDate;
-        sourceDetail = `XM SinerGox API live (${live.nDays} days, latest: ${live.latestDate})`;
+      if (newestDate(live) >= newestDate(csv)) {
+        rows = live;
+        sourceDetail = `XM SinerGox API live (${live.length} days, latest: ${newestDate(live)})`;
       } else {
         console.error(
-          `[colombia] XM live reachable but stale (latest ${live.latestDate} < relay CSV ${csv.latestDate}); using CSV relay`,
+          `[colombia] XM live reachable but stale (latest ${newestDate(live)} < relay CSV ${newestDate(csv)}); using CSV relay`,
         );
-        ({ annualTWh, latestDate, sourceDetail } = fromCsv("(live reachable but staler)"));
+        ({ rows, sourceDetail } = fromCsv("(live reachable but staler)"));
       }
     } catch (liveErr) {
       console.error(`[colombia] XM live fetch failed (${(liveErr as Error).message}); falling back to CSV relay`);
-      ({ annualTWh, latestDate, sourceDetail } = fromCsv("fallback"));
+      ({ rows, sourceDetail } = fromCsv("fallback"));
     }
   } else {
     // Test path: skip live API, read CSV directly for deterministic results.
-    const csv = readCsvRelay(csvPath);
-    annualTWh = csv.annualTWh;
-    latestDate = csv.latestDate;
-    sourceDetail = `CSV relay (${csv.nRows}-day committed CSV, latest: ${csv.latestDate})`;
+    rows = readCsvRelay(csvPath);
+    sourceDetail = `CSV relay (${rows.length}-day committed CSV, latest: ${newestDate(rows)})`;
   }
 
-  const base = buildTypicalHydroSeasonalRegion(
-    REGION_ID,
-    annualTWh,
-    HYDRO_SEASONAL_SHARES.colombia,
-    `XM SinerGox API (servapibi.xm.com.co/daily, MetricId=VertEner, Entity=Sistema). ` +
-    `${sourceDetail}. ` +
-    `5-yr baseline 7.53 TWh/yr (range 0.53–13.12 TWh/yr ENSO-driven). ` +
-    `Bimodal Colombian hydro-seasonal shape (Apr–Jun + Oct–Nov peaks). T1b, ±50% envelope.`,
-    "2026",
-  );
+  const latestDate = newestDate(rows);
+  const month = meanDailyGwh(rows, WINDOW_DAYS);
+  if (month.onRecord < MIN_WINDOW_DAYS) {
+    throw new Error(`only ${month.onRecord} of the ${WINDOW_DAYS} days to ${latestDate} are on record`);
+  }
+  const year = meanDailyGwh(rows, 365);
+
+  // XM publishes daily energy only, so the day is flat. Until 2026-12-24 this
+  // served a twelve-month mean times an assumed season: 527 GWh for 30 days in
+  // which XM measured 84.
+  const flatGW = month.gwh / 24;
+  const base: RegionData = {
+    regionId: REGION_ID,
+    profile: Array(24).fill(flatGW),
+    latestProfile: null,
+    totalTWh: (month.gwh * WINDOW_DAYS) / 1000,
+    peakGW: flatGW,
+    lastUpdated: latestDate,
+    lastSuccessAt: new Date(latestDate).toISOString(),
+    sourceNote:
+      `XM SinerGox API (servapibi.xm.com.co/daily, MetricId=VertEner, Entity=Sistema). ` +
+      `${sourceDetail}. ` +
+      `Measured spill of the 30 days to ${latestDate}: ${(month.gwh * WINDOW_DAYS).toFixed(0)} GWh, ` +
+      `or ${month.gwh.toFixed(1)} GWh a day. The last 12 months averaged ${year.gwh.toFixed(1)} GWh a day. ` +
+      `The day is flat, because XM gives daily energy only. T1b, ±50% envelope.`,
+    // Rows of zero, not missing rows: XM reported no spill.
+    ...(month.gwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),
+  };
   // Override T3-modelled → T1b: this loader is set up as a direct live source
   // (XM API primary, CSV relay fallback) rather than a purely static model.
   const result = applyUncertainty(base, { regionTier: "live-domestic-anchored" });
@@ -201,8 +221,6 @@ if (isMain) {
       process.exit(1);
     });
 }
-
-export const buildColombiaData = () => run({ probe: false });
 
 /** Test seam: run the Colombia loader with deterministic now and/or a fixture CSV path. */
 export const runColombia = (opts: { probe?: boolean; now?: Date; csvPath?: string } = {}) =>
