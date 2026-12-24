@@ -111,4 +111,15 @@ describe("NESO wind BOA volumes", () => {
     ]);
     expect(new Date(years[1].modifiedMs).toISOString()).toBe("2026-12-24T09:00:16.000Z");
   });
+
+  it("goes on with the old year's file until the new one has a full day in it", () => {
+    const newest = (newFileWritten: string) =>
+      boaYears([
+        { name: "Wind BOA Volumes 2026/27", url: "old", last_modified: "2027-04-01T08:00:12.667452" },
+        { name: "Wind BOA Volumes 2027/28", url: "new", last_modified: newFileWritten },
+      ]).at(-1)?.url;
+    expect(newest("2027-03-10T09:00:00.000000")).toBe("old"); // listed early
+    expect(newest("2027-04-01T08:00:44.289167")).toBe("old");
+    expect(newest("2027-04-02T08:00:44.289167")).toBe("new");
+  });
 });

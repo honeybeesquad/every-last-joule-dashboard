@@ -65,18 +65,20 @@ interface BoaYear {
   modifiedMs: number;
 }
 
-/** The yearly files, oldest first. "Wind BOA Volumes 2026/27" covers 1 April 2026 to 31 March 2027. */
+/**
+ * The yearly files, oldest first. "Wind BOA Volumes 2026/27" covers 1 April 2026
+ * to 31 March 2027. One that was last written before 2 April has no full day in
+ * it yet, so it is left out, however early NESO lists it.
+ */
 export function boaYears(resources: NesoResource[]): BoaYear[] {
   return resources
     .flatMap((resource) => {
       const year = Number(/\b(20\d{2})\/\d{2}\b/.exec(resource.name)?.[1]);
       if (!year || !resource.last_modified) return [];
-      return [{
-        url: resource.url,
-        firstDay: `${year}-04-01`,
-        lastDay: `${year + 1}-03-31`,
-        modifiedMs: Date.parse(`${resource.last_modified.slice(0, 19)}Z`),
-      }];
+      const firstDay = `${year}-04-01`;
+      const modifiedMs = Date.parse(`${resource.last_modified.slice(0, 19)}Z`);
+      if (zonedDay(modifiedMs, UK) <= firstDay) return [];
+      return [{ url: resource.url, firstDay, lastDay: `${year + 1}-03-31`, modifiedMs }];
     })
     .sort((a, b) => a.firstDay.localeCompare(b.firstDay));
 }
