@@ -155,7 +155,8 @@ const MW_INTERVAL_TWH = (5 / 60) / 1_000_000;
 describe("AEMO per-plant — measured curtailment over measured dispatch", () => {
   it("accumulates generation on UNCAPPED intervals, not only capped ones", () => {
     const bango = parsePerDuid(CSV).get("BANGOWF1")!;
-    expect(bango.points).toHaveLength(2); // curtailment: capped intervals only
+    expect(bango.points).toHaveLength(4); // curtailment: every interval, the uncut ones at zero
+    expect(bango.points.filter((p) => p.mw > 0)).toHaveLength(2); // capped intervals only
     expect(bango.genPoints).toHaveLength(4); // generation: every interval
     const genMw = bango.genPoints.reduce((s, p) => s + p.mw, 0);
     expect(genMw).toBe(400); // 50 + 60 + 140 + 150 — the capped-only sum is 110

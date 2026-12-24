@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deflateRawSync } from "node:zlib";
-import { unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
+import { measuredWasteRegion, unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
 import { unzipFirstText } from "../../src/lib/unzip.js";
 import type { CurtailmentPoint } from "../../src/lib/types.js";
 
@@ -25,6 +25,34 @@ describe("unpublishedGenerationRegion", () => {
 
   it("throws on a short window", () => {
     expect(() => unpublishedGenerationRegion("x", "solar", hourPoints(3), "n")).toThrow(/fewer than/);
+  });
+});
+
+describe("measuredWasteRegion", () => {
+  // The last hour in hourPoints() is 23:00 on 19 September.
+  const opts = { now: new Date("2026-09-20T09:00:00Z"), staleAfterDays: 2 };
+
+  it("carries the operator's volume as waste", () => {
+    const row = measuredWasteRegion("test-wind", hourPoints(), "note", opts);
+    expect(row).toMatchObject({ regionId: "test-wind", sourceStatus: "live", wasteStatus: "measured", sourceNote: "note" });
+    expect(row.totalTWh).toBeCloseTo(0.0024, 12);
+    expect(row.profile).toEqual(Array(24).fill(0.1));
+    expect(row.latestProfile).toEqual(Array(24).fill(0.1));
+    expect(row.lastUpdated).toBe("2026-09-19T23:00:00.000Z");
+  });
+
+  it("calls a window without a cut a measured zero", () => {
+    const row = measuredWasteRegion("test-wind", hourPoints(24, 0), "note", opts);
+    expect(row).toMatchObject({ totalTWh: 0, sourceStatus: "live", wasteStatus: "measured-zero" });
+  });
+
+  it("does not call a series live once it has stopped", () => {
+    const later = { ...opts, now: new Date("2026-09-22T09:00:00Z") };
+    expect(measuredWasteRegion("test-wind", hourPoints(), "note", later).sourceStatus).toBe("degraded");
+  });
+
+  it("throws when the window has no intervals", () => {
+    expect(() => measuredWasteRegion("test-wind", [], "note", opts)).toThrow(/test-wind: no intervals/);
   });
 });
 

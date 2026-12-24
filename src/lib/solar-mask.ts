@@ -19,6 +19,8 @@
  * is built — does not modify the source data loaders, so live and
  * snapshot fallback paths both inherit the correction automatically.
  */
+import type { Region, RegionData } from "./types.js";
+
 /** Local hour at a longitude for a given UTC hour. Longitude/15 rather than
  *  a tz database: curtailment profiles are UTC-hour buckets, and a region's
  *  solar window tracks solar time, not civil time. */
@@ -37,6 +39,15 @@ export function localSolarHour(utcHour: number, lon: number): number {
 export function isSolarNight(utcHour: number, lon: number): boolean {
   const localHour = localSolarHour(utcHour, lon);
   return localHour < 6 || localHour >= 19;
+}
+
+/**
+ * Whether the night rule holds for a region's solar. Not where the operator
+ * publishes the volume cut per technology: Spain's solar thermal plants run
+ * after dark from stored heat, and REE cuts them then too.
+ */
+export function solarSleepsAtNight(region: Region, data?: RegionData): boolean {
+  return !(region.kind === "solar" && data?.wasteStatus === "measured");
 }
 
 export function maskSolarNight(profile: readonly number[], lon: number): number[] {

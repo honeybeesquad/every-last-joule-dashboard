@@ -1,35 +1,233 @@
-import { describe, expect, it } from "vitest";
-import {
-  buildSpainEsiosData,
-  esiosHasPerFuel,
-  parseEsiosIndicator,
-} from "../../src/data/spain-esios.json";
+import { describe, expect, it, vi } from "vitest";
+import { archiveUrl, buildSpain, fetchArchive, parseSpanishDay, readArchive, type SpanishDay } from "../../src/data/spain-esios.json";
+import { addDays } from "../../src/lib/zoned-days";
+import { makeZip } from "../lib/make-zip";
 
-describe("spain ESIOS", () => {
-  it("returns {} without ESIOS_API_TOKEN so ENTSO Spain is not overwritten", async () => {
-    delete process.env.ESIOS_API_TOKEN;
-    expect(await buildSpainEsiosData()).toEqual({});
+const NOW = new Date("2026-12-24T12:00:00Z");
+const DAY = "2026-12-20";
+const EMPTY = "Sin contenido";
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+type Row = [code: string, direction: "Bajar" | "Subir", technology: string, cuts: Record<number, string>];
+
+/** A sheet as REE lays it out: two lines of units and dates, the header, then one row per code and technology. */
+function sheet(rows: Row[], quarters = 96): string {
+  const numbers = Array.from({ length: quarters }, (_, i) => i + 1);
+  return [
+    `;;;;Indicadores;${numbers.map(() => "MWh").join(";")}`,
+    `;;;;Dia;${numbers.map(() => "20-dic-2026").join(";")}`,
+    `Redespacho;Sentido;Concepto;Tipo Restricción;Cuarto de Hora del dia;Total;${numbers.join(";")};`,
+    ...rows.map(([code, direction, technology, cuts]) =>
+      [code, direction, technology, "RSI", "", "0,000", ...numbers.map((n) => cuts[n] ?? "0,000"), ""].join(";")),
+    "",
+  ].join("\r\n");
+}
+
+const day = (dayAhead: Row[], realTime: Row[] = []) => parseSpanishDay(DAY, { "03": sheet(dayAhead), "08": sheet(realTime) });
+
+describe("one day of REE's redispatch file", () => {
+  it("adds the day-ahead and real-time cuts made for the grid, by technology", () => {
+    const { grid, balance } = day(
+      [
+        ["UPLPVPV", "Bajar", "Eólica", { 1: "-1.250,500" }],
+        ["UPLPVPCBN", "Bajar", "Eólica", { 1: "-49,500", 96: "-10,000" }],
+        ["UPLPVPV", "Bajar", "Solar fotovoltaica", { 50: "-30,000" }],
+        ["UPLPVPV", "Bajar", "Solar térmica", { 50: "-5,000" }],
+      ],
+      [["UPLTROR", "Bajar", "Eólica", { 1: "-100,000" }]],
+    );
+    expect(grid.wind[0]).toBeCloseTo(1_400, 9);
+    expect(grid.wind[95]).toBeCloseTo(10, 9);
+    expect(sum(grid.wind)).toBeCloseTo(1_410, 9);
+    expect(grid.solar[49]).toBeCloseTo(35, 9);
+    expect(sum(balance.wind) + sum(balance.solar)).toBe(0);
   });
 
-  it("parses indicator values", () => {
-    const values = parseEsiosIndicator({
-      indicator: {
-        values: [
-          { datetime: "2026-09-19T00:00:00.000+02:00", value: 12, geo_name: "Eólica" },
-          { datetime: "2026-09-19T01:00:00.000+02:00", value: 8, geo_name: "Solar fotovoltaica" },
-        ],
-      },
-    });
-    expect(values).toHaveLength(2);
-    expect(values[0].value).toBe(12);
+  it("keeps the cuts that make room for other plants apart from the cuts for the grid", () => {
+    const { grid, balance } = day([
+      ["ECO", "Bajar", "Eólica", { 3: "-400,000" }],
+      ["ECOCB", "Bajar", "Eólica", { 3: "-50,000" }],
+      ["ECOBSO", "Bajar", "Solar fotovoltaica", { 50: "-7,000" }],
+    ]);
+    expect(balance.wind[2]).toBeCloseTo(450, 9);
+    expect(balance.solar[49]).toBeCloseTo(7, 9);
+    expect(sum(grid.wind) + sum(grid.solar)).toBe(0);
   });
 
-  it("refuses a mixed-fuel 704 payload", () => {
-    const values = Array.from({ length: 24 }, (_, i) => ({
-      datetime: `2026-09-19T${String(i).padStart(2, "0")}:00:00Z`,
-      value: 10,
-      geo_name: "Península",
+  it("counts no increase, no other technology and no other code", () => {
+    const { grid, balance } = day(
+      [
+        ["UPLPVPV", "Subir", "Eólica", { 1: "40,000" }],
+        ["UPLPVPV", "Bajar", "Hidráulica", { 1: "-40,000" }],
+        ["UPLPVPV", "Bajar", "Híbrida renovable-térmica no renovable", { 1: "-40,000" }],
+        ["ECO", "Bajar", "Ciclo Combinado", { 1: "-40,000" }],
+      ],
+      [
+        ["INDIS", "Bajar", "Eólica", { 1: "-40,000" }],
+        ["DESCOM2", "Bajar", "Solar fotovoltaica", { 50: "-40,000" }],
+      ],
+    );
+    expect([grid, balance].flatMap(({ wind, solar }) => [...wind, ...solar]).every((mwh) => mwh === 0)).toBe(true);
+  });
+
+  it("keeps a cut under a code it does not know apart, and says so", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { grid, balance, unknown } = day([["NUEVO", "Bajar", "Eólica", { 1: "-40,000" }]], [["OTRO", "Bajar", "Solar térmica", { 1: "-3,000" }]]);
+    expect([sum(unknown.wind), sum(unknown.solar)]).toEqual([40, 3]);
+    expect([grid, balance].flatMap(({ wind, solar }) => [...wind, ...solar]).every((mwh) => mwh === 0)).toBe(true);
+    expect(warn.mock.calls.flat().join(" ")).toMatch(/sheet 03 has a new code, NUEVO.*sheet 08 has a new code, OTRO/);
+    warn.mockRestore();
+  });
+
+  it("still finds wind and solar when a name gets longer", () => {
+    const { grid } = day([
+      ["UPLPVPV", "Bajar", "Eólica terrestre", { 1: "-6,000" }],
+      ["UPLPVPV", "Bajar", "Fotovoltaica", { 50: "-7,000" }],
+    ]);
+    expect([grid.wind[0], grid.solar[49]]).toEqual([6, 7]);
+  });
+
+  it("puts a hybrid plant with solar while solar is being cut, and with wind otherwise", () => {
+    const { grid } = day([
+      ["UPLPVPV", "Bajar", "Solar fotovoltaica", { 50: "-30,000" }],
+      ["UPLPVPV", "Bajar", "Híbrida renovable", { 2: "-4,000", 50: "-6,000" }],
+      ["UPLPVPV", "Bajar", "Híbrida renovable-almacenamiento", { 2: "-1,000" }],
+    ]);
+    expect(grid.wind[1]).toBeCloseTo(5, 9);
+    expect(grid.solar[49]).toBeCloseTo(36, 9);
+    expect(grid.wind[49]).toBe(0);
+  });
+
+  it("reads a sheet that says there is nothing in it as a day without cuts", () => {
+    const { grid } = parseSpanishDay(DAY, { "03": sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]), "08": `${EMPTY}\r\n` });
+    expect(sum(grid.wind)).toBeCloseTo(8, 9);
+  });
+
+  it("expects 100 quarter hours on the day the clocks go back, and 92 in spring", () => {
+    expect(parseSpanishDay("2026-10-25", { "03": sheet([], 100), "08": EMPTY }).grid.wind).toHaveLength(100);
+    expect(parseSpanishDay("2026-03-29", { "03": sheet([], 92), "08": EMPTY }).grid.wind).toHaveLength(92);
+  });
+
+  it("throws when a sheet is laid out in another way, so that a change is not read as zero", () => {
+    expect(() => parseSpanishDay(DAY, { "03": sheet([], 24), "08": EMPTY })).toThrow(/sheet 03: unexpected layout/);
+    expect(() => parseSpanishDay(DAY, { "03": "<html>Request Rejected</html>", "08": EMPTY })).toThrow(/sheet 03: unexpected layout/);
+  });
+});
+
+describe("the archive's zip of daily zips", () => {
+  const daily = (compact: string, files = ["03", "08"], encoding: BufferEncoding = "latin1") => ({
+    name: `I3DIA_${compact}.zip`,
+    streamed: true,
+    data: makeZip([
+      { name: `I3DIA02_${compact}.csv`, data: "not read" },
+      ...files.map((number) => ({
+        name: `I3DIA${number}_${compact}.csv`,
+        data: Buffer.from(number === "03" ? sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]) : EMPTY, encoding),
+      })),
+    ]),
+  });
+
+  it("reads sheets 03 and 08 of every day", () => {
+    const days = readArchive(makeZip([daily("20261220"), daily("20261219")]));
+    expect([...days.keys()].sort()).toEqual(["2026-12-19", "2026-12-20"]);
+    expect(sum(days.get("2026-12-20")!.grid.wind)).toBeCloseTo(8, 9);
+  });
+
+  it("finds the wind rows in Latin-1, which REE writes, and in UTF-8", () => {
+    for (const encoding of ["latin1", "utf8"] as const) {
+      const days = readArchive(makeZip([daily("20261220", ["03", "08"], encoding)]));
+      expect(sum(days.get("2026-12-20")!.grid.wind)).toBeCloseTo(8, 9);
+    }
+  });
+
+  it("reads the newest 30 days, not the older ones it asked for", () => {
+    const days = readArchive(makeZip(Array.from({ length: 31 }, (_, i) => daily(addDays("2026-12-20", -i).replaceAll("-", "")))));
+    expect(days.size).toBe(30);
+    expect(days.has("2026-11-20")).toBe(false);
+  });
+
+  it("throws when a day lacks one of the sheets", () => {
+    expect(() => readArchive(makeZip([daily("20261220", ["03"])]))).toThrow(/I3DIA_20261220\.zip: sheet 03 or 08 is missing/);
+  });
+});
+
+describe("30 days of Spanish cuts", () => {
+  /** `count` days up to 20 December. Each has cuts at 00:00: wind 10 GWh for the grid and 30 for balance, solar 2 and 0. */
+  const days = (count: number, change: (date: string) => Partial<SpanishDay> = () => ({})): Map<string, SpanishDay> => {
+    const first = (mwh: number) => [mwh, ...Array<number>(95).fill(0)];
+    return new Map(Array.from({ length: count }, (_, i) => {
+      const date = addDays(DAY, -i);
+      const day: SpanishDay = {
+        grid: { wind: first(10_000), solar: first(2_000) },
+        balance: { wind: first(30_000), solar: first(0) },
+        unknown: { wind: first(0), solar: first(0) },
+        ...change(date),
+      };
+      return [date, day];
     }));
-    expect(esiosHasPerFuel(values)).toBe(false);
+  };
+  const nothing = Array<number>(96).fill(0);
+
+  it("sums both kinds of cut and gives the volume of each", () => {
+    const { "spain-wind": wind, "spain-solar": solar } = buildSpain(days(30), NOW);
+    expect(wind.totalTWh).toBeCloseTo((30 * 40) / 1e3, 12);
+    // 40 GWh in a quarter hour is 160 GW, for one quarter hour in four at 23:00 UTC.
+    expect(wind.profile[23]).toBeCloseTo(40, 9);
+    expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. 300 GWh for grid limits and 900 GWh to make room");
+    expect(wind).toMatchObject({ sourceStatus: "live", wasteStatus: "measured", lastUpdated: "2026-12-20T22:45:00.000Z" });
+    expect(solar.totalTWh).toBeCloseTo((30 * 2) / 1e3, 12);
+  });
+
+  it("allows two missing days, not three", () => {
+    expect(buildSpain(days(28), NOW)["spain-wind"].totalTWh).toBeCloseTo((28 * 40) / 1e3, 12);
+    expect(() => buildSpain(days(27), NOW)).toThrow(/27 daily files, need 28/);
+  });
+
+  it("throws on the second day with hardly any cut to one of the two", () => {
+    const quiet = (count: number) => (date: string): Partial<SpanishDay> =>
+      date > addDays(DAY, -count) ? { grid: { wind: nothing, solar: nothing }, balance: { wind: [30_000, ...nothing.slice(1)], solar: nothing } } : {};
+    expect(() => buildSpain(days(30, quiet(1)), NOW)).not.toThrow(); // as on the day after the blackout
+    expect(() => buildSpain(days(30, quiet(2)), NOW)).toThrow(/hardly any solar was cut on 2026-12-19, 2026-12-20/);
+  });
+
+  it("leaves out a small volume under new codes, and throws on a large one", () => {
+    const unknown = (mwh: number) => (date: string): Partial<SpanishDay> =>
+      date === DAY ? { unknown: { wind: [mwh, ...nothing.slice(1)], solar: nothing } } : {};
+    expect(buildSpain(days(30, unknown(12_000)), NOW)["spain-wind"].totalTWh).toBeCloseTo((30 * 40) / 1e3, 12);
+    expect(() => buildSpain(days(30, unknown(13_000)), NOW)).toThrow(/13000 MWh cut under codes that are not known, against 1260000/);
+  });
+
+  it("is not live once the newest file is more than ten days old", () => {
+    expect(buildSpain(days(30), new Date("2027-01-02T12:00:00Z"))["spain-wind"].sourceStatus).toBe("degraded");
+  });
+});
+
+describe("the download", () => {
+  it("asks for 40 days in Spanish time", () => {
+    const url = new URL(archiveUrl(new Date("2026-12-23T23:30:00Z"))); // already the 24th in Madrid
+    expect(url.pathname).toBe("/archives/32/download");
+    expect(url.searchParams.get("start_date")).toBe("2026-11-14T00:00:00+00:00");
+    expect(url.searchParams.get("end_date")).toBe("2026-12-24T23:59:59+00:00");
+  });
+
+  it("asks again when the firewall refuses, which it does at random", async () => {
+    const body = new Uint8Array([1]);
+    const fetcher = vi.fn()
+      .mockRejectedValueOnce(new Error("HTTP 403 for https://api.esios.ree.es/"))
+      .mockRejectedValueOnce(new Error("HTTP 403 for https://api.esios.ree.es/"))
+      .mockResolvedValue(body);
+    expect(await fetchArchive("u", fetcher, 0)).toBe(body);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    // The build's limit of 15 seconds is short for 2 MB from a slow server.
+    expect(fetcher).toHaveBeenLastCalledWith("u", { retries: 0, timeoutMs: 60_000 });
+  });
+
+  it("gives up after seven refusals, or two of any other failure", async () => {
+    const refused = vi.fn().mockRejectedValue(new Error("HTTP 403 for https://api.esios.ree.es/"));
+    await expect(fetchArchive("u", refused, 0)).rejects.toThrow("HTTP 403");
+    expect(refused).toHaveBeenCalledTimes(7);
+    const down = vi.fn().mockRejectedValue(new Error("HTTP 503 for https://api.esios.ree.es/"));
+    await expect(fetchArchive("u", down, 0)).rejects.toThrow("HTTP 503");
+    expect(down).toHaveBeenCalledTimes(2);
   });
 });

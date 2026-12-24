@@ -67,7 +67,7 @@ Machine-readable citation metadata in [`CITATION.cff`](CITATION.cff).
 
 Every figure on the live dashboard (https://everylastjoule.com) and every row in the Parquet archive is regenerable from:
 1. A tagged commit of this repository
-2. The relevant upstream public-source API keys (see [`../README.md`](../README.md) for env var list — ENTSO-E, EIA, ERCOT, Elexon; all are free with registration)
+2. The relevant upstream public-source API keys (see [`../README.md`](../README.md) for env var list — ENTSO-E, EIA, ERCOT; all are free with registration)
 
 No proprietary data. No manual post-processing. The loaders in `src/data/*.json.ts` are deterministic given the upstream responses.
 
@@ -112,8 +112,8 @@ Regenerate for a new release: `npm run version-history` (run after version bump,
 ## Scope and limitations
 
 The short version:
-- This is a **synthesis** dataset. Most regions mix live upstream feeds (ENTSO-E, EIA, AEMO NEMWeb, Elexon BMRS, ONS Brazil, and others) with published annual calibration (IRENA, Ember, TSO annual reports).
-- **Live HEAD** (`npm run tally:tiers`): **T1a 172, T1b 28, T1c 1, T2 24, T3 333 — total 558**, matching `scripts/ci/golden/tier-counts.json`. No flare bucket. T2 is eight annual-anchored flats plus sixteen EIA-930 second-tier US balancing authorities (live shape, external rate). Grid-completeness unpublished TSO rows sit in T3. The archived **v1.4.0** deposit predates this expansion.
+- This is a **synthesis** dataset. Most regions mix live upstream feeds (ENTSO-E, EIA, AEMO NEMWeb, NESO, ONS Brazil, and others) with published annual calibration (IRENA, Ember, TSO annual reports).
+- **Live HEAD** (`npm run tally:tiers`): **T1a 170, T1b 28, T1c 1, T2 24, T3 335 — total 558**, matching `scripts/ci/golden/tier-counts.json`. No flare bucket. T2 is eight annual-anchored flats plus sixteen EIA-930 second-tier US balancing authorities (live shape, external rate). Grid-completeness unpublished TSO rows sit in T3. The archived **v1.4.0** deposit predates this expansion.
 - **In the archived v1.3.2 deposit**, <!-- tier-counts:ignore --> the 385 regions break down by confidence tier as **158 T1-live-TSO** (148 T1a own-jurisdiction, 9 T1b domestic-anchored, 1 T1c neighbour-anchored), **6 T2-annual-calibrated** (flat-base statics on a published annual), and **213 T3-modelled**. Those three figures sum to 377, not 385: the remainder is the T2-flare bucket, which that sentence never named. `STATUS.md` records the adjacent 2026-06-10 golden as `T1a=149, T1b=10, T1c=1, T2=6, T2-flare=8, T3=211 (total 385)`.
 - Every region carries `confidenceTier` so consumers can filter by precision; see [`../docs/methodology/uncertainty.md`](../docs/methodology/uncertainty.md), [`../docs/methodology/tier-classification-guide.md`](../docs/methodology/tier-classification-guide.md) and [`../docs/known-limitations.md`](../docs/known-limitations.md).
 - Some jurisdictions (Mexico CENACE, much of sub-Saharan Africa) have no public hourly source and are documented as **structural gaps** rather than filled with fiction.

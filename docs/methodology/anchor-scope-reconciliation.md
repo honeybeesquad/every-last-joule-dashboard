@@ -427,6 +427,9 @@ captures, then either:
 Defer detailed work to a follow-up; the |Δ%| is too high to ignore but
 not paper-blocking.
 
+**Resolved 2026-12-24.** Neither: the market monitor's volumes cover the whole region, and the old rates (3% of wind, 2% of solar) were too high. The live
+loader now takes the monitor's volumes for 2025 (`docs/validation/iso-ne.md`).
+
 ### greece / portugal (Class E — escalate, anchor source unclear)
 
 **Anchor (greece):** *"HAEE/IPTO 2024 RES curtailment officially
@@ -664,7 +667,7 @@ Expected post-edit Δ%: iberia ~+14%, germany ~+5%, netherlands ~+1%
 | Zone | Action | Status |
 |---|---|---|
 | norway-no3 / norway-no4 | Investigate Statnett 2024 Annual Report etc. for broad-scope per-zone TWh | **DONE 2026-04-26: data gap acknowledged** — Norway does not publish broad-scope per-zone curtailment; numeric anchors removed, zones excluded from |Δ%| corpus |
-| iso-ne | Read EIA renewable curtailment proxy methodology; determine scope; either re-anchor to ISO-NE Renewable Procurement broad figure or narrow EIA proxy | pending |
+| iso-ne | Read EIA renewable curtailment proxy methodology; determine scope; either re-anchor to ISO-NE Renewable Procurement broad figure or narrow EIA proxy | **DONE 2026-12-24: the rates were too high**; the live loader uses the monitor's 2025 volumes |
 | greece | Re-read HAEE 2024 RES Curtailment Annual Report; determine if 0.35 TWh is wind-only / pre-2024 / or actually broad-2024 | pending |
 | portugal | Re-read REN Dados Técnicos 2024; determine 0.4 TWh scope | pending |
 | italy-sardinia / italy-north-zone | Hunt Terna Rapporto Adeguatezza for actual per-zone published figures; replace modelled splits if found | pending |

@@ -14,22 +14,8 @@ import {
 import { pathToFileURL } from "url";
 
 export const ZONES = [
-  {
-    id: "spain-wind",
-    domain: "10YES-REE------0",
-    technologies: [
-      { psrType: "B19", fuel: "wind", rate: 0.067 },
-    ],
-    sourceNote: "Spain 2024 wind curtailment ~6.7% of wind generation (OMIE market data; Danthine, 'Five Years of Spanish Curtailment', 2025) ≈ 4 TWh/yr. cf. REE Informe 2024 narrow-technical aggregate 288 GWh (1.6%, all-tech). Prior 11% rate / '6.8 TWh' note was unverifiable against REE and is corrected down.",
-  },
-  {
-    id: "spain-solar",
-    domain: "10YES-REE------0",
-    technologies: [
-      { psrType: "B16", fuel: "solar", rate: 0.039 },
-    ],
-    sourceNote: "Spain 2024 PV curtailment ~3.9% of solar generation (OMIE market data; Danthine, 'Five Years of Spanish Curtailment', 2025). Prior 5.5% rate corrected down to the per-technology market figure.",
-  },
+  // Spain and Poland are not here: their operators publish the volumes cut
+  // (spain-esios.json.ts, poland-curtailment.json.ts).
   {
     id: "portugal-wind",
     domain: "10YPT-REN------W",
@@ -71,18 +57,6 @@ export const ZONES = [
     domain: "10YNL----------L",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.045 }],
     sourceNote: "Netherlands 2024 IEEFA solar share of 3.0 TWh total.",
-  },
-  {
-    id: "poland-wind",
-    domain: "10YPL-AREA-----S",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "Poland 2024 URE wind curtailment: regional default ~2%.",
-  },
-  {
-    id: "poland-solar",
-    domain: "10YPL-AREA-----S",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.01 }],
-    sourceNote: "Poland 2024 URE solar curtailment: regional default ~1%.",
   },
   {
     id: "greece-wind",

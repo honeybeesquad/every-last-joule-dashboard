@@ -260,7 +260,7 @@ document.getElementById("app-root").innerHTML = `
         </div>
         <p class="caption" id="caption-copy">
           <strong>Network hashrate</strong> from mempool.space (24-hour rolling).
-          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), Elexon BMRS (UK), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI (NZ), IESO (ON), AESO (AB), and more.
+          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI (NZ), IESO (ON), AESO (AB), and more.
           <strong>Annual baselines</strong> from Ember, IEA, GGFR, and regional regulator reports (see <a href="./methodology">Methodology</a>).
         </p>
       </div>
@@ -332,8 +332,6 @@ const regionData = {
   "germany-tennet-de-solar": feeds.germanyCurtailment["germany-tennet-de-solar"],
   "germany-transnetbw-wind": feeds.germanyCurtailment["germany-transnetbw-wind"],
   "germany-transnetbw-solar": feeds.germanyCurtailment["germany-transnetbw-solar"],
-  "spain-wind": feeds.entsoe["spain-wind"],
-  "spain-solar": feeds.entsoe["spain-solar"],
   "portugal-wind": feeds.entsoe["portugal-wind"],
   "portugal-solar": feeds.entsoe["portugal-solar"],
   "finland-wind": feeds.entsoe["finland-wind"],
@@ -357,8 +355,6 @@ const regionData = {
       "denmark-east-solar": splitRegion(feeds.denmark, "denmark-east-solar", 0.25 * sShare, "DK2 solar: 25% zone × observed solar fuel-share"),
     };
   })(),
-  "poland-wind": feeds.entsoe["poland-wind"],
-  "poland-solar": feeds.entsoe["poland-solar"],
   "greece-wind": feeds.entsoe["greece-wind"],
   "greece-solar": feeds.entsoe["greece-solar"],
   "romania-wind": feeds.entsoe["romania-wind"],
@@ -418,13 +414,9 @@ const regionData = {
   switzerland: feeds.entsoe.switzerland,
   ...feeds.entsoe,
   ...feeds.spainEsios,
-  // GB split — NESO 2024 Markets Roadmap reports ~11 TWh/yr of constraint
-  // actions, dominated by the Scotland-to-England boundary. 70/30 split
-  // reflects Scotland's disproportionate share of curtailed wind.
-  "gb-scotland-wind":       splitRegion(feeds.northSea.wind,  "gb-scotland-wind",       0.70, "Scotland share of GB wind curtailment (NESO constraint data)"),
-  "gb-scotland-solar":      splitRegion(feeds.northSea.solar, "gb-scotland-solar",      0.70, "Scotland share of GB solar curtailment (NESO constraint data)"),
-  "gb-england-wales-wind":  splitRegion(feeds.northSea.wind,  "gb-england-wales-wind",  0.30, "England+Wales share of GB wind curtailment"),
-  "gb-england-wales-solar": splitRegion(feeds.northSea.solar, "gb-england-wales-solar", 0.30, "England+Wales share of GB solar curtailment"),
+  ...feeds.polandCurtailment,
+  ...feeds.gbWind,
+  ...feeds.gbSolar,
   ...feeds.brazilNE,
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   // Norway split (2026-04-24): 5 ENTSO-E bidding zones NO1-NO5. The

@@ -237,8 +237,17 @@ export const AEMO_UNIT_MAP = {
   "WLWLSF1": { "region": "NSW1", "fueltech": "solar" },
   "WLWLSF2": { "region": "NSW1", "fueltech": "solar" },
   "WNSF1": { "region": "VIC1", "fueltech": "solar" },
-  "WOLARSF1": { "region": "NSW1", "fueltech": "wind" },
-  "WUNUSF1": { "region": "VIC1", "fueltech": "solar" }
+  "WOLARSF1": { "region": "NSW1", "fueltech": "solar" },
+  "WUNUSF1": { "region": "VIC1", "fueltech": "solar" },
+  // Registered between July and December 2026 (AEMO MMSDM tables
+  // DUDETAILSUMMARY and GENUNITS, November 2026).
+  "UWF1": { "region": "NSW1", "fueltech": "wind" }, // Uungula
+  "LCWF1": { "region": "QLD1", "fueltech": "wind" }, // Lotus Creek
+  "MUCRKSF1": { "region": "QLD1", "fueltech": "solar" }, // Munna Creek
+  "WAMBOWF2": { "region": "QLD1", "fueltech": "wind" }, // Wambo 2
+  "WANDSF2": { "region": "QLD1", "fueltech": "solar" }, // Wandoan 2
+  "HREPSF1": { "region": "VIC1", "fueltech": "solar" }, // Horsham Renewable Energy Park
+  "WINNSF1": { "region": "VIC1", "fueltech": "solar" } // Winton North
 } as const;
 
 /**

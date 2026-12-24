@@ -5,7 +5,7 @@
  * 72 zones as June data marked `degraded`, the 18 the snapshot lacks dropped,
  * every zone fetched before the deadline thrown away.
  *
- * These run the loader for real (its 72 zones, withFallback's stamping, the
+ * These run the loader for real (all its zones, withFallback's stamping, the
  * fetch layer's timeouts, retries and aborts) against a stubbed `fetch` and
  * fake timers, with the build prefetch's knobs (15 s per request, one retry).
  * Time is faked, so 180 s of stall costs milliseconds and the timings asserted
@@ -271,7 +271,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    it("persists what it returned as the new last-good snapshot, all 72 zones", async () => {
+    it("persists what it returned as the new last-good snapshot, every zone", async () => {
       writeSnapshot(junesSnapshot());
       setBehaviour("hang", (_z, i) => i >= FRESH);
 
@@ -344,7 +344,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     // Requests are allowed 1000 s so that only the loader's own budget can end it.
     const oneAnswerAt200s = () => {
       vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "1000000");
-      setBehaviour("slow:200000", byId("spain-wind"));
+      setBehaviour("slow:200000", byId("portugal-wind"));
     };
 
     it("stops at 90% of its budget for a zone that would answer after it", async () => {
@@ -355,9 +355,9 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await run.done;
 
       expect(run.elapsed()).toBe(162_000);
-      expect(result["spain-wind"].sourceStatus).toBe("degraded");
-      expect(result["spain-wind"].totalTWh).toBe(LAST_GOOD_TWH);
-      expect(result["spain-solar"].sourceStatus).toBe("live"); // the other zones answered at once
+      expect(result["portugal-wind"].sourceStatus).toBe("degraded");
+      expect(result["portugal-wind"].totalTWh).toBe(LAST_GOOD_TWH);
+      expect(result["portugal-solar"].sourceStatus).toBe("live"); // the other zones answered at once
     });
 
     it("has no stop and no deadline when LOADER_DEADLINE_MS is 0", async () => {
@@ -369,8 +369,8 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await run.done;
 
       expect(run.elapsed()).toBe(200_000);
-      expect(result["spain-wind"].sourceStatus).toBe("live");
-      expect(result["spain-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
+      expect(result["portugal-wind"].sourceStatus).toBe("live");
+      expect(result["portugal-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
       expect(said(errored)).not.toMatch(/stopped at/);
     });
   });
@@ -477,10 +477,10 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     });
 
     it.each([
-      ["reset", "spain-wind", "fetch failed (read ECONNRESET)"],
+      ["reset", "portugal-wind", "fetch failed (read ECONNRESET)"],
       ["refused", "portugal-wind", "fetch failed (connect ECONNREFUSED ::1:443; connect ECONNREFUSED 192.0.2.1:443)"],
       ["codeOnly", "finland-wind", "fetch failed (ENOTFOUND)"],
-      ["noMessage", "poland-wind", "Error"], // still a failure, though its own description is empty
+      ["noMessage", "greece-wind", "Error"], // still a failure, though its own description is empty
     ] as const)("says why a network request failed (%s), not just that it did", async (how, zone, expected) => {
       writeSnapshot(junesSnapshot());
       setBehaviour(how, byId(zone));
@@ -493,12 +493,12 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
     it("never writes the API token into a failure message", async () => {
       writeSnapshot(junesSnapshot());
-      setBehaviour("http500", byId("spain-wind"));
+      setBehaviour("http500", byId("portugal-wind"));
 
       await (await runFor(60_000)).done;
 
       const logged = said(warned, errored);
-      expect(logged).toMatch(/zone spain-wind failed: ENTSO-E spain-wind: B19 request failed: HTTP 500/);
+      expect(logged).toMatch(/zone portugal-wind failed: ENTSO-E portugal-wind: B19 request failed: HTTP 500/);
       expect(logged).not.toContain("test-dummy-token");
       expect(logged).toContain("securityToken=[REDACTED]");
     });
@@ -530,18 +530,18 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       expect(requests).toEqual([]);
       expect(Object.keys(result)).toHaveLength(Object.keys(junesSnapshot()).length);
-      expect(result["spain-wind"].sourceStatus).toBe("degraded");
+      expect(result["portugal-wind"].sourceStatus).toBe("degraded");
     });
 
     it("still fails the loader when a zone that must have a last-good record has none", async () => {
       const snapshot = junesSnapshot();
-      delete snapshot["spain-solar"];
+      delete snapshot["portugal-solar"];
       writeSnapshot(snapshot);
-      setBehaviour("http500", byId("spain-solar"));
+      setBehaviour("http500", byId("portugal-solar"));
 
       const run = await runFor(60_000, collectEntsoeZones);
 
-      await expect(run.done).rejects.toThrow(/spain-solar failed and no cached data available/);
+      await expect(run.done).rejects.toThrow(/portugal-solar failed and no cached data available/);
     });
   });
 });

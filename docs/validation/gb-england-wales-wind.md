@@ -1,6 +1,6 @@
 # Validation — GB England+Wales Wind (`gb-england-wales-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,50 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** GBR
 - **Tier:** live
 - **Kind:** wind
-- **Source:** Elexon BMRS wind (England+Wales ~30% share)
-- **Source URL:** [https://www.elexon.co.uk/data/](https://www.elexon.co.uk/data/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** NESO Wind BOA Volumes: English and Welsh wind farms turned down by the system operator
+- **Source URL:** [https://www.neso.energy/data-portal/wind-bmu-boa-volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes)
+- **Loader:** [`gb-wind.json.ts`](../../src/data/gb-wind.json.ts)
 - **Structural gap:** no
+- **Waste status:** measured: NESO's accepted bids, per wind farm and half hour. Half hours without one are zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** NESO Wind BOA Volumes: 0.17 TWh in 2025, 0.12 in 2024
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+<!-- BEGIN MANUAL -->
+The region sums every bid that NESO, the system operator, accepted to turn an English or Welsh wind farm down, per unit and half hour ([Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes)): 0.26 TWh in 2023, 0.12 in 2024, 0.17 in 2025 and 0.18 in 2026 to 24 December. That is under 2% of Great Britain's volume since 2024, in line with [Montel's count](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/), which has over 98% in Scotland.
+
+Until 24 December 2026 the region served Elexon wind generation × 6.9%, with 30% of it placed here: 0.36 TWh for the 30 days to 23 December 2026. The measured volume is 0.009 TWh.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+<!-- BEGIN MANUAL -->
+- The file leaves out wind farms outside the balancing mechanism (most small ones), cuts by the local networks, and farms that stop by themselves at negative prices.
+- A cut is counted from the farm's own plan. [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637) that about a third of the farms it checked planned at least 10% more than they produced, so part of the volume may never have been available.
+- Where a farm connects comes from a NESO file of 24 December 2026, kept in [`gb-wind-units.ts`](../../src/data/gb-wind-units.ts). A farm missing from that list is counted in Scotland, and the source note names it.
+- `data/historical/curtailment_history.parquet` holds Great Britain under `north-sea-wind` and `north-sea-solar` up to this change, from the old estimate, and under the `gb-*` ids after it.
+<!-- END MANUAL -->
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`gb-wind.json.ts`](../../src/data/gb-wind.json.ts)
 - Backfill archive: `data/historical/backfill/*_gb-england-wales-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

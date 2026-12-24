@@ -1,6 +1,6 @@
 import type { Region, RegionData } from "./types.js";
 import { assertCanonicalRegionData } from "./region-data-integrity.js";
-import { maskSolarNight } from "./solar-mask.js";
+import { maskSolarNight, solarSleepsAtNight } from "./solar-mask.js";
 import { applyUncertainty } from "./uncertainty.js";
 
 function isUniformProfile(profile: readonly number[]): boolean {
@@ -28,7 +28,9 @@ function isUniformProfile(profile: readonly number[]): boolean {
  *   2. Solar-night masking — zero out sub-horizon hours for `kind: "solar"`
  *      regions. Several grid feeds (CAISO, PJM, MISO, SPP, NYISO, ERCOT, BPA)
  *      report a non-zero "solar" floor at local night; curtailment outside
- *      daylight is physically impossible.
+ *      daylight is physically impossible for a panel. A row with the
+ *      operator's own cut volumes keeps its nights: they can hold solar
+ *      thermal, which runs after dark from stored heat.
  *   3. Defensive uncertainty back-fill — for any region a loader left without a
  *      `confidenceTier`.
  *
@@ -77,6 +79,7 @@ export function finalizeRegionData(
     // solar day and drop the wind inside that flat total. A peaked series
     // still loses its night floor.
     if (isUniformProfile(data.profile)) continue;
+    if (!solarSleepsAtNight(region, data)) continue;
     data.profile = maskSolarNight(data.profile, region.lon);
     if (Array.isArray(data.latestProfile)) {
       data.latestProfile = maskSolarNight(data.latestProfile, region.lon);

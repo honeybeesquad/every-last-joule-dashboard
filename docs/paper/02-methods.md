@@ -20,7 +20,9 @@ Associated-gas flaring is out of scope. It was removed on 18 June 2026.
 | Netztransparenz | Germany’s four TSO areas, measured renewable redispatch | OAuth2 |
 | EIA-930 | US ISOs and second-tier BAs | REST, JSON, key |
 | AEMO NEMWeb | Five NEM states + named plants | Daily ZIP/CSV |
-| Elexon BMRS | Great Britain, split Scotland / England+Wales | REST |
+| NESO | Great Britain, wind cut per farm (Scotland, England+Wales) | CSV |
+| REE | Mainland Spain, redispatch of wind and solar | Daily ZIP/CSV |
+| PSE | Poland, redispatch of wind and solar | REST, JSON |
 | ONS Brazil | State clusters, frustrated generation (GNRa) | CSV |
 | Japan `eria_jukyu` area CSVs | Ten TSO areas, direct 太陽光/風力出力制御量 | HTTPS CSV |
 | XM Colombia | Hydro spill (vertimientos), via Colombian egress | CSV relay |
@@ -32,13 +34,13 @@ ENTSO-E has no curtailed-renewable product. A77 is plant outages. Measured EU cu
 
 ## 2.3 Calibration
 
-Live-feed regions that do not publish curtailment directly use `curtailment = generation × rate`, with the rate from a 2023/2024 operator or regulator total. Direct-measurement loaders (ONS GNRa, AEMO unconstrained−cleared, Japan area CSVs, netztransparenz `GESAMTE_ARBEIT_MWH` where `RICHTUNG=reduzieren`) do not use a rate for magnitude.
+Live-feed regions that do not publish curtailment directly use `curtailment = generation × rate`, with the rate from a 2023/2024 operator or regulator total. Direct-measurement loaders (ONS GNRa, NESO, REE, PSE, AEMO unconstrained−cleared, Japan area CSVs, netztransparenz `GESAMTE_ARBEIT_MWH` where `RICHTUNG=reduzieren`) do not use a rate for magnitude.
 
 Rates are piecewise-constant per region-year. A single-year rate held backward in time is a documented limitation (§4).
 
 ## 2.4 Historical backfill
 
-`data/historical/curtailment_backfill.parquet` is a seven-year hourly reconstruction (2020-01-01 → 2026-04-24) for the 29 regions whose archives support it: 2,590,195 rows. ENTSO-E and EIA families only, at v0.5. AEMO, Elexon, ONS, and the rest have rolling live history, not a seven-year rebuild. The backfill uses the current live rate projected backward; it is not an independent historical calibration. Drift vs published annuals is in §4.
+`data/historical/curtailment_backfill.parquet` is a seven-year hourly reconstruction (2020-01-01 → 2026-04-24) for the 29 regions whose archives support it: 2,590,195 rows. ENTSO-E and EIA families only, at v0.5. AEMO, NESO, ONS, and the rest have rolling live history, not a seven-year rebuild. The backfill uses the current live rate projected backward; it is not an independent historical calibration. Drift vs published annuals is in §4.
 
 ## 2.5 Confidence tiers
 
@@ -70,7 +72,7 @@ Codex and Claude agents ran per-region validation lookups, loader scaffolding, f
 
 ## 2.9 Reproducibility
 
-A tagged commit, free-tier ENTSO-E / EIA / Elexon keys, and `matplotlib`+`pyarrow` rebuild the Parquet files and figures. `npm run reproduce:ercot-west` regenerates the 2024 ERCOT-West backfill partition from the EIA API to 0.1% on row count and aggregate GW.
+A tagged commit, free-tier ENTSO-E / EIA keys, and `matplotlib`+`pyarrow` rebuild the Parquet files and figures. `npm run reproduce:ercot-west` regenerates the 2024 ERCOT-West backfill partition from the EIA API to 0.1% on row count and aggregate GW.
 
 ## Cross-references
 

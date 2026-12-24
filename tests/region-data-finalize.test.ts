@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { solarShareAtHour } from "../src/lib/fuel";
 import { finalizeRegionData } from "../src/lib/region-data-finalize";
 import type { Region, RegionData } from "../src/lib/types";
 
@@ -83,6 +84,20 @@ describe("finalizeRegionData", () => {
     expect(regionData.flat.profile).toEqual(flat);
     expect(regionData.flat.peakGW).toBe(2);
     expect(regionData.wnd.profile).toEqual(flat);
+  });
+
+  it("keeps the nights of a solar row that holds the operator's own cut volumes", () => {
+    // Spain's solar thermal plants run after dark from stored heat.
+    const measured = Array.from({ length: 24 }, (_, hour) => (hour >= 8 && hour <= 16 ? 2 : 0.2));
+    const region = mkRegion({ id: "thermal", kind: "solar", tier: "live", lon: 0 });
+    const regionData = {
+      thermal: mkData({ regionId: "thermal", profile: [...measured], peakGW: 2, wasteStatus: "measured", confidenceTier: "T1a-live-tso" }),
+    };
+    finalizeRegionData(regionData, [region]);
+    expect(regionData.thermal.profile).toEqual(measured);
+    expect(solarShareAtHour(region, 2, regionData.thermal)).toBe(1);
+    // Without the label the same hour stays dark in both places.
+    expect(solarShareAtHour(region, 2, { ...regionData.thermal, wasteStatus: undefined })).toBe(0);
   });
 
   it("back-fills a missing confidenceTier from regionTier", () => {

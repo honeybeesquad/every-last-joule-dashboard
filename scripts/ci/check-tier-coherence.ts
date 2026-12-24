@@ -55,15 +55,6 @@ const KNOWN_AGGREGATE_IDS = new Set<string>([
   // pre-split norway.json — canonical split is norway-no1..no5, retained
   // for the all-zones aggregate displayed in the legacy hotspot list.
   "n-norway",
-  // pre-split north-sea.json — was the UK offshore aggregate before the
-  // gb-england-wales / gb-scotland split landed; retained for legacy fallback.
-  "north-sea",
-  // Phase 3c per-fuel north-sea snapshot emits north-sea-wind / north-sea-solar
-  // as intermediate IDs; these are split via splitRegion in index.md into the
-  // canonical gb-scotland-* / gb-england-wales-* regions. The snapshot itself
-  // is the pre-split aggregate so these IDs are not in REGIONS.
-  "north-sea-wind",
-  "north-sea-solar",
   // Phase 3c new-zealand.json old flat snapshot — retained for legacy fallback
   // until next live data pull regenerates the per-fuel snapshot.
   "new-zealand",

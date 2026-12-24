@@ -45,7 +45,7 @@ Ordered by |Δ%| descending. Category names match the taxonomy in
 | `norway-no3` | 2024 | 0.722 | 0.10 | +622% | scope mismatch | Rate applied to (hydro + wind); anchor is wind-only. NO3 is hydro-dominated. | Documented; rate unchanged. v1 audit candidate. |
 | `iberia` | 2024 | 9.084 | 2.10 | +333% | scope mismatch | Feed covers ES+PT aggregated curtailment calibrated to REE 10.6 TWh total; anchor row cites 2.1 TWh "grid-side redispatch" subset only. | Figure 2 anchor updated in v1; preserves the 10.6 TWh calibration intent. |
 | `norway-no4` | 2024 | 1.196 | 0.30 | +299% | scope mismatch | Rate applied to (hydro + wind); anchor is wind-only. NO4 is export-constrained with real hydro spill. | Documented; rate unchanged. |
-| `iso-ne` | 2024 | 0.131 | 0.034 | +284% | definitional | Anchor = IMM "dispatch-down" (a narrow economic-curtailment concept); 93% concentrated in Maine/Vermont congestion pocket. Our rate captures broader renewable shed. | Documented; rate unchanged. |
+| `iso-ne` | 2024 | 0.131 | 0.034 | +284% | rate too high | Re-read on 2026-12-24: the anchor covers the whole region and every reason for curtailment, so 3% of wind and 2% of solar were too high. | Live loader corrected on 2026-12-24 to 2.1% and 1.2%, the shares of 2025 (`docs/validation/iso-ne.md`). This archive keeps the old rates. |
 | `greece` | 2024 | 0.802 | 0.35 | +129% | rate over-calibration candidate | Rate 3.6% grounded to HAEE 860 GWh, but Ember-2024 VRE denominator may underrepresent 2024 growth. | Documented; v1 candidate for Ember denominator refresh. |
 | `portugal` | 2024 | 0.913 | 0.40 | +128% | rate placeholder | Rate 10% (solar) / 3% (wind) are flagged placeholder in `entsoe-rates.md`; no citable 2024 curtailed-energy total published by REN. | Rate marked placeholder; Figure 2 row kept to document the gap. |
 | `italy-sardinia` | 2024 | 0.116 | 0.062 | +88% | anchor approximation | Anchor is 20% × Terna national 0.31 TWh (estimated Sardinia share); the actual Terna zonal breakdown is not separately published. | Documented; rate unchanged. |
@@ -82,7 +82,7 @@ Three reasons to document rather than revise:
    For a submission-phase data descriptor we value the byte-stable
    artefact over a better-fitting rate.
 2. **Anchor-quality ceiling.** The largest gaps (`norway-no3`,
-   `norway-no4`, `iso-ne`, `germany`, `iberia`) reflect scope or
+   `norway-no4`, `germany`, `iberia`) reflect scope or
    definitional mismatches between our hourly rate-model and the
    anchor's accounting concept, not arithmetic miscalibration.
    Changing the rate would hide a real methodological divergence we

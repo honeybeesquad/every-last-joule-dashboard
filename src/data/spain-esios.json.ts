@@ -1,112 +1,264 @@
 /**
- * REE ESIOS — env-gated. Without ESIOS_API_TOKEN this loader returns {} so
- * ENTSO-E Spain (T1a Path-B) is not overwritten.
+ * Wind and solar that REE, the system operator of mainland Spain, turned down,
+ * measured per quarter hour.
  *
- * Token: request at https://www.esios.ree.es/en/token (web form only since
- * 2026-09-18; the consultasios@ree.es email route is closed). Sent in the
- * x-api-key header.
- * Indicator 704 (restricciones técnicas bajar) is mixed-fuel MWh. We refuse
- * to split it onto spain-wind/spain-solar without a fuel discriminator — that
- * would double-count or invent a fuel share. Per-fuel ERNI hourly MWh is the
- * path to measured waste; until that payload exists this file is a no-op.
+ * Source: REE's I3DIA files, archive 32 in the ESIOS download centre, one zip
+ * per day, published four or five days later. Open, no token:
+ *   https://www.esios.ree.es/en/downloads
  *
- * Do not emit unpublished generation here: Spain generation is already ENTSO.
+ * Two kinds of cut are counted. The source note gives the volume of each.
+ *
+ * - For the grid: output that a line or a voltage limit cannot take, cut after
+ *   the day-ahead market (sheet 03) or in real time (sheet 08). 4.65 TWh of
+ *   wind and solar in 2025.
+ * - For balance: REE turns other plants up for the grid, and wind and solar
+ *   down by the same amount to make room (sheet 03, codes ECO*). 10.1 TWh in
+ *   2025. Plants offer a price for this, but the energy is lost, not sold later
+ *   in the day: in all of 2026 the final programme (P48, sheet 02) for wind and
+ *   for solar ended each month below the level these cuts had left it at.
+ *
+ * For all renewables, with hydro, the two come to 18.6 TWh in 2025, against
+ * 19.7 TWh of "technical curtailment" counted by APPA, the trade body. (Two
+ * days of 2025 are missing from the archive.)
+ *
+ * Not counted: cheap offers that the day-ahead market did not buy. No file
+ * lists them, and nobody told those plants to stop. One count has nearly 9 TWh
+ * from January to November 2025:
+ *   https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment
+ * Until December 2026 these rows were ENTSO-E generation × 6.7% (wind) and ×
+ * 3.9% (solar), which are that count's rates for 2024.
+ *
+ * The islands are separate systems: spain-islands.json.ts.
  */
-
-import { pathToFileURL } from "url";
-import { fetchJSON } from "../lib/fetch.js";
+import { pathToFileURL } from "node:url";
+import { parseCsvLine } from "../lib/csv.js";
+import { fetchBytes } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
-import type { RegionData } from "../lib/types.js";
+import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import { unzipFiles } from "../lib/unzip.js";
+import { measuredWasteRegion } from "../lib/waste-status.js";
+import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 
-export const ESIOS_INDICATORS = {
-  windGeneration: 10027,
-  solarPvGeneration: 10010,
-  restrictionsDown: 704,
-} as const;
+const ARCHIVE = "https://api.esios.ree.es/archives/32/download";
+const SPAIN = "Europe/Madrid";
+/** Days of files in the window. One can be missing from the archive, so ask for more. */
+const WINDOW_DAYS = 30;
+const MIN_DAYS = 28;
+const REQUEST_DAYS = 40;
+const QUARTER_HOUR_MS = 15 * 60_000;
+/** The newest file is four or five days old; public holidays add a few. */
+const STALE_AFTER_DAYS = 10;
+/**
+ * REE cut more than 1 GWh of wind and of solar on every day of 2025 and 2026 but
+ * one, the day after the blackout of 28 April 2025. So a second day with less in
+ * the window means that a name in the files has changed.
+ */
+const QUIET_DAY_MWH = 1_000;
+const MAX_QUIET_DAYS = 1;
+/** Cuts under codes that are not known yet, as a share of the rest, that can be left out. */
+const MAX_UNKNOWN_SHARE = 0.01;
+/** ESIOS's firewall refuses about a third of requests at random, at once. */
+const REFUSED_RETRIES = 6;
+/** Any other failure can take the whole time limit, so ask only once more. */
+const FAILED_RETRIES = 1;
+const RETRY_WAIT_MS = 2_000;
+/** The 2 MB took 5 seconds in December 2026. The build allows 15 by default. */
+const DOWNLOAD_TIMEOUT_MS = 60_000;
 
-const ESIOS_BASE = "https://api.esios.ree.es";
+type Kind = "grid" | "balance" | "unknown";
 
-export function esiosToken(): string | undefined {
-  const t = process.env.ESIOS_API_TOKEN?.trim();
-  return t || undefined;
-}
-
-export interface EsiosValue {
-  datetime: string;
-  value: number;
-  geo_id?: number;
-  geo_name?: string;
-}
-
-export function parseEsiosIndicator(payload: unknown): EsiosValue[] {
-  const values = (payload as { indicator?: { values?: unknown } })?.indicator?.values;
-  if (!Array.isArray(values)) return [];
-  const out: EsiosValue[] = [];
-  for (const row of values) {
-    if (!row || typeof row !== "object") continue;
-    const rec = row as Record<string, unknown>;
-    const datetime = String(rec.datetime ?? rec.datetime_utc ?? "");
-    const value = Number(rec.value);
-    if (!datetime || !Number.isFinite(value)) continue;
-    out.push({
-      datetime,
-      value,
-      geo_id: typeof rec.geo_id === "number" ? rec.geo_id : undefined,
-      geo_name: typeof rec.geo_name === "string" ? rec.geo_name : undefined,
-    });
+/**
+ * What a `Redespacho` code stands for. null is not a cut for the grid: an
+ * imbalance, an outage or UPLMER (9 GWh in 15 months).
+ */
+function kindOf(sheet: string, code: string): Kind | null {
+  if (sheet === "03") {
+    if (code.startsWith("UPLPVP")) return "grid"; // UPLPVPV, UPLPVPCBN, UPLPVPA
+    return code.startsWith("ECO") ? "balance" : "unknown"; // ECO, ECOCB, ECOBSO, ECOBCBSO
   }
-  return out;
+  if (code === "UPLTROR") return "grid";
+  return /^(DESCOM\d|INDIS|UPLMER)$/.test(code) ? null : "unknown";
 }
 
-/** True when every value names wind or solar so a split would not invent shares. */
-export function esiosHasPerFuel(values: EsiosValue[]): boolean {
-  if (values.length < 24) return false;
-  return values.every((v) => {
-    const n = (v.geo_name ?? "").toLowerCase();
-    return n.includes("eól") || n.includes("eol") || n.includes("solar") || n.includes("fotov");
+type Fuel = "wind" | "solar" | "hybrid";
+
+/** "Eólica", "Solar fotovoltaica", "Solar térmica", "Híbrida renovable-almacenamiento" and 20 other names. */
+function fuelOf(technology: string): Fuel | null {
+  const name = technology.toLowerCase();
+  if (name.startsWith("híbrida")) return name.includes("renovable") && !name.includes("no renovable") ? "hybrid" : null;
+  if (name.includes("eólica")) return "wind";
+  return /solar|fotovolt/.test(name) ? "solar" : null;
+}
+
+/** MWh cut in each quarter hour of the local day (92, 96 or 100 of them). */
+export type SpanishDay = Record<Kind, { wind: number[]; solar: number[] }>;
+
+interface SheetRow {
+  kind: Kind;
+  fuel: Fuel;
+  /** Positive MWh cut per quarter hour. */
+  cut: number[];
+}
+
+const spanishNumber = (cell: string) => Number(cell.replaceAll(".", "").replace(",", "."));
+
+/** The rows of one I3DIA sheet in which the operator turns wind, solar or renewable hybrids down. */
+function sheetCuts(csv: string, sheet: string, quarters: number): SheetRow[] {
+  if (csv.trim() === "Sin contenido") return []; // nothing was redispatched
+  const lines = csv.split(/\r?\n/).map((line) => parseCsvLine(line, ";"));
+  const headerAt = lines.findIndex((cells) => cells[0] === "Redespacho");
+  const header = lines[headerAt] ?? [];
+  const first = header.indexOf("Total") + 1;
+  const technologyAt = header.indexOf("Concepto");
+  const directionAt = header.indexOf("Sentido");
+  // The quarter hours are numbered 1, 2, 3 and so on after the total.
+  const numbered = header.slice(first).filter((cell) => /^\d+$/.test(cell.trim())).length;
+  if (first === 0 || technologyAt < 0 || directionAt < 0 || numbered !== quarters) {
+    throw new Error(`I3DIA sheet ${sheet}: unexpected layout (${header.slice(0, 6).join("; ").slice(0, 120)})`);
+  }
+  return lines.slice(headerAt + 1).flatMap((cells): SheetRow[] => {
+    const fuel = fuelOf(cells[technologyAt] ?? "");
+    if (!fuel || cells[directionAt] !== "Bajar") return [];
+    const cut = Array.from({ length: quarters }, (_, i) => {
+      const mwh = spanishNumber(cells[first + i] ?? "");
+      return Number.isFinite(mwh) ? Math.max(0, -mwh) : 0;
+    });
+    const kind = kindOf(sheet, cells[0]);
+    if (kind === "unknown") console.warn(`spain-esios: sheet ${sheet} has a new code, ${cells[0].slice(0, 40)}`);
+    return kind ? [{ kind, fuel, cut }] : [];
   });
 }
 
-async function fetchIndicator(token: string, id: number): Promise<unknown> {
-  const end = new Date();
-  const start = new Date(end.getTime() - 7 * 24 * 3600_000);
-  const url =
-    `${ESIOS_BASE}/indicators/${id}` +
-    `?start_date=${encodeURIComponent(start.toISOString())}` +
-    `&end_date=${encodeURIComponent(end.toISOString())}`;
-  return fetchJSON(url, {
-    timeoutMs: 15000,
-    retries: 1,
-    headers: {
-      Accept: "application/json; application/vnd.esios-api-v1+json",
-      "Content-Type": "application/json",
-      "x-api-key": token,
-    },
+/** One day's file. `sheets` holds the CSV text of sheets "03" and "08". */
+export function parseSpanishDay(day: string, sheets: Record<string, string>): SpanishDay {
+  const quarters = (zonedDayStartMs(addDays(day, 1), SPAIN) - zonedDayStartMs(day, SPAIN)) / QUARTER_HOUR_MS;
+  const rows = Object.entries(sheets).flatMap(([sheet, csv]) => sheetCuts(csv, sheet, quarters));
+  const cuts = (kind: Kind) => {
+    const byFuel = (fuel: Fuel) => {
+      const total = new Array<number>(quarters).fill(0);
+      for (const row of rows) {
+        if (row.kind === kind && row.fuel === fuel) row.cut.forEach((mwh, i) => (total[i] += mwh));
+      }
+      return total;
+    };
+    const wind = byFuel("wind");
+    const solar = byFuel("solar");
+    // Hybrid plants are 1% of the volume: solar while solar is being cut, wind otherwise.
+    byFuel("hybrid").forEach((mwh, i) => ((solar[i] > 0 ? solar : wind)[i] += mwh));
+    return { wind, solar };
+  };
+  return { grid: cuts("grid"), balance: cuts("balance"), unknown: cuts("unknown") };
+}
+
+/** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
+function sheetText(bytes: Buffer): string {
+  const utf8 = bytes.toString("utf8");
+  return utf8.includes("\uFFFD") ? bytes.toString("latin1") : utf8;
+}
+
+/** The archive's answer is a zip of daily zips, I3DIA_20261220.zip, each with one CSV per sheet. Reads the newest 30. */
+export function readArchive(zip: Uint8Array): Map<string, SpanishDay> {
+  const days = new Map<string, SpanishDay>();
+  const files = [...unzipFiles(zip, (entry) => /^I3DIA_\d{8}\.zip$/.test(entry))];
+  for (const [name, file] of files.sort(([a], [b]) => a.localeCompare(b)).slice(-WINDOW_DAYS)) {
+    const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2})\.zip$/, "$1-$2-$3");
+    const sheets: Record<string, string> = {};
+    for (const [sheetName, csv] of unzipFiles(file, (entry) => /^I3DIA(03|08)_\d{8}\.csv$/.test(entry))) {
+      sheets[sheetName.slice(5, 7)] = sheetText(csv);
+    }
+    if (!sheets["03"] || !sheets["08"]) throw new Error(`${name}: sheet 03 or 08 is missing`);
+    days.set(day, parseSpanishDay(day, sheets));
+  }
+  return days;
+}
+
+export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<string, RegionData> {
+  const window = [...days.keys()].sort();
+  if (window.length < MIN_DAYS) throw new Error(`ESIOS archive 32: ${window.length} daily files, need ${MIN_DAYS}`);
+  const [firstDay, lastDay] = [window[0], window[window.length - 1]];
+  const total = (day: string, kind: Kind, fuel: "wind" | "solar") => days.get(day)![kind][fuel].reduce((sum, mwh) => sum + mwh, 0);
+  let known = 0;
+  let unknown = 0;
+  for (const fuel of ["wind", "solar"] as const) {
+    const cuts = window.map((day) => total(day, "grid", fuel) + total(day, "balance", fuel));
+    const quiet = window.filter((_, i) => cuts[i] < QUIET_DAY_MWH);
+    if (quiet.length > MAX_QUIET_DAYS) {
+      throw new Error(`ESIOS archive 32: hardly any ${fuel} was cut on ${quiet.join(", ").slice(0, 120)}, so a name may have changed`);
+    }
+    known += cuts.reduce((sum, mwh) => sum + mwh, 0);
+    unknown += window.reduce((sum, day) => sum + total(day, "unknown", fuel), 0);
+  }
+  if (unknown > MAX_UNKNOWN_SHARE * known) {
+    throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh cut under codes that are not known, against ${Math.round(known)}`);
+  }
+
+  const region = (id: string, fuel: "wind" | "solar") => {
+    const points: CurtailmentPoint[] = [];
+    const mwhOf = { grid: 0, balance: 0 };
+    for (const day of window) {
+      const { grid, balance } = days.get(day)!;
+      const start = zonedDayStartMs(day, SPAIN);
+      grid[fuel].forEach((gridMWh, i) => {
+        const balanceMWh = balance[fuel][i];
+        mwhOf.grid += gridMWh;
+        mwhOf.balance += balanceMWh;
+        points.push({
+          utcTimestamp: new Date(start + i * QUARTER_HOUR_MS).toISOString(),
+          mw: (gridMWh + balanceMWh) * 4,
+          intervalHours: 0.25,
+        });
+      });
+    }
+    return measuredWasteRegion(
+      id,
+      points,
+      `REE I3DIA (ESIOS archive 32): ${fuel} turned down by the system operator, per quarter hour, ` +
+        `${firstDay} to ${lastDay}. ${Math.round(mwhOf.grid / 1000)} GWh for grid limits and ` +
+        `${Math.round(mwhOf.balance / 1000)} GWh to make room for plants turned up for the grid. ` +
+        `Offers the market did not buy are not counted.`,
+      { now, staleAfterDays: STALE_AFTER_DAYS },
+    );
+  };
+  return { "spain-wind": region("spain-wind", "wind"), "spain-solar": region("spain-solar", "solar") };
+}
+
+/** One archive request, repeated when the firewall refuses it and once after any other failure. */
+export async function fetchArchive(
+  url: string,
+  fetcher: (url: string, opts: { retries: number; timeoutMs: number }) => Promise<Uint8Array> = fetchBytes,
+  waitMs = RETRY_WAIT_MS,
+): Promise<Uint8Array> {
+  let refusals = 0;
+  let failures = 0;
+  for (;;) {
+    try {
+      return await fetcher(url, { retries: 0, timeoutMs: DOWNLOAD_TIMEOUT_MS });
+    } catch (err) {
+      const refused = err instanceof Error && err.message.startsWith("HTTP 403");
+      const count = refused ? ++refusals : ++failures;
+      if (count > (refused ? REFUSED_RETRIES : FAILED_RETRIES)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, waitMs * count));
+    }
+  }
+}
+
+export function archiveUrl(now: Date): string {
+  const today = zonedDay(now.getTime(), SPAIN);
+  const params = new URLSearchParams({
+    locale: "es",
+    date_type: "datos",
+    start_date: `${addDays(today, -REQUEST_DAYS)}T00:00:00+00:00`,
+    end_date: `${today}T23:59:59+00:00`,
   });
+  return `${ARCHIVE}?${params.toString()}`;
 }
 
-export async function buildSpainEsiosData(): Promise<Record<string, RegionData>> {
-  const token = esiosToken();
-  if (!token) return {};
-  const raw = await fetchIndicator(token, ESIOS_INDICATORS.restrictionsDown);
-  const values = parseEsiosIndicator(raw);
-  if (!esiosHasPerFuel(values)) return {};
-  // Per-fuel ERNI/restricciones payload is not in hand yet. Returning {} keeps
-  // ENTSO Spain authoritative rather than guessing a split.
-  return {};
+export async function loadSpain(now = new Date()): Promise<Record<string, RegionData>> {
+  return buildSpain(readArchive(await fetchArchive(archiveUrl(now))), now);
 }
 
-async function run(): Promise<Record<string, RegionData>> {
-  return buildSpainEsiosData();
-}
-
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMain) {
-  withFallback<Record<string, RegionData>>("spain-esios", () => run(), {
-    regionTier: "estimated" as const,
-    tagLive: (r) => r,
-    tagCached: (c) => c as Record<string, RegionData>,
-  })
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  withFallback("spain-esios", () => loadSpain(), { regionTier: "live" })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("spain-esios loader failed", err);

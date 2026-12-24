@@ -150,13 +150,14 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia"]);
 
 /**
  * A zero that its own record vouches for: the operator's waste series was read
- * and summed to zero, and the generation the same feed publishes for the same
- * plants and window is above zero, so the feed is alive. It needs no entry
- * above. Without that generation nothing tells a quiet month from a dead feed,
- * so `wasteStatus: "measured-zero"` alone is not enough.
+ * and summed to zero, and the generation the operator publishes for the same
+ * window is above zero, so its reporting is alive. It needs no entry above.
+ * Without that generation nothing tells a quiet month from a dead feed, so
+ * `wasteStatus: "measured-zero"` alone is not enough.
  *
  * Brazil's hydro basins are why: Itaipu had no usable spill in 75 of the 108
- * months from 2018 to 2026, and an entry would expire in most of them.
+ * months from 2018 to 2026, and an entry would expire in most of them. Poland
+ * is another: PSE can go a winter month without cutting any wind or solar.
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a published reading under its 1 MW floor.
  *

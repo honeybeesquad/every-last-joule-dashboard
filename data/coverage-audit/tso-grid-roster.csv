@@ -47,8 +47,8 @@ Tasmania Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-tas-wind,Existing live 
 Tasmania Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-tas-solar,Existing live waste or Path-B generation×rate.
 Belgium Wind,BEL,wind,live-tso,,legacy-unspecified,belgium-wind,Existing live waste or Path-B generation×rate.
 Belgium Solar,BEL,solar,live-tso,,legacy-unspecified,belgium-solar,Existing live waste or Path-B generation×rate.
-Spain Wind,ESP,wind,live-tso,,legacy-unspecified,spain-wind,Existing live waste or Path-B generation×rate.
-Spain Solar,ESP,solar,live-tso,,legacy-unspecified,spain-solar,Existing live waste or Path-B generation×rate.
+Spain Wind,ESP,wind,live-tso,spain-esios,measured,spain-wind,"REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token."
+Spain Solar,ESP,solar,live-tso,spain-esios,measured,spain-solar,"REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token."
 Portugal Wind,PRT,wind,live-tso,,legacy-unspecified,portugal-wind,Existing live waste or Path-B generation×rate.
 Portugal Solar,PRT,solar,live-tso,,legacy-unspecified,portugal-solar,Existing live waste or Path-B generation×rate.
 50Hertz Wind,DEU,wind,live-tso,,legacy-unspecified,germany-50hertz-wind,Existing live waste or Path-B generation×rate.
@@ -69,8 +69,8 @@ Denmark DK1 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-west-wind,Existin
 Denmark DK1 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-west-solar,Existing live waste or Path-B generation×rate.
 Denmark DK2 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-east-wind,Existing live waste or Path-B generation×rate.
 Denmark DK2 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-east-solar,Existing live waste or Path-B generation×rate.
-Poland Wind,POL,wind,live-tso,,legacy-unspecified,poland-wind,Existing live waste or Path-B generation×rate.
-Poland Solar,POL,solar,live-tso,,legacy-unspecified,poland-solar,Existing live waste or Path-B generation×rate.
+Poland Wind,POL,wind,live-tso,poland-curtailment,measured,poland-wind,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
+Poland Solar,POL,solar,live-tso,poland-curtailment,measured,poland-solar,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Greece Wind,GRC,wind,live-tso,,legacy-unspecified,greece-wind,Existing live waste or Path-B generation×rate.
 Greece Solar,GRC,solar,live-tso,,legacy-unspecified,greece-solar,Existing live waste or Path-B generation×rate.
 Romania Wind,ROU,wind,live-tso,,legacy-unspecified,romania-wind,Existing live waste or Path-B generation×rate.
@@ -125,10 +125,10 @@ Luxembourg Solar,LUX,solar,live-tso,,legacy-unspecified,luxembourg-solar,Existin
 Malta,MLT,solar,live-tso,entsoe,unpublished,malta,ENTSO-E A75 generation; waste unpublished.
 Moldova Wind,MDA,wind,live-tso,,legacy-unspecified,moldova-wind,Existing live waste or Path-B generation×rate.
 Moldova Solar,MDA,solar,live-tso,,legacy-unspecified,moldova-solar,Existing live waste or Path-B generation×rate.
-GB Scotland Wind,GBR,wind,live-tso,,legacy-unspecified,gb-scotland-wind,Existing live waste or Path-B generation×rate.
-GB Scotland Solar,GBR,solar,live-tso,,legacy-unspecified,gb-scotland-solar,Existing live waste or Path-B generation×rate.
-GB England+Wales Wind,GBR,wind,live-tso,,legacy-unspecified,gb-england-wales-wind,Existing live waste or Path-B generation×rate.
-GB England+Wales Solar,GBR,solar,live-tso,,legacy-unspecified,gb-england-wales-solar,Existing live waste or Path-B generation×rate.
+GB Scotland Wind,GBR,wind,live-tso,gb-wind,measured,gb-scotland-wind,"NESO Wind BOA Volumes, per wind farm and half hour."
+GB Scotland Solar,GBR,solar,live-tso,gb-solar,unpublished,gb-scotland-solar,TSO generation collected; waste unpublished.
+GB England+Wales Wind,GBR,wind,live-tso,gb-wind,measured,gb-england-wales-wind,"NESO Wind BOA Volumes, per wind farm and half hour."
+GB England+Wales Solar,GBR,solar,live-tso,gb-solar,unpublished,gb-england-wales-solar,TSO generation collected; waste unpublished.
 Rio Grande do Norte Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-rn-wind,Existing live waste or Path-B generation×rate.
 Rio Grande do Norte Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-rn-solar,Existing live waste or Path-B generation×rate.
 Ceara Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-ce-wind,Existing live waste or Path-B generation×rate.
@@ -551,13 +551,12 @@ Corsica,FRA,mixed,live-tso,edf-sei,unpublished,corsica,TSO generation collected;
 New Caledonia,NCL,solar,no-public-series,tso-grid-markers,unpublished,new-caledonia,Grid present; no public ops series wired.
 French Polynesia,PYF,solar,no-public-series,tso-grid-markers,unpublished,french-polynesia,Grid present; no public ops series wired.
 Wallis and Futuna,WLF,solar,no-public-series,tso-grid-markers,unpublished,wallis-and-futuna,Grid present; no public ops series wired.
-Canary Islands Wind,ESP,wind,live-tso,spainIslands,unpublished,canary-islands-wind,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind ESIOS_API_TOKEN; the indicator list answers 403 without one, so that is unchecked."
-Canary Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,canary-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind ESIOS_API_TOKEN; the indicator list answers 403 without one, so that is unchecked."
-Balearic Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,balearic-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind ESIOS_API_TOKEN; the indicator list answers 403 without one, so that is unchecked."
+Canary Islands Wind,ESP,wind,live-tso,spainIslands,unpublished,canary-islands-wind,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
+Canary Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,canary-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
+Balearic Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,balearic-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
 Qatar (Kahramaa),QAT,solar,no-public-series,tso-grid-markers,unpublished,qatar,Grid present; no public ops series wired.
 Kuwait (MEW),KWT,solar,no-public-series,tso-grid-markers,unpublished,kuwait,Grid present; no public ops series wired.
 Grid-India,IND,solar,relay-tso,india-grid-india,unpublished,india-grid-india,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
-REE ESIOS,ESP,"wind,solar",not-collecting,spain-esios,unpublished,spain-wind;spain-solar,Parser shipped. Returns {} without ESIOS_API_TOKEN. Does not overwrite ENTSO T1a Spain. Indicator 704 is mixed-fuel — no invented split. The token may also unlock measured curtailment for the Canary and Balearic systems (unchecked: the indicator list needs it).
 KPX,KOR,"wind,solar",not-collecting,southKorea,unpublished,south-korea-wind;south-korea-solar,PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists.
 OC SENI,DOM,mixed,live-tso,dominican,unpublished,dominican-republic;dominican-republic-wind,"GetGeneracionReprogramadaJSon GENERACION MW is total system, not VRE waste. Generation collected."
 Noga / IEC,ISR,solar,not-collecting,israel,unpublished,israel,noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists.

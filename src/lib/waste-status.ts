@@ -1,4 +1,5 @@
-import { timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
+import { relayFreshness } from "./freshness.js";
+import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
 import type { CurtailmentPoint, RegionData, WasteStatus } from "./types.js";
 import { applyUncertainty, type TierInputs } from "./uncertainty.js";
 
@@ -45,6 +46,36 @@ export function countPublishedWasteRegions(
   regionIds: readonly { id: string }[],
 ): number {
   return regionIds.reduce((n, r) => n + (showsWastePillar(regionData[r.id]) ? 1 : 0), 0);
+}
+
+/**
+ * Waste the operator publishes as its own quantity. `points` is every interval
+ * of the window, the ones without a cut at zero (`zeroFilledPoints`), so a
+ * window with no cut at all is a finding: `measured-zero`. A series that ends
+ * more than `staleAfterDays` before `now` is `degraded` however well the fetch
+ * went; set it above the operator's usual delay.
+ */
+export function measuredWasteRegion(
+  regionId: string,
+  points: CurtailmentPoint[],
+  sourceNote: string,
+  { now, staleAfterDays }: { now: Date; staleAfterDays: number },
+): RegionData {
+  const last = points.at(-1)?.utcTimestamp;
+  if (!last) throw new Error(`${regionId}: no intervals in the window`);
+  const totalTWh = totalTWh30d(points);
+  return {
+    regionId,
+    profile: timeOfDayAverageGW(points),
+    latestProfile: latestCompleteUtcDayProfileGW(points),
+    totalTWh,
+    peakGW: peakGW(points),
+    lastUpdated: last,
+    lastSuccessAt: last,
+    sourceNote,
+    sourceStatus: relayFreshness(last, now, staleAfterDays),
+    wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
+  };
 }
 
 export function unpublishedEmptyRegion(

@@ -405,6 +405,60 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
+    "neso-wind-boa-volumes": {
+      "title": "Wind BOA Volumes",
+      "publisher": "National Energy System Operator (NESO)",
+      "publication_date": "2026-12-24",
+      "source_url": "https://www.neso.energy/data-portal/wind-bmu-boa-volumes",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "One CSV per April-to-March year, rewritten daily. BOA_Volume is the average MW over the half hour, so MWh is half of it."
+    },
+    "ree-i3dia-daily": {
+      "title": "I3DIA daily files (ESIOS archive 32)",
+      "publisher": "Red Eléctrica de España (REE)",
+      "publication_date": "2026-12-24",
+      "source_url": "https://www.esios.ree.es/en/downloads",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "Sheet 03 (after the day-ahead market) and sheet 08 (real time), rows with Sentido 'Bajar' for wind, solar and renewable hybrids."
+    },
+    "pse-poze-redoze": {
+      "title": "Non-market redispatch of wind farms and solar plants (poze-redoze)",
+      "publisher": "Polskie Sieci Elektroenergetyczne (PSE)",
+      "publication_date": "2026-12-24",
+      "source_url": "https://raporty.pse.pl/",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "Average MW per quarter hour, negative for a cut; dtime_utc is the end of the quarter hour."
+    },
+    "montel-2025-curtailment": {
+      "title": "Renewable curtailment in GB and Ireland: 2025 report",
+      "publisher": "Montel",
+      "publication_date": null,
+      "source_url": "https://montel.energy/resources/reports/2025-gb-and-ireland-curtailment-report",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "The page gives no date. Figures as reported by The Energyst: https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/"
+    },
+    "appa-2025-curtailment": {
+      "title": "España desperdicia una cuarta parte de su potencial renovable",
+      "publisher": "Energías Renovables, citing APPA Renovables",
+      "publication_date": "2026-12-22",
+      "source_url": "https://www.energias-renovables.com/panorama/espa-a-desperdicia-una-cuarta-parte-de-20261222",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "2025: 19.69 TWh of technical curtailment, 55.2% more than in 2024."
+    },
+    "forum-energii-2025-redispatch": {
+      "title": "Wyłączenia fotowoltaiki w Polsce przybierają na sile",
+      "publisher": "Gramwzielone.pl, citing Forum Energii",
+      "publication_date": "2026-07-29",
+      "source_url": "https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "1,376 GWh of non-market redispatch in 2025."
+    },
     "iso-ne-2024-annual": {
       "title": "ISO-NE Annual Report 2024",
       "publisher": "ISO-NE",
@@ -1238,48 +1292,77 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "gb-england-wales": {
-    "tso_annual_latest": "NESO 2024 constraint actions ~11 TWh total, ~30% E+W share",
+  "gb-england-wales-wind": {
+    "tso_annual_latest": "NESO Wind BOA Volumes, sum of every half hour: 0.17 TWh in 2025.",
     "tso_annual_twh": {
-      "2024": 3.3
+      "2023": 0.262,
+      "2024": 0.125,
+      "2025": 0.172
     },
+    "limitations": "Volumes are measured from the output each farm announced. Farms outside the balancing mechanism, cuts by the local networks and farms that stopped by themselves are not in them.",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 3.3,
+      "2023": {
+        "value": 0.262,
         "unit": "TWh",
-        "provenance_id": "ons-2024-restricao",
-        "method": "reported"
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
+      },
+      "2024": {
+        "value": 0.125,
+        "unit": "TWh",
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
+      },
+      "2025": {
+        "value": 0.172,
+        "unit": "TWh",
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
-  "gb-scotland": {
-    "tso_annual_latest": "NESO 2024 constraint actions ~11 TWh total, ~70% Scottish wind",
-    "tso_annual_twh": {
-      "2024": 7.7
-    },
-    "other_anchor": "NESO Markets Roadmap 2024",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 7.7,
-        "unit": "TWh",
-        "provenance_id": "ons-2024-restricao",
-        "method": "reported"
-      }
-    },
+    "other_anchor": "Montel counted 10.2 TWh of wind for Great Britain in 2025, over 98% of it in Scotland.",
     "other_anchors": [
       {
-        "label": "NESO Markets Roadmap 2024",
-        "provenance_id": "neso-2024-markets-roadmap"
+        "label": "Montel counted 10.2 TWh of wind for Great Britain in 2025, over 98% of it in Scotland.",
+        "provenance_id": "montel-2025-curtailment"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "gb-scotland-wind": {
+    "tso_annual_latest": "NESO Wind BOA Volumes, sum of every half hour: 10.05 TWh in 2025.",
+    "tso_annual_twh": {
+      "2023": 4.036,
+      "2024": 8.21,
+      "2025": 10.053
+    },
+    "limitations": "Volumes are measured from the output each farm announced. Farms outside the balancing mechanism, cuts by the local networks and farms that stopped by themselves are not in them.",
+    "tso_annual_anchors": {
+      "2023": {
+        "value": 4.036,
+        "unit": "TWh",
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
+      },
+      "2024": {
+        "value": 8.21,
+        "unit": "TWh",
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
+      },
+      "2025": {
+        "value": 10.053,
+        "unit": "TWh",
+        "provenance_id": "neso-wind-boa-volumes",
+        "method": "derived"
+      }
+    },
+    "other_anchor": "Montel counted 10.2 TWh of wind for Great Britain in 2025, over 98% of it in Scotland.",
+    "other_anchors": [
+      {
+        "label": "Montel counted 10.2 TWh of wind for Great Britain in 2025, over 98% of it in Scotland.",
+        "provenance_id": "montel-2025-curtailment"
+      }
+    ]
   },
   "germany": {
     "tso_annual_latest": "BNetzA 2024 narrow EEG-only Einspeisemanagement (the figure src/data/entsoe.json.ts rates are calibrated to): ~9 TWh wind+solar feed-in management. Excludes redispatch and distribution-grid curtailment — both invisible to ENTSO-E A75 transmission-level actual-generation feed.",
@@ -1421,6 +1504,50 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "spain-wind": {
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.16 TWh) and for balance (5.75 TWh): 6.91 TWh in 2025.",
+    "tso_annual_twh": {
+      "2025": 6.907
+    },
+    "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 6.907,
+        "unit": "TWh",
+        "provenance_id": "ree-i3dia-daily",
+        "method": "derived"
+      }
+    },
+    "other_anchor": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+    "other_anchors": [
+      {
+        "label": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+        "provenance_id": "appa-2025-curtailment"
+      }
+    ]
+  },
+  "spain-solar": {
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.50 TWh) and for balance (4.30 TWh): 7.80 TWh in 2025.",
+    "tso_annual_twh": {
+      "2025": 7.799
+    },
+    "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 7.799,
+        "unit": "TWh",
+        "provenance_id": "ree-i3dia-daily",
+        "method": "derived"
+      }
+    },
+    "other_anchor": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+    "other_anchors": [
+      {
+        "label": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+        "provenance_id": "appa-2025-curtailment"
+      }
+    ]
   },
   "iceland": {
     "tso_annual_latest": "Landsvirkjun 2010: 84% of runoff used at 13 TWh/yr of production capacity, so ~2.5 TWh/yr unused. Unverified: an AI pass on 2026-04-26 recorded ~0 TWh (2024, method inferred) with no source URL.",
@@ -2068,6 +2195,50 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "poland-wind": {
+    "tso_annual_latest": "PSE poze-redoze, sum of every quarter hour: 0.395 TWh in 2025.",
+    "tso_annual_twh": {
+      "2025": 0.395
+    },
+    "limitations": "Cuts ordered by the distribution companies are not in it: 27 of 749 GWh in 2024, according to URE.",
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 0.395,
+        "unit": "TWh",
+        "provenance_id": "pse-poze-redoze",
+        "method": "derived"
+      }
+    },
+    "other_anchor": "Forum Energii counted 1,376 GWh of wind and solar in Poland in 2025.",
+    "other_anchors": [
+      {
+        "label": "Forum Energii counted 1,376 GWh of wind and solar in Poland in 2025.",
+        "provenance_id": "forum-energii-2025-redispatch"
+      }
+    ]
+  },
+  "poland-solar": {
+    "tso_annual_latest": "PSE poze-redoze, sum of every quarter hour: 0.982 TWh in 2025.",
+    "tso_annual_twh": {
+      "2025": 0.982
+    },
+    "limitations": "Cuts ordered by the distribution companies are not in it: 27 of 749 GWh in 2024, according to URE.",
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 0.982,
+        "unit": "TWh",
+        "provenance_id": "pse-poze-redoze",
+        "method": "derived"
+      }
+    },
+    "other_anchor": "Forum Energii counted 1,376 GWh of wind and solar in Poland in 2025.",
+    "other_anchors": [
+      {
+        "label": "Forum Energii counted 1,376 GWh of wind and solar in Poland in 2025.",
+        "provenance_id": "forum-energii-2025-redispatch"
+      }
+    ]
   },
   "portugal": {
     "tso_annual_latest": "REN 2024 renewable curtailment ~0.4 TWh",

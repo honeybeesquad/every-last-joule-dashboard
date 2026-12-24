@@ -16,18 +16,43 @@ describe("aemo parser", () => {
 
   it("clusters directly constrained DUID output into the five AEMO regions", () => {
     const { points } = parseAemoDispatchCsv(csv);
+    const cut = (id: string) => points[id].reduce((sum: number, point: { mw: number }) => sum + point.mw, 0);
     // NSW: the fixture only contains BANGOWF1 (a named per-plant DUID, excluded
-    // from the state aggregate after the double-count fix). So NSW is now empty.
-    expect(points["aemo-nsw"].length).toBe(0);
-    expect(points["aemo-vic"].length).toBeGreaterThan(0);
-    expect(points["aemo-qld"].length).toBeGreaterThan(0);
-    expect(points["aemo-sa"].length).toBeGreaterThan(0);
-    expect(points["aemo-tas"].length).toBeGreaterThan(0);
+    // from the state aggregate after the double-count fix). So NSW has no cut.
+    expect(cut("aemo-nsw")).toBe(0);
+    expect(cut("aemo-vic")).toBeGreaterThan(0);
+    expect(cut("aemo-qld")).toBeGreaterThan(0);
+    expect(cut("aemo-sa")).toBeGreaterThan(0);
+    expect(cut("aemo-tas")).toBeGreaterThan(0);
   });
 
-  it("converts AEMO market timestamps to UTC ISO strings", () => {
+  it("gives the UTC start of each interval, which AEMO stamps with its end in market time", () => {
     const { points } = parseAemoDispatchCsv(csv);
-    expect(points["aemo-sa"][0].utcTimestamp).toBe("2026-04-21T18:05:00.000Z");
+    // SETTLEMENTDATE 2026/04/22 04:05:00 is the interval from 04:00 at UTC+10.
+    expect(points["aemo-sa"][0].utcTimestamp).toBe("2026-04-21T18:00:00.000Z");
+  });
+
+  it("keeps the intervals without a cut as zeros, for every state alike", () => {
+    // Averaged without them, an hour with one cut interval in twelve counted as
+    // a full hour of that cut.
+    const row = (time: string, uigf: number, cleared: number, capped: 0 | 1) =>
+      `D,DISPATCH,UNIT_SOLUTION,4,"${time}",1,CATHROCK,${cleared},${uigf},${uigf},${capped}`;
+    const { points, windPoints, solarPoints } = parseAemoDispatchCsv([
+      "I,DISPATCH,UNIT_SOLUTION,4,SETTLEMENTDATE,RUNNO,DUID,TOTALCLEARED,AVAILABILITY,UIGF,SEMIDISPATCHCAP",
+      row("2026/12/01 10:05:00", 60, 20, 1),
+      row("2026/12/01 10:10:00", 60, 60, 1),
+      row("2026/12/01 10:15:00", 60, 60, 0),
+    ].join("\n"));
+    const expected = [
+      { utcTimestamp: "2026-12-01T00:00:00.000Z", mw: 40 },
+      { utcTimestamp: "2026-12-01T00:05:00.000Z", mw: 0 },
+      { utcTimestamp: "2026-12-01T00:10:00.000Z", mw: 0 },
+    ];
+    expect(points["aemo-sa"]).toEqual(expected);
+    expect(windPoints["aemo-sa"]).toEqual(expected);
+    for (const zeros of [solarPoints["aemo-sa"], points["aemo-tas"]]) {
+      expect(zeros).toEqual(expected.map((point) => ({ ...point, mw: 0 })));
+    }
   });
 
   it("uses UIGF minus dispatch target only when SEMIDISPATCHCAP is set", () => {

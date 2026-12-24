@@ -34,9 +34,13 @@
  * solar and no wind. El Hierro's "Hydroeolian" row (wind-pumped hydro) is not
  * added to Canary wind.
  *
- * Measured curtailment for these systems, if REE publishes it, would sit in
- * ESIOS behind ESIOS_API_TOKEN (see spain-esios.json.ts). The ESIOS indicator
- * list answers 403 without a token, so that is unchecked.
+ * Measured curtailment for these systems has not been found. REE's open files
+ * of the cuts it orders (spain-esios.json.ts) cover the mainland only, and the
+ * ESIOS indicator list answers 403 without a token, so it has not been
+ * searched. Two figures give the scale for the Canary Islands. Their government
+ * said in October 2026 that more than 15% of renewable output is lost, without
+ * a method or a period. A study for Gran Canaria's island council has 215 GWh
+ * in 2025 on that island, 19.2% of what it could have produced.
  */
 
 import { pathToFileURL } from "url";

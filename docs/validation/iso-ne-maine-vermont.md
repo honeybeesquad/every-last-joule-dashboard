@@ -1,6 +1,6 @@
 # Validation — ISO-NE Maine/Vermont (`iso-ne-maine-vermont`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** wind
-- **Source:** EIA ISO-NE wind (ME+VT share, 93% of NE curtailment per IMM)
-- **Source URL:** [https://www.iso-ne.com/static-assets/documents/100023/2024-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100023/2024-annual-markets-report.pdf)
+- **Source:** EIA ISO-NE wind output × 2.1%, the share curtailed in 2025 (ISO-NE market monitor). Maine and Vermont had 93% of it in 2024.
+- **Source URL:** [https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
 
@@ -33,7 +33,9 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+<!-- BEGIN MANUAL -->
+The rate is the share of New England's wind output curtailed in 2025: 94 GWh in the [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf) (page 76), of 4,531 GWh generated (EIA-930). Of this, 93% is placed in Maine and Vermont. That share is from the 2024 report; the one for 2025 gives no split. The history is in [iso-ne](./iso-ne.md).
+<!-- END MANUAL -->
 
 ## Known limitations
 
