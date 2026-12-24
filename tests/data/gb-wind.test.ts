@@ -44,10 +44,14 @@ describe("NESO wind BOA volumes", () => {
 
   it("counts a farm it does not know in Scotland, and says so", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const rows = build([cut("2026-12-23", 1, "NEWFW-1", -100)]);
-    expect(rows["gb-scotland-wind"].totalTWh).toBeCloseTo(50 / 1e6, 12);
+    const rows = build([cut("2026-12-23", 1, "NEWFW-1", -100), cut("2026-12-23", 1, "SGRWO-1", -100)]);
+    expect(rows["gb-scotland-wind"].totalTWh).toBeCloseTo(100 / 1e6, 12);
     expect(rows["gb-scotland-wind"].sourceNote).toContain("NEWFW-1");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("NEWFW-1"));
+  });
+
+  it("throws when most of the volume is at farms it does not know, because the names have changed", () => {
+    expect(() => build([cut("2026-12-23", 1, "E_SGRWO-1", -110), cut("2026-12-23", 1, "HOWAO-1", -90)])).toThrow(/55% of the cuts .*E_SGRWO-1/);
   });
 
   it("numbers settlement periods from midnight in Britain, through a clock change", () => {
@@ -88,6 +92,9 @@ describe("NESO wind BOA volumes", () => {
     ].join("\n");
     expect(parseBoaCsv(csv)).toEqual([{ day: "2026-12-20", period: 1, unit: "EDINW-1", mw: -12 }]);
     expect(() => parseBoaCsv("Date,Volume\n2026-12-20,5")).toThrow(/unexpected columns Date, Volume/);
+    for (const column of ["Date", "Settlement_Period", "Generator_Name", "BOA_Volume"]) {
+      expect(() => parseBoaCsv(csv.replace(column, "Renamed"))).toThrow(/unexpected columns .*Renamed/);
+    }
   });
 
   it("reads the year each file covers from its name", () => {

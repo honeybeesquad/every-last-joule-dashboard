@@ -48,6 +48,8 @@ const STALE_AFTER_DAYS = 4;
  * 2024 to December 2026. With more, the file may have stopped filling.
  */
 const LONGEST_QUIET_DAYS = 4;
+/** A new farm can be cut a lot before its place is known. More than this means that the names have changed. */
+const MAX_UNPLACED_SHARE = 0.5;
 
 export interface NesoResource {
   name: string;
@@ -87,9 +89,11 @@ export interface BoaRow {
   mw: number;
 }
 
+const COLUMNS = ["Date", "Settlement_Period", "Generator_Name", "BOA_Volume"];
+
 export function parseBoaCsv(csv: string): BoaRow[] {
   const rows = parseDelimitedRows(csv);
-  if (rows.length > 0 && !("BOA_Volume" in rows[0])) {
+  if (rows.length > 0 && !COLUMNS.every((name) => name in rows[0])) {
     throw new Error(`NESO wind BOA volumes: unexpected columns ${Object.keys(rows[0]).join(", ").slice(0, 200)}`);
   }
   return rows.flatMap((row) => {
@@ -120,6 +124,8 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
   const scotland = new Map<number, number>();
   const englandWales = new Map<number, number>();
   const unplaced = new Set<string>();
+  let totalMw = 0;
+  let unplacedMw = 0;
   const dayStart = new Map<string, number>();
   for (const [key, mw] of netMw) {
     if (mw >= 0) continue;
@@ -129,8 +135,18 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
     const t = start + (Number(period) - 1) * HALF_HOUR_MS;
     const farm = unit.split("-")[0];
     const area = ENGLAND_WALES_WIND_UNITS.has(farm) ? englandWales : scotland;
-    if (area === scotland && !SCOTLAND_WIND_UNITS.has(farm)) unplaced.add(unit);
+    if (area === scotland && !SCOTLAND_WIND_UNITS.has(farm)) {
+      unplaced.add(unit);
+      unplacedMw -= mw;
+    }
+    totalMw -= mw;
     area.set(t, (area.get(t) ?? 0) - mw);
+  }
+  if (unplacedMw > MAX_UNPLACED_SHARE * totalMw) {
+    throw new Error(
+      `NESO wind BOA volumes: ${Math.round((100 * unplacedMw) / totalMw)}% of the cuts are at units that gb-wind-units.ts ` +
+        `does not list, so their names may have changed (${[...unplaced].sort().join(", ").slice(0, 80)})`,
+    );
   }
   if (unplaced.size > 0) {
     console.warn(`gb-wind: counted in Scotland, add to gb-wind-units.ts: ${[...unplaced].sort().join(", ")}`);
