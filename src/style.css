@@ -3762,6 +3762,31 @@ body:has(#app-root) { max-width: none; }
   margin: 6px auto 0;
   aspect-ratio: 1 / 1;
 }
+/* The inline globe turns with a drag on every screen. On touch, a sideways
+   drag spins it and an up or down swipe scrolls the page; the explorer's own
+   rule takes every direction. */
+.c2-home .c2-globe #globe-canvas { pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.c2-home .c2-globe #globe-canvas.is-dragging { cursor: grabbing; }
+/* Zoom in, zoom out and reset. Phones pinch, so they show only in the explorer. */
+.c2-view { position: absolute; right: 0; bottom: 0; z-index: 3; display: flex; gap: 6px; }
+.c2-view button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--c2-cream);
+  border-radius: 999px;
+  background: var(--c2-night);
+  color: var(--c2-cream);
+  cursor: pointer;
+}
+.c2-view button:hover:not(:disabled) { background: var(--c2-cream); color: var(--c2-night); }
+.c2-view button:disabled { opacity: 0.45; cursor: default; }
+.c2-view button:focus-visible { outline: 2px solid var(--c2-gold); outline-offset: 2px; }
+.is-exploring .c2-view { top: calc(12px + env(safe-area-inset-top, 0px)); right: auto; bottom: auto; left: calc(12px + env(safe-area-inset-left, 0px)); }
+@media (max-width: 640px) { .c2-globe:not(.is-exploring) .c2-view { display: none; } }
+@media print { .c2-view { display: none; } }
 .c2-stats { grid-area: stats; margin: 14px 0 0; font: 500 calc(14 * var(--c2-t))/1.5 var(--font-mono); }
 /* The number fills the space it has: "888%" is 2.67 times as wide as its type
    is high, so a size of space / 2.72 always fits three digits. */
@@ -4150,8 +4175,8 @@ body:has(.c2-home) .region-tooltip :is(
 body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-note, .region-tooltip-footer, .region-tooltip-footer span) { font-size: 11.5px; }
 
 /* Phones (<=640px): one column, the phone board's sizes. The inline globe
-   keeps spinning but takes no touch (#globe-canvas rule above), so a swipe
-   over it scrolls the page; Explore the globe opens it full screen. */
+   spins with a sideways drag, and an up or down swipe over it scrolls the
+   page (.c2-globe above); Explore the globe opens it full screen. */
 @media (max-width: 640px) {
   .c2-home { font-size: 16px; }
   .c2-home .c2-header { min-height: 64px; }

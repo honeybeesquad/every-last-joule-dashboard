@@ -151,6 +151,11 @@ document.getElementById("app-root").innerHTML = `
           </div>
           <canvas id="globe-canvas" role="img" aria-label="Globe of curtailed renewable energy by region"></canvas>
           <div class="globe-selection" id="globe-selection" hidden></div>
+          <div class="c2-view" id="globe-view" role="group" aria-label="Globe view">
+            <button type="button" data-view="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+            <button type="button" data-view="out" aria-label="Zoom out" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+            <button type="button" data-view="reset" aria-label="Reset the view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.2 6.2A5.2 5.2 0 1 1 2.8 8.6M3 2.8v3.6h3.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
           <button type="button" class="explorer-close" id="explorer-close" aria-label="Close the globe">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
           </button>
@@ -990,6 +995,7 @@ function closeHoverCardSoon() {
 regionTooltip.element.addEventListener("pointerenter", () => clearTimeout(hoverCloseTimer));
 regionTooltip.element.addEventListener("pointerleave", () => { if (hoverOpened) closeHoverCardSoon(); });
 
+const globeView = document.getElementById("globe-view");
 globe = await mountGlobe(canvas, {
   look: "c2",
   regions: REGIONS,
@@ -1001,6 +1007,10 @@ globe = await mountGlobe(canvas, {
   selectionEl: document.getElementById("globe-selection"),
   describe: true,
   pauseOffscreen: true,
+  onZoomChange(scale) {
+    globeView.querySelector('[data-view="in"]').disabled = scale >= 4;
+    globeView.querySelector('[data-view="out"]').disabled = scale <= 1;
+  },
   onRegionHover(region, anchor) {
     // A clicked card stays put while the pointer crosses other pillars on
     // the way to it; closing it (×, Escape, a click outside) ends the pin.
@@ -1022,6 +1032,12 @@ globe = await mountGlobe(canvas, {
     else regionTooltip.hide();
   },
 });
+globeView.addEventListener("click", (event) => {
+  const action = event.target.closest("button")?.dataset.view;
+  if (action === "in") globe.zoomIn();
+  else if (action === "out") globe.zoomOut();
+  else if (action === "reset") globe.resetView();
+});
 canvas.hidden = false;
 document.getElementById("globe-placeholder")?.remove();
 
@@ -1033,8 +1049,9 @@ window.addEventListener("beforeprint", () => {
 });
 
 // "Explore the globe" opens it full screen, with its own play button and
-// scrubber (src/components/explorer.js). On phones the inline globe keeps
-// spinning but takes no touch, so a swipe over it scrolls the page. Every
+// scrubber (src/components/explorer.js). The inline globe turns too: a
+// sideways drag spins it, and on touch an up or down swipe still scrolls the
+// page. Every
 // layout has the explorer, so it stays open when a phone is turned on its side
 // (no `phoneQuery`).
 mountExplorer({
