@@ -176,8 +176,8 @@ jobs:
               # counts too: Itaipu gave 1 MWh in April 2025.
               generation = record.get("generationTotalTWh")
               status = record.get("wasteStatus")
-              if status == "measured-zero" and record["regionId"] in LOADER_CHECKED_ZERO:
-                  return True
+              if record["regionId"] in LOADER_CHECKED_ZERO and record.get("sourceStatus") != "degraded":
+                  return status == "measured-zero" or max_positive_value(record) > 0
               return (
                   (status == "measured-zero" or (status == "measured" and max_positive_value(record) > 0))
                   and record.get("generationBasis") == "measured-independent"

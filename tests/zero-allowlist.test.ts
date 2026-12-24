@@ -89,10 +89,11 @@ describe("isPublishedZero", () => {
   });
 
   it("takes the word of a loader that checks for a stopped feed itself, and only its measured zero", () => {
-    expect(isPublishedZero({ regionId: "colombia", wasteStatus: "measured-zero" })).toBe(true);
-    // How a dry month reads when the feed may have stopped.
-    expect(isPublishedZero({ regionId: "colombia" })).toBe(false);
-    expect(isPublishedZero({ regionId: "poland-solar", wasteStatus: "measured-zero" })).toBe(false);
+    const dry = { regionId: "colombia", sourceStatus: "live", wasteStatus: "measured-zero" };
+    expect(isPublishedZero(dry)).toBe(true);
+    expect(isPublishedZero({ ...dry, sourceStatus: "degraded" })).toBe(false);
+    expect(isPublishedZero({ ...dry, wasteStatus: undefined })).toBe(false);
+    expect(isPublishedZero({ ...dry, regionId: "poland-solar" })).toBe(false);
   });
 
   it("has the list of those loaders in the health check too", () => {

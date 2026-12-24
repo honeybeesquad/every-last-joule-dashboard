@@ -178,6 +178,7 @@ async function run({
       })
     : null;
   const { newest, dailyGwh, lastWet } = live ?? monthOf(relay);
+  const stale = relayFreshness(newest, now, RELAY_STALENESS_THRESHOLD_DAYS) === "degraded";
 
   // XM publishes daily energy only, so the day is flat. Until 2026-12-24 this
   // served a twelve-month mean times an assumed season: 527 GWh for 30 days in
@@ -197,7 +198,7 @@ async function run({
       `Measured spill of the 30 days to ${newest}: ${(dailyGwh * WINDOW_DAYS).toFixed(0)} GWh, ` +
       `or ${dailyGwh.toFixed(1)} GWh a day. The last day with spill was ${lastWet}. ` +
       `The day is flat, because XM gives daily energy only. T1b, ±50% envelope.`,
-    ...(live && dailyGwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),
+    ...(live && !stale && dailyGwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),
   };
   // Override T3-modelled → T1b: this loader is set up as a direct live source
   // (XM API primary, CSV relay fallback) rather than a purely static model.
@@ -205,7 +206,6 @@ async function run({
 
   // stampLive() in withFallback keeps a status set here. The relay's copy is not
   // a live reading, and a dry month in it can be a feed that died.
-  const stale = relayFreshness(newest, now, RELAY_STALENESS_THRESHOLD_DAYS) === "degraded";
   if (stale || (!live && dailyGwh === 0)) result.sourceStatus = "degraded";
   else if (!live) result.sourceStatus = "cached";
 

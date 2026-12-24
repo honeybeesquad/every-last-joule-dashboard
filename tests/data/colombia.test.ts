@@ -136,6 +136,15 @@ describe("colombia loader — live XM API", () => {
       expect(data.wasteStatus).toBeUndefined();
       expect(data.sourceNote).toContain("from the relay's daily copy");
     });
+
+    it("is degraded, not measured, once XM has stopped publishing", async () => {
+      stubXm({ "2026-04-27": 12 }, "2026-05-28");
+      const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(40, 0)) });
+      expect(data.totalTWh).toBe(0);
+      expect(data.sourceStatus).toBe("degraded");
+      expect(data.wasteStatus).toBeUndefined();
+      expect(data.sourceNote).toContain("read live. Measured spill of the 30 days to 2026-05-28");
+    });
   });
 
   it("is degraded when XM stops publishing, though the relay goes on storing dry days", async () => {

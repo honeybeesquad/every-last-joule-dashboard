@@ -160,16 +160,18 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia"]);
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a published reading under its 1 MW floor.
  *
- * A region in LOADER_CHECKED_ZERO needs no generation beside its zero.
+ * A region in LOADER_CHECKED_ZERO needs no generation beside its zero, only a
+ * reading that is not `degraded`.
  */
 export function isPublishedZero(record: {
   regionId?: unknown;
+  sourceStatus?: unknown;
   wasteStatus?: unknown;
   generationBasis?: unknown;
   generationTotalTWh?: unknown;
 }): boolean {
   if (record.wasteStatus !== "measured-zero") return false;
-  if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return true;
+  if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return record.sourceStatus !== "degraded";
   return (
     record.generationBasis === "measured-independent" &&
     typeof record.generationTotalTWh === "number" &&
