@@ -51,6 +51,8 @@ XM's answer can also be old. On 1 August 2026 a build got a series that ended on
 
 XM does not say when it last updated the spill series, so for a while a series that has stopped looks the same as a dry spell. A month with no spill counts as measured only while XM still lists the last wet day on record, and only for 40 days after that day: the longest dry spell since mid-2020 (28 December 2020 to 5 February 2021). Then it reads `degraded`, until someone has looked. Two spells before that ran for 80 and 109 days, so a longer one can be real.
 
+Because of those checks, `npm run validate` and the production health check accept a `measured-zero` from this loader without an entry on the zero allowlist (`LOADER_CHECKED_ZERO` in `scripts/lib/zero-allowlist.ts`). A `degraded` zero still counts as a fault.
+
 The relay cannot tell a dry day from a late one. It read each day once, on the next afternoon: since May 2026, 3 of the 23 days between two days of more than 5 GWh read zero; in the series fetched long after the fact, 3 of 1,295 are missing. A figure from its copy can run a little low, and a dry month there reads `degraded`. Since 2026-12-24 `scripts/relay/colombia-vertimientos-fetch.sh` asks again for the zero days of the last two weeks, once it is copied to the host that runs it (`docs/ops/abed-capture-service.md`).
 
 ## Links

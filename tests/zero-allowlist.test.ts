@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import {
+  LOADER_CHECKED_ZERO,
   ZERO_ALLOWLIST,
   zeroAllowlistIds,
   expiredZeroAllowlistEntries,
@@ -84,5 +86,17 @@ describe("isPublishedZero", () => {
     expect(isPublishedZero({ ...basin, generationBasis: "derived-from-generation" })).toBe(false);
     expect(isPublishedZero({ ...basin, wasteStatus: "measured" })).toBe(false);
     expect(isPublishedZero({})).toBe(false);
+  });
+
+  it("takes the word of a loader that checks for a stopped feed itself, and only its measured zero", () => {
+    expect(isPublishedZero({ regionId: "colombia", wasteStatus: "measured-zero" })).toBe(true);
+    // How a dry month reads when the feed may have stopped.
+    expect(isPublishedZero({ regionId: "colombia" })).toBe(false);
+    expect(isPublishedZero({ regionId: "poland-solar", wasteStatus: "measured-zero" })).toBe(false);
+  });
+
+  it("has the list of those loaders in the health check too", () => {
+    const [, list] = readFileSync(".github/workflows/health-check.yml", "utf8").match(/LOADER_CHECKED_ZERO = \{(.*)\}/)!;
+    expect(list.split(",").map((id) => id.trim().replaceAll('"', ""))).toEqual([...LOADER_CHECKED_ZERO]);
   });
 });
