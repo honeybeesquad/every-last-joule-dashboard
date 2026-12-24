@@ -15,6 +15,9 @@
 #     it failed on; the 2026-07-27 tunnel outage cost 21 days that way.
 #   * Writes straight into the relay repo checkout and pushes, rather than
 #     staging in a separate data dir first.
+#   * RE-ASKS for the zero days of the last RECHECK_DAYS rows (2026-12-24). XM
+#     lists only the days that had spill, so a day it has not published yet
+#     looks dry, and a dry day was never fetched again.
 #
 # Egress: needs the elj-co WireGuard tunnel. That tunnel is a NordVPN NordLynx
 # key extraction and dies whenever Nord rotates it - see
@@ -27,6 +30,7 @@ CSV="$RELAY_REPO/colombia-vertimientos-daily.csv"
 LOG="$HOME/elj-relay/colombia-$(date +%Y-%m).log"
 DEPLOY_KEY="$HOME/.ssh/elj-relay-deploy"
 MAX_BACKFILL_DAYS=60
+RECHECK_DAYS="${RECHECK_DAYS:-14}"
 FALLBACK_IPS="190.90.250.249 191.97.49.119 179.1.12.119 179.1.5.120"
 
 mkdir -p "$(dirname "$LOG")"
@@ -56,6 +60,30 @@ relay_sync || { log "ERROR: could not put the relay clone back on main"; exit 1;
 
 [ -f "$CSV" ] || echo "date,gwh,fetched_at_utc,note" > "$CSV"
 
+# One day's spill in GWh, or nothing when XM refuses the request (-f: an HTTP
+# error must not read as a dry day) or the answer is not JSON.
+fetch_gwh() {
+  curl -sf -X POST -H "Content-Type: application/json" --max-time 60 \
+    --resolve "servapibi.xm.com.co:443:$IP" \
+    -d "{\"MetricId\":\"VertEner\",\"StartDate\":\"$1\",\"EndDate\":\"$1\",\"Entity\":\"Sistema\"}" \
+    "https://servapibi.xm.com.co/daily" | python3 -c "
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+total = 0.0
+for it in data.get('Items', []):
+    for ent in it.get('DailyEntities', []):
+        v = ent.get('Value')
+        if v is not None:
+            total += float(v)
+print(f'{total / 1_000_000.0:.4f}')
+" 2>/dev/null
+}
+
+RECHECK=$(tail -n "$RECHECK_DAYS" "$CSV" | awk -F, '$2 ~ /^0(\.0*)?$/ { print $1 }')
+
 LAST=$(tail -1 "$CSV" | cut -d, -f1)
 case "$LAST" in
   ????-??-??) START=$(date -d "$LAST +1 day" +%F) ;;
@@ -79,33 +107,9 @@ while [ "$(date -d "$DAY" +%s)" -le "$(date -d "$END" +%s)" ]; do
     DAY=$(date -d "$DAY +1 day" +%F); continue
   fi
 
-  RESPONSE=$(curl -s -X POST -H "Content-Type: application/json" --max-time 60 \
-    --resolve "servapibi.xm.com.co:443:$IP" \
-    -d "{\"MetricId\":\"VertEner\",\"StartDate\":\"$DAY\",\"EndDate\":\"$DAY\",\"Entity\":\"Sistema\"}" \
-    "https://servapibi.xm.com.co/daily")
-
-  if [ -z "$RESPONSE" ]; then
-    log "ERROR: empty response for $DAY - stopping (tunnel or XM problem)"
-    break
-  fi
-
-  GWH=$(printf '%s' "$RESPONSE" | python3 -c "
-import json, sys
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-total = 0.0
-for it in data.get('Items', []):
-    for ent in it.get('DailyEntities', []):
-        v = ent.get('Value')
-        if v is not None:
-            total += float(v)
-print(f'{total / 1_000_000.0:.4f}')
-" 2>/dev/null)
-
-  if [ -z "${GWH:-}" ]; then
-    log "ERROR: could not parse response for $DAY - stopping"
+  GWH=$(fetch_gwh "$DAY")
+  if [ -z "$GWH" ]; then
+    log "ERROR: no usable answer for $DAY - stopping (tunnel or XM problem)"
     break
   fi
 
@@ -119,10 +123,23 @@ if [ "$APPENDED" -eq 0 ]; then
   log "nothing new to append"
 fi
 
+CORRECTED=0
+for DAY in $RECHECK; do
+  GWH=$(fetch_gwh "$DAY")
+  if [ -z "$GWH" ]; then
+    log "WARN: no usable answer when re-asking for $DAY - leaving the rest"
+    break
+  fi
+  [ "$GWH" = "0.0000" ] && continue
+  sed -i "s/^$DAY,.*/$DAY,$GWH,$(date -u +%Y-%m-%dT%H:%M:%SZ),live/" "$CSV"
+  log "CORRECTED $DAY,0 -> $GWH"
+  CORRECTED=$((CORRECTED + 1))
+done
+
 # Push even with nothing appended: an earlier failed push may have left commits.
-if relay_commit_push "data: Colombia vertimientos push $(date -u +%F) - $APPENDED row(s), through $END" \
+if relay_commit_push "data: Colombia vertimientos push $(date -u +%F) - $APPENDED row(s), $CORRECTED corrected, through $END" \
      colombia-vertimientos-daily.csv; then
-  echo "OK: $APPENDED new row(s) through $END"
+  echo "OK: $APPENDED new row(s), $CORRECTED corrected, through $END"
 else
   exit 1
 fi

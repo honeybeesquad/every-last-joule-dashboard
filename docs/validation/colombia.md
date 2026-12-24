@@ -1,6 +1,6 @@
 # Validation — Colombia (`colombia`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -37,13 +37,15 @@ Since 2026-12-24 the region serves XM's measured spill for the last 30 days. Bef
 
 ## Known limitations
 
-The Colombian SIN is hydro-dominant (~60–70% of generation in normal years). Reservoir-overflow spillage (`vertimientos hidráulicos`) is the dominant "wasted potential renewable energy" mechanism and is conceptually identical to the spillage already modelled for Iceland (5.3 TWh/yr) and Sichuan (30 TWh/yr). VRE (solar / wind) curtailment in Colombia is currently negligible (<1%) per UPME / SER Colombia analyses — most "missing" La Guajira renewable generation is structural (transmission projects delayed) rather than operational spillage.
+The Colombian SIN is hydro-dominant (~60–70% of generation in normal years). Reservoir-overflow spillage (`vertimientos hidráulicos`) is the dominant "wasted potential renewable energy" mechanism and is conceptually identical to the spillage already modelled for Iceland (2.5 TWh/yr) and Sichuan (30 TWh/yr). VRE (solar / wind) curtailment in Colombia is currently negligible (<1%) per UPME / SER Colombia analyses — most "missing" La Guajira renewable generation is structural (transmission projects delayed) rather than operational spillage.
 
 The XM SinerGox API is geoblocked outside Colombia, but is **otherwise fully open** (no auth, no rate-limit observed, structured JSON, POST body only). The loader tries the live API first; from Vercel/CI it fails and falls back to the Britta-committed CSV. When the build environment has Colombian egress (e.g. Britta with `elj-co` WireGuard up), the live path activates transparently. Reclassified from T1a to T1b on 2026-05-02 because the ENSO-cycle range (0.53–13.12 TWh/yr) exceeds the T1a ±15% fallback envelope and the ±50% T1b empirical band is the honest representation for a hydro-dominant grid with inter-annual ENSO swings.
 
 The 2026-05-08 PR fixed two bugs in the loader's live path that had previously made it always fail-and-fallback (independent of geoblock): (1) the `XmDailyItem` interface assumed an `Values: Record<string, number>` field, but the actual API response uses `DailyEntities: Array<{Id, Value}>` with `Value` as a kWh string; (2) the loader requested all 365 days in a single call, but the API rejects windows >30 days with HTTP 400. The live path now uses 30-day chunks and parses `DailyEntities` correctly. From Britta with `elj-co` up, both the live API path and the relay-CSV path are now usable; production continues to read from the CSV (the relay's output) as the source-of-truth.
 
 XM publishes the spill as energy per day, so every hour of the day shows the same figure. The figure covers all spill, including water that the turbines had no capacity to use. In a dry season the 30 days can be zero. The record then says that the zero was measured.
+
+XM lists only the days that had spill, so a day it has not published yet looks dry. The relay read each day once, on the next afternoon. Since May 2026, 3 of the 23 days between two days of more than 5 GWh read zero; in the series fetched long after the fact, 3 of 1,295 are missing. So the served figure may run a little low. Since 2026-12-24 `scripts/relay/colombia-vertimientos-fetch.sh` asks again for the zero days of the last two weeks, once it is copied to the host that runs it (`docs/ops/abed-capture-service.md`).
 
 ## Links
 

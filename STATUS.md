@@ -7,7 +7,7 @@
 
 **#PR_NUMBER.** No tier or golden-count change. This takes about 1.3 TWh off a 30-day global total of about 33. The owner signed it off on 2026-12-24. Sizes are for the 30 days to 22-24 December, worked out from production's own records.
 
-- **Colombia, 527 to 84 GWh.** The loader holds the spill XM measured each day, but served a twelve-month mean times an assumed season. It now serves the measured 30 days, and says measured zero when XM reports none. The day is flat, because XM gives daily energy only.
+- **Colombia, 527 to 84 GWh.** The loader holds the spill XM measured each day, but served a twelve-month mean times an assumed season. It now serves the measured 30 days, and says measured zero when XM reports none. The day is flat, because XM gives daily energy only. The figure may run a little low: the relay read each day once, on the next afternoon, and a day XM had not published yet was stored as dry. The relay script now asks again for two weeks. **It has to be copied to abed** (`docs/ops/abed-capture-service.md`), with one run to correct the rows since May.
 - **MISO, 797 to 368 GWh.** 8% of wind and 4% of solar gave 8.4 TWh for 2024, against the market monitor's 5.5. The rates now come from the monitor's last four quarterly reports, each applied to its own months: 2.5% to 5.8% of wind, 1.0% to 2.6% of solar.
 - **ERCOT, 798 to 752 GWh.** 6.15% of wind and 4% of solar become the market monitor's 2025 figures, 4.7% and 6%. Wind falls and solar rises. The 66/34 split between West and East is still illustrative.
 - **New York, 23 to 9 GWh.** 3% of wind and 2% of solar become NYISO's 2025 figures, 1.1% and 2.1%. Zones D and E get 34% of the wind curtailment, not 75%.

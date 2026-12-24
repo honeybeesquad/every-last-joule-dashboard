@@ -62,12 +62,12 @@ function xmRowToCsv(it: XmDailyItem): CsvRow | null {
   return { date, gwh: kwh / 1_000_000 };
 }
 
-async function fetchXmLast365Days(): Promise<CsvRow[]> {
+async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
   // XM's /daily endpoint rejects requests spanning more than ~30 days with
   // HTTP 400. Fetch in 12 contiguous 30-day chunks and merge.
-  const end = new Date();
   const all: CsvRow[] = [];
   const seen = new Set<string>();
+  const answered = new Set<string>();
   for (let chunkOffsetDays = 0; chunkOffsetDays < 365; chunkOffsetDays += 30) {
     const chunkEnd = new Date(end.getTime() - chunkOffsetDays * 24 * 3600 * 1000);
     const chunkStart = new Date(chunkEnd.getTime() - 30 * 24 * 3600 * 1000);
@@ -89,7 +89,11 @@ async function fetchXmLast365Days(): Promise<CsvRow[]> {
     } catch {
       continue;
     }
-    for (const item of resp?.Items ?? []) {
+    if (!resp?.Items) continue;
+    for (let day = chunkStart.getTime(); day <= chunkEnd.getTime(); day += 24 * 3600 * 1000) {
+      answered.add(isoDate(new Date(day)));
+    }
+    for (const item of resp.Items) {
       const row = xmRowToCsv(item);
       if (!row || seen.has(row.date)) continue;
       seen.add(row.date);
@@ -97,6 +101,13 @@ async function fetchXmLast365Days(): Promise<CsvRow[]> {
     }
   }
   if (all.length === 0) throw new Error("XM API returned no valid VertEner rows");
+  // XM lists only the days that had spill: the listed days of 2020 to 2024 add
+  // up to its own monthly totals. So a day it answered for and did not list is
+  // zero. A day after the newest one listed may not be published yet.
+  const newest = all.reduce((max, r) => (r.date > max ? r.date : max), "");
+  for (const date of answered) {
+    if (date < newest && !seen.has(date)) all.push({ date, gwh: 0 });
+  }
   return all.sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -109,10 +120,10 @@ function newestDate(rows: CsvRow[]): string {
   return rows.at(-1)?.date ?? "unknown";
 }
 
-/** Mean daily spill over the days on record in the `days` days up to the newest one. */
-function meanDailyGwh(rows: CsvRow[], days: number): { gwh: number; onRecord: number } {
+/** Mean daily spill over the days on record in the WINDOW_DAYS up to the newest one. */
+function meanDailyGwh(rows: CsvRow[]): { gwh: number; onRecord: number } {
   const newest = Date.parse(newestDate(rows));
-  const window = rows.filter((r) => Date.parse(r.date) > newest - days * 86_400_000);
+  const window = rows.filter((r) => Date.parse(r.date) > newest - WINDOW_DAYS * 86_400_000);
   return { gwh: window.reduce((sum, r) => sum + r.gwh, 0) / window.length, onRecord: window.length };
 }
 
@@ -142,7 +153,7 @@ async function run({
       // silently overrode fresher relay data and pinned the region to
       // `degraded` with lastSuccessAt 2026-04-03. Freshness now decides, not
       // reachability: live has to be at least as recent as the CSV to win.
-      const live = await fetchXmLast365Days();
+      const live = await fetchXmLast365Days(now);
       if (newestDate(live) >= newestDate(csv)) {
         rows = live;
         sourceDetail = `XM SinerGox API live (${live.length} days, latest: ${newestDate(live)})`;
@@ -163,11 +174,10 @@ async function run({
   }
 
   const latestDate = newestDate(rows);
-  const month = meanDailyGwh(rows, WINDOW_DAYS);
+  const month = meanDailyGwh(rows);
   if (month.onRecord < MIN_WINDOW_DAYS) {
     throw new Error(`only ${month.onRecord} of the ${WINDOW_DAYS} days to ${latestDate} are on record`);
   }
-  const year = meanDailyGwh(rows, 365);
 
   // XM publishes daily energy only, so the day is flat. Until 2026-12-24 this
   // served a twelve-month mean times an assumed season: 527 GWh for 30 days in
@@ -185,7 +195,7 @@ async function run({
       `XM SinerGox API (servapibi.xm.com.co/daily, MetricId=VertEner, Entity=Sistema). ` +
       `${sourceDetail}. ` +
       `Measured spill of the 30 days to ${latestDate}: ${(month.gwh * WINDOW_DAYS).toFixed(0)} GWh, ` +
-      `or ${month.gwh.toFixed(1)} GWh a day. The last 12 months averaged ${year.gwh.toFixed(1)} GWh a day. ` +
+      `or ${month.gwh.toFixed(1)} GWh a day. ` +
       `The day is flat, because XM gives daily energy only. T1b, ±50% envelope.`,
     // Rows of zero, not missing rows: XM reported no spill.
     ...(month.gwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),

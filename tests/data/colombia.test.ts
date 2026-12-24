@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { runColombia } from "../../src/data/colombia.json";
 
 const dir = mkdtempSync(join(tmpdir(), "colombia-"));
@@ -28,7 +28,6 @@ describe("colombia loader", () => {
     const data = await run(relayCsv("2026-06-05", [...days(335, 40), ...days(15, 0), ...days(15, 6)]));
     expect(data.totalTWh).toBeCloseTo(0.09, 10);
     expect(data.sourceNote).toContain("Measured spill of the 30 days to 2026-06-05: 90 GWh, or 3.0 GWh a day.");
-    expect(data.sourceNote).toContain("The last 12 months averaged 37.0 GWh a day.");
     expect(data.lastUpdated).toBe("2026-06-05");
   });
 
@@ -67,6 +66,42 @@ describe("colombia loader", () => {
     const [header, first] = readFileSync("data/historical/colombia-vertimientos-daily.csv", "utf8").split("\n");
     expect(header).toMatch(/^date,gwh,/);
     expect(first).toMatch(/^\d{4}-\d{2}-\d{2},\d+(\.\d+)?,/);
+  });
+});
+
+describe("colombia loader — live XM API", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** XM's answer to a /daily request: the listed days only, in kWh. No Items before `from`. */
+  function stubXm(spill: Record<string, number>, from = "2020-01-01") {
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      const { StartDate, EndDate } = JSON.parse(String(init.body));
+      if (StartDate < from) return new Response("{}", { status: 200 });
+      const Items = Object.entries(spill)
+        .filter(([date]) => date >= StartDate && date <= EndDate)
+        .map(([Date, gwh]) => ({ Date, DailyEntities: [{ Id: "Sistema", Value: String(gwh * 1e6) }] }));
+      return new Response(JSON.stringify({ Items }), { status: 200 });
+    });
+  }
+  const now = new Date("2026-06-07T12:00:00Z");
+
+  it("counts a day XM answered for and did not list as dry", async () => {
+    // Four listed days in the 30 to 5 June, as fresh as the relay file, which holds the same month.
+    stubXm({ "2026-05-10": 6, "2026-05-20": 3, "2026-06-04": 9, "2026-06-05": 12 });
+    const csvPath = relayCsv("2026-06-05", days(30, 1));
+    const data = await runColombia({ now, csvPath });
+    expect(data.sourceNote).toContain("XM SinerGox API live");
+    expect(data.lastUpdated).toBe("2026-06-05");
+    expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.wasteStatus).toBeUndefined();
+  });
+
+  it("does not count the days of an unanswered request as dry", async () => {
+    // Only the newest request, from 8 May, is answered.
+    stubXm({ "2026-05-08": 6, "2026-05-20": 6 }, "2026-05-08");
+    await expect(runColombia({ now, csvPath: relayCsv("2026-05-20", days(30, 1)) })).rejects.toThrow(
+      "only 13 of the 30 days to 2026-05-20 are on record",
+    );
   });
 });
 
