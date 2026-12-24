@@ -91,12 +91,39 @@ const GROUP_OF_BASIN = new Map<string, Group>(
   BASIN_REGION_IDS.flatMap((id) => BASINS[id].basins.map((basin) => [basin, id] as [string, Group])),
 );
 
-/** For a basin ONS adds later (two since 2015): the region that covers most of its subsystem. */
-const GROUP_OF_SUBSYSTEM: Record<string, Group> = {
-  N: "brazil-tocantins-hydro",
-  NE: "brazil-sao-francisco-hydro",
-  SE: "brazil-upper-parana-hydro",
-  S: "brazil-south-hydro",
+/**
+ * The plants that gave at least 5% of their region's usable spill from 2018 to
+ * 2026, by ONS code (`cod_usina`). A region without one of them is not
+ * complete, however well the others report. In those nine years none was out of
+ * the file for more than a week.
+ */
+export const MAIN_PLANTS: Record<Group, Record<string, string>> = {
+  "brazil-madeira-hydro": { 285: "JIRAU", 287: "SANTO ANTONIO", 310: "DARDANELOS" },
+  "brazil-teles-pires-hydro": { 229: "TELES PIRES", 230: "SAO MANOEL", 227: "SINOP" },
+  "brazil-xingu-hydro": { 288: "BELO MONTE" },
+  "brazil-lower-amazon-hydro": {
+    286: "STO ANTONIO DO JARI", 204: "CACHOEIRA CALDEIRAO", 284: "FERREIRA GOMES", 280: "COARACY NUNES",
+  },
+  "brazil-tocantins-hydro": { 275: "TUCURUI", 267: "ESTREITO" },
+  "brazil-sao-francisco-hydro": {
+    178: "XINGO", 174: "P. AFONSO 1,2,3", 172: "LUIZ GONZAGA", 169: "SOBRADINHO", 173: "APOLONIO SALES",
+    190: "BOA ESPERANÇA",
+  },
+  "brazil-east-hydro": {
+    154: "ITAPEBI", 143: "AIMORES", 130: "ILHA POMBOS", 141: "BAGUARI", 193: "SA CARVALHO", 144: "MASCARENHAS",
+  },
+  "brazil-upper-parana-hydro": {
+    45: "JUPIA", 34: "I. SOLTEIRA", 281: "PONTE DE PEDRA", 57: "GOV JAYME CANET JR", 17: "MARIMBONDO",
+    18: "A. VERMELHA",
+  },
+  "brazil-iguacu-hydro": {
+    74: "G. B. MUNHOZ", 82: "SALTO CAXIAS", 77: "SALTO SANTIAGO", 76: "SEGREDO", 78: "SALTO OSORIO",
+    83: "BAIXO IGUACU",
+  },
+  "brazil-south-hydro": {
+    103: "FOZ CHAPECO", 92: "ITÁ", 90: "CAMPOS NOVOS", 91: "MACHADINHO", 86: "BARRA GRANDE",
+  },
+  itaipu: { 66: "ITAIPU" },
 };
 
 /** The 1973 treaty divides Itaipu's output equally between Brazil and Paraguay (article XIII). */
@@ -105,10 +132,16 @@ const ITAIPU_SHARE = 0.5;
 const plain = (name: string): string =>
   name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
 
-function groupOf(subsystem: string, basin: string, plant: string): Group {
+/**
+ * A basin that is not in BASINS stops the loader until someone adds it. It may
+ * be a new name for one of them, and its plants would then move to another
+ * region or be counted twice. ONS has added two basins since 2015 and renamed
+ * none.
+ */
+function groupOf(basin: string, plant: string): Group {
   if (plain(plant).includes("ITAIPU")) return "itaipu";
-  const group = GROUP_OF_BASIN.get(plain(basin)) ?? GROUP_OF_SUBSYSTEM[plain(subsystem)];
-  if (!group) throw new Error(`ONS hydro: no region for basin "${basin}" in subsystem "${subsystem}"`);
+  const group = GROUP_OF_BASIN.get(plain(basin));
+  if (!group) throw new Error(`ONS hydro: basin "${basin}" (plant "${plant}") is not in BASINS`);
   return group;
 }
 
@@ -125,11 +158,9 @@ export interface PlantHour extends HydroHour {
   /** ONS's number for the plant (`cod_usina`), which a change of name leaves alone. */
   code: string;
   plant: string;
-  basin: string;
 }
 
 const COLUMNS = {
-  subsystem: "id_subsistema",
   basin: "nom_bacia",
   plant: "nom_reservatorio",
   code: "cod_usina",
@@ -175,16 +206,15 @@ export function parseOnsHydroCsv(csv: string): Record<Group, PlantHour[]> {
     if (utcTimestamp === undefined) times.set(local, (utcTimestamp = utcHour(local)));
     if (utcTimestamp === null) continue;
 
-    const [subsystem, basin, plant] = [cells[at.subsystem], cells[at.basin], cells[at.plant]];
-    const place = `${subsystem};${basin};${plant}`;
+    const [basin, plant] = [cells[at.basin], cells[at.plant]];
+    const place = `${basin};${plant}`;
     let group = groups.get(place);
-    if (group === undefined) groups.set(place, (group = groupOf(subsystem, basin, plant)));
+    if (group === undefined) groups.set(place, (group = groupOf(basin, plant)));
 
     rows[group].push({
       utcTimestamp,
       code: cells[at.code],
       plant,
-      basin,
       spillMw: Math.max(0, spillMw),
       generationMw: Math.max(0, generationMw),
     });
@@ -229,16 +259,18 @@ interface Coverage {
   hiddenShare: number;
   /** The plants whose gaps may hide some. */
   gapsAt: string[];
+  /** Main plants with no row in the window. */
+  absent: string[];
 }
 
 /**
  * How complete a window is. Every plant in it is expected in every hour, and
  * an hour without a row may hide that plant's own average spill. That goes for
  * the hours before a plant's first row too, because a plant can join the file
- * long after it started running. One with no row in the whole window has left
- * the file and is not expected.
+ * long after it started running. One with no row in the whole window is missed
+ * only if it is a main plant: three small ones without usable spill come and go.
  */
-function coverage(rows: PlantHour[]): Coverage {
+function coverage(rows: PlantHour[], mainPlants: Record<string, string>): Coverage {
   const plants = new Map<string, { plant: string; hours: number; spillMwh: number }>();
   for (const { code, plant, spillMw } of rows) {
     const { hours, spillMwh } = plants.get(code) ?? { hours: 0, spillMwh: 0 };
@@ -255,12 +287,27 @@ function coverage(rows: PlantHour[]): Coverage {
       gapsAt.push(plant);
     }
   }
-  return { plants: plants.size, hiddenShare: hiddenMwh > 0 ? hiddenMwh / (publishedMwh + hiddenMwh) : 0, gapsAt };
+  return {
+    plants: plants.size,
+    hiddenShare: hiddenMwh > 0 ? hiddenMwh / (publishedMwh + hiddenMwh) : 0,
+    gapsAt,
+    absent: Object.entries(mainPlants).filter(([code]) => !plants.has(code)).map(([, plant]) => plant),
+  };
 }
 
-const gapNote = ({ hiddenShare, gapsAt }: Coverage): string =>
-  `The ONS file has hours missing for ${gapsAt.length > 3 ? `${gapsAt.length} plants` : gapsAt.join(", ")}, ` +
-  `which may hide about ${Math.round(hiddenShare * 100)}% of the spill. They are not filled in.`;
+/** What the window lacks, for `sourceNote`. Empty when it is complete. */
+function gapNote({ hiddenShare, gapsAt, absent }: Coverage): string {
+  const list = (plants: string[]): string => (plants.length > 3 ? `${plants.length} plants` : plants.join(", "));
+  const notes: string[] = [];
+  if (absent.length) notes.push(`The ONS file has no hours for ${list(absent)}, so spill there is not counted.`);
+  if (hiddenShare > MAX_HIDDEN_SHARE) {
+    notes.push(
+      `The ONS file has hours missing for ${list(gapsAt)}, which may hide about ${Math.round(hiddenShare * 100)}% ` +
+        `of the spill. They are not filled in.`,
+    );
+  }
+  return notes.join(" ");
+}
 
 function toRegion(
   regionId: BrazilHydroRegionId,
@@ -277,7 +324,7 @@ function toRegion(
   const totalTWh = totalTWh30d(spill);
   const newestHour = hours[hours.length - 1].utcTimestamp;
   const onTime = relayFreshness(newestHour, now, PUBLICATION_LAG_DAYS) === "live";
-  const complete = covered.hiddenShare <= MAX_HIDDEN_SHARE;
+  const gaps = gapNote(covered);
   return {
     regionId,
     profile: timeOfDayAverageGW(spill),
@@ -287,8 +334,8 @@ function toRegion(
     lastUpdated: newestHour,
     // A file that has stopped growing still downloads, so then the age shown is the data's.
     lastSuccessAt: onTime ? now.toISOString() : newestHour,
-    sourceNote: complete ? sourceNote : `${sourceNote} ${gapNote(covered)}`,
-    sourceStatus: onTime && complete ? "live" : "degraded",
+    sourceNote: gaps ? `${sourceNote} ${gaps}` : sourceNote,
+    sourceStatus: onTime && !gaps ? "live" : "degraded",
     wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
     generationProfile: timeOfDayAverageGW(generation),
     generationTotalTWh: totalTWh30d(generation),
@@ -321,38 +368,30 @@ function keepLastGood(
  * The trailing 30 days of every region from the parsed files, oldest first.
  *
  * Each region stands alone. One with fewer than MIN_HOURS hours keeps its last
- * good record, and one whose gaps may hide more than MAX_HIDDEN_SHARE of its
- * spill is published as `degraded`, with a note that names the plants.
+ * good record. One that lacks a main plant, or whose gaps may hide more than
+ * MAX_HIDDEN_SHARE of its spill, is published as `degraded` with a note that
+ * names the plants.
  *
- * Throws, so that the whole last good snapshot is served, when
- * - a region has stopped reporting while the files name a basin this loader
- *   does not know. ONS has not renamed a basin since 2015, but if it does, the
- *   plants are filed under another region and would be counted twice;
- * - every region is short; or
- * - no plant in the country spilled anything. A basin or the Itaipu half can be
- *   at zero for months; the whole country never has been (the lowest month
- *   since 2018 is 0.10 TWh, August 2020), so that is a feed writing zeros.
+ * Throws, so that the whole last good snapshot is served, when every region is
+ * short or no plant in the country spilled anything. A basin or the Itaipu half
+ * can be at zero for months; the whole country never has been (the lowest month
+ * since 2018 is 0.10 TWh, August 2020), so that is a feed writing zeros.
  */
 export function buildBrazilHydroRegions(
   files: Array<Record<Group, PlantHour[]>>,
-  now = new Date(),
-  lastGood: Record<string, RegionData> = {},
+  {
+    now = new Date(),
+    lastGood = {},
+    mainPlants = MAIN_PLANTS,
+  }: { now?: Date; lastGood?: Record<string, RegionData>; mainPlants?: typeof MAIN_PLANTS } = {},
 ): Record<BrazilHydroRegionId, RegionData> {
   const windows = Object.fromEntries(
     GROUPS.map((group) => {
       const rows = trailingDays(files.flatMap((file) => file[group]), WINDOW_DAYS);
-      return [group, { hours: sumByHour(rows), covered: coverage(rows) }];
+      return [group, { hours: sumByHour(rows), covered: coverage(rows, mainPlants[group]) }];
     }),
   ) as Record<Group, { hours: HydroHour[]; covered: Coverage }>;
 
-  const newestHour = (group: Group): string => windows[group].hours.at(-1)?.utcTimestamp ?? "";
-  const newest = GROUPS.map(newestHour).reduce((a, b) => (a > b ? a : b));
-  const stopped = GROUPS.filter((group) => newestHour(group) < newest);
-  const basins = new Set(files.flatMap((file) => GROUPS.flatMap((group) => file[group].map((row) => row.basin))));
-  const unknown = [...basins].filter((basin) => !GROUP_OF_BASIN.has(plain(basin)));
-  if (stopped.length && unknown.length) {
-    throw new Error(`ONS hydro: ONS may have renamed a basin: ${stopped.join(", ")} stopped, and ${unknown.join(", ")} is new`);
-  }
   if (GROUPS.every((group) => windows[group].hours.length < MIN_HOURS)) {
     throw new Error(`ONS hydro: every region has under ${MIN_HOURS} hours in the last ${WINDOW_DAYS} days`);
   }
@@ -409,7 +448,7 @@ const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
     }
     files.push(parseOnsHydroCsv(csv));
   }
-  return buildBrazilHydroRegions(files, now, readLastGood());
+  return buildBrazilHydroRegions(files, { now, lastGood: readLastGood() });
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
