@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 561,
-  "docsCitingBadConversionCheck": 7,
-  "docsNotCiting": 554,
-  "pctCited": 1.25,
+  "totalValidationDocs": 572,
+  "docsCitingBadConversionCheck": 19,
+  "docsNotCiting": 553,
+  "pctCited": 3.32,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -342,6 +342,13 @@
       "matchedPatterns": []
     },
     {
+      "file": "brazil-east-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "brazil-go-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -350,6 +357,34 @@
       "file": "brazil-go-wind.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "brazil-iguacu-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-itaipu-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-lower-amazon-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-madeira-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "brazil-maranhao-solar.md",
@@ -457,6 +492,20 @@
       "matchedPatterns": []
     },
     {
+      "file": "brazil-sao-francisco-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-south-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "brazil-sp-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -465,6 +514,34 @@
       "file": "brazil-sp-wind.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "brazil-teles-pires-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-tocantins-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-upper-parana-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "brazil-xingu-hydro.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "british-columbia.md",
@@ -2145,8 +2222,10 @@
     },
     {
       "file": "paraguay.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "peru-hydro.md",

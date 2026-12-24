@@ -170,6 +170,9 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
             : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
+  if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {
+    return { collectStatus: "live-tso", loaderKey: "brazil-hydro", wasteStatus: "measured", notes: "ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay." };
+  }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };
   }

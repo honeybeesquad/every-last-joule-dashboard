@@ -88,7 +88,7 @@ describe("curtailmentShare — the gate", () => {
     expect(curtailmentShare(record({ ...base, generationTotalTWh: Number.NaN }))).toBeNull();
   });
 
-  it("withholds rather than reporting >100% when the schema invariant is violated", () => {
+  it("withholds rather than reporting >100% when more was curtailed than generated", () => {
     expect(
       curtailmentShare(
         record({ totalTWh: 9, generationTotalTWh: 4, generationBasis: "measured-independent" }),
@@ -120,6 +120,15 @@ describe("shareUnavailable — every reason is derived from declared fields", ()
   it("names the anchor for an anchor-implied record", () => {
     expect(shareUnavailable(REGION, record({ generationBasis: "anchor-implied" })).code)
       .toBe("anchor-implied");
+  });
+
+  it("says so when a hydro basin spilled more than it generated, rather than blaming a missing feed", () => {
+    const why = shareUnavailable(
+      { ...REGION, kind: "hydro" },
+      record({ totalTWh: 9, generationTotalTWh: 4, generationBasis: "measured-independent" }),
+    );
+    expect(why.code).toBe("exceeds-generation");
+    expect(why.reason).toMatch(/than was generated/);
   });
 
   it("names modelling for an estimated-tier region with no generation", () => {

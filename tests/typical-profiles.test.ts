@@ -42,7 +42,7 @@ describe("typical profiles", () => {
 
   it("builds wind and hydro RegionData payloads with null latest profiles", () => {
     const wind = buildTypicalWindRegion("argentina", 3, 0.5, "test source");
-    const hydro = buildTypicalHydroRegion("paraguay", 10, "test source");
+    const hydro = buildTypicalHydroRegion("china-hunan-hydro", 10, "test source");
     expect(wind.profile).toHaveLength(24);
     expect(hydro.profile).toHaveLength(24);
     expect(wind.latestProfile).toBeNull();
@@ -87,9 +87,9 @@ describe("typical profiles", () => {
       expect(jul).toBeGreaterThan(jan);
     });
 
-    it("Paraguay (SH) factor is > 1 in January and < 1 in July (inverted vs NH)", () => {
-      const jan = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.paraguay, new Date(Date.UTC(2026, 0, 15)));
-      const jul = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.paraguay, new Date(Date.UTC(2026, 6, 15)));
+    it("Peru (SH) factor is > 1 in January and < 1 in July (inverted vs NH)", () => {
+      const jan = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.peru, new Date(Date.UTC(2026, 0, 15)));
+      const jul = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.peru, new Date(Date.UTC(2026, 6, 15)));
       expect(jan).toBeGreaterThan(1);
       expect(jul).toBeLessThan(1);
     });

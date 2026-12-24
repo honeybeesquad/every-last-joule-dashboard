@@ -28,7 +28,10 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *     generation (太陽光/風力発電実績);
  *   - the 10 AEMO per-plant DUIDs — NEMWEB dispatch publishes UIGF (available)
  *     and TOTALCLEARED (dispatched) per unit; curtailment is the shortfall on
- *     SEMIDISPATCHCAP intervals, generation is TOTALCLEARED across all of them.
+ *     SEMIDISPATCHCAP intervals, generation is TOTALCLEARED across all of them;
+ *   - the Brazil hydro basins and the two halves of Itaipu — the same hourly ONS
+ *     row carries usable spill (val_energiavertidaturbinavel) and generation
+ *     (val_geracao) for each plant.
  *
  * Every other region returns `null` and a reason. A region with no share is NOT
  * a region with zero curtailment, and callers must render the two differently.
@@ -38,6 +41,7 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
 export type ShareUnavailableCode =
   | "circular"
   | "anchor-implied"
+  | "exceeds-generation"
   | "modelled"
   | "no-generation";
 
@@ -61,6 +65,12 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
     reason:
       "Generation is measured, but the curtailment magnitude is a published annual anchor " +
       "spread across the window, so the ratio is an implied rate rather than an observed share.",
+  },
+  "exceeds-generation": {
+    label: "n/a — above generation",
+    reason:
+      "More was curtailed or spilled in this window than was generated, so the two measured " +
+      "totals are shown without a percentage.",
   },
   modelled: {
     label: "n/a — modelled",
@@ -94,8 +104,9 @@ export function hasIndependentGeneration(data?: RegionData | null): boolean {
  *
  * Returns null (never 0, never NaN) for: a missing record, a basis other than
  * "measured-independent", a missing/zero/negative denominator, and any record
- * violating the schema invariant `generationTotalTWh >= totalTWh`. The last is
- * a data fault rather than a 100%+ share, so it is withheld rather than shown.
+ * with more curtailment than generation. The last is usually a data fault. A
+ * hydro basin can also spill more than it generates (the Xingu did in April and
+ * May 2020), but a share above 100% would mislead either way, so it is withheld.
  */
 export function curtailmentShare(data?: RegionData | null): number | null {
   if (!hasIndependentGeneration(data)) return null;
@@ -116,6 +127,10 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
   const basis: GenerationBasis | undefined = data?.generationBasis;
   if (basis === "derived-from-generation") return describe("circular");
   if (basis === "anchor-implied") return describe("anchor-implied");
+  const { totalTWh = 0, generationTotalTWh = 0 } = data ?? {};
+  if (hasIndependentGeneration(data) && generationTotalTWh > 0 && totalTWh > generationTotalTWh) {
+    return describe("exceeds-generation");
+  }
   // "measured-independent" that still failed the arithmetic above (zero or
   // missing denominator, e.g. a last-good snapshot predating the generation
   // columns) reads as a missing feed, which is what it is.

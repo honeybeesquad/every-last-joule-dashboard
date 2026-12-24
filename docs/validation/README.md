@@ -65,6 +65,17 @@ Last generated: 2026-08-20
 | Mato Grosso Solar | live | solar | 0 | [brazil-mt-solar](./brazil-mt-solar.md) |
 | Mato Grosso Wind | live | wind | 0 | [brazil-mt-wind](./brazil-mt-wind.md) |
 | Brazil Other ONS States Solar | live | solar | 0 | [brazil-other-solar](./brazil-other-solar.md) |
+| Madeira Basin Hydro | live | hydro | 0 | [brazil-madeira-hydro](./brazil-madeira-hydro.md) |
+| Teles Pires Hydro | live | hydro | 0 | [brazil-teles-pires-hydro](./brazil-teles-pires-hydro.md) |
+| Xingu Hydro (Belo Monte) | live | hydro | 0 | [brazil-xingu-hydro](./brazil-xingu-hydro.md) |
+| Lower Amazon Hydro | live | hydro | 0 | [brazil-lower-amazon-hydro](./brazil-lower-amazon-hydro.md) |
+| Tocantins Hydro | live | hydro | 0 | [brazil-tocantins-hydro](./brazil-tocantins-hydro.md) |
+| São Francisco Hydro | live | hydro | 0 | [brazil-sao-francisco-hydro](./brazil-sao-francisco-hydro.md) |
+| East Brazil Hydro | live | hydro | 0 | [brazil-east-hydro](./brazil-east-hydro.md) |
+| Upper Paraná Hydro | live | hydro | 0 | [brazil-upper-parana-hydro](./brazil-upper-parana-hydro.md) |
+| Iguaçu Hydro | live | hydro | 0 | [brazil-iguacu-hydro](./brazil-iguacu-hydro.md) |
+| South Brazil Hydro | live | hydro | 0 | [brazil-south-hydro](./brazil-south-hydro.md) |
+| Itaipu Hydro (Brazil half) | live-domestic-anchored | hydro | 0 | [brazil-itaipu-hydro](./brazil-itaipu-hydro.md) |
 | Brazil Other ONS States Wind | live | wind | 0 | [brazil-other-wind](./brazil-other-wind.md) |
 | Paraiba Solar | live | solar | 0 | [brazil-paraiba-solar](./brazil-paraiba-solar.md) |
 | Paraiba Wind | live | wind | 0 | [brazil-paraiba-wind](./brazil-paraiba-wind.md) |
@@ -371,7 +382,7 @@ Last generated: 2026-08-20
 | North Korea | estimated | solar | 0 | [north-korea](./north-korea.md) |
 | Portugal Solar | live | solar | 0 | [portugal-solar](./portugal-solar.md) |
 | Portugal Wind | live | wind | 0 | [portugal-wind](./portugal-wind.md) |
-| Paraguay | estimated | hydro | 0 | [paraguay](./paraguay.md) |
+| Paraguay | live-domestic-anchored | hydro | 0 | [paraguay](./paraguay.md) |
 | Palestine | estimated | solar | 0 | [palestine](./palestine.md) |
 | Romania Solar | live | solar | 0 | [romania-solar](./romania-solar.md) |
 | Romania Wind | live | wind | 0 | [romania-wind](./romania-wind.md) |

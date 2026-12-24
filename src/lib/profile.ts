@@ -62,7 +62,7 @@ export function latestCompleteUtcDayProfileGW(points: CurtailmentPoint[]): numbe
  * append-only relay file must window it first, or the "30-day" total grows with
  * the file. Points with unparseable timestamps are dropped.
  */
-export function trailingDays(points: CurtailmentPoint[], days = 30): CurtailmentPoint[] {
+export function trailingDays<T extends { utcTimestamp: string }>(points: T[], days = 30): T[] {
   let latestMs = -Infinity;
   for (const p of points) {
     const t = Date.parse(p.utcTimestamp);

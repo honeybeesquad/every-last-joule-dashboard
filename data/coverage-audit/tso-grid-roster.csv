@@ -145,6 +145,17 @@ Maranhao Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-maranhao-wind,Existin
 Maranhao Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-maranhao-solar,Existing live waste or Path-B generation×rate.
 Brazil Other ONS States Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-other-wind,Existing live waste or Path-B generation×rate.
 Brazil Other ONS States Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-other-solar,Existing live waste or Path-B generation×rate.
+Madeira Basin Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-madeira-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Teles Pires Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-teles-pires-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Xingu Hydro (Belo Monte),BRA,hydro,live-tso,brazil-hydro,measured,brazil-xingu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Lower Amazon Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-lower-amazon-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Tocantins Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-tocantins-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+São Francisco Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-sao-francisco-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+East Brazil Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-east-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Upper Paraná Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-upper-parana-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Iguaçu Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-iguacu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+South Brazil Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-south-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
+Itaipu Hydro (Brazil half),BRA,hydro,live-tso,brazil-hydro,measured,brazil-itaipu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Norway NO1 Hydro (Oslo),NOR,hydro,live-tso,,legacy-unspecified,norway-no1-hydro,Existing live waste or Path-B generation×rate.
 Norway NO1 Wind (Oslo),NOR,wind,live-tso,,legacy-unspecified,norway-no1-wind,Existing live waste or Path-B generation×rate.
 Norway NO2 Hydro (Kristiansand),NOR,hydro,live-tso,,legacy-unspecified,norway-no2-hydro,Existing live waste or Path-B generation×rate.
@@ -235,7 +246,7 @@ Shanghai,CHN,solar,not-collecting,statics,unpublished,china-shanghai,Country/T3 
 Iceland,ISL,hydro,not-collecting,statics,unpublished,iceland,Country/T3 stub — Ember/IRENA is not TSO collection.
 Argentina,ARG,wind,relay-tso,argentina,unpublished,argentina,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
 Uruguay,URY,wind,live-tso,,legacy-unspecified,uruguay,Existing live waste or Path-B generation×rate.
-Paraguay,PRY,hydro,not-collecting,statics,unpublished,paraguay,Country/T3 stub — Ember/IRENA is not TSO collection.
+Paraguay,PRY,hydro,live-tso,brazil-hydro,measured,paraguay,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Colombia,COL,hydro,live-tso,,legacy-unspecified,colombia,Existing live waste or Path-B generation×rate.
 Colombia Wind,COL,wind,no-public-series,tso-grid-markers,unpublished,colombia-wind,Grid present; no public ops series wired.
 Colombia Solar,COL,solar,not-collecting,statics,unpublished,colombia-solar,Country/T3 stub — Ember/IRENA is not TSO collection.

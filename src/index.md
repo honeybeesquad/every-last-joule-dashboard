@@ -420,6 +420,7 @@ const regionData = {
   "gb-england-wales-wind":  splitRegion(feeds.northSea.wind,  "gb-england-wales-wind",  0.30, "England+Wales share of GB wind curtailment"),
   "gb-england-wales-solar": splitRegion(feeds.northSea.solar, "gb-england-wales-solar", 0.30, "England+Wales share of GB solar curtailment"),
   ...feeds.brazilNE,
+  ...feeds.brazilHydro, // with paraguay, half of Itaipu
   // Norway split (2026-04-24): 5 ENTSO-E bidding zones NO1-NO5. The
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
@@ -437,7 +438,6 @@ const regionData = {
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,
   uruguay: feeds.uruguay,
-  paraguay: feeds.paraguay,
   "mexico-solar": feeds.mexico.solar,
   "mexico-wind": feeds.mexico.wind,
   "japan-chubu":    feeds.japanChubu,
