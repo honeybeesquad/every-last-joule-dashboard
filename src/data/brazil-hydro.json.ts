@@ -1,5 +1,6 @@
 import { pathToFileURL } from "url";
 import { fetchText } from "../lib/fetch.js";
+import { relayFreshness } from "../lib/freshness.js";
 import { localMonthsInWindow } from "../lib/local-days.js";
 import {
   latestCompleteUtcDayProfileGW,
@@ -32,7 +33,12 @@ const MONTHLY_CSV_URL =
 /** ONS stamps and files by Brasília time, which has had no daylight saving since 2019. */
 const ONS_UTC_OFFSET_HOURS = -3;
 const WINDOW_DAYS = 30;
-/** ONS adds each day the evening after it ends, so a month's file can be this late to appear. */
+/**
+ * How late ONS may run before it counts as stalled. It adds each day at about
+ * 22:00 UTC on the next, so the newest hour is normally 20 to 44 hours old.
+ * Within this lag a new month may have no file yet. Past it that file must
+ * load, and a region whose newest hour is older reads `degraded`.
+ */
 const PUBLICATION_LAG_DAYS = 3;
 /** 27.5 of the 30 days: below it, scripts/lib/window-ratio.ts would call the total short. */
 const MIN_HOURS = 660;
@@ -204,21 +210,31 @@ export function onsHydroFiles(now: Date): Array<{ url: string; required: boolean
   }));
 }
 
-function toRegion(regionId: BrazilHydroRegionId, hours: HydroHour[], share: number, sourceNote: string): RegionData {
+function toRegion(
+  regionId: BrazilHydroRegionId,
+  hours: HydroHour[],
+  share: number,
+  sourceNote: string,
+  now: Date,
+): RegionData {
   const series = (mw: (hour: HydroHour) => number): CurtailmentPoint[] =>
     hours.map((hour) => ({ utcTimestamp: hour.utcTimestamp, mw: mw(hour) * share }));
   const spill = series((hour) => hour.spillMw);
   const generation = series((hour) => hour.generationMw);
   const totalTWh = totalTWh30d(spill);
+  const newestHour = hours[hours.length - 1].utcTimestamp;
+  const sourceStatus = relayFreshness(newestHour, now, PUBLICATION_LAG_DAYS);
   return {
     regionId,
     profile: timeOfDayAverageGW(spill),
     latestProfile: latestCompleteUtcDayProfileGW(spill),
     totalTWh,
     peakGW: peakGW(spill),
-    lastUpdated: hours[hours.length - 1].utcTimestamp,
-    lastSuccessAt: new Date().toISOString(),
+    lastUpdated: newestHour,
+    // A file that has stopped growing still downloads, so then the age shown is the data's.
+    lastSuccessAt: sourceStatus === "live" ? now.toISOString() : newestHour,
     sourceNote,
+    sourceStatus,
     wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
     generationProfile: timeOfDayAverageGW(generation),
     generationTotalTWh: totalTWh30d(generation),
@@ -237,7 +253,10 @@ const MEASURE = "ONS hourly spill the turbines could have used (energia vertida 
  * (the lowest month since 2018 is 0.10 TWh, August 2020), so that is a feed
  * writing zeros.
  */
-export function buildBrazilHydroRegions(files: Array<Record<Group, HydroGroup>>): Record<BrazilHydroRegionId, RegionData> {
+export function buildBrazilHydroRegions(
+  files: Array<Record<Group, HydroGroup>>,
+  now = new Date(),
+): Record<BrazilHydroRegionId, RegionData> {
   const windowed = Object.fromEntries(
     GROUPS.map((group) => {
       const hours = trailingDays(files.flatMap((file) => file[group].hours), WINDOW_DAYS);
@@ -259,22 +278,25 @@ export function buildBrazilHydroRegions(files: Array<Record<Group, HydroGroup>>)
       id, windowed[id], 1,
       `${MEASURE}, ${count} ${count === 1 ? "plant" : "plants"} on the ${BASINS[id].rivers}. ` +
         `Water ONS marks as not usable by turbines is left out.`,
+      now,
     );
   }
   const half = `${MEASURE}, measured for the whole plant and split equally, as the 1973 treaty divides its output.`;
   out["brazil-itaipu-hydro"] = toRegion(
-    "brazil-itaipu-hydro", windowed.itaipu, ITAIPU_SHARE, `Brazil's half of Itaipu. ${half}`,
+    "brazil-itaipu-hydro", windowed.itaipu, ITAIPU_SHARE, `Brazil's half of Itaipu. ${half}`, now,
   );
   out.paraguay = toRegion(
     "paraguay", windowed.itaipu, 1 - ITAIPU_SHARE,
     `Paraguay's half of Itaipu. ${half} Yacyretá and Acaray are not in the ONS file, so this is a floor.`,
+    now,
   );
   return out;
 }
 
 const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
+  const now = new Date();
   const files: Array<Record<Group, HydroGroup>> = [];
-  for (const { url, required } of onsHydroFiles(new Date())) {
+  for (const { url, required } of onsHydroFiles(now)) {
     let csv: string;
     try {
       csv = await fetchText(url, required ? {} : { retries: 0 });
@@ -285,15 +307,11 @@ const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
     }
     files.push(parseOnsHydroCsv(csv));
   }
-  return buildBrazilHydroRegions(files);
+  return buildBrazilHydroRegions(files, now);
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const tag = (sourceStatus: "live" | "cached") => (regions: Record<BrazilHydroRegionId, RegionData>) =>
-    Object.fromEntries(
-      Object.entries(regions).map(([id, region]) => [id, { ...region, sourceStatus }]),
-    ) as Record<BrazilHydroRegionId, RegionData>;
-  withFallback("brazil-hydro", run, { regionTier: "live", tagLive: tag("live"), tagCached: tag("cached") })
+  withFallback("brazil-hydro", run, { regionTier: "live" })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("brazil-hydro loader failed", err);

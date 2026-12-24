@@ -163,13 +163,16 @@ jobs:
                       values.extend(v for v in arr if isinstance(v, (int, float)))
               return max(values, default=0)
 
-          def is_published_zero(record):
-              # Same rule as isPublishedZero in scripts/lib/zero-allowlist.ts: the
-              # operator's waste series read zero, and the generation the same feed
-              # publishes for the window is above zero, so the feed is alive.
+          def is_quiet_reading(record):
+              # The operator publishes this waste series, and the generation the same
+              # feed gives for the window is above zero, so the feed is alive and the
+              # reading is low. An exact zero follows isPublishedZero in
+              # scripts/lib/zero-allowlist.ts. A trickle under the 1 MW floor below
+              # counts too: Itaipu gave 1 MWh in April 2025.
               generation = record.get("generationTotalTWh")
+              status = record.get("wasteStatus")
               return (
-                  record.get("wasteStatus") == "measured-zero"
+                  (status == "measured-zero" or (status == "measured" and max_positive_value(record) > 0))
                   and record.get("generationBasis") == "measured-independent"
                   and isinstance(generation, (int, float))
                   and generation > 0
@@ -215,7 +218,7 @@ jobs:
                   if (
                       tier in LIVE_TIERS
                       and region_id not in KNOWN_ZERO_LIVE_ALLOWLIST
-                      and not is_published_zero(record)
+                      and not is_quiet_reading(record)
                       and max_positive_value(record) < 0.001
                   ):
                       zero += 1

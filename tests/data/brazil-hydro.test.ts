@@ -151,6 +151,19 @@ describe("buildBrazilHydroRegions", () => {
     expect(curtailmentShare(xingu)).toBe(0);
   });
 
+  it("reads degraded, and says how old the data is, once ONS is more than three days late", () => {
+    const files = [december(30, () => 100)];
+    const newestHour = "2026-12-23T02:00:00.000Z";
+    const onTime = buildBrazilHydroRegions(files, new Date("2026-12-26T02:00:00Z"));
+    const late = buildBrazilHydroRegions(files, new Date("2026-12-26T03:00:00Z"));
+    for (const region of Object.values(onTime)) {
+      expect(region).toMatchObject({ sourceStatus: "live", lastSuccessAt: "2026-12-26T02:00:00.000Z" });
+    }
+    for (const region of Object.values(late)) {
+      expect(region).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: newestHour, lastUpdated: newestHour });
+    }
+  });
+
   it("stops, so the last good copy is served, on a short window or a country-wide zero", () => {
     expect(() => buildBrazilHydroRegions([december(27, () => 100)])).toThrow(/has 648 hours in the last 30 days, needs 660/);
     expect(() => buildBrazilHydroRegions([december(30, () => 0)])).toThrow(/no spill at any plant/);

@@ -149,7 +149,8 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  *
  * Brazil's hydro basins are why: Itaipu had no usable spill in 75 of the 108
  * months from 2018 to 2026, and an entry would expire in most of them.
- * `.github/workflows/health-check.yml` applies the same rule to production.
+ * `.github/workflows/health-check.yml` applies the same rule to production, and
+ * widens it to a published reading under its 1 MW floor.
  */
 export function isPublishedZero(record: {
   wasteStatus?: unknown;
