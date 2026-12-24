@@ -3605,6 +3605,7 @@ main > h1:first-child {
   --c2-cyan: #67e8f9;
   --c2-cream: #fff8e0;
   --c2-rule: #1b2440;
+  --c2-shadow: rgb(0 0 0 / 0.35);
 }
 
 /* The dashboard owns its gutters and ground at every width. Keyed to the empty
@@ -3725,15 +3726,33 @@ body:has(#app-root) { max-width: none; }
 
 /* 01 - the hero, night. One column on phones and upright tablets: the
    label, the copy, the globe, then the rest. Side by side in a wider window,
-   and in a low one (a phone on its side), below. */
+   and in a low one (a phone on its side), below. Share this and Save image
+   (.c2-actions) stand beside the label, under the globe on a phone, and under
+   the copy on a phone held sideways. */
 .c2-hero { border-top: 1px solid var(--c2-rule); }
 .c2-hero > .c2-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "label" "copy" "globe" "stats" "legend" "caption" "foot";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label actions"
+    "copy copy"
+    "globe globe"
+    "stats stats"
+    "legend legend"
+    "caption caption"
+    "foot foot";
   padding-block: calc(36 * var(--c2-u)) calc(40 * var(--c2-u));
 }
-.c2-hero .c2-label { grid-area: label; margin-bottom: 10px; }
+.c2-hero .c2-label { grid-area: label; align-self: center; margin-bottom: 10px; }
+.c2-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.c2-actions[hidden] { display: none; }
 .c2-hero-copy { grid-area: copy; min-width: 0; }
 .c2-globe {
   grid-area: globe;
@@ -3766,8 +3785,9 @@ body:has(#app-root) { max-width: none; }
    window has room for under the header, so all of it is on the first screen. */
 @media (min-width: 900px), (min-width: 560px) and (max-height: 500px) {
   .c2-hero {
-    /* What stands above the globe: the header, the panel's padding, the label. */
-    --c2-above: calc(97 * var(--c2-t) + 46 * var(--c2-u));
+    /* What stands above the globe: the header, the panel's padding, and the
+       label's row, which the buttons make 48px high. */
+    --c2-above: calc(125 * var(--c2-t) + 46 * var(--c2-u));
     --c2-gap: calc(32 * var(--c2-u));
     --c2-inner: calc(min(100vw, 1312 * var(--c2-u)) - 2 * var(--c2-gutter));
     /* Only glow is left in the bottom 7% of its square, so that much may run
@@ -3779,7 +3799,7 @@ body:has(#app-root) { max-width: none; }
     /* The two spare rows centre the copy on the globe. */
     grid-template-rows: auto 1fr auto auto 1fr;
     grid-template-areas:
-      "label label"
+      "label actions"
       ". globe"
       "copy globe"
       "stats globe"
@@ -4047,6 +4067,60 @@ body:has(#app-root) { max-width: none; }
   font: 700 calc(14 * var(--c2-t))/1 var(--font-display);
 }
 
+/* Share this and Save image (PR 2): the share sheet on touch screens, else
+   a small menu under the button. */
+.c2-home .c2-btn:disabled { opacity: 0.6; cursor: progress; }
+.c2-share { position: relative; display: inline-flex; }
+/* A panel's label and its button keep one row; a long label wraps beside it. */
+.c2-label-row { flex-wrap: nowrap; }
+.c2-label-row .c2-share { flex: none; }
+.c2-share-btn { gap: 10px; }
+.c2-share-btn svg { flex: none; width: calc(18 * var(--c2-t)); height: calc(18 * var(--c2-t)); }
+.c2-home .c2-share-btn--gold { background: var(--c2-gold); color: var(--c2-night); }
+.c2-home .c2-share-btn--night-gold { background: var(--c2-night); color: var(--c2-gold); }
+.c2-home .c2-share-btn--night-cyan { background: var(--c2-night); color: var(--c2-cyan); }
+.c2-row .c2-share-btn { min-height: calc(44 * var(--c2-t)); padding: 0 calc(20 * var(--c2-t)); font-size: calc(15 * var(--c2-t)); }
+.c2-share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 8px;
+  border: 2px solid var(--c2-cream);
+  border-radius: 16px;
+  background: var(--c2-night);
+  color: var(--c2-cream);
+  box-shadow: 0 12px 32px var(--c2-shadow);
+}
+.c2-share-menu[hidden] { display: none; }
+/* Where the hero's button is at the left, its menu opens to the right. */
+@media (max-width: 640px), (max-height: 500px) {
+  .c2-actions .c2-share-menu { right: auto; left: 0; }
+}
+.c2-home .c2-share-menu { --c2-ring: var(--c2-cream); }
+.c2-share-menu :is(button, a) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c2-cream);
+  font: 700 15px/1 var(--font-display);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.c2-share-menu :is(button, a):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c2-cream) 14%, transparent); outline-offset: -3px; }
+.c2-share-status { margin: 4px 14px 2px; font: 500 13px/1.4 var(--font-mono); }
+.c2-share-status:empty { display: none; }
+
 /* Footer, night. */
 .c2-footer-body { display: flex; flex-wrap: wrap; gap: 24px calc(56 * var(--c2-u)); padding-block: calc(40 * var(--c2-u)) calc(24 * var(--c2-u)); }
 .c2-footer-brand { flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px; }
@@ -4084,6 +4158,20 @@ body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-
   .c2-home .app-lockup .app-mark { width: 30px; height: 30px; }
   .c2-home .app-lockup .app-wordmark { font-size: 20px; }
   .c2-label { font-size: 12px; }
+  /* Side by side while both fit, down to a 320px phone; one over the other below that. */
+  .c2-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); justify-content: normal; gap: 8px; }
+  .c2-actions :is(.c2-share, .c2-share-btn, .c2-btn) { width: 100%; }
+  .c2-actions .c2-btn { min-height: 50px; padding: 0 10px; }
+  /* In the gold and cyan rows Share this is a round icon button. */
+  .c2-row .c2-share-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+  .c2-row .c2-share-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .c2-stats { font-size: 12px; }
   .c2-legend { font-size: 12px; gap: 6px 14px; }
   .c2-caption { font-size: 12px; }
@@ -4134,7 +4222,12 @@ body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-
 /* The phone hero. Its sizes also give way on a short phone, so that the top
    of the globe is on the first screen of every one. */
 @media (max-width: 559.98px), (max-width: 640px) and (min-height: 500.02px) {
-  .c2-hero > .c2-wrap { padding-block: clamp(12px, 3.2 * var(--c2-vh), 22px) 30px; }
+  .c2-hero > .c2-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "copy" "globe" "actions" "stats" "legend" "caption" "foot";
+    padding-block: clamp(12px, 3.2 * var(--c2-vh), 22px) 30px;
+  }
+  .c2-actions { margin: 10px 0 0; }
   .c2-pct {
     font-size: min(19.5 * var(--c2-vh), (100vw - 2 * var(--c2-gutter)) / 2.72, 128px);
     line-height: 0.84;
@@ -4153,7 +4246,25 @@ body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-
 @media (min-width: 560px) and (max-height: 500px) {
   .c2-home .c2-header { min-height: 52px; padding: 4px 0; }
   .c2-hero { --c2-above: 86px; --c2-gap: 24px; }
-  .c2-hero > .c2-wrap { padding-block: 10px 24px; }
+  .c2-hero > .c2-wrap {
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas:
+      "label label"
+      ". globe"
+      "copy globe"
+      "stats globe"
+      "actions globe"
+      ". globe"
+      "legend legend"
+      "caption caption"
+      "foot foot";
+    padding-block: 10px 24px;
+  }
+  /* The buttons can make the copy taller than the globe, which stays at the top. */
+  .c2-globe { align-self: start; }
+  .c2-actions { display: flex; justify-content: flex-start; margin: 12px 0 0; }
+  .c2-actions :is(.c2-share, .c2-share-btn, .c2-btn) { width: auto; }
+  .c2-actions .c2-btn { min-height: 44px; padding: 0 20px; }
   .c2-hero .c2-label { margin-bottom: 6px; font-size: 12px; }
   .c2-pct { font-size: clamp(64px, 0.36 * var(--c2-globe), 128px); }
   .c2-lead { margin-top: 10px; font-size: clamp(18px, 0.07 * var(--c2-globe), 28px); line-height: 1.12; }

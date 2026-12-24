@@ -25,6 +25,8 @@ import { mountExplorer } from "./components/explorer.js";
 import { DATASET_CONCEPT_DOI, navLinksHTML, menuButtonHTML } from "./lib/site-header.js";
 import { windowWords } from "./lib/window-words.js";
 import { mountWave, valueAtHour, waveTime } from "./components/wave.js";
+import { hhmm, imageFilename, mountSaveImage, mountShare, openSharedPanel, shareButtonHTML, shareText, shareUrl } from "./components/share.js";
+import { composePost } from "./components/share-image.js";
 import { atMostEvery, watchOnScreen } from "./lib/pacing.js";
 import { setText } from "./lib/set-text.js";
 import { mountRegionTooltip } from "./components/region-tooltip.js";
@@ -129,9 +131,13 @@ document.getElementById("app-root").innerHTML = `
       </header>
     </div>
 
-    <section class="c2-panel c2-hero" aria-labelledby="pct-readout">
+    <section class="c2-panel c2-hero" id="coverage" aria-labelledby="pct-readout">
       <div class="c2-wrap">
         <p class="c2-label">01 · Hashrate this waste could cover · <span id="hero-time">—</span></p>
+        <div class="c2-actions">
+          ${shareButtonHTML({ kind: "coverage", tone: "gold" })}
+          <button type="button" class="c2-btn c2-btn--outline" id="save-image">Save image</button>
+        </div>
         <div class="c2-hero-copy">
           <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
           <p class="c2-lead" id="hero-lead">${windowWords().lead}</p>
@@ -163,9 +169,12 @@ document.getElementById("app-root").innerHTML = `
       </div>
     </section>
 
-    <section class="c2-panel c2-gold" aria-labelledby="gold-label">
+    <section class="c2-panel c2-gold" id="now" aria-labelledby="gold-label">
       <div class="c2-wrap">
-        <p class="c2-label" id="gold-label">02 · <span id="gold-when">Right now ·</span> <span id="gold-time">—</span></p>
+        <div class="c2-row c2-label-row">
+          <p class="c2-label" id="gold-label">02 · <span id="gold-when">Right now ·</span> <span id="gold-time">—</span></p>
+          ${shareButtonHTML({ kind: "now", tone: "night-gold" })}
+        </div>
         <div class="c2-figure-row">
           <p class="c2-big num-tabular" id="gw-readout" aria-live="polite" aria-atomic="true"><span id="gw-number">—</span><span class="c2-unit">GW</span></p>
           <p class="c2-big-text" id="gw-words">of renewable electricity turned away, on the <span class="c2-nowrap">30-day</span> average for this hour.</p>
@@ -189,9 +198,12 @@ document.getElementById("app-root").innerHTML = `
       </div>
     </section>
 
-    <section class="c2-panel c2-cyan" aria-labelledby="hotspots-title">
+    <section class="c2-panel c2-cyan" id="largest" aria-labelledby="hotspots-title">
       <div class="c2-wrap">
-        <h2 class="c2-label" id="hotspots-title">03 · Largest <span id="rail-time">—</span></h2>
+        <div class="c2-row c2-label-row">
+          <h2 class="c2-label" id="hotspots-title">03 · Largest <span id="rail-time">—</span></h2>
+          ${shareButtonHTML({ kind: "largest", tone: "night-cyan" })}
+        </div>
         <p class="c2-units-note" id="hotspot-units-note" hidden></p>
         <ol class="c2-list" id="hotspot-list"></ol>
         <div class="c2-row c2-list-foot">
@@ -684,9 +696,12 @@ function figuresAt(hour) {
 
   let rows = null;
   return {
+    hour: wrappedHour,
     stamp: `${hh}:${mm} UTC`,
     activeMode,
-    renewableGW,
+    // As the page shows them, and as a share carries them.
+    pct: renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`,
+    gw: renewableGW.toFixed(1),
     renewableEHs,
     hashrateEHps,
     renewablePct,
@@ -731,10 +746,10 @@ function announceAtRest(id) {
 }
 
 // 01, night: the headline number and the lines round the globe.
-function renderHero({ stamp, activeMode, renewableEHs, hashrateEHps, renewablePct }) {
+function renderHero({ stamp, activeMode, pct, renewableEHs, hashrateEHps }) {
   const words = windowWords(activeMode);
   announceAtRest("pct-readout");
-  write("pct-readout", renewablePct === null ? "—%" : `${renewablePct.toFixed(0)}%`);
+  write("pct-readout", pct);
   write("hero-time", stamp);
   write("hero-lead", words.lead);
   write("figure-caption", `Curtailment by region at ${stamp}, ${words.caption}. Pillar length scales with the square root of GW.`);
@@ -743,11 +758,11 @@ function renderHero({ stamp, activeMode, renewableEHs, hashrateEHps, renewablePc
 }
 
 // 02, gold: the GW figure, the fuel mix and the day's peak and low.
-function renderNow({ stamp, activeMode, renewableGW, railEntries }) {
+function renderNow({ stamp, activeMode, gw, railEntries }) {
   write("gold-when", clock.realTime ? "Right now ·" : "At");
   write("gold-time", stamp);
   announceAtRest("gw-readout");
-  write("gw-number", renewableGW.toFixed(1));
+  write("gw-number", gw);
   // "30-day" stays on one line.
   write("gw-words", windowWords(activeMode).now
     .replace("30-day", '<span class="c2-nowrap">30-day</span>'), { html: true });
@@ -770,6 +785,8 @@ function renderNow({ stamp, activeMode, renewableGW, railEntries }) {
 
 // 03, cyan: the largest regions at this hour, or by share of what they generated.
 const shareRanking = rankByShare(REGIONS, regionData);
+// The list's first rows as it last drew them, for its Share this.
+let topRows = [];
 function renderList({ stamp, railEntries }) {
   const shareView = units.value === "share";
   write("rail-time", shareView ? "share over 30 days" : `at ${stamp}`);
@@ -805,6 +822,9 @@ function renderList({ stamp, railEntries }) {
     // omission would read as the latter. The ranked ones are the same at every
     // hour, as the note above the list says; the rest are the hour's largest.
     const ranked = shareRanking.slice(0, HOME_LIST_LIMIT);
+    topRows = ranked.map(({ region, share }) => ({
+      name: region.name, value: formatShare(share), stale: quality(region).stale,
+    }));
     const withoutShareEntries = railEntries.filter(({ region }) => curtailmentShare(regionData[region.id]) === null);
     const unavailable = withoutShareEntries
       .sort((a, b) => b.gw - a.gw)
@@ -846,6 +866,10 @@ function renderList({ stamp, railEntries }) {
   }
 
   const rows = [...railEntries].sort((a, b) => b.gw - a.gw).slice(0, HOME_LIST_LIMIT);
+  topRows = rows.map(({ region, gw }) => {
+    const { bucket, stale } = quality(region);
+    return { name: region.name, value: `${fmtGW(gw)} GW`, estimated: bucket === "estimated", stale };
+  });
   updateHomeList(listEl, rows.map(({ region, fuel, gw }, i) => ({
     rank: i + 1, region, fuel, ...quality(region), value: fmtGW(gw),
   })));
@@ -869,12 +893,15 @@ const panels = [
   { el: document.querySelector(".c2-gold"), render: renderNow },
   { el: document.querySelector(".c2-cyan"), render: renderList },
 ].map((panel) => ({ ...panel, onScreen: true, stale: true }));
+// The figures the panels last showed. Share this and Save image carry these, so
+// a share never disagrees with the screen.
+let shown = null;
 function renderPanels({ all = false } = {}) {
   const due = panels.filter((panel) => panel.stale && (all || panel.onScreen));
   if (!due.length) return;
-  const figures = figuresAt(clock.hour);
+  shown = figuresAt(clock.hour);
   for (const panel of due) {
-    panel.render(figures);
+    panel.render(shown);
     panel.stale = false;
   }
 }
@@ -1026,6 +1053,55 @@ mountExplorer({
   clock,
 });
 
+/** The figures on screen, frozen, as Share this and Save image carry them. */
+function figuresToShare() {
+  const { pct, gw, hour, activeMode } = shown;
+  return { pct, gw, hour, mode: activeMode, rows: topRows, rankedByShare: units.value === "share" ? shareRanking.length : 0 };
+}
+// With the hashrate file lost there is no percentage to share; the page says why.
+document.querySelector(".c2-actions").hidden = shown.renewablePct === null;
+
+// Share this (src/components/share.js): each panel shares its own figure
+// and a link to itself.
+for (const button of document.querySelectorAll(".c2-home [data-share]")) {
+  const kind = button.dataset.share;
+  mountShare(button, {
+    payload: () => ({
+      title: "Every Last Joule",
+      text: shareText(kind, figuresToShare()),
+      url: shareUrl(window.location, kind === "coverage" ? "" : kind),
+    }),
+  });
+}
+// Save image: the 1080×1350 post image (src/components/share-image.js).
+mountSaveImage(document.getElementById("save-image"), {
+  async compose() {
+    // Bring the page to this moment and freeze it: the clock may be playing
+    // while the image draws, the globe may be scrolled away with an old hour
+    // on it, and the image, its file name and its text must agree.
+    refreshPanels();
+    globe.drawNow();
+    const snap = figuresToShare();
+    // The day it was saved, where it was saved: neither window holds one day's figures.
+    const date = new Date();
+    const image = await composePost({
+      pct: snap.pct,
+      stamp: date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+      lead: windowWords(snap.mode).leadAt(`${hhmm(snap.hour)} UTC`),
+      gw: snap.gw,
+      gwWords: windowWords(snap.mode).now,
+      globe: document.getElementById("globe-canvas"),
+      mark: document.querySelector(".c2-header .app-mark"),
+    });
+    return {
+      canvas: image,
+      filename: imageFilename({ pct: snap.pct, date, hour: snap.hour }),
+      title: "Every Last Joule",
+      text: `${shareText("coverage", snap)} ${shareUrl(window.location)}`,
+    };
+  },
+});
+
 // "Find your grid": a region's own name goes to its page; anything else
 // opens the directory filtered by what was typed.
 const findForm = document.getElementById("find-grid");
@@ -1047,6 +1123,8 @@ findForm.addEventListener("submit", (event) => {
 });
 
 // Dismiss the loading screen now that the globe and all data are ready.
+// Everything is drawn: a shared link can go to its panel, behind the loading screen.
+openSharedPanel();
 const pageLoader = document.getElementById("page-loader");
 if (pageLoader) {
   pageLoader.classList.add("is-fading");

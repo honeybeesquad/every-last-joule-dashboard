@@ -19,8 +19,8 @@ describe("what the page says about the time window", () => {
   });
 
   it("no sentence about it claims more", () => {
-    const { lead, now, caption } = WINDOW_WORDS.last24h;
-    for (const words of [lead, now, caption]) expect(words).not.toMatch(/24 h|measured|live|average day/i);
+    const { lead, now, caption, leadAt, by } = WINDOW_WORDS.last24h;
+    for (const words of [lead, now, caption, leadAt("09:00 UTC"), by]) expect(words).not.toMatch(/24 h|measured|live|average day/i);
     for (const words of [now, caption]) {
       expect(words).toMatch(/latest full day for grids that publish one/);
       expect(words).toMatch(/30-day average for the rest/);

@@ -18,6 +18,15 @@ export interface WindowWords {
   now: string;
   /** In the globe's caption, after the hour. */
   caption: string;
+  /**
+   * `lead` for a share, where the sentence stands alone. On the page the hour
+   * is printed above the percentage; without it the sentence would give one
+   * hour's figure as the whole day's (177% to 382% across the day in
+   * December 2026, 266% on average).
+   */
+  leadAt: (at: string) => string;
+  /** After "Largest curtailment at 09:00 UTC", in a share. */
+  by: string;
 }
 
 export const WINDOW_WORDS: Record<DashboardMode, WindowWords> = {
@@ -25,11 +34,15 @@ export const WINDOW_WORDS: Record<DashboardMode, WindowWords> = {
     lead: "of the Bitcoin network could run on renewable energy that grids wasted on an average day.",
     now: "of renewable electricity turned away, on the 30-day average for this hour.",
     caption: "30-day average",
+    leadAt: (at) => `of the Bitcoin network could run on renewable energy that grids wasted at ${at} on an average day.`,
+    by: "on the 30-day average",
   },
   last24h: {
     lead: "of the Bitcoin network could run on renewable energy that grids wasted, by the latest figures for each.",
     now: "of renewable electricity turned away at this hour, on the latest full day for grids that publish one and the 30-day average for the rest.",
     caption: "latest full day for grids that publish one, 30-day average for the rest",
+    leadAt: (at) => `of the Bitcoin network could run on renewable energy that grids wasted at ${at}, by the latest figures for each.`,
+    by: "by the latest figures for each grid",
   },
 };
 
