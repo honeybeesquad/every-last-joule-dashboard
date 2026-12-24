@@ -60,6 +60,13 @@ beforeAll(async () => {
   // path answers after 150 ms: slower than an immediate abort, well inside any
   // real timeout.
   server = createServer((req, res) => {
+    // /refused/<body> answers 403 with that body as JSON, as the EIA refuses a key.
+    const refusal = /^\/refused\/([^?]*)/.exec(req.url ?? "")?.[1];
+    if (refusal !== undefined) {
+      res.writeHead(403, { "content-type": "application/json; charset=utf-8" });
+      res.end(decodeURIComponent(refusal));
+      return;
+    }
     const status = /^\/status\/(\d{3})/.exec(req.url ?? "")?.[1];
     if (status) {
       statusRequests.push(req.url ?? "");
@@ -279,6 +286,86 @@ describe("an error fetch itself raises with the URL in it", () => {
     const err = await failureOf(fetchJSON(`http://127.0.0.1:${port}/x?api_key=${EIA_KEY}`, { retries: 0 }));
     expect(err.cause).toBeInstanceOf(Error);
     expect(inspect(err, { depth: 6 })).not.toContain(EIA_KEY);
+  });
+});
+
+// The EIA answers 403 to a wrong key, to a missing one and to a client it will
+// not serve. Only the first two come with a code.
+describe("the API's own error code in an error message", () => {
+  const refusedWith = (body: string) =>
+    failureOf(fetchJSON(`${baseUrl}/refused/${encodeURIComponent(body)}?api_key=${EIA_KEY}`, { retries: 0 }));
+  const plain = (body: string) => `HTTP 403 Forbidden for ${baseUrl}/refused/${encodeURIComponent(body)}?api_key=REDACTED`;
+
+  it("follows the status text", async () => {
+    const body = JSON.stringify({ error: { code: "API_KEY_INVALID", message: "An invalid api_key was supplied." } });
+    const err = await refusedWith(body);
+    expect(err.message).toBe(plain(body).replace("Forbidden", "Forbidden (API_KEY_INVALID)"));
+  });
+
+  it.each([
+    ["is not a short constant", '{"error":{"code":"<b>no</b>"}}'],
+    ["is too long", `{"error":{"code":"${"A".repeat(41)}"}}`],
+    ["is a number", '{"error":{"code":403}}'],
+    ["is missing", '{"error":"denied"}'],
+    ["is in a body that is null", "null"],
+    ["is in a body that is not JSON after all", "<html>"],
+    ["is in an empty body", ""],
+  ])("is left out when it %s", async (_why, body) => {
+    expect((await refusedWith(body)).message).toBe(plain(body));
+  });
+
+  it("is left out when the reply does not say it is JSON", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response('{"error":{"code":"API_KEY_INVALID"}}', {
+        status: 403,
+        statusText: "Forbidden",
+        headers: { "content-type": "text/html" },
+      }),
+    );
+    try {
+      const err = await failureOf(fetchJSON("https://eia.test/x", { retries: 0 }));
+      expect(err.message).toBe("HTTP 403 Forbidden for https://eia.test/x");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("never quotes the rest of the body, which can repeat the key", async () => {
+    const body = JSON.stringify({ error: { code: "API_KEY_INVALID", message: "bad key: PLACEHOLDER" } });
+    vi.stubGlobal("fetch", async () =>
+      new Response(body.replace("PLACEHOLDER", EIA_KEY), {
+        status: 403,
+        statusText: "Forbidden",
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    try {
+      const err = await failureOf(fetchJSON(`https://eia.test/x?api_key=${EIA_KEY}`, { retries: 0 }));
+      expect(err.message).toBe("HTTP 403 Forbidden (API_KEY_INVALID) for https://eia.test/x?api_key=REDACTED");
+      expect(inspect(err, { depth: 6 })).not.toContain(EIA_KEY);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("waits for the body no longer than the request may take", async () => {
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start(stream) {
+            stream.enqueue(new TextEncoder().encode('{"error":'));
+            init.signal?.addEventListener("abort", () => stream.error(new Error("aborted")));
+          },
+        }),
+        { status: 403, statusText: "Forbidden", headers: { "content-type": "application/json" } },
+      ),
+    );
+    try {
+      const err = await failureOf(fetchJSON("https://eia.test/x", { retries: 0, timeoutMs: 40 }));
+      expect(err.message).toBe("HTTP 403 Forbidden for https://eia.test/x");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
