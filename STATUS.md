@@ -9,7 +9,7 @@
 
 - **Turning.** On phones the inline globe took no touch; now a sideways drag turns it, a tap selects a region, a pinch zooms, and an up or down swipe still scrolls the page (`touch-action: pan-y`). This replaces decision 7 of the C2 plan. On every screen the grabbed point stays under the pointer.
 - **It stays where it is put.** The 5°/s spin used to resume 2.5 s after a drag. It now waits 15 s, and also while a region is selected or pointed at, or the view is zoomed.
-- **Zoom.** Zoom in, zoom out and reset buttons, which the Horizon globe had, are back at the globe's corner (on phones, in the explorer), from 1x to 4x. A plain wheel still scrolls the page; Ctrl/Cmd + wheel zooms.
+- **Zoom.** Zoom in, zoom out and reset buttons, which the Horizon globe had, are back at the globe's corner (on phones, in the explorer and once the globe is zoomed), from 1x to 4x. A plain wheel still scrolls the page; Ctrl/Cmd + wheel zooms.
 - **See-through.** The globe's body is a light tint, and the land, lit land and pillars of the far side show faintly through it. Far pillars take no hover or click. Land on the night side is brighter too. The settings are the `GLASS_*` and `FAR_*` constants in `src/globe.js`. A saved image and a printed page draw the same globe.
 - **Cost.** Median frame work in headless Chromium: 4.1 to 4.6 ms before and 4.4 to 4.5 ms after at desktop size, 3.9 to 4.3 and 4.6 to 4.8 ms at phone size. Not measured on a real phone.
 - **Guard.** `tests/globe-turn.test.ts`.

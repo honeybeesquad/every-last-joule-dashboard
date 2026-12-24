@@ -1008,6 +1008,7 @@ globe = await mountGlobe(canvas, {
   describe: true,
   pauseOffscreen: true,
   onZoomChange(scale) {
+    globeView.classList.toggle("is-zoomed", scale > 1);
     globeView.querySelector('[data-view="in"]').disabled = scale >= 4;
     globeView.querySelector('[data-view="out"]').disabled = scale <= 1;
   },

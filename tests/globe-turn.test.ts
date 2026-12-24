@@ -122,6 +122,32 @@ describe("the home page's globe", () => {
     globe.destroy();
   });
 
+  it("closes a region's card when a finger on the globe scrolls the page", async () => {
+    const onRegionClick = vi.fn();
+    const { globe, canvas } = await mounted(-140, { onRegionClick });
+    // The region sits south of the tilted globe's centre: 152 px radius x sin 18 degrees.
+    pointer(canvas, "pointerdown", 200, 247, "touch");
+    pointer(canvas, "pointerup", 200, 247, "touch");
+    expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+    drag(canvas, 0, "pointercancel", "touch", 8);
+    expect(onRegionClick.mock.lastCall?.[0]).toBeNull();
+    globe.destroy();
+  });
+
+  it("brings a pillar round the edge at full length", async () => {
+    // A degree behind the edge: a quarter of a second of spin brings it round.
+    const { globe } = await mounted(129);
+    let frames = 0;
+    const lengths: number[] = [];
+    while (frames++ < 20) {
+      idle(50);
+      const [x, y] = lines.at(-1)!;
+      lengths.push(Math.hypot(x - 200, y - 200));
+    }
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(6);
+    globe.destroy();
+  });
+
   it("zooms between the whole globe and 4x, holds while zoomed, and resets", async () => {
     const scales: number[] = [];
     const { globe } = await mounted(-140, { onZoomChange: (scale: number) => scales.push(scale) });

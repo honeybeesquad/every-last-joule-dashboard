@@ -3767,7 +3767,8 @@ body:has(#app-root) { max-width: none; }
    rule takes every direction. */
 .c2-home .c2-globe #globe-canvas { pointer-events: auto; touch-action: pan-y; cursor: grab; }
 .c2-home .c2-globe #globe-canvas.is-dragging { cursor: grabbing; }
-/* Zoom in, zoom out and reset. Phones pinch, so they show only in the explorer. */
+/* Zoom in, zoom out and reset. Phones pinch, so there they
+   show only in the explorer or once the globe is zoomed, as the way back. */
 .c2-view { position: absolute; right: 0; bottom: 0; z-index: 3; display: flex; gap: 6px; }
 .c2-view button {
   display: grid;
@@ -3785,7 +3786,7 @@ body:has(#app-root) { max-width: none; }
 .c2-view button:disabled { opacity: 0.45; cursor: default; }
 .c2-view button:focus-visible { outline: 2px solid var(--c2-gold); outline-offset: 2px; }
 .is-exploring .c2-view { top: calc(12px + env(safe-area-inset-top, 0px)); right: auto; bottom: auto; left: calc(12px + env(safe-area-inset-left, 0px)); }
-@media (max-width: 640px) { .c2-globe:not(.is-exploring) .c2-view { display: none; } }
+@media (max-width: 640px) { .c2-globe:not(.is-exploring) .c2-view:not(.is-zoomed) { display: none; } }
 @media print { .c2-view { display: none; } }
 .c2-stats { grid-area: stats; margin: 14px 0 0; font: 500 calc(14 * var(--c2-t))/1.5 var(--font-mono); }
 /* The number fills the space it has: "888%" is 2.67 times as wide as its type

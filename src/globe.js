@@ -962,7 +962,7 @@ export async function mountGlobe(canvas, initial) {
    * same lengths, as plain faint lines, so they never pass for the near ones.
    * They take no hover or click; turning the globe brings them round.
    */
-  function drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale }) {
+  function drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale, seen }) {
     ctx.lineCap = "round";
     for (const unit of buildPillarUnitsForState()) {
       const v = vecFor(unit.regions[0]);
@@ -970,6 +970,9 @@ export async function mountGlobe(canvas, initial) {
       if (c >= 0) continue;
       const { gwByRegion, showWaste } = g1UnitAmounts(unit.regions, hour);
       if (!showWaste) continue;
+      // Already full length as it comes round the edge: no growth from nothing.
+      pillarBirthTimes.set(unit.regions[0].id, -Infinity);
+      seen.add(unit.regions[0].id);
       let dx = v[0] * rv[0] + v[1] * rv[1] + v[2] * rv[2];
       let dy = -(v[0] * uv[0] + v[1] * uv[1] + v[2] * uv[2]);
       const ax = cx + R * dx + unit.offsetPx, ay = cy + R * dy;
@@ -1131,13 +1134,14 @@ export async function mountGlobe(canvas, initial) {
         bandUsed[band] = 1;
       }
     }
+    const visibleThisFrame = new Set();
     if (farLand) {
       ctx.fillStyle = `rgba(${tokens.dotNeutralRGB},${FAR_LAND_ALPHA})`;
       ctx.fill(farLand);
       ctx.globalAlpha = FAR_FUEL_ALPHA;
       FUELS.forEach((f, i) => { ctx.fillStyle = fuelColor[f]; ctx.fill(farTerr[i]); });
       ctx.globalAlpha = 1;
-      drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale });
+      drawFarPillars({ hour, cx, cy, R, k, cv, rv, uv, pillarScale, seen: visibleThisFrame });
     }
     const bandAlpha = G1_LOOK.seeThrough ? GLASS_BAND_ALPHA : BAND_ALPHA;
     for (let b = 0; b < bandPaths.length; b++) {
@@ -1167,7 +1171,6 @@ export async function mountGlobe(canvas, initial) {
 
     // --- Pillars: one bar per fuel per region, never stacked. ---
     const pillarUnits = buildPillarUnitsForState();
-    const visibleThisFrame = new Set();
 
     const selectedId = shownSelection();
     // Under reduced motion nothing redraws on its own, so pillars start at full length.
@@ -1480,6 +1483,8 @@ export async function mountGlobe(canvas, initial) {
         // remaining finger lifts without travelling far (the user was pinching,
         // not tapping).
         suppressNextClick = true;
+        // A pinch that ends all but at the whole globe ends at it, so the spin resumes.
+        if (C2 && state.zoomScale < 1.08) { state.zoomScale = 1; initial.onZoomChange?.(1); render(); }
         if (pointerPositions.size === 1) {
           const [remId, remPos] = [...pointerPositions.entries()][0];
           activePointerId = remId;
@@ -1538,6 +1543,13 @@ export async function mountGlobe(canvas, initial) {
     canvas.classList.remove("is-dragging");
     if (canvas.hasPointerCapture?.(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
+    }
+    // The page is scrolling away under a card opened from the inline globe,
+    // which stands still over it: close it.
+    if (C2 && !turning && event.type === "pointercancel" && state.selectedRegionId) {
+      state.selectedRegionId = null;
+      onRegionClick?.(null);
+      render();
     }
     // Treat a small-travel pointerup as a click and run hit-testing.
     // Skip if we just exited a pinch — the finger lift is not a tap.
