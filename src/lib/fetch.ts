@@ -91,6 +91,24 @@ export function plainStatusText(statusText: string): string {
 }
 
 /**
+ * The code a JSON API gives with a refusal, as `{"error": {"code": ...}}`. The
+ * EIA answers 403 to a wrong key (API_KEY_INVALID), to a missing one
+ * (API_KEY_MISSING) and, with an HTML page and no code, to a client it will not
+ * serve, so the status alone does not say what to fix. Only a short constant is
+ * kept, because the server writes the body and the result goes where the status
+ * text does. "" for any other body.
+ */
+async function refusalCode(res: Response): Promise<string> {
+  try {
+    if (!/\bjson\b/i.test(res.headers.get("content-type") ?? "")) return "";
+    const code: unknown = (await res.json())?.error?.code;
+    return typeof code === "string" && /^[A-Z][A-Z0-9_]{2,39}$/.test(code) ? code : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
  * `fetch` quotes the URL itself, whole, when it cannot make a request of one
  * ("Failed to parse URL from <url>": a base constant that came out undefined,
  * say), which puts the key back in the message. Such an error is replaced by one
@@ -129,7 +147,11 @@ async function withRetries<T>(
     const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), Math.min(timeoutMs, MAX_TIMER_MS)) : undefined;
     try {
       const res = await fetch(url, { method, headers, body, signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${plainStatusText(res.statusText)} for ${redactUrl(url)}`.replace("  ", " "));
+      if (!res.ok) {
+        const code = await refusalCode(res);
+        const said = [`HTTP ${res.status}`, plainStatusText(res.statusText), code && `(${code})`].filter(Boolean).join(" ");
+        throw new Error(`${said} for ${redactUrl(url)}`);
+      }
       const data = await read(res);
       return data;
     } catch (err) {
