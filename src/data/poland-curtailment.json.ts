@@ -27,7 +27,6 @@
  */
 import { pathToFileURL } from "node:url";
 import { fetchJSON } from "../lib/fetch.js";
-import { timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { measuredWasteRegion, tooQuiet } from "../lib/waste-status.js";
@@ -102,19 +101,15 @@ export function buildPoland(
     throw new Error(`PSE poze-redoze: the last cut was ${lastCut}, too long before ${lastDay} for the time of year`);
   }
 
-  const region = (id: string, kind: string, cuts: CurtailmentPoint[], generation: CurtailmentPoint[]): RegionData => ({
-    ...measuredWasteRegion(
+  const region = (id: string, kind: string, cuts: CurtailmentPoint[], generation: CurtailmentPoint[]) =>
+    measuredWasteRegion(
       id,
       cuts,
       `PSE non-market redispatch (poze-redoze): ${kind} cut on the system operator's instruction, ` +
         `for balance or the network, per quarter hour, ${firstDay} to ${lastDay}. ` +
         `Generation is PSE's own count for the same days (his-wlk-cal).`,
-      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed" },
-    ),
-    generationProfile: timeOfDayAverageGW(generation),
-    generationTotalTWh: totalTWh30d(generation),
-    generationBasis: "measured-independent",
-  });
+      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed", generation },
+    );
   return {
     "poland-wind": region("poland-wind", "wind", wind, series(measured, (row) => row.wi ?? 0)),
     "poland-solar": region("poland-solar", "solar", solar, series(measured, (row) => row.pv ?? 0)),

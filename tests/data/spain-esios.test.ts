@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { archiveUrl, buildSpain, fetchArchive, parseSpanishDay, readArchive, type SpanishDay } from "../../src/data/spain-esios.json";
+import { curtailmentShare } from "../../src/lib/generation-share";
 import { addDays } from "../../src/lib/zoned-days";
 import { makeZip } from "../lib/make-zip";
 
@@ -9,10 +10,26 @@ const EMPTY = "Sin contenido";
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 type Row = [code: string, direction: "Bajar" | "Subir", technology: string, cuts: Record<number, string>];
+type Output = [technology: string, output: Record<number, string>];
 
-/** A sheet as REE lays it out: two lines of units and dates, the header, then one row per code and technology. */
+const upTo = (quarters: number) => Array.from({ length: quarters }, (_, i) => i + 1);
+
+/** Sheet 02 as REE lays it out: units, dates and the programme's name, the header, then one row per technology. */
+function programme(rows: Output[], quarters = 96): string {
+  const numbers = upTo(quarters);
+  return [
+    `;Indicadores;Programa (MWh);${numbers.map(() => "Programa (MWh)").join(";")}`,
+    `;Dia;20-dic-2026;${numbers.map(() => "20-dic-2026").join(";")}`,
+    `;Programa;P48;${numbers.map(() => "P48").join(";")}`,
+    `Concepto;Cuarto de Hora del dia;Total;${numbers.join(";")}`,
+    ...rows.map(([technology, output]) => [technology, "", "0,000", ...numbers.map((n) => output[n] ?? "0,000")].join(";")),
+    "",
+  ].join("\r\n");
+}
+
+/** Sheet 03 or 08: units and dates, the header, then one row per code and technology. */
 function sheet(rows: Row[], quarters = 96): string {
-  const numbers = Array.from({ length: quarters }, (_, i) => i + 1);
+  const numbers = upTo(quarters);
   return [
     `;;;;Indicadores;${numbers.map(() => "MWh").join(";")}`,
     `;;;;Dia;${numbers.map(() => "20-dic-2026").join(";")}`,
@@ -23,7 +40,8 @@ function sheet(rows: Row[], quarters = 96): string {
   ].join("\r\n");
 }
 
-const day = (dayAhead: Row[], realTime: Row[] = []) => parseSpanishDay(DAY, { "03": sheet(dayAhead), "08": sheet(realTime) });
+const day = (dayAhead: Row[], realTime: Row[] = [], output: Output[] = []) =>
+  parseSpanishDay(DAY, { "02": programme(output), "03": sheet(dayAhead), "08": sheet(realTime) });
 
 describe("one day of REE's redispatch file", () => {
   it("adds the day-ahead and real-time cuts made for the grid, by technology", () => {
@@ -98,44 +116,75 @@ describe("one day of REE's redispatch file", () => {
     expect(grid.wind[49]).toBe(0);
   });
 
-  it("reads a sheet that says there is nothing in it as a day without cuts", () => {
-    const { grid } = parseSpanishDay(DAY, { "03": sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]), "08": `${EMPTY}\r\n` });
+  it("reads the output of wind and solar from the final programme, not from the cuts", () => {
+    const { programme: output, grid } = day([["UPLPVPV", "Bajar", "Eólica", { 1: "-100,000" }]], [], [
+      ["Hidráulica", { 1: "293,850" }],
+      ["Eólica", { 1: "5.163,767" }],
+      ["Solar fotovoltaica", { 50: "2.000,000" }],
+      ["Solar térmica", { 50: "30,000" }],
+      ["Híbrida renovable", { 1: "4,000", 50: "6,000" }],
+      ["Híbrida renovable-térmica no renovable", { 1: "900,000" }],
+      ["Total Generación", { 1: "9.000,000" }],
+    ]);
+    // Hybrid plants go with solar while there is solar, as they do for the cuts.
+    expect(output.wind[0]).toBeCloseTo(5_167.767, 9);
+    expect(output.solar[49]).toBeCloseTo(2_036, 9);
+    expect(sum(output.wind) + sum(output.solar)).toBeCloseTo(5_167.767 + 2_036, 9);
+    expect(sum(grid.wind)).toBeCloseTo(100, 9);
+  });
+
+  it("reads a sheet of cuts that says there is nothing in it as a day without cuts", () => {
+    const { grid } = parseSpanishDay(DAY, {
+      "02": programme([]),
+      "03": sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]),
+      "08": `${EMPTY}\r\n`,
+    });
     expect(sum(grid.wind)).toBeCloseTo(8, 9);
   });
 
   it("expects 100 quarter hours on the day the clocks go back, and 92 in spring", () => {
-    expect(parseSpanishDay("2026-10-25", { "03": sheet([], 100), "08": EMPTY }).grid.wind).toHaveLength(100);
-    expect(parseSpanishDay("2026-03-29", { "03": sheet([], 92), "08": EMPTY }).grid.wind).toHaveLength(92);
+    for (const [date, quarters] of [["2026-10-25", 100], ["2026-03-29", 92]] as const) {
+      const parsed = parseSpanishDay(date, { "02": programme([], quarters), "03": sheet([], quarters), "08": EMPTY });
+      expect(parsed.grid.wind).toHaveLength(quarters);
+      expect(parsed.programme.solar).toHaveLength(quarters);
+    }
   });
 
   it("throws when a sheet is laid out in another way, so that a change is not read as zero", () => {
-    expect(() => parseSpanishDay(DAY, { "03": sheet([], 24), "08": EMPTY })).toThrow(/sheet 03: unexpected layout/);
-    expect(() => parseSpanishDay(DAY, { "03": "<html>Request Rejected</html>", "08": EMPTY })).toThrow(/sheet 03: unexpected layout/);
+    const good = { "02": programme([]), "03": sheet([]), "08": sheet([]) };
+    const rejected = "<html>Request Rejected</html>";
+    expect(() => parseSpanishDay(DAY, { ...good, "03": sheet([], 24) })).toThrow(/sheet 03: unexpected layout/);
+    expect(() => parseSpanishDay(DAY, { ...good, "03": rejected })).toThrow(/sheet 03: unexpected layout/);
+    expect(() => parseSpanishDay(DAY, { ...good, "02": programme([], 24) })).toThrow(/sheet 02: unexpected layout/);
+    expect(() => parseSpanishDay(DAY, { ...good, "02": EMPTY })).toThrow(/sheet 02: unexpected layout/); // plants always run
   });
 });
 
 describe("the archive's zip of daily zips", () => {
-  const daily = (compact: string, files = ["03", "08"], encoding: BufferEncoding = "latin1") => ({
+  const contents: Record<string, string> = {
+    "02": programme([["Eólica", { 1: "90,000" }]]),
+    "03": sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]),
+    "08": EMPTY,
+  };
+  const daily = (compact: string, files = ["02", "03", "08"], encoding: BufferEncoding = "latin1") => ({
     name: `I3DIA_${compact}.zip`,
     streamed: true,
     data: makeZip([
-      { name: `I3DIA02_${compact}.csv`, data: "not read" },
-      ...files.map((number) => ({
-        name: `I3DIA${number}_${compact}.csv`,
-        data: Buffer.from(number === "03" ? sheet([["UPLPVPV", "Bajar", "Eólica", { 1: "-8,000" }]]) : EMPTY, encoding),
-      })),
+      { name: `I3DIA01_${compact}.csv`, data: "not read" },
+      ...files.map((number) => ({ name: `I3DIA${number}_${compact}.csv`, data: Buffer.from(contents[number], encoding) })),
     ]),
   });
 
-  it("reads sheets 03 and 08 of every day", () => {
+  it("reads sheets 02, 03 and 08 of every day", () => {
     const days = readArchive(makeZip([daily("20261220"), daily("20261219")]));
     expect([...days.keys()].sort()).toEqual(["2026-12-19", "2026-12-20"]);
     expect(sum(days.get("2026-12-20")!.grid.wind)).toBeCloseTo(8, 9);
+    expect(sum(days.get("2026-12-20")!.programme.wind)).toBeCloseTo(90, 9);
   });
 
   it("finds the wind rows in Latin-1, which REE writes, and in UTF-8", () => {
     for (const encoding of ["latin1", "utf8"] as const) {
-      const days = readArchive(makeZip([daily("20261220", ["03", "08"], encoding)]));
+      const days = readArchive(makeZip([daily("20261220", ["02", "03", "08"], encoding)]));
       expect(sum(days.get("2026-12-20")!.grid.wind)).toBeCloseTo(8, 9);
     }
   });
@@ -147,12 +196,17 @@ describe("the archive's zip of daily zips", () => {
   });
 
   it("throws when a day lacks one of the sheets", () => {
-    expect(() => readArchive(makeZip([daily("20261220", ["03"])]))).toThrow(/I3DIA_20261220\.zip: sheet 03 or 08 is missing/);
+    for (const files of [["02", "03"], ["02", "08"], ["03", "08"]]) {
+      expect(() => readArchive(makeZip([daily("20261220", files)]))).toThrow(/I3DIA_20261220\.zip: sheet 02, 03 or 08 is missing/);
+    }
   });
 });
 
 describe("30 days of Spanish cuts", () => {
-  /** `count` days up to 20 December. Each has cuts at 00:00: wind 10 GWh for the grid and 30 for balance, solar 2 and 0. */
+  /**
+   * `count` days up to 20 December, with everything in the first quarter hour. Cuts for the grid and for balance:
+   * wind 10 and 30 GWh, solar 2 and 0. Output: wind 100 GWh, solar 50.
+   */
   const days = (count: number, change: (date: string) => Partial<SpanishDay> = () => ({})): Map<string, SpanishDay> => {
     const first = (mwh: number) => [mwh, ...Array<number>(95).fill(0)];
     return new Map(Array.from({ length: count }, (_, i) => {
@@ -161,6 +215,7 @@ describe("30 days of Spanish cuts", () => {
         grid: { wind: first(10_000), solar: first(2_000) },
         balance: { wind: first(30_000), solar: first(0) },
         unknown: { wind: first(0), solar: first(0) },
+        programme: { wind: first(100_000), solar: first(50_000) },
         ...change(date),
       };
       return [date, day];
@@ -176,6 +231,22 @@ describe("30 days of Spanish cuts", () => {
     expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. 300 GWh for grid limits and 900 GWh to make room");
     expect(wind).toMatchObject({ sourceStatus: "live", wasteStatus: "measured", lastUpdated: "2026-12-20T22:45:00.000Z" });
     expect(solar.totalTWh).toBeCloseTo((30 * 2) / 1e3, 12);
+  });
+
+  it("gives the output of the same days, so that the share lost can be shown", () => {
+    const { "spain-wind": wind, "spain-solar": solar } = buildSpain(days(30), NOW);
+    expect(wind.generationTotalTWh).toBeCloseTo((30 * 100) / 1e3, 12);
+    expect(wind.generationProfile![23]).toBeCloseTo(100, 9);
+    expect(solar.generationTotalTWh).toBeCloseTo((30 * 50) / 1e3, 12);
+    expect(curtailmentShare(wind)).toBeCloseTo(0.4, 9);
+    expect(curtailmentShare(solar)).toBeCloseTo(0.04, 9);
+  });
+
+  it("throws when a day has hardly any output of one of the two", () => {
+    const thin = (mwh: number) => (date: string): Partial<SpanishDay> =>
+      date === DAY ? { programme: { wind: [mwh, ...nothing.slice(1)], solar: [50_000, ...nothing.slice(1)] } } : {};
+    expect(() => buildSpain(days(30, thin(29_000)), NOW)).not.toThrow(); // the least on any day of 2025 and 2026
+    expect(() => buildSpain(days(30, thin(3_300)), NOW)).toThrow(/hardly any wind in the final programme of 2026-12-20/); // the most that hybrid plants make at night
   });
 
   it("allows two missing days, not three", () => {

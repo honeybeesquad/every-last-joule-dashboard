@@ -46,6 +46,8 @@ REE, the system operator, publishes every change it orders to the day-ahead and 
 
 **Against other counts.** For all renewables, hydro included, both kinds come to 18.6 TWh in 2025 and 27.3 in 2026 to 20 December. The trade body APPA counts [19.7 TWh in 2025 and about 29 in 2026](https://www.democrata.es/en/economy/appa-warns-that-spills-slow-down-renewables-in-2026-and-leave-40-twh-unused/) as technical curtailment. The operator's own figure leaves out the cuts for balance: 4.9 TWh in 2025 ([APPA's 2025 report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf)), where the cuts for the grid come to 4.7 here.
 
+**Generation** is the final programme (P48) in the same files, the schedule after every cut: 5.16 TWh in the 30 days to 20 December 2026, so the site shows 14.6% lost. It runs a little above output. The programme had 27.4 TWh of wind from January to May 2026, where REE metered 26.5 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
+
 **Not counted:** cheap offers that the day-ahead market did not buy, [nearly 9 TWh from January to November 2025](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment). No file lists them, and nobody told those plants to stop. Until 24 December 2026 the region served that count's rate for 2024 (6.7% of wind) on ENTSO-E generation: 0.33 TWh for the 30 days to 23 December 2026. REE's cuts for the newest 30 days come to 0.75.
 <!-- END MANUAL -->
 

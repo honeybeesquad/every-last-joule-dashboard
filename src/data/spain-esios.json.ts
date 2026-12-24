@@ -21,6 +21,10 @@
  * 19.7 TWh of "technical curtailment" counted by APPA, the trade body. (Two
  * days of 2025 are missing from the archive.)
  *
+ * Generation is that final programme, the schedule after every cut. From January
+ * to May 2026 it had 5% more wind and solar than REE metered:
+ *   https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf
+ *
  * Not counted: cheap offers that the day-ahead market did not buy. No file
  * lists them, and nobody told those plants to stop. One count has nearly 9 TWh
  * from January to November 2025:
@@ -55,6 +59,11 @@ const STALE_AFTER_DAYS = 10;
  */
 const QUIET_DAY_MWH = 1_000;
 const MAX_QUIET_DAYS = 1;
+/**
+ * The final programme had at least 29 GWh of wind and 32 GWh of solar on every
+ * day of 2025 and 2026. So a day with much less means the same.
+ */
+const MIN_PROGRAMME_MWH = 10_000;
 /** Cuts under codes that are not known yet, as a share of the rest, that can be left out. */
 const MAX_UNKNOWN_SHARE = 0.01;
 /** ESIOS's firewall refuses about a third of requests at random, at once. */
@@ -65,13 +74,14 @@ const RETRY_WAIT_MS = 2_000;
 /** The 2 MB took 5 seconds in December 2026. The build allows 15 by default. */
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 
-type Kind = "grid" | "balance" | "unknown";
+type CutKind = "grid" | "balance" | "unknown";
+type Kind = CutKind | "programme";
 
 /**
  * What a `Redespacho` code stands for. null is not a cut for the grid: an
  * imbalance, an outage or UPLMER (9 GWh in 15 months).
  */
-function kindOf(sheet: string, code: string): Kind | null {
+function kindOf(sheet: string, code: string): CutKind | null {
   if (sheet === "03") {
     if (code.startsWith("UPLPVP")) return "grid"; // UPLPVPV, UPLPVPCBN, UPLPVPA
     return code.startsWith("ECO") ? "balance" : "unknown"; // ECO, ECOCB, ECOBSO, ECOBCBSO
@@ -81,6 +91,7 @@ function kindOf(sheet: string, code: string): Kind | null {
 }
 
 type Fuel = "wind" | "solar" | "hybrid";
+type Sheet = "02" | "03" | "08";
 
 /** "Eólica", "Solar fotovoltaica", "Solar térmica", "Híbrida renovable-almacenamiento" and 20 other names. */
 function fuelOf(technology: string): Fuel | null {
@@ -90,64 +101,79 @@ function fuelOf(technology: string): Fuel | null {
   return /solar|fotovolt/.test(name) ? "solar" : null;
 }
 
-/** MWh cut in each quarter hour of the local day (92, 96 or 100 of them). */
+/** MWh in each quarter hour of the local day (92, 96 or 100 of them). */
 export type SpanishDay = Record<Kind, { wind: number[]; solar: number[] }>;
 
 interface SheetRow {
   kind: Kind;
   fuel: Fuel;
-  /** Positive MWh cut per quarter hour. */
-  cut: number[];
+  /** MWh per quarter hour, positive for a cut too. */
+  mwh: number[];
 }
 
 const spanishNumber = (cell: string) => Number(cell.replaceAll(".", "").replace(",", "."));
 
-/** The rows of one I3DIA sheet in which the operator turns wind, solar or renewable hybrids down. */
-function sheetCuts(csv: string, sheet: string, quarters: number): SheetRow[] {
-  if (csv.trim() === "Sin contenido") return []; // nothing was redispatched
+/** One I3DIA sheet as rows of cells by column name, with their quarter hours as numbers. Its header starts with `columns[0]`. */
+function sheetRows(csv: string, sheet: string, quarters: number, columns: string[]) {
   const lines = csv.split(/\r?\n/).map((line) => parseCsvLine(line, ";"));
-  const headerAt = lines.findIndex((cells) => cells[0] === "Redespacho");
+  const headerAt = lines.findIndex((cells) => cells[0] === columns[0]);
   const header = lines[headerAt] ?? [];
   const first = header.indexOf("Total") + 1;
-  const technologyAt = header.indexOf("Concepto");
-  const directionAt = header.indexOf("Sentido");
   // The quarter hours are numbered 1, 2, 3 and so on after the total.
   const numbered = header.slice(first).filter((cell) => /^\d+$/.test(cell.trim())).length;
-  if (first === 0 || technologyAt < 0 || directionAt < 0 || numbered !== quarters) {
+  if (first === 0 || numbered !== quarters || columns.some((name) => !header.includes(name))) {
     throw new Error(`I3DIA sheet ${sheet}: unexpected layout (${header.slice(0, 6).join("; ").slice(0, 120)})`);
   }
-  return lines.slice(headerAt + 1).flatMap((cells): SheetRow[] => {
-    const fuel = fuelOf(cells[technologyAt] ?? "");
-    if (!fuel || cells[directionAt] !== "Bajar") return [];
-    const cut = Array.from({ length: quarters }, (_, i) => {
-      const mwh = spanishNumber(cells[first + i] ?? "");
-      return Number.isFinite(mwh) ? Math.max(0, -mwh) : 0;
-    });
-    const kind = kindOf(sheet, cells[0]);
-    if (kind === "unknown") console.warn(`spain-esios: sheet ${sheet} has a new code, ${cells[0].slice(0, 40)}`);
-    return kind ? [{ kind, fuel, cut }] : [];
+  return lines.slice(headerAt + 1).map((cells) => ({
+    cell: (name: string) => cells[header.indexOf(name)] ?? "",
+    mwh: Array.from({ length: quarters }, (_, i) => spanishNumber(cells[first + i] ?? "") || 0),
+  }));
+}
+
+/** The rows of sheet 03 or 08 in which the operator turns wind, solar or renewable hybrids down. */
+function sheetCuts(csv: string, sheet: string, quarters: number): SheetRow[] {
+  if (csv.trim() === "Sin contenido") return []; // nothing was redispatched
+  return sheetRows(csv, sheet, quarters, ["Redespacho", "Sentido", "Concepto"]).flatMap(({ cell, mwh }): SheetRow[] => {
+    const fuel = fuelOf(cell("Concepto"));
+    if (!fuel || cell("Sentido") !== "Bajar") return [];
+    const code = cell("Redespacho");
+    const kind = kindOf(sheet, code);
+    if (kind === "unknown") console.warn(`spain-esios: sheet ${sheet} has a new code, ${code.slice(0, 40)}`);
+    return kind ? [{ kind, fuel, mwh: mwh.map((value) => Math.max(0, -value)) }] : [];
   });
 }
 
-/** One day's file. `sheets` holds the CSV text of sheets "03" and "08". */
-export function parseSpanishDay(day: string, sheets: Record<string, string>): SpanishDay {
+/** The final programme (P48) of wind, solar and renewable hybrids, in sheet 02. */
+function sheetProgramme(csv: string, quarters: number): SheetRow[] {
+  return sheetRows(csv, "02", quarters, ["Concepto"]).flatMap(({ cell, mwh }): SheetRow[] => {
+    const fuel = fuelOf(cell("Concepto"));
+    return fuel ? [{ kind: "programme", fuel, mwh }] : [];
+  });
+}
+
+/** One day's file, as the CSV text of three of its sheets. */
+export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): SpanishDay {
   const quarters = (zonedDayStartMs(addDays(day, 1), SPAIN) - zonedDayStartMs(day, SPAIN)) / QUARTER_HOUR_MS;
-  const rows = Object.entries(sheets).flatMap(([sheet, csv]) => sheetCuts(csv, sheet, quarters));
-  const cuts = (kind: Kind) => {
+  const rows = [
+    ...sheetProgramme(sheets["02"], quarters),
+    ...sheetCuts(sheets["03"], "03", quarters),
+    ...sheetCuts(sheets["08"], "08", quarters),
+  ];
+  const sum = (kind: Kind) => {
     const byFuel = (fuel: Fuel) => {
       const total = new Array<number>(quarters).fill(0);
       for (const row of rows) {
-        if (row.kind === kind && row.fuel === fuel) row.cut.forEach((mwh, i) => (total[i] += mwh));
+        if (row.kind === kind && row.fuel === fuel) row.mwh.forEach((mwh, i) => (total[i] += mwh));
       }
       return total;
     };
     const wind = byFuel("wind");
     const solar = byFuel("solar");
-    // Hybrid plants are 1% of the volume: solar while solar is being cut, wind otherwise.
+    // Hybrid plants are 1% of the cuts and 2% of the output: solar while there is solar, wind otherwise.
     byFuel("hybrid").forEach((mwh, i) => ((solar[i] > 0 ? solar : wind)[i] += mwh));
     return { wind, solar };
   };
-  return { grid: cuts("grid"), balance: cuts("balance"), unknown: cuts("unknown") };
+  return { programme: sum("programme"), grid: sum("grid"), balance: sum("balance"), unknown: sum("unknown") };
 }
 
 /** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
@@ -162,12 +188,13 @@ export function readArchive(zip: Uint8Array): Map<string, SpanishDay> {
   const files = [...unzipFiles(zip, (entry) => /^I3DIA_\d{8}\.zip$/.test(entry))];
   for (const [name, file] of files.sort(([a], [b]) => a.localeCompare(b)).slice(-WINDOW_DAYS)) {
     const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2})\.zip$/, "$1-$2-$3");
-    const sheets: Record<string, string> = {};
-    for (const [sheetName, csv] of unzipFiles(file, (entry) => /^I3DIA(03|08)_\d{8}\.csv$/.test(entry))) {
-      sheets[sheetName.slice(5, 7)] = sheetText(csv);
+    const sheets: Partial<Record<Sheet, string>> = {};
+    for (const [sheetName, csv] of unzipFiles(file, (entry) => /^I3DIA(02|03|08)_\d{8}\.csv$/.test(entry))) {
+      sheets[sheetName.slice(5, 7) as Sheet] = sheetText(csv);
     }
-    if (!sheets["03"] || !sheets["08"]) throw new Error(`${name}: sheet 03 or 08 is missing`);
-    days.set(day, parseSpanishDay(day, sheets));
+    const { "02": programme, "03": dayAhead, "08": realTime } = sheets;
+    if (!programme || !dayAhead || !realTime) throw new Error(`${name}: sheet 02, 03 or 08 is missing`);
+    days.set(day, parseSpanishDay(day, { "02": programme, "03": dayAhead, "08": realTime }));
   }
   return days;
 }
@@ -185,6 +212,10 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
     if (quiet.length > MAX_QUIET_DAYS) {
       throw new Error(`ESIOS archive 32: hardly any ${fuel} was cut on ${quiet.join(", ").slice(0, 120)}, so a name may have changed`);
     }
+    const idle = window.find((day) => total(day, "programme", fuel) < MIN_PROGRAMME_MWH);
+    if (idle) {
+      throw new Error(`ESIOS archive 32: hardly any ${fuel} in the final programme of ${idle}, so a name may have changed`);
+    }
     known += cuts.reduce((sum, mwh) => sum + mwh, 0);
     unknown += window.reduce((sum, day) => sum + total(day, "unknown", fuel), 0);
   }
@@ -193,30 +224,30 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
   }
 
   const region = (id: string, fuel: "wind" | "solar") => {
-    const points: CurtailmentPoint[] = [];
+    const cuts: CurtailmentPoint[] = [];
+    const generation: CurtailmentPoint[] = [];
     const mwhOf = { grid: 0, balance: 0 };
     for (const day of window) {
-      const { grid, balance } = days.get(day)!;
+      const { grid, balance, programme } = days.get(day)!;
       const start = zonedDayStartMs(day, SPAIN);
       grid[fuel].forEach((gridMWh, i) => {
         const balanceMWh = balance[fuel][i];
         mwhOf.grid += gridMWh;
         mwhOf.balance += balanceMWh;
-        points.push({
-          utcTimestamp: new Date(start + i * QUARTER_HOUR_MS).toISOString(),
-          mw: (gridMWh + balanceMWh) * 4,
-          intervalHours: 0.25,
-        });
+        const at = { utcTimestamp: new Date(start + i * QUARTER_HOUR_MS).toISOString(), intervalHours: 0.25 };
+        cuts.push({ ...at, mw: (gridMWh + balanceMWh) * 4 });
+        generation.push({ ...at, mw: programme[fuel][i] * 4 });
       });
     }
     return measuredWasteRegion(
       id,
-      points,
+      cuts,
       `REE I3DIA (ESIOS archive 32): ${fuel} turned down by the system operator, per quarter hour, ` +
         `${firstDay} to ${lastDay}. ${Math.round(mwhOf.grid / 1000)} GWh for grid limits and ` +
         `${Math.round(mwhOf.balance / 1000)} GWh to make room for plants turned up for the grid. ` +
-        `Offers the market did not buy are not counted.`,
-      { now, staleAfterDays: STALE_AFTER_DAYS },
+        `Offers the market did not buy are not counted. Generation is REE's final programme (P48) for the same days, ` +
+        `about 5% above metered output.`,
+      { now, staleAfterDays: STALE_AFTER_DAYS, generation },
     );
   };
   return { "spain-wind": region("spain-wind", "wind"), "spain-solar": region("spain-solar", "solar") };

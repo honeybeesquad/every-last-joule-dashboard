@@ -79,8 +79,8 @@ const LIVE_UNPUBLISHED_GEN = new Set([
 
 /** Waste that the operator itself measures and publishes. */
 const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes">> = {
-  "spain-wind": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token." },
-  "spain-solar": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token." },
+  "spain-wind": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
+  "spain-solar": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
   "poland-wind": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
   "poland-solar": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
   "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },

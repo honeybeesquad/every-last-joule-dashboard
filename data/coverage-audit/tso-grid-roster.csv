@@ -47,8 +47,8 @@ Tasmania Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-tas-wind,Existing live 
 Tasmania Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-tas-solar,Existing live waste or Path-B generation×rate.
 Belgium Wind,BEL,wind,live-tso,,legacy-unspecified,belgium-wind,Existing live waste or Path-B generation×rate.
 Belgium Solar,BEL,solar,live-tso,,legacy-unspecified,belgium-solar,Existing live waste or Path-B generation×rate.
-Spain Wind,ESP,wind,live-tso,spain-esios,measured,spain-wind,"REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token."
-Spain Solar,ESP,solar,live-tso,spain-esios,measured,spain-solar,"REE I3DIA files: cuts for grid limits and for balance, per quarter hour. Needs no token."
+Spain Wind,ESP,wind,live-tso,spain-esios,measured,spain-wind,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
+Spain Solar,ESP,solar,live-tso,spain-esios,measured,spain-solar,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
 Portugal Wind,PRT,wind,live-tso,,legacy-unspecified,portugal-wind,Existing live waste or Path-B generation×rate.
 Portugal Solar,PRT,solar,live-tso,,legacy-unspecified,portugal-solar,Existing live waste or Path-B generation×rate.
 50Hertz Wind,DEU,wind,live-tso,,legacy-unspecified,germany-50hertz-wind,Existing live waste or Path-B generation×rate.

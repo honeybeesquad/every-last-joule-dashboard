@@ -805,7 +805,7 @@ someone else before they were wired in.
 
 | | Great Britain | Spain, mainland | Poland |
 |---|---|---|---|
-| File | NESO, [Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes) | REE, I3DIA files, [ESIOS archive 32](https://www.esios.ree.es/en/downloads) | PSE, [poze-redoze](https://raporty.pse.pl/); output from its his-wlk-cal report |
+| File | NESO, [Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes) | REE, I3DIA files, [ESIOS archive 32](https://www.esios.ree.es/en/downloads): sheets 03 and 08; output from sheet 02 | PSE, [poze-redoze](https://raporty.pse.pl/); output from its his-wlk-cal report |
 | Format | One CSV per April-to-March year | One zip per day; `.xls` up to September 2026, CSV from October | JSON |
 | Step | Half hour, wind farm | Quarter hour, technology | Quarter hour, wind and solar |
 | Delay | A few hours | 4 to 5 days | 1 day |
@@ -828,7 +828,8 @@ themselves at negative prices.
 The longest real spells: in Great Britain four days since April 2024 (before that, eight in June 2023 and 23 in
 August and September 2021); in Poland three from April to September of 2025 and 2026, ten in October 2024 and 30
 in the winter after it. The loaders allow 4 days for Great Britain, and for Poland 5 from April to September, 14 in
-October and any number in winter. Beyond that they take the feed for stopped.
+October and any number in winter. Beyond that they take the feed for stopped. Winter's quiet days don't count
+against April's limit.
 
 **How far to trust the British volumes.** A cut is measured from the output the farm announced.
 [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)
@@ -838,6 +839,12 @@ that about a third of the wind farms it checked had overstated that output by at
 to make room. Plants offer a price for this, so REE's own yearly figure leaves it out. The energy is lost all the
 same: in every month of 2026 the final programme for wind, and for solar, ended below the level that these cuts
 had left it at, so none of it was sold later in the day.
+
+**Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
+quarter hours. PSE counts it. REE's daily files hold the final programme (P48), the schedule after every cut: from
+January to May 2026 it had 50.2 TWh of wind, solar and hybrids, 4.8% more than the 47.9 that REE metered
+([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)).
+NESO's file has cuts only.
 
 **Access.** ESIOS's firewall refuses about a third of requests at random with an HTML page and status 403; the
 loader waits and asks again. The download endpoint needs no token. The indicator list does: past the firewall it

@@ -57,6 +57,13 @@ describe("measuredWasteRegion", () => {
     expect(row.sourceNote).toMatch(/^note\. It has more days in a row without a cut/);
   });
 
+  it("carries the operator's output for the same window, if it is given", () => {
+    expect(measuredWasteRegion("test-wind", hourPoints(), "note", opts)).not.toHaveProperty("generationBasis");
+    const row = measuredWasteRegion("test-wind", hourPoints(), "note", { ...opts, generation: hourPoints(24, 500) });
+    expect(row).toMatchObject({ generationProfile: Array(24).fill(0.5), generationBasis: "measured-independent" });
+    expect(row.generationTotalTWh).toBeCloseTo(0.012, 12);
+  });
+
   it("throws when the window has no intervals", () => {
     expect(() => measuredWasteRegion("test-wind", [], "note", opts)).toThrow(/test-wind: no intervals/);
   });
@@ -80,8 +87,11 @@ describe("tooQuiet", () => {
 
   it("goes by the time of year of each day", () => {
     const winterEndsOnDay3 = (day: string) => (Number(day) < 3 ? Infinity : 2);
-    expect(spell("---x", winterEndsOnDay3)).toBeNull();
-    expect(spell("----x", winterEndsOnDay3)).toBe("closed");
+    expect(spell("-----x", winterEndsOnDay3)).toBeNull(); // winter's days don't count against the spring limit
+    expect(spell("------x", winterEndsOnDay3)).toBe("closed");
+    const autumnStartsOnDay3 = (day: string) => (Number(day) < 3 ? 2 : 4);
+    expect(spell("x----", autumnStartsOnDay3)).toBeNull();
+    expect(spell("x-----", autumnStartsOnDay3)).toBe("open");
   });
 });
 
