@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { curtailedSplit, parseMiso } from "../../src/data/miso.json";
+import { parseMiso, runMiso } from "../../src/data/miso.json";
 import type { EIAResponse } from "../../src/lib/eia-iso";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -41,16 +41,41 @@ describe("miso rates", () => {
   });
 });
 
-describe("miso curtailment split", () => {
+describe("miso solar while the EIA's solar output is all zeros", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  /** Ten days from `from`: steady wind, and solar rows without output. */
+  async function withSolarGap(from: string) {
+    vi.stubEnv("EIA_API_KEY", "test");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", async (url: string) =>
+      Response.json(steady(from, new URL(url).searchParams.get("facets[fueltype][]") === "WND" ? 10_000 : 0)),
+    );
+    return runMiso();
+  }
+
   // Average MW of wind and solar curtailed in the quarter's report.
   it.each([
-    ["January", 0, 512, 27],
-    ["May", 4, 798, 138],
-    ["June", 5, 187, 67],
-    ["November", 10, 460, 41],
-  ])("%s", (_name, month, wind, solar) => {
-    expect(curtailedSplit(month).solar / curtailedSplit(month).wind).toBeCloseTo(solar / wind, 10);
-    expect(curtailedSplit(month).solar + curtailedSplit(month).wind).toBeCloseTo(1, 10);
+    ["winter", "2027-01-05", 512, 27],
+    ["spring", "2027-04-05", 798, 138],
+    ["summer", "2027-07-05", 187, 67],
+    ["fall", "2026-10-05", 460, 41],
+  ])("is sized from wind by the ratio of the quarter's report: %s", async (_quarter, from, windMw, solarMw) => {
+    const { wind, solar } = await withSolarGap(from);
+    expect(solar.totalTWh / wind.totalTWh).toBeCloseTo(solarMw / windMw, 10);
+    expect(solar.sourceNote).toContain(`via a ${((100 * solarMw) / (windMw + solarMw)).toFixed(0)}% fallback split`);
+  });
+
+  it("follows each hour's own month, not the month of the build", async () => {
+    // Five days of February and five of March.
+    const { wind, solar } = await withSolarGap("2027-02-24");
+    const [winter, spring] = [512 / 13_721, 798 / 13_796];
+    expect(wind.totalTWh).toBeCloseTo((120 * 10_000 * (winter + spring)) / 1e6, 10);
+    expect(solar.totalTWh).toBeCloseTo((120 * 10_000 * ((winter * 27) / 512 + (spring * 138) / 798)) / 1e6, 10);
   });
 });
 

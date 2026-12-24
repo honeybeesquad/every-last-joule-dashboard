@@ -47,7 +47,7 @@ Detailed methodology: `docs/methodology/china-provinces.md`.
 
 ## Colombia XM SINERGOX API
 
-**Now (2026-12-24):** the API answers Vercel's build machines, so `src/data/colombia.json.ts` reads it live: `POST /daily`, `Entity: Sistema`, at most 31 days a request. `VertEner` is the day's spill in kWh, and XM lists only the days that had some. `AporEner`, the inflow of the rivers, is there for every day XM has published, so a day with inflow and no spill was dry. A relay with a Colombian address keeps a daily copy (`data/historical/colombia-vertimientos-daily.csv`) for builds XM does not answer. XM's own list of metrics is in `docs/research/colombia-xm-raw/`. What follows is the first attempt, in April 2026.
+**Now (2026-12-24):** the API answers Vercel's build machines, so `src/data/colombia.json.ts` reads it live: `POST /daily`, `Entity: Sistema`, at most 31 days a request. `VertEner` is the day's spill in kWh, and XM lists only the days that had some. `AporEner`, the inflow of the rivers, is there for every day XM has published, so a day with inflow and no spill was dry, once it is three days old (the spill can come later). A relay with a Colombian address keeps a daily copy (`data/historical/colombia-vertimientos-daily.csv`) for builds XM does not answer. XM's own list of metrics is in `docs/research/colombia-xm-raw/`. What follows is the first attempt, in April 2026.
 
 **Intended feed:** XM's documented public SINERGOX API, exposed by the official `pydataxm` client.
 

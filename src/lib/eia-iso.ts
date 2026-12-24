@@ -40,8 +40,22 @@ export function eiaHourStartUtc(period: string): string {
   return new Date(Date.parse(`${period}:00:00Z`) - 3_600_000).toISOString();
 }
 
-/** Waste as a share of output: one figure for the year, or twelve, January to December. */
-export type CurtailmentRate = number | readonly number[];
+/** One value for the whole year, or twelve, January to December. */
+export type ByMonth<T> = T | readonly T[];
+
+/** The value that holds in the month a time falls in. */
+function inMonthOf<T>(value: ByMonth<T>, utcTimestamp: string): T {
+  return Array.isArray(value) ? value[new Date(utcTimestamp).getUTCMonth()] : (value as T);
+}
+
+/** Waste as a share of output. */
+export type CurtailmentRate = ByMonth<number>;
+
+/** How waste divides between wind and solar. */
+export interface FuelSplit {
+  wind: number;
+  solar: number;
+}
 
 export interface EiaIsoConfig {
   regionId: string;
@@ -60,8 +74,11 @@ export interface EiaIsoConfig {
    * crashing aggregateAtHour. Tuned loosely to recent observed VRE mix
    * per RTO; only matters during the EIA-outage window before the next
    * cron-bot regen overwrites the snapshot with real per-fuel data.
+   *
+   * It also sizes solar waste from wind waste while the EIA's solar output is
+   * all zeros. There it should be the ratio the rates' own source gives.
    */
-  fallbackSplit?: { wind: number; solar: number };
+  fallbackSplit?: ByMonth<FuelSplit>;
   /**
    * Generation-only BAs: EIA-930 WND/SUN is collected, the operator does not
    * publish a curtailment rate. `profile` stays zeros with wasteStatus
@@ -85,7 +102,7 @@ export interface EiaIsoConfig {
 export function adaptCachedAggregateToPerFuel(
   cached: unknown,
   regionId: string,
-  fallbackSplit: { wind: number; solar: number },
+  fallbackSplit: ByMonth<FuelSplit>,
 ): { wind: RegionData; solar: RegionData } {
   if (
     cached &&
@@ -97,6 +114,7 @@ export function adaptCachedAggregateToPerFuel(
   }
 
   const agg = cached as RegionData;
+  const split = inMonthOf(fallbackSplit, agg.lastUpdated);
   const note = ` [stale-cache: aggregate split via fallback adapter — replaced on next loader regen]`;
   // Strip aggregate's fuelShare (a country/zone-level mix) when scaling
   // down to a per-fuel slice. dominantFuel must derive from region.kind,
@@ -113,8 +131,8 @@ export function adaptCachedAggregateToPerFuel(
   });
 
   return {
-    wind: scale(fallbackSplit.wind, "wind"),
-    solar: scale(fallbackSplit.solar, "solar"),
+    wind: scale(split.wind, "wind"),
+    solar: scale(split.solar, "solar"),
   };
 }
 
@@ -130,8 +148,7 @@ function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoin
 function toPoints(raw: EIAResponse, rate: CurtailmentRate): CurtailmentPoint[] {
   return raw.response.data.map((r) => {
     const utcTimestamp = eiaHourStartUtc(r.period);
-    const rateNow = typeof rate === "number" ? rate : rate[new Date(utcTimestamp).getUTCMonth()];
-    return { utcTimestamp, mw: Math.max(0, Number(r.value) * rateNow) };
+    return { utcTimestamp, mw: Math.max(0, Number(r.value) * inMonthOf(rate, utcTimestamp)) };
   });
 }
 
@@ -343,17 +360,19 @@ export function buildEiaIsoRegion(config: EiaIsoConfig) {
 
 // When EIA returns data points that are all zero (e.g. a data-pipeline stall
 // or null-fill on the SUN respondent), we keep wind fresh and synthesise solar
-// from the wind profile scaled by the fallback split rather than degrading both
-// fuels to a stale snapshot. The shape is wrong (wind ≠ solar diurnal pattern)
+// from the wind profile, each hour scaled by its own month's fallback split,
+// rather than degrading both fuels to a stale snapshot. The shape is wrong (wind ≠ solar diurnal pattern)
 // but it is far less misleading than showing weeks-old data as live.
 function synthesizeSolarFromWind(
   windRaw: EIAResponse,
   config: EiaIsoConfig,
-  split: { wind: number; solar: number },
+  fallbackSplit: ByMonth<FuelSplit>,
 ): { wind: RegionData; solar: RegionData } {
   const windPoints = toPoints(windRaw, config.windRate);
-  const solarScale = split.wind > 0 ? split.solar / split.wind : 1;
-  const solarPoints = windPoints.map((p) => ({ ...p, mw: p.mw * solarScale }));
+  const solarPoints = windPoints.map((p) => {
+    const split = inMonthOf(fallbackSplit, p.utcTimestamp);
+    return { ...p, mw: p.mw * (split.wind > 0 ? split.solar / split.wind : 1) };
+  });
   const windLast = windPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
   const windTotalMw = windPoints.reduce((s, p) => s + p.mw, 0);
   const solarTotalMw = solarPoints.reduce((s, p) => s + p.mw, 0);
@@ -379,7 +398,7 @@ function synthesizeSolarFromWind(
       peakGW: peakGW(solarPoints),
       lastUpdated: windLast,
       lastSuccessAt: windLast,
-      sourceNote: `EIA ${config.respondent} solar output has a gap: synthesized from wind curtailment via a ${(split.solar * 100).toFixed(0)}% fallback split`,
+      sourceNote: `EIA ${config.respondent} solar output has a gap: synthesized from wind curtailment via a ${(fuelShare.solar * 100).toFixed(0)}% fallback split`,
     },
   };
 }
@@ -387,6 +406,7 @@ function synthesizeSolarFromWind(
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
+  const fallbackSplit = config.fallbackSplit ?? { wind: 0.5, solar: 0.5 };
 
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
     const apiKey = process.env.EIA_API_KEY;
@@ -426,18 +446,15 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
     const solarGap = solarRaw.response.data.length > 0 &&
       solarRaw.response.data.every((r) => !Number(r.value));
     if (solarGap && config.wasteMode !== "unpublished") {
-      const split = config.fallbackSplit ?? { wind: 0.5, solar: 0.5 };
       console.warn(
         `[${config.regionId}] EIA ${config.respondent} solar returned ${solarRaw.response.data.length} all-zero points; ` +
-        `synthesizing solar from wind profile via ${(split.solar * 100).toFixed(0)}% fallback split`,
+        `synthesizing solar from wind profile via the fallback split`,
       );
-      return synthesizeSolarFromWind(windRaw, config, split);
+      return synthesizeSolarFromWind(windRaw, config, fallbackSplit);
     }
 
     return parsePerFuel(windRaw, solarRaw);
   };
-
-  const fallbackSplit = config.fallbackSplit ?? { wind: 0.5, solar: 0.5 };
 
   const runCli = async (): Promise<void> => {
     const data = await withFallback<{ wind: RegionData; solar: RegionData }>(

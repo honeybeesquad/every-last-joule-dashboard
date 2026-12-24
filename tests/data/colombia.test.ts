@@ -90,37 +90,58 @@ describe("colombia loader — live XM API", () => {
   }
   const now = new Date("2026-06-07T12:00:00Z");
 
-  it("counts a day with inflow and no spill as dry, and none that XM has not published", async () => {
-    stubXm({ "2026-05-10": 6, "2026-06-04": 9 });
-    // The relay has asked for 6 June already, and stored it as dry.
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-06", [...days(30, 1), 0]) });
-    expect(data.lastUpdated).toBe("2026-06-05");
+  it("counts a day with inflow and no spill as dry once it is three days old", async () => {
+    // XM has published the inflow up to 6 June. The spill of 5 and 6 June may still come.
+    stubXm({ "2026-05-10": 6, "2026-06-03": 9 }, "2026-06-06");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-06", days(40, 0)) });
+    expect(data.lastUpdated).toBe("2026-06-04");
     expect(data.totalTWh).toBeCloseTo(0.015, 10);
-    expect(data.sourceNote).toContain("read live. Measured spill of the 30 days to 2026-06-05: 15 GWh");
+    expect(data.sourceNote).toContain("read live. Measured spill of the 30 days to 2026-06-04: 15 GWh");
+    expect(data.sourceNote).toContain("The last day with spill was 2026-06-03.");
     expect(data.sourceStatus).toBeUndefined();
     expect(data.wasteStatus).toBeUndefined();
+  });
+
+  it("takes new spill at once, and leaves the day before it out while it is not known", async () => {
+    stubXm({ "2026-06-06": 29 }, "2026-06-06");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-06", days(40, 0)) });
+    expect(data.lastUpdated).toBe("2026-06-06");
+    expect(data.totalTWh).toBeCloseTo(0.03, 10); // 29 GWh over the 29 days known
   });
 
   it("leaves out a day listed without a value", async () => {
     stubXm({ "2026-05-10": null, "2026-06-05": 29 });
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(40, 0)) });
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
   });
 
-  it("says that a dry month was measured, while XM still lists the last wet day", async () => {
-    stubXm({ "2026-04-20": 12 });
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(46, 0)]) });
-    expect(data.totalTWh).toBe(0);
-    expect(data.wasteStatus).toBe("measured-zero");
-    expect(data.sourceStatus).toBeUndefined();
+  it("keeps the spill the relay has read for a day that XM lists none for now", async () => {
+    stubXm({ "2026-06-04": 9 });
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [6, ...days(25, 0)]) });
+    expect(data.totalTWh).toBeCloseTo(0.015, 10);
   });
 
-  it("does not take a spill figure that died for a dry month", async () => {
-    stubXm({});
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(46, 0)]) });
-    expect(data.sourceStatus).toBe("degraded");
-    expect(data.wasteStatus).toBeUndefined();
-    expect(data.sourceNote).toContain("from the relay's daily copy");
+  describe("a month without spill", () => {
+    it("is a measured zero while XM still lists the last wet day", async () => {
+      stubXm({ "2026-05-01": 12 });
+      const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(35, 0)]) });
+      expect(data.totalTWh).toBe(0);
+      expect(data.wasteStatus).toBe("measured-zero");
+      expect(data.sourceStatus).toBeUndefined();
+      expect(data.sourceNote).toContain("The last day with spill was 2026-05-01.");
+    });
+
+    it.each([
+      ["XM lists no spill at all any more", {}, 35],
+      ["it goes on for longer than any dry spell since mid-2020", { "2026-04-20": 12 }, 46],
+    ])("is degraded, not measured, when %s", async (_why, spill, dryDays) => {
+      stubXm(spill);
+      const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(dryDays, 0)]) });
+      expect(data.totalTWh).toBe(0);
+      expect(data.sourceStatus).toBe("degraded");
+      expect(data.wasteStatus).toBeUndefined();
+      expect(data.sourceNote).toContain("from the relay's daily copy");
+    });
   });
 
   it("is degraded when XM stops publishing, though the relay goes on storing dry days", async () => {
