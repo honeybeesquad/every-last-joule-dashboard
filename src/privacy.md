@@ -12,7 +12,7 @@
 
 </header>
 
-**Effective 17 December 2026.**
+**Effective 24 December 2026.**
 
 ## Who runs this site
 
