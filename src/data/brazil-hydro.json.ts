@@ -136,13 +136,16 @@ const plain = (name: string): string =>
   name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
 
 /**
+ * Itaipu goes by its code or its name, whichever is left if ONS changes the
+ * other: its basin alone would put it in the upper Paraná.
+ *
  * A basin that is not in BASINS stops the loader until someone adds it. It may
  * be a new name for one of them, and its plants would then move to another
  * region or be counted twice. ONS has added two basins since 2015 and renamed
  * none.
  */
-function groupOf(basin: string, plant: string): Group {
-  if (plain(plant).includes("ITAIPU")) return "itaipu";
+function groupOf(basin: string, plant: string, code: string): Group {
+  if (code in MAIN_PLANTS.itaipu || plain(plant).includes("ITAIPU")) return "itaipu";
   const group = GROUP_OF_BASIN.get(plain(basin));
   if (!group) throw new Error(`ONS hydro: basin "${basin}" (plant "${plant}") is not in BASINS`);
   return group;
@@ -215,14 +218,14 @@ export function parseOnsHydroCsv(csv: string): Record<Group, PlantHour[]> {
     if (utcTimestamp === undefined) times.set(local, (utcTimestamp = utcHour(local)));
     if (utcTimestamp === null) continue;
 
-    const [basin, plant] = [cells[at.basin], cells[at.plant]];
-    const place = `${basin};${plant}`;
+    const [basin, plant, code] = [cells[at.basin], cells[at.plant], cells[at.code]];
+    const place = `${basin};${plant};${code}`;
     let group = groups.get(place);
-    if (group === undefined) groups.set(place, (group = groupOf(basin, plant)));
+    if (group === undefined) groups.set(place, (group = groupOf(basin, plant, code)));
 
     rows[group].push({
       utcTimestamp,
-      code: cells[at.code],
+      code,
       plant,
       spillMw: Math.max(0, spillMw),
       generationMw: Math.max(0, generationMw),

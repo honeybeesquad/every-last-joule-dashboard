@@ -42,13 +42,14 @@ describe("parseOnsHydroCsv", () => {
     ]);
   });
 
-  it("keeps Itaipu apart from the rest of the Paraná", () => {
+  it("keeps Itaipu apart from the rest of the Paraná, by its code or its name", () => {
     const groups = parseOnsHydroCsv(csv(
-      { basin: "PARANA", plant: "ITAIPU", generation: 10000, spill: 3000 },
-      { basin: "PARANA", plant: "UHE ITAIPU", generation: 10000, spill: 2000 },
-      { basin: "PARANA", plant: "JUPIA", generation: 800, spill: 40 },
+      { basin: "PARANA", plant: "ITAIPU", code: "66", generation: 10000, spill: 3000 },
+      { basin: "PARANA", plant: "BINACIONAL", code: "66", generation: 10000, spill: 2000 },
+      { basin: "PARANA", plant: "UHE ITAIPU", code: "366", generation: 10000, spill: 1000 },
+      { basin: "PARANA", plant: "JUPIA", code: "45", generation: 800, spill: 40 },
     ));
-    expect(spills(groups.itaipu)).toEqual([3000, 2000]);
+    expect(spills(groups.itaipu)).toEqual([3000, 2000, 1000]);
     expect(spills(groups["brazil-upper-parana-hydro"])).toEqual([40]);
   });
 
