@@ -297,6 +297,15 @@ describe("buildBrazilHydroRegions", () => {
       const region = build(files, now)["brazil-lower-amazon-hydro"];
       expect(region).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: now.toISOString() });
       expect(region.sourceNote).toMatch(/The ONS file has no hours for STO ANTONIO DO JARI, so spill there is not counted\.$/);
+      expect(region.latestProfile).toBeNull();
+    });
+
+    it("takes the latest day from before a main plant went quiet", () => {
+      const spill = (plant: string) => (plant === "JARI" ? 300 : 100);
+      const latest = (files: ReturnType<typeof december>[]) => build(files, now)["brazil-lower-amazon-hydro"].latestProfile;
+      const whole = new Array(24).fill(0.4);
+      expect(latest([december(30, spill)])).toEqual(whole);
+      expect(latest([december(30, spill, (plant, hoursAgo) => plant !== "JARI" || hoursAgo >= 30)])).toEqual(whole);
     });
 
     it("knows a plant by its code when ONS changes its name", () => {

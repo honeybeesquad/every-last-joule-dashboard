@@ -145,19 +145,25 @@ function groupOf(basin: string, plant: string): Group {
   return group;
 }
 
-interface HydroHour {
-  utcTimestamp: string;
-  /** Spill the turbines could have used, average MW over the hour. */
-  spillMw: number;
-  /** What the same plants generated, average MW over the hour. */
-  generationMw: number;
-}
-
 /** One plant's hour. */
-export interface PlantHour extends HydroHour {
+export interface PlantHour {
+  utcTimestamp: string;
   /** ONS's number for the plant (`cod_usina`), which a change of name leaves alone. */
   code: string;
   plant: string;
+  /** Spill the turbines could have used, average MW over the hour. */
+  spillMw: number;
+  /** What the plant generated, average MW over the hour. */
+  generationMw: number;
+}
+
+/** A region's hour: the sum over its plants. */
+interface HydroHour {
+  utcTimestamp: string;
+  spillMw: number;
+  generationMw: number;
+  /** Whether every main plant is in the sum. */
+  complete: boolean;
 }
 
 const COLUMNS = {
@@ -223,18 +229,19 @@ export function parseOnsHydroCsv(csv: string): Record<Group, PlantHour[]> {
 }
 
 /** The plants' sums, hour by hour, oldest first. */
-function sumByHour(rows: PlantHour[]): HydroHour[] {
-  const hours = new Map<string, HydroHour>();
-  for (const { utcTimestamp, spillMw, generationMw } of rows) {
-    const hour = hours.get(utcTimestamp);
-    if (hour) {
-      hour.spillMw += spillMw;
-      hour.generationMw += generationMw;
-    } else {
-      hours.set(utcTimestamp, { utcTimestamp, spillMw, generationMw });
-    }
+function sumByHour(rows: PlantHour[], mainPlants: Record<string, string>): HydroHour[] {
+  const expected = Object.keys(mainPlants).length;
+  const hours = new Map<string, { spillMw: number; generationMw: number; mainPlants: number }>();
+  for (const { utcTimestamp, code, spillMw, generationMw } of rows) {
+    let hour = hours.get(utcTimestamp);
+    if (!hour) hours.set(utcTimestamp, (hour = { spillMw: 0, generationMw: 0, mainPlants: 0 }));
+    hour.spillMw += spillMw;
+    hour.generationMw += generationMw;
+    if (code in mainPlants) hour.mainPlants++;
   }
-  return [...hours.values()].sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
+  return [...hours]
+    .map(([utcTimestamp, { mainPlants: reported, ...sums }]) => ({ utcTimestamp, ...sums, complete: reported === expected }))
+    .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
 /**
@@ -317,10 +324,10 @@ function toRegion(
   sourceNote: string,
   now: Date,
 ): RegionData {
-  const series = (mw: (hour: HydroHour) => number): CurtailmentPoint[] =>
-    hours.map((hour) => ({ utcTimestamp: hour.utcTimestamp, mw: mw(hour) * share }));
-  const spill = series((hour) => hour.spillMw);
-  const generation = series((hour) => hour.generationMw);
+  const series = (of: HydroHour[], mw: (hour: HydroHour) => number): CurtailmentPoint[] =>
+    of.map((hour) => ({ utcTimestamp: hour.utcTimestamp, mw: mw(hour) * share }));
+  const spill = series(hours, (hour) => hour.spillMw);
+  const generation = series(hours, (hour) => hour.generationMw);
   const totalTWh = totalTWh30d(spill);
   const newestHour = hours[hours.length - 1].utcTimestamp;
   const onTime = relayFreshness(newestHour, now, PUBLICATION_LAG_DAYS) === "live";
@@ -328,7 +335,8 @@ function toRegion(
   return {
     regionId,
     profile: timeOfDayAverageGW(spill),
-    latestProfile: latestCompleteUtcDayProfileGW(spill),
+    // The latest day every main plant reported in full: without one of them a day reads too low.
+    latestProfile: latestCompleteUtcDayProfileGW(series(hours.filter((hour) => hour.complete), (hour) => hour.spillMw)),
     totalTWh,
     peakGW: peakGW(spill),
     lastUpdated: newestHour,
@@ -388,7 +396,7 @@ export function buildBrazilHydroRegions(
   const windows = Object.fromEntries(
     GROUPS.map((group) => {
       const rows = trailingDays(files.flatMap((file) => file[group]), WINDOW_DAYS);
-      return [group, { hours: sumByHour(rows), covered: coverage(rows, mainPlants[group]) }];
+      return [group, { hours: sumByHour(rows, mainPlants[group]), covered: coverage(rows, mainPlants[group]) }];
     }),
   ) as Record<Group, { hours: HydroHour[]; covered: Coverage }>;
 
