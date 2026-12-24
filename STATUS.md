@@ -5,7 +5,7 @@
 
 ## Brazil hydro and Itaipu on measured spill (2026-12-24)
 
-**This moves the global total, so it merges only with the owner's sign-off.** T1a 162 → 172, T1b 26 → 28, T3 334 → 333, total 547 → 558. T1c and T2 unchanged.
+**This moves the global total. The owner signed it off on 2026-12-24.** T1a 162 → 172, T1b 26 → 28, T3 334 → 333, total 547 → 558. T1c and T2 unchanged.
 
 - **What was missing.** Brazil's hydro plants generate about 400 TWh a year and the site showed none of their spill. Its only Itaipu figure was `paraguay`, a modelled 10 TWh a year with no source.
 - **Source.** ONS publishes, hour by hour and plant by plant, the spill that idle turbines could have used ([*energia vertida turbinável*](https://dados.ons.org.br/dataset/energia-vertida-turbinavel)). Flood water beyond what the turbines could take is not in it. It peaks at midday, when solar is highest (7.9 GW on average in 2026, against about 1 GW in the evening). `src/data/brazil-hydro.json.ts` sums 154 plants into ten river-basin regions (T1a) and Itaipu.
