@@ -152,12 +152,20 @@ describe("colombia loader — live XM API", () => {
     expect(data.sourceStatus).toBe("degraded");
   });
 
-  it("serves the relay's copy when XM does not answer", async () => {
+  it("serves the relay's copy, as cached, when XM does not answer", async () => {
     vi.stubGlobal("fetch", async () => new Response("{}", { status: 200 }));
     const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
     expect(data.sourceNote).toContain("from the relay's daily copy");
-    expect(data.sourceStatus).toBeUndefined();
+    expect(data.sourceStatus).toBe("cached");
+  });
+
+  it("serves the relay's copy when XM's answer is older than the relay's last spill", async () => {
+    stubXm({ "2026-05-10": 30 }, "2026-05-15");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
+    expect(data.lastUpdated).toBe("2026-06-05");
+    expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.sourceStatus).toBe("cached");
   });
 });
 
@@ -169,8 +177,8 @@ describe("colombia loader — relay freshness self-stamp", () => {
     expect(data.lastSuccessAt).toBe("2026-05-02T00:00:00.000Z");
   });
 
-  it("leaves the status to withFallback when the CSV is fresh", async () => {
+  it("is cached, not live, when the CSV is fresh", async () => {
     // Newest day 2026-06-05, 2 days before `now`.
-    expect((await run(relayCsv("2026-06-05", days(30, 5)))).sourceStatus).toBeUndefined();
+    expect((await run(relayCsv("2026-06-05", days(30, 5)))).sourceStatus).toBe("cached");
   });
 });

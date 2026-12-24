@@ -146,12 +146,16 @@ function monthOf(rows: CsvRow[]): Month {
 }
 
 /**
- * The month from XM's live answer. A spill series that has stopped looks like a
- * dry month. So a month with no spill counts only while XM still lists the last
- * wet day on record, and no longer than a dry spell usually lasts.
+ * The month from XM's live answer. It can be older than the relay's copy: on 1
+ * August 2026 it ended on 3 April, when the relay had spill up to 28 July. A
+ * spill series that has stopped also looks like a dry month, so a month with no
+ * spill counts only while XM still lists the last wet day on record, and no
+ * longer than a dry spell usually lasts.
  */
 async function liveMonth(now: Date, relay: CsvRow[]): Promise<Month> {
   const month = monthOf(await fetchLive(now, relay));
+  const newer = relay.find((row) => isWet(row) && row.date > month.newest);
+  if (newer) throw new Error(`the answer ends on ${month.newest}, and the relay has spill for ${newer.date}`);
   if (month.dailyGwh > 0) return month;
   const lastWet = month.lastWet === "unknown" ? newestDate(relay.filter(isWet)) : month.lastWet;
   const dryDays = (Date.parse(month.newest) - Date.parse(lastWet)) / DAY_MS;
@@ -171,7 +175,7 @@ async function run({
 }: { probe?: boolean; now?: Date; csvPath?: string } = {}): Promise<RegionData> {
   // The relay asks for each day once, on the next afternoon, and stores a day
   // XM has not published yet as dry. So it is read only when XM, which answers
-  // some build machines and not others, does not answer this one.
+  // some build machines and not others, gives this one no usable answer.
   const relay = readCsvRelay(csvPath);
   const live = probe
     ? await liveMonth(now, relay).catch((err: Error) => {
@@ -205,10 +209,11 @@ async function run({
   // (XM API primary, CSV relay fallback) rather than a purely static model.
   const result = applyUncertainty(base, { regionTier: "live-domestic-anchored" });
 
-  // stampLive() in withFallback keeps a "degraded" set here, so the globe shows
-  // the amber ring. A dry month in the relay's copy can be a feed that died.
+  // stampLive() in withFallback keeps a status set here. The relay's copy is not
+  // a live reading, and a dry month in it can be a feed that died.
   const stale = relayFreshness(newest, now, RELAY_STALENESS_THRESHOLD_DAYS) === "degraded";
   if (stale || (!live && dailyGwh === 0)) result.sourceStatus = "degraded";
+  else if (!live) result.sourceStatus = "cached";
 
   return result;
 }
