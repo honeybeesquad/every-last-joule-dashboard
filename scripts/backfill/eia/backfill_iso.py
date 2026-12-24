@@ -52,7 +52,9 @@ API_BASE = "https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/"
 
 
 # ---------------------------------------------------------------------------
-# Per-ISO config (mirrors live loaders in src/data/*.json.ts)
+# Per-ISO config (mirrors live loaders in src/data/*.json.ts, except that ERCOT,
+# MISO and NYISO keep the rates of the released archive: the live loaders moved
+# to newer ones on 2026-12-24)
 # ---------------------------------------------------------------------------
 ISO_MAP: dict[str, dict] = {
     "caiso": {

@@ -6,6 +6,7 @@ import { TSO_GRID_MARKERS } from "../../src/data/tso-grid-markers.json";
 import { REGIONS } from "../../src/lib/regions";
 import {
   anchorGroups,
+  needsAFigure,
   verdict,
   type AnchorGroup,
   type NationalGeneration,
@@ -42,6 +43,20 @@ const DROPPED = [
   "south-sudan", "sudan", "venezuela",
 ];
 
+/**
+ * Dropped on 2026-12-24. The first 27 claimed a quarter or more of the country's
+ * generation of their fuel and cited no curtailment figure. Iran and Mongolia
+ * had loaders that always fell back to such a figure. Colombia Solar's was a
+ * share of the hydro spill that the Colombia region serves.
+ */
+const DROPPED_2026_12_24 = [
+  "brunei", "syria", "vanuatu", "mauritania", "afghanistan", "burkina-faso",
+  "tunisia", "somalia", "cabo-verde", "mali", "north-korea", "bahrain",
+  "solomon-islands", "st-kitts-and-nevis", "st-lucia", "kiribati", "tonga", "bahamas",
+  "barbados", "angola", "senegal", "algeria", "togo", "ukraine-wind",
+  "samoa", "mauritius", "belarus-wind", "iran", "mongolia", "colombia-solar",
+];
+
 describe("statics anchors against national generation", () => {
   it("no anchor claims as much curtailment as the country recorded generating from that fuel", () => {
     const contradicted = groups
@@ -54,15 +69,24 @@ describe("statics anchors against national generation", () => {
     expect(contradicted).toEqual([]);
   });
 
+  it("no anchor claims a quarter or more of that generation without a published figure", () => {
+    // Should an operator publish a figure this high, use it and exempt the
+    // region here with its source.
+    const large = groups
+      .filter(needsAFigure)
+      .map((g) => `${g.regionIds.join(" + ")}: ${Math.round((g.anchorTWh / g.generationTWh!) * 100)}%`);
+    expect(large).toEqual([]);
+  });
+
   it("only the listed regions are untestable", () => {
     const untestable = groups.filter((g) => verdict(g) === "untestable").flatMap((g) => g.regionIds);
     expect(untestable.sort()).toEqual([...UNTESTABLE].sort());
   });
 
-  it("the anchors dropped on 2026-09-29 are markers whose served note is the page's label", () => {
+  it("the dropped anchors are markers whose served note is the page's label", () => {
     const markers = new Map(TSO_GRID_MARKERS.map((m) => [m.id, m]));
     const regions = new Map(REGIONS.map((r) => [r.id, r]));
-    for (const id of DROPPED) {
+    for (const id of [...DROPPED, ...DROPPED_2026_12_24]) {
       expect(STATIC_REGIONS[id], `${id} still has a statics anchor`).toBeUndefined();
       if (NOW_GENERATION_LOADERS.has(id)) {
         expect(markers.has(id), `${id} is both a marker and a loader`).toBe(false);
@@ -96,6 +120,13 @@ describe("the rules behind the check", () => {
     expect(verdict(group(0.1, 0.1))).toBe("passes");
     expect(verdict(group(0.05, 0))).toBe("untestable");
     expect(verdict(group(0.05, null))).toBe("untestable");
+  });
+
+  it("asks for a published figure from a quarter of generation up", () => {
+    expect(needsAFigure(group(0.05, 0.2))).toBe(true);
+    expect(needsAFigure(group(0.04, 0.2))).toBe(false);
+    expect(needsAFigure(group(0.05, 0))).toBe(false);
+    expect(needsAFigure(group(0.05, null))).toBe(false);
   });
 
   it("treats a zero after non-zero years as a gap, and keeps a zero that has always been zero", () => {

@@ -23,4 +23,11 @@ describe("nyiso parser (EIA proxy)", () => {
     expect(result.wind.fuelShare).toBeUndefined();
     expect(result.solar.fuelShare).toBeUndefined();
   });
+
+  it("uses the state's curtailment in 2025, 1.1% of wind and 2.1% of solar", () => {
+    const { wind, solar } = parseNyisoRestPerFuel(fixture.wind, fixture.solar);
+    expect(wind.totalTWh / wind.generationTotalTWh!).toBeCloseTo(0.011, 10);
+    expect(solar.sourceNote).toContain("solar × 2.1% calibrated curtailment");
+    expect(solar.sourceNote).toContain("Rate: NYISO, 2025 NYCA Renewables");
+  });
 });

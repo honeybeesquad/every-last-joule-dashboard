@@ -292,10 +292,11 @@ const regionData = {
   "spp-solar":   feeds.spp.solar,
   "swpw-wind":   feeds.swpw.wind,
   "swpw-solar":  feeds.swpw.solar,
-  // NYISO — zones D+E (wind-only carve-out) takes 75% of the wind component;
-  // remaining 25% stays in nyiso-rest-wind. NYISO Power Trends 2024.
-  "nyiso-zones-d-e":  splitRegion(feeds.nyiso.wind, "nyiso-zones-d-e", 0.75, "Zones D+E share (75% of NYISO wind curtailment per Power Trends 2024)"),
-  "nyiso-rest-wind":  splitRegion(feeds.nyiso.wind, "nyiso-rest-wind", 0.25, "Remainder of NYISO wind"),
+  // NYISO — zones D+E (wind-only carve-out) take 34% of the wind component;
+  // the rest stays in nyiso-rest-wind. NYISO's "2025 NYCA Renewables" gives
+  // 25.1 of 74.4 GWh (it was about 75% in 2023; the Central zone has 64% now).
+  "nyiso-zones-d-e":  splitRegion(feeds.nyiso.wind, "nyiso-zones-d-e", 0.34, "Zones D+E share (34% of the state's wind curtailment in 2025, NYISO)"),
+  "nyiso-rest-wind":  splitRegion(feeds.nyiso.wind, "nyiso-rest-wind", 0.66, "Remainder of NYISO wind"),
   "nyiso-rest-solar": feeds.nyiso.solar,
   // ISO-NE — Maine/Vermont (wind-only carve-out) takes 93% of the wind
   // component; remaining 7% stays in iso-ne-rest-wind. ISO-NE IMM 2024.
@@ -516,7 +517,6 @@ const regionData = {
   "india-rest": feeds.indiaRest,
   "pakistan-wind":  feeds.pakistan.wind,
   "pakistan-solar": feeds.pakistan.solar,
-  iran: feeds.iran,
   "iraq-mainland": feeds.iraqMainland,
   kurdistan: feeds.kurdistan,
   bangladesh: feeds.bangladesh,
@@ -525,7 +525,6 @@ const regionData = {
   "el-salvador": feeds.elSalvador,
   bolivia: feeds.bolivia,
   nicaragua: feeds.nicaragua,
-  mongolia: feeds.mongolia,
   "british-columbia": feeds.britishColumbia,
   quebec: feeds.quebec.hydro,
   "quebec-wind": feeds.quebec.wind,

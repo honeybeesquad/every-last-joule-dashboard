@@ -1,6 +1,6 @@
 # Validation — Syria (`syria`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,9 +8,9 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** SYR
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** IRENA RCS 2025 / PEO (sparse; conflict-affected grid; ~50 MW PV estimated)
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.1 TWh/yr anchor (IRENA Syria 2024) was 100% of Syria's 2024 solar generation of 0.1 TWh (Our World in Data, from Ember and the Energy Institute) and cited no curtailment figure, so it was dropped on 2026-12-24.
 - **Source URL:** [https://www.irena.org/Data/Downloads/IRENASTAT](https://www.irena.org/Data/Downloads/IRENASTAT)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
 
 ## Calibration
@@ -37,11 +37,11 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-T3 static region — no public hourly archive. Annual anchor from IRENA with typical-day profile applied. See `docs/known-limitations.md`.
+The former anchor cited no curtailment figure, so this region serves no waste value and stays on the globe as a grid marker. See `docs/known-limitations.md` §16 for the check that led to this.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_syria_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -164,15 +164,16 @@ describe("escapeHtml", () => {
 
 describe("grid marker pages", () => {
   it("say there is no waste figure instead of describing a modelled anchor and envelope", () => {
-    // ghana became a marker on 2026-09-29; kauai has been one since 2026-09-20.
-    for (const id of ["ghana", "kauai"]) {
+    // ghana became a marker on 2026-09-29 and algeria on 2026-12-24; kauai has
+    // been one since 2026-09-20.
+    for (const id of ["ghana", "algeria", "kauai"]) {
       expect(TSO_GRID_MARKER_IDS.has(id)).toBe(true);
       const html = renderRegionPage(id);
       expect(html).toContain(escapeHtml(MARKER_TIER_GLOSS));
       expect(html).not.toContain(escapeHtml(TIER_GLOSS.estimated));
       expect(html).not.toContain("of peak GW");
     }
-    const modelled = renderRegionPage("algeria");
+    const modelled = renderRegionPage("panama");
     expect(modelled).toContain(escapeHtml(TIER_GLOSS.estimated));
     expect(modelled).toContain("of peak GW");
   });

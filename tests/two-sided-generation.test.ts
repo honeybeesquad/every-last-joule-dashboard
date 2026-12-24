@@ -43,13 +43,13 @@ function makeRawPoints(mw: number, days = 30): CurtailmentPoint[] {
   return points;
 }
 
-const BASE_CONFIG: EiaIsoConfig = {
+const BASE_CONFIG = {
   regionId: "test-iso",
   respondent: "TEST",
   displayName: "Test ISO",
   windRate: 0.1,   // 10% curtailment
   solarRate: 0.05, // 5% curtailment
-};
+} satisfies EiaIsoConfig;
 
 // ---------------------------------------------------------------------------
 // eia-iso: parseEiaIsoRegionPerFuel

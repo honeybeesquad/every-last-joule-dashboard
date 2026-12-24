@@ -141,6 +141,14 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
 ];
 
 /**
+ * Regions whose loader tells a quiet month from a feed that has stopped, on
+ * every build, and says `measured-zero` only for the first. Colombia's reads the
+ * rivers' inflow beside the spill, and gives a dry spell 40 days
+ * (`src/data/colombia.json.ts`). `health-check.yml` has the same list.
+ */
+export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia"]);
+
+/**
  * A zero that its own record vouches for: the operator's waste series was read
  * and summed to zero, and the generation the same feed publishes for the same
  * plants and window is above zero, so the feed is alive. It needs no entry
@@ -151,14 +159,20 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * months from 2018 to 2026, and an entry would expire in most of them.
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a published reading under its 1 MW floor.
+ *
+ * A region in LOADER_CHECKED_ZERO needs no generation beside its zero, only a
+ * reading that is not `degraded`.
  */
 export function isPublishedZero(record: {
+  regionId?: unknown;
+  sourceStatus?: unknown;
   wasteStatus?: unknown;
   generationBasis?: unknown;
   generationTotalTWh?: unknown;
 }): boolean {
+  if (record.wasteStatus !== "measured-zero") return false;
+  if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return record.sourceStatus !== "degraded";
   return (
-    record.wasteStatus === "measured-zero" &&
     record.generationBasis === "measured-independent" &&
     typeof record.generationTotalTWh === "number" &&
     record.generationTotalTWh > 0

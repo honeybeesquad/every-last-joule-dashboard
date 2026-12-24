@@ -1,6 +1,6 @@
 # Validation — NYISO Zones D+E (`nyiso-zones-d-e`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** wind
-- **Source:** EIA NYISO wind (Zones D+E share, ~75% of statewide curtailment)
-- **Source URL:** [https://www.nyiso.com/documents/20142/2223020/2024-Power-Trends.pdf](https://www.nyiso.com/documents/20142/2223020/2024-Power-Trends.pdf)
+- **Source:** EIA NYISO wind output × 1.1%, the share curtailed in 2025. Zones D and E had 34% of it (NYISO).
+- **Source URL:** [https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)
 - **Loader:** [`nyiso.json.ts`](../../src/data/nyiso.json.ts)
 - **Structural gap:** no
 

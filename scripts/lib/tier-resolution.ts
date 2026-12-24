@@ -143,7 +143,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "india-uttarakhand": "solar",
   "india-rest": "solar",
   indonesia: "solar",
-  iran: "solar",
   "iraq-mainland": "solar",
   // ireland-republic / northern-ireland: live as of 82b5496 (Phase 2.6).
   // The entries below are kept as a fallback profileKind in case the
@@ -166,7 +165,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   manitoba: "mixed",
   "mexico-solar": "solar",
   "mexico-wind": "wind",
-  mongolia: "wind",
   morocco: "wind",
   namibia: "solar",
   nepal: "hydro-seasonal",
@@ -424,6 +422,8 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "northern-mariana-islands": "solar",
   "new-brunswick": "mixed",
   saskatchewan: "wind",
+  iran: "solar",
+  mongolia: "wind",
   "nova-scotia": "wind",
   "prince-edward-island": "wind",
   "newfoundland-labrador": "hydro-seasonal",

@@ -1,6 +1,6 @@
 # Validation — MISO (Midwest) Solar (`miso-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** solar
-- **Source:** EIA MISO solar
+- **Source:** EIA MISO solar output × the share curtailed in the same quarter, September 2025 to August 2026 (1.0% to 2.6%, MISO market monitor)
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
 - **Loader:** [`miso.json.ts`](../../src/data/miso.json.ts)
 - **Structural gap:** no
