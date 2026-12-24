@@ -74,13 +74,13 @@ concept.
 (`italy-north-zone` also exhibits a scope mismatch but its |Δ%|
 sits at 45%, inside the moderate band; see §4.2 table.)
 
-### Definitional mismatch (1 region)
+### Rate too high (1 region)
 
-- **`iso-ne` +284%.** Anchor = IMM "dispatch-down" (a narrow
-  economic-curtailment concept); 93% is concentrated in the
-  Maine/Vermont congestion pocket. Our rate captures broader
-  renewable shed across the ISO footprint. Different definitions
-  of the same phenomenon.
+- **`iso-ne` +284%.** The anchor is the market monitor's volume for
+  the whole ISO and every reason for curtailment. Our 3% of wind and
+  2% of solar were too high. The live loader has used the monitor's
+  2025 volumes since 24 December 2026 (2.1% and 1.2%); the archive
+  keeps the old rates.
 
 ### Regime change (1 region)
 
@@ -128,7 +128,7 @@ Three reasons, each grounded in the integrity of what is published:
    For a submission-phase Data Descriptor we value the byte-stable
    artefact over a better-fitting rate.
 2. **Anchor-quality ceiling.** The largest gaps (Norway zones,
-   iso-ne, Germany, Iberia) reflect **scope or definitional
+   Germany, Iberia) reflect **scope or definitional
    mismatches** between our hourly rate-model and the anchor's
    accounting concept, not arithmetic miscalibration. Changing the
    rate would hide a real methodological divergence we want

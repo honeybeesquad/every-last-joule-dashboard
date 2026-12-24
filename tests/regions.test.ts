@@ -219,10 +219,12 @@ describe("regions", () => {
     // 2026-12-24: ten Brazil hydro basins on ONS usable spill. T1a: 162→172.
     // The two halves of Itaipu (one of them `paraguay`, was estimated) split a
     // measured plant total by treaty. T1b: 26→28; total live: 189→201.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(172);
+    // The same day: GB solar live → estimated, because nobody publishes how much
+    // of it is cut. T1a: 172→170; total live: 201→199.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(28);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(201);
+    expect(liveTotal).toBe(199);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -258,10 +260,12 @@ describe("regions", () => {
     // 2026-12-24: ten Brazil hydro basins on ONS usable spill. T1a: 162→172.
     // The two halves of Itaipu (one of them `paraguay`, was estimated) split a
     // measured plant total by treaty. T1b: 26→28; total live: 189→201.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(172);
+    // The same day: GB solar live → estimated, because nobody publishes how much
+    // of it is cut. T1a: 172→170; total live: 201→199.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(28);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(201);
+    expect(liveTotal).toBe(199);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -366,7 +370,8 @@ describe("regions", () => {
     // 2026-12-18: spa-wind + spa-solar removed (hydro-only BA, #1174). 336 − 2 = 334.
     // 2026-12-24: paraguay estimated → live-domestic-anchored (half of Itaipu's
     // ONS usable spill). 334 − 1 = 333.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(333);
+    // The same day: GB solar live → estimated, waste unpublished. 333 + 2 = 335.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(335);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {

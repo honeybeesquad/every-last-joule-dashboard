@@ -83,6 +83,26 @@ export function totalTWh30d(points: CurtailmentPoint[], defaultIntervalHours = 1
   return mwh / 1_000_000; // MWh -> TWh
 }
 
+/**
+ * One point for every interval that starts in [startMs, endMs), at zero where
+ * `mwByStartMs` has none. An operator that logs its interventions lists only the
+ * intervals with a cut, and `timeOfDayAverageGW` divides by the points it is
+ * given, so without the zeros a profile averages the bad days alone. Use it only
+ * where a missing interval means no cut, not a gap in the data.
+ */
+export function zeroFilledPoints(
+  mwByStartMs: ReadonlyMap<number, number>,
+  startMs: number,
+  endMs: number,
+  intervalHours: number,
+): CurtailmentPoint[] {
+  const points: CurtailmentPoint[] = [];
+  for (let t = startMs; t < endMs; t += intervalHours * 3_600_000) {
+    points.push({ utcTimestamp: new Date(t).toISOString(), mw: mwByStartMs.get(t) ?? 0, intervalHours });
+  }
+  return points;
+}
+
 /** Peak GW observed across any hour bucket in the averaged profile. */
 export function peakGW(points: CurtailmentPoint[]): number {
   const profile = timeOfDayAverageGW(points);

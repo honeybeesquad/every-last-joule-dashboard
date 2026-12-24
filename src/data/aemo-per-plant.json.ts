@@ -55,6 +55,7 @@ const STATE_CENTROIDS: Record<string, { lat: number; lon: number }> = {
 
 // ─── Date parsing (shared logic from aemo.json.ts) ──────────────────────────
 
+/** Start of a 5-minute dispatch interval, in UTC. SETTLEMENTDATE is its end, in market time (UTC+10). */
 function parseAemoDate(localAest: string): string | null {
   const match = localAest.match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
   if (!match) return null;
@@ -64,7 +65,7 @@ function parseAemoDate(localAest: string): string | null {
     Number(month) - 1,
     Number(day),
     Number(hour) - 10,
-    Number(minute),
+    Number(minute) - 5,
     Number(second),
   );
   return new Date(utcMs).toISOString();
@@ -84,6 +85,7 @@ const DISPATCH_INTERVAL_HOURS = 5 / 60;
 // ─── Per-DUID parsed output ─────────────────────────────────────────────────
 
 interface PerDuidEntry {
+  /** For a per-plant DUID, one point per dispatch interval in the file, zero where it was not cut. */
   points: CurtailmentPoint[];
   /**
    * Dispatched output (TOTALCLEARED) for this DUID across EVERY dispatch
@@ -152,8 +154,8 @@ export function parseAemoDispatchCsvPerDuid(csv: string): Map<string, PerDuidEnt
 
     // Skip rows that can contribute nothing: not a per-plant DUID (so no
     // generation is wanted) and not a capped interval (so no curtailment is
-    // possible). Without this the parser would allocate a bucket for all 241
-    // mapped units on their very first uncapped row.
+    // possible). Without this the parser would allocate a bucket for every
+    // mapped unit on its very first uncapped row.
     if (!PER_PLANT_DUIDS.has(duid) && semidispatchCap !== 1) continue;
 
     // Bucket by DUID
@@ -174,18 +176,22 @@ export function parseAemoDispatchCsvPerDuid(csv: string): Map<string, PerDuidEnt
     // alone would produce a denominator several orders of magnitude too small.
     //
     // Restricted to PER_PLANT_DUIDS because only those 10 are emitted as
-    // regions. AEMO_UNIT_MAP has 241 entries; retaining every unit's full
+    // regions. AEMO_UNIT_MAP has over 240 entries; retaining every unit's full
     // dispatch series would hold ~2M points in memory across the 30-day loop
     // for data nothing reads.
-    if (PER_PLANT_DUIDS.has(duid) && Number.isFinite(totalCleared) && totalCleared > 0) {
-      bucket.genPoints.set(utcTimestamp, (bucket.genPoints.get(utcTimestamp) ?? 0) + totalCleared);
+    //
+    // Both series keep their zeros. The profiles average over the points they
+    // are given, so without them an interval of output at dawn, or one cut
+    // interval in twelve, counted as a full hour.
+    const perPlant = PER_PLANT_DUIDS.has(duid);
+    if (perPlant && Number.isFinite(totalCleared)) {
+      bucket.genPoints.set(utcTimestamp, (bucket.genPoints.get(utcTimestamp) ?? 0) + Math.max(0, totalCleared));
     }
 
-    // ── Curtailment path: unchanged from the pre-existing behaviour. ──
-    if (semidispatchCap !== 1) continue;
     const unconstrained = Number.isFinite(uigf) && uigf > 0 ? uigf : availability;
-    const curtailedMw = Math.max(0, unconstrained - (Number.isFinite(totalCleared) ? totalCleared : 0));
-    if (curtailedMw <= 0) continue;
+    const curtailedMw =
+      semidispatchCap === 1 ? Math.max(0, unconstrained - (Number.isFinite(totalCleared) ? totalCleared : 0)) : 0;
+    if (curtailedMw <= 0 && !perPlant) continue;
 
     bucket.points.set(utcTimestamp, (bucket.points.get(utcTimestamp) ?? 0) + curtailedMw);
   }
@@ -286,17 +292,16 @@ const run = async (): Promise<Record<string, PerPlantRegionData>> => {
     }
   }
 
-  // Silent-zero guard: if every DUID accumulated zero points, something is wrong.
-  const totalPoints = [...duidAccumulator.values()].reduce((sum, a) => sum + a.allPoints.length, 0);
-  if (totalPoints === 0) {
+  // Silent-zero guard: if no DUID was cut in 30 days, something is wrong.
+  if (![...duidAccumulator.values()].some((a) => a.allPoints.some((p) => p.mw > 0))) {
     throw new Error(
-      "AEMO per-plant: 30 days of NEMWEB dispatch CSVs produced zero curtailment points — upstream outage or format change. Falling back to last-good snapshot.",
+      "AEMO per-plant: 30 days of NEMWEB dispatch CSVs produced zero curtailment — upstream outage or format change. Falling back to last-good snapshot.",
     );
   }
 
-  // `lastUpdated` on a measured-zero plant comes from the feed's most recent
-  // curtailment interval rather than wall-clock now, so the region never claims
-  // more source freshness than the feed actually has. (`lastSuccessAt` is a
+  // `lastUpdated` on a plant without rows comes from the feed's most recent
+  // interval rather than wall-clock now, so the region never claims more source
+  // freshness than the feed actually has. (`lastSuccessAt` is a
   // different question — "when did this snapshot last refresh successfully" —
   // and withFallback's stampLive correctly restamps it to build time.)
   const feedLatestUtc = [...duidAccumulator.values()].reduce(
@@ -328,7 +333,7 @@ export interface PerDuidAccumulatorEntry {
  * 0.01 TWh/30d floor this replaced did exactly that to 7 of the 10 plants
  * (verified against a live NEMWEB build, 2026-09-06).
  *
- * A registry DUID that accumulated no points curtailed nothing in the window.
+ * A registry DUID with no point above zero curtailed nothing in the window.
  * SEMIDISPATCHCAP may still have fired on it — being capped is not the same as
  * being constrained below what was available — so this is a measured zero from
  * a demonstrably live feed, and it is emitted as an all-zero region whose
@@ -399,7 +404,7 @@ export function buildPerPlantRegions(
         `NEMWEB SEMIDISPATCHCAP per-DUID curtailment — ` +
         `${fueltech} plant ${duid} (${regionCode}). ` +
         `Coordinates: ${coordSource}.` +
-        (points.length
+        (points.some((p) => p.mw > 0)
           ? ""
           : ` Measured zero: the feed is current to ${opts.feedLatestUtc} but this ` +
             `plant recorded no curtailment across the 30-day window.`),

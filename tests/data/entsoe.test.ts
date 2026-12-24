@@ -73,12 +73,12 @@ describe("buildZoneData", () => {
     expect(rd.sourceNote).toContain("2%");
   });
 
-  it("spain-wind calibration at 2% produces half the totalTWh of finland at 5% for same raw points", () => {
+  it("romania-wind calibration at 2% produces half the totalTWh of finland at 5% for same raw points", () => {
     const points = parseEntsoeXml(xml);
-    const spainWind = buildZoneData("spain-wind", points, 0.02, "x");
+    const romaniaWind = buildZoneData("romania-wind", points, 0.02, "x");
     const finland = buildZoneData("finland", points, 0.05, "y");
     // totalTWh scales linearly with rate
-    expect(finland.totalTWh / spainWind.totalTWh).toBeCloseTo(2.5, 1);
+    expect(finland.totalTWh / romaniaWind.totalTWh).toBeCloseTo(2.5, 1);
   });
 
   it("keeps ENTSO-E only for zones without direct TSO CSV replacements", () => {
@@ -90,8 +90,6 @@ describe("buildZoneData", () => {
   it("includes the v1a ENTSO-E expansion zones", () => {
     const ids = ZONES.map((z: any) => z.id);
     expect(ids).toEqual(expect.arrayContaining([
-      "poland-wind",
-      "poland-solar",
       "greece-wind",
       "greece-solar",
       "romania-wind",

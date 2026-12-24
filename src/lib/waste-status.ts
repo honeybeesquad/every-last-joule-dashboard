@@ -1,4 +1,5 @@
-import { timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
+import { relayFreshness } from "./freshness.js";
+import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
 import type { CurtailmentPoint, RegionData, WasteStatus } from "./types.js";
 import { applyUncertainty, type TierInputs } from "./uncertainty.js";
 
@@ -45,6 +46,76 @@ export function countPublishedWasteRegions(
   regionIds: readonly { id: string }[],
 ): number {
   return regionIds.reduce((n, r) => n + (showsWastePillar(regionData[r.id]) ? 1 : 0), 0);
+}
+
+/**
+ * For a feed in which a day without a cut looks the same as a day nobody filled
+ * in. Finds the latest spell of such days that is longer than `longest(day)`,
+ * the most that can be real at that time of year, and returns its last day, or
+ * null if there is none. A spell up to the newest day means that the feed has
+ * probably stopped. If cuts came after it, it was either a new record or some
+ * days are missing. A spell that runs into a stricter season is counted from the
+ * start of that season.
+ */
+export function endOfOverlongQuiet(
+  days: readonly string[],
+  hasCut: (day: string) => boolean,
+  longest: (day: string) => number,
+): string | null {
+  let quiet = 0;
+  let limit = 0;
+  let overlong = false;
+  let end: string | null = null;
+  for (const day of days) {
+    const stricter = longest(day) < limit;
+    limit = longest(day);
+    quiet = hasCut(day) ? 0 : stricter ? 1 : quiet + 1;
+    overlong = quiet > 0 && (overlong || quiet > limit);
+    if (overlong) end = day;
+  }
+  return end;
+}
+
+/**
+ * Waste the operator publishes as its own quantity. `points` is every interval
+ * of the window, the ones without a cut at zero (`zeroFilledPoints`), so a
+ * window with no cut at all is a finding: `measured-zero`. A series that ends
+ * more than `staleAfterDays` before `now` is `degraded` however well the fetch
+ * went; set it above the operator's usual delay. So is one that `mayHaveGaps`.
+ * `generation` is the operator's own output for the same window. It lets the site
+ * show the share that was lost.
+ */
+export function measuredWasteRegion(
+  regionId: string,
+  points: CurtailmentPoint[],
+  sourceNote: string,
+  { now, staleAfterDays, mayHaveGaps = false, generation }: {
+    now: Date;
+    staleAfterDays: number;
+    mayHaveGaps?: boolean;
+    generation?: CurtailmentPoint[];
+  },
+): RegionData {
+  const last = points.at(-1)?.utcTimestamp;
+  if (!last) throw new Error(`${regionId}: no intervals in the window`);
+  const totalTWh = totalTWh30d(points);
+  return {
+    regionId,
+    profile: timeOfDayAverageGW(points),
+    latestProfile: latestCompleteUtcDayProfileGW(points),
+    totalTWh,
+    peakGW: peakGW(points),
+    lastUpdated: last,
+    lastSuccessAt: last,
+    sourceNote: mayHaveGaps ? `${sourceNote} It has more days in a row without a cut than ever before, so some may be missing.` : sourceNote,
+    sourceStatus: mayHaveGaps ? "degraded" : relayFreshness(last, now, staleAfterDays),
+    wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
+    ...(generation && {
+      generationProfile: timeOfDayAverageGW(generation),
+      generationTotalTWh: totalTWh30d(generation),
+      generationBasis: "measured-independent" as const,
+    }),
+  };
 }
 
 export function unpublishedEmptyRegion(

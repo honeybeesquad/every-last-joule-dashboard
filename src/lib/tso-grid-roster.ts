@@ -72,8 +72,20 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   "dominican-republic-wind",
   "quebec",
   "quebec-wind",
+  "gb-scotland-solar",
+  "gb-england-wales-solar",
   ...EDF_SEI_IDS,
 ]);
+
+/** Waste that the operator itself measures and publishes. */
+const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes">> = {
+  "spain-wind": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
+  "spain-solar": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
+  "poland-wind": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
+  "poland-solar": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
+  "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
+  "gb-england-wales-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
+};
 
 /** REE REData daily generation for Spain's island systems (spain-islands.json.ts). */
 const SPAIN_ISLANDS = new Set([
@@ -97,7 +109,6 @@ const PROBE_2026_11_18: Record<string, Partial<Pick<TsoGridRosterRow, "collectSt
 
 /** Operators with no dashboard region, or honesty overlays. */
 const EXTRA_OPERATORS: TsoGridRosterRow[] = [
-  { operator: "REE ESIOS", iso3: "ESP", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "spain-esios", wasteStatus: "unpublished", regionIds: "spain-wind;spain-solar", notes: "Parser shipped. Returns {} without ESIOS_API_TOKEN. Does not overwrite ENTSO T1a Spain. Indicator 704 is mixed-fuel — no invented split. The token may also unlock measured curtailment for the Canary and Balearic systems (unchecked: the indicator list needs it)." },
   { operator: "KPX", iso3: "KOR", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "southKorea", wasteStatus: "unpublished", regionIds: "south-korea-wind;south-korea-solar", notes: "PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists." },
   { operator: "OC SENI", iso3: "DOM", fuels: "mixed", collectStatus: "live-tso", loaderKey: "dominican", wasteStatus: "unpublished", regionIds: "dominican-republic;dominican-republic-wind", notes: "GetGeneracionReprogramadaJSon GENERACION MW is total system, not VRE waste. Generation collected." },
   { operator: "Noga / IEC", iso3: "ISR", fuels: "solar", collectStatus: "not-collecting", loaderKey: "israel", wasteStatus: "unpublished", regionIds: "israel", notes: "noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists." },
@@ -156,7 +167,7 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spainIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind ESIOS_API_TOKEN; the indicator list answers 403 without one, so that is unchecked." };
+    return { collectStatus: "live-tso", loaderKey: "spainIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
     const loaderKey = id.startsWith("philippines")
@@ -165,13 +176,19 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
         ? "dominican"
         : id.startsWith("quebec")
           ? "quebec"
-          : EDF_SEI_IDS.has(id)
-            ? "edf-sei"
-            : id;
+          : id.startsWith("gb-")
+            ? "gb-solar"
+            : EDF_SEI_IDS.has(id)
+              ? "edf-sei"
+              : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
   if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {
     return { collectStatus: "live-tso", loaderKey: "brazil-hydro", wasteStatus: "measured", notes: "ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay." };
+  }
+  const measured = MEASURED_WASTE[id];
+  if (measured) {
+    return { collectStatus: "live-tso", wasteStatus: "measured", ...measured };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };

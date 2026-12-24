@@ -144,19 +144,23 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * Regions whose loader tells a quiet month from a feed that has stopped, on
  * every build, and says `measured-zero` only for the first. Colombia's reads the
  * rivers' inflow beside the spill, and gives a dry spell 40 days
- * (`src/data/colombia.json.ts`). `health-check.yml` has the same list.
+ * (`src/data/colombia.json.ts`). England and Wales have 2% of the wind cut in
+ * Great Britain; their loader wants a row from some British wind farm, most of
+ * them Scottish, at least every five days (`src/data/gb-wind.json.ts`).
+ * `health-check.yml` has the same list.
  */
-export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia"]);
+export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia", "gb-england-wales-wind"]);
 
 /**
  * A zero that its own record vouches for: the operator's waste series was read
- * and summed to zero, and the generation the same feed publishes for the same
- * plants and window is above zero, so the feed is alive. It needs no entry
- * above. Without that generation nothing tells a quiet month from a dead feed,
- * so `wasteStatus: "measured-zero"` alone is not enough.
+ * and summed to zero, and the generation the operator publishes for the same
+ * window is above zero, so its reporting is alive. It needs no entry above.
+ * Without that generation nothing tells a quiet month from a dead feed, so
+ * `wasteStatus: "measured-zero"` alone is not enough.
  *
  * Brazil's hydro basins are why: Itaipu had no usable spill in 75 of the 108
- * months from 2018 to 2026, and an entry would expire in most of them.
+ * months from 2018 to 2026, and an entry would expire in most of them. Poland
+ * is another: PSE can go a winter month without cutting any wind or solar.
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a published reading under its 1 MW floor.
  *

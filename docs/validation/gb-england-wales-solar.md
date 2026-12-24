@@ -1,28 +1,29 @@
 # Validation — GB England+Wales Solar (`gb-england-wales-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `gb-england-wales-solar`
 - **Country:** GBR
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** solar
-- **Source:** Elexon BMRS solar (England+Wales ~30% share)
-- **Source URL:** [https://www.elexon.co.uk/data/](https://www.elexon.co.uk/data/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** NESO solar generation, 96% of Great Britain by installed capacity. Waste unpublished: NESO's curtailment file covers wind only.
+- **Source URL:** [https://www.neso.energy/data-portal/daily-demand-update](https://www.neso.energy/data-portal/daily-demand-update)
+- **Loader:** [`gb-solar.json.ts`](../../src/data/gb-solar.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,24 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+<!-- BEGIN MANUAL -->
+Nobody publishes how much solar is cut in Great Britain. NESO's file of accepted bids covers wind farms only, and most solar is on local networks, outside the balancing mechanism. So the region carries generation and no waste. Do not read its zero `profile` as a finding.
+
+The generation is NESO's half-hourly estimate for all of Great Britain ([Demand Data Update](https://www.neso.energy/data-portal/daily-demand-update)): 0.33 TWh for the 30 days to 23 December 2026. Of this, 4% is placed in Scotland, which had [0.9 GW of solar at the end of March 2026](https://www.ess-news.com/2026/07/02/scotlands-battery-storage-pipeline-nears-42-gw/), of about 22 GW in the UK.
+
+Until 24 December 2026 the region served Elexon solar generation × 6.9%. That rate was measured on wind, and 70% of the result was placed in Scotland.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+<!-- BEGIN MANUAL -->
+- The split goes by installed capacity. A panel yields less in Scotland, so its real share of the output is a little lower.
+- NESO estimates the output of small solar from the weather. It is not metered.
+<!-- END MANUAL -->
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`gb-solar.json.ts`](../../src/data/gb-solar.json.ts)
 - Backfill archive: `data/historical/backfill/*_gb-england-wales-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

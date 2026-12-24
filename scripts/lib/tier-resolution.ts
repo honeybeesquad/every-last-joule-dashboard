@@ -412,6 +412,9 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "alaska-railbelt": "mixed",
   "puerto-rico-wind": "wind",
   "puerto-rico-solar": "solar",
+  // NESO solar generation; waste unpublished (gb-solar.json.ts).
+  "gb-scotland-solar": "solar",
+  "gb-england-wales-solar": "solar",
   // REE REData daily generation; waste unpublished (spain-islands.json.ts).
   "canary-islands-wind": "wind",
   "canary-islands-solar": "solar",

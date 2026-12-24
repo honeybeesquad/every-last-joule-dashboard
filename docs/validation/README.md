@@ -212,9 +212,9 @@ Last generated: 2026-08-20
 | France Wind | live | wind | 0 | [france-wind](./france-wind.md) |
 | Micronesia | estimated | solar | 0 | [micronesia](./micronesia.md) |
 | Gabon | estimated | hydro | 0 | [gabon](./gabon.md) |
-| GB England+Wales Solar | live | solar | 0 | [gb-england-wales-solar](./gb-england-wales-solar.md) |
+| GB England+Wales Solar | estimated | solar | 0 | [gb-england-wales-solar](./gb-england-wales-solar.md) |
 | GB England+Wales Wind | live | wind | 0 | [gb-england-wales-wind](./gb-england-wales-wind.md) |
-| GB Scotland Solar | live | solar | 0 | [gb-scotland-solar](./gb-scotland-solar.md) |
+| GB Scotland Solar | estimated | solar | 0 | [gb-scotland-solar](./gb-scotland-solar.md) |
 | GB Scotland Wind | live | wind | 0 | [gb-scotland-wind](./gb-scotland-wind.md) |
 | Northern Ireland Solar | live | solar | 0 | [northern-ireland-solar](./northern-ireland-solar.md) |
 | Northern Ireland Wind | live | wind | 0 | [northern-ireland-wind](./northern-ireland-wind.md) |

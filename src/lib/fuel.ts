@@ -1,4 +1,4 @@
-import { isSolarNight } from "./solar-mask.js";
+import { isSolarNight, solarSleepsAtNight } from "./solar-mask.js";
 import { interpolateHour } from "./calc.js";
 import type { Region, RegionData } from "./types";
 
@@ -168,7 +168,7 @@ export function solarShareAtHour(
   if (fromProfiles) return fromProfiles.solar;
   const share = fuelShare(region, "solar", regionData);
   if (share <= 0) return 0;
-  return isSolarNight(utcHour, region.lon) ? 0 : share;
+  return isSolarNight(utcHour, region.lon) && solarSleepsAtNight(region, regionData) ? 0 : share;
 }
 
 /**

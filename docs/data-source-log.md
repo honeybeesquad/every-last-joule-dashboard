@@ -277,7 +277,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. Rates: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. Rates: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
 - NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
-- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates: wind 3%, solar 2%, reflecting small total regional curtailment. Source: ISO-NE 2024 Regional Electricity Outlook.
+- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook).
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. Rates: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 
 **BPA seasonality note:** no separate seasonal correction is applied. The EIA hourly generation feed provides the 30-day observed shape, so spring-concentrated oversupply appears naturally when the trailing window covers April-June.
@@ -411,7 +411,7 @@ The ENTSO-E loader remains for zones where direct TSO CSV access is not yet viab
 - Portugal: solar, 10% calibrated to ~0.4 TWh/yr
 - Finland: wind onshore, 5%
 - Netherlands: offshore wind, 4% (v1f fix: B16 solar was below visibility; B18 gives a non-zero ENTSO-E signal)
-- Poland: wind onshore, 2%
+- Poland: wind onshore, 2% (until 2026-12-24, when PSE's own volumes took over)
 - Greece: solar, 2.5%
 - Romania: solar, 4% (v1f fix: B19 wind was below visibility; B16 solar gives a non-zero ENTSO-E signal)
 - Italy North: solar, 2%
@@ -794,3 +794,77 @@ remains research-only pending QA).
 `ro_excel.php` workbook's renewable plant columns to 0.407 TWh (2024) / 0.204 TWh (2025), while the
 dashboard loader reads the same workbook family as zero for 2026-07 (STATUS 2026-09-05). Column semantics
 are unreconciled; rows are marked `production_ready=no`.
+
+---
+
+## Great Britain, Spain and Poland — the operators' own cut volumes (used since 2026-12-24)
+
+These eight rows were generation × a fixed rate. Each operator turned out to publish the energy it ordered
+cut, openly and without a key. All three files were read for whole years and compared with a count made by
+someone else before they were wired in.
+
+| | Great Britain | Spain, mainland | Poland |
+|---|---|---|---|
+| File | NESO, [Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes) | REE, I3DIA files, [ESIOS archive 32](https://www.esios.ree.es/en/downloads): sheets 03 and 08; output from sheet 02 | PSE, [poze-redoze](https://raporty.pse.pl/); output from its his-wlk-cal report |
+| Format | One CSV per April-to-March year | One zip per day; `.xls` up to September 2026, CSV from October | JSON |
+| Step | Half hour, wind farm | Quarter hour, technology | Quarter hour, wind and solar |
+| Delay | A few hours | 4 to 5 days | 1 day |
+| Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
+| Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
+| 2025, wind | 10,226 GWh | 6,907 GWh (1,157 grid, 5,750 balance) | 395 GWh |
+| 2025, solar | not published | 7,799 GWh (3,495 grid, 4,304 balance) | 982 GWh |
+| 2026 so far, wind | 12,552 GWh, to 24 December | 11,130 GWh, to 20 December | 547 GWh, to 23 December |
+| 2026 so far, solar | not published | 11,740 GWh, to 20 December | 1,264 GWh, to 23 December |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 19.69 TWh for all renewables with hydro ([APPA](https://www.energias-renovables.com/panorama/espa-a-desperdicia-una-cuarta-parte-de-20261222)); the same files give 18.6 | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+
+**What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
+local networks. Spain: offers that were too dear for the day-ahead market (one count has
+[nearly 9 TWh](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) from January to
+November 2025), the islands, and two days of 2025 that are missing from the archive. Poland: cuts ordered by the
+distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
+themselves at negative prices.
+
+**Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
+Each loader takes the feed for stopped once a spell is longer than its limit. In Great Britain the longest since
+April 2024 is four days, and so is the limit. (Before that there were eight days in June 2023, and 23 in August and
+September 2021.) Poland's limits differ by fuel and time of year, in days:
+
+| Poland | April to September | October | November to March |
+|---|---|---|---|
+| Wind: longest since October 2024 | 13 | 10 | 30 |
+| Wind: limit | 20 | 20 | 45 |
+| Solar: longest since October 2024 | 5 | 14 | 52 |
+| Solar: limit | 8 | 21 | 75 |
+
+The Polish loader reads 90 days of cuts, so it still knows in the middle of winter that a report stopped in
+September. Quiet days in March don't count against April's shorter limit. Tried on every day from 22 December 2024
+to 23 December 2026, the limits raise no false alarm.
+
+**How far to trust the British volumes.** A cut is measured from the output the farm announced.
+[Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)
+that about a third of the wind farms it checked had overstated that output by at least 10%.
+
+**Why Spain counts cuts for balance.** REE turns some plants up to hold voltage and wind and solar down by as much
+to make room. Plants offer a price for this, so REE's own yearly figure leaves it out. The energy is lost all the
+same: in every month of 2026 the final programme for wind, and for solar, ended below the level that these cuts
+had left it at, so none of it was sold later in the day.
+
+**Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
+quarter hours. PSE counts it. REE's daily files hold the final programme (P48), the schedule after every cut: from
+January to May 2026 it had 50.2 TWh of wind, solar and hybrids, 4.8% more than the 47.9 that REE metered
+([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)).
+NESO's file has cuts only.
+
+**Access.** ESIOS's firewall refuses about a third of requests at random with an HTML page and status 403; the
+loader waits and asks again. The download endpoint needs no token. The indicator list does: past the firewall it
+answers `{"Status":403,"message":"Forbidden"}`.
+
+**Replaced.** Elexon generation × 6.9%, split 70/30 between Scotland and the rest; ENTSO-E × 6.7% and × 3.9% for
+Spain, × 2% and × 1% for Poland.
+
+**The Spanish islands stay unpublished.** They are separate systems and are not in these files. Two figures give the
+scale. The Canary Islands' government said in October 2026 that
+[more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627) of renewable output is lost, without a
+method or a period. A study for Gran Canaria's island council has
+[215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
+19.2% of what that island could have produced.

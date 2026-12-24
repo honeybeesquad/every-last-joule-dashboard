@@ -17,7 +17,7 @@ Code is MIT; dataset content is CC-BY-4.0 (`dataset/LICENSE`).
 - **Key dependencies:** Observable Framework; `matplotlib ≥ 3.10`
   and `pyarrow ≥ 15` (see `docs/figures/README.md`).
 - **External APIs** (free, registration required): ENTSO-E
-  Transparency, EIA Hourly Electric Grid Monitor, Elexon BMRS.
+  Transparency, EIA Hourly Electric Grid Monitor.
   Germany’s live path uses netztransparenz OAuth2.
 
 **Regeneration.** A tagged commit plus those keys rebuilds the

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { timeOfDayAverageGW, totalTWh30d, peakGW, trailingDays } from "../src/lib/profile";
+import { timeOfDayAverageGW, totalTWh30d, peakGW, trailingDays, zeroFilledPoints } from "../src/lib/profile";
 import type { CurtailmentPoint } from "../src/lib/types";
 
 function pointsAt(hour: number, mw: number, days = 30): CurtailmentPoint[] {
@@ -136,5 +136,31 @@ describe("trailingDays", () => {
   it("returns nothing for empty or unparseable input", () => {
     expect(trailingDays([])).toEqual([]);
     expect(trailingDays([at("not a date")])).toEqual([]);
+  });
+});
+
+describe("zeroFilledPoints", () => {
+  const start = Date.parse("2026-12-01T00:00:00Z");
+  const day = 86_400_000;
+
+  it("gives every interval in the window a point, at zero where nothing was cut", () => {
+    const points = zeroFilledPoints(new Map([[start + 1_800_000, 300]]), start, start + 2 * 3_600_000, 0.5);
+    expect(points.map((point) => point.mw)).toEqual([0, 300, 0, 0]);
+    expect(points[1]).toEqual({ utcTimestamp: "2026-12-01T00:30:00.000Z", mw: 300, intervalHours: 0.5 });
+  });
+
+  it("makes the profile of a rare cut agree with its total", () => {
+    // One half hour at 600 MW in ten days. Without the zeros the 00:00 hour
+    // would average 600 MW, 20 times the energy.
+    const cuts = new Map([[start, 600]]);
+    const points = zeroFilledPoints(cuts, start, start + 10 * day, 0.5);
+    expect(totalTWh30d(points)).toBeCloseTo(0.0003, 12);
+    const profileTWh = (timeOfDayAverageGW(points).reduce((sum, gw) => sum + gw, 0) * 10) / 1000;
+    expect(profileTWh).toBeCloseTo(0.0003, 12);
+  });
+
+  it("leaves out what falls outside the window", () => {
+    const outside = new Map([[start - 1_800_000, 100], [start + day, 100]]);
+    expect(totalTWh30d(zeroFilledPoints(outside, start, start + day, 0.5))).toBe(0);
   });
 });

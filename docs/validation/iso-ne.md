@@ -1,6 +1,6 @@
 # Validation — ISO-NE (whole ISO) (`iso-ne`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -39,14 +39,23 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-The most pronounced discrepancy is observed in 2024, where the backfill's calculated annual total of 0.131 TWh for ISO-NE significantly overreports the 0.034 TWh figure for dispatch-down from the ISO-NE IMM 2024 Annual Markets Report by +283.9%. This substantial difference is primarily attributed to a **scope mismatch**: our backfill aggregates curtailment across the entire ISO-NE region, while the TSO's published dispatch-down is explicitly stated to be 93% concentrated in the Maine/Vermont congestion pocket.
+<!-- BEGIN MANUAL -->
+The old rates were too high. Until 24 December 2026 the loader took 3% of wind and 2% of solar, and this archive still does. The market monitor counts the whole region and every reason ([2025 Annual Markets Report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), pages 75 and 76). From 2021 to 2025 about 79% of the volume came from transmission limits, 8% from negative prices and 13% from offers above the price.
 
-Furthermore, a **definitional** difference may contribute. The TSO's "dispatch-down" could refer specifically to economic curtailment or re-dispatch actions, whereas our methodology aims to capture all forms of physical curtailment. For other years (2020-2023, 2025-2026), no directly comparable TSO annual curtailment anchors are available in this document.
+| Year | Wind, GWh | Solar, GWh | This archive, GWh |
+|---|---|---|---|
+| 2021 | 79 | — | 118 |
+| 2022 | 56 | — | 133 |
+| 2023 | 44 | 1 | 115 |
+| 2024 | 28 | 4 | 131 |
+| 2025 | 94 | 19 | 167 |
+
+The live loader now takes the monitor's volumes for 2025 over EIA-930 output: 2.1% of wind (94 of 4,531 GWh) and 1.2% of solar (19 of 1,577). The monitor covers the plants that take "do-not-exceed" dispatch, solar only since December 2023. It also counts 3 to 5 GWh of hydro a year, which has no region.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-*   **Scope Divergence**: Our whole-ISO backfill values may show discrepancies against TSO anchors that are focused on specific sub-regions or congestion pockets, as observed with the 2024 ISO-NE IMM report for the Maine/Vermont area.
-*   **Definitional Differences**: Discrepancies can arise from definitional variances between our derived curtailment and TSO-published figures (e.g., "dispatch-down"), which might exclude certain types of physical curtailment or focus exclusively on economic curtailment.
+*   **One rate all year**: The volume moves a lot from year to year: 28 GWh of wind in 2024, 94 in 2025.
 *   **Upstream Data Evolution**: While our backfill avoids EIA definitional shifts pre-2020, ongoing changes in EIA reporting methodologies or API structures could introduce future interpretation challenges.
 *   **Cross-cutting Limitations**: General limitations affecting all backfilled regions, such as reporting-latency holes in upstream feeds, are detailed in `docs/methodology/historical-backfill.md` §"Known limitations".
 

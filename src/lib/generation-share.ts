@@ -31,7 +31,12 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *     SEMIDISPATCHCAP intervals, generation is TOTALCLEARED across all of them;
  *   - the Brazil hydro basins and the two halves of Itaipu — the same hourly ONS
  *     row carries usable spill (val_energiavertidaturbinavel) and generation
- *     (val_geracao) for each plant.
+ *     (val_geracao) for each plant;
+ *   - Poland's wind and solar — PSE reports the cuts it orders (poze-redoze) and
+ *     the output it counts (his-wlk-cal) for the same quarter hours;
+ *   - mainland Spain's wind and solar — REE's daily files hold the cuts it orders
+ *     and the final programme after them. The programme stands in for output: it
+ *     runs about 5% above the metered figure, so the share reads slightly low.
  *
  * Every other region returns `null` and a reason. A region with no share is NOT
  * a region with zero curtailment, and callers must render the two differently.

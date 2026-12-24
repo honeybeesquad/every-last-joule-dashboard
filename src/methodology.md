@@ -33,7 +33,7 @@ Associated-gas flaring is not in this dataset. It was removed on 18 June 2026. T
 
 **Regions** match the smallest unit the operator publishes. ISO or balancing authority in the US; bidding zone in ENTSO-E; sub-state constraint cluster in Brazil; TSO area in Japan; national grid where nothing finer exists.
 
-**Time resolution** is hourly UTC. Input at 15 or 30 minutes (ENTSO-E, Elexon) is averaged to the hour. The default display is a 30-day trailing time-of-day average: 24 values, each the mean of that UTC hour across the window.
+**Time resolution** is hourly UTC. Input at 15 or 30 minutes (ENTSO-E, NESO) is averaged to the hour. The default display is a 30-day trailing time-of-day average: 24 values, each the mean of that UTC hour across the window.
 
 ## 2. Method
 
@@ -43,7 +43,7 @@ Every region carries a `confidenceTier`. Full envelope math is in [`docs/methodo
 
 The live-feed tier is three sub-tiers, because “live feed plus a rate” is three different calibration provenances. Older snapshots may still say `T1-live-TSO`; that label is treated as T1a for envelope sizing.
 
-**T1a-live-tso (172 regions, ±15% peakGW envelope or ±2σ from 5-year backfill).** Live TSO/ISO/operator hourly feed *and* a calibration rate from the same jurisdiction. Two mechanics: *direct measurement* sums published dispatch-down, constrained-off, or spill (Brazil’s ONS state clusters for wind and solar, and its ten hydro basins; Belgium, Denmark, Great Britain, New Zealand; AEMO states and named plants; Japan’s ten areas from the operators’ `eria_jukyu` curtailment columns). *Calibrated proxy* multiplies published hourly generation by a 2024-anchored rate (CAISO, ERCOT West/East, most ENTSO-E zones). Shape is observed either way. Default envelope ±15% of peakGW; 2σ of backfill annual peakGW where the archive is long enough.
+**T1a-live-tso (170 regions, ±15% peakGW envelope or ±2σ from 5-year backfill).** Live TSO/ISO/operator hourly feed *and* a calibration rate from the same jurisdiction. Two mechanics: *direct measurement* sums published dispatch-down, constrained-off, or spill (Brazil’s ONS state clusters for wind and solar, and its ten hydro basins; Belgium, Denmark, New Zealand; wind in Great Britain, wind and solar in Spain and Poland; AEMO states and named plants; Japan’s ten areas from the operators’ `eria_jukyu` curtailment columns). *Calibrated proxy* multiplies published hourly generation by a 2024-anchored rate (CAISO, ERCOT West/East, most ENTSO-E zones). Shape is observed either way. Default envelope ±15% of peakGW; 2σ of backfill annual peakGW where the archive is long enough.
 
 **T1b-live-domestic-anchored (28 regions, ±50% peakGW envelope).** Live feed, but the rate comes from a domestic statistical agency or a split of a wider total — feed scope and rate scope do not match. The 28 are Germany’s four TSO areas (wind and solar; measured renewable redispatch from netztransparenz, fuel-split by BNetzA ratio), Italy’s seven TERNA bidding zones (wind and solar; national anchor split by zone share), Netherlands wind/solar, Peru solar, Colombia (XM vertimientos), and the two halves of Itaipu (ONS measures the whole plant; the 1973 treaty divides its output equally between Brazil and Paraguay). The ±50% envelope is a P67 residual measured on 26 April 2026 across the four zones then in T1b. It has not been re-measured on all 28.
 
@@ -53,7 +53,7 @@ ENTSO-E zones that are still generation × rate are listed in [the rate audit](h
 
 **T2-annual-calibrated (24 regions, ±20% peakGW envelope).** `tier: "anchored"`. Eight annual-anchored regions with no hourly shape (Murmansk wind, four Chinese hydro provinces, Maharashtra MSLDC monthly totals, Gujarat NLDC REMC daily MU, Rajasthan RRVPNL PDF event energy). Sixteen EIA-930 second-tier US balancing authorities (eight BAs, wind and solar) whose hourly shape is live but whose rate is Ember/LBNL/IRP rather than the BA’s own register — Path B in `docs/methodology/live-data-paths.md`, which is why they are T2. Austria APG was demoted off this list when generation moved to unpublished ENTSO A75.
 
-**T3-modelled (333 regions, ±40% peakGW envelope).** A typical shape (solar, wind, hydro-seasonal, mixed, overnight) scaled to a published annual anchor, or a TSO-collected generation grid whose waste is unpublished. China’s provincial block is the largest: 187.5 TWh a year of wind and solar, from [published generation and curtailment rates](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/china-provinces.md). Also most of South Asia, Africa, the Middle East, Latin America outside Brazil/Atacama, Hawaii, unpublished EIA/ENTSO grids, and twelve named Peruvian plants. Ireland, South Africa, and Peru’s three national aggregates have since moved onto live feeds. Kenya geothermal uses the overnight profile in §2.3.
+**T3-modelled (335 regions, ±40% peakGW envelope).** A typical shape (solar, wind, hydro-seasonal, mixed, overnight) scaled to a published annual anchor, or a TSO-collected generation grid whose waste is unpublished. China’s provincial block is the largest: 187.5 TWh a year of wind and solar, from [published generation and curtailment rates](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/china-provinces.md). Also most of South Asia, Africa, the Middle East, Latin America outside Brazil/Atacama, Hawaii, unpublished EIA/ENTSO grids, solar in Great Britain, and twelve named Peruvian plants. Ireland, South Africa, and Peru’s three national aggregates have since moved onto live feeds. Kenya geothermal uses the overnight profile in §2.3.
 
 `confidenceTier` is derived from `Region.tier` by [`src/lib/uncertainty.ts::deriveTier`](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/src/lib/uncertainty.ts).
 
@@ -110,15 +110,17 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 - **Cambridge Blockchain Network Sustainability Index** (2025). *CBECI dashboard*. https://ccaf.io/cbnsi/cbeci
 - **CoinMetrics** (2025). *Field-Weighted ASIC Efficiency Estimate*. https://coinmetrics.io/
 - **EIA** (2025). *Hourly Electric Grid Monitor, fuel-type data API*. https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/
-- **Elexon** (2025). *BMRS `AGWS`*. https://data.elexon.co.uk/bmrs/api/v1/datasets/AGWS
 - **Ember** (2025). *Global Electricity Review 2025*. https://ember-energy.org/
 - **ENTSO-E** (2025). *Transparency Platform*. https://transparency.entsoe.eu/
 - **EPRA Kenya** (2025). *Energy & Petroleum Statistics Report, Year Ended June 2025*.
 - **IEA** (2025). *Renewables 2025*. https://www.iea.org/reports/renewables-2025/renewable-electricity
+- **NESO** (2026). *Wind BOA Volumes*. https://www.neso.energy/data-portal/wind-bmu-boa-volumes
 - **ONS Brazil** (2025). Constrained-off wind and solar series. https://www.ons.org.br/
 - **ONS Brazil** (2026). *Energia Vertida Turbinável*, hourly usable hydro spill by plant. https://dados.ons.org.br/dataset/energia-vertida-turbinavel
 - **ONS / ANEEL Brazil NE audit** (2026). https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/flare-ercot-brazil.md#brazil-ne
 - **Potomac Economics / ERCOT audit** (2026). https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/methodology/flare-ercot-brazil.md#ercot
+- **PSE** (2026). *Non-market redispatch of wind and solar (poze-redoze)*. https://raporty.pse.pl/
+- **REE** (2026). *I3DIA redispatch files (ESIOS archive 32)*. https://www.esios.ree.es/en/downloads
 
 ## 7. Versioning and reproducibility
 

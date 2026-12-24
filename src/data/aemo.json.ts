@@ -24,6 +24,10 @@ const REGION_CODE_TO_ID: Record<string, AemoStateId> = {
   TAS1: "aemo-tas",
 };
 
+/**
+ * Start of a 5-minute dispatch interval, in UTC. SETTLEMENTDATE is its end, in
+ * market time (UTC+10 all year).
+ */
 function parseAemoDate(localAest: string): string | null {
   const match = localAest.match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
   if (!match) return null;
@@ -33,12 +37,13 @@ function parseAemoDate(localAest: string): string | null {
     Number(month) - 1,
     Number(day),
     Number(hour) - 10,
-    Number(minute),
+    Number(minute) - 5,
     Number(second),
   );
   return new Date(utcMs).toISOString();
 }
 
+/** Every series has one point per dispatch interval in the file, zero where nothing was cut. */
 export interface AemoParsed {
   /** Total (wind+solar) curtailment points per state. */
   points: Record<AemoStateId, CurtailmentPoint[]>;
@@ -68,6 +73,7 @@ export function parseAemoDispatchCsv(csv: string): AemoParsed {
   const solarTotals = new Map<AemoStateId, Map<string, number>>();
   const windMwh = emptyAemoMap<number>(() => 0);
   const solarMwh = emptyAemoMap<number>(() => 0);
+  const settlementDates = new Set<string>();
   let headers: string[] = [];
   let sawDataRow = false;
   const lines = csv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
@@ -85,6 +91,7 @@ export function parseAemoDispatchCsv(csv: string): AemoParsed {
     const values = cells.slice(4);
     const get = (name: string) => values[headers.indexOf(name)]?.replace(/^"|"$/g, "");
     const localTimestamp = get("SETTLEMENTDATE");
+    if (localTimestamp) settlementDates.add(localTimestamp);
     const duid = get("DUID");
     const totalCleared = Number(get("TOTALCLEARED") || 0);
     const availability = Number(get("AVAILABILITY") || 0);
@@ -135,12 +142,13 @@ export function parseAemoDispatchCsv(csv: string): AemoParsed {
     );
   }
 
+  // An interval without a cut is a zero, not a gap. Averaged without it, an hour
+  // with one cut interval in twelve counted as a full hour of that cut.
+  const intervals = [...settlementDates].flatMap((date) => parseAemoDate(date) ?? []).sort();
   const pointsFrom = (source: Map<AemoStateId, Map<string, number>>) => Object.fromEntries(
     Object.values(REGION_CODE_TO_ID).map((stateId) => [
       stateId,
-      Array.from(source.get(stateId)?.entries() ?? [])
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw })),
+      intervals.map((utcTimestamp) => ({ utcTimestamp, mw: source.get(stateId)?.get(utcTimestamp) ?? 0 })),
     ]),
   ) as Record<AemoStateId, CurtailmentPoint[]>;
 
@@ -200,15 +208,15 @@ const run = async (): Promise<Record<AemoRegionId, RegionData>> => {
   }
 
   // Silent-zero guard at the loader level: if 30 days of dispatch CSVs
-  // produced zero curtailment points across every state and fuel, the
-  // upstream is almost certainly broken (Australia curtails wind/solar
-  // somewhere on the NEM most days). Throw so withFallback degrades to
-  // the last-good snapshot rather than emitting flat-zero pillars.
-  const totalWindPoints = Object.values(windPoints).reduce((sum, arr) => sum + arr.length, 0);
-  const totalSolarPoints = Object.values(solarPoints).reduce((sum, arr) => sum + arr.length, 0);
-  if (totalWindPoints === 0 && totalSolarPoints === 0) {
+  // produced no curtailment in any state or fuel, the upstream is almost
+  // certainly broken (Australia curtails wind/solar somewhere on the NEM most
+  // days). Throw so withFallback degrades to the last-good snapshot rather
+  // than emitting flat-zero pillars.
+  const anyCut = [...Object.values(windPoints), ...Object.values(solarPoints)]
+    .some((points) => points.some((point) => point.mw > 0));
+  if (!anyCut) {
     throw new Error(
-      "AEMO: 30 days of NEMWEB dispatch CSVs produced zero curtailment points across all states — upstream outage or format change. Falling back to last-good snapshot.",
+      "AEMO: 30 days of NEMWEB dispatch CSVs produced zero curtailment across all states — upstream outage or format change. Falling back to last-good snapshot.",
     );
   }
 
