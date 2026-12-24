@@ -33,10 +33,11 @@ import { applyUncertainty } from "./uncertainty.js";
 export type Fuel = "wind" | "solar" | "hydro";
 
 /**
- * Placeholder curtailment rate for provinces whose published utilisation is
- * 100.0% over the window. Kept from the 2024 method so the typical-shape profile
- * is not zero-area; applied only when the computed rate is below it, and every
- * label built from it says it is a placeholder, not a published rate.
+ * Placeholder curtailment rate where published utilisation is 100.0%, for the
+ * year or for single months. The tables round to 0.1 of a point, so 100.0% can
+ * hide this much. Kept from the 2024 method so the typical-shape profile is not
+ * zero-area; applied only when the computed rate is below it, and every label
+ * built from it says it is a placeholder, not a published rate.
  */
 export const RATE_FLOOR = 0.0005;
 export const FLOOR_PCT = `${(RATE_FLOOR * 100).toFixed(2)}%`;
@@ -188,15 +189,15 @@ export function latestAnnualGenerationFromFile(
 export function chinaAnchor(
   regionId: string,
   storePath = join(process.cwd(), "data", "china-anchors.json"),
-): { annualTWh: number; monthlyTWh: number[]; latestMonth: string; source: string; rateFloored: boolean } | null {
+): { annualTWh: number; monthlyTWh: number[]; floorMonths: number[]; latestMonth: string; source: string; rateFloored: boolean } | null {
   if (!existsSync(storePath)) return null;
   try {
     const store = JSON.parse(readFileSync(storePath, "utf-8")) as {
-      anchors: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[]; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
+      anchors: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[]; floorMonths?: number[]; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
     };
     const row = store.anchors.find((a) => a.regionId === regionId);
     return row
-      ? { annualTWh: row.annualTWh, monthlyTWh: row.monthlyTWh, latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
+      ? { annualTWh: row.annualTWh, monthlyTWh: row.monthlyTWh, floorMonths: row.floorMonths ?? [], latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
       : null;
   } catch {
     return null;
@@ -299,6 +300,19 @@ export function floorCaveat(windFloored: boolean, solarFloored: boolean): string
   return "";
 }
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Caveat for an anchor with only some calendar months (1 to 12) at the placeholder floor. */
+export function floorMonthsCaveat(months: readonly number[], fuel?: "wind" | "solar"): string {
+  if (months.length === 0) return "";
+  const names = months.map((m) => MONTH_NAMES[m - 1]);
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return `; ${fuel ? `${fuel} in ` : ""}${list} at a ${FLOOR_PCT} placeholder floor (published utilisation ~100%), not a published rate`;
+}
+
 /**
  * Build a China *mixed* (wind+solar combined) RegionData that consumes the
  * refreshed anchor store when present, otherwise falls back to the loader's
@@ -343,7 +357,11 @@ export function buildChinaMixedRegionFromAnchors(
     lastSuccessAt: new Date(`${latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
     sourceStatus: "cached",
-    sourceNote: `${source}; combined ${wind.totalTWh.toFixed(4)} (wind) + ${solar.totalTWh.toFixed(4)} (solar) TWh/30d${floorCaveat(windAnchor.rateFloored, solarAnchor.rateFloored)}`,
+    sourceNote:
+      `${source}; combined ${wind.totalTWh.toFixed(4)} (wind) + ${solar.totalTWh.toFixed(4)} (solar) TWh/30d` +
+      floorCaveat(windAnchor.rateFloored, solarAnchor.rateFloored) +
+      (windAnchor.rateFloored ? "" : floorMonthsCaveat(windAnchor.floorMonths, "wind")) +
+      (solarAnchor.rateFloored ? "" : floorMonthsCaveat(solarAnchor.floorMonths, "solar")),
     // Anchor-based split; hours are attributed from the per-fuel profiles.
     fuelShare: anchoredFuelShare(wind.totalTWh, solar.totalTWh, fuelShare),
     fuelProfiles: { wind: wind.profile, solar: solar.profile },

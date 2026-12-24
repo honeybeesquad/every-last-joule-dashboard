@@ -25,6 +25,7 @@ import {
   regionIdFor,
   RATE_FLOOR,
   FLOOR_PCT,
+  floorMonthsCaveat,
   isAnchorFloored,
   type Fuel,
 } from "../src/lib/chinaParse.js";
@@ -72,7 +73,8 @@ const OUT_PATH = join(process.cwd(), "data", "china-anchors.json");
 //
 // HONESTY: no rate is invented. A province gets an anchor only if it is in
 // WIRED_PROVINCES (the provinces whose loaders already consume the store) and
-// has a rate for every month. Inner Mongolia is reported as two grids,
+// has a rate for every month. Months at 100.0% get RATE_FLOOR, and the source
+// string names them as a placeholder. Inner Mongolia is reported as two grids,
 // 蒙西 (Mengxi) and 蒙东 (Mengdong), while Ember has one provincial row. No
 // published by-fuel generation split exists for a trailing year, and it is not
 // settled whether the centre's 蒙西 covers the Inner Mongolia Power Group dispatch
@@ -348,10 +350,13 @@ interface AnchorRow {
   regionId: string;
   fuel: Fuel;
   annualGenerationTWh: number;
+  /** The year's published rate, or the floor if that is higher. It leaves out the little that floorMonths add. */
   curtailmentRate: number;
-  annualTWh: number; // generation × rate / (1 − rate): curtailed energy
+  annualTWh: number; // curtailed energy: the sum of monthlyTWh
   /** The same energy by calendar month, January first. */
   monthlyTWh: number[];
+  /** The calendar months (1 to 12) at the placeholder floor: all of them when rateFloored. */
+  floorMonths: number[];
   latestMonth: string;
   rateWindow: string; // YYYY-MM..YYYY-MM: the twelve months behind the rate
   rateProvincialTo: string; // YYYY-MM: the last of them with provincial tables
@@ -393,14 +398,14 @@ export function buildAnchors(
     const latestMonth = [...monthly.keys()].sort().at(-1)!;
     const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
     const generation = new Array<number>(12);
-    let monthlyTWh = new Array<number>(12);
+    const published = new Array<number>(12); // curtailed TWh at the published rates
     try {
       for (const month of monthRange(addMonths(latestMonth, -11), latestMonth)) {
         const g = monthly.get(month);
         if (g === undefined) throw new Error(`${provinceZh} ${fuel}: Ember generation missing for ${month}`);
         const i = Number(month.slice(5)) - 1;
         generation[i] = g;
-        monthlyTWh[i] = g * rates.ratio(province, fuel, rates.months.find((m) => m.slice(5) === month.slice(5))!);
+        published[i] = g * rates.ratio(province, fuel, rates.months.find((m) => m.slice(5) === month.slice(5))!);
       }
       if (sum(generation) <= 0) throw new Error(`${provinceZh} ${fuel}: no generation in the 12 months to ${latestMonth}`);
     } catch (err) {
@@ -408,9 +413,16 @@ export function buildAnchors(
       continue;
     }
     const annualGen = sum(generation);
-    const publishedRate = sum(monthlyTWh) / (annualGen + sum(monthlyTWh));
+    const publishedRate = sum(published) / (annualGen + sum(published));
     const floored = publishedRate < RATE_FLOOR;
-    if (floored) monthlyTWh = generation.map((g) => (g * RATE_FLOOR) / (1 - RATE_FLOOR));
+    // The region serves single months, so a month at 100.0% needs the floor too.
+    const floorMonths: number[] = [];
+    const monthlyTWh = published.map((curtailed, i) => {
+      const floor = (generation[i] * RATE_FLOOR) / (1 - RATE_FLOOR);
+      if (!floored && curtailed >= floor) return curtailed;
+      floorMonths.push(i + 1);
+      return floor;
+    });
     const rate = Math.round(Math.max(publishedRate, RATE_FLOOR) * 10000) / 10000; // rounded: stored and displayed
     const regionId = regionIdFor(province, fuel); // wired provinces are always mapped; throws loudly otherwise
     const rateText = floored
@@ -424,11 +436,12 @@ export function buildAnchors(
       curtailmentRate: rate,
       annualTWh: Math.round(sum(monthlyTWh) * 1000) / 1000,
       monthlyTWh: monthlyTWh.map((v) => Math.round(v * 1e6) / 1e6),
+      floorMonths,
       latestMonth,
       rateWindow: window,
       rateProvincialTo: rates.provincialTo,
       rateFloored: floored,
-      source: `Ember China subnational generation ${latestMonth} (trailing 12mo) at curtailment rate ${rateText} (${provinceZh} ${fuel}, 12 months ${window}: ${basis}; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month${RATE_SCOPE_NOTE[province] ?? ""}`,
+      source: `Ember China subnational generation ${latestMonth} (trailing 12mo) at curtailment rate ${rateText} (${provinceZh} ${fuel}, 12 months ${window}: ${basis}; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month${floored ? "" : floorMonthsCaveat(floorMonths)}${RATE_SCOPE_NOTE[province] ?? ""}`,
     });
   }
   if (failures.length > 0) {

@@ -209,6 +209,7 @@ describe("refresh-china buildAnchors", () => {
   it("applies the 0.05% floor only below it, and labels it as a placeholder, not a published rate", () => {
     const xjWind = build(ALL_CLEAR, NATIONAL_HEADER).find((a) => a.regionId === "xinjiang-wind")!;
     expect(xjWind.rateFloored).toBe(true);
+    expect(xjWind.floorMonths).toHaveLength(12);
     expect(xjWind.curtailmentRate).toBe(RATE_FLOOR);
     expect(xjWind.annualTWh).toBeCloseTo((12 * RATE_FLOOR) / (1 - RATE_FLOOR), 3);
     expect(xjWind.source).toContain("placeholder floor");
@@ -222,6 +223,18 @@ describe("refresh-china buildAnchors", () => {
     expect(rateFragment({ ...row, rateFloored: false })).toContain("rate 0.05%");
     // An older store row with no flag falls back to comparing against the floor.
     expect(rateFragment(row)).toContain("placeholder floor");
+  });
+
+  it("gives a single month at 100.0% the floor too, names it, and leaves the year's rate as published", () => {
+    const clearOctober = bulletinCsv(ROWS.map((r): Row => (r[0] === "新疆" && r[1] === "2025-10" ? [r[0], r[1], r[2], 100, r[4]] : r)));
+    const xjWind = build(clearOctober, NATIONAL_HEADER).find((a) => a.regionId === "xinjiang-wind")!;
+    expect(xjWind.floorMonths).toEqual([10]);
+    expect(xjWind.monthlyTWh[9]).toBeCloseTo(RATE_FLOOR / (1 - RATE_FLOOR), 6);
+    expect(xjWind.rateFloored).toBe(false);
+    const C = xjWind.monthlyTWh.reduce((a, b) => a + b, 0) - xjWind.monthlyTWh[9];
+    expect(xjWind.curtailmentRate).toBe(Math.round((C / (12 + C)) * 10000) / 10000);
+    expect(xjWind.source).toContain("month by month; October at a 0.05% placeholder floor (published utilisation ~100%), not a published rate");
+    expect(build().every((a) => a.floorMonths.length === 0 && !a.source.includes("placeholder"))).toBe(true);
   });
 
   it("uses the 蒙西 rate on whole-province Inner Mongolia generation and labels the scope", () => {
@@ -240,6 +253,10 @@ describe("refresh-china buildAnchors", () => {
 describe("committed sources stay in step with the store", () => {
   const store = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf-8")).anchors;
   const regions = readFileSync(REGIONS_PATH, "utf-8");
+
+  it("no region reads zero in any month", () => {
+    for (const a of store) expect(Math.min(...a.monthlyTWh), a.regionId).toBeGreaterThan(0);
+  });
 
   it("regions.ts China rate/window fragments match data/china-anchors.json", () => {
     const { text, touched } = syncRegionsText(regions, store);

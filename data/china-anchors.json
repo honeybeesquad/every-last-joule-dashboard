@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T03:49:47.436Z",
+  "generatedAt": "2026-12-24T19:14:40.384Z",
   "source": "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv",
   "rateSource": "data/china-curtailment-bulletins.csv, data/china-national-utilisation.csv",
   "anchors": [
@@ -8,7 +8,7 @@
       "fuel": "solar",
       "annualGenerationTWh": 56.274,
       "curtailmentRate": 0.0261,
-      "annualTWh": 1.509,
+      "annualTWh": 1.517,
       "monthlyTWh": [
         0.034061,
         0.325781,
@@ -16,25 +16,30 @@
         0.245893,
         0.332804,
         0.132645,
-        0,
-        0,
-        0,
+        0.002938,
+        0.003174,
+        0.002326,
         0.0623,
         0.069837,
         0.089057
+      ],
+      "floorMonths": [
+        7,
+        8,
+        9
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.6% (安徽 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.6% (安徽 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July, August and September at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-anhui-wind",
       "fuel": "wind",
       "annualGenerationTWh": 25.042,
       "curtailmentRate": 0.0138,
-      "annualTWh": 0.351,
+      "annualTWh": 0.354,
       "monthlyTWh": [
         0.011437,
         0.067766,
@@ -42,25 +47,30 @@
         0.082328,
         0.103954,
         0.040054,
-        0,
-        0,
-        0,
+        0.001073,
+        0.001234,
+        0.000761,
         0.003904,
         0.009795,
         0.010289
+      ],
+      "floorMonths": [
+        7,
+        8,
+        9
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.4% (安徽 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.4% (安徽 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July, August and September at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-beijing-solar",
       "fuel": "solar",
       "annualGenerationTWh": 3.748,
       "curtailmentRate": 0.0043,
-      "annualTWh": 0.016,
+      "annualTWh": 0.017,
       "monthlyTWh": [
         0.000245,
         0.002285,
@@ -68,18 +78,22 @@
         0.006968,
         0.002194,
         0.00113,
-        0,
-        0,
+        0.000202,
+        0.000195,
         0.000301,
         0.000317,
         0.000683,
         0.000076
       ],
+      "floorMonths": [
+        7,
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.43% (北京 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.43% (北京 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July and August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-beijing-wind",
@@ -94,18 +108,23 @@
         0.003153,
         0.002456,
         0.001582,
-        0,
-        0,
-        0,
+        0.000025,
+        0.000017,
+        0.000024,
         0.000605,
         0.00627,
         0.001867
+      ],
+      "floorMonths": [
+        7,
+        8,
+        9
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 3.7% (北京 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 3.7% (北京 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July, August and September at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-chongqing-solar",
@@ -126,6 +145,20 @@
         0.000172,
         0.000199,
         0.000155
+      ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
@@ -153,6 +186,20 @@
         0.000182,
         0.000228
       ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -178,6 +225,20 @@
         0.001177,
         0.000832,
         0.00085
+      ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
@@ -205,6 +266,20 @@
         0.001092,
         0.001359
       ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -231,6 +306,7 @@
         0.510981,
         0.349304
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -257,6 +333,7 @@
         0.445211,
         0.191587
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -268,7 +345,7 @@
       "fuel": "solar",
       "annualGenerationTWh": 61.936,
       "curtailmentRate": 0.0118,
-      "annualTWh": 0.743,
+      "annualTWh": 0.745,
       "monthlyTWh": [
         0.031652,
         0.351697,
@@ -281,20 +358,23 @@
         0.091249,
         0.142663,
         0.004653,
-        0
+        0.002088
+      ],
+      "floorMonths": [
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.2% (广东 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.2% (广东 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; December at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-guangdong-wind",
       "fuel": "wind",
       "annualGenerationTWh": 36.94,
       "curtailmentRate": 0.0229,
-      "annualTWh": 0.866,
+      "annualTWh": 0.868,
       "monthlyTWh": [
         0.051807,
         0.056177,
@@ -306,14 +386,17 @@
         0.033268,
         0.189237,
         0.319071,
-        0,
+        0.002475,
         0.003981
+      ],
+      "floorMonths": [
+        11
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.3% (广东 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.3% (广东 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; November at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "guangxi-solar",
@@ -335,6 +418,7 @@
         0.031873,
         0.0113
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -361,6 +445,7 @@
         0.117124,
         0.038152
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -387,6 +472,7 @@
         0.075306,
         0.048124
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -413,6 +499,7 @@
         0.012887,
         0.008113
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -439,6 +526,7 @@
         0.002169,
         0.003833
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -460,16 +548,20 @@
         0.025868,
         0.020247,
         0.030812,
-        0,
-        0,
+        0.000152,
+        0.000179,
         0.046459,
         0.034247
+      ],
+      "floorMonths": [
+        9,
+        10
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 7.2% (海南 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 7.2% (海南 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; September and October at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-hebei-solar",
@@ -491,6 +583,7 @@
         0.430571,
         0.26047
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -517,6 +610,7 @@
         1.100728,
         0.655583
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -543,6 +637,7 @@
         0.02559,
         0.04143
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -569,6 +664,7 @@
         0.139804,
         0.274851
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -595,6 +691,7 @@
         0.178023,
         0.138212
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -606,7 +703,7 @@
       "fuel": "wind",
       "annualGenerationTWh": 52.805,
       "curtailmentRate": 0.0709,
-      "annualTWh": 4.033,
+      "annualTWh": 4.035,
       "monthlyTWh": [
         0.324983,
         0.945253,
@@ -615,17 +712,20 @@
         0.381305,
         0.152908,
         0.027595,
-        0,
+        0.002025,
         0.012434,
         0.029833,
         0.955977,
         0.617268
       ],
+      "floorMonths": [
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 7.1% (河南 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 7.1% (河南 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-hubei-solar",
@@ -647,6 +747,7 @@
         0.213431,
         0.068452
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -673,6 +774,7 @@
         0.03656,
         0.004869
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -699,6 +801,7 @@
         0.073083,
         0.027915
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -725,6 +828,7 @@
         0.063278,
         0.07225
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -751,6 +855,7 @@
         0.68609,
         0.435304
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -777,6 +882,7 @@
         3.949908,
         2.88026
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -788,33 +894,37 @@
       "fuel": "solar",
       "annualGenerationTWh": 98.215,
       "curtailmentRate": 0.0102,
-      "annualTWh": 1.008,
+      "annualTWh": 1.018,
       "monthlyTWh": [
         0.011814,
         0.299648,
         0.047072,
         0.250093,
         0.332938,
-        0,
+        0.005099,
         0.008384,
-        0,
+        0.005142,
         0.007227,
         0.016607,
         0.027301,
         0.006804
       ],
+      "floorMonths": [
+        6,
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.0% (江苏 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.0% (江苏 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; June and August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-jiangsu-wind",
       "fuel": "wind",
       "annualGenerationTWh": 57.35,
       "curtailmentRate": 0.0225,
-      "annualTWh": 1.317,
+      "annualTWh": 1.32,
       "monthlyTWh": [
         0.017717,
         0.269137,
@@ -823,69 +933,84 @@
         0.453675,
         0.017116,
         0.023964,
-        0,
+        0.002615,
         0.030315,
         0.017751,
         0.082779,
         0.043685
       ],
+      "floorMonths": [
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.3% (江苏 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.3% (江苏 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-jiangxi-solar",
       "fuel": "solar",
       "annualGenerationTWh": 27.953,
       "curtailmentRate": 0.0118,
-      "annualTWh": 0.335,
+      "annualTWh": 0.339,
       "monthlyTWh": [
-        0,
+        0.000838,
         0.071106,
         0.023913,
         0.07044,
         0.1399,
         0.007504,
-        0,
-        0,
+        0.001523,
+        0.001616,
         0.008278,
         0.005373,
         0.003679,
         0.004365
       ],
+      "floorMonths": [
+        1,
+        7,
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.2% (江西 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 1.2% (江西 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; January, July and August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-jiangxi-wind",
       "fuel": "wind",
       "annualGenerationTWh": 13.746,
       "curtailmentRate": 0.0052,
-      "annualTWh": 0.072,
+      "annualTWh": 0.075,
       "monthlyTWh": [
-        0,
+        0.000434,
         0.019887,
         0.00346,
         0.012929,
         0.029808,
         0.001781,
-        0,
-        0,
-        0,
+        0.000858,
+        0.000559,
+        0.000559,
         0.003367,
         0.001079,
-        0
+        0.000465
+      ],
+      "floorMonths": [
+        1,
+        7,
+        8,
+        9,
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.52% (江西 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.52% (江西 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; January, July, August, September and December at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-jilin-solar",
@@ -907,6 +1032,7 @@
         0.021056,
         0.0233
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -933,6 +1059,7 @@
         0.325321,
         0.430794
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -959,6 +1086,7 @@
         0.073107,
         0.07567
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -985,6 +1113,7 @@
         0.792784,
         0.606804
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1011,6 +1140,7 @@
         0.487858,
         0.267568
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1037,6 +1167,7 @@
         0.162148,
         0.134531
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1063,6 +1194,7 @@
         0.929195,
         0.757413
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1089,6 +1221,7 @@
         0.171653,
         0.101489
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1115,6 +1248,7 @@
         0.586751,
         0.33377
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1141,6 +1275,7 @@
         0.149536,
         0.093642
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1167,6 +1302,7 @@
         0.1404,
         0.259077
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1193,6 +1329,7 @@
         0.064517,
         0.141573
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1218,6 +1355,20 @@
         0.000283,
         0.000242,
         0.000255
+      ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
@@ -1245,6 +1396,20 @@
         0.000149,
         0.000158
       ],
+      "floorMonths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1271,6 +1436,7 @@
         0.259124,
         0.175079
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1297,6 +1463,7 @@
         0.632954,
         0.585338
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1323,6 +1490,7 @@
         0.030868,
         0.034112
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1349,6 +1517,7 @@
         0.05687,
         0.084442
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1360,7 +1529,7 @@
       "fuel": "solar",
       "annualGenerationTWh": 11.851,
       "curtailmentRate": 0.0365,
-      "annualTWh": 0.449,
+      "annualTWh": 0.45,
       "monthlyTWh": [
         0.005339,
         0.126481,
@@ -1368,25 +1537,29 @@
         0.146935,
         0.035976,
         0.009541,
-        0,
-        0,
+        0.000595,
+        0.000579,
         0.00273,
         0.008655,
         0.045994,
         0.029539
       ],
+      "floorMonths": [
+        7,
+        8
+      ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 3.6% (天津 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 3.6% (天津 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July and August at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-tianjin-wind",
       "fuel": "wind",
       "annualGenerationTWh": 6.51,
       "curtailmentRate": 0.0271,
-      "annualTWh": 0.181,
+      "annualTWh": 0.182,
       "monthlyTWh": [
         0.001134,
         0.065424,
@@ -1394,18 +1567,23 @@
         0.042626,
         0.011753,
         0.002081,
-        0,
-        0,
-        0,
+        0.000196,
+        0.000118,
+        0.000178,
         0.000723,
         0.032391,
         0.014876
+      ],
+      "floorMonths": [
+        7,
+        8,
+        9
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.7% (天津 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 2.7% (天津 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; July, August and September at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "tibet-solar",
@@ -1427,6 +1605,7 @@
         0.281997,
         0.207626
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1453,6 +1632,7 @@
         0.051163,
         0.056249
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1479,6 +1659,7 @@
         1.149787,
         0.561895
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1505,6 +1686,7 @@
         1.031634,
         0.6251
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1531,6 +1713,7 @@
         0.686623,
         0.33406
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1557,6 +1740,7 @@
         0.091746,
         0.059866
       ],
+      "floorMonths": [],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
@@ -1568,52 +1752,69 @@
       "fuel": "solar",
       "annualGenerationTWh": 59.941,
       "curtailmentRate": 0.0033,
-      "annualTWh": 0.197,
+      "annualTWh": 0.218,
       "monthlyTWh": [
         0.003607,
         0.180445,
-        0,
-        0,
-        0,
+        0.002024,
+        0.002409,
+        0.002931,
         0.008406,
-        0,
-        0,
-        0,
-        0,
+        0.003332,
+        0.003023,
+        0.002928,
+        0.00262,
         0.004079,
-        0
+        0.002212
+      ],
+      "floorMonths": [
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.33% (浙江 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.33% (浙江 solar, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; March, April, May, July, August, September, October and December at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     },
     {
       "regionId": "china-zhejiang-wind",
       "fuel": "wind",
       "annualGenerationTWh": 16.088,
       "curtailmentRate": 0.0082,
-      "annualTWh": 0.134,
+      "annualTWh": 0.137,
       "monthlyTWh": [
         0.001463,
         0.030257,
         0.014025,
-        0,
-        0,
+        0.000576,
+        0.000529,
         0.001673,
-        0,
-        0,
-        0,
+        0.000785,
+        0.000732,
+        0.000653,
         0.049554,
         0.016027,
         0.02083
+      ],
+      "floorMonths": [
+        4,
+        5,
+        7,
+        8,
+        9
       ],
       "latestMonth": "2026-11",
       "rateWindow": "2025-10..2026-09",
       "rateProvincialTo": "2026-03",
       "rateFloored": false,
-      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.82% (浙江 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month"
+      "source": "Ember China subnational generation 2026-11 (trailing 12mo) at curtailment rate 0.82% (浙江 wind, 12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only, 国能发电力〔2024〕44号); curtailed = generation × rate / (1 − rate), month by month; April, May, July, August and September at a 0.05% placeholder floor (published utilisation ~100%), not a published rate"
     }
   ]
 }

@@ -5,7 +5,8 @@
  * Produces docs/dari/stage2-figures.json with inputs for F1, F4, F6, F7.
  *
  * Data sources:
- *   - Live regions: data/snapshots/last-good/*.json (totalTWh × 365/30)
+ *   - Live regions: data/snapshots/last-good/*.json (totalTWh × 365/30, but
+ *     China's wind and solar at their year: scripts/lib/yearly-twh.ts)
  *   - Static regions: src/data/statics.json.ts (annualTWh direct)
  *   - Tier mapping:   scripts/lib/tier-resolution.ts (bucket per region)
  *   - Prices:         data/static-prices.csv (USD/MWh, pre-converted)
@@ -20,6 +21,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveAll } from "../lib/tier-resolution.js";
+import { yearlyTWh } from "../lib/yearly-twh.js";
 import { buildAllStatics } from "../../src/data/statics.json.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -108,7 +110,7 @@ for (const r of resolved) {
   // Prefer live snapshot (annualise from 30-day window)
   const snap = snapshots30d.get(r.id);
   if (snap !== undefined) {
-    annualTWh = snap * (365 / 30);
+    annualTWh = yearlyTWh(r.region, snap);
     source = "snapshot";
   } else {
     // Fall back to statics
@@ -290,7 +292,8 @@ const top20Regions = regionDetails
 const output = {
   generated: new Date().toISOString(),
   methodology: {
-    live_regions_source: "data/snapshots/last-good/*.json — 30-day totalTWh × (365/30) to annualise",
+    live_regions_source:
+      "data/snapshots/last-good/*.json — 30-day totalTWh × (365/30) to annualise; China's wind and solar at their year in data/china-anchors.json",
     static_regions_source: "src/data/statics.json.ts — annualTWh direct",
     bitcoin_primary_source: "WooCharts ESG tracker — 197.6 TWh/yr, 2024-07-27 data point",
     bitcoin_crosscheck_source: "CBECI cbeci.json snapshot — 133.5 TWh/yr, 2026-05-04",

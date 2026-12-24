@@ -2,7 +2,13 @@ import { describe, it, expect, afterAll } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { buildChinaRegionFromAnchor, floorCaveat, anchoredFuelShare } from "../src/lib/chinaParse.js";
+import {
+  buildChinaRegionFromAnchor,
+  buildChinaMixedRegionFromAnchors,
+  floorCaveat,
+  floorMonthsCaveat,
+  anchoredFuelShare,
+} from "../src/lib/chinaParse.js";
 
 const dir = mkdtempSync(join(tmpdir(), "china-build-"));
 const store = join(dir, "china-anchors.json");
@@ -65,6 +71,30 @@ describe("floorCaveat", () => {
     expect(floorCaveat(true, false)).toContain("wind rate is a 0.05% placeholder floor");
     expect(floorCaveat(false, true)).toContain("solar rate is a 0.05% placeholder floor");
     expect(floorCaveat(false, false)).toBe("");
+  });
+});
+
+describe("floorMonthsCaveat", () => {
+  it("names the months, and the fuel on a mixed region", () => {
+    const tail = " at a 0.05% placeholder floor (published utilisation ~100%), not a published rate";
+    expect(floorMonthsCaveat([])).toBe("");
+    expect(floorMonthsCaveat([8])).toBe(`; August${tail}`);
+    expect(floorMonthsCaveat([7, 8, 9], "wind")).toBe(`; wind in July, August and September${tail}`);
+  });
+
+  it("goes on a mixed region's note, except where the whole year is at the floor", () => {
+    const path = join(dir, "mixed.json");
+    const row = { annualTWh: 78, monthlyTWh, latestMonth: "2026-06", source: "x" };
+    writeFileSync(path, JSON.stringify({
+      anchors: [
+        { ...row, regionId: "china-tianjin-wind", rateFloored: true, floorMonths: monthlyTWh },
+        { ...row, regionId: "china-tianjin-solar", rateFloored: false, floorMonths: [7, 8] },
+      ],
+    }));
+    const { sourceNote } = buildChinaMixedRegionFromAnchors("china-tianjin", { wind: 0.5, solar: 0.5 }, 1, "note", 7, 15, path);
+    expect(sourceNote).toContain("the wind rate is a 0.05% placeholder floor");
+    expect(sourceNote).toContain("; solar in July and August at a 0.05% placeholder floor");
+    expect(sourceNote).not.toContain("wind in");
   });
 });
 
