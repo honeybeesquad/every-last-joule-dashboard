@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { pathToFileURL } from "url";
 import { relayFreshness } from "../lib/freshness.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { fetchOnsMonthlyFiles, ONS_PUBLICATION_LAG_DAYS, ONS_UTC_OFFSET_HOURS } from "../lib/ons-files.js";
 import {
   latestCompleteUtcDayProfileGW,
@@ -10,7 +9,7 @@ import {
   totalTWh30d,
   trailingDays,
 } from "../lib/profile.js";
-import { DEFAULT_STALENESS_THRESHOLD_HOURS, withFallback } from "../lib/resilient.js";
+import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
 /**
@@ -335,25 +334,6 @@ function toRegion(
 const MEASURE = "ONS hourly spill the turbines could have used (energia vertida turbinável)";
 
 /**
- * A region's last good record, for a window with too few hours. Its data and
- * times stay as they were. It reads `degraded` once it is a day old, or if it
- * was `degraded` already.
- */
-function keepLastGood(
-  regionId: BrazilHydroRegionId,
-  lastGood: Record<string, RegionData>,
-  reason: string,
-  now: Date,
-): RegionData {
-  const record = lastGood[regionId];
-  if (!record) throw new Error(`ONS hydro: ${regionId} ${reason}, and has no last-good record`);
-  console.warn(`brazil-hydro: ${regionId} ${reason}; keeping its last-good record`);
-  const ageHours = (now.getTime() - Date.parse(record.lastSuccessAt)) / 3_600_000;
-  const recent = record.sourceStatus !== "degraded" && ageHours <= DEFAULT_STALENESS_THRESHOLD_HOURS;
-  return { ...record, sourceStatus: recent ? "cached" : "degraded" };
-}
-
-/**
  * The trailing 30 days of every region from the parsed files, oldest first.
  *
  * Each region stands alone. One with fewer than MIN_HOURS hours keeps its last
@@ -391,7 +371,8 @@ export function buildBrazilHydroRegions(
   const region = (id: BrazilHydroRegionId, group: Group, share: number, note: string): RegionData => {
     const { hours, covered } = windows[group];
     if (hours.length < MIN_HOURS) {
-      return keepLastGood(id, lastGood, `has ${hours.length} hours in ${WINDOW_DAYS} days, needs ${MIN_HOURS}`, now);
+      const reason = `has ${hours.length} hours in ${WINDOW_DAYS} days, needs ${MIN_HOURS}`;
+      return keepLastGood(CACHE_NAME, id, lastGood, reason, now);
     }
     return toRegion(id, hours, covered, share, note, now);
   };
@@ -414,20 +395,11 @@ export function buildBrazilHydroRegions(
   return out;
 }
 
-/** Empty when there is no readable snapshot; a region that needs one then stops the loader. */
-function readLastGood(): Record<string, RegionData> {
-  try {
-    return JSON.parse(readFileSync(join(process.cwd(), "data", "snapshots", "last-good", `${CACHE_NAME}.json`), "utf-8"));
-  } catch {
-    return {};
-  }
-}
-
 const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
   const now = new Date();
   const files: Array<Record<Group, PlantHour[]>> = [];
   for await (const csv of fetchOnsMonthlyFiles(MONTHLY_CSV_URL, now)) files.push(parseOnsHydroCsv(csv));
-  return buildBrazilHydroRegions(files, { now, lastGood: readLastGood() });
+  return buildBrazilHydroRegions(files, { now, lastGood: readLastGood(CACHE_NAME) });
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

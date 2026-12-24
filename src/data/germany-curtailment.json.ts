@@ -31,14 +31,17 @@
 
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
-import { fetchJSON, fetchText } from "../lib/fetch.js";
+import { abortInflightFetches, fetchJSON, fetchText } from "../lib/fetch.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
+import { softStopMs } from "../lib/loader-deadline.js";
 import { thirtyDayWindow, zeroFilledPoints } from "../lib/profile.js";
-import { withFallback } from "../lib/resilient.js";
+import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import { fetchSmardHourly, SMARD_SERIES, type SmardArea } from "../lib/smard.js";
 import { solarProfile } from "../lib/typical-profiles.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { regionFromSeries } from "../lib/waste-status.js";
 
+const CACHE_NAME = "germany-curtailment";
 const TOKEN_URL = "https://identity.netztransparenz.de/users/connect/token";
 const REDISPATCH_URL = "https://ds.netztransparenz.de/api/v1/data/redispatch";
 const SCOPE = "ntpStatistic.read_all_public";
@@ -50,6 +53,8 @@ const DAY_MS = 24 * HOUR_MS;
 const QUIET_DAYS = 10;
 /** The newest hour is one to two days old when the file is up to date. */
 const STALE_AFTER_DAYS = 3;
+/** The most time to give SMARD, which normally sends all of it in a few seconds. */
+const SMARD_LIMIT_MS = 60_000;
 
 type Fuel = "wind" | "solar";
 type Series = keyof typeof SMARD_SERIES;
@@ -216,45 +221,78 @@ export function requestedPeriod(now: Date): Period {
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const sumMwh = (points: readonly CurtailmentPoint[]) => points.reduce((sum, p) => sum + p.mw, 0);
 
+/**
+ * The 30 days of every operator's two regions.
+ *
+ * An operator without a row of any kind keeps its last good records: the file
+ * may have lost it, or give it another name. A total that may be short, because
+ * the operator has gone quiet or the file has cuts under some fifth name, is
+ * published as `degraded` with a note that says why. Only an operator with
+ * neither problem can be a measured zero.
+ */
 export function buildGermanyRegions(
   measures: readonly Measure[],
   output: Readonly<Record<string, HourlyOutput>>,
   { startMs, endMs }: Period,
   now: Date,
+  lastGood: Readonly<Record<string, RegionData>> = {},
 ): Record<string, RegionData> {
   // One of the four orders something nearly every day, so days without any row
   // at the end of the file are days that are not published yet.
   const newestMs = measures.reduce((newest, m) => Math.max(newest, m.startMs), -Infinity);
   const publishedMs = Math.min(endMs, (Math.floor(newestMs / DAY_MS) + 1) * DAY_MS);
 
+  const names = new Set(OPERATORS.map((o) => o.name));
+  const strays = measures.filter((m) => m.renewableCut && !names.has(m.operator));
+  const straysGwh = (strays.reduce((sum, m) => sum + m.mwh, 0) / 1000).toFixed(1);
+  if (strays.length > 0) {
+    const others = [...new Set(strays.map((m) => m.operator))].join(", ");
+    console.warn(`[${CACHE_NAME}] ${straysGwh} GWh of cuts left out, ordered by ${others}`);
+  }
+
   const regions: Record<string, RegionData> = {};
   for (const operator of OPERATORS) {
+    const ids = { wind: `germany-${operator.stem}-wind`, solar: `germany-${operator.stem}-solar` };
     const own = measures.filter((m) => m.operator === operator.name);
+    if (own.length === 0) {
+      for (const id of Object.values(ids)) {
+        regions[id] = keepLastGood(CACHE_NAME, id, lastGood, `has no measure under the name ${operator.name}`, now);
+      }
+      continue;
+    }
+
     const cut = hourlyMwh(own.filter((m) => m.renewableCut));
     const points = thirtyDayWindow(zeroFilledPoints(cut, startMs, publishedMs, 1), `Germany, ${operator.name}`);
-    const reporting = own.some((m) => m.startMs >= publishedMs - QUIET_DAYS * DAY_MS);
+    const doubts: string[] = [];
+    if (!own.some((m) => m.startMs >= publishedMs - QUIET_DAYS * DAY_MS)) {
+      doubts.push(`It has published no measure of any kind for ${QUIET_DAYS} days, so some may be missing.`);
+    }
+    if (strays.length > 0) {
+      doubts.push(`The file also has ${straysGwh} GWh of cuts under a name that is none of the four, and some may belong here.`);
+    }
+
     const itsOutput = output[operator.stem];
     const wind = points.map((p) => ({ ...p, mw: p.mw * windShare(operator, itsOutput, Date.parse(p.utcTimestamp)) }));
     const solar = points.map((p, i) => ({ ...p, mw: p.mw - wind[i].mw }));
     const total = sumMwh(points);
+    const none = doubts.length === 0 ? "It turned down none." : "The file lists none.";
 
     const note = [
       `netztransparenz.de redispatch measures: renewable output that ${operator.name} turned down for limits in the ` +
         `transmission grid, ${day(Date.parse(points[0].utcTimestamp))} to ${day(publishedMs - 1)}.`,
       total === 0
-        ? "It turned down none."
+        ? none
         : `The operator does not say which fuel was cut. Each hour is divided between wind and solar by ` +
           (itsOutput ? "their output in that hour (SMARD)" : "their output in 2025, because this month's could not be read,") +
           ` and their loss rates in 2025, so the split is an estimate: ${Math.round((100 * sumMwh(wind)) / total)}% wind.`,
-      !reporting && `It has published no measure of any kind for ${QUIET_DAYS} days, so some may be missing.`,
-    ].filter(Boolean).join(" ");
+      ...doubts,
+    ].join(" ");
 
-    for (const [fuel, series] of [["wind", wind], ["solar", solar]] as const) {
-      const id = `germany-${operator.stem}-${fuel}`;
+    for (const [id, series] of [[ids.wind, wind], [ids.solar, solar]] as const) {
       regions[id] = {
         ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
-        ...(!reporting && { sourceStatus: "degraded" as const }),
-        ...(total === 0 && { wasteStatus: "measured-zero" as const }),
+        ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
+        ...(doubts.length === 0 && total === 0 && { wasteStatus: "measured-zero" as const }),
       };
     }
   }
@@ -286,37 +324,50 @@ async function fetchMeasures({ startMs, endMs }: Period): Promise<Measure[]> {
   return parseMeasures(csv);
 }
 
-/** Every operator's hourly output. One whose files cannot be read is left out, and gets the shares of 2025. */
-async function fetchOutput({ startMs, endMs }: Period): Promise<Record<string, HourlyOutput>> {
+/**
+ * Every operator's hourly output. One whose files cannot be read, or not within
+ * `limitMs`, is left out and gets the shares of 2025. At the limit every open
+ * request of this process is stopped, so nothing else may be fetching.
+ */
+async function fetchOutput({ startMs, endMs }: Period, limitMs: number): Promise<Record<string, HourlyOutput>> {
   const output: Record<string, HourlyOutput> = {};
-  await mapWithConcurrency(OPERATORS, 2, async (operator) => {
-    try {
-      const own: HourlyOutput = {};
-      for (const s of Object.keys(operator.output2025) as Series[]) {
-        own[s] = await fetchSmardHourly(SMARD_SERIES[s], operator.area, startMs, endMs);
+  const timer = setTimeout(() => abortInflightFetches(`SMARD took over ${Math.round(limitMs / 1000)} s`), limitMs);
+  try {
+    await mapWithConcurrency(OPERATORS, 2, async (operator) => {
+      try {
+        const own: HourlyOutput = {};
+        for (const s of Object.keys(operator.output2025) as Series[]) {
+          own[s] = await fetchSmardHourly(SMARD_SERIES[s], operator.area, startMs, endMs);
+        }
+        output[operator.stem] = own;
+      } catch (err) {
+        console.warn(`[${CACHE_NAME}] no output for ${operator.name} from SMARD: ${(err as Error).message}`);
       }
-      output[operator.stem] = own;
-    } catch (err) {
-      console.warn(`[germany-curtailment] no output for ${operator.name} from SMARD: ${(err as Error).message}`);
-    }
-  });
-  console.warn(`[germany-curtailment] SMARD gave the output of ${Object.keys(output).length} of ${OPERATORS.length} operators`);
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+  console.warn(`[${CACHE_NAME}] SMARD gave the output of ${Object.keys(output).length} of ${OPERATORS.length} operators`);
   return output;
 }
 
-export async function run(now = new Date()): Promise<Record<string, RegionData>> {
+/** The measures first: they are the figures, and SMARD only divides them. */
+export async function run(
+  now = new Date(),
+  budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() },
+): Promise<Record<string, RegionData>> {
   const period = requestedPeriod(now);
-  const [measures, output] = await Promise.all([fetchMeasures(period), fetchOutput(period)]);
-  const names = new Set(OPERATORS.map((o) => o.name));
-  const others = new Set(measures.filter((m) => m.renewableCut && !names.has(m.operator)).map((m) => m.operator));
-  if (others.size > 0) console.warn(`[germany-curtailment] cuts left out, ordered by ${[...others].join(", ")}`);
-  return buildGermanyRegions(measures, output, period, now);
+  const measures = await fetchMeasures(period);
+  const softStop = softStopMs(budget.deadlineMs);
+  const leftMs = softStop > 0 ? budget.startedAt + softStop - Date.now() : Infinity;
+  const output = await fetchOutput(period, Math.max(0, Math.min(SMARD_LIMIT_MS, leftMs)));
+  return buildGermanyRegions(measures, output, period, now, readLastGood(CACHE_NAME));
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData>>("germany-curtailment", () => run(), {
+  withFallback<Record<string, RegionData>>(CACHE_NAME, (budget) => run(new Date(), budget), {
     regionTier: "live-domestic-anchored",
     tagCached: (cached) =>
       Object.fromEntries(Object.entries(cached).map(([id, region]) => [id, { ...region, sourceStatus: "cached" as const }])),

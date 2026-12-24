@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildGermanyRegions,
   hourlyMwh,
@@ -8,12 +8,14 @@ import {
   parseGermanDecimal,
   parseMeasures,
   requestedPeriod,
+  run,
   windShare,
   type HourlyOutput,
   type Measure,
 } from "../../src/data/germany-curtailment.json.js";
 import { checkWindow } from "../../scripts/lib/window-ratio.js";
 import { isPublishedZero } from "../../scripts/lib/zero-allowlist.js";
+import { resetFetchDeadlineForTests } from "../../src/lib/fetch.js";
 import type { RegionData } from "../../src/lib/types.js";
 
 const HOUR = 3_600_000;
@@ -157,8 +159,16 @@ describe("the division between wind and solar", () => {
 });
 
 describe("buildGermanyRegions", () => {
+  /** What a build three hours ago published. */
+  const lastGood: Record<string, RegionData> = Object.fromEntries(
+    Object.entries(buildGermanyRegions(OPERATORS.flatMap((o) => daily(o.name)), {}, PERIOD, NOW))
+      .map(([id, region]) => [id, { ...region, lastSuccessAt: new Date(NOW.getTime() - 3 * HOUR).toISOString() }]),
+  );
   const build = (measures: Measure[], output: Record<string, HourlyOutput> = {}, now = NOW) =>
-    buildGermanyRegions(measures, output, PERIOD, now);
+    buildGermanyRegions(measures, output, PERIOD, now, lastGood);
+  /** An order that cut no wind or solar. */
+  const other = (operator: string, date: string): Measure =>
+    ({ ...cut(operator, `${date}T08:00:00`, `${date}T09:00:00`, 0), renewableCut: false });
   const sum = (r: RegionData) => r.profile.reduce((a, b) => a + b, 0);
 
   it("asks for the 30 days to the day before yesterday, and the day in front of them", () => {
@@ -198,16 +208,39 @@ describe("buildGermanyRegions", () => {
   });
 
   it("calls an operator without cuts a measured zero while it reports other measures", () => {
-    const other: Measure = { ...cut("TransnetBW", "2026-12-20T08:00:00", "2026-12-20T09:00:00", 0), renewableCut: false };
-    const regions = build([...daily("TenneT DE"), other]);
+    const regions = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-20")]);
     for (const id of ["germany-transnetbw-wind", "germany-transnetbw-solar"]) {
       expect(regions[id]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
       expect(regions[id].sourceNote).toContain("It turned down none.");
       expect(isPublishedZero(regions[id])).toBe(true);
     }
-    // Amprion has no row of any kind, so its zero may be a gap.
-    expect(regions["germany-amprion-wind"].sourceStatus).toBe("degraded");
-    expect(isPublishedZero(regions["germany-amprion-wind"])).toBe(false);
+  });
+
+  it("does not call the zero measured once the operator has been quiet for ten days", () => {
+    const wind = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-05")])["germany-transnetbw-wind"];
+    expect(wind).toMatchObject({ totalTWh: 0, sourceStatus: "degraded" });
+    expect(wind.sourceNote).toContain("The file lists none. It has published no measure of any kind for 10 days");
+    expect(isPublishedZero(wind)).toBe(false);
+  });
+
+  it("keeps the last good records of an operator without a row, and the others live", () => {
+    const regions = build(daily("TenneT DE"));
+    for (const id of ["germany-amprion-wind", "germany-amprion-solar"]) {
+      expect(regions[id]).toEqual({ ...lastGood[id], sourceStatus: "cached" });
+    }
+    expect(regions["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(() => buildGermanyRegions(daily("TenneT DE"), {}, PERIOD, NOW)).toThrow("no last-good record");
+  });
+
+  it("marks every region degraded when the file has cuts under a fifth name", () => {
+    const measures = OPERATORS.flatMap((o) => (o.name === "TransnetBW" ? other(o.name, "2026-12-20") : daily(o.name)));
+    const regions = build([...measures, cut("TenneT Germany", "2026-12-10T08:00:00", "2026-12-10T10:00:00", 2500)]);
+    expect(Object.keys(regions)).toHaveLength(8);
+    for (const region of Object.values(regions)) {
+      expect(region.sourceStatus).toBe("degraded");
+      expect(region.sourceNote).toContain("2.5 GWh of cuts under a name that is none of the four");
+      expect(isPublishedZero(region)).toBe(false);
+    }
   });
 
   it("ends the window with the newest day in the file, and refuses a file that stops days before", () => {
@@ -217,6 +250,62 @@ describe("buildGermanyRegions", () => {
     expect(late.sourceStatus).toBe("degraded");
     expect(checkWindow({ ...late })).toMatchObject({ status: "ok" });
     expect(() => build(upTo("2026-12-19T00:00:00"))).toThrow("a 30-day total needs 660");
-    expect(() => build([])).toThrow("0 hours of data");
+  });
+});
+
+describe("when SMARD does not answer", () => {
+  const csv = [
+    HEADER,
+    ...OPERATORS.map((o) => row({ operator: o.name, from: "20.12.2026;08:00", to: "20.12.2026;11:00", mwh: "900" })),
+    row({ from: "22.12.2026;22:00", to: "22.12.2026;23:00", source: "Konventionell" }),
+  ].join("\n");
+  let hosts: string[];
+
+  beforeEach(() => {
+    hosts = [];
+    vi.useFakeTimers({ now: NOW });
+    vi.stubEnv("NETZTRANSPARENZ_CLIENT_ID", "test-dummy");
+    vi.stubEnv("NETZTRANSPARENZ_CLIENT_SECRET", "test-dummy");
+    vi.stubGlobal("fetch", async (url: string, { signal }: { signal: AbortSignal }) => {
+      const { host, pathname } = new URL(url);
+      hosts.push(host);
+      if (pathname.endsWith("/token")) return Response.json({ access_token: "test-dummy" });
+      if (pathname.includes("/redispatch/")) return new Response(csv);
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    resetFetchDeadlineForTests();
+  });
+
+  it.each([
+    { limit: "after a minute", deadlineMs: 180_000, seconds: 60 },
+    { limit: "in time for the loader's own deadline", deadlineMs: 40_000, seconds: 36 },
+  ])("serves the measured volumes, divided by the shares of 2025, $limit", async ({ deadlineMs, seconds }) => {
+    const startedAt = Date.now();
+    const running = run(NOW, { deadlineMs, startedAt });
+    const finished = running.then(() => Date.now() - startedAt);
+    await vi.advanceTimersByTimeAsync(deadlineMs);
+
+    expect(await finished).toBe(seconds * 1000);
+    const regions = await running;
+    for (const { stem } of OPERATORS) {
+      const [wind, solar] = [regions[`germany-${stem}-wind`], regions[`germany-${stem}-solar`]];
+      expect(wind.totalTWh + solar.totalTWh).toBeCloseTo(900 / 1e6, 12);
+      expect(wind.sourceStatus).toBe("live");
+      expect(wind.sourceNote).toContain("their output in 2025, because this month's could not be read");
+    }
+  });
+
+  it("asks SMARD only once the measures are in, so that stopping it cannot stop them", async () => {
+    const running = run(NOW, { deadlineMs: 180_000, startedAt: Date.now() });
+    await vi.advanceTimersByTimeAsync(180_000);
+    await running;
+    expect(hosts.slice(0, 2)).toEqual(["identity.netztransparenz.de", "ds.netztransparenz.de"]);
+    expect(new Set(hosts.slice(2))).toEqual(new Set(["www.smard.de"]));
   });
 });

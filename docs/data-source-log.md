@@ -889,12 +889,15 @@ takes at most two requests a second from one address; past that it blocks the ad
   month's total from September to November 2026, a day after the month ended, was within 0.02% of what the same
   request gave weeks later (`data/historical/curtailment_history.parquet`).
 - An operator without a single measure of any kind for ten days reads `degraded`, since a feed that has stopped looks
-  like a quiet spell.
+  like a quiet spell. One without any row in the file keeps its last good records. If cuts turn up under a name that is
+  none of the four operators', all eight rows read `degraded` and their notes give the volume. A zero is published as
+  measured only when none of this applies.
 
 **Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
 would each have lost in that hour at last year's rates: output in the control area from
 [SMARD](https://www.smard.de/en) (Bundesnetzagentur | SMARD.de, CC BY 4.0; no key, one to two hours old) times 12.8% for
-offshore wind, 1.4% for onshore wind and 1.7% for solar. The rates are the regulator's
+offshore wind, 1.4% for onshore wind and 1.7% for solar. SMARD gets a minute; without its answer the split follows the
+output of 2025, and the volumes stay as measured. The rates are the regulator's
 [volumes for 2025](https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole)
 (3,351, 3,225 and 2,704 GWh), cut down to the transmission grid's part, over the
 [output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
