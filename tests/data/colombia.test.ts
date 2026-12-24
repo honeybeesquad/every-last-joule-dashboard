@@ -87,29 +87,44 @@ describe("colombia loader — live XM API", () => {
   }
   const now = new Date("2026-06-07T12:00:00Z");
 
-  it("counts a day XM answered for and did not list as dry", async () => {
-    // Four listed days in the 30 to 5 June, as fresh as the relay file, which holds the same month.
+  it("takes a day from XM's list that the relay stored as dry", async () => {
+    // The relay asked too early for 20 May. XM lists 31 GWh for it now, and nothing after 1 June.
+    stubXm({ "2026-05-20": 31, "2026-06-01": 1 });
+    const relay = [...days(13, 1), 0, ...days(12, 1), ...days(4, 0)];
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", relay) });
+    expect(data.totalTWh).toBeCloseTo((25 + 31) / 1000, 10);
+    expect(data.lastUpdated).toBe("2026-06-05");
+    expect(data.sourceNote).toContain("Read live; days it does not list come from the relay's daily copy to 2026-06-05.");
+  });
+
+  it("goes on with XM's list where the relay stopped, and counts the days left out as dry", async () => {
     stubXm({ "2026-05-10": 6, "2026-05-20": 3, "2026-06-04": 9, "2026-06-05": 12 });
-    const csvPath = relayCsv("2026-06-05", days(30, 1));
-    const data = await runColombia({ now, csvPath });
-    expect(data.sourceNote).toContain("XM SinerGox API live");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-05-01", days(30, 1)) });
     expect(data.lastUpdated).toBe("2026-06-05");
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
     expect(data.wasteStatus).toBeUndefined();
   });
 
-  it("leaves out a listed day that has no value", async () => {
-    stubXm({ "2026-05-10": null, "2026-06-05": 29 });
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
+  it("leaves out a listed day that has no value, whatever the relay stored", async () => {
+    stubXm({ "2026-05-10": null, "2026-06-05": 1 });
+    const relay = [...days(3, 1), 0, ...days(26, 1)]; // 10 May reads zero
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", relay) });
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
   });
 
   it("does not count the days of an unanswered request as dry", async () => {
     // Only the newest request, from 8 May, is answered.
     stubXm({ "2026-05-08": 6, "2026-05-20": 6 }, "2026-05-08");
-    await expect(runColombia({ now, csvPath: relayCsv("2026-05-20", days(30, 1)) })).rejects.toThrow(
+    await expect(runColombia({ now, csvPath: relayCsv("2026-04-10", days(30, 1)) })).rejects.toThrow(
       "only 13 of the 30 days to 2026-05-20 are on record",
     );
+  });
+
+  it("serves the relay's copy when XM does not answer", async () => {
+    stubXm({}, "2027-01-01");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
+    expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.sourceNote).toContain("Read from the relay's daily copy to 2026-06-05.");
   });
 });
 

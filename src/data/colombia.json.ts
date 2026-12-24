@@ -62,11 +62,14 @@ function xmRowToCsv(it: XmDailyItem): CsvRow | null {
   return { date, gwh: kwh / 1_000_000 };
 }
 
-async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
+/**
+ * The year to `end` as XM's API gives it now: the days it lists, NaN where the
+ * value is unusable, and the days it answered for without listing them.
+ */
+async function fetchXmLast365Days(end: Date): Promise<{ listed: CsvRow[]; dry: CsvRow[] }> {
   // XM's /daily endpoint rejects requests spanning more than ~30 days with
-  // HTTP 400. Fetch in 12 contiguous 30-day chunks and merge.
-  const all: CsvRow[] = [];
-  const listed = new Set<string>();
+  // HTTP 400. Fetch in contiguous 30-day chunks and merge.
+  const listed = new Map<string, number>();
   const answered = new Set<string>();
   for (let chunkOffsetDays = 0; chunkOffsetDays < 365; chunkOffsetDays += 30) {
     const chunkEnd = new Date(end.getTime() - chunkOffsetDays * 24 * 3600 * 1000);
@@ -94,22 +97,27 @@ async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
       answered.add(isoDate(new Date(day)));
     }
     for (const item of resp.Items) {
-      const date = item.Date?.slice(0, 10) ?? "";
-      if (listed.has(date)) continue;
-      listed.add(date);
-      const row = xmRowToCsv(item);
-      if (row) all.push(row);
+      const date = item.Date?.slice(0, 10);
+      if (date && !listed.has(date)) listed.set(date, xmRowToCsv(item)?.gwh ?? NaN);
     }
   }
-  if (all.length === 0) throw new Error("XM API returned no valid VertEner rows");
-  // XM lists only the days that had spill: the listed days of 2020 to 2024 add
-  // up to its own monthly totals. So a day it answered for and did not list is
-  // zero. A day after the newest one listed may not be published yet.
-  const newest = all.reduce((max, r) => (r.date > max ? r.date : max), "");
-  for (const date of answered) {
-    if (date < newest && !listed.has(date)) all.push({ date, gwh: 0 });
-  }
-  return all.sort((a, b) => a.date.localeCompare(b.date));
+  const newest = [...listed.keys()].filter((date) => !Number.isNaN(listed.get(date))).sort().at(-1);
+  if (!newest) throw new Error("XM API returned no valid VertEner rows");
+  return {
+    listed: [...listed].map(([date, gwh]) => ({ date, gwh })),
+    // XM lists only the days that had spill: the listed days of 2020 to 2024
+    // add up to its own monthly totals. So a day it answered for and did not
+    // list is zero. A day after the newest one listed may not be published yet.
+    dry: [...answered].filter((date) => date < newest && !listed.has(date)).map((date) => ({ date, gwh: 0 })),
+  };
+}
+
+/** One row a day, the later sets winning, sorted by date. A day whose value is unusable is left out. */
+function mergeDays(...sets: CsvRow[][]): CsvRow[] {
+  const byDate = new Map(sets.flat().map((row) => [row.date, row]));
+  return [...byDate.values()]
+    .filter((row) => !Number.isNaN(row.gwh))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function readCsvRelay(csvPath = CSV_PATH): CsvRow[] {
@@ -133,45 +141,27 @@ async function run({
   now = new Date(),
   csvPath = CSV_PATH,
 }: { probe?: boolean; now?: Date; csvPath?: string } = {}): Promise<RegionData> {
-  let rows: CsvRow[];
-  let sourceDetail: string;
+  const csv = readCsvRelay(csvPath);
+  let rows = csv;
+  let sourceDetail = `Read from the relay's daily copy to ${newestDate(csv)}`;
 
   if (probe) {
-    // Read the committed relay CSV first — it is local, cheap, and acts as the
-    // freshness floor the live path has to beat.
-    const csv = readCsvRelay(csvPath);
-    const fromCsv = (reason: string) => ({
-      rows: csv,
-      sourceDetail: `CSV relay ${reason} (${csv.length}-day committed CSV, latest: ${newestDate(csv)})`,
-    });
-
     try {
-      // Primary: XM SinerGox live API. Historically geoblocked outside Colombia
-      // and expected to fail from Vercel/CI, but that is NOT reliable: on
-      // 2026-08-01 the Vercel build fetched it successfully and got a series
-      // ending 2026-04-03, ~4 months behind the relay CSV's 2026-07-28. The old
-      // code preferred live unconditionally, so a reachable-but-stale API
-      // silently overrode fresher relay data and pinned the region to
-      // `degraded` with lastSuccessAt 2026-04-03. Freshness now decides, not
-      // reachability: live has to be at least as recent as the CSV to win.
-      const live = await fetchXmLast365Days(now);
-      if (newestDate(live) >= newestDate(csv)) {
-        rows = live;
-        sourceDetail = `XM SinerGox API live (${live.length} days, latest: ${newestDate(live)})`;
-      } else {
-        console.error(
-          `[colombia] XM live reachable but stale (latest ${newestDate(live)} < relay CSV ${newestDate(csv)}); using CSV relay`,
-        );
-        ({ rows, sourceDetail } = fromCsv("(live reachable but staler)"));
+      // The relay asks for each day once, on the next afternoon, and stores a
+      // day XM has not published yet as dry. So what XM lists now wins. The
+      // relay's rows fill the rest: the days after the newest one listed, and
+      // those of a failed request (a build on 2026-08-01 got nothing after
+      // 3 April).
+      const { listed, dry } = await fetchXmLast365Days(now);
+      rows = mergeDays(dry, csv, listed);
+      sourceDetail = `Read live; days it does not list come from the relay's daily copy to ${newestDate(csv)}`;
+      const late = listed.filter((day) => day.gwh > 0 && csv.some((row) => row.date === day.date && row.gwh === 0));
+      if (late.length > 0) {
+        console.error(`[colombia] days with spill that the relay stored as dry: ${late.map((d) => d.date).join(", ")}`);
       }
     } catch (liveErr) {
-      console.error(`[colombia] XM live fetch failed (${(liveErr as Error).message}); falling back to CSV relay`);
-      ({ rows, sourceDetail } = fromCsv("fallback"));
+      console.error(`[colombia] XM live fetch failed (${(liveErr as Error).message}); using the relay CSV alone`);
     }
-  } else {
-    // Test path: skip live API, read CSV directly for deterministic results.
-    rows = readCsvRelay(csvPath);
-    sourceDetail = `CSV relay (${rows.length}-day committed CSV, latest: ${newestDate(rows)})`;
   }
 
   const latestDate = newestDate(rows);
@@ -205,10 +195,10 @@ async function run({
   // (XM API primary, CSV relay fallback) rather than a purely static model.
   const result = applyUncertainty(base, { regionTier: "live-domestic-anchored" });
 
-  // Relay-CSV freshness self-stamp: if the newest committed CSV row is older
-  // than the staleness threshold, mark this region degraded so the globe
-  // shows the amber ring. stampLive() in withFallback preserves pre-set
-  // "degraded" status, so this stamp survives to the deployed JSON.
+  // Freshness self-stamp: if the newest day on record is older than the
+  // staleness threshold, mark this region degraded so the globe shows the
+  // amber ring. stampLive() in withFallback preserves pre-set "degraded"
+  // status, so this stamp survives to the deployed JSON.
   const status = relayFreshness(latestDate, now, RELAY_STALENESS_THRESHOLD_DAYS);
   if (status === "degraded") {
     result.sourceStatus = "degraded";
