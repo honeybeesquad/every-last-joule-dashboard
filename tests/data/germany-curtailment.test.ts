@@ -211,7 +211,7 @@ describe("buildGermanyRegions", () => {
     const regions = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-20")]);
     for (const id of ["germany-transnetbw-wind", "germany-transnetbw-solar"]) {
       expect(regions[id]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
-      expect(regions[id].sourceNote).toContain("It turned down none.");
+      expect(regions[id].sourceNote).toContain("The file lists none.");
       expect(isPublishedZero(regions[id])).toBe(true);
     }
   });
@@ -252,6 +252,15 @@ describe("buildGermanyRegions", () => {
     }
   });
 
+  it.each([
+    { stray: "a few cuts", measure: cut("", "2026-12-10T08:00:00", "2026-12-10T10:00:00", 25) },
+    { stray: "cuts from before the 30 days", measure: cut("TenneT Germany", "2026-11-22T08:00:00", "2026-11-22T10:00:00", 2500) },
+  ])("lets $stray under a fifth name pass", ({ measure }) => {
+    const regions = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-20"), measure]);
+    expect(regions["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(regions["germany-transnetbw-wind"]).toMatchObject({ wasteStatus: "measured-zero", sourceStatus: "live" });
+  });
+
   it("ends the window with the newest day in the file, and refuses a file that stops days before", () => {
     const upTo = (iso: string) => daily("TenneT DE").filter((m) => m.startMs < utc(iso));
     const late = build(upTo("2026-12-21T00:00:00"))["germany-tennet-de-wind"];
@@ -269,9 +278,11 @@ describe("when SMARD does not answer", () => {
     row({ from: "22.12.2026;22:00", to: "22.12.2026;23:00", source: "Konventionell" }),
   ].join("\n");
   let hosts: string[];
+  let fileTakesMs: number;
 
   beforeEach(() => {
     hosts = [];
+    fileTakesMs = 0;
     vi.useFakeTimers({ now: NOW });
     vi.stubEnv("NETZTRANSPARENZ_CLIENT_ID", "test-dummy");
     vi.stubEnv("NETZTRANSPARENZ_CLIENT_SECRET", "test-dummy");
@@ -279,8 +290,10 @@ describe("when SMARD does not answer", () => {
       const { host, pathname } = new URL(url);
       hosts.push(host);
       if (pathname.endsWith("/token")) return Response.json({ access_token: "test-dummy" });
-      if (pathname.includes("/redispatch/")) return new Response(csv);
-      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+      return new Promise((resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason));
+        if (pathname.includes("/redispatch/")) setTimeout(() => resolve(new Response(csv)), fileTakesMs);
+      });
     });
   });
 
@@ -308,6 +321,16 @@ describe("when SMARD does not answer", () => {
       expect(wind.sourceStatus).toBe("live");
       expect(wind.sourceNote).toContain("their output in 2025, because this month's could not be read");
     }
+  });
+
+  it("waits for a file of measures that takes longer than a build gives a request", async () => {
+    vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
+    vi.stubEnv("LOADER_FETCH_RETRIES", "1");
+    fileTakesMs = 40_000;
+    const running = run(NOW, { deadlineMs: 180_000, startedAt: Date.now() });
+    await vi.advanceTimersByTimeAsync(180_000);
+    expect((await running)["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(hosts.filter((host) => host === "ds.netztransparenz.de")).toHaveLength(1);
   });
 
   it("asks SMARD only once the measures are in, so that stopping it cannot stop them", async () => {

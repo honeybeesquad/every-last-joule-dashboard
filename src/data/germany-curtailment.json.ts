@@ -53,6 +53,11 @@ const DAY_MS = 24 * HOUR_MS;
 const QUIET_DAYS = 10;
 /** The newest hour is one to two days old when the file is up to date. */
 const STALE_AFTER_DAYS = 3;
+/** From this share of all cuts on, those under a name that is none of the four count as a gap. */
+const STRAY_SHARE = 0.01;
+/** Two tries for the token and two for the file, which holds 31 days, fit in the loader's 180 seconds. */
+const TOKEN_TIMEOUT_MS = 20_000;
+const FILE_TIMEOUT_MS = 60_000;
 /** The most time to give SMARD, which normally sends all of it in a few seconds. */
 const SMARD_LIMIT_MS = 60_000;
 
@@ -226,10 +231,10 @@ const sumMwh = (points: readonly CurtailmentPoint[]) => points.reduce((sum, p) =
  *
  * An operator without a row of any kind keeps its last good records: the file
  * may have lost it, or give it another name. A total that may be short, because
- * the operator has gone quiet or the file has cuts under some fifth name, is
- * published as `degraded` with a note that says why. Without either problem a
- * zero is measured, also when only one fuel has it: solar, when every cut fell
- * at night.
+ * the operator has gone quiet or the file has more than a few cuts under some
+ * fifth name, is published as `degraded` with a note that says why. Without
+ * either problem a zero is measured, also when only one fuel has it: solar,
+ * when every cut fell at night.
  */
 export function buildGermanyRegions(
   measures: readonly Measure[],
@@ -244,12 +249,14 @@ export function buildGermanyRegions(
   const publishedMs = Math.min(endMs, (Math.floor(newestMs / DAY_MS) + 1) * DAY_MS);
 
   const names = new Set(OPERATORS.map((o) => o.name));
-  const strays = measures.filter((m) => m.renewableCut && !names.has(m.operator));
-  const straysGwh = (strays.reduce((sum, m) => sum + m.mwh, 0) / 1000).toFixed(1);
+  const cuts = measures.filter((m) => m.renewableCut && m.endMs > publishedMs - 30 * DAY_MS);
+  const strays = cuts.filter((m) => !names.has(m.operator));
+  const energyMwh = (list: readonly Measure[]) => list.reduce((sum, m) => sum + m.mwh, 0);
   if (strays.length > 0) {
-    const others = [...new Set(strays.map((m) => m.operator))].join(", ");
-    console.warn(`[${CACHE_NAME}] ${straysGwh} GWh of cuts left out, ordered by ${others}`);
+    const others = [...new Set(strays.map((m) => m.operator || "nobody"))].join(", ");
+    console.warn(`[${CACHE_NAME}] ${energyMwh(strays)} MWh of cuts left out, ordered by ${others}`);
   }
+  const tooManyStrays = energyMwh(strays) > STRAY_SHARE * energyMwh(cuts);
 
   const regions: Record<string, RegionData> = {};
   for (const operator of OPERATORS) {
@@ -268,21 +275,21 @@ export function buildGermanyRegions(
     if (!own.some((m) => m.startMs >= publishedMs - QUIET_DAYS * DAY_MS)) {
       doubts.push(`It has published no measure of any kind for ${QUIET_DAYS} days, so some may be missing.`);
     }
-    if (strays.length > 0) {
-      doubts.push(`The file also has ${straysGwh} GWh of cuts under a name that is none of the four, and some may belong here.`);
+    if (tooManyStrays) {
+      const gwh = (energyMwh(strays) / 1000).toFixed(1);
+      doubts.push(`The file also has ${gwh} GWh of cuts under a name that is none of the four, and some may belong here.`);
     }
 
     const itsOutput = output[operator.stem];
     const wind = points.map((p) => ({ ...p, mw: p.mw * windShare(operator, itsOutput, Date.parse(p.utcTimestamp)) }));
     const solar = points.map((p, i) => ({ ...p, mw: p.mw - wind[i].mw }));
     const total = sumMwh(points);
-    const none = doubts.length === 0 ? "It turned down none." : "The file lists none.";
 
     const note = [
       `netztransparenz.de redispatch measures: renewable output that ${operator.name} turned down for limits in the ` +
         `transmission grid, ${day(Date.parse(points[0].utcTimestamp))} to ${day(publishedMs - 1)}.`,
       total === 0
-        ? none
+        ? "The file lists none."
         : `The operator does not say which fuel was cut. Each hour is divided between wind and solar by ` +
           (itsOutput ? "their output in that hour (SMARD)" : "their output in 2025, because this month's could not be read,") +
           ` and their loss rates in 2025, so the split is an estimate: ${Math.round((100 * sumMwh(wind)) / total)}% wind.`,
@@ -315,12 +322,14 @@ async function fetchMeasures({ startMs, endMs }: Period): Promise<Measure[]> {
       client_secret: clientSecret,
       scope: SCOPE,
     }).toString(),
+    timeoutMs: TOKEN_TIMEOUT_MS,
   });
   if (!token) throw new Error("netztransparenz.de sent no access_token");
 
   const at = (ms: number) => new Date(ms).toISOString().slice(0, 19);
   const csv = await fetchText(`${REDISPATCH_URL}/${at(startMs)}/${at(endMs - 1000)}`, {
     headers: { Authorization: `Bearer ${token}` },
+    timeoutMs: FILE_TIMEOUT_MS,
   });
   return parseMeasures(csv);
 }

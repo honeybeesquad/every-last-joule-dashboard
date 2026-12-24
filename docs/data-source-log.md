@@ -892,9 +892,9 @@ takes at most two requests a second from one address; past that it blocks the ad
   month's total from September to November 2026, a day after the month ended, was within 0.02% of what the same
   request gave weeks later (`data/historical/curtailment_history.parquet`).
 - An operator without a single measure of any kind for ten days reads `degraded`, since a feed that has stopped looks
-  like a quiet spell. One without any row in the file keeps its last good records. If cuts turn up under a name that is
-  none of the four operators', all eight rows read `degraded` and their notes give the volume. A zero is published as
-  measured only when none of this applies.
+  like a quiet spell. One without any row in the file keeps its last good records. If over 1% of the cuts are under a
+  name that is none of the four operators', all eight rows read `degraded` and their notes give the volume. A zero is
+  published as measured only when none of this applies.
 
 **Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
 would each have lost in that hour at last year's rates: output in the control area from
