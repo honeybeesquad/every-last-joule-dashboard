@@ -12,9 +12,9 @@ Rates are shown as percentages of observed generation. "Before" is the pre-audit
 
 | Zone | Domain | psrType | Fuel | Before | Cited source | Cited rate | Delta | Status |
 | --- | --- | --- | --- | ---: | --- | ---: | ---: | --- |
-| germany | `10Y1001A1001A82H` | B18 | wind offshore | n/a | BNetzA curtailment, BNetzA/SMARD generation | 17.8% | n/a | Grounded rate added |
-| germany | `10Y1001A1001A82H` | B19 | wind onshore | 8.0% | BNetzA curtailment, BNetzA/SMARD generation | 3.0% | -5.0 | Grounded rate updated |
-| germany | `10Y1001A1001A82H` | B16 | solar | 2.3% | BNetzA curtailment, BNetzA/SMARD generation | 2.2% | -0.1 | Cited unchanged |
+| germany | `10Y1001A1001A82H` | B18 | wind offshore | n/a | BNetzA curtailment, BNetzA/SMARD generation | 17.8% | n/a | Not used since 2026-12-25: the operators' own volumes. Before that, grounded rate added |
+| germany | `10Y1001A1001A82H` | B19 | wind onshore | 8.0% | BNetzA curtailment, BNetzA/SMARD generation | 3.0% | -5.0 | Not used since 2026-12-25: the operators' own volumes. Before that, grounded rate updated |
+| germany | `10Y1001A1001A82H` | B16 | solar | 2.3% | BNetzA curtailment, BNetzA/SMARD generation | 2.2% | -0.1 | Not used since 2026-12-25: the operators' own volumes. Before that, cited unchanged |
 | iberia | `10YES-REE------0` | B16 | solar | 3.9% | OMIE market data; Danthine "Five Years of Spanish Curtailment" 2025 (per-tech 2024) | 5.5% (old) | -1.6 | Not used since 2026-12-24: REE's own volumes. Before that, corrected down to per-tech market figure |
 | iberia | `10YES-REE------0` | B19 | wind | 6.7% | OMIE market data; Danthine "Five Years of Spanish Curtailment" 2025 (per-tech 2024); cf. REE Informe 2024 narrow-technical 288 GWh (1.6%, all-tech) | 11.0% (old) | -4.3 | Not used since 2026-12-24: REE's own volumes. Before that, corrected down; old "6.8 TWh" note unverifiable vs REE |
 | portugal | `10YPT-REN------W` | B16 | solar | 0.5% | REN "Dados Técnicos 2024" reports no curtailment; combined wind+solar ~0.4% / 213 GWh in 2023 (Synertics/REN) | 10.0% (old) | -9.5 | Corrected (~25× too high); near-zero per REN |
@@ -48,7 +48,7 @@ Rates are shown as percentages of observed generation. "Before" is the pre-audit
 
 ## Material Differences
 
-**Germany.** The pre-audit loader applied an 8.0% rate to onshore wind (`B19`) and did not fetch offshore wind (`B18`). BNetzA-derived 2024 figures split the curtailment very differently: 3,384 GWh onshore wind and 4,562 GWh offshore wind. Against BNetzA/SMARD 2024 generation of 111.9 TWh onshore wind and 25.7 TWh offshore wind, the defensible rates are 3.0% for `B19` and 17.8% for `B18`. The loader now fetches both wind PSR types, so Germany is no longer using onshore generation as a proxy for offshore curtailment.
+**Germany.** The pre-audit loader applied an 8.0% rate to onshore wind (`B19`) and did not fetch offshore wind (`B18`). BNetzA-derived 2024 figures split the curtailment very differently: 3,384 GWh onshore wind and 4,562 GWh offshore wind. Against BNetzA/SMARD 2024 generation of 111.9 TWh onshore wind and 25.7 TWh offshore wind, the defensible rates are 3.0% for `B19` and 17.8% for `B18`. The loader now fetches both wind PSR types, so Germany is no longer using onshore generation as a proxy for offshore curtailment. Since 2026-06-25 Germany's volumes are the operators' own redispatch measures, and these rates only divided them between wind and solar; since 2026-12-25 the 2025 rates in `src/data/germany-curtailment.json.ts` do that.
 
 **Netherlands.** The only public annual 2024 rate found in this audit is an aggregate IEEFA figure: 3.0 TWh of wind+solar curtailment and a 4.9% rate. The previous offshore-wind rate was 9.0%, which materially exceeded that aggregate source. The offshore `B18` rate is therefore reduced to 4.9%; the onshore wind and solar rates remain at 4.5% because their difference from the cited aggregate is within the 1 percentage-point no-churn band.
 

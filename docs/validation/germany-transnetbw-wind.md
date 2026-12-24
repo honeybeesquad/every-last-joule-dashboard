@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** DEU
 - **Tier:** live-domestic-anchored
 - **Kind:** wind
-- **Source:** netztransparenz.de redispatch (measured renewable curtailment, TransnetBW; wind/solar split apportioned by ENTSO-E fuel ratio)
+- **Source:** netztransparenz.de redispatch (measured renewable curtailment, TransnetBW; wind/solar split estimated from the hour's SMARD wind and solar output)
 - **Source URL:** [https://ds.netztransparenz.de/](https://ds.netztransparenz.de/)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
@@ -37,9 +37,10 @@ _Source upgraded 2026-06-25. TransnetBW (Baden-Württemberg, inland) shows very 
 
 ## Known limitations
 
-- Wind/solar split is estimated (ENTSO-E fuel ratio). Hence T1b, not T1a.
+- Wind/solar split is estimated: each hour's volume is divided by that hour's wind and solar output in the operator's area (SMARD) and the rates at which the transmission operators cut each in 2025. Hence T1b, not T1a.
 - TransnetBW renewable curtailment is typically very small; the low measured value is accurate.
-- Single-month window with ~1–2 month settlement lag.
+- 30-day window that ends the day before yesterday.
+- Covers the measures of the transmission system operators only. Cuts for limits in the distribution grids, 35% of the German total in 2025 by the regulator's count, are not in the feed.
 
 ## Links
 

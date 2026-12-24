@@ -36,11 +36,11 @@ CBECI remains the canonical academic benchmark for Bitcoin electricity consumpti
 
 ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. v0.5 therefore keeps `ERCOT_NATIVE_ENABLED = false` and continues to use EIA hourly wind with calibrated wind/solar rates, split into ERCOT West and East. The 66/34 West/East split is illustrative and book-derived, not an ERCOT-published zonal curtailment statistic; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
 
-### 9. Atacama (Chile) daily reductions use monthly hourly shape
+### 9. Chile's daily reductions use the monthly hourly shape
 
 Coordinador Eléctrico Nacional publishes a documented developer portal with SIP and Operación API specs, including `/reduccion/v1/generacion`, but the public API requires a registered `user_key`; unauthenticated calls return `403 Authentication parameters missing`. The loader therefore does not use the API autonomously.
 
-CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Informe de Novedades CDC directory. These PDFs include national daily solar and wind reduction totals from real-time operation, so the Atacama/Chile solar loader now uses the daily solar-reduction totals as the primary freshness source. The PDFs are daily but aggregate, not hourly; to avoid replacing measured data with a generic shape, the loader still parses the latest monthly `Reducciones-de-Energia-Eolica-Solar-Hidro-en-el-SEN_*_PE-PFV_Publicar.xlsx` workbook and uses its `Resumen-DiarioHorario-Solar` sheet as the measured hourly apportionment shape. If the daily PDF path or PDF text extraction fails, the loader uses the monthly XLSX directly. If both live paths fail, `withFallback` serves the last-good snapshot rather than a typical solar profile.
+CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Informe de Novedades CDC directory. These PDFs include national daily solar and wind reduction totals from real-time operation, so the loaders for `atacama` (solar) and, since 25 December 2026, `chile-wind` use the daily totals as the primary freshness source. The PDFs are daily but aggregate, not hourly; to avoid replacing measured data with a generic shape, the loaders still parse the latest monthly `Reducciones-de-Energia-Eolica-Solar-Hidro-en-el-SEN_*_PE-PFV_Publicar.xlsx` workbook and use its `Resumen-DiarioHorario-Solar` or `-Eolico` sheet as the measured hourly apportionment shape. If the daily PDF path or PDF text extraction fails, they use the monthly XLSX directly. If both live paths fail, `withFallback` serves the last-good snapshot rather than a typical solar profile.
 
 ### 10. China provincial regions are modelled estimates, not hourly observations
 
@@ -67,6 +67,10 @@ Brazil NE wind and solar constrained-off rows are grouped by the ONS `id_estado`
 ### 11b. Brazil hydro counts only the spill that idle turbines could have used
 
 Brazil's ten hydro basins and the two halves of Itaipu use ONS's hourly *energia vertida turbinável*: the smaller of the energy in the usable spilled water and the capacity the plant had spare. Flood water beyond the turbines' reach is not counted. ONS does not give the reason a turbine stood idle, so low demand, transmission limits and capacity held in reserve all count. Itaipu is measured whole and split equally by treaty. Paraguay's half of Yacyretá and its Acaray plant are not in the file, so Paraguay's row is a floor. The figures are strongly seasonal: about 81% of the 2018 to 2025 total fell between January and May. See `docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md`.
+
+### 11c. Germany leaves out the cuts for its distribution grids
+
+The eight German regions hold the redispatch measures that the four transmission operators publish. Cuts that the distribution operators order for limits in their own grids are not in that feed. By the regulator's count they were 35% of the 9,379 GWh of renewable output turned down in 2025, and 52% in the second quarter of 2026. The feed does not say whether wind or solar was cut either, so that division is an estimate. See "Germany" in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 

@@ -32,6 +32,8 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *   - the Brazil hydro basins and the two halves of Itaipu — the same hourly ONS
  *     row carries usable spill (val_energiavertidaturbinavel) and generation
  *     (val_geracao) for each plant;
+ *   - Brazil's wind and solar by state — the same half-hourly ONS row carries what
+ *     each plant could not generate under its limit and what it did generate;
  *   - Poland's wind and solar — PSE reports the cuts it orders (poze-redoze) and
  *     the output it counts (his-wlk-cal) for the same quarter hours;
  *   - mainland Spain's wind and solar — REE's daily files hold the cuts it orders

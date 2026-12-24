@@ -55,7 +55,6 @@ jobs:
           KNOWN_ZERO_LIVE_ALLOWLIST = {
               "aemo-tas-solar",
               "brazil-maranhao-solar",
-              "brazil-mg-wind",
               "brazil-sp-wind",
               "brazil-mt-wind",
               "brazil-mt-solar",
@@ -63,7 +62,6 @@ jobs:
               "brazil-pr-wind",
               "brazil-pr-solar",
               "brazil-rs-solar",
-              "brazil-other-solar",
               "serbia-solar",
               "bosnia-and-herzegovina",
               "north-macedonia-solar",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { reductionPoints } from "../../src/data/chile-cen-reductions";
 import { dailyReductionsToHourlyPoints, parseDailyReductionText } from "../../src/data/chile-daily-summary";
 import { buildChileWindRegion } from "../../src/data/chile-wind.json";
+import { thirtyDayWindow } from "../../src/lib/profile";
 import { checkWindow } from "../../scripts/lib/window-ratio";
 
 describe("Chile's daily summaries", () => {
@@ -39,6 +40,17 @@ describe("Chile's daily summaries", () => {
     expect(points[22]).toEqual({ utcTimestamp: "2026-12-21T01:00:00.000Z", mw: 300 });
     expect(points.reduce((sum, point) => sum + point.mw, 0)).toBe(1000);
   });
+
+  it("make a 30-day total of any 30 days, also when one in between is missing", () => {
+    const days = Array.from({ length: 31 }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 10, 23 + i)).toISOString().slice(0, 10), reductionMwh: 1000, url: "",
+    })).filter(({ date }) => date !== "2026-12-06");
+    const shape = [{ utcTimestamp: "2026-11-01T12:00:00.000Z", mw: 1 }];
+    const region = buildChileWindRegion(dailyReductionsToHourlyPoints(days, shape), "note", new Date("2026-12-24T22:00:00Z"));
+    expect(region.totalTWh).toBeCloseTo(0.03, 9);
+    expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
+    expect(region).toMatchObject({ sourceStatus: "live", lastUpdated: "2026-12-24T02:00:00.000Z" });
+  });
 });
 
 describe("Chile's monthly workbook", () => {
@@ -68,7 +80,7 @@ describe("Chile's monthly workbook", () => {
     // 100 MW at noon on two days in three.
     const days = Array.from({ length: 30 }, (_, day) => [plant("PE-A", day % 3 === 0 ? {} : { 12: 100 })]);
     const now = new Date("2026-12-24T12:00:00Z");
-    const region = buildChileWindRegion(reductionPoints(sheet(days), "PE-"), "note", now);
+    const region = buildChileWindRegion(thirtyDayWindow(reductionPoints(sheet(days), "PE-"), "chile-wind"), "note", now);
     expect(region.totalTWh).toBeCloseTo(0.002, 9);
     expect(region.profile[15]).toBeCloseTo(0.2 / 3, 9);
     expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
@@ -77,7 +89,7 @@ describe("Chile's monthly workbook", () => {
   });
 
   it("does not pass for 30 days when it is shorter", () => {
-    expect(() => buildChileWindRegion(reductionPoints(sheet([[plant("PE-A", { 1: 1 })]]), "PE-"), "note", new Date("2026-11-02T12:00:00Z")))
+    expect(() => thirtyDayWindow(reductionPoints(sheet([[plant("PE-A", { 1: 1 })]]), "PE-"), "chile-wind"))
       .toThrow(/24 hours of data in 30 days/);
   });
 });

@@ -19,10 +19,7 @@ const REGION_ID = "chile-wind";
 const STALE_AFTER_DAYS = 10;
 
 export function buildChileWindRegion(points: CurtailmentPoint[], sourceNote: string, now: Date): RegionData {
-  return measuredWasteRegion(REGION_ID, thirtyDayWindow(points, REGION_ID), sourceNote, {
-    now,
-    staleAfterDays: STALE_AFTER_DAYS,
-  });
+  return measuredWasteRegion(REGION_ID, points, sourceNote, { now, staleAfterDays: STALE_AFTER_DAYS });
 }
 
 const run = async (): Promise<RegionData> => {
@@ -38,7 +35,11 @@ const run = async (): Promise<RegionData> => {
     );
   } catch (err) {
     console.warn(`chile-wind daily summary fetch failed, using monthly XLSX: ${(err as Error).message}`);
-    return buildChileWindRegion(workbook, `Coordinador Chile direct monthly XLSX wind reductions from ${url}`, now);
+    return buildChileWindRegion(
+      thirtyDayWindow(workbook, REGION_ID),
+      `Coordinador Chile direct monthly XLSX wind reductions from ${url}`,
+      now,
+    );
   }
 };
 

@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** DEU
 - **Tier:** live-domestic-anchored
 - **Kind:** wind
-- **Source:** netztransparenz.de redispatch (measured renewable curtailment, 50Hertz; wind/solar split apportioned by ENTSO-E fuel ratio)
+- **Source:** netztransparenz.de redispatch (measured renewable curtailment, 50Hertz; wind/solar split estimated from the hour's SMARD wind and solar output)
 - **Source URL:** [https://ds.netztransparenz.de/](https://ds.netztransparenz.de/)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
@@ -33,12 +33,13 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Source upgraded 2026-06-25 from ENTSO-E A75 generation × national BNetzA/SMARD rate proxy to direct netztransparenz.de measured renewable redispatch curtailment. Magnitude changed from proxy to measured; the wind/solar split remains estimated via ENTSO-E fuel ratio. Amprion and TransnetBW correctly show near-zero measured curtailment in the May 2026 window — consistent with operational reality (wind/solar curtailment in Germany is concentrated in the 50Hertz and TenneT DE zones)._
+_Source upgraded 2026-06-25 from ENTSO-E A75 generation × national BNetzA/SMARD rate proxy to direct netztransparenz.de measured renewable redispatch curtailment. Magnitude changed from proxy to measured; the wind/solar split remains estimated, via the ENTSO-E fuel ratio until December 2026 and from hourly SMARD output since. Amprion and TransnetBW correctly show near-zero measured curtailment in the May 2026 window — consistent with operational reality (wind/solar curtailment in Germany is concentrated in the 50Hertz and TenneT DE zones)._
 
 ## Known limitations
 
-- Wind/solar split is estimated (ENTSO-E fuel ratio) because the netztransparenz feed does not break down `Erneuerbar` further into wind vs solar. Hence T1b, not T1a.
-- Single-month window (latest complete calendar month, ~1–2 month settlement lag). Seasonal variation applies.
+- Wind/solar split is estimated, because the netztransparenz feed does not break down `Erneuerbar` further into wind vs solar: each hour's volume is divided by that hour's wind and solar output in the operator's area (SMARD) and the rates at which the transmission operators cut each in 2025. Hence T1b, not T1a.
+- 30-day window that ends the day before yesterday. Seasonal variation applies.
+- Covers the measures of the transmission system operators only. Cuts for limits in the distribution grids, 35% of the German total in 2025 by the regulator's count, are not in the feed.
 - On API outage, loader falls back to last-good snapshot via `withFallback`.
 
 ## Links

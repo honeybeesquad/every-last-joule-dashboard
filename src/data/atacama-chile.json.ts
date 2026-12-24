@@ -2,9 +2,7 @@ import { pathToFileURL } from "node:url";
 import { fetchLatestWorkbook, parseCoordinadorSolarXlsx } from "./chile-cen-reductions.js";
 import { dailyReductionsToHourlyPoints, fetchRecentDailyReductions } from "./chile-daily-summary.js";
 import { hourlyAverage } from "../lib/csv.js";
-import {
-  latestCompleteUtcDayProfileGW, peakGW, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d,
-} from "../lib/profile.js";
+import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
@@ -36,7 +34,7 @@ const run = async (): Promise<RegionData> => {
   const monthly = await fetchMonthlyRegion();
   try {
     const summaries = await fetchRecentDailyReductions("solar");
-    const points = thirtyDayWindow(dailyReductionsToHourlyPoints(summaries, monthly.points), "Chile daily summaries");
+    const points = dailyReductionsToHourlyPoints(summaries, monthly.points);
     return buildRegionData(
       points,
       `Coordinador Chile daily Resumen Ejecutivo solar reductions (${summaries.length} daily PDFs through ${summaries.at(-1)?.date}) apportioned with measured monthly XLSX hourly shape from ${monthly.url}; latest daily PDF ${summaries.at(-1)?.url}`,

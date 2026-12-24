@@ -10,6 +10,8 @@ import type { CurtailmentPoint } from "../lib/types.js";
 
 const LOOKBACK_DAYS = 45;
 const TARGET_DAYS = 30;
+/** Fewer days than this do not make a 30-day total (MIN_WINDOW_HOURS in src/lib/profile.ts is 27.5 days). */
+const MIN_DAYS = 28;
 const FETCH_BATCH_SIZE = 6;
 
 export type Technology = "solar" | "wind";
@@ -60,7 +62,10 @@ async function fetchDailyReduction(technology: Technology, date: Date): Promise<
   return null;
 }
 
-/** The newest 30 daily reductions that can be read, oldest first. */
+/**
+ * The newest 30 daily reductions that can be read, oldest first. Where a summary
+ * is missing they reach back a day further, so their sum is still 30 days.
+ */
 export async function fetchRecentDailyReductions(technology: Technology, now = new Date()): Promise<DailyReduction[]> {
   const reductions: DailyReduction[] = [];
   const errors: string[] = [];
@@ -87,7 +92,7 @@ export async function fetchRecentDailyReductions(technology: Technology, now = n
   }
   reductions.sort((a, b) => a.date.localeCompare(b.date));
   const latest = reductions.slice(-TARGET_DAYS);
-  if (latest.length < 7) {
+  if (latest.length < MIN_DAYS) {
     throw new Error(
       `Chile daily summaries yielded only ${latest.length} parseable days` +
         (errors.length ? ` (${errors.length} failed; first: ${errors[0]})` : ""),
