@@ -26,6 +26,15 @@
 - **France** used the same step. It averages repeated hours, so it did not double, but it would have missed up to two days at the end of March. It now uses the same function.
 - **Archive.** The seven captures of 31 October in `curtailment_history.parquet` keep the doubled values.
 
+## C2 redesign PR 2: Share this and Save image (2026-12-17)
+
+No tier, golden, loader or data-file change. Stacked on PR 1 (#1955); plan in #1954.
+
+- **Share this.** Three buttons on the home page: in the hero, in the gold "Right now" panel and in the cyan "Largest at" list. On a touch screen with a share sheet the button opens it; anywhere else, or if the sheet refuses, it opens a menu with Copy link, Post on X and Share on LinkedIn. The text reuses the page's own wording with the figures as last shown on screen, and carries what the page prints around them: the hour, the time window, and which rows are estimates or come from a stale feed. The hero's figure in particular is one hour's, from 177% to 382% over the day in December, so its sentence never travels without the hour. "Largest" shares the rows on screen, in GW or as a share of generation, and for the share it says out of how many regions, because most grids that publish both figures are not among them yet. The hero links to the page, the other two to their panel (`/#now`, `/#largest`), and the page scrolls to the panel once it is drawn. `src/components/share.js`, words in `src/lib/window-words.ts`.
+- **Save image.** Draws a 1080×1350 PNG in the browser from the figures on screen and the live globe: the hero figure and its line with the hour in it, the GW figure and its words, the date it was saved, and "Lower bound: what operators publish." The page is brought up to the click and frozen, the globe too if it is scrolled away, so the image and its file name agree while the clock plays. The date stands without the hour, because the page's clock is often ahead of the real one and the two together read as a moment. Phones with a share sheet share the file, falling back to a download if the sheet refuses; elsewhere it downloads as `every-last-joule-<pct>pct-<hhmm>utc-saved-<date>.png`. `src/components/share-image.js`.
+- **Where they stand.** Share this and Save image sit beside the hero's label; on an upright phone under the globe, side by side from 320px wide and stacked below that; on a sideways phone under the copy. In the gold and cyan panels Share this is a round icon button on phones. With Bitcoin's hashrate file lost there is no percentage, and the hero's two buttons are hidden.
+- **Moved to PR 3:** link previews (an og image per page). They need the region figures at build time, which is PR 3's first job.
+
 ## C2 redesign PR 1: the home page (2026-12-17; screens, pace and loading 2026-12-23)
 
 No tier, golden, loader or data-file change. Plan: `docs/superpowers/plans/2026-12-17-c2-redesign.md` (in #1954).
