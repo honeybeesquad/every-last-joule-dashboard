@@ -14,6 +14,8 @@
 import { pathToFileURL } from "node:url";
 import { parseDelimitedRows } from "../lib/csv.js";
 import { fetchText } from "../lib/fetch.js";
+import { relayFreshness } from "../lib/freshness.js";
+import { trailingDays } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unpublishedGenerationRegion } from "../lib/waste-status.js";
@@ -30,6 +32,11 @@ const UK = "Europe/London";
  */
 export const SCOTLAND_SOLAR_SHARE = 0.04;
 
+/** 27 of 30 days. On 1 March the file starts on 1 February, so it holds 28. */
+const MIN_HALF_HOURS = 27 * 48;
+/** NESO rewrites the file every morning. */
+const STALE_AFTER_DAYS = 3;
+
 /** Measured half hours ("A"). The file also holds a week of forecasts ("F"). */
 export function parseSolarGeneration(csv: string): CurtailmentPoint[] {
   const dayStart = new Map<string, number>();
@@ -45,15 +52,22 @@ export function parseSolarGeneration(csv: string): CurtailmentPoint[] {
   });
 }
 
-export function buildGbSolar(points: CurtailmentPoint[]): Record<string, RegionData> {
-  const region = (id: string, where: string, share: number) =>
-    unpublishedGenerationRegion(
+export function buildGbSolar(allPoints: CurtailmentPoint[], now: Date): Record<string, RegionData> {
+  const points = trailingDays(allPoints, 30);
+  if (points.length < MIN_HALF_HOURS) {
+    throw new Error(`NESO demand data update: ${points.length} half hours of solar output in 30 days, need ${MIN_HALF_HOURS}`);
+  }
+  const stopped = relayFreshness(points.at(-1)!.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded";
+  const region = (id: string, where: string, share: number): RegionData => ({
+    ...unpublishedGenerationRegion(
       id,
       "solar",
       points.map((point) => ({ ...point, mw: point.mw * share })),
       `NESO Demand Data Update: solar generation in Great Britain, ${Math.round(share * 100)}% of it placed in ${where} ` +
         `by installed capacity. Waste unpublished: NESO's curtailment file covers wind only.`,
-    );
+    ),
+    ...(stopped && { sourceStatus: "degraded" as const }),
+  });
   return {
     "gb-scotland-solar": region("gb-scotland-solar", "Scotland", SCOTLAND_SOLAR_SHARE),
     "gb-england-wales-solar": region("gb-england-wales-solar", "England and Wales", 1 - SCOTLAND_SOLAR_SHARE),
@@ -61,7 +75,7 @@ export function buildGbSolar(points: CurtailmentPoint[]): Record<string, RegionD
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback("gb-solar", async () => buildGbSolar(parseSolarGeneration(await fetchText(CSV_URL))), {
+  withFallback("gb-solar", async () => buildGbSolar(parseSolarGeneration(await fetchText(CSV_URL)), new Date()), {
     regionTier: "estimated",
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
