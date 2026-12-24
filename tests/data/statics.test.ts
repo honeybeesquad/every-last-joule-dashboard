@@ -262,9 +262,9 @@ describe("static regions", () => {
 
   it("totalTWh for hydro-seasonal regions is pro-rata × seasonal factor", () => {
     const data = buildAllStatics();
-    // Iceland 5.3 TWh/yr base × 30/365 = 0.4356; seasonal factor scales this.
+    // Iceland 2.5 TWh/yr base × 30/365 = 0.2055; seasonal factor scales this.
     // We assert it's a finite positive number in a sane range (0 to 3× base).
-    const base = (5.3 * 30) / 365;
+    const base = (2.5 * 30) / 365;
     expect(data.iceland.totalTWh).toBeGreaterThan(0);
     expect(data.iceland.totalTWh).toBeLessThanOrEqual(base * 3);
   });

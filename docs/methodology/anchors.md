@@ -61,7 +61,7 @@ Where none of the above three classes yield a defensible number, we cite a regul
 
 - Cyprus PV curtailment: TSOC press release (2024).
 - Saudi Arabia solar: SEC/ECRA capacity-additions reports (2024).
-- Iceland: Orkustofnun annual industry overview.
+- Iceland: Landsvirkjun's utilisation of runoff (84% at 13 TWh/yr), from a [2010 conference talk](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf).
 
 For these, the `_provenance.notes` field documents the specific paragraph or table cited, because the parent document covers many topics.
 

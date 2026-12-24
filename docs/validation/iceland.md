@@ -1,6 +1,6 @@
 # Validation — Iceland (`iceland`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** ISL
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** Published
-- **Source URL:** [https://orkustofnun.is/](https://orkustofnun.is/)
+- **Source:** Estimate from Landsvirkjun's own figures (CES conference, 2010): 84% of the runoff is used at a production capacity of 13 TWh/yr, so about 2.5 TWh/yr passes its stations unused. Spread over a typical melt season, not measured: no Icelandic operator publishes a spill series.
+- **Source URL:** [https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
 
@@ -26,18 +26,24 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Orkustofnun 2024 annual curtailment ~0 TWh (load-following hydro+geothermal, reservoir-buffered)
+- **TSO annual curtailment (latest published):** Landsvirkjun 2010: 84% of runoff used at 13 TWh/yr of production capacity, so ~2.5 TWh/yr unused. Unverified: an AI pass on 2026-04-26 recorded ~0 TWh (2024, method inferred) with no source URL.
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+No backfill, and no operator publishes a yearly spill figure. The served 2.5 TWh/yr comes from Landsvirkjun, which runs most of Iceland's hydro: a [2010 conference talk by its engineers](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf) gives a production capacity of 13 TWh/yr and says 84% of the runoff is used, so 13 × 16/84 ≈ 2.5 TWh/yr passes its stations unused. That is 18% of Iceland's 2024 hydro generation of 13.46 TWh.
+
+One station's figure points the same way. [Heimildin](https://heimildin.is/grein/15029/) (31 March 2022, no source named) reports up to about 1.3 TWh/yr passing Kárahnjúkar in a normal year, 1.6 TWh in 2021 and just over 2.6 TWh at most.
+
+Until 24 December 2026 the region served 5.3 TWh/yr. That was 0.6 GW of "stranded" hydro and geothermal output running all year, from the first project plan, and not a spill figure.
 
 ## Known limitations
 
-No public hourly archive. Orkustofnun (Icelandic National Energy Authority, `orkustofnun.is`) publishes annual generation summaries but no hourly dispatch-down series — Landsvirkjun likewise does not surface real-time spill data. The loader emits a hydro-seasonal shape (`HYDRO_SEASONAL_SHARES.iceland`, weighted toward May–August for glacial-melt + snowmelt) scaled to a 5.3 TWh/yr anchor for combined hydro and geothermal load-following slack. T3-modelled, ±40% envelope. Iceland is hydro+geothermal dominant and grid-isolated (no interconnector); the "spill" semantic here is reservoir-bound seasonal storage limit at peak melt rather than wind-or-solar dispatch-down — distinct from every other T3 region in the dataset, and a useful methodological reminder that "curtailment" generalises beyond the wind-PV case in the Scientific Data submission framing.
+- **An estimate, not a series.** Neither Landsvirkjun, Landsnet nor the national energy authority publishes spill in a form we have found. T3-modelled, ±40% envelope. The runoff share dates from 2010: two stations built since (Búðarháls in 2014, Búrfell II in 2018) get more energy from the same rivers, while warmer years bring more melt.
+- **The season is typical, not measured.** `HYDRO_SEASONAL_SHARES.iceland` peaks from May to August, with the melt. Reservoirs often spill later than that: Landsvirkjun's [2014 environment report](https://umhverfisskyrsla2014.landsvirkjun.is/audlindir/vatnsfordinn) has Hálslón filling at the end of August and spilling until mid-October.
+- **Geothermal is not included.** No published figure for vented steam was found.
 
 ## Links
 

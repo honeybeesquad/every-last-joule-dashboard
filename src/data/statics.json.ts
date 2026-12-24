@@ -71,7 +71,13 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // china-hebei moved to src/data/china-hebei.json.ts (fuel-split: wind + solar, 2026-06-16)
   // china-heilongjiang moved to src/data/china-heilongjiang.json.ts (fuel-split: wind + solar, 2026-06-16)
   // china-jilin moved to src/data/china-jilin.json.ts (fuel-split: wind + solar, 2026-06-16)
-  iceland: { annualTWh: 5.3, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "Orkustofnun - Icelandic National Energy Authority (glacial-melt + snowmelt, peaks May-Aug)", reportDate: "2024" },
+  // Landsvirkjun, which runs most of Iceland's hydro, puts the runoff it uses at 84%
+  // with a production capacity of 13 TWh/yr: 13 × 16/84 ≈ 2.5 TWh/yr passes its
+  // stations unused. As a check, Heimildin (31 March 2022) reports up to about 1.3
+  // TWh passing Kárahnjúkar alone in a normal year, and 1.6 in 2021. The 5.3 TWh/yr
+  // served until 2026-12-24 was 0.6 GW of "stranded" output running all year
+  // (2026-04-22 plan), not a spill figure.
+  iceland: { annualTWh: 2.5, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "Landsvirkjun, CES conference 2010: 84% of the runoff is used at a production capacity of 13 TWh/yr, so about 2.5 TWh/yr passes its stations unused. No operator publishes a spill series; spread over a typical melt season, peaking May-Aug", reportDate: "2010" },
   // norway-no5 reverted live→estimated 2026-06-07: Statnett does not publish
   // per-zone A75 data for the NO5 bidding zone (all psrTypes return code 999
   // going back 12+ months). 0.11 TWh/yr from existing synthetic snapshot

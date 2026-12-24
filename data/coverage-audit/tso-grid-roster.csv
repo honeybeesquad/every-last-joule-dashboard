@@ -569,7 +569,7 @@ EVN / NSMO / NLDC,VNM,solar,not-collecting,vietnam,unpublished,vietnam,nldc.evn.
 NTDC / NPCC,PAK,"wind,solar",not-collecting,pakistan,unpublished,pakistan-wind;pakistan-solar,NEPRA NPMV 1.34 TWh is published missed volume — keep until NTDC series exists.
 PGCB / BPDB,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped.
 PREPA / LUMA / Genera,PRI,"wind,solar",relay-tso,puerto-rico,unpublished,puerto-rico-wind;puerto-rico-solar,operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted.
-Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. Keep Orkustofnun 5.3 TWh modelled spill until a TSO series exists.
+Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists.
 Grid-India / RLDCs,IND,"solar,wind",relay-tso,india-grid-india,unpublished,india-grid-india,CEA gen-re state CSVs summed. abed is not an India PoP. Not a substitute for SLDC subgrids.
 SGCC North,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch. Provincial Ember×NEA is not this TSO.
 SGCC Central,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.

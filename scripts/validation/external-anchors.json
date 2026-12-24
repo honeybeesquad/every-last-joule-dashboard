@@ -1423,8 +1423,8 @@
     }
   },
   "iceland": {
-    "tso_annual_latest": "Orkustofnun 2024 annual curtailment ~0 TWh (load-following hydro+geothermal, reservoir-buffered)",
-    "limitations": "Structural gap: no public hourly archive. Typical-profile shape (near-flat) applied to annual anchor.",
+    "tso_annual_latest": "Landsvirkjun 2010: 84% of runoff used at 13 TWh/yr of production capacity, so ~2.5 TWh/yr unused. Unverified: an AI pass on 2026-04-26 recorded ~0 TWh (2024, method inferred) with no source URL.",
+    "limitations": "Structural gap: no public hourly archive. Typical melt-season shape applied to an annual anchor.",
     "tso_annual_anchors": {
       "2024": {
         "value": 0.0,
