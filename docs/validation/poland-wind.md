@@ -37,7 +37,7 @@ Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section:
 <!-- BEGIN MANUAL -->
 PSE, the system operator, publishes the wind and solar it turns down, per quarter hour, for balance and for the network ([report on non-market redispatch](https://raporty.pse.pl/)). Wind: 395 GWh in 2025 and 547 in 2026 to 23 December. Wind and solar together come to 1,377 GWh in 2025, against 1,376 in [Forum Energii's count](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile), and to 1,174 GWh from January to June 2026, [the same as published](https://www.gramwzielone.pl/?p=20366557).
 
-Cuts follow the season: 137 GWh of wind in April 2026, and next to none in December. A window without a single cut reads `measured-zero` in winter. From April to September of 2025 and 2026 the longest spell without a cut was three days, so after more than five the loader takes the report for stopped and serves the last good snapshot. If the cuts then come back, the row reads `degraded` while the spell is in its window.
+Cuts follow the season: 137 GWh of wind in April 2026, and next to none in December. A window without a single cut reads `measured-zero` in winter. A report that has stopped looks the same, so the loader checks how long the spell is. The longest since October 2024 was 13 days (in June 2026) from April to September and 30 days in winter. After more than 20 and 45 days it takes the report for stopped and serves the last good snapshot. If the cuts then come back, the row reads `degraded` while the spell is in its window.
 
 Generation comes from PSE too: its count of wind output per quarter hour (his-wlk-cal), 2.38 TWh in the 30 days to 23 December 2026.
 

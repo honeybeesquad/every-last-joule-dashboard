@@ -14,9 +14,10 @@
  * Every quarter hour has a row, so one without a row is a gap in the data and
  * is left out. PSE makes a day's rows the day before, empty, and writes to them
  * only if it orders a cut. A quiet spell therefore looks the same as a report
- * that is no longer filled in. It is taken for a quiet one only if spells that
- * long are known at that time of year, and beside PSE's own count of wind and
- * solar output for the same quarter hours (his-wlk-cal).
+ * that is no longer filled in. So the loader reads the cuts of the last 90 days,
+ * and throws once wind or solar has gone much longer without one than it ever
+ * has at that time of year. A shorter spell counts as zero, beside PSE's own
+ * count of output for the same quarter hours (his-wlk-cal).
  *
  * Not in it: cuts ordered by the distribution companies (27 of 749 GWh in 2024,
  * according to the regulator, URE) and plants that stop by themselves at
@@ -29,34 +30,46 @@ import { pathToFileURL } from "node:url";
 import { fetchJSON } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-import { measuredWasteRegion, tooQuiet } from "../lib/waste-status.js";
+import { endOfOverlongQuiet, measuredWasteRegion } from "../lib/waste-status.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 
 const API = "https://api.raporty.pse.pl/api";
 const POLAND = "Europe/Warsaw";
 const WINDOW_DAYS = 30;
+/** Days of cuts to read, to see when a quiet spell began: more than any spell that is taken for real. */
+const LOOKBACK_DAYS = 90;
 const QUARTER_HOUR_MS = 15 * 60_000;
 /** The window has 2,880 quarter hours, give or take a clock change. */
 const MIN_ROWS = 2_700;
 const STALE_AFTER_DAYS = 3;
 
+type Fuel = "wind" | "solar";
+
 /**
- * How many days in a row without a cut can be real. The most on record: 3 from
- * April to September of 2025 and 2026, 10 in October (2024) and 30 in winter
- * (to 18 December 2024).
+ * The most days in a row without a cut that are taken for real: about half as
+ * many again as the longest spell since October 2024. That was, from April to
+ * September, in October and in winter, 13, 10 and 30 days for wind and 5, 14 and
+ * 52 for solar.
  */
-function longestQuietDays(day: string): number {
+function longestQuietDays(fuel: Fuel, day: string): number {
   const month = Number(day.slice(5, 7));
-  if (month >= 4 && month <= 9) return 5;
-  return month === 10 ? 14 : Infinity;
+  const winter = month <= 3 || month >= 11;
+  if (fuel === "wind") return winter ? 45 : 20;
+  return winter ? 75 : month === 10 ? 21 : 8;
 }
 
-const SERIES = ["wi_red_balance", "wi_red_network", "pv_red_balance", "pv_red_network"] as const;
+const CUT_SERIES = {
+  wind: ["wi_red_balance", "wi_red_network"],
+  solar: ["pv_red_balance", "pv_red_network"],
+} as const;
+const OUTPUT_SERIES = { wind: "wi", solar: "pv" } as const;
+const SERIES = [...CUT_SERIES.wind, ...CUT_SERIES.solar];
 
 export type RedispatchRow = { dtime_utc: string } & Record<(typeof SERIES)[number], number | null>;
 /** Wind and solar output, MW averaged over the quarter hour. */
 export type OutputRow = { dtime_utc: string; wi: number | null; pv: number | null };
 
+/** `redispatch` covers the 90 days to `lastDay` and `output` the last 30, which are the window. */
 export function buildPoland(
   redispatch: RedispatchRow[],
   output: OutputRow[],
@@ -67,11 +80,12 @@ export function buildPoland(
   const startMs = zonedDayStartMs(firstDay, POLAND);
   const endMs = zonedDayStartMs(addDays(lastDay, 1), POLAND);
 
+  const quarterStart = (row: { dtime_utc: string }) => Date.parse(`${row.dtime_utc.replace(" ", "T")}Z`) - QUARTER_HOUR_MS;
   /** One report's rows in the window, by the start of their quarter hour, oldest first. */
   const inWindow = <Row extends { dtime_utc: string }>(report: string, rows: Row[]): Array<[number, Row]> => {
     const byStart = new Map<number, Row>();
     for (const row of rows) {
-      const t = Date.parse(`${row.dtime_utc.replace(" ", "T")}Z`) - QUARTER_HOUR_MS;
+      const t = quarterStart(row);
       if (t >= startMs && t < endMs) byStart.set(t, row);
     }
     if (byStart.size < MIN_ROWS) {
@@ -88,32 +102,31 @@ export function buildPoland(
 
   const orders = inWindow("poze-redoze", redispatch);
   const measured = inWindow("his-wlk-cal", output.filter((row) => Number.isFinite(row.wi) && Number.isFinite(row.pv)));
-  const wind = series(orders, (row) => Math.max(0, -((row.wi_red_balance ?? 0) + (row.wi_red_network ?? 0))));
-  const solar = series(orders, (row) => Math.max(0, -((row.pv_red_balance ?? 0) + (row.pv_red_network ?? 0))));
+  const lookback = Array.from({ length: LOOKBACK_DAYS }, (_, i) => addDays(lastDay, i + 1 - LOOKBACK_DAYS));
 
-  const window = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(firstDay, i));
-  const daysWithCut = new Set(
-    [...wind, ...solar].filter(({ mw }) => mw > 0).map(({ utcTimestamp }) => zonedDay(Date.parse(utcTimestamp), POLAND)),
-  );
-  const quiet = tooQuiet(window, (day) => daysWithCut.has(day), longestQuietDays);
-  if (quiet === "open") {
-    const lastCut = [...daysWithCut].sort().at(-1) ?? `before ${firstDay}`;
-    throw new Error(`PSE poze-redoze: the last cut was ${lastCut}, too long before ${lastDay} for the time of year`);
-  }
-
-  const region = (id: string, kind: string, cuts: CurtailmentPoint[], generation: CurtailmentPoint[]) =>
-    measuredWasteRegion(
-      id,
-      cuts,
-      `PSE non-market redispatch (poze-redoze): ${kind} cut on the system operator's instruction, ` +
+  const region = (fuel: Fuel): RegionData => {
+    const cutMw = (row: RedispatchRow) => CUT_SERIES[fuel].reduce((mw, name) => mw - (row[name] ?? 0), 0);
+    const daysWithCut = new Set(redispatch.filter((row) => cutMw(row) > 0).map((row) => zonedDay(quarterStart(row), POLAND)));
+    const quietUntil = endOfOverlongQuiet(lookback, (day) => daysWithCut.has(day), (day) => longestQuietDays(fuel, day));
+    if (quietUntil === lastDay) {
+      const lastCut = [...daysWithCut].sort().at(-1) ?? `before ${lookback[0]}`;
+      throw new Error(`PSE poze-redoze: the last cut to ${fuel} was ${lastCut}, too long before ${lastDay} for the time of year`);
+    }
+    return measuredWasteRegion(
+      `poland-${fuel}`,
+      series(orders, cutMw),
+      `PSE non-market redispatch (poze-redoze): ${fuel} cut on the system operator's instruction, ` +
         `for balance or the network, per quarter hour, ${firstDay} to ${lastDay}. ` +
         `Generation is PSE's own count for the same days (his-wlk-cal).`,
-      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed", generation },
+      {
+        now,
+        staleAfterDays: STALE_AFTER_DAYS,
+        mayHaveGaps: quietUntil !== null && quietUntil >= firstDay,
+        generation: series(measured, (row) => row[OUTPUT_SERIES[fuel]] ?? 0),
+      },
     );
-  return {
-    "poland-wind": region("poland-wind", "wind", wind, series(measured, (row) => row.wi ?? 0)),
-    "poland-solar": region("poland-solar", "solar", solar, series(measured, (row) => row.pv ?? 0)),
   };
+  return { "poland-wind": region("wind"), "poland-solar": region("solar") };
 }
 
 /** Every row of one PSE report for the days given, both included. */
@@ -121,7 +134,7 @@ async function fetchReport<Row>(report: string, columns: string, firstDay: strin
   const query = new URLSearchParams({
     $select: columns,
     $filter: `business_date ge '${firstDay}' and business_date le '${lastDay}'`,
-    $first: "5000",
+    $first: "10000", // 90 days have 8,640 rows
   });
   const page = await fetchJSON<{ value?: Row[] }>(`${API}/${report}?${query}`);
   return page.value ?? [];
@@ -130,10 +143,9 @@ async function fetchReport<Row>(report: string, columns: string, firstDay: strin
 export async function loadPoland(now = new Date()): Promise<Record<string, RegionData>> {
   // Yesterday: the rows of today and tomorrow are there too, but still empty.
   const lastDay = addDays(zonedDay(now.getTime(), POLAND), -1);
-  const firstDay = addDays(lastDay, 1 - WINDOW_DAYS);
   const [redispatch, output] = await Promise.all([
-    fetchReport<RedispatchRow>("poze-redoze", ["dtime_utc", ...SERIES].join(","), firstDay, lastDay),
-    fetchReport<OutputRow>("his-wlk-cal", "dtime_utc,wi,pv", firstDay, lastDay),
+    fetchReport<RedispatchRow>("poze-redoze", ["dtime_utc", ...SERIES].join(","), addDays(lastDay, 1 - LOOKBACK_DAYS), lastDay),
+    fetchReport<OutputRow>("his-wlk-cal", "dtime_utc,wi,pv", addDays(lastDay, 1 - WINDOW_DAYS), lastDay),
   ]);
   return buildPoland(redispatch, output, lastDay, now);
 }

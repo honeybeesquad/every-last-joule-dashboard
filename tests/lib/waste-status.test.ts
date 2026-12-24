@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deflateRawSync } from "node:zlib";
-import { measuredWasteRegion, tooQuiet, unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
+import { endOfOverlongQuiet, measuredWasteRegion, unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
 import { unzipFirstText } from "../../src/lib/unzip.js";
 import type { CurtailmentPoint } from "../../src/lib/types.js";
 
@@ -69,29 +69,34 @@ describe("measuredWasteRegion", () => {
   });
 });
 
-describe("tooQuiet", () => {
-  /** A window written as one letter a day: x has a cut, - has none. */
-  const spell = (window: string, longest: (day: string) => number = () => 2) =>
-    tooQuiet([...window].map((_, i) => String(i)), (day) => window[Number(day)] === "x", longest);
+describe("endOfOverlongQuiet", () => {
+  /** Days written as one letter each, numbered from 0: x has a cut, - has none. */
+  const end = (days: string, longest: (day: string) => number = () => 2) =>
+    endOfOverlongQuiet([...days].map((_, i) => String(i)), (day) => days[Number(day)] === "x", longest);
 
   it("lets a spell as long as the longest real one pass", () => {
-    expect(spell("--x--x--")).toBeNull();
+    expect(end("--x--x--")).toBeNull();
   });
 
-  it("tells a feed that has stopped from one that came back", () => {
-    expect(spell("x--x---")).toBe("open");
-    expect(spell("---x--x")).toBe("closed");
-    expect(spell("---x---")).toBe("open");
-    expect(spell("---")).toBe("open");
+  it("gives the last day of the latest spell that is longer", () => {
+    expect(end("x--x---")).toBe("6"); // the newest day: the feed has stopped
+    expect(end("---x--x")).toBe("2"); // the cuts came back
+    expect(end("---x---")).toBe("6");
+    expect(end("---x---x-")).toBe("6");
   });
 
   it("goes by the time of year of each day", () => {
-    const winterEndsOnDay3 = (day: string) => (Number(day) < 3 ? Infinity : 2);
-    expect(spell("-----x", winterEndsOnDay3)).toBeNull(); // winter's days don't count against the spring limit
-    expect(spell("------x", winterEndsOnDay3)).toBe("closed");
-    const autumnStartsOnDay3 = (day: string) => (Number(day) < 3 ? 2 : 4);
-    expect(spell("x----", autumnStartsOnDay3)).toBeNull();
-    expect(spell("x-----", autumnStartsOnDay3)).toBe("open");
+    const strictFromDay3 = (day: string) => (Number(day) < 3 ? 10 : 2);
+    expect(end("-----x", strictFromDay3)).toBeNull(); // the first three days don't count against the stricter limit
+    expect(end("------x", strictFromDay3)).toBe("5");
+    const laxFromDay3 = (day: string) => (Number(day) < 3 ? 2 : 4);
+    expect(end("x----", laxFromDay3)).toBeNull();
+    expect(end("x-----", laxFromDay3)).toBe("5");
+  });
+
+  it("does not let a new season make a stopped feed look alive", () => {
+    expect(end("x---", (day) => (Number(day) < 3 ? 1 : 10))).toBe("3");
+    expect(end("x-----", (day) => (Number(day) < 5 ? 3 : 2))).toBe("5");
   });
 });
 

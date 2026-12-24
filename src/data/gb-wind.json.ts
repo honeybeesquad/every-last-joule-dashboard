@@ -31,7 +31,7 @@ import { fetchJSON, fetchText } from "../lib/fetch.js";
 import { zeroFilledPoints } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { measuredWasteRegion, tooQuiet } from "../lib/waste-status.js";
+import { endOfOverlongQuiet, measuredWasteRegion } from "../lib/waste-status.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 import { ENGLAND_WALES_WIND_UNITS, SCOTLAND_WIND_UNITS } from "./gb-wind-units.js";
 
@@ -105,8 +105,8 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
   const inWindow = rows.filter((row) => row.day >= firstDay && row.day <= lastDay);
   const window = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(firstDay, i));
   const daysWithRows = new Set(inWindow.map((row) => row.day));
-  const quiet = tooQuiet(window, (day) => daysWithRows.has(day), () => LONGEST_QUIET_DAYS);
-  if (quiet === "open") {
+  const quietUntil = endOfOverlongQuiet(window, (day) => daysWithRows.has(day), () => LONGEST_QUIET_DAYS);
+  if (quietUntil === lastDay) {
     throw new Error(`NESO wind BOA volumes: newest row is ${[...daysWithRows].sort().at(-1) ?? "missing"}, expected data to ${lastDay}`);
   }
 
@@ -144,7 +144,7 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
       zeroFilledPoints(cuts, startMs, endMs, 0.5),
       `NESO Wind BOA Volumes: wind farms in ${where} switched down on the system operator's instruction, ` +
         `per half hour, ${firstDay} to ${lastDay}.${extra} Farms outside the balancing mechanism are not in the file.`,
-      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed" },
+      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quietUntil !== null },
     );
   return {
     "gb-scotland-wind": region(

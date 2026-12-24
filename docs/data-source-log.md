@@ -825,11 +825,20 @@ distribution companies (27 of 749 GWh in 2024, according to the regulator). In a
 themselves at negative prices.
 
 **Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
-The longest real spells: in Great Britain four days since April 2024 (before that, eight in June 2023 and 23 in
-August and September 2021); in Poland three from April to September of 2025 and 2026, ten in October 2024 and 30
-in the winter after it. The loaders allow 4 days for Great Britain, and for Poland 5 from April to September, 14 in
-October and any number in winter. Beyond that they take the feed for stopped. Winter's quiet days don't count
-against April's limit.
+Each loader takes the feed for stopped once a spell is longer than its limit. In Great Britain the longest since
+April 2024 is four days, and so is the limit. (Before that there were eight days in June 2023, and 23 in August and
+September 2021.) Poland's limits differ by fuel and time of year, in days:
+
+| Poland | April to September | October | November to March |
+|---|---|---|---|
+| Wind: longest since October 2024 | 13 | 10 | 30 |
+| Wind: limit | 20 | 20 | 45 |
+| Solar: longest since October 2024 | 5 | 14 | 52 |
+| Solar: limit | 8 | 21 | 75 |
+
+The Polish loader reads 90 days of cuts, so it still knows in the middle of winter that a report stopped in
+September. Quiet days in March don't count against April's shorter limit. Tried on every day from 22 December 2024
+to 23 December 2026, the limits raise no false alarm.
 
 **How far to trust the British volumes.** A cut is measured from the output the farm announced.
 [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)

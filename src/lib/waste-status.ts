@@ -50,28 +50,30 @@ export function countPublishedWasteRegions(
 
 /**
  * For a feed in which a day without a cut looks the same as a day nobody filled
- * in: whether the window has more such days in a row than `longest(day)`, the
- * longest real spell for the time of year. "open" runs to the last day, so the
- * feed has probably stopped. After "closed" the cuts came back, so it was either
- * a new record or some days are missing. A spell that runs into a stricter season
- * is counted from the start of that season.
+ * in. Finds the latest spell of such days that is longer than `longest(day)`,
+ * the most that can be real at that time of year, and returns its last day, or
+ * null if there is none. A spell up to the newest day means that the feed has
+ * probably stopped. If cuts came after it, it was either a new record or some
+ * days are missing. A spell that runs into a stricter season is counted from the
+ * start of that season.
  */
-export function tooQuiet(
+export function endOfOverlongQuiet(
   days: readonly string[],
   hasCut: (day: string) => boolean,
   longest: (day: string) => number,
-): "open" | "closed" | null {
+): string | null {
   let quiet = 0;
   let limit = 0;
-  let spell: "open" | "closed" | null = null;
+  let overlong = false;
+  let end: string | null = null;
   for (const day of days) {
     const stricter = longest(day) < limit;
     limit = longest(day);
     quiet = hasCut(day) ? 0 : stricter ? 1 : quiet + 1;
-    if (quiet > limit) spell = "open";
-    else if (quiet === 0 && spell) spell = "closed";
+    overlong = quiet > 0 && (overlong || quiet > limit);
+    if (overlong) end = day;
   }
-  return spell;
+  return end;
 }
 
 /**
