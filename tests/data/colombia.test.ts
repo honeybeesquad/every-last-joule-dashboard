@@ -70,16 +70,18 @@ describe("colombia loader", () => {
 });
 
 describe("colombia loader — live XM API", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   /** XM's answer to a /daily request: the listed days only, in kWh. No Items before `from`. */
-  function stubXm(spill: Record<string, number>, from = "2020-01-01") {
+  function stubXm(spill: Record<string, number | null>, from = "2020-01-01") {
     vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
       const { StartDate, EndDate } = JSON.parse(String(init.body));
       if (StartDate < from) return new Response("{}", { status: 200 });
       const Items = Object.entries(spill)
         .filter(([date]) => date >= StartDate && date <= EndDate)
-        .map(([Date, gwh]) => ({ Date, DailyEntities: [{ Id: "Sistema", Value: String(gwh * 1e6) }] }));
+        .map(([Date, gwh]) => ({ Date, DailyEntities: gwh === null ? [] : [{ Id: "Sistema", Value: String(gwh * 1e6) }] }));
       return new Response(JSON.stringify({ Items }), { status: 200 });
     });
   }
@@ -94,6 +96,12 @@ describe("colombia loader — live XM API", () => {
     expect(data.lastUpdated).toBe("2026-06-05");
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
     expect(data.wasteStatus).toBeUndefined();
+  });
+
+  it("leaves out a listed day that has no value", async () => {
+    stubXm({ "2026-05-10": null, "2026-06-05": 29 });
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
+    expect(data.totalTWh).toBeCloseTo(0.03, 10);
   });
 
   it("does not count the days of an unanswered request as dry", async () => {

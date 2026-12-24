@@ -66,7 +66,7 @@ async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
   // XM's /daily endpoint rejects requests spanning more than ~30 days with
   // HTTP 400. Fetch in 12 contiguous 30-day chunks and merge.
   const all: CsvRow[] = [];
-  const seen = new Set<string>();
+  const listed = new Set<string>();
   const answered = new Set<string>();
   for (let chunkOffsetDays = 0; chunkOffsetDays < 365; chunkOffsetDays += 30) {
     const chunkEnd = new Date(end.getTime() - chunkOffsetDays * 24 * 3600 * 1000);
@@ -94,10 +94,11 @@ async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
       answered.add(isoDate(new Date(day)));
     }
     for (const item of resp.Items) {
+      const date = item.Date?.slice(0, 10) ?? "";
+      if (listed.has(date)) continue;
+      listed.add(date);
       const row = xmRowToCsv(item);
-      if (!row || seen.has(row.date)) continue;
-      seen.add(row.date);
-      all.push(row);
+      if (row) all.push(row);
     }
   }
   if (all.length === 0) throw new Error("XM API returned no valid VertEner rows");
@@ -106,7 +107,7 @@ async function fetchXmLast365Days(end: Date): Promise<CsvRow[]> {
   // zero. A day after the newest one listed may not be published yet.
   const newest = all.reduce((max, r) => (r.date > max ? r.date : max), "");
   for (const date of answered) {
-    if (date < newest && !seen.has(date)) all.push({ date, gwh: 0 });
+    if (date < newest && !listed.has(date)) all.push({ date, gwh: 0 });
   }
   return all.sort((a, b) => a.date.localeCompare(b.date));
 }
