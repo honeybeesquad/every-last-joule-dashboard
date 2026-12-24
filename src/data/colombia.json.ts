@@ -13,10 +13,11 @@ const XM_API_URL = "https://servapibi.xm.com.co/daily";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_PATH = join(__dirname, "../../data/historical/colombia-vertimientos-daily.csv");
 
-/** The served figure is the spill of the 30 days up to XM's newest day. */
+/** The served figure is the spill of the 30 days up to the newest day on record. */
 const WINDOW_DAYS = 30;
-/** With fewer days on record than this, withFallback serves the last good figure instead. */
+/** With fewer days on record than this, there is no figure for the month. */
 const MIN_WINDOW_DAYS = 20;
+const DAY_MS = 86_400_000;
 
 interface CsvRow { date: string; gwh: number; }
 
@@ -50,74 +51,47 @@ function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-// Convert a single XM `DailyEntities` row to a CsvRow. XM publishes Value as
-// a string in **kWh**; we convert to GWh.
-function xmRowToCsv(it: XmDailyItem): CsvRow | null {
-  const date = it.Date?.slice(0, 10) ?? "";
-  if (!date) return null;
-  const sistema = (it.DailyEntities ?? []).find(e => e.Id === "Sistema");
-  if (!sistema) return null;
-  const kwh = typeof sistema.Value === "string" ? parseFloat(sistema.Value) : sistema.Value;
-  if (!isFinite(kwh) || kwh < 0) return null;
-  return { date, gwh: kwh / 1_000_000 };
+/** A day's GWh, or NaN when XM lists the day without a usable value. XM gives kWh as a string. */
+function gwhOf(item: XmDailyItem): number {
+  const kwh = Number.parseFloat(String(item.DailyEntities?.find((e) => e.Id === "Sistema")?.Value));
+  return kwh >= 0 ? kwh / 1_000_000 : NaN;
+}
+
+/** The days XM lists for a metric, at most 31 in one request, and their GWh. */
+async function fetchXm(metricId: string, start: string, end: string): Promise<Map<string, number>> {
+  const resp = await fetchJSON<XmResponse>(XM_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ MetricId: metricId, StartDate: start, EndDate: end, Entity: "Sistema" }),
+    timeoutMs: 15000,
+    retries: 1,
+  });
+  if (!resp?.Items) throw new Error(`no list of days for ${metricId}`);
+  return new Map(resp.Items.map((item) => [item.Date.slice(0, 10), gwhOf(item)]));
 }
 
 /**
- * The year to `end` as XM's API gives it now: the days it lists, NaN where the
- * value is unusable, and the days it answered for without listing them.
+ * The last two months as XM gives them now. XM lists spill only for the days
+ * that had some, but the inflow of the rivers for every day it has published.
+ * So a day with inflow and no spill was dry, and a day with neither is not out.
  */
-async function fetchXmLast365Days(end: Date): Promise<{ listed: CsvRow[]; dry: CsvRow[] }> {
-  // XM's /daily endpoint rejects requests spanning more than ~30 days with
-  // HTTP 400. Fetch in contiguous 30-day chunks and merge.
-  const listed = new Map<string, number>();
-  const answered = new Set<string>();
-  for (let chunkOffsetDays = 0; chunkOffsetDays < 365; chunkOffsetDays += 30) {
-    const chunkEnd = new Date(end.getTime() - chunkOffsetDays * 24 * 3600 * 1000);
-    const chunkStart = new Date(chunkEnd.getTime() - 30 * 24 * 3600 * 1000);
-    const body = JSON.stringify({
-      MetricId: "VertEner",
-      StartDate: isoDate(chunkStart),
-      EndDate: isoDate(chunkEnd),
-      Entity: "Sistema",
-    });
-    let resp: XmResponse | undefined;
-    try {
-      resp = await fetchJSON<XmResponse>(XM_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-        timeoutMs: 15000,
-        retries: 1,
-      });
-    } catch {
-      continue;
-    }
-    if (!resp?.Items) continue;
-    for (let day = chunkStart.getTime(); day <= chunkEnd.getTime(); day += 24 * 3600 * 1000) {
-      answered.add(isoDate(new Date(day)));
-    }
-    for (const item of resp.Items) {
-      const date = item.Date?.slice(0, 10);
-      if (date && !listed.has(date)) listed.set(date, xmRowToCsv(item)?.gwh ?? NaN);
-    }
-  }
-  const newest = [...listed.keys()].filter((date) => !Number.isNaN(listed.get(date))).sort().at(-1);
-  if (!newest) throw new Error("XM API returned no valid VertEner rows");
-  return {
-    listed: [...listed].map(([date, gwh]) => ({ date, gwh })),
-    // XM lists only the days that had spill: the listed days of 2020 to 2024
-    // add up to its own monthly totals. So a day it answered for and did not
-    // list is zero. A day after the newest one listed may not be published yet.
-    dry: [...answered].filter((date) => date < newest && !listed.has(date)).map((date) => ({ date, gwh: 0 })),
+async function fetchLive(now: Date): Promise<CsvRow[]> {
+  const twoMonths = async (metricId: string) => {
+    const halves = await Promise.all(
+      [[61, 31], [30, 0]].map(([from, to]) =>
+        fetchXm(metricId, isoDate(new Date(now.getTime() - from * DAY_MS)), isoDate(new Date(now.getTime() - to * DAY_MS))),
+      ),
+    );
+    return new Map(halves.flatMap((half) => [...half]));
   };
-}
-
-/** One row a day, the later sets winning, sorted by date. A day whose value is unusable is left out. */
-function mergeDays(...sets: CsvRow[][]): CsvRow[] {
-  const byDate = new Map(sets.flat().map((row) => [row.date, row]));
-  return [...byDate.values()]
+  const [spill, inflow] = await Promise.all([twoMonths("VertEner"), twoMonths("AporEner")]);
+  const published = [...inflow.keys()].filter((date) => inflow.get(date)! > 0);
+  const rows = [...new Set([...published, ...spill.keys()])]
+    .map((date) => ({ date, gwh: spill.get(date) ?? 0 }))
     .filter((row) => !Number.isNaN(row.gwh))
     .sort((a, b) => a.date.localeCompare(b.date));
+  console.error(`[colombia] XM live: ${rows.length} days to ${newestDate(rows)}, ${spill.size} of them with spill`);
+  return rows;
 }
 
 function readCsvRelay(csvPath = CSV_PATH): CsvRow[] {
@@ -130,10 +104,26 @@ function newestDate(rows: CsvRow[]): string {
 }
 
 /** Mean daily spill over the days on record in the WINDOW_DAYS up to the newest one. */
-function meanDailyGwh(rows: CsvRow[]): { gwh: number; onRecord: number } {
-  const newest = Date.parse(newestDate(rows));
-  const window = rows.filter((r) => Date.parse(r.date) > newest - WINDOW_DAYS * 86_400_000);
-  return { gwh: window.reduce((sum, r) => sum + r.gwh, 0) / window.length, onRecord: window.length };
+function meanDailyGwh(rows: CsvRow[]): number {
+  const newest = newestDate(rows);
+  const window = rows.filter((r) => Date.parse(r.date) > Date.parse(newest) - WINDOW_DAYS * DAY_MS);
+  if (window.length < MIN_WINDOW_DAYS) {
+    throw new Error(`only ${window.length} of the ${WINDOW_DAYS} days to ${newest} are on record`);
+  }
+  return window.reduce((sum, r) => sum + r.gwh, 0) / window.length;
+}
+
+/** The month from XM's live answer. A month with no spill counts only while XM still lists the last wet day. */
+async function liveMonth(now: Date, relay: CsvRow[]): Promise<{ newest: string; dailyGwh: number }> {
+  const rows = await fetchLive(now);
+  const dailyGwh = meanDailyGwh(rows);
+  if (dailyGwh === 0) {
+    const lastWet = relay.filter((row) => row.gwh > 0).at(-1)?.date;
+    if (!lastWet || !((await fetchXm("VertEner", lastWet, lastWet)).get(lastWet)! > 0)) {
+      throw new Error(`no spill all month, and none listed for ${lastWet}, the last wet day on record`);
+    }
+  }
+  return { newest: newestDate(rows), dailyGwh };
 }
 
 async function run({
@@ -141,73 +131,47 @@ async function run({
   now = new Date(),
   csvPath = CSV_PATH,
 }: { probe?: boolean; now?: Date; csvPath?: string } = {}): Promise<RegionData> {
-  const csv = readCsvRelay(csvPath);
-  let rows = csv;
-  let sourceDetail = `Read from the relay's daily copy to ${newestDate(csv)}`;
-
-  if (probe) {
-    try {
-      // The relay asks for each day once, on the next afternoon, and stores a
-      // day XM has not published yet as dry. So what XM lists now wins. The
-      // relay's rows fill the rest: the days after the newest one listed, and
-      // those of a failed request (a build on 2026-08-01 got nothing after
-      // 3 April).
-      const { listed, dry } = await fetchXmLast365Days(now);
-      rows = mergeDays(dry, csv, listed);
-      sourceDetail = `Read live; days it does not list come from the relay's daily copy to ${newestDate(csv)}`;
-      const late = listed.filter((day) => day.gwh > 0 && csv.some((row) => row.date === day.date && row.gwh === 0));
-      if (late.length > 0) {
-        console.error(`[colombia] days with spill that the relay stored as dry: ${late.map((d) => d.date).join(", ")}`);
-      }
-    } catch (liveErr) {
-      console.error(`[colombia] XM live fetch failed (${(liveErr as Error).message}); using the relay CSV alone`);
-    }
-  }
-
-  const latestDate = newestDate(rows);
-  const month = meanDailyGwh(rows);
-  if (month.onRecord < MIN_WINDOW_DAYS) {
-    throw new Error(`only ${month.onRecord} of the ${WINDOW_DAYS} days to ${latestDate} are on record`);
-  }
+  // The relay asks for each day once, on the next afternoon, and stores a day
+  // XM has not published yet as dry. So it is read only when XM, which answers
+  // some build machines and not others, does not answer this one.
+  const relay = readCsvRelay(csvPath);
+  const live = probe
+    ? await liveMonth(now, relay).catch((err: Error) => {
+        console.error(`[colombia] XM live failed (${err.message}); using the relay's copy`);
+        return null;
+      })
+    : null;
+  const { newest, dailyGwh } = live ?? { newest: newestDate(relay), dailyGwh: meanDailyGwh(relay) };
 
   // XM publishes daily energy only, so the day is flat. Until 2026-12-24 this
   // served a twelve-month mean times an assumed season: 527 GWh for 30 days in
   // which XM measured 84.
-  const flatGW = month.gwh / 24;
+  const flatGW = dailyGwh / 24;
   const base: RegionData = {
     regionId: REGION_ID,
     profile: Array(24).fill(flatGW),
     latestProfile: null,
-    totalTWh: (month.gwh * WINDOW_DAYS) / 1000,
+    totalTWh: (dailyGwh * WINDOW_DAYS) / 1000,
     peakGW: flatGW,
-    lastUpdated: latestDate,
-    lastSuccessAt: new Date(latestDate).toISOString(),
+    lastUpdated: newest,
+    lastSuccessAt: new Date(newest).toISOString(),
     sourceNote:
-      `XM SinerGox API (servapibi.xm.com.co/daily, MetricId=VertEner, Entity=Sistema). ` +
-      `${sourceDetail}. ` +
-      `Measured spill of the 30 days to ${latestDate}: ${(month.gwh * WINDOW_DAYS).toFixed(0)} GWh, ` +
-      `or ${month.gwh.toFixed(1)} GWh a day. ` +
+      `XM SinerGox API (servapibi.xm.com.co/daily, MetricId=VertEner, Entity=Sistema), ` +
+      `${live ? "read live" : "from the relay's daily copy, where a day XM published late reads as dry"}. ` +
+      `Measured spill of the 30 days to ${newest}: ${(dailyGwh * WINDOW_DAYS).toFixed(0)} GWh, ` +
+      `or ${dailyGwh.toFixed(1)} GWh a day. ` +
       `The day is flat, because XM gives daily energy only. T1b, ±50% envelope.`,
-    // Rows of zero, not missing rows: XM reported no spill.
-    ...(month.gwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),
+    // XM published the inflow of these days and no spill.
+    ...(live && dailyGwh === 0 ? { wasteStatus: "measured-zero" as const } : {}),
   };
   // Override T3-modelled → T1b: this loader is set up as a direct live source
   // (XM API primary, CSV relay fallback) rather than a purely static model.
   const result = applyUncertainty(base, { regionTier: "live-domestic-anchored" });
 
-  // Freshness self-stamp: if the newest day on record is older than the
-  // staleness threshold, mark this region degraded so the globe shows the
-  // amber ring. stampLive() in withFallback preserves pre-set "degraded"
-  // status, so this stamp survives to the deployed JSON.
-  const status = relayFreshness(latestDate, now, RELAY_STALENESS_THRESHOLD_DAYS);
-  if (status === "degraded") {
-    result.sourceStatus = "degraded";
-    // lastSuccessAt records when fresh data was last seen in the relay CSV.
-    // Use the newest row date as an ISO string (UTC midnight).
-    result.lastSuccessAt = latestDate
-      ? new Date(latestDate).toISOString()
-      : result.lastSuccessAt;
-  }
+  // stampLive() in withFallback keeps a "degraded" set here, so the globe shows
+  // the amber ring. A dry month in the relay's copy can be a feed that died.
+  const stale = relayFreshness(newest, now, RELAY_STALENESS_THRESHOLD_DAYS) === "degraded";
+  if (stale || (!live && dailyGwh === 0)) result.sourceStatus = "degraded";
 
   return result;
 }

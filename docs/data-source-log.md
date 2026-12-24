@@ -45,7 +45,9 @@ Detailed methodology: `docs/methodology/china-provinces.md`.
 
 ---
 
-## Colombia XM SINERGOX API (absent)
+## Colombia XM SINERGOX API
+
+**Now (2026-12-24):** the API answers Vercel's build machines, so `src/data/colombia.json.ts` reads it live: `POST /daily`, `Entity: Sistema`, at most 31 days a request. `VertEner` is the day's spill in kWh, and XM lists only the days that had some. `AporEner`, the inflow of the rivers, is there for every day XM has published, so a day with inflow and no spill was dry. A relay with a Colombian address keeps a daily copy (`data/historical/colombia-vertimientos-daily.csv`) for builds XM does not answer. XM's own list of metrics is in `docs/research/colombia-xm-raw/`. What follows is the first attempt, in April 2026.
 
 **Intended feed:** XM's documented public SINERGOX API, exposed by the official `pydataxm` client.
 
@@ -92,7 +94,7 @@ POST https://servapibi.xm.com.co/hourly
 
 **Corroborating public issue:** EquipoAnaliticaXM/API_XM issue #37 documents the same DNS/proxy class of failure for `servapibi.xm.com.co` from outside Colombia and notes that routing through a Colombian proxy can resolve it.
 
-**Decision:** Colombia remains absent. It must not be represented by a modelled fallback; add it only when XM's documented public API is reachable in the production build path and response samples can be checked in as fixtures.
+**Decision at the time:** Colombia remains absent. It must not be represented by a modelled fallback; add it only when XM's documented public API is reachable in the production build path and response samples can be checked in as fixtures.
 
 ---
 
@@ -274,7 +276,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - MISO (`MISO`): Minnesota, Iowa, Illinois, Michigan, Indiana, Wisconsin, Missouri, Arkansas, Mississippi, Louisiana. Rates since 2026-12-24: curtailed over actual output in the market monitor's quarterly reports, each applied to its own months. Wind 4.3% ([fall 2025](https://potomaceconomics.com/wp-content/uploads/2025/12/IMM-Quarterly-Report_Fall-2025_MSC.pdf)), 3.7% ([winter](https://www.potomaceconomics.com/wp-content/uploads/2026/03/IMM-Quarterly-Report_Winter-2026-MSC.pdf)), 5.8% ([spring](https://www.potomaceconomics.com/wp-content/uploads/2026/07/2026-IMM-Quarterly-Report-Spring.pdf)) and 2.5% ([summer 2026](https://www.potomaceconomics.com/wp-content/uploads/2026/10/IMM-Quarterly-Report_-Summer-2026-MSC.pdf)); solar 1.2%, 1.0%, 2.6% and 1.0%. The four quarters come to 4.9 TWh. Before that, 8% and 4%, which took ~5 TWh of curtailed wind over ~65 TWh of output. For 2024 they gave 8.4 TWh on the EIA's output, against the monitor's 5.5 (`docs/methodology/validation-discrepancies.md`).
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. Rates: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. Rates: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
-- NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 74.4 GWh: 47.8 in the Central zone, 25.1 in zones D and E and 1.5 in the West, so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
+- NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
 - ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates: wind 3%, solar 2%, reflecting small total regional curtailment. Source: ISO-NE 2024 Regional Electricity Outlook.
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. Rates: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 

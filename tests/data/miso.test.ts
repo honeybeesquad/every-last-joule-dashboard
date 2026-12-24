@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { parseMiso } from "../../src/data/miso.json";
+import { curtailedSplit, parseMiso } from "../../src/data/miso.json";
 import type { EIAResponse } from "../../src/lib/eia-iso";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +38,19 @@ describe("miso rates", () => {
     expect(wind.totalTWh / wind.generationTotalTWh!).toBeCloseTo((0.0428 + 0.0373) / 2, 4);
     expect(wind.sourceNote).toContain("EIA MISO wind × 4.0% calibrated curtailment");
     expect(wind.sourceNote).toContain("MISO market monitor's reports for fall 2025 to summer 2026");
+  });
+});
+
+describe("miso curtailment split", () => {
+  // Average MW of wind and solar curtailed in the quarter's report.
+  it.each([
+    ["January", 0, 512, 27],
+    ["May", 4, 798, 138],
+    ["June", 5, 187, 67],
+    ["November", 10, 460, 41],
+  ])("%s", (_name, month, wind, solar) => {
+    expect(curtailedSplit(month).solar / curtailedSplit(month).wind).toBeCloseTo(solar / wind, 10);
+    expect(curtailedSplit(month).solar + curtailedSplit(month).wind).toBeCloseTo(1, 10);
   });
 });
 

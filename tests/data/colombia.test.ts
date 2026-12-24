@@ -54,11 +54,12 @@ describe("colombia loader", () => {
     );
   });
 
-  it("says that a month without spill was measured", async () => {
+  it("does not call a dry month measured on the relay's word alone", async () => {
+    // The relay stores a feed that died as dry too.
     const dry = await run(relayCsv("2026-06-05", days(31, 0)));
     expect(dry.totalTWh).toBe(0);
-    expect(dry.wasteStatus).toBe("measured-zero");
-    expect((await run(relayCsv("2026-06-05", days(32, 1)))).wasteStatus).toBeUndefined();
+    expect(dry.sourceStatus).toBe("degraded");
+    expect(dry.wasteStatus).toBeUndefined();
   });
 
   it("reads the committed relay file", () => {
@@ -74,57 +75,68 @@ describe("colombia loader — live XM API", () => {
     vi.unstubAllGlobals();
   });
 
-  /** XM's answer to a /daily request: the listed days only, in kWh. No Items before `from`. */
-  function stubXm(spill: Record<string, number | null>, from = "2020-01-01") {
+  /** XM's /daily answers in kWh: spill only for the days that had some, inflow for every day up to `published`. */
+  function stubXm(spill: Record<string, number | null>, published = "2026-06-05") {
+    const inflow = Object.fromEntries(
+      days(200, 180).map((gwh, i) => [new Date(Date.parse(published) - i * 86_400_000).toISOString().slice(0, 10), gwh]),
+    );
     vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
-      const { StartDate, EndDate } = JSON.parse(String(init.body));
-      if (StartDate < from) return new Response("{}", { status: 200 });
-      const Items = Object.entries(spill)
+      const { MetricId, StartDate, EndDate, Entity } = JSON.parse(String(init.body));
+      const Items = Object.entries({ VertEner: spill, AporEner: inflow }[MetricId as "VertEner" | "AporEner"])
         .filter(([date]) => date >= StartDate && date <= EndDate)
-        .map(([Date, gwh]) => ({ Date, DailyEntities: gwh === null ? [] : [{ Id: "Sistema", Value: String(gwh * 1e6) }] }));
+        .map(([Date, gwh]) => ({ Date, DailyEntities: gwh === null ? [] : [{ Id: Entity, Value: String(gwh * 1e6) }] }));
       return new Response(JSON.stringify({ Items }), { status: 200 });
     });
   }
   const now = new Date("2026-06-07T12:00:00Z");
 
-  it("takes a day from XM's list that the relay stored as dry", async () => {
-    // The relay asked too early for 20 May. XM lists 31 GWh for it now, and nothing after 1 June.
-    stubXm({ "2026-05-20": 31, "2026-06-01": 1 });
-    const relay = [...days(13, 1), 0, ...days(12, 1), ...days(4, 0)];
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", relay) });
-    expect(data.totalTWh).toBeCloseTo((25 + 31) / 1000, 10);
+  it("counts a day with inflow and no spill as dry, and none that XM has not published", async () => {
+    stubXm({ "2026-05-10": 6, "2026-06-04": 9 });
+    // The relay has asked for 6 June already, and stored it as dry.
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-06", [...days(30, 1), 0]) });
     expect(data.lastUpdated).toBe("2026-06-05");
-    expect(data.sourceNote).toContain("Read live; days it does not list come from the relay's daily copy to 2026-06-05.");
-  });
-
-  it("goes on with XM's list where the relay stopped, and counts the days left out as dry", async () => {
-    stubXm({ "2026-05-10": 6, "2026-05-20": 3, "2026-06-04": 9, "2026-06-05": 12 });
-    const data = await runColombia({ now, csvPath: relayCsv("2026-05-01", days(30, 1)) });
-    expect(data.lastUpdated).toBe("2026-06-05");
-    expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.totalTWh).toBeCloseTo(0.015, 10);
+    expect(data.sourceNote).toContain("read live. Measured spill of the 30 days to 2026-06-05: 15 GWh");
+    expect(data.sourceStatus).toBeUndefined();
     expect(data.wasteStatus).toBeUndefined();
   });
 
-  it("leaves out a listed day that has no value, whatever the relay stored", async () => {
-    stubXm({ "2026-05-10": null, "2026-06-05": 1 });
-    const relay = [...days(3, 1), 0, ...days(26, 1)]; // 10 May reads zero
-    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", relay) });
+  it("leaves out a day listed without a value", async () => {
+    stubXm({ "2026-05-10": null, "2026-06-05": 29 });
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
   });
 
-  it("does not count the days of an unanswered request as dry", async () => {
-    // Only the newest request, from 8 May, is answered.
-    stubXm({ "2026-05-08": 6, "2026-05-20": 6 }, "2026-05-08");
-    await expect(runColombia({ now, csvPath: relayCsv("2026-04-10", days(30, 1)) })).rejects.toThrow(
-      "only 13 of the 30 days to 2026-05-20 are on record",
-    );
+  it("says that a dry month was measured, while XM still lists the last wet day", async () => {
+    stubXm({ "2026-04-20": 12 });
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(46, 0)]) });
+    expect(data.totalTWh).toBe(0);
+    expect(data.wasteStatus).toBe("measured-zero");
+    expect(data.sourceStatus).toBeUndefined();
+  });
+
+  it("does not take a spill figure that died for a dry month", async () => {
+    stubXm({});
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", [12, ...days(46, 0)]) });
+    expect(data.sourceStatus).toBe("degraded");
+    expect(data.wasteStatus).toBeUndefined();
+    expect(data.sourceNote).toContain("from the relay's daily copy");
+  });
+
+  it("is degraded when XM stops publishing, though the relay goes on storing dry days", async () => {
+    stubXm({ "2026-05-20": 30 }, "2026-05-28");
+    const data = await runColombia({ now, csvPath: relayCsv("2026-06-06", days(40, 0)) });
+    expect(data.lastUpdated).toBe("2026-05-28");
+    expect(data.totalTWh).toBeCloseTo(0.03, 10);
+    expect(data.sourceStatus).toBe("degraded");
   });
 
   it("serves the relay's copy when XM does not answer", async () => {
-    stubXm({}, "2027-01-01");
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 200 }));
     const data = await runColombia({ now, csvPath: relayCsv("2026-06-05", days(30, 1)) });
     expect(data.totalTWh).toBeCloseTo(0.03, 10);
-    expect(data.sourceNote).toContain("Read from the relay's daily copy to 2026-06-05.");
+    expect(data.sourceNote).toContain("from the relay's daily copy");
+    expect(data.sourceStatus).toBeUndefined();
   });
 });
 

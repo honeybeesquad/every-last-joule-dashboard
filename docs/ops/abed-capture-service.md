@@ -177,7 +177,7 @@ only the days that had spill, so a day it had not published by the next afternoo
 stored as dry and never fetched again. Between two days of more than 5 GWh, 3 of 23 days
 since May 2026 read zero; in the series fetched long after the fact, 3 of 1,295 are missing. After
 deploying, run it once with `RECHECK_DAYS=300` to correct the rows since May. The served figure
-does not wait for that: the loader takes the days XM lists at build time over this CSV.
+does not wait for that: the loader reads XM itself, and this CSV only when XM does not answer.
 
 **Britta's copy has been removed, not just disabled** (`~/code/elj-relay/cron-wrapper.sh`,
 backup at `cron-wrapper.sh.bak-20260819`). Do not re-enable it: both hosts pushing would
