@@ -104,13 +104,17 @@ describe("loadDataFiles when a file fails", () => {
     };
   }
 
-  // A browser's fetch, with the part that matters here: Chrome and Firefox
+  // A browser's fetch, with the two parts that matter here. Chrome and Firefox
   // hold a request for a URL behind an unfinished earlier one for the same URL
-  // (their HTTP cache takes one writer at a time). A retry that leaves the
-  // first request open is therefore never sent.
+  // (their HTTP cache takes one writer at a time), so a retry that leaves the
+  // first request open is never sent. And Chrome keeps a "not found" as it
+  // keeps a file, because vercel.json's header comes with both, so a retry
+  // that doesn't go past the cache gets the failure back.
   const unfinished = new Map<string, Promise<unknown>>();
-  function browserFetch(url: string, { signal }: { signal: AbortSignal }) {
+  const kept = new Map<string, unknown>();
+  function browserFetch(url: string, { signal, cache }: { signal: AbortSignal; cache?: RequestCache }) {
     signals.push(signal);
+    if (cache !== "reload" && kept.has(url)) return Promise.resolve(kept.get(url));
     const calledOff = new Promise<void>((resolve) => { signal.addEventListener("abort", () => resolve()); });
     const never = () => calledOff.then(() => { throw new DOMException("called off", "AbortError"); });
     const ahead = unfinished.get(url);
@@ -125,7 +129,9 @@ describe("loadDataFiles when a file fails", () => {
       if (step === "half") return { ok: true, status: 200, json: never };
       finish();
       if (step === "fail") throw new Error("dropped");
-      return step === "gone" ? { ok: false, status: 404, json: async () => ({}) } : reply({ from: url });
+      const answer = step === "gone" ? { ok: false, status: 404, json: async () => ({}) } : reply({ from: url });
+      kept.set(url, answer);
+      return answer;
     })()]);
   }
 
@@ -134,7 +140,7 @@ describe("loadDataFiles when a file fails", () => {
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", browserFetch);
-    for (const map of [plans, served, unfinished]) map.clear();
+    for (const map of [plans, served, unfinished, kept]) map.clear();
     signals.length = 0;
   });
   afterEach(() => { vi.restoreAllMocks(); });
@@ -158,11 +164,19 @@ describe("loadDataFiles when a file fails", () => {
     expect(onFail.mock.calls[0][0]).toBe(lost);
   });
 
-  it("retries a file the server refuses, not just a dropped connection", async () => {
+  it("retries a file the server refuses, past the browser's copy of the refusal", async () => {
     const gone = entry("gone", ["gone", "ok"]);
     const onFail = vi.fn();
     expect(await loadDataFiles([gone], undefined, { ...quick, onFail })).toEqual({ gone: { from: "gone" } });
     expect(gone.calls).toBe(2);
+    expect(onFail).not.toHaveBeenCalled();
+  });
+
+  it("takes a file it already has from the browser's cache", async () => {
+    const file = entry("file", ["ok"]);
+    await loadDataFiles([file], undefined, quick);
+    expect(await loadDataFiles([file], undefined, quick)).toEqual({ file: { from: "file" } });
+    expect(file.calls).toBe(1);
   });
 
   it.each(["hang", "half"] as const)("calls off a request that stalls (%s), so the next one is really sent", async (stall) => {

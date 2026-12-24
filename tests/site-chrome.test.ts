@@ -21,15 +21,10 @@ afterEach(() => {
 });
 
 describe("the header's mode switch", () => {
-  it("mounts the pill on wide screens", () => {
-    stubMedia(false);
+  it.each([false, true])("is not mounted (one look since the C2 redesign; phone=%s)", (phone) => {
+    stubMedia(phone);
     cleanup = mountSiteChrome();
-    expect(document.querySelector('#theme-toggle-mount [role="radiogroup"]')).not.toBeNull();
-  });
-  it("mounts the one-button form on phones", () => {
-    stubMedia(true);
-    cleanup = mountSiteChrome();
-    expect(document.querySelector("#theme-toggle-mount .theme-toggle--compact")).not.toBeNull();
+    expect(document.querySelector('[role="radiogroup"], .theme-toggle, .theme-toggle--compact')).toBeNull();
   });
 });
 
