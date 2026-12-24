@@ -99,7 +99,7 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 
 6. **Denominator.** mempool.space vs CBECI hashrate usually agree within a few percent. A more efficient fleet than 16 J/TH raises the displayed ratio.
 
-7. **30-day window.** A monsoon onset or a seasonal demand step in the middle of the window produces a representative figure, not a current one. Use Last 24h for recent-day sensitivity. Hydro also moves the total with the seasons: about 81% of Brazil’s usable spill from 2018 to 2025 fell between January and May.
+7. **30-day window.** A monsoon onset or a seasonal demand step in the middle of the window produces a representative figure, not a current one. Use Last 24h for recent-day sensitivity. Hydro also moves the total with the seasons: about 81% of Brazil’s usable spill from 2018 to 2025 fell between January and May, and most of 2026’s after it.
 
 ## 6. References
 

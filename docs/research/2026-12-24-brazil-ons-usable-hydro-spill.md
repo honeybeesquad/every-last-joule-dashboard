@@ -86,6 +86,10 @@ Paraguay's half of Yacyretá and its Acaray plant are not in the ONS file, so it
 
 About 81% of the spill from 2018 to 2025 fell between January and May. In the south (Iguaçu and the South region) the peaks are May to July and October to November.
 
+2026 was different. 22.0 of its 31.9 TWh fell after May, against 2.2 to 6.9 TWh in the same months of earlier years. Itaipu, Iguaçu and the South region gave 15.8 TWh of that. It was an [El Niño year](https://www.gov.br/ana/pt-br/assuntos/monitoramento-e-eventos-criticos/eventos-criticos/apresentacoes-das-reunioes/cemaden-regiao_sul_241126.pdf), and all spill in those months, usable or not, came to 91 TWh against 17 in 2025. The daily shape held: usable spill was still highest at 12:00.
+
+Month to month, the national figure has run from 0.1 TWh per 30 days (August 2020) to 11.6 (February 2023).
+
 | Region | Months at zero | Highest month |
 |---|---:|---|
 | `brazil-madeira-hydro` | 0 of 108 | 2.01 TWh, 2023-05 |
