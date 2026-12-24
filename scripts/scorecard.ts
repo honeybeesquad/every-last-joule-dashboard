@@ -28,6 +28,7 @@ import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { REGIONS } from "../src/lib/regions.js";
 import { resolveAll } from "./lib/tier-resolution.js";
+import { yearlyTWh } from "./lib/yearly-twh.js";
 import type { RegionData, RegionTier } from "../src/lib/types.js";
 
 // ── Paths ────────────────────────────────────────────────────────────────────
@@ -142,6 +143,7 @@ export interface ScorecardData {
   freshnessBuckets: Record<FreshnessBucket, number>;
   staleButLive: string[];       // live-tier regionIds with snapshot >7d
   twhByClass: { measured: number; anchored: number; modelled: number; total: number };
+  twhPerYear: number;           // the total over a year (scripts/lib/yearly-twh.ts)
   snapshotCoverage: { inSnapshots: number; notInSnapshots: number };
 }
 
@@ -226,6 +228,7 @@ export function computeScorecard(): ScorecardData {
     modelled: 0,
     total: 0,
   };
+  let twhPerYear = 0;
 
   for (const [regionId, rd] of snapshots.entries()) {
     const region = regionById.get(regionId);
@@ -233,6 +236,7 @@ export function computeScorecard(): ScorecardData {
     const cls = tierToClass(region.tier);
     twhByClass[cls] += rd.totalTWh;
     twhByClass.total += rd.totalTWh;
+    twhPerYear += yearlyTWh(region, rd.totalTWh);
   }
 
   // ── Snapshot coverage ────────────────────────────────────────────────────
@@ -255,6 +259,7 @@ export function computeScorecard(): ScorecardData {
     freshnessBuckets,
     staleButLive: staleButLive.sort(),
     twhByClass,
+    twhPerYear,
     snapshotCoverage: { inSnapshots, notInSnapshots },
   };
 }
@@ -401,7 +406,8 @@ measured / anchored / modelled classification of the underlying region.
 | Modelled (T3 estimated) | ${fmt(tMod)} | ${pct(tMod, tTotal)}% |
 | **Total** | **${fmt(tTotal)}** | — |
 
-_Annualised estimate ≈ ${fmt(tTotal * 12, 0)} TWh/yr (multiply 30-day figure by 12)._
+_Annualised estimate ≈ ${fmt(sc.twhPerYear, 0)} TWh/yr: China's wind and solar at their yearly figures, everything
+else at 365/30 times its 30 days, whatever the season._
 
 ## 7. Known blind spots
 

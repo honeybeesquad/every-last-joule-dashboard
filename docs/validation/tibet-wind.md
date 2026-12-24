@@ -8,8 +8,8 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** CHN
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** NEA 2024 provincial RE monitoring bulletin — wind curtailment (~0.2 TWh/yr, wind utilisation 83.0%, small grid)
-- **Source URL:** [https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html](https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html)
+- **Source:** Ember China subnational generation (trailing 12mo) at curtailment rate 36.1% (12 months 2025-10..2026-09: monitoring-centre provincial tables to 2026-03, then the NEA national rate shared out on each province's pattern a year earlier; system-caused limits only); curtailed = generation × rate / (1 − rate); refreshed anchor, T3-modelled shape
+- **Source URL:** [https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-curtailment-bulletins.csv)
 - **Loader:** [`tibet.json.ts`](../../src/data/tibet.json.ts)
 - **Structural gap:** no
 

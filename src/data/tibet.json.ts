@@ -1,7 +1,7 @@
 import { pathToFileURL } from "url";
 import { fetchText } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
-import { buildTypicalWindRegion, buildTypicalSolarRegion } from "../lib/typical-profiles.js";
+import { buildChinaRegionFromAnchor } from "../lib/chinaParse.js";
 import type { RegionData } from "../lib/types.js";
 
 const REGION_ID = "tibet";
@@ -15,10 +15,16 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     }
     throw new Error("live probe skipped in tests");
   } catch (err) {
-    const note = `Typical-shape fallback: NEA 2024 provincial RE monitoring bulletin / live hourly feed unavailable (${(err as Error).message}); Tibet wind+solar curtailment anchored at ~0.2 TWh/yr wind + ~0.4 TWh/yr solar.`;
+    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): NEA 2024 provincial RE monitoring bulletin / live hourly feed unavailable (${(err as Error).message}); Tibet wind+solar curtailment anchored at ~0.2 TWh/yr wind + ~0.4 TWh/yr solar.`;
     return {
-      wind:  buildTypicalWindRegion("tibet-wind",  15, 0.2, note + " — wind (wind utilisation 83.0%, small grid)", "2024"),
-      solar: buildTypicalSolarRegion("tibet-solar", 5, 0.4, note + " — solar (high-altitude grid constraints, PV 68.6%)", "2024"),
+      wind:  buildChinaRegionFromAnchor(
+        "tibet-wind", "wind", 15, 0.2,
+        note + " — wind (wind utilisation 83.0%, small grid)",
+      ),
+      solar: buildChinaRegionFromAnchor(
+        "tibet-solar", "solar", 5, 0.4,
+        note + " — solar (high-altitude grid constraints, PV 68.6%)",
+      ),
     };
   }
 }

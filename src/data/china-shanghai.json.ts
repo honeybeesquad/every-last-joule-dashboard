@@ -18,7 +18,7 @@ async function run({ probe = true } = {}): Promise<RegionData> {
     // Anchor store keys are per-fuel (china-shanghai-solar); the region id is china-shanghai.
     const r = buildChinaRegionFromAnchor(
       "china-shanghai-solar", "solar", 4, 0.01,
-      `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (the store anchor uses the monitoring-centre bulletin trailing-12-month rate; see src/lib/regions.ts): ${(err as Error).message}; Shanghai solar curtailment ~0.01 TWh/yr; NEA 2024 provincial RE monitoring bulletin (100% PV utilisation; effectively zero, placeholder).`,
+      `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${(err as Error).message}; Shanghai solar curtailment ~0.01 TWh/yr; NEA 2024 provincial RE monitoring bulletin (100% PV utilisation; effectively zero, placeholder).`,
     );
     return { ...r, regionId: REGION_ID };
   }

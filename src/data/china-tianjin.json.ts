@@ -19,7 +19,7 @@ async function run({ probe = true } = {}): Promise<RegionData> {
       REGION_ID,
       { wind: 0.55, solar: 0.45 },
       0.16,
-      `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (the store anchor uses the monitoring-centre bulletin trailing-12-month rate; see src/lib/regions.ts): ${(err as Error).message}; Tianjin mixed wind+solar curtailment ~0.16 TWh/yr; NEA 2024 provincial RE monitoring bulletin.`,
+      `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${(err as Error).message}; Tianjin mixed wind+solar curtailment ~0.16 TWh/yr; NEA 2024 provincial RE monitoring bulletin.`,
       4,
       15,
     );

@@ -16,7 +16,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     throw new Error("live probe skipped in tests");
   } catch (err) {
     // buildChinaRegionFromAnchor serves the data/china-anchors.json row (curtailed energy from
-    // Ember trailing-12mo whole-province generation at the 蒙西 trailing-12-month rate, see
+    // Ember trailing-12mo whole-province generation at the 蒙西 rate, see
     // scripts/refresh-china.ts) whenever one exists.
     // The 8.0 / 4.6 TWh/yr below are only the fallback for a missing row. They were set in
     // #246 (2026-06-19) with no derivation recorded, so they are not attributed to NEA.

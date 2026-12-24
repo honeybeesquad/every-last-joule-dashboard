@@ -4,17 +4,14 @@ import { buildYunnanData } from "../../src/data/yunnan.json";
 import { buildChinaShandongData } from "../../src/data/china-shandong.json";
 
 // The store (data/china-anchors.json) carries refreshed 2026 anchors for these
-// regions, so each loads as T3-modelled with a fresher annualTWh than the
-// hardcoded fallback. Behavior mirrors tests/data/xinjiang.test.ts.
+// regions, so each loads as T3-modelled. china-anchor-coverage.test.ts checks
+// every region's total against the store.
 describe("China loader anchor refresh (post-PR #815 follow-up)", () => {
   it("qinghai consumes the refreshed store, stays T3-modelled", async () => {
     const d = await buildQinghaiData();
     expect(d.wind.confidenceTier).toBe("T3-modelled");
     expect(d.wind.sourceProvenance).toBe("modelled-fallback");
     expect(d.wind.sourceStatus).toBe("cached");
-    // store: qinghai-wind 1.408, qinghai-solar 4.351 (vs hardcoded 1.5 / 2.6)
-    expect(d.wind.totalTWh).toBeCloseTo((1.698 * 30) / 365, 4);
-    expect(d.solar.totalTWh).toBeCloseTo((11.407 * 30) / 365, 4);
     expect(d.wind.peakGW).toBeGreaterThanOrEqual(d.wind.uncertaintyLowGW ?? 0);
     expect(d.wind.peakGW).toBeLessThanOrEqual(d.wind.uncertaintyHighGW ?? 0);
   });
@@ -23,18 +20,11 @@ describe("China loader anchor refresh (post-PR #815 follow-up)", () => {
     const d = await buildYunnanData();
     expect(d.wind.confidenceTier).toBe("T3-modelled");
     expect(d.solar.confidenceTier).toBe("T3-modelled");
-    // store: yunnan-wind 0.324, yunnan-solar 1.929 (vs hardcoded 0.9 / 0.9)
-    expect(d.wind.totalTWh).toBeCloseTo((1.889 * 30) / 365, 4);
-    expect(d.solar.totalTWh).toBeCloseTo((6.734 * 30) / 365, 4);
   });
 
   it("shandong wind + solar both consume the refreshed store", async () => {
     const d = await buildChinaShandongData();
     expect(d.solar.confidenceTier).toBe("T3-modelled");
-    // store: china-shandong-solar 4.025 (vs hardcoded 4.5)
-    expect(d.solar.totalTWh).toBeCloseTo((3.295 * 30) / 365, 4);
-    // wind now has a published rate (96.4% util -> 3.6%) -> refreshed anchor 1.961
-    expect(d.wind.totalTWh).toBeCloseTo((1.56 * 30) / 365, 4);
     expect(d.wind.confidenceTier).toBe("T3-modelled");
   });
 });
