@@ -174,6 +174,7 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - Auth: `api_key` query param (stored as `EIA_API_KEY` in `.env.local`)
 - Response: `{ response: { total: N, data: [{ period: "YYYY-MM-DDTHH", respondent: "ERCO", fueltype: "WND", value: "<MWh>", ... }] } }`
 - `value` is hourly wind generation in MWh (= average MW over that hour).
+- `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
 - Cadence: hourly, published on a 1-2 day lag.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
@@ -323,6 +324,8 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 **Endpoint surprise:** on 23 April 2026 the latest published file is `202603_Generation_MD.csv`; `202604_Generation_MD.csv` returns 404. The loader tries current and previous month and skips missing current-month files.
 
 **Curtailment method:** calibrated proxy, Wind/Solar/Geo trading-period generation × 1.3%. EMI units are kWh by half-hour trading period, converted to hourly average MW before profiling.
+
+**Clock:** trading periods are half-hours from local midnight, so a day has 46 or 50 when the clocks change. Until 2026-12-24 the loader took midnight as UTC+12 all year, an hour late in daylight time.
 
 ---
 
@@ -545,6 +548,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 - Method: sum `FuelType=WIND` hourly output across all units, then apply a 4% calibrated curtailment proxy
 - Calibration rationale: Ontario wind curtailment is modest relative to total wind generation; v0.5 uses ~1.5 TWh / 35 TWh as the proxy baseline
 - Quirk: the XML is local-market hourly output rather than direct curtailment, so this remains a proxy feed
+- Clock: hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC
 
 ---
 

@@ -31,6 +31,15 @@ export function fetchEia(url: string): Promise<EIAResponse> {
   });
 }
 
+/**
+ * The UTC start of an EIA-930 hour. The EIA stamps an hour with the time it
+ * ends (https://www.eia.gov/electricity/930-content/about.html), and profiles
+ * here file a point under the hour it starts.
+ */
+export function eiaHourStartUtc(period: string): string {
+  return new Date(Date.parse(`${period}:00:00Z`) - 3_600_000).toISOString();
+}
+
 export interface EiaIsoConfig {
   regionId: string;
   respondent: string;
@@ -115,7 +124,7 @@ function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoin
 
 function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
   return raw.response.data.map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value) * rate),
   }));
 }
@@ -123,7 +132,7 @@ function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
 /** Extract raw generation points (pre-rate) from an EIA response. */
 function toGenPoints(raw: EIAResponse): CurtailmentPoint[] {
   return raw.response.data.map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value)),
   }));
 }
@@ -231,11 +240,11 @@ export function parseEiaIsoRegion(
   solarRaw?: EIAResponse,
 ): RegionData {
   const windPoints: CurtailmentPoint[] = windRaw.response.data.map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value) * config.windRate),
   }));
   const solarPoints: CurtailmentPoint[] = (solarRaw?.response?.data ?? []).map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value) * config.solarRate),
   }));
 

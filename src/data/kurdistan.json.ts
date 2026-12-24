@@ -17,7 +17,7 @@ async function run({ probe = true } = {}): Promise<RegionData> {
   } catch (err) {
     return buildTypicalSolarRegion(
       REGION_ID,
-      7,
+      9.1,
       0.05,
       `Typical-shape fallback: KRG Ministry of Electricity live feed unavailable (${(err as Error).message}); nominal Kurdistan solar curtailment anchored at ~0.05 TWh/yr.`,
       "2024",

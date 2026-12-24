@@ -157,7 +157,7 @@ async function run({ probe = true } = {}): Promise<RegionData> {
   // Fallback: typical solar profile
   return buildTypicalSolarRegion(
     REGION_ID,
-    4,    // peakHour UTC (Malaysia solar noon ~4 UTC = 12 noon KL)
+    5.2,  // solar noon, UTC, at 102°E (13:12 on the clock in Kuala Lumpur)
     0.15, // annualTWh anchor
     `Typical-shape fallback: GSO live feed unavailable (${probe ? "probe failed" : "test mode"}). ` +
     `Calibration anchor ~0.15 TWh/yr Peninsular solar curtailment (Suruhanjaya Tenaga / IRENA 2024).`,

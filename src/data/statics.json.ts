@@ -48,7 +48,9 @@ export interface StaticSpec {
    *                     `seasonalSharesKey`. Routes to T3-modelled (±40%).
    */
   kind?: ProfileKind;
-  /** UTC hour of local solar noon, for "solar" or "wind" kind. */
+  /** UTC hour of local solar noon, for "solar" or "wind" kind: 12 − lon/15, from
+   *  the region's longitude, not its clock. `tests/data/solar-noon.test.ts` holds
+   *  every solar row to within an hour of it. */
   localSolarPeakUTC?: number;
   /** Key into HYDRO_SEASONAL_SHARES for "hydro-seasonal" kind. */
   seasonalSharesKey?: keyof typeof HYDRO_SEASONAL_SHARES;
@@ -113,11 +115,6 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // to `solar` for the tropical solar-build-out grids, with explicit
   // exceptions for hydro-dominated rows (Costa Rica, Ecuador) and the Cuba
   // post-Hurricane-Ian mixed anchor.
-  // Timezone mapping for `localSolarPeakUTC`:
-  //   AST (UTC−4, Caribbean+Bolivia) → 16.0
-  //   EST (UTC−5, Cuba/Jamaica/Panama/Ecuador) → 17.0
-  //   CST (UTC−6, Central America)  → 18.0
-  //   BRT/SRT/GFT (UTC−3) → 15.0
   // guatemala → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
   // el-salvador → src/data/el-salvador.json.ts (2026-11-18: UT hourly generation; the 0.2 TWh/yr IRENA-derived static dropped, waste unpublished)
   // nicaragua → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
@@ -138,8 +135,6 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // Anchors: IRENA Country Statistics 2024, Ember country reports. All
   // ±40% T3-modelled (or T3 via flat-as-typical for hydro/mixed) per the
   // Pattern-D dispatch §3.
-  // Timezones for `localSolarPeakUTC`: UTC+1 (CET/WAT) → 11.0; UTC+2 (CAT/SAST) → 10.0;
-  // UTC+0 (GMT) → 12.0; UTC+3 (EAT) → 9.0; UTC+4 (MUT) → 8.0; UTC-1 (CVT) → 13.0.
   algeria: { annualTWh: 0.4, kind: "solar", localSolarPeakUTC: 11.0, source: "IRENA Country Statistics 2024 (Algeria SONELGAZ/OS; small wind+PV ~1.5 GW; no public dispatch data)", reportDate: "2024" },
   angola: { annualTWh: 0.2, kind: "solar", localSolarPeakUTC: 11.0, source: "IRENA Angola 2024 (RNT transmission; nascent solar; no operator-published curtailment)", reportDate: "2024" },
   // benin → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
@@ -159,7 +154,7 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   mozambique: { annualTWh: 0.3, kind: "hydro", source: "IRENA Mozambique 2024 (EDM; Cahora Bassa hydro exports to Eskom via SAPP; growing solar)", reportDate: "2024" },
   // nigeria → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
   rwanda: { annualTWh: 0.05, kind: "mixed", source: "IRENA Rwanda 2024 (REG/EUCL; methane-from-Lake-Kivu + hydro+solar)", reportDate: "2024" },
-  senegal: { annualTWh: 0.3, kind: "solar", localSolarPeakUTC: 12, source: "IRENA Senegal 2024 (SENELEC; Taiba N'Diaye 158 MW wind + PV; OMVS/OMVG member). Solar-shaped (peak local noon ≈ UTC 12) since SENELEC's RE mix is solar-dominant; small wind share absorbed into the same shape as a methodological simplification.", reportDate: "2024" },
+  senegal: { annualTWh: 0.3, kind: "solar", localSolarPeakUTC: 13.2, source: "IRENA Senegal 2024 (SENELEC; Taiba N'Diaye 158 MW wind + PV; OMVS/OMVG member). Solar-shaped (local solar noon ≈ UTC 13.2) since SENELEC's RE mix is solar-dominant; small wind share absorbed into the same shape as a methodological simplification.", reportDate: "2024" },
   tanzania: { annualTWh: 0.5, kind: "hydro", source: "IRENA Tanzania 2024 + Julius Nyerere HPP commissioning (TANESCO; JNHPP 2.1 GW commissioning 2024-25; gas+hydro)", reportDate: "2024" },
   togo: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Togo 2024 (CEET; imports via WAPP; Blitta PV 50 MW)", reportDate: "2024" },
   tunisia: { annualTWh: 0.4, kind: "solar", localSolarPeakUTC: 11, source: "IRENA Tunisia 2024 + STEG Annual Report (gas-dominated grid; growing PV Tataouine + wind Bizerte; ELMED HVDC to Italy planned; solar-shaped at peakHourUtc 11, Tunisia at 9°E → solar noon ≈ UTC 11:24; Wave-5 revised 2026-04-30)", reportDate: "2025" },
@@ -171,20 +166,20 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // TVA: Tennessee Valley Authority, SE United States. CST/EST straddle →
   // localSolarPeakUTC 17.5 (average of UTC-6 and UTC-5). Flagged for
   // Pattern-A promotion when TVA JSON-API curtailment series is wired.
-  bahamas: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 12.5, source: "IRENA Bahamas 2024 (BPL; solar+oil; island grids)", reportDate: "2024" },
+  bahamas: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 17.2, source: "IRENA Bahamas 2024 (BPL; solar+oil; island grids)", reportDate: "2024" },
   belize: { annualTWh: 0.02, kind: "hydro", source: "IRENA Belize 2024 (BEL); Herrera hydroelectric + Belize oil + solar", reportDate: "2024" },
   // colombia: promoted to canonical T3-static hydro-seasonal at line 103
   // via Gemini-3.1 research wave 1 (2026-04-29). The old IRENA-based 0.8 TWh
   // bulk-coverage candidate was replaced by the XM-vertimientos-based 2.0
   // TWh anchor with proper bimodal hydro-seasonal shape.
-  dominica: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Dominica 2024 (DOMLEC; hydro+solar+geothermal)", reportDate: "2024" },
-  grenada: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 12.0, source: "GRENLEC solar+oil; IRENA Grenada 2024", reportDate: "2024" },
+  dominica: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA Dominica 2024 (DOMLEC; hydro+solar+geothermal)", reportDate: "2024" },
+  grenada: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 16.1, source: "GRENLEC solar+oil; IRENA Grenada 2024", reportDate: "2024" },
   // Phase 4-C: Caribbean microstates (near bahamas / dominica / grenada)
   "antigua-and-barbuda": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA RCS 2025 / APUA (~10 MW PV + diesel; island grid)", reportDate: "2024" },
   "st-kitts-and-nevis": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA RCS 2025 / NEVLEC/SKELEC (~5 MW PV + diesel; geothermal in development)", reportDate: "2024" },
   "st-lucia": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA RCS 2025 / LUCELEC (~10 MW PV + diesel; island grid)", reportDate: "2024" },
   "st-vincent": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA RCS 2025 / VINLEC (~3 MW PV + hydro + diesel)", reportDate: "2024" },
-  haiti: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Haiti 2024 (EDH); severe load-shed; solar+hydro; small grid)", reportDate: "2024" },
+  haiti: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 16.8, source: "IRENA Haiti 2024 (EDH); severe load-shed; solar+hydro; small grid)", reportDate: "2024" },
   // venezuela → tso-grid-markers.json.ts (2026-09-29: anchor at or above national wind generation; waste unpublished)
   // --- EUROPE (9 new) ---
   andorra: { annualTWh: 0.01, kind: "hydro", source: "IRENA Andorra 2024 (FEDA); hydro+pumped storage; small high-altitude grid)", reportDate: "2024" },
@@ -224,23 +219,23 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   syria: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 9.4, source: "IRENA Syria 2024 (PEO); solar+oil+diesel; war-affected)", reportDate: "2024" },
   tajikistan: { annualTWh: 0.1, kind: "hydro", source: "IRENA Tajikistan 2024 (Barki Tojik); hydro+solar; CASA-1000)", reportDate: "2024" },
   turkmenistan: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 8.0, source: "IRENA Turkmenistan 2024 (TDS); gas+solar; isolated grid)", reportDate: "2024" },
-  uzbekistan: { annualTWh: 0.2, kind: "solar", localSolarPeakUTC: 5.0, source: "IRENA Uzbekistan 2024 (UzbekEnergo); hydro+solar+gas; solar program)", reportDate: "2024" },
+  uzbekistan: { annualTWh: 0.2, kind: "solar", localSolarPeakUTC: 7.4, source: "IRENA Uzbekistan 2024 (UzbekEnergo); hydro+solar+gas; solar program)", reportDate: "2024" },
   yemen: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 8.8, source: "IRENA Yemen 2024 (PC); solar+diesel; war-affected small grid)", reportDate: "2024" },
   // --- SOUTH ASIA (3 new) ---
   "sri-lanka": { annualTWh: 0.1, kind: "mixed", localSolarPeakUTC: 5.5, source: "CEB Sri Lanka 450 MW solar + 300 MW wind; IRENA Sri Lanka 2024", reportDate: "2024" },
   nepal: { annualTWh: 0.5, kind: "hydro-seasonal", seasonalSharesKey: "nepal", source: "World Bank Nepal Development Update 2024: 'Estimated annual renewable energy spillage exceeding 0.5 TWh (500 GWh) due to infrastructure limitations' — driven by monsoon-season run-of-river overgeneration vs transmission bottlenecks + limited India-export capacity. NEA / Department of Electricity Development confirms during FY2023/24. Same modelling treatment as Ethiopia + Iceland + Colombia (hydro spillage as wasted potential renewable energy). Gemini-3.1 research wave 4 (2026-04-30, reliability 5/5).", reportDate: "2024" },
   bhutan: { annualTWh: 0.1, kind: "hydro", source: "IRENA Bhutan 2024 (DHI/BPC); hydro-dominant; export to India; large projects)", reportDate: "2024" },
   // --- EAST ASIA / PACIFIC (10 new) ---
-  brunei: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 8.0, source: "IRENA Brunei 2024 (AEDED); gas+solar; small high-income grid)", reportDate: "2024" },
-  cambodia: { annualTWh: 0.2, kind: "solar", localSolarPeakUTC: 7.0, source: "IRENA Cambodia 2024 (EDC); hydro+solar+coal; rapid solar growth)", reportDate: "2024" },
+  brunei: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 4.3, source: "IRENA Brunei 2024 (AEDED); gas+solar; small high-income grid)", reportDate: "2024" },
+  cambodia: { annualTWh: 0.2, kind: "solar", localSolarPeakUTC: 5.0, source: "IRENA Cambodia 2024 (EDC); hydro+solar+coal; rapid solar growth)", reportDate: "2024" },
   // myanmar → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
   // philippines moved to src/data/philippines.json.ts (fuel-split: solar + wind, 2026-04-30)
-  singapore: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 8.0, source: "IRENA Singapore 2024 (EMA); gas+solar+pipeline floating solar)", reportDate: "2024" },
+  singapore: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 5.1, source: "IRENA Singapore 2024 (EMA); gas+solar+pipeline floating solar)", reportDate: "2024" },
   "papua-new-guinea": { annualTWh: 0.1, kind: "hydro", source: "IRENA PNG 2024 (PNG-Power); hydro+solar+diesel; island grid)", reportDate: "2024" },
   fiji: { annualTWh: 0.02, kind: "hydro", source: "IRENA Fiji 2024 (EFL); hydro+solar+diesel; Pacific island)", reportDate: "2024" },
-  kiribati: { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Kiribati 2024 (UTT); solar+diesel; atoll islands)", reportDate: "2024" },
-  vanuatu: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 11.0, source: "IRENA Vanuatu 2024 (UNELCO); solar+hydro+diesel; Pacific islands)", reportDate: "2024" },
-  tonga: { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 12.5, source: "IRENA Tonga 2024 (TPL); solar+diesel+pumped hydro; Pacific island)", reportDate: "2024" },
+  kiribati: { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 22.5, source: "IRENA Kiribati 2024 (UTT); solar+diesel; atoll islands)", reportDate: "2024" },
+  vanuatu: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 0.8, source: "IRENA Vanuatu 2024 (UNELCO); solar+hydro+diesel; Pacific islands)", reportDate: "2024" },
+  tonga: { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 23.7, source: "IRENA Tonga 2024 (TPL); solar+diesel+pumped hydro; Pacific island)", reportDate: "2024" },
   "solomon-islands": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 1.3, source: "IRENA RCS 2025 / SIEA (~5 MW PV + diesel; Pacific island grid)", reportDate: "2024" },
   samoa: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 23.5, source: "IRENA RCS 2025 / EPC Samoa (~25 MW solar + hydro; Pacific island grid)", reportDate: "2024" },
   // Phase 4-C: Pacific microstates (near kiribati / tonga)
@@ -251,19 +246,19 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   tuvalu: { annualTWh: 0.001, kind: "solar", localSolarPeakUTC: 0.1, source: "IRENA RCS 2025 / TEWAO (~1 MW PV + diesel; atoll micro-grid)", reportDate: "2024" },
   // --- AFRICA (23 new) ---
   burundi: { annualTWh: 0.05, kind: "hydro", source: "IRENA Burundi 2024 (REGIDECO); hydro+thermal; small grid; NELS", reportDate: "2024" },
-  "central-african-republic": { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 7.0, source: "IRENA CAR 2024 (ENERCA); hydro+solar+diesel; post-conflict small grid)", reportDate: "2024" },
-  chad: { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 7.0, source: "IRENA Chad 2024 (STEE); solar+diesel+gas; isolated grid)", reportDate: "2024" },
+  "central-african-republic": { annualTWh: 0.02, kind: "hydro", source: "IRENA CAR 2024 (ENERCA); hydro+solar+diesel; post-conflict small grid)", reportDate: "2024" },
+  chad: { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 10.8, source: "IRENA Chad 2024 (STEE); solar+diesel+gas; isolated grid)", reportDate: "2024" },
   comoros: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Comoros 2024 (MAMWE); solar+diesel; island grid)", reportDate: "2024" },
   "sao-tome": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 11.6, source: "IRENA RCS 2025 / EMAE São Tomé (~3 MW PV + diesel + hydro; tiny island grid)", reportDate: "2024" },
   "congo-republic": { annualTWh: 0.1, kind: "hydro", source: "IRENA Congo Rep. 2024 (MCPT); hydro+solar; SAPP member", reportDate: "2024" },
   djibouti: { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Djibouti 2024 (EDD); solar+diesel; small grid; Gulf)", reportDate: "2024" },
   eritrea: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Eritrea 2024 (EWA); solar+diesel; isolated grid)", reportDate: "2024" },
-  gambia: { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Gambia 2024 (NAWEC); solar+diesel; small West African grid)", reportDate: "2024" },
+  gambia: { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 13.0, source: "IRENA Gambia 2024 (NAWEC); solar+diesel; small West African grid)", reportDate: "2024" },
   guinea: { annualTWh: 0.1, kind: "hydro", source: "IRENA Guinea 2024 (EDG); hydro+solar; large Fomi hydro project)", reportDate: "2024" },
-  "guinea-bissau": { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Guinea-Bissau 2024 (EGB); solar+diesel; small W African grid)", reportDate: "2024" },
-  "equatorial-guinea": { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 7.0, source: "IRENA Equatorial Guinea 2024 (SONERG); gas+solar+diesel; small grid)", reportDate: "2024" },
+  "guinea-bissau": { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 13.0, source: "IRENA Guinea-Bissau 2024 (EGB); solar+diesel; small W African grid)", reportDate: "2024" },
+  "equatorial-guinea": { annualTWh: 0.05, kind: "mixed", source: "IRENA Equatorial Guinea 2024 (SONERG); gas+solar+diesel; small grid)", reportDate: "2024" },
   lesotho: { annualTWh: 0.02, kind: "hydro", source: "IRENA RCS 2025 / LEWA Lesotho (Muela HPP 72 MW; hydro-dominant; modelled spillage)", reportDate: "2024" },
-  liberia: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Liberia 2024 (LEC); hydro+solar+diesel; WAPP member)", reportDate: "2024" },
+  liberia: { annualTWh: 0.05, kind: "hydro", source: "IRENA Liberia 2024 (LEC); hydro+solar+diesel; WAPP member)", reportDate: "2024" },
   // libya → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
   mali: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 12.0, source: "IRENA Mali 2024 (EDM); solar+hydro+gas; WAPP member)", reportDate: "2024" },
   // niger → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
@@ -273,9 +268,9 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // sudan → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
   seychelles: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 8.0, source: "IRENA Seychelles 2024 (PUC); solar+diesel+pumped hydro; island)", reportDate: "2024" },
   maldives: { annualTWh: 0.01, kind: "solar", localSolarPeakUTC: 7.1, source: "IRENA RCS 2025 / STELCO Maldives (~50 MW solar+diesel hybrid island grid)", reportDate: "2024" },
-  "north-korea": { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 8.5, source: "IRENA North Korea 2024 (KEPA); isolated grid; no public data; Pattern-D T3 static", reportDate: "2024" },
+  "north-korea": { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 3.5, source: "IRENA North Korea 2024 (KEPA); isolated grid; no public data; Pattern-D T3 static", reportDate: "2024" },
   // laos → tso-grid-markers.json.ts (2026-09-29: anchor at or above national solar generation; waste unpublished)
-  "east-timor": { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 8.0, source: "IRENA Timor-Leste 2024 (EDTL); solar+diesel; small island grid", reportDate: "2024" },
+  "east-timor": { annualTWh: 0.02, kind: "solar", localSolarPeakUTC: 3.6, source: "IRENA Timor-Leste 2024 (EDTL); solar+diesel; small island grid", reportDate: "2024" },
   // Chile hydro spill — CEN 2024 report: ~0.8 TWh/yr hydraulic reducciones.
   // Central/south reservoir systems (Maule, Biobío, Los Lagos). Hydro-seasonal
   // profile with Jun-Sep snowmelt peak. See typical-profiles.ts for shares.

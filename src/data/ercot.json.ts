@@ -1,4 +1,4 @@
-import { fetchEia } from "../lib/eia-iso.js";
+import { eiaHourStartUtc, fetchEia } from "../lib/eia-iso.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
@@ -26,7 +26,7 @@ interface EIAResponse {
 
 function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
   return raw.response.data.map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value) * rate),
   }));
 }

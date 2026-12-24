@@ -1,4 +1,5 @@
 import { fetchText } from "../lib/fetch.js";
+import { localMonthsInWindow } from "../lib/local-days.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
@@ -267,16 +268,15 @@ function makeEmptyReasonBuckets(): Record<BrazilStateId, OnsReasonPoint[]> {
   };
 }
 
-/** Fetch the last two months of CSV — both wind AND solar — to give 30+ days' coverage. */
+/** The monthly files that hold the last 30 days, oldest first. ONS files by local month (UTC−3). */
+export function onsMonthlyUrls(baseUrl: string, now: Date): string[] {
+  return localMonthsInWindow(now, -3, 30).map((month) => `${baseUrl}${month.replace("-", "_")}.csv`);
+}
+
 const run = async (): Promise<Record<BrazilRegionId, RegionData>> => {
   const now = new Date();
-  const current = `${now.getUTCFullYear()}_${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-  const prevDate = new Date(now.getTime());
-  prevDate.setUTCMonth(prevDate.getUTCMonth() - 1);
-  const prev = `${prevDate.getUTCFullYear()}_${String(prevDate.getUTCMonth() + 1).padStart(2, "0")}`;
-
-  const windUrls = [`${WIND_CSV_URL}${prev}.csv`, `${WIND_CSV_URL}${current}.csv`];
-  const solarUrls = [`${SOLAR_CSV_URL}${prev}.csv`, `${SOLAR_CSV_URL}${current}.csv`];
+  const windUrls = onsMonthlyUrls(WIND_CSV_URL, now);
+  const solarUrls = onsMonthlyUrls(SOLAR_CSV_URL, now);
   const windPoints = makeEmptyBuckets();
   const solarPoints = makeEmptyBuckets();
   const windReasons = makeEmptyReasonBuckets();
