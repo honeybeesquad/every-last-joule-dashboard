@@ -37,15 +37,15 @@ const totals = new Map<string, Map<string, MonthTotal>>();
 
 function addLines(header: string, lines: string[]): void {
   if (!lines.length) return;
-  for (const [region, { hours }] of Object.entries(parseOnsHydroCsv([header, ...lines].join("\n")))) {
+  for (const [region, rows] of Object.entries(parseOnsHydroCsv([header, ...lines].join("\n")))) {
     let months = totals.get(region);
     if (!months) totals.set(region, (months = new Map()));
-    for (const hour of hours) {
-      const month = new Date(Date.parse(hour.utcTimestamp) - 3 * 3_600_000).toISOString().slice(0, 7);
+    for (const row of rows) {
+      const month = new Date(Date.parse(row.utcTimestamp) - 3 * 3_600_000).toISOString().slice(0, 7);
       let total = months.get(month);
       if (!total) months.set(month, (total = { spillMwh: 0, generationMwh: 0 }));
-      total.spillMwh += hour.spillMw;
-      total.generationMwh += hour.generationMw;
+      total.spillMwh += row.spillMw;
+      total.generationMwh += row.generationMw;
     }
   }
 }

@@ -14,41 +14,41 @@ interface Row {
   subsystem?: string;
   basin: string;
   plant: string;
+  code?: string;
   time?: string;
   generation: number | string;
   spill: number | string;
 }
 
 /** Fills the columns the loader ignores with figures that would show if it read them. */
-const row = ({ subsystem = "SE", basin, plant, time = "2026-12-01 00:00:00", generation, spill }: Row): string =>
-  [subsystem, "X", basin, "RIO", "AGENTE", plant, 1, time, generation, 9999, 9999, 9999, 9999, 0.5, 9999, 9999, 9999, spill].join(";");
+const row = ({ subsystem = "SE", basin, plant, code = plant, time = "2026-12-01 00:00:00", generation, spill }: Row): string =>
+  [subsystem, "X", basin, "RIO", "AGENTE", plant, code, time, generation, 9999, 9999, 9999, 9999, 0.5, 9999, 9999, 9999, spill].join(";");
 const csv = (...rows: Row[]): string => [HEADER, ...rows.map(row)].join("\n");
+const spills = (rows: Array<{ spillMw: number }>): number[] => rows.map((r) => r.spillMw);
 
 describe("parseOnsHydroCsv", () => {
-  it("sums a basin's plants hour by hour, in UTC", () => {
-    const { hours, plants } = parseOnsHydroCsv(csv(
-      { basin: "MADEIRA", plant: "JIRAU", generation: 1000, spill: 300 },
-      { basin: "JAMARI", plant: "SAMUEL", generation: 50, spill: 10 },
-      { basin: "MADEIRA", plant: "JIRAU", time: "2026-12-01 23:00:00", generation: 900, spill: 0 },
+  it("reads each plant's hours, in UTC", () => {
+    const rows = parseOnsHydroCsv(csv(
+      { basin: "MADEIRA", plant: "JIRAU", code: "285", generation: 1000, spill: 300 },
+      { basin: "JAMARI", plant: "SAMUEL", code: "279", generation: 50, spill: 10 },
+      { basin: "MADEIRA", plant: "JIRAU", code: "285", time: "2026-12-01 23:00:00", generation: 900, spill: 0 },
     ))["brazil-madeira-hydro"];
     // Brasília is three hours behind UTC, so its last hour of the day is 02:00 UTC tomorrow.
-    expect(hours).toEqual([
-      { utcTimestamp: "2026-12-01T03:00:00.000Z", spillMw: 310, generationMw: 1050 },
-      { utcTimestamp: "2026-12-02T02:00:00.000Z", spillMw: 0, generationMw: 900 },
+    expect(rows).toEqual([
+      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "285", plant: "JIRAU", spillMw: 300, generationMw: 1000 },
+      { utcTimestamp: "2026-12-01T03:00:00.000Z", code: "279", plant: "SAMUEL", spillMw: 10, generationMw: 50 },
+      { utcTimestamp: "2026-12-02T02:00:00.000Z", code: "285", plant: "JIRAU", spillMw: 0, generationMw: 900 },
     ]);
-    // Each plant's own hours stay apart, so a gap at one of them can be found.
-    expect([...plants.keys()]).toEqual(["JIRAU", "SAMUEL"]);
-    expect(plants.get("SAMUEL")).toEqual([{ utcTimestamp: "2026-12-01T03:00:00.000Z", spillMw: 10, generationMw: 50 }]);
   });
 
   it("keeps Itaipu apart from the rest of the Paraná", () => {
     const groups = parseOnsHydroCsv(csv(
       { basin: "PARANA", plant: "ITAIPU", generation: 10000, spill: 3000 },
-      { basin: "PARANA", plant: "UHE ITAIPU", time: "2026-12-01 01:00:00", generation: 10000, spill: 2000 },
+      { basin: "PARANA", plant: "UHE ITAIPU", generation: 10000, spill: 2000 },
       { basin: "PARANA", plant: "JUPIA", generation: 800, spill: 40 },
     ));
-    expect(groups.itaipu.hours.map((hour) => hour.spillMw)).toEqual([3000, 2000]);
-    expect(groups["brazil-upper-parana-hydro"].hours[0].spillMw).toBe(40);
+    expect(spills(groups.itaipu)).toEqual([3000, 2000]);
+    expect(spills(groups["brazil-upper-parana-hydro"])).toEqual([40]);
   });
 
   it("reads a basin with or without its accents", () => {
@@ -56,23 +56,24 @@ describe("parseOnsHydroCsv", () => {
       { subsystem: "S", basin: "IGUAÇU", plant: "SEGREDO", generation: 1, spill: 2 },
       { subsystem: "S", basin: "IGUACU", plant: "SALTO CAXIAS", generation: 1, spill: 3 },
     ));
-    expect(groups["brazil-iguacu-hydro"].hours[0].spillMw).toBe(5);
+    expect(spills(groups["brazil-iguacu-hydro"])).toEqual([2, 3]);
   });
 
   it("files a basin it does not know under its subsystem, and stops at one it cannot place", () => {
     const groups = parseOnsHydroCsv(csv({ subsystem: "N", basin: "TAPAJOS", plant: "NEW", generation: 1, spill: 7 }));
-    expect(groups["brazil-tocantins-hydro"].hours[0].spillMw).toBe(7);
+    expect(spills(groups["brazil-tocantins-hydro"])).toEqual([7]);
     expect(() => parseOnsHydroCsv(csv({ subsystem: "Q", basin: "TAPAJOS", plant: "NEW", generation: 1, spill: 7 })))
       .toThrow(/no region for basin "TAPAJOS"/);
   });
 
-  it("leaves a row without both figures out of both sums, and never reads a blank as zero", () => {
-    const { hours } = parseOnsHydroCsv(csv(
+  it("leaves out a row without both figures, and never reads a blank as zero", () => {
+    const rows = parseOnsHydroCsv(csv(
       { basin: "XINGU", plant: "BELO MONTE", generation: 500, spill: "" },
       { basin: "XINGU", plant: "BELO MONTE", time: "2026-12-01 01:00:00", generation: "", spill: 20 },
       { basin: "XINGU", plant: "BELO MONTE", time: "2026-12-01 02:00:00", generation: 400, spill: 0 },
     ))["brazil-xingu-hydro"];
-    expect(hours).toEqual([{ utcTimestamp: "2026-12-01T05:00:00.000Z", spillMw: 0, generationMw: 400 }]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ utcTimestamp: "2026-12-01T05:00:00.000Z", spillMw: 0, generationMw: 400 });
   });
 
   it("stops when a column it needs is gone", () => {
@@ -149,6 +150,15 @@ describe("buildBrazilHydroRegions", () => {
     expect(madeira.lastUpdated).toBe("2026-12-23T02:00:00.000Z");
     expect(madeira.generationTotalTWh).toBeCloseTo(0.72, 9);
     expect(curtailmentShare(madeira)).toBeCloseTo(0.1, 9);
+  });
+
+  it("sums a region's plants", () => {
+    const regions = buildBrazilHydroRegions([december(30, (plant) => (plant === "JARI" ? 300 : 100))]);
+    const lowerAmazon = regions["brazil-lower-amazon-hydro"];
+    expect(lowerAmazon.totalTWh).toBeCloseTo(0.4 * 0.72, 9);
+    expect(lowerAmazon.profile[12]).toBeCloseTo(0.4, 9);
+    expect(lowerAmazon.generationTotalTWh).toBeCloseTo(2 * 0.72, 9);
+    expect(lowerAmazon.sourceNote).toMatch(/, 2 plants on the Jari, /);
   });
 
   it("splits Itaipu equally between Brazil and Paraguay", () => {
@@ -247,16 +257,30 @@ describe("buildBrazilHydroRegions", () => {
       }
     });
 
-    it("does not call the hours before a plant joined the file a gap", () => {
-      const files = [december(30, () => 100, (plant, hoursAgo) => plant !== "CALDEIRAO" || hoursAgo < 240)];
-      expect(buildBrazilHydroRegions(files, now)["brazil-lower-amazon-hydro"].sourceStatus).toBe("live");
+    it("counts the hours before a plant's first row in the window, and after its last", () => {
+      for (const published of [(ago: number) => ago < 480, (ago: number) => ago >= 240]) {
+        const files = [december(30, () => 100, (plant, hoursAgo) => plant !== "CALDEIRAO" || published(hoursAgo))];
+        const region = buildBrazilHydroRegions(files, now)["brazil-lower-amazon-hydro"];
+        expect(region.sourceStatus).toBe("degraded");
+        expect(region.sourceNote).toMatch(/for CALDEIRAO, which may hide about 17% of the spill/);
+      }
     });
 
-    it("counts the hours after a plant's last row", () => {
-      const files = [december(30, () => 100, (plant, hoursAgo) => plant !== "CALDEIRAO" || hoursAgo >= 240)];
+    it("does not expect a plant that is out of the whole window", () => {
+      // Its last row is in the files read, but a day before the window starts.
+      const files = [december(32, () => 100, (plant, hoursAgo) => plant !== "CALDEIRAO" || hoursAgo >= 744)];
       const region = buildBrazilHydroRegions(files, now)["brazil-lower-amazon-hydro"];
-      expect(region.sourceStatus).toBe("degraded");
-      expect(region.sourceNote).toMatch(/CALDEIRAO, which may hide about 17% of the spill/);
+      expect(region.sourceStatus).toBe("live");
+      expect(region.sourceNote).toMatch(/, 1 plant on the Jari, /);
+    });
+
+    it("knows a plant by its code when ONS changes its name", () => {
+      const file = december(30, () => 100);
+      file["brazil-xingu-hydro"] = file["brazil-xingu-hydro"].map((hour, i) =>
+        i < 360 ? hour : { ...hour, plant: "UHE BELO MONTE" });
+      const region = buildBrazilHydroRegions([file], now)["brazil-xingu-hydro"];
+      expect(region.sourceStatus).toBe("live");
+      expect(region.sourceNote).toMatch(/, 1 plant on the Xingu/);
     });
   });
 

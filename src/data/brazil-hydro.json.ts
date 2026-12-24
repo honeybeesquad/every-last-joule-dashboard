@@ -35,7 +35,6 @@ const MONTHLY_CSV_URL =
 
 /** ONS stamps and files by Brasília time, which has had no daylight saving since 2019. */
 const ONS_UTC_OFFSET_HOURS = -3;
-const HOUR_MS = 3_600_000;
 const WINDOW_DAYS = 30;
 /**
  * How late ONS may run before it counts as stalled. It adds each day at about
@@ -113,7 +112,7 @@ function groupOf(subsystem: string, basin: string, plant: string): Group {
   return group;
 }
 
-export interface HydroHour {
+interface HydroHour {
   utcTimestamp: string;
   /** Spill the turbines could have used, average MW over the hour. */
   spillMw: number;
@@ -121,17 +120,18 @@ export interface HydroHour {
   generationMw: number;
 }
 
-export interface HydroGroup {
-  /** The plants' sums, hour by hour. */
-  hours: HydroHour[];
-  /** Each plant's own hours, to tell a gap in the file from an hour without spill. */
-  plants: Map<string, HydroHour[]>;
+/** One plant's hour. */
+export interface PlantHour extends HydroHour {
+  /** ONS's number for the plant (`cod_usina`), which a change of name leaves alone. */
+  code: string;
+  plant: string;
 }
 
 const COLUMNS = {
   subsystem: "id_subsistema",
   basin: "nom_bacia",
   plant: "nom_reservatorio",
+  code: "cod_usina",
   time: "din_instante",
   generation: "val_geracao",
   spill: "val_energiavertidaturbinavel",
@@ -148,11 +148,8 @@ function utcHour(local: string): string | null {
 /** Blank is missing, not zero: `Number("")` would make it 0. */
 const megawatts = (cell: string | undefined): number => (cell?.trim() ? Number(cell) : NaN);
 
-/**
- * One monthly file, summed over the plants of each group. A row without both
- * figures is left out of both sums, so they always cover the same plants.
- */
-export function parseOnsHydroCsv(csv: string): Record<Group, HydroGroup> {
+/** One file's rows by region. A row without both figures is left out. */
+export function parseOnsHydroCsv(csv: string): Record<Group, PlantHour[]> {
   const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
   const header = lines[0].split(";");
   const at = Object.fromEntries(
@@ -161,9 +158,7 @@ export function parseOnsHydroCsv(csv: string): Record<Group, HydroGroup> {
   const missing = Object.entries(COLUMNS).filter(([key]) => at[key as keyof typeof COLUMNS] === -1);
   if (missing.length) throw new Error(`ONS hydro CSV is missing ${missing.map(([, column]) => column).join(", ")}`);
 
-  const sums = Object.fromEntries(
-    GROUPS.map((group) => [group, { hours: new Map<string, HydroHour>(), plants: new Map<string, HydroHour[]>() }]),
-  ) as Record<Group, { hours: Map<string, HydroHour>; plants: Map<string, HydroHour[]> }>;
+  const rows = Object.fromEntries(GROUPS.map((group) => [group, [] as PlantHour[]])) as Record<Group, PlantHour[]>;
   const groups = new Map<string, Group>();
   const times = new Map<string, string | null>();
 
@@ -184,26 +179,30 @@ export function parseOnsHydroCsv(csv: string): Record<Group, HydroGroup> {
     let group = groups.get(place);
     if (group === undefined) groups.set(place, (group = groupOf(subsystem, basin, plant)));
 
-    const { hours, plants } = sums[group];
-    const own = { utcTimestamp, spillMw: Math.max(0, spillMw), generationMw: Math.max(0, generationMw) };
-    const plantHours = plants.get(plant);
-    if (plantHours) plantHours.push(own);
-    else plants.set(plant, [own]);
-    let hour = hours.get(utcTimestamp);
-    if (!hour) hours.set(utcTimestamp, (hour = { utcTimestamp, spillMw: 0, generationMw: 0 }));
-    hour.spillMw += own.spillMw;
-    hour.generationMw += own.generationMw;
+    rows[group].push({
+      utcTimestamp,
+      code: cells[at.code],
+      plant,
+      spillMw: Math.max(0, spillMw),
+      generationMw: Math.max(0, generationMw),
+    });
   }
+  return rows;
+}
 
-  return Object.fromEntries(
-    GROUPS.map((group) => [
-      group,
-      {
-        hours: [...sums[group].hours.values()].sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp)),
-        plants: sums[group].plants,
-      },
-    ]),
-  ) as Record<Group, HydroGroup>;
+/** The plants' sums, hour by hour, oldest first. */
+function sumByHour(rows: PlantHour[]): HydroHour[] {
+  const hours = new Map<string, HydroHour>();
+  for (const { utcTimestamp, spillMw, generationMw } of rows) {
+    const hour = hours.get(utcTimestamp);
+    if (hour) {
+      hour.spillMw += spillMw;
+      hour.generationMw += generationMw;
+    } else {
+      hours.set(utcTimestamp, { utcTimestamp, spillMw, generationMw });
+    }
+  }
+  return [...hours.values()].sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
 /**
@@ -221,44 +220,50 @@ export function onsHydroFiles(now: Date): Array<{ url: string; required: boolean
   }));
 }
 
-interface HiddenSpill {
-  /** Of the region's spill, published and hidden together. */
-  share: number;
-  plants: string[];
+interface Coverage {
+  /** Plants with a row in the window. */
+  plants: number;
+  /** Of the region's spill, published and hidden together, what the file's gaps may hide. */
+  hiddenShare: number;
+  /** The plants whose gaps may hide some. */
+  gapsAt: string[];
 }
 
 /**
- * What gaps in the file may hide from a window: the hours a plant has no row
- * for, at that plant's own average spill. Hours before its first row are not a
- * gap, because ONS adds plants to the file (four since September 2025).
+ * How complete a window is. Every plant in it is expected in every hour, and
+ * an hour without a row may hide that plant's own average spill. That goes for
+ * the hours before a plant's first row too, because a plant can join the file
+ * long after it started running. One with no row in the whole window has left
+ * the file and is not expected.
  */
-function hiddenSpill(window: HydroHour[], plants: Map<string, HydroHour[]>): HiddenSpill {
-  const endMs = Date.parse(window[window.length - 1].utcTimestamp);
-  const startMs = endMs - (WINDOW_DAYS * 24 - 1) * HOUR_MS;
-  const megawattHours = (hours: HydroHour[]): number => hours.reduce((sum, hour) => sum + hour.spillMw, 0);
+function coverage(rows: PlantHour[]): Coverage {
+  const plants = new Map<string, { plant: string; hours: number; spillMwh: number }>();
+  for (const { code, plant, spillMw } of rows) {
+    const { hours, spillMwh } = plants.get(code) ?? { hours: 0, spillMwh: 0 };
+    plants.set(code, { plant, hours: hours + 1, spillMwh: spillMwh + spillMw });
+  }
+  let publishedMwh = 0;
   let hiddenMwh = 0;
-  const names: string[] = [];
-  for (const [plant, hours] of plants) {
-    const times = hours.map((hour) => Date.parse(hour.utcTimestamp));
-    const fromMs = Math.max(startMs, times.reduce((a, b) => Math.min(a, b)));
-    const missing = (endMs - fromMs) / HOUR_MS + 1 - times.filter((ms) => ms >= fromMs).length;
-    const mwh = missing * (megawattHours(hours) / hours.length);
-    if (mwh > 0) {
-      hiddenMwh += mwh;
-      names.push(plant);
+  const gapsAt: string[] = [];
+  for (const { plant, hours, spillMwh } of plants.values()) {
+    publishedMwh += spillMwh;
+    const mayHideMwh = (WINDOW_DAYS * 24 - hours) * (spillMwh / hours);
+    if (mayHideMwh > 0) {
+      hiddenMwh += mayHideMwh;
+      gapsAt.push(plant);
     }
   }
-  return { share: hiddenMwh > 0 ? hiddenMwh / (hiddenMwh + megawattHours(window)) : 0, plants: names };
+  return { plants: plants.size, hiddenShare: hiddenMwh > 0 ? hiddenMwh / (publishedMwh + hiddenMwh) : 0, gapsAt };
 }
 
-const hiddenSpillNote = ({ share, plants }: HiddenSpill): string =>
-  `The ONS file has hours missing for ${plants.length > 3 ? `${plants.length} plants` : plants.join(", ")}, ` +
-  `which may hide about ${Math.round(share * 100)}% of the spill. They are not filled in.`;
+const gapNote = ({ hiddenShare, gapsAt }: Coverage): string =>
+  `The ONS file has hours missing for ${gapsAt.length > 3 ? `${gapsAt.length} plants` : gapsAt.join(", ")}, ` +
+  `which may hide about ${Math.round(hiddenShare * 100)}% of the spill. They are not filled in.`;
 
 function toRegion(
   regionId: BrazilHydroRegionId,
   hours: HydroHour[],
-  hidden: HiddenSpill,
+  covered: Coverage,
   share: number,
   sourceNote: string,
   now: Date,
@@ -270,7 +275,7 @@ function toRegion(
   const totalTWh = totalTWh30d(spill);
   const newestHour = hours[hours.length - 1].utcTimestamp;
   const onTime = relayFreshness(newestHour, now, PUBLICATION_LAG_DAYS) === "live";
-  const complete = hidden.share <= MAX_HIDDEN_SHARE;
+  const complete = covered.hiddenShare <= MAX_HIDDEN_SHARE;
   return {
     regionId,
     profile: timeOfDayAverageGW(spill),
@@ -280,7 +285,7 @@ function toRegion(
     lastUpdated: newestHour,
     // A file that has stopped growing still downloads, so then the age shown is the data's.
     lastSuccessAt: onTime ? now.toISOString() : newestHour,
-    sourceNote: complete ? sourceNote : `${sourceNote} ${hiddenSpillNote(hidden)}`,
+    sourceNote: complete ? sourceNote : `${sourceNote} ${gapNote(covered)}`,
     sourceStatus: onTime && complete ? "live" : "degraded",
     wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
     generationProfile: timeOfDayAverageGW(generation),
@@ -305,7 +310,7 @@ function keepLastGood(
   const record = lastGood[regionId];
   if (!record) throw new Error(`ONS hydro: ${regionId} ${reason}, and has no last-good record`);
   console.warn(`brazil-hydro: ${regionId} ${reason}; keeping its last-good record`);
-  const ageHours = (now.getTime() - Date.parse(record.lastSuccessAt)) / HOUR_MS;
+  const ageHours = (now.getTime() - Date.parse(record.lastSuccessAt)) / 3_600_000;
   const recent = record.sourceStatus !== "degraded" && ageHours <= DEFAULT_STALENESS_THRESHOLD_HOURS;
   return { ...record, sourceStatus: recent ? "cached" : "degraded" };
 }
@@ -326,38 +331,37 @@ function keepLastGood(
  *   since 2018 is 0.10 TWh, August 2020), so that is a feed writing zeros.
  */
 export function buildBrazilHydroRegions(
-  files: Array<Record<Group, HydroGroup>>,
+  files: Array<Record<Group, PlantHour[]>>,
   now = new Date(),
   lastGood: Record<string, RegionData> = {},
 ): Record<BrazilHydroRegionId, RegionData> {
   const windows = Object.fromEntries(
-    GROUPS.map((group) => [group, trailingDays(files.flatMap((file) => file[group].hours), WINDOW_DAYS)]),
-  ) as Record<Group, HydroHour[]>;
-  const plants = Object.fromEntries(GROUPS.map((group) => [group, mergePlants(files, group)])) as Record<
-    Group,
-    Map<string, HydroHour[]>
-  >;
+    GROUPS.map((group) => {
+      const rows = trailingDays(files.flatMap((file) => file[group]), WINDOW_DAYS);
+      return [group, { hours: sumByHour(rows), covered: coverage(rows) }];
+    }),
+  ) as Record<Group, { hours: HydroHour[]; covered: Coverage }>;
 
-  const absent = GROUPS.filter((group) => windows[group].length === 0);
+  const absent = GROUPS.filter((group) => windows[group].hours.length === 0);
   if (absent.length) throw new Error(`ONS hydro: no rows for ${absent.join(", ")}, so ONS may have renamed a basin or plant`);
-  if (GROUPS.every((group) => windows[group].length < MIN_HOURS)) {
+  if (GROUPS.every((group) => windows[group].hours.length < MIN_HOURS)) {
     throw new Error(`ONS hydro: every region has under ${MIN_HOURS} hours in the last ${WINDOW_DAYS} days`);
   }
-  if (GROUPS.every((group) => windows[group].every((hour) => hour.spillMw === 0))) {
+  if (GROUPS.every((group) => windows[group].hours.every((hour) => hour.spillMw === 0))) {
     throw new Error(`ONS hydro: no spill at any plant in ${WINDOW_DAYS} days, which has not happened since 2018`);
   }
 
   const region = (id: BrazilHydroRegionId, group: Group, share: number, note: string): RegionData => {
-    const hours = windows[group];
+    const { hours, covered } = windows[group];
     if (hours.length < MIN_HOURS) {
       return keepLastGood(id, lastGood, `has ${hours.length} hours in ${WINDOW_DAYS} days, needs ${MIN_HOURS}`, now);
     }
-    return toRegion(id, hours, hiddenSpill(hours, plants[group]), share, note, now);
+    return toRegion(id, hours, covered, share, note, now);
   };
 
   const out = {} as Record<BrazilHydroRegionId, RegionData>;
   for (const id of BASIN_REGION_IDS) {
-    const count = plants[id].size;
+    const count = windows[id].covered.plants;
     out[id] = region(
       id, id, 1,
       `${MEASURE}, ${count} ${count === 1 ? "plant" : "plants"} on the ${BASINS[id].rivers}. ` +
@@ -373,14 +377,6 @@ export function buildBrazilHydroRegions(
   return out;
 }
 
-function mergePlants(files: Array<Record<Group, HydroGroup>>, group: Group): Map<string, HydroHour[]> {
-  const merged = new Map<string, HydroHour[]>();
-  for (const file of files) {
-    for (const [plant, hours] of file[group].plants) merged.set(plant, [...(merged.get(plant) ?? []), ...hours]);
-  }
-  return merged;
-}
-
 /** Empty when there is no readable snapshot; a region that needs one then stops the loader. */
 function readLastGood(): Record<string, RegionData> {
   try {
@@ -392,7 +388,7 @@ function readLastGood(): Record<string, RegionData> {
 
 const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
   const now = new Date();
-  const files: Array<Record<Group, HydroGroup>> = [];
+  const files: Array<Record<Group, PlantHour[]>> = [];
   for (const { url, required } of onsHydroFiles(now)) {
     let csv: string;
     try {
