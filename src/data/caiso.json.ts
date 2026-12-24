@@ -2,7 +2,7 @@ import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { adaptCachedAggregateToPerFuel, fetchEia } from "../lib/eia-iso.js";
+import { adaptCachedAggregateToPerFuel, eiaHourStartUtc, fetchEia } from "../lib/eia-iso.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
@@ -26,7 +26,7 @@ interface EIAResponse {
 
 function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
   return raw.response.data.map((r) => ({
-    utcTimestamp: `${r.period}:00:00Z`,
+    utcTimestamp: eiaHourStartUtc(r.period),
     mw: Math.max(0, Number(r.value) * rate),
   }));
 }

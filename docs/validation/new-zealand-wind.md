@@ -8,8 +8,8 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** NZL
 - **Tier:** live
 - **Kind:** wind
-- **Source:** EMI DispatchNodalPricesAndVolumes ≤$0/MWh nodal price signal (Turitea, Te Apiti)
-- **Source URL:** [https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/NodalPricesAndVolumes](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/NodalPricesAndVolumes)
+- **Source:** EMI Generation_MD half-hourly wind output × 1.3% curtailment proxy (an assumed rate, not a measured volume)
+- **Source URL:** [https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/Generation/Generation_MD](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/Generation/Generation_MD)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
 

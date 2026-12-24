@@ -82,8 +82,10 @@ export function parseOntarioXml(xml: string): OntarioParsed {
       if (!Number.isFinite(hour) || !Number.isFinite(energyMw)) continue;
       if (hour < 1 || hour > 24) continue;
 
+      // Hour 1 is 00:00-01:00 Eastern Standard Time. The IESO keeps EST all
+      // year, so the offset is UTC-5 in summer too.
       const utcTimestamp = new Date(
-        `${reportDate}T${String(hour - 1).padStart(2, "0")}:00:00Z`,
+        `${reportDate}T${String(hour - 1).padStart(2, "0")}:00:00-05:00`,
       ).toISOString();
       const curtailedMw = Math.max(0, energyMw) * rate;
       totals.set(utcTimestamp, (totals.get(utcTimestamp) ?? 0) + curtailedMw);

@@ -12,18 +12,48 @@ const BASE_URL = "https://emidatasets.blob.core.windows.net/publicdata/Datasets/
 const CURTAILMENT_RATE = 0.013;
 const FUEL_CODES = new Set(["Wind", "Solar", "Geo", "WIND", "SOLAR", "GEO"]);
 
+const nzClockHour = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Pacific/Auckland",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+const nzMidnights = new Map<number, number>();
+
+/**
+ * The UTC instant of midnight in New Zealand on a calendar date. 12:00 UTC the
+ * day before is 00:00 on standard time and 01:00 on daylight time, and both
+ * clock changes come later in the day (02:00 or 03:00), so the clock hour then
+ * is how far midnight lies behind.
+ */
+function nzMidnightUtcMs(year: number, month: number, day: number): number {
+  const standardMidnight = Date.UTC(year, month - 1, day) - 12 * 3_600_000;
+  let midnight = nzMidnights.get(standardMidnight);
+  if (midnight === undefined) {
+    midnight = standardMidnight - Number(nzClockHour.format(standardMidnight)) * 3_600_000;
+    nzMidnights.set(standardMidnight, midnight);
+  }
+  return midnight;
+}
+
+/**
+ * Start of an EMI trading period, in UTC. Periods are half-hours counted from
+ * local midnight, so a day has 46 or 50 of them when the clocks change.
+ */
 export function nzTradingPeriodUtc(tradingDate: string, tp: number): string | null {
   const match = tradingDate.match(/^(\d{4})-(\d{2})-(\d{2})$/) ?? tradingDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!match) return null;
   const y = match[1].length === 4 ? Number(match[1]) : Number(match[3]);
   const m = match[1].length === 4 ? Number(match[2]) : Number(match[2]);
   const d = match[1].length === 4 ? Number(match[3]) : Number(match[1]);
-  const minutes = (tp - 1) * 30;
-  return new Date(Date.UTC(y, m - 1, d, 0, minutes - 12 * 60, 0)).toISOString();
+  return new Date(nzMidnightUtcMs(y, m, d) + (tp - 1) * 30 * 60_000).toISOString();
 }
 
 export interface NzParsed {
   points: CurtailmentPoint[];
+  /** One point per hour in `points` for each fuel, zero where it did not generate. */
+  windPoints: CurtailmentPoint[];
+  solarPoints: CurtailmentPoint[];
+  geoPoints: CurtailmentPoint[];
   /** Per-fuel aggregated curtailment MW over the 30-day window. */
   windMwTotal: number;
   solarMwTotal: number;
@@ -60,7 +90,7 @@ export function parseEmiGenerationCsv(csv: string): NzParsed {
     }
   }
 
-  function halfHoursToPoints(map: Map<string, number>): CurtailmentPoint[] {
+  function halfHoursToHours(map: Map<string, number>): Map<string, number> {
     const hours = new Map<string, number>();
     for (const [ts, kwh] of map) {
       const d = new Date(ts);
@@ -69,25 +99,31 @@ export function parseEmiGenerationCsv(csv: string): NzParsed {
       const curtailMw = (kwh / 1000) * CURTAILMENT_RATE;
       hours.set(hour, (hours.get(hour) ?? 0) + curtailMw);
     }
-    return Array.from(hours.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw }));
+    return hours;
   }
 
-  const windPoints = halfHoursToPoints(halfHoursWind);
-  const solarPoints = halfHoursToPoints(halfHoursSolar);
-  const geoPoints = halfHoursToPoints(halfHoursGeo);
+  const wind = halfHoursToHours(halfHoursWind);
+  const solar = halfHoursToHours(halfHoursSolar);
+  const geo = halfHoursToHours(halfHoursGeo);
+  const hours = Array.from(new Set([...wind.keys(), ...solar.keys(), ...geo.keys()])).sort();
+  // Every fuel gets a point for every hour, so an hour with no sun counts as
+  // zero in the average instead of dropping out of it.
+  const toPoints = (...fuels: Map<string, number>[]): CurtailmentPoint[] =>
+    hours.map((utcTimestamp) => ({
+      utcTimestamp,
+      mw: fuels.reduce((sum, fuel) => sum + (fuel.get(utcTimestamp) ?? 0), 0),
+    }));
 
-  // Combined for backward compat
-  const combined = new Map<string, number>();
-  for (const p of [...windPoints, ...solarPoints, ...geoPoints])
-    combined.set(p.utcTimestamp, (combined.get(p.utcTimestamp) ?? 0) + p.mw);
-  const points = Array.from(combined.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw }));
+  const windPoints = toPoints(wind);
+  const solarPoints = toPoints(solar);
+  const geoPoints = toPoints(geo);
+  const points = toPoints(wind, solar, geo);
 
   return {
     points,
+    windPoints,
+    solarPoints,
+    geoPoints,
     windMwTotal: windPoints.reduce((s, p) => s + p.mw, 0),
     solarMwTotal: solarPoints.reduce((s, p) => s + p.mw, 0),
     geoMwTotal: geoPoints.reduce((s, p) => s + p.mw, 0),
@@ -95,7 +131,7 @@ export function parseEmiGenerationCsv(csv: string): NzParsed {
 }
 
 export function buildNewZealandPerFuelData(parsed: NzParsed): { wind: RegionData; solar: RegionData; geo: RegionData } {
-  const { points, windMwTotal, solarMwTotal, geoMwTotal } = parsed;
+  const { points, windPoints, solarPoints, geoPoints, windMwTotal, solarMwTotal, geoMwTotal } = parsed;
   const denom = windMwTotal + solarMwTotal + geoMwTotal;
   const fuelShare = denom > 0
     ? { wind: windMwTotal / denom, solar: solarMwTotal / denom, hydro: geoMwTotal / denom }
@@ -106,21 +142,6 @@ export function buildNewZealandPerFuelData(parsed: NzParsed): { wind: RegionData
     ? `NZ EMI Generation_MD wind+solar+geothermal × 1.3% curtailment proxy (observed 30d split: wind ${(fuelShare.wind * 100).toFixed(0)}% / solar ${(fuelShare.solar * 100).toFixed(0)}% / geothermal ${((fuelShare.hydro ?? 0) * 100).toFixed(0)}%)`
     : "NZ EMI Generation_MD wind+solar+geothermal CSV × 1.3% calibrated curtailment proxy";
 
-  function makePerFuelPoints(fuelMwFraction: number): CurtailmentPoint[] {
-    return points.map(p => ({ ...p, mw: p.mw * fuelMwFraction }));
-  }
-
-  const totalMw = windMwTotal + solarMwTotal + geoMwTotal;
-  const windFrac = totalMw > 0 ? windMwTotal / totalMw : 0;
-  const solarFrac = totalMw > 0 ? solarMwTotal / totalMw : 0;
-  const geoFrac = totalMw > 0 ? geoMwTotal / totalMw : 0;
-
-  // Reconstruct per-fuel point lists from fractions applied to combined profile
-  // (simpler than storing separately in parseEmiGenerationCsv)
-  const windPts = makePerFuelPoints(windFrac);
-  const solarPts = makePerFuelPoints(solarFrac);
-  const geoPts = makePerFuelPoints(geoFrac);
-
   // Per-fuel regions deliberately do NOT carry the country-level fuelShare:
   // each region's totalTWh is already the per-fuel slice, and attaching the
   // shared mix would make dominantFuel(region) collapse all three regions
@@ -130,30 +151,30 @@ export function buildNewZealandPerFuelData(parsed: NzParsed): { wind: RegionData
   return {
     wind: {
       regionId: "new-zealand-wind",
-      profile: timeOfDayAverageGW(windPts),
-      latestProfile: latestCompleteUtcDayProfileGW(windPts),
-      totalTWh: totalTWh30d(windPts),
-      peakGW: peakGW(windPts),
+      profile: timeOfDayAverageGW(windPoints),
+      latestProfile: latestCompleteUtcDayProfileGW(windPoints),
+      totalTWh: totalTWh30d(windPoints),
+      peakGW: peakGW(windPoints),
       lastUpdated,
       lastSuccessAt: lastUpdated,
       sourceNote: noteBase + " — wind share",
     },
     solar: {
       regionId: "new-zealand-solar",
-      profile: timeOfDayAverageGW(solarPts),
-      latestProfile: latestCompleteUtcDayProfileGW(solarPts),
-      totalTWh: totalTWh30d(solarPts),
-      peakGW: peakGW(solarPts),
+      profile: timeOfDayAverageGW(solarPoints),
+      latestProfile: latestCompleteUtcDayProfileGW(solarPoints),
+      totalTWh: totalTWh30d(solarPoints),
+      peakGW: peakGW(solarPoints),
       lastUpdated,
       lastSuccessAt: lastUpdated,
       sourceNote: noteBase + " — solar share",
     },
     geo: {
       regionId: "new-zealand-geo",
-      profile: timeOfDayAverageGW(geoPts),
-      latestProfile: latestCompleteUtcDayProfileGW(geoPts),
-      totalTWh: totalTWh30d(geoPts),
-      peakGW: peakGW(geoPts),
+      profile: timeOfDayAverageGW(geoPoints),
+      latestProfile: latestCompleteUtcDayProfileGW(geoPoints),
+      totalTWh: totalTWh30d(geoPoints),
+      peakGW: peakGW(geoPoints),
       lastUpdated,
       lastSuccessAt: lastUpdated,
       sourceNote: noteBase + " — geothermal share",
@@ -197,30 +218,31 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData; geo: Region
   const months = Array.from({ length: LOOKBACK }, (_, i) =>
     new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)),
   );
-  const allPoints: CurtailmentPoint[] = [];
-  let windMwTotal = 0;
-  let solarMwTotal = 0;
-  let geoMwTotal = 0;
-  let monthsFetched = 0;
+  const fetched: NzParsed[] = [];
   for (const date of months) {
-    if (monthsFetched >= 2) break;  // two months of data is enough for 30d window
+    if (fetched.length >= 2) break;  // two months of data is enough for 30d window
     const key = monthKey(date);
     try {
-      const parsed = parseEmiGenerationCsv(await fetchText(`${BASE_URL}/${key}_Generation_MD.csv`, { timeoutMs: 60000, retries: 1 }));
-      allPoints.push(...parsed.points);
-      windMwTotal += parsed.windMwTotal;
-      solarMwTotal += parsed.solarMwTotal;
-      geoMwTotal += parsed.geoMwTotal;
-      monthsFetched++;
+      fetched.push(parseEmiGenerationCsv(await fetchText(`${BASE_URL}/${key}_Generation_MD.csv`, { timeoutMs: 60000, retries: 1 })));
     } catch (err) {
       console.warn(`nz emi month skipped ${key}: ${(err as Error).message}`);
     }
   }
-  if (!allPoints.length) throw new Error("NZ EMI returned no usable Generation_MD rows");
-  if (solarMwTotal === 0) throw new Error("NZ EMI returned no solar generation points");
-  if (windMwTotal === 0) throw new Error("NZ EMI returned no wind generation points");
-  if (geoMwTotal === 0) throw new Error("NZ EMI returned no geothermal generation points");
-  return buildNewZealandPerFuelData({ points: allPoints, windMwTotal, solarMwTotal, geoMwTotal });
+  fetched.reverse(); // oldest month first, so the last point is the newest hour
+  const parsed: NzParsed = {
+    points: fetched.flatMap((p) => p.points),
+    windPoints: fetched.flatMap((p) => p.windPoints),
+    solarPoints: fetched.flatMap((p) => p.solarPoints),
+    geoPoints: fetched.flatMap((p) => p.geoPoints),
+    windMwTotal: fetched.reduce((sum, p) => sum + p.windMwTotal, 0),
+    solarMwTotal: fetched.reduce((sum, p) => sum + p.solarMwTotal, 0),
+    geoMwTotal: fetched.reduce((sum, p) => sum + p.geoMwTotal, 0),
+  };
+  if (!parsed.points.length) throw new Error("NZ EMI returned no usable Generation_MD rows");
+  if (parsed.solarMwTotal === 0) throw new Error("NZ EMI returned no solar generation points");
+  if (parsed.windMwTotal === 0) throw new Error("NZ EMI returned no wind generation points");
+  if (parsed.geoMwTotal === 0) throw new Error("NZ EMI returned no geothermal generation points");
+  return buildNewZealandPerFuelData(parsed);
 };
 
 function adaptCachedNzToPerFuel(

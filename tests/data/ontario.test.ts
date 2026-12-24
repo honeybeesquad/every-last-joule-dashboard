@@ -38,4 +38,20 @@ describe("ontario parser (IESO proxy)", () => {
         6,
       );
   });
+
+  it("reads the report's hours as Eastern Standard Time, in summer too", () => {
+    // The fixture holds hours 1 to 19 of 22 April 2026, when clocks in Ontario
+    // show daylight time.
+    const { windPoints, solarPoints } = parseOntarioXml(fixture);
+    expect(windPoints[0].utcTimestamp).toBe("2026-04-22T05:00:00.000Z");
+    expect(windPoints.at(-1)!.utcTimestamp).toBe("2026-04-22T23:00:00.000Z");
+    // Solar noon in southern Ontario (80 to 83° W) is 17:20 to 17:30 UTC.
+    const solarMw = solarPoints.reduce((sum, point) => sum + point.mw, 0);
+    const centre = solarPoints.reduce(
+      (sum, point) => sum + point.mw * (new Date(point.utcTimestamp).getUTCHours() + 0.5),
+      0,
+    ) / solarMw;
+    expect(centre).toBeGreaterThan(17);
+    expect(centre).toBeLessThan(18);
+  });
 });
