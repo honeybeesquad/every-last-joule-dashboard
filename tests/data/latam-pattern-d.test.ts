@@ -40,7 +40,9 @@ const NEW_LATAM_IDS = [
  * tso-grid-markers when their anchors came to at least the country's recorded
  * solar generation (2026-09-29). guatemala then moved to the AMM generation
  * loader (2026-11-18), still with waste unpublished. french-guiana moved to
- * the EDF SEI generation loader (2026-11-18), waste unpublished.
+ * the EDF SEI generation loader (2026-11-18), waste unpublished. barbados became
+ * a marker on 2026-12-24: its anchor was half its recorded solar generation and
+ * cited no curtailment figure.
  */
 const MARKER_IDS = new Set(TSO_GRID_MARKERS.map((m) => m.id));
 /** Dropped anchors now served by an operator generation loader, waste unpublished. */
@@ -139,8 +141,9 @@ describe("Phase-2.7 Pattern-D Latin-America bulk-add", () => {
     }
   });
 
-  it("aggregate annual anchor across the remaining static LatAm rows is ~0.7 TWh", () => {
-    // 0.3+0.2+0.1+0.003+0.05+0.1+0.05 ≈ 0.703 TWh.
+  it("aggregate annual anchor across the remaining static LatAm rows is ~0.65 TWh", () => {
+    // costa-rica 0.3 + panama 0.2 + cuba 0.1 + jamaica 0.003 + ecuador 0.05 ≈ 0.653 TWh.
+    // 2026-12-24: barbados 0.05 dropped, waste unpublished (was ≈ 0.703 TWh).
     // 2026-11-18: bolivia 0.1 IRENA-derived static dropped with its move to
     // the CNDC generation loader, waste unpublished (was ≈ 0.803 TWh).
     // 2026-11-18: el-salvador 0.2 IRENA-derived static dropped with its move to
@@ -156,8 +159,8 @@ describe("Phase-2.7 Pattern-D Latin-America bulk-add", () => {
       if (NOT_STATIC.has(id)) continue;
       annualSum += statics[id].totalTWh * (365 / 30);
     }
-    expect(annualSum).toBeGreaterThan(0.65);
-    expect(annualSum).toBeLessThan(0.75);
+    expect(annualSum).toBeGreaterThan(0.6);
+    expect(annualSum).toBeLessThan(0.7);
   });
 
   it("the three anchors dropped on 2026-09-29 are markers or generation loaders, not statics", () => {

@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import { buildEgyptData } from "../../src/data/egypt.json";
 import { buildHondurasData } from "../../src/data/honduras.json";
 import { buildIndonesiaData } from "../../src/data/indonesia.json";
-import { buildIranData } from "../../src/data/iran.json";
 import { buildIraqMainlandData } from "../../src/data/iraq-mainland.json";
 import { buildKurdistanData } from "../../src/data/kurdistan.json";
 import { buildMalaysiaData } from "../../src/data/malaysia.json";
@@ -43,7 +42,6 @@ const modelled: [string, () => Promise<RegionData>][] = [
   ["egypt", buildEgyptData],
   ["honduras", buildHondurasData],
   ["indonesia", buildIndonesiaData],
-  ["iran", buildIranData],
   ["iraq-mainland", buildIraqMainlandData],
   ["kurdistan", buildKurdistanData],
   ["malaysia", buildMalaysiaData],

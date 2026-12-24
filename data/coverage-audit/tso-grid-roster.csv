@@ -95,7 +95,7 @@ Sweden North,SWE,wind,live-tso,,legacy-unspecified,sweden-north,Existing live wa
 Sweden South Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-south-wind,Existing live waste or Path-B generation×rate.
 Sweden South Solar,SWE,solar,live-tso,,legacy-unspecified,sweden-south-solar,Existing live waste or Path-B generation×rate.
 Ukraine,UKR,solar,not-collecting,statics,unpublished,ukraine,Country/T3 stub — Ember/IRENA is not TSO collection.
-Ukraine Wind,UKR,wind,not-collecting,statics,unpublished,ukraine-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Ukraine Wind,UKR,wind,no-public-series,tso-grid-markers,unpublished,ukraine-wind,Grid present; no public ops series wired.
 Hungary Wind,HUN,wind,live-tso,,legacy-unspecified,hungary-wind,Existing live waste or Path-B generation×rate.
 Hungary Solar,HUN,solar,live-tso,,legacy-unspecified,hungary-solar,Existing live waste or Path-B generation×rate.
 Czech Republic Wind,CZE,wind,live-tso,,legacy-unspecified,czech-republic-wind,Existing live waste or Path-B generation×rate.
@@ -249,7 +249,7 @@ Uruguay,URY,wind,live-tso,,legacy-unspecified,uruguay,Existing live waste or Pat
 Paraguay,PRY,hydro,live-tso,brazil-hydro,measured,paraguay,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Colombia,COL,hydro,live-tso,,legacy-unspecified,colombia,Existing live waste or Path-B generation×rate.
 Colombia Wind,COL,wind,no-public-series,tso-grid-markers,unpublished,colombia-wind,Grid present; no public ops series wired.
-Colombia Solar,COL,solar,not-collecting,statics,unpublished,colombia-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
+Colombia Solar,COL,solar,no-public-series,tso-grid-markers,unpublished,colombia-solar,Grid present; no public ops series wired.
 Mexico Solar,MEX,solar,relay-tso,mexico,unpublished,mexico-solar,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
 Mexico Wind,MEX,wind,relay-tso,mexico,unpublished,mexico-wind,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
 Chubu (Japan),JPN,solar,live-tso,,legacy-unspecified,japan-chubu,Existing live waste or Path-B generation×rate.
@@ -292,26 +292,26 @@ Egypt,EGY,solar,not-collecting,statics,unpublished,egypt,Country/T3 stub — Emb
 Morocco,MAR,mixed,not-collecting,statics,unpublished,morocco,Country/T3 stub — Ember/IRENA is not TSO collection.
 Namibia,NAM,solar,not-collecting,statics,unpublished,namibia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Kazakhstan,KAZ,wind,not-collecting,statics,unpublished,kazakhstan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Mongolia,MNG,wind,not-collecting,statics,unpublished,mongolia,Country/T3 stub — Ember/IRENA is not TSO collection.
+Mongolia,MNG,wind,no-public-series,tso-grid-markers,unpublished,mongolia,Grid present; no public ops series wired.
 Albania,ALB,solar,live-tso,entsoe,unpublished,albania,ENTSO-E A75 generation; waste unpublished.
 Georgia,GEO,mixed,not-collecting,statics,unpublished,georgia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Armenia,ARM,solar,not-collecting,statics,unpublished,armenia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Azerbaijan,AZE,mixed,not-collecting,statics,unpublished,azerbaijan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Uzbekistan,UZB,solar,not-collecting,statics,unpublished,uzbekistan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Afghanistan,AFG,solar,not-collecting,statics,unpublished,afghanistan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Bahrain,BHR,solar,not-collecting,statics,unpublished,bahrain,Country/T3 stub — Ember/IRENA is not TSO collection.
-Belarus Wind,BLR,wind,not-collecting,statics,unpublished,belarus-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Afghanistan,AFG,solar,no-public-series,tso-grid-markers,unpublished,afghanistan,Grid present; no public ops series wired.
+Bahrain,BHR,solar,no-public-series,tso-grid-markers,unpublished,bahrain,Grid present; no public ops series wired.
+Belarus Wind,BLR,wind,no-public-series,tso-grid-markers,unpublished,belarus-wind,Grid present; no public ops series wired.
 Belarus Solar,BLR,solar,not-collecting,statics,unpublished,belarus-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Brunei,BRN,solar,not-collecting,statics,unpublished,brunei,Country/T3 stub — Ember/IRENA is not TSO collection.
+Brunei,BRN,solar,no-public-series,tso-grid-markers,unpublished,brunei,Grid present; no public ops series wired.
 Haiti,HTI,solar,not-collecting,statics,unpublished,haiti,Country/T3 stub — Ember/IRENA is not TSO collection.
 Kyrgyzstan,KGZ,hydro,not-collecting,statics,unpublished,kyrgyzstan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Lebanon,LBN,solar,not-collecting,statics,unpublished,lebanon,Country/T3 stub — Ember/IRENA is not TSO collection.
 Libya,LBY,solar,no-public-series,tso-grid-markers,unpublished,libya,Grid present; no public ops series wired.
-Mali,MLI,solar,not-collecting,statics,unpublished,mali,Country/T3 stub — Ember/IRENA is not TSO collection.
+Mali,MLI,solar,no-public-series,tso-grid-markers,unpublished,mali,Grid present; no public ops series wired.
 Niger,NER,solar,no-public-series,tso-grid-markers,unpublished,niger,Grid present; no public ops series wired.
-North Korea,PRK,solar,not-collecting,statics,unpublished,north-korea,Country/T3 stub — Ember/IRENA is not TSO collection.
+North Korea,PRK,solar,no-public-series,tso-grid-markers,unpublished,north-korea,Grid present; no public ops series wired.
 Singapore,SGP,solar,not-collecting,statics,unpublished,singapore,Country/T3 stub — Ember/IRENA is not TSO collection.
-Syria,SYR,solar,not-collecting,statics,unpublished,syria,Country/T3 stub — Ember/IRENA is not TSO collection.
+Syria,SYR,solar,no-public-series,tso-grid-markers,unpublished,syria,Grid present; no public ops series wired.
 Tajikistan,TJK,hydro,not-collecting,statics,unpublished,tajikistan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Turkmenistan,TKM,solar,not-collecting,statics,unpublished,turkmenistan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Yemen,YEM,solar,not-collecting,statics,unpublished,yemen,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -331,34 +331,34 @@ Lesotho,LSO,hydro,not-collecting,statics,unpublished,lesotho,Country/T3 stub —
 Liberia,LBR,hydro,not-collecting,statics,unpublished,liberia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Maldives,MDV,solar,not-collecting,statics,unpublished,maldives,Country/T3 stub — Ember/IRENA is not TSO collection.
 Papua New Guinea,PNG,hydro,not-collecting,statics,unpublished,papua-new-guinea,Country/T3 stub — Ember/IRENA is not TSO collection.
-Solomon Islands,SLB,solar,not-collecting,statics,unpublished,solomon-islands,Country/T3 stub — Ember/IRENA is not TSO collection.
+Solomon Islands,SLB,solar,no-public-series,tso-grid-markers,unpublished,solomon-islands,Grid present; no public ops series wired.
 Sierra Leone,SLE,hydro,not-collecting,statics,unpublished,sierra-leone,Country/T3 stub — Ember/IRENA is not TSO collection.
-Somalia,SOM,solar,not-collecting,statics,unpublished,somalia,Country/T3 stub — Ember/IRENA is not TSO collection.
+Somalia,SOM,solar,no-public-series,tso-grid-markers,unpublished,somalia,Grid present; no public ops series wired.
 South Sudan,SSD,solar,no-public-series,tso-grid-markers,unpublished,south-sudan,Grid present; no public ops series wired.
 São Tomé & Príncipe,STP,solar,not-collecting,statics,unpublished,sao-tome,Country/T3 stub — Ember/IRENA is not TSO collection.
 Seychelles,SYC,solar,not-collecting,statics,unpublished,seychelles,Country/T3 stub — Ember/IRENA is not TSO collection.
 Chad,TCD,solar,not-collecting,statics,unpublished,chad,Country/T3 stub — Ember/IRENA is not TSO collection.
 Timor-Leste,TLS,solar,not-collecting,statics,unpublished,east-timor,Country/T3 stub — Ember/IRENA is not TSO collection.
-Vanuatu,VUT,solar,not-collecting,statics,unpublished,vanuatu,Country/T3 stub — Ember/IRENA is not TSO collection.
-Samoa,WSM,solar,not-collecting,statics,unpublished,samoa,Country/T3 stub — Ember/IRENA is not TSO collection.
+Vanuatu,VUT,solar,no-public-series,tso-grid-markers,unpublished,vanuatu,Grid present; no public ops series wired.
+Samoa,WSM,solar,no-public-series,tso-grid-markers,unpublished,samoa,Grid present; no public ops series wired.
 Andorra,AND,hydro,not-collecting,statics,unpublished,andorra,Country/T3 stub — Ember/IRENA is not TSO collection.
 Liechtenstein,LIE,hydro,not-collecting,statics,unpublished,liechtenstein,Country/T3 stub — Ember/IRENA is not TSO collection.
 Monaco,MCO,solar,not-collecting,statics,unpublished,monaco,Country/T3 stub — Ember/IRENA is not TSO collection.
 San Marino,SMR,solar,not-collecting,statics,unpublished,san-marino,Country/T3 stub — Ember/IRENA is not TSO collection.
 Antigua & Barbuda,ATG,solar,not-collecting,statics,unpublished,antigua-and-barbuda,Country/T3 stub — Ember/IRENA is not TSO collection.
-Bahamas,BHS,solar,not-collecting,statics,unpublished,bahamas,Country/T3 stub — Ember/IRENA is not TSO collection.
+Bahamas,BHS,solar,no-public-series,tso-grid-markers,unpublished,bahamas,Grid present; no public ops series wired.
 Belize,BLZ,hydro,not-collecting,statics,unpublished,belize,Country/T3 stub — Ember/IRENA is not TSO collection.
 Dominica,DMA,solar,not-collecting,statics,unpublished,dominica,Country/T3 stub — Ember/IRENA is not TSO collection.
 Grenada,GRD,solar,not-collecting,statics,unpublished,grenada,Country/T3 stub — Ember/IRENA is not TSO collection.
-St Kitts & Nevis,KNA,solar,not-collecting,statics,unpublished,st-kitts-and-nevis,Country/T3 stub — Ember/IRENA is not TSO collection.
-St Lucia,LCA,solar,not-collecting,statics,unpublished,st-lucia,Country/T3 stub — Ember/IRENA is not TSO collection.
+St Kitts & Nevis,KNA,solar,no-public-series,tso-grid-markers,unpublished,st-kitts-and-nevis,Grid present; no public ops series wired.
+St Lucia,LCA,solar,no-public-series,tso-grid-markers,unpublished,st-lucia,Grid present; no public ops series wired.
 St Vincent,VCT,solar,not-collecting,statics,unpublished,st-vincent,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kiribati,KIR,solar,not-collecting,statics,unpublished,kiribati,Country/T3 stub — Ember/IRENA is not TSO collection.
+Kiribati,KIR,solar,no-public-series,tso-grid-markers,unpublished,kiribati,Grid present; no public ops series wired.
 Marshall Islands,MHL,solar,not-collecting,statics,unpublished,marshall-islands,Country/T3 stub — Ember/IRENA is not TSO collection.
 Micronesia,FSM,solar,not-collecting,statics,unpublished,micronesia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Nauru,NRU,solar,not-collecting,statics,unpublished,nauru,Country/T3 stub — Ember/IRENA is not TSO collection.
 Palau,PLW,solar,not-collecting,statics,unpublished,palau,Country/T3 stub — Ember/IRENA is not TSO collection.
-Tonga,TON,solar,not-collecting,statics,unpublished,tonga,Country/T3 stub — Ember/IRENA is not TSO collection.
+Tonga,TON,solar,no-public-series,tso-grid-markers,unpublished,tonga,Grid present; no public ops series wired.
 Tuvalu,TUV,solar,not-collecting,statics,unpublished,tuvalu,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sri Lanka,LKA,mixed,not-collecting,statics,unpublished,sri-lanka,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sudan,SDN,solar,no-public-series,tso-grid-markers,unpublished,sudan,Grid present; no public ops series wired.
@@ -388,7 +388,7 @@ Israel,ISR,solar,not-collecting,statics,unpublished,israel,Country/T3 stub — E
 Pakistan Wind,PAK,wind,not-collecting,statics,unpublished,pakistan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Pakistan Solar,PAK,solar,not-collecting,statics,unpublished,pakistan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Nepal,NPL,hydro,not-collecting,statics,unpublished,nepal,Country/T3 stub — Ember/IRENA is not TSO collection.
-Iran,IRN,solar,not-collecting,statics,unpublished,iran,Country/T3 stub — Ember/IRENA is not TSO collection.
+Iran,IRN,solar,no-public-series,tso-grid-markers,unpublished,iran,Grid present; no public ops series wired.
 Iraq,IRQ,solar,not-collecting,statics,unpublished,iraq-mainland,Country/T3 stub — Ember/IRENA is not TSO collection.
 Kurdistan (KRG),IRQ,solar,not-collecting,statics,unpublished,kurdistan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Bangladesh,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,TSO generation collected; waste unpublished.
@@ -433,16 +433,16 @@ Cuba,CUB,mixed,not-collecting,statics,unpublished,cuba,Country/T3 stub — Ember
 Dominican Republic,DOM,mixed,live-tso,dominican,unpublished,dominican-republic,TSO generation collected; waste unpublished.
 Dominican Republic Wind,DOM,wind,live-tso,dominican,unpublished,dominican-republic-wind,TSO generation collected; waste unpublished.
 Jamaica,JAM,solar,not-collecting,statics,unpublished,jamaica,Country/T3 stub — Ember/IRENA is not TSO collection.
-Barbados,BRB,solar,not-collecting,statics,unpublished,barbados,Country/T3 stub — Ember/IRENA is not TSO collection.
+Barbados,BRB,solar,no-public-series,tso-grid-markers,unpublished,barbados,Grid present; no public ops series wired.
 Bolivia,BOL,solar,live-tso,bolivia,unpublished,bolivia,TSO generation collected; waste unpublished.
 Ecuador,ECU,hydro,not-collecting,statics,unpublished,ecuador,Country/T3 stub — Ember/IRENA is not TSO collection.
 French Guiana,GUF,mixed,live-tso,edf-sei,unpublished,french-guiana,TSO generation collected; waste unpublished.
-Algeria,DZA,solar,not-collecting,statics,unpublished,algeria,Country/T3 stub — Ember/IRENA is not TSO collection.
-Angola,AGO,solar,not-collecting,statics,unpublished,angola,Country/T3 stub — Ember/IRENA is not TSO collection.
+Algeria,DZA,solar,no-public-series,tso-grid-markers,unpublished,algeria,Grid present; no public ops series wired.
+Angola,AGO,solar,no-public-series,tso-grid-markers,unpublished,angola,Grid present; no public ops series wired.
 Benin,BEN,solar,no-public-series,tso-grid-markers,unpublished,benin,Grid present; no public ops series wired.
 Botswana,BWA,solar,no-public-series,tso-grid-markers,unpublished,botswana,Grid present; no public ops series wired.
-Burkina Faso,BFA,solar,not-collecting,statics,unpublished,burkina-faso,Country/T3 stub — Ember/IRENA is not TSO collection.
-Cabo Verde,CPV,solar,not-collecting,statics,unpublished,cabo-verde,Country/T3 stub — Ember/IRENA is not TSO collection.
+Burkina Faso,BFA,solar,no-public-series,tso-grid-markers,unpublished,burkina-faso,Grid present; no public ops series wired.
+Cabo Verde,CPV,solar,no-public-series,tso-grid-markers,unpublished,cabo-verde,Grid present; no public ops series wired.
 Cameroon,CMR,hydro,not-collecting,statics,unpublished,cameroon,Country/T3 stub — Ember/IRENA is not TSO collection.
 DR Congo,COD,hydro,not-collecting,statics,unpublished,congo-drc,Country/T3 stub — Ember/IRENA is not TSO collection.
 Cote d'Ivoire,CIV,solar,no-public-series,tso-grid-markers,unpublished,cote-divoire,Grid present; no public ops series wired.
@@ -451,15 +451,15 @@ Gabon,GAB,hydro,not-collecting,statics,unpublished,gabon,Country/T3 stub — Emb
 Ghana,GHA,solar,no-public-series,tso-grid-markers,unpublished,ghana,Grid present; no public ops series wired.
 Madagascar,MDG,hydro,not-collecting,statics,unpublished,madagascar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Malawi,MWI,hydro,not-collecting,statics,unpublished,malawi,Country/T3 stub — Ember/IRENA is not TSO collection.
-Mauritania,MRT,wind,not-collecting,statics,unpublished,mauritania,Country/T3 stub — Ember/IRENA is not TSO collection.
-Mauritius,MUS,solar,not-collecting,statics,unpublished,mauritius,Country/T3 stub — Ember/IRENA is not TSO collection.
+Mauritania,MRT,wind,no-public-series,tso-grid-markers,unpublished,mauritania,Grid present; no public ops series wired.
+Mauritius,MUS,solar,no-public-series,tso-grid-markers,unpublished,mauritius,Grid present; no public ops series wired.
 Mozambique,MOZ,hydro,not-collecting,statics,unpublished,mozambique,Country/T3 stub — Ember/IRENA is not TSO collection.
 Nigeria,NGA,solar,no-public-series,tso-grid-markers,unpublished,nigeria,Grid present; no public ops series wired.
 Rwanda,RWA,mixed,not-collecting,statics,unpublished,rwanda,Country/T3 stub — Ember/IRENA is not TSO collection.
-Senegal,SEN,solar,not-collecting,statics,unpublished,senegal,Country/T3 stub — Ember/IRENA is not TSO collection.
+Senegal,SEN,solar,no-public-series,tso-grid-markers,unpublished,senegal,Grid present; no public ops series wired.
 Tanzania,TZA,hydro,not-collecting,statics,unpublished,tanzania,Country/T3 stub — Ember/IRENA is not TSO collection.
-Togo,TGO,solar,not-collecting,statics,unpublished,togo,Country/T3 stub — Ember/IRENA is not TSO collection.
-Tunisia,TUN,solar,not-collecting,statics,unpublished,tunisia,Country/T3 stub — Ember/IRENA is not TSO collection.
+Togo,TGO,solar,no-public-series,tso-grid-markers,unpublished,togo,Grid present; no public ops series wired.
+Tunisia,TUN,solar,no-public-series,tso-grid-markers,unpublished,tunisia,Grid present; no public ops series wired.
 Uganda,UGA,hydro,not-collecting,statics,unpublished,uganda,Country/T3 stub — Ember/IRENA is not TSO collection.
 Zambia,ZMB,hydro,not-collecting,statics,unpublished,zambia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Zimbabwe,ZWE,hydro,not-collecting,statics,unpublished,zimbabwe,Country/T3 stub — Ember/IRENA is not TSO collection.

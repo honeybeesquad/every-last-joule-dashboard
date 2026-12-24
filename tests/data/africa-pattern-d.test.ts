@@ -63,8 +63,9 @@ const NEW_AFRICA_IDS = [
 /**
  * 2026-09-29: six of these anchors were at or above the country's recorded
  * solar generation (scripts/lib/statics-anchor-check.ts), so their waste was
- * dropped and they became tso-grid-markers with waste unpublished. The
- * statics checks below cover the rest.
+ * dropped and they became tso-grid-markers with waste unpublished. 2026-12-24:
+ * nine more, at a quarter or more of it with no curtailment figure cited,
+ * followed. The statics checks below cover the rest.
  */
 const MARKER_IDS = new Set(TSO_GRID_MARKERS.map((m) => m.id));
 const STATIC_AFRICA_IDS = NEW_AFRICA_IDS.filter((id) => !MARKER_IDS.has(id));
@@ -180,21 +181,7 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     }
   });
 
-  it("wind-kind STATIC_REGIONS rows produce a profile (Mauritania)", () => {
-    const statics = buildAllStatics();
-    const windIds = STATIC_AFRICA_IDS.filter((id) => {
-      const region = REGIONS.find((r) => r.id === id)!;
-      return region.kind === "wind";
-    });
-    expect(windIds).toContain("mauritania");
-    for (const id of windIds) {
-      const profile = statics[id].profile;
-      // Wind shape is shallow but still non-flat (max > 1.1× min).
-      expect(Math.max(...profile)).toBeGreaterThan(Math.min(...profile) * 1.1);
-    }
-  });
-
-  it("aggregate annual anchor across the rows still in statics is ~4.4 TWh", () => {
+  it("aggregate annual anchor across the rows still in statics is ~2.8 TWh", () => {
     // 0.4+0.2+0.05+0.05+0.1+0.05+0.1+0.5+0.1+0.05+0.05+0.2+0.05+0.05+0.1+
     // 0.05+0.3+0.5+0.05+0.3+0.5+0.05+0.4+0.2+0.5+0.3 = 5.2 TWh.
     // Nigeria revised 7.0→0.5 TWh in Wave-5 (2026-04-30): the 7 TWh composite
@@ -208,13 +195,17 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     // 2026-09-29: benin 0.05, botswana 0.05, cote-divoire 0.1, eswatini 0.05,
     // ghana 0.2 and nigeria 0.5 dropped as at or above national solar
     // generation. The 32 listed ids summed to ~5.37; the 26 left sum to 4.42.
+    // 2026-12-24: algeria 0.4, angola 0.2, burkina-faso 0.1, cabo-verde 0.05,
+    // mauritania 0.1, mauritius 0.05, senegal 0.3, togo 0.05 and tunisia 0.4
+    // dropped (a quarter or more of national generation, no figure cited). The
+    // 17 left sum to 2.77.
     const statics = buildAllStatics();
     let annualSum = 0;
     for (const id of STATIC_AFRICA_IDS) {
       annualSum += statics[id].totalTWh * (365 / 30);
     }
-    expect(annualSum).toBeGreaterThan(4.3);
-    expect(annualSum).toBeLessThan(4.55);
+    expect(annualSum).toBeGreaterThan(2.7);
+    expect(annualSum).toBeLessThan(2.85);
   });
 
   it("all new region ids are kebab-case and unique within REGIONS", () => {
@@ -244,10 +235,13 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     expect(nigeria?.source).toMatch(/TCN/);
   });
 
-  it("the six anchors dropped on 2026-09-29 are served as unpublished grid markers", () => {
-    expect(NEW_AFRICA_IDS.filter((id) => MARKER_IDS.has(id))).toEqual([
+  it("the fifteen dropped anchors are served as unpublished grid markers", () => {
+    expect(NEW_AFRICA_IDS.filter((id) => MARKER_IDS.has(id)).sort()).toEqual([
+      // 2026-09-29
       "benin", "botswana", "cote-divoire", "eswatini", "ghana", "nigeria",
-    ]);
+      // 2026-12-24
+      "algeria", "angola", "burkina-faso", "cabo-verde", "mauritania", "mauritius", "senegal", "togo", "tunisia",
+    ].sort());
     const statics = buildAllStatics();
     const markers = buildTsoGridMarkers();
     for (const id of NEW_AFRICA_IDS.filter((id) => MARKER_IDS.has(id))) {

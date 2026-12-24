@@ -1,6 +1,6 @@
 # Validation — Colombia Solar (`colombia-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,9 +8,9 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** COL
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** XM SinerGox system-wide vertimientos split; growing La Guajira + NE utility PV ~0.8 TWh/yr estimated from IRENA 2024 capacity + Ember 2024 solar curtailment share (no per-technology breakdown from XM)
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.8 TWh/yr anchor (an IRENA-capacity × Ember-share split of XM's system-wide spill) was a share of hydro spill that the Colombia region already serves in full, so it was dropped on 2026-12-24.
 - **Source URL:** [https://servapibi.xm.com.co/daily](https://servapibi.xm.com.co/daily)
-- **Loader:** [`colombia.json.ts`](../../src/data/colombia.json.ts)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
 
 ## Calibration
@@ -33,15 +33,15 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_New region (granularity survey expansion, PR #206). Modelled from a capacity/literature anchor; promote when a machine-readable operator curtailment series becomes reachable._
+_New region (granularity survey expansion, PR #206). Its waste is unpublished; promote when a machine-readable operator curtailment series becomes reachable._
 
 ## Known limitations
 
-- Magnitude is a modelled estimate (typical solar shape × an annual anchor), not a measured curtailment series. ±40% T3 envelope.
+The former anchor cited no curtailment figure, so this region serves no waste value and stays on the globe as a grid marker. See `docs/known-limitations.md` §16 for the check that led to this.
 
 ## Links
 
-- Loader source: [`colombia.json.ts`](../../src/data/colombia.json.ts)
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_colombia-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -19,6 +19,12 @@
  * Haiti), so zero often means "not reported". A claim spanning several fuels
  * is untestable when any of them is missing, since a partial sum would
  * understate the country's generation.
+ *
+ * Since 2026-12-24 an anchor worth a quarter or more of that generation also
+ * needs a published curtailment figure behind it. A grid can lose that much
+ * (Cyprus curtailed 29% of its renewable output in 2024), but it is rare enough
+ * to be reported. The 27 statics anchors at or above a quarter named no
+ * curtailment figure, so they were dropped too.
  */
 import type { Region } from "../../src/lib/types.js";
 
@@ -35,6 +41,9 @@ export interface NationalGeneration {
 
 /** Half the reference's 0.01 TWh rounding unit. */
 export const ROUNDING_TWH = 0.005;
+
+/** At this share of national generation an anchor needs a published figure behind it. */
+export const SHARE_NEEDING_A_FIGURE = 0.25;
 
 /** The fuels a region's public kind claims. Mixed compares with all renewables. */
 export function fuelsFor(kind: Region["kind"]): Fuel[] {
@@ -67,6 +76,11 @@ export type Verdict = "passes" | "contradicted" | "untestable";
 export function verdict(group: AnchorGroup): Verdict {
   if (group.generationTWh === null || group.generationTWh === 0) return "untestable";
   return group.anchorTWh >= group.generationTWh + ROUNDING_TWH ? "contradicted" : "passes";
+}
+
+/** True when the anchor is large enough that only a published figure can support it. */
+export function needsAFigure(group: AnchorGroup): boolean {
+  return verdict(group) !== "untestable" && group.anchorTWh >= group.generationTWh! * SHARE_NEEDING_A_FIGURE;
 }
 
 /** One group per country and claimed fuel set, over the regions that have a statics anchor. */

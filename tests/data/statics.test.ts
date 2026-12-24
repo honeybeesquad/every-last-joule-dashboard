@@ -69,7 +69,10 @@ describe("static regions", () => {
     // unpublished; 0.2 TWh/yr IRENA-derived static dropped). 108 − 1 = 107.
     // 2026-11-18: bolivia moved to the CNDC generation loader (waste
     // unpublished; 0.1 TWh/yr IRENA-derived static dropped). 107 − 1 = 106.
-    expect(Object.keys(data).length).toBe(106);
+    // 2026-12-24: 27 anchors at a quarter or more of national generation, with
+    // no curtailment figure cited, and colombia-solar (a share of the spill the
+    // Colombia loader serves) moved to tso-grid-markers. 106 − 28 = 78.
+    expect(Object.keys(data).length).toBe(78);
   });
 
   it("keeps the 65 non-canonical bulk-coverage candidates out of dashboard output", () => {
@@ -117,12 +120,15 @@ describe("static regions", () => {
     // 2026-11-18: french-guiana moved to the EDF SEI loader. 113 − 1 = 112.
     // 2026-11-18: el-salvador moved to the UT loader. 112 − 1 = 111.
     // 2026-11-18: bolivia moved to the CNDC loader. 111 − 1 = 110.
-    expect(Object.keys(researchData).length).toBe(110);
+    // 2026-12-24: 28 anchors moved to tso-grid-markers. 110 − 28 = 82.
+    expect(Object.keys(researchData).length).toBe(82);
     expect(Object.keys(researchData).filter((id) => !canonicalIds.has(id)).length).toBe(4);
   });
 
   it("includes all expected ids", () => {
     const data = buildAllStatics();
+    // Rows moved to tso-grid-markers or to a loader are not listed; the 2026-12-24
+    // drops are in statics-anchor-vs-generation.test.ts.
     const expected = [
       "sichuan",
       // xinjiang moved to src/data/xinjiang.json.ts (fuel-split loader, 2026-06-16)
@@ -141,18 +147,13 @@ describe("static regions", () => {
       // guatemala-siepac → tso-grid-markers (2026-09-29: anchor at or above national generation)
       "cuba",
       "jamaica",
-      "barbados",
       // bolivia → CNDC generation loader (2026-11-18, waste unpublished)
       "ecuador",
       // french-guiana → edf-sei.json.ts (2026-11-18: EDF SEI generation; waste unpublished)
       // Colombia removed: promoted to T1b-CSV loader (src/data/colombia.json.ts).
       // Phase-2.7 Pattern-D Africa bulk-add (2026-04-27).
-      "algeria",
-      "angola",
       // benin → tso-grid-markers (2026-09-29: anchor at or above national generation)
       // botswana → tso-grid-markers (2026-09-29: anchor at or above national generation)
-      "burkina-faso",
-      "cabo-verde",
       "cameroon",
       "congo-drc",
       // cote-divoire → tso-grid-markers (2026-09-29: anchor at or above national generation)
@@ -161,34 +162,22 @@ describe("static regions", () => {
       // ghana → tso-grid-markers (2026-09-29: anchor at or above national generation)
       "madagascar",
       "malawi",
-      "mauritania",
-      "mauritius",
       "mozambique",
       // nigeria → tso-grid-markers (2026-09-29: anchor at or above national generation)
       "rwanda",
-      "senegal",
       "tanzania",
-      "togo",
-      "tunisia",
       "uganda",
       "zambia",
       "zimbabwe",
       // philippines moved to standalone src/data/philippines.json.ts (2026-04-30)
       // Phase-4-A completionist Tier A (2026-05-05)
-      "afghanistan",
-      "bahrain",
-      "belarus-wind",
       "belarus-solar",
-      "brunei",
       "haiti",
       "kyrgyzstan",
       "lebanon",
       // libya → tso-grid-markers (2026-09-29: anchor at or above national generation)
-      "mali",
       // niger → tso-grid-markers (2026-09-29: anchor at or above national generation)
-      "north-korea",
       "singapore",
-      "syria",
       "tajikistan",
       "turkmenistan",
       "yemen",
@@ -210,7 +199,7 @@ describe("static regions", () => {
     for (const r of Object.values(data)) {
       expect(allowed.has(r.sourceProvenance ?? "")).toBe(true);
     }
-    expect(data.algeria.sourceProvenance).toBe("modelled-fallback");
+    expect(data.panama.sourceProvenance).toBe("modelled-fallback");
   });
 
   it("never emits flat 24h profiles for static rows classified as solar", () => {
@@ -222,9 +211,10 @@ describe("static regions", () => {
     // albania uses kind:"flat" in statics.json.ts (small 0.05 TWh anchor,
     // below the typical solar-shape threshold), so it does not appear in
     // the solarIds list and is excluded from this test.
-    // xinjiang moved to split loader; use algeria and togo as canonical solar anchors
-    expect(solarIds).toContain("algeria");
-    expect(solarIds).toContain("togo");
+    // xinjiang moved to split loader, algeria and togo to grid markers; use
+    // panama and uzbekistan as canonical solar anchors
+    expect(solarIds).toContain("panama");
+    expect(solarIds).toContain("uzbekistan");
 
     for (const id of solarIds) {
       const profile = data[id].profile;
