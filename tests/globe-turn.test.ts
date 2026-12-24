@@ -3,14 +3,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountGlobe } from "../src/globe.js";
 
-// The home page's globe can be turned, zoomed and seen through. The C2 redesign
-// (#1955) dropped the zoom buttons, took no touch on phones and drew a solid
-// globe, so the far side could not be seen (Simon, 2026-12-24).
+// The home page's globe can be turned and zoomed, and is solid. The C2
+// redesign (#1955) dropped the zoom buttons and took no touch on phones. #2065
+// brought them back, and made the globe see-through, which Simon found
+// confusing (2026-12-24).
 
 /** The start and end of every line in the current picture. */
 let lines: Array<[number, number]> = [];
-/** The alpha each line's end was drawn at. */
-let alphas: number[] = [];
 let frame: ((now: number) => void) | null = null;
 let now = 1000;
 
@@ -20,8 +19,8 @@ function context() {
   return new Proxy(store, {
     get(target, name) {
       if (name in target) return target[name];
-      if (name === "clearRect") return () => { lines = []; alphas = []; };
-      if (name === "lineTo") return (x: number, y: number) => { lines.push([x, y]); alphas.push(Number(target.globalAlpha)); };
+      if (name === "clearRect") return () => { lines = []; };
+      if (name === "lineTo") return (x: number, y: number) => { lines.push([x, y]); };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
       if (String(name).startsWith("create")) return () => gradient;
       return () => {};
@@ -79,24 +78,15 @@ const idle = (ms: number) => {
 const still = (globe: { drawNow(): void }) => { globe.drawNow(); return JSON.stringify(lines); };
 
 describe("the home page's globe", () => {
-  it("shows a far-side pillar through the globe, fainter than a near one", async () => {
+  it("is solid: a pillar on the far side does not show", async () => {
     const near = await mounted(-140);
     near.globe.drawNow();
-    const nearAlpha = Math.max(...alphas);
+    expect(lines.length).toBeGreaterThan(0);
     near.globe.destroy();
     const far = await mounted(40);
     far.globe.drawNow();
-    expect(lines.length).toBeGreaterThan(0);
-    expect(Math.max(...alphas)).toBeLessThan(nearAlpha);
-    far.globe.destroy();
-  });
-
-  it("keeps the paper figure solid", async () => {
-    // The paper figure opens on longitude 10, so -170 is its far side.
-    const { globe } = await mounted(-170, { look: undefined });
-    globe.drawNow();
     expect(lines).toEqual([]);
-    globe.destroy();
+    far.globe.destroy();
   });
 
   it("turns with a drag and stays where it was put before it spins again", async () => {
@@ -131,20 +121,6 @@ describe("the home page's globe", () => {
     expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
     drag(canvas, 0, "pointercancel", "touch", 8);
     expect(onRegionClick.mock.lastCall?.[0]).toBeNull();
-    globe.destroy();
-  });
-
-  it("brings a pillar round the edge at full length", async () => {
-    // A degree behind the edge: a quarter of a second of spin brings it round.
-    const { globe } = await mounted(129);
-    let frames = 0;
-    const lengths: number[] = [];
-    while (frames++ < 20) {
-      idle(50);
-      const [x, y] = lines.at(-1)!;
-      lengths.push(Math.hypot(x - 200, y - 200));
-    }
-    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(6);
     globe.destroy();
   });
 
