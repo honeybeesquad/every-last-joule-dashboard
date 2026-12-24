@@ -37,7 +37,8 @@
  *   key    Identifier the pages read the payload as (`feeds.<key>`). Kebab-cased
  *          it must equal the data file's stem — `tests/globe-drift.test.ts`
  *          asserts that pairing, which is what makes a rotation unrepresentable.
- *   file   The FileAttachment. Lazy: nothing is fetched until `.json()`.
+ *   file   The FileAttachment. Lazy: nothing is fetched until `loadDataFiles()`
+ *          asks for its URL.
  *   label  Human-readable source name shown in the dashboard loading terminal.
  *   embed  Set `false` to keep an entry off `/embed/globe`. Only dashboard
  *          chrome is exempt: `zenodoVersion` (the version badge, a live Zenodo
@@ -265,9 +266,14 @@ const STALL_MS = 10_000;
 
 class StalledError extends Error {}
 
-/** What Framework's own `file.json()` does, with a signal that can call it off. */
-async function fetchJson(file, signal) {
-  const response = await fetch(await file.url(), { signal });
+/**
+ * What Framework's own `file.json()` does, with a signal that can call it off.
+ * A repeat goes past the browser's cache: vercel.json lets a browser keep data
+ * files, Vercel sends that header with a "not found" reply too, and Chrome
+ * then answers from its copy of the failure without asking the server.
+ */
+async function fetchJson(file, signal, repeat) {
+  const response = await fetch(await file.url(), { signal, cache: repeat ? "reload" : "default" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -305,7 +311,7 @@ export async function loadDataFiles(entries, wrap, { onFail, retryWaitsMs = RETR
   let lastArrival = 0; // 0 until the first file lands
 
   /** One request, abandoned when the page as a whole has gone quiet. */
-  function request(entry) {
+  function request(entry, repeat) {
     return new Promise((resolve, reject) => {
       const started = Date.now();
       const calledOff = new AbortController();
@@ -322,7 +328,7 @@ export async function loadDataFiles(entries, wrap, { onFail, retryWaitsMs = RETR
         calledOff.abort();
       };
       timer = setTimeout(check, stallMs);
-      fetchJson(entry.file, calledOff.signal).then(
+      fetchJson(entry.file, calledOff.signal, repeat).then(
         (payload) => {
           clearTimeout(timer);
           lastArrival = Date.now();
@@ -340,7 +346,7 @@ export async function loadDataFiles(entries, wrap, { onFail, retryWaitsMs = RETR
     let error;
     for (let tries = 0; tries <= retryWaitsMs.length; tries++) {
       try {
-        return await request(entry);
+        return await request(entry, tries > 0);
       } catch (err) {
         // Two stalls in a row are enough: each one costs the visitor stallMs.
         const stalledTwice = err instanceof StalledError && error instanceof StalledError;

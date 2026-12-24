@@ -7,8 +7,9 @@
  * any script runs.
  *
  * Layout comes from CSS: the nav and the DOI pill sit in the header on wide
- * screens and move into the menu (`.app-menu-btn`) below 960px; the mode
- * switch (`#theme-toggle-mount`) is mounted by src/components/site-chrome.js.
+ * screens and move into the menu (`.app-menu-btn`) below 960px, run by
+ * src/components/site-chrome.js. There is no mode switch since the C2
+ * redesign (2026-12-17): the site has one look.
  * Tested by tests/site-header.test.ts.
  */
 
@@ -26,6 +27,9 @@ export const SITE_NAV: readonly NavLink[] = [
   { key: "paper", label: "Paper", path: "/paper" },
   { key: "about", label: "About", path: "/about" },
 ];
+
+/** Zenodo's DOI for the dataset as a whole: it always leads to the latest release. From dataset/CITATION.cff. */
+export const DATASET_CONCEPT_DOI = "10.5281/zenodo.19835411";
 
 /** The dataset version shown in the DOI pill, and where it links. */
 export interface DatasetVersion {
@@ -77,8 +81,8 @@ export function menuButtonHTML(): string {
 }
 
 /**
- * The doc pages' header: the lockup (linking to the dashboard), the nav, the
- * mode switch's mount and the menu button, in the same classes as the
+ * The doc pages' header: the lockup (linking to the dashboard), the nav and
+ * the menu button, in the same classes as the
  * dashboard's header so one set of rules styles both. `markSvg` is the
  * generated still mark (scripts/lib/brand-mark.ts markStillHtml).
  */
@@ -93,7 +97,6 @@ export function siteHeaderHTML({ path, dataset, markSvg }: {
     `<span class="app-wordmark">Every Last <span class="app-wordmark-accent">Joule</span></span></a>` +
     `<div class="app-header-right">` +
     `<nav class="app-nav" id="app-nav" aria-label="Primary">${navLinksHTML({ current: currentNavKey(path), dataset })}</nav>` +
-    `<div id="theme-toggle-mount"></div>` +
     menuButtonHTML() +
     `</div></div>`
   );

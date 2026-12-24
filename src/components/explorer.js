@@ -15,6 +15,8 @@
  *
  * Returns { open, close, isOpen }.
  */
+import { atMostEvery } from "../lib/pacing.js";
+import { setText } from "../lib/set-text.js";
 import { PLAY_ICON, PAUSE_ICON } from "./controls.js";
 
 const HISTORY_KEY = "eljExplorer";
@@ -51,7 +53,7 @@ export function mountExplorer({ stage, trigger, close, bar, globe, clock, phoneQ
   function syncClock(hour) {
     range.value = String(((hour % 24) + 24) % 24);
     range.setAttribute("aria-valuetext", explorerTime(hour));
-    time.textContent = explorerTime(hour);
+    setText(time, explorerTime(hour));
   }
 
   function focusables() {
@@ -124,9 +126,12 @@ export function mountExplorer({ stage, trigger, close, bar, globe, clock, phoneQ
     syncPlay();
   });
   let lastPlaying = null;
-  clock.subscribe((hour) => {
+  // The slider and its time follow the clock 20 times a second, not on every
+  // frame: the phone's processor has the globe to draw.
+  const syncSoon = atMostEvery(50, () => { if (isOpen) syncClock(clock.hour); });
+  clock.subscribe(() => {
     if (!isOpen) return;
-    syncClock(hour);
+    syncSoon();
     if (clock.playing !== lastPlaying) { lastPlaying = clock.playing; syncPlay(); }
   });
 

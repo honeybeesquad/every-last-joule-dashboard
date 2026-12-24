@@ -3,6 +3,9 @@ import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
 import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
+import { dockCard, hides, placeCard } from "../lib/card-position.js";
+import { atMostEvery } from "../lib/pacing.js";
+import { setText } from "../lib/set-text.js";
 
 // The card is built with innerHTML, and a feed's note can quote an upstream
 // server's reply, so every value the card interpolates goes through text().
@@ -15,14 +18,18 @@ const text = (value) => escapeHtml(String(value ?? ""));
  * at the same site) a stacked area chart is drawn instead.
  *
  * API:
- *   const tooltip = mountRegionTooltip({ clock, regionData, getMode, regions });
+ *   const tooltip = mountRegionTooltip({ clock, regionData, getMode, regions, onHide });
  *   tooltip.show(regionOrGroup, { clientX, clientY });
  *   tooltip.hide();
  *
  * `regionOrGroup` is either a single Region object or an array of Regions
  * sharing the same lat/lon (stacked composite pillar).
+ *
+ * `onHide`, if given, runs whenever an open card closes, however it closes
+ * (the × button, Escape, a click outside, or hide()), so the page can clear
+ * the globe's selection ring with it.
  */
-export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
+export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide = () => {} }) {
   const el = document.createElement("div");
   el.className = "region-tooltip";
   el.hidden = true;
@@ -212,7 +219,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
         return s + (d ? regionGWAtHour(d, clock.hour, mode) : 0);
       }, 0);
       const nowEl = el.querySelector("[data-now]");
-      if (nowEl) nowEl.textContent = `${nowGW.toFixed(2)} GW`;
+      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
       drawStackedSparkline(canvas, currentGroup);
     } else {
       const region = currentGroup[0];
@@ -220,31 +227,52 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
       if (!data) return;
       const nowGW = regionGWAtHour(data, clock.hour, mode);
       const nowEl = el.querySelector("[data-now]");
-      if (nowEl) nowEl.textContent = `${nowGW.toFixed(2)} GW`;
+      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
       drawSparkline(canvas, data);
     }
   }
 
+  // A phone on its side: the stylesheet's low-window layout, by the same sizes.
+  const isLowWindow = () => window.innerWidth >= 560 && window.innerHeight <= 500;
+
+  // The card's own size is measured, not assumed: a long note makes it half as
+  // tall again. The space it may use is the window, less the margins the
+  // stylesheet keeps in scroll-margin (which carry the phone's notch and home
+  // bar, readable only from CSS). In the explorer it stays clear of the play
+  // bar where it fits above it, unless that would hide the pillar that was
+  // tapped and going over the bar would not, as on a small phone.
+  let lastAnchor = null;
   function positionAnchor(anchor) {
-    if (!anchor) {
-      el.style.left = `${window.innerWidth / 2 - 130}px`;
-      el.style.top  = `${window.innerHeight / 2 - 80}px`;
-      return;
+    lastAnchor = anchor ?? null;
+    const style = getComputedStyle(el);
+    const edge = (side) => Number.parseFloat(style[`scrollMargin${side}`]) || 8;
+    const card = { width: el.offsetWidth, height: el.offsetHeight };
+    const whole = {
+      left: edge("Left"),
+      top: edge("Top"),
+      right: window.innerWidth - edge("Right"),
+      bottom: window.innerHeight - edge("Bottom"),
+    };
+    const bar = document.querySelector(".is-exploring .explorer-bar")?.getBoundingClientRect();
+    const fitsAboveBar = bar && bar.top - 8 - whole.top >= card.height;
+    const area = fitsAboveBar ? { ...whole, bottom: Math.min(whole.bottom, bar.top - 8) } : whole;
+    const point = anchor ? { x: anchor.clientX, y: anchor.clientY } : null;
+    let at = bar && point && isLowWindow() ? dockCard(point, card, area) : placeCard(point, card, area);
+    if (fitsAboveBar && point && hides(at, card, point)) {
+      const overBar = placeCard(point, card, whole);
+      if (!hides(overBar, card, point)) at = overBar;
     }
-    const { clientX, clientY } = anchor;
-    const margin = 14;
-    const w = 260;
-    const h = 180;
-    // Prefer right of cursor; flip left if too close to right edge.
-    let x = clientX + margin;
-    if (x + w > window.innerWidth - 8) x = clientX - margin - w;
-    x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
-    // Prefer slightly above cursor.
-    let y = clientY - h / 2;
-    y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
+    el.style.left = `${Math.round(at.left)}px`;
+    el.style.top = `${Math.round(at.top)}px`;
   }
+  // A turned phone moves the window's edges, and can change the card's width a
+  // moment later: keep the card inside through both.
+  const placeAgain = () => { if (!el.hidden) positionAnchor(lastAnchor); };
+  window.addEventListener("resize", placeAgain);
+  if (typeof ResizeObserver === "function") new ResizeObserver(placeAgain).observe(el);
+
+  // The clock ticks every frame; the card's figures and curve keep up at ten a second.
+  const liveSoon = atMostEvery(100, updateLive);
 
   function wasteCaption(data) {
     if (wasteStatusOf(data) === "unpublished") {
@@ -416,13 +444,16 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions }) {
     positionAnchor(anchor);
     el.querySelector(".region-tooltip-close")?.addEventListener("click", hide, { once: true });
     requestAnimationFrame(() => updateLive());
-    if (!clockSub) clockSub = clock.subscribe(() => updateLive());
+    if (!clockSub) clockSub = clock.subscribe(liveSoon);
   }
 
   function hide() {
+    const wasOpen = !el.hidden;
     currentGroup = null;
     el.hidden = true;
     if (clockSub) { clockSub(); clockSub = null; }
+    liveSoon.cancel();
+    if (wasOpen) onHide();
   }
 
   // Dismiss on Escape or click outside

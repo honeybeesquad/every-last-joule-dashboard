@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect } from "vitest";
-import { hotspotRow, RAIL_LIST_LIMIT } from "../src/components/rail-rows.js";
+import { hotspotRow, homeRow, HOME_LIST_LIMIT, RAIL_LIST_LIMIT } from "../src/components/rail-rows.js";
 import { needleGlyph } from "../src/components/needle-glyph.js";
 
 const region = { name: "Sichuan" };
@@ -95,5 +95,40 @@ describe("the needle glyph (the legend and rail key)", () => {
     expect(ring).not.toBeNull();
     expect(ring.getAttribute("stroke-dasharray")).toBeTruthy();
     expect(glyph({ bucket: "measured" }).querySelector(".needle-glyph-stale")).toBeNull();
+  });
+});
+
+describe("homeRow (the C2 home page's list)", () => {
+  const spp = { id: "spp-wind", name: "SPP Wind", country: "USA" };
+
+  it("shows five rows, as the board does", () => {
+    expect(HOME_LIST_LIMIT).toBe(5);
+  });
+
+  it("pads the rank, links the name to the region page and keeps the unit", () => {
+    const row = li(homeRow({ rank: 3, region: spp, fuel: "wind", bucket: "measured", value: "1.9" }));
+    expect(row.querySelector(".c2-rank")?.textContent).toBe("03");
+    const name = row.querySelector<HTMLAnchorElement>("a.c2-name")!;
+    expect(name.textContent).toBe("SPP Wind");
+    expect(name.getAttribute("href")).toBe("./region/spp-wind");
+    expect(row.querySelector(".c2-value")?.textContent).toBe("1.9 GW");
+    expect(row.classList.contains("fuel-wind")).toBe(true);
+  });
+
+  it("says the quality in words: the tag is the list's non-colour encoding", () => {
+    const tag = (bucket: string, stale = false) =>
+      li(homeRow({ region: spp, fuel: "wind", bucket, stale, value: "1" })).querySelector(".c2-tag")?.textContent;
+    expect(tag("measured")).toBe("USA · Wind · Measured");
+    expect(tag("anchored")).toBe("USA · Wind · Anchored");
+    expect(tag("estimated")).toBe("USA · Wind · Est.");
+    expect(tag("measured", true)).toBe("USA · Wind · Measured · Stale");
+  });
+
+  it("escapes names and leaves out a missing country", () => {
+    const row = li(homeRow({ region: { id: "x<y", name: "A & <B>" }, fuel: "solar", bucket: "estimated", value: "0.20", unit: "" }));
+    expect(row.querySelector(".c2-name")?.textContent).toBe("A & <B>");
+    expect(row.querySelector(".c2-name")?.getAttribute("href")).toBe("./region/x%3Cy");
+    expect(row.querySelector(".c2-tag")?.textContent).toBe("Solar · Est.");
+    expect(row.querySelector(".c2-value small")).toBeNull();
   });
 });
