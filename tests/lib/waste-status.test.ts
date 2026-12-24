@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deflateRawSync } from "node:zlib";
-import { measuredWasteRegion, unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
+import { measuredWasteRegion, tooQuiet, unpublishedGenerationRegion } from "../../src/lib/waste-status.js";
 import { unzipFirstText } from "../../src/lib/unzip.js";
 import type { CurtailmentPoint } from "../../src/lib/types.js";
 
@@ -51,8 +51,37 @@ describe("measuredWasteRegion", () => {
     expect(measuredWasteRegion("test-wind", hourPoints(), "note", later).sourceStatus).toBe("degraded");
   });
 
+  it("does not call a window with a doubtful gap live", () => {
+    const row = measuredWasteRegion("test-wind", hourPoints(), "note.", { ...opts, mayHaveGaps: true });
+    expect(row.sourceStatus).toBe("degraded");
+    expect(row.sourceNote).toMatch(/^note\. It has more days in a row without a cut/);
+  });
+
   it("throws when the window has no intervals", () => {
     expect(() => measuredWasteRegion("test-wind", [], "note", opts)).toThrow(/test-wind: no intervals/);
+  });
+});
+
+describe("tooQuiet", () => {
+  /** A window written as one letter a day: x has a cut, - has none. */
+  const spell = (window: string, longest: (day: string) => number = () => 2) =>
+    tooQuiet([...window].map((_, i) => String(i)), (day) => window[Number(day)] === "x", longest);
+
+  it("lets a spell as long as the longest real one pass", () => {
+    expect(spell("--x--x--")).toBeNull();
+  });
+
+  it("tells a feed that has stopped from one that came back", () => {
+    expect(spell("x--x---")).toBe("open");
+    expect(spell("---x--x")).toBe("closed");
+    expect(spell("---x---")).toBe("open");
+    expect(spell("---")).toBe("open");
+  });
+
+  it("goes by the time of year of each day", () => {
+    const winterEndsOnDay3 = (day: string) => (Number(day) < 3 ? Infinity : 2);
+    expect(spell("---x", winterEndsOnDay3)).toBeNull();
+    expect(spell("----x", winterEndsOnDay3)).toBe("closed");
   });
 });
 

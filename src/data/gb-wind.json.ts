@@ -31,7 +31,7 @@ import { fetchJSON, fetchText } from "../lib/fetch.js";
 import { zeroFilledPoints } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { measuredWasteRegion } from "../lib/waste-status.js";
+import { measuredWasteRegion, tooQuiet } from "../lib/waste-status.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 import { ENGLAND_WALES_WIND_UNITS, SCOTLAND_WIND_UNITS } from "./gb-wind-units.js";
 
@@ -45,9 +45,9 @@ const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STALE_AFTER_DAYS = 4;
 /**
  * A calm spell leaves days without a row: four in a row is the most from April
- * 2024 to December 2026. A longer gap means the file has stopped filling.
+ * 2024 to December 2026. With more, the file may have stopped filling.
  */
-const LONGEST_QUIET_DAYS = 8;
+const LONGEST_QUIET_DAYS = 4;
 
 export interface NesoResource {
   name: string;
@@ -103,9 +103,11 @@ export function parseBoaCsv(csv: string): BoaRow[] {
 export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<string, RegionData> {
   const firstDay = addDays(lastDay, 1 - WINDOW_DAYS);
   const inWindow = rows.filter((row) => row.day >= firstDay && row.day <= lastDay);
-  const newestRow = rows.reduce((newest, row) => (row.day > newest ? row.day : newest), "");
-  if (newestRow < addDays(lastDay, -LONGEST_QUIET_DAYS)) {
-    throw new Error(`NESO wind BOA volumes: newest row is ${newestRow || "missing"}, expected data to ${lastDay}`);
+  const window = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(firstDay, i));
+  const daysWithRows = new Set(inWindow.map((row) => row.day));
+  const quiet = tooQuiet(window, (day) => daysWithRows.has(day), () => LONGEST_QUIET_DAYS);
+  if (quiet === "open") {
+    throw new Error(`NESO wind BOA volumes: newest row is ${[...daysWithRows].sort().at(-1) ?? "missing"}, expected data to ${lastDay}`);
   }
 
   // One unit's rows for one half hour are parts of one total.
@@ -142,7 +144,7 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
       zeroFilledPoints(cuts, startMs, endMs, 0.5),
       `NESO Wind BOA Volumes: wind farms in ${where} switched down on the system operator's instruction, ` +
         `per half hour, ${firstDay} to ${lastDay}.${extra} Farms outside the balancing mechanism are not in the file.`,
-      { now, staleAfterDays: STALE_AFTER_DAYS },
+      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed" },
     );
   return {
     "gb-scotland-wind": region(

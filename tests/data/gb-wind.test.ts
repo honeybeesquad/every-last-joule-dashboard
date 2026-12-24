@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isPublishedZero } from "../../scripts/lib/zero-allowlist";
 import { boaYears, buildGbWind, parseBoaCsv, type BoaRow, type NesoResource } from "../../src/data/gb-wind.json";
 import { ENGLAND_WALES_WIND_UNITS, SCOTLAND_WIND_UNITS } from "../../src/data/gb-wind-units";
+import { addDays } from "../../src/lib/zoned-days";
 
 const NOW = new Date("2026-12-24T12:00:00Z");
 const LAST_DAY = "2026-12-23"; // so the window is 24 November to 23 December
 const cut = (day: string, period: number, unit: string, mw: number): BoaRow => ({ day, period, unit, mw });
-const build = (rows: BoaRow[]) => buildGbWind(rows, LAST_DAY, NOW);
+/** A farm turned up for half an hour on every day of the window but these: a row, and no cut. */
+const everyDayBut = (...quiet: string[]) =>
+  Array.from({ length: 30 }, (_, i) => cut(addDays("2026-11-24", i), 20, "SGRWO-9", 10)).filter((row) => !quiet.includes(row.day));
+const build = (rows: BoaRow[]) => buildGbWind([...everyDayBut(), ...rows], LAST_DAY, NOW);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -54,13 +59,23 @@ describe("NESO wind BOA volumes", () => {
   });
 
   it("reports a calm month as a measured zero, not as missing data", () => {
-    const rows = build([cut("2026-12-20", 1, "SGRWO-1", -100)]);
-    expect(rows["gb-england-wales-wind"]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+    const englandWales = build([cut("2026-12-20", 1, "SGRWO-1", -100)])["gb-england-wales-wind"];
+    expect(englandWales).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+    expect(isPublishedZero(englandWales)).toBe(true);
   });
 
   it("throws when the file has stopped filling, so that the last good data stays up", () => {
-    expect(() => build([cut("2026-12-10", 1, "SGRWO-1", -100)])).toThrow(/newest row is 2026-12-10/);
-    expect(() => build([])).toThrow(/newest row is missing/);
+    const lastFour = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"];
+    expect(buildGbWind(everyDayBut(...lastFour), LAST_DAY, NOW)["gb-scotland-wind"].sourceStatus).toBe("live");
+    expect(() => buildGbWind(everyDayBut("2026-12-19", ...lastFour), LAST_DAY, NOW)).toThrow(/newest row is 2026-12-18/);
+    expect(() => buildGbWind([], LAST_DAY, NOW)).toThrow(/newest row is missing/);
+  });
+
+  it("does not call a month live with more days in a row missing than a calm spell has ever had", () => {
+    const rows = everyDayBut("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05");
+    const { "gb-scotland-wind": scotland, "gb-england-wales-wind": englandWales } = buildGbWind(rows, LAST_DAY, NOW);
+    expect(scotland).toMatchObject({ sourceStatus: "degraded", sourceNote: expect.stringContaining("some may be missing") });
+    expect(isPublishedZero(englandWales)).toBe(false);
   });
 
   it("parses the file and skips a row it cannot read", () => {

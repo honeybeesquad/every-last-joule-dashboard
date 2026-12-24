@@ -144,9 +144,12 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * Regions whose loader tells a quiet month from a feed that has stopped, on
  * every build, and says `measured-zero` only for the first. Colombia's reads the
  * rivers' inflow beside the spill, and gives a dry spell 40 days
- * (`src/data/colombia.json.ts`). `health-check.yml` has the same list.
+ * (`src/data/colombia.json.ts`). England and Wales have 2% of the wind cut in
+ * Great Britain; their loader wants a row from some British wind farm, most of
+ * them Scottish, at least every five days (`src/data/gb-wind.json.ts`).
+ * `health-check.yml` has the same list.
  */
-export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia"]);
+export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia", "gb-england-wales-wind"]);
 
 /**
  * A zero that its own record vouches for: the operator's waste series was read

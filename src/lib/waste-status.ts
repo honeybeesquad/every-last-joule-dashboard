@@ -49,17 +49,39 @@ export function countPublishedWasteRegions(
 }
 
 /**
+ * For a feed in which a day without a cut looks the same as a day nobody filled
+ * in: whether the window has more such days in a row than `longest(day)`, the
+ * longest real spell for the time of year. "open" runs to the last day, so the
+ * feed has probably stopped. After "closed" the cuts came back, so it was either
+ * a new record or some days are missing.
+ */
+export function tooQuiet(
+  days: readonly string[],
+  hasCut: (day: string) => boolean,
+  longest: (day: string) => number,
+): "open" | "closed" | null {
+  let quiet = 0;
+  let spell: "open" | "closed" | null = null;
+  for (const day of days) {
+    quiet = hasCut(day) ? 0 : quiet + 1;
+    if (quiet > longest(day)) spell = "open";
+    else if (quiet === 0 && spell) spell = "closed";
+  }
+  return spell;
+}
+
+/**
  * Waste the operator publishes as its own quantity. `points` is every interval
  * of the window, the ones without a cut at zero (`zeroFilledPoints`), so a
  * window with no cut at all is a finding: `measured-zero`. A series that ends
  * more than `staleAfterDays` before `now` is `degraded` however well the fetch
- * went; set it above the operator's usual delay.
+ * went; set it above the operator's usual delay. So is one that `mayHaveGaps`.
  */
 export function measuredWasteRegion(
   regionId: string,
   points: CurtailmentPoint[],
   sourceNote: string,
-  { now, staleAfterDays }: { now: Date; staleAfterDays: number },
+  { now, staleAfterDays, mayHaveGaps = false }: { now: Date; staleAfterDays: number; mayHaveGaps?: boolean },
 ): RegionData {
   const last = points.at(-1)?.utcTimestamp;
   if (!last) throw new Error(`${regionId}: no intervals in the window`);
@@ -72,8 +94,8 @@ export function measuredWasteRegion(
     peakGW: peakGW(points),
     lastUpdated: last,
     lastSuccessAt: last,
-    sourceNote,
-    sourceStatus: relayFreshness(last, now, staleAfterDays),
+    sourceNote: mayHaveGaps ? `${sourceNote} It has more days in a row without a cut than ever before, so some may be missing.` : sourceNote,
+    sourceStatus: mayHaveGaps ? "degraded" : relayFreshness(last, now, staleAfterDays),
     wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
   };
 }

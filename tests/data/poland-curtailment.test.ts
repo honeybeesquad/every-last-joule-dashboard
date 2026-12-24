@@ -63,12 +63,32 @@ describe("PSE's cuts (poze-redoze) beside its output (his-wlk-cal)", () => {
     expect(() => buildPoland(window({ 48: { pv_red_network: 100 } }), output(), LAST_DAY, NOW)).toThrow(/pv_red_network is missing or above zero/);
   });
 
-  it("does not take an empty window in summer for a quiet month", () => {
-    const summer = zonedDayStartMs("2026-06-01", "Europe/Warsaw");
-    const empty = Array.from({ length: 30 * 96 }, (_, i) => row(summer + i * QUARTER_HOUR_MS));
-    expect(() => buildPoland(empty, output(summer), "2026-06-30", new Date("2026-07-01T12:00:00Z"))).toThrow(/no cut from 2026-06-01 to 2026-06-30/);
-    empty[40] = row(summer + 40 * QUARTER_HOUR_MS, { pv_red_balance: -4 });
-    expect(buildPoland(empty, output(summer), "2026-06-30", new Date("2026-07-01T12:00:00Z"))["poland-wind"].wasteStatus).toBe("measured-zero");
+  describe("in June, when a week without a cut is not known", () => {
+    /** June with solar cut at 10:00 on the given days. */
+    const june = (...days: number[]) => {
+      const first = zonedDayStartMs("2026-06-01", "Europe/Warsaw");
+      const rows = Array.from({ length: 30 * 96 }, (_, i) => row(first + i * QUARTER_HOUR_MS));
+      for (const day of days) Object.assign(rows[(day - 1) * 96 + 40], { pv_red_balance: -4 });
+      return buildPoland(rows, output(first), "2026-06-30", new Date("2026-07-01T12:00:00Z"));
+    };
+
+    it("reads a month with a cut every few days", () => {
+      const rows = june(3, 9, 15, 20, 25);
+      expect(rows["poland-solar"]).toMatchObject({ wasteStatus: "measured", sourceStatus: "live" });
+      expect(rows["poland-wind"]).toMatchObject({ wasteStatus: "measured-zero", sourceStatus: "live" });
+    });
+
+    it("throws when the cuts have stopped, so that the last good data stays up", () => {
+      expect(() => june(3, 9, 15, 20, 24)).toThrow(/the last cut was 2026-06-24, too long before 2026-06-30/);
+      expect(() => june()).toThrow(/the last cut was before 2026-06-01/);
+    });
+
+    it("does not call the month live when the cuts stopped and came back", () => {
+      expect(june(3, 9, 24, 28)["poland-solar"]).toMatchObject({
+        sourceStatus: "degraded",
+        sourceNote: expect.stringContaining("some may be missing"),
+      });
+    });
   });
 
   it("throws on a page that was cut short, instead of filing it as a quiet month", () => {

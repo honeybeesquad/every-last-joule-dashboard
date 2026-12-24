@@ -824,6 +824,12 @@ November 2025), the islands, and two days of 2025 that are missing from the arch
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
 
+**Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
+The longest real spells: in Great Britain four days since April 2024 (before that, eight in June 2023 and 23 in
+August and September 2021); in Poland three from April to September of 2025 and 2026, ten in October 2024 and 30
+in the winter after it. The loaders allow 4 days for Great Britain, and for Poland 5 from April to September, 14 in
+October and any number in winter. Beyond that they take the feed for stopped.
+
 **How far to trust the British volumes.** A cut is measured from the output the farm announced.
 [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)
 that about a third of the wind farms it checked had overstated that output by at least 10%.

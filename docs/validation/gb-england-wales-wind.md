@@ -38,6 +38,8 @@ Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section:
 The region sums every bid that NESO, the system operator, accepted to turn an English or Welsh wind farm down, per unit and half hour ([Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes)): 0.26 TWh in 2023, 0.12 in 2024, 0.17 in 2025 and 0.18 in 2026 to 24 December. That is under 2% of Great Britain's volume since 2024, in line with [Montel's count](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/), which has over 98% in Scotland.
 
 Until 24 December 2026 the region served Elexon wind generation × 6.9%, with 30% of it placed here: 0.36 TWh for the 30 days to 23 December 2026. The measured volume is 0.009 TWh.
+
+A month without a cut here reads `measured-zero`, as long as the file is alive. It has a row from some British wind farm on most days: since April 2024 no spell without one lasted more than four days. After a fifth the loader serves the last good snapshot. If rows then come back, this region reads `degraded` while the spell is in its window.
 <!-- END MANUAL -->
 
 ## Known limitations

@@ -13,10 +13,10 @@
  *
  * Every quarter hour has a row, so one without a row is a gap in the data and
  * is left out. PSE makes a day's rows the day before, empty, and writes to them
- * only if it orders a cut. A month without a cut therefore looks the same as a
- * report that is no longer filled in. It is taken for a quiet month only
- * outside April to October, and beside PSE's own count of wind and solar output
- * for the same quarter hours (his-wlk-cal).
+ * only if it orders a cut. A quiet spell therefore looks the same as a report
+ * that is no longer filled in. It is taken for a quiet one only if spells that
+ * long are known at that time of year, and beside PSE's own count of wind and
+ * solar output for the same quarter hours (his-wlk-cal).
  *
  * Not in it: cuts ordered by the distribution companies (27 of 749 GWh in 2024,
  * according to the regulator, URE) and plants that stop by themselves at
@@ -30,7 +30,7 @@ import { fetchJSON } from "../lib/fetch.js";
 import { timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-import { measuredWasteRegion } from "../lib/waste-status.js";
+import { measuredWasteRegion, tooQuiet } from "../lib/waste-status.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 
 const API = "https://api.raporty.pse.pl/api";
@@ -40,13 +40,17 @@ const QUARTER_HOUR_MS = 15 * 60_000;
 /** The window has 2,880 quarter hours, give or take a clock change. */
 const MIN_ROWS = 2_700;
 const STALE_AFTER_DAYS = 3;
+
 /**
- * Months in which a window without any cut cannot be right. From March to October
- * the least in a month of 2025 or 2026 was 48 GWh; the 30 days to 18 December
- * 2024 had none.
+ * How many days in a row without a cut can be real. The most on record: 3 from
+ * April to September of 2025 and 2026, 10 in October (2024) and 30 in winter
+ * (to 18 December 2024).
  */
-const FIRST_BUSY_MONTH = 4;
-const LAST_BUSY_MONTH = 10;
+function longestQuietDays(day: string): number {
+  const month = Number(day.slice(5, 7));
+  if (month >= 4 && month <= 9) return 5;
+  return month === 10 ? 14 : Infinity;
+}
 
 const SERIES = ["wi_red_balance", "wi_red_network", "pv_red_balance", "pv_red_network"] as const;
 
@@ -88,10 +92,14 @@ export function buildPoland(
   const wind = series(orders, (row) => Math.max(0, -((row.wi_red_balance ?? 0) + (row.wi_red_network ?? 0))));
   const solar = series(orders, (row) => Math.max(0, -((row.pv_red_balance ?? 0) + (row.pv_red_network ?? 0))));
 
-  const month = Number(lastDay.slice(5, 7));
-  const anyCut = [...wind, ...solar].some(({ mw }) => mw > 0);
-  if (!anyCut && month >= FIRST_BUSY_MONTH && month <= LAST_BUSY_MONTH) {
-    throw new Error(`PSE poze-redoze: no cut from ${firstDay} to ${lastDay}, at a time of year that always has some`);
+  const window = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(firstDay, i));
+  const daysWithCut = new Set(
+    [...wind, ...solar].filter(({ mw }) => mw > 0).map(({ utcTimestamp }) => zonedDay(Date.parse(utcTimestamp), POLAND)),
+  );
+  const quiet = tooQuiet(window, (day) => daysWithCut.has(day), longestQuietDays);
+  if (quiet === "open") {
+    const lastCut = [...daysWithCut].sort().at(-1) ?? `before ${firstDay}`;
+    throw new Error(`PSE poze-redoze: the last cut was ${lastCut}, too long before ${lastDay} for the time of year`);
   }
 
   const region = (id: string, kind: string, cuts: CurtailmentPoint[], generation: CurtailmentPoint[]): RegionData => ({
@@ -101,7 +109,7 @@ export function buildPoland(
       `PSE non-market redispatch (poze-redoze): ${kind} cut on the system operator's instruction, ` +
         `for balance or the network, per quarter hour, ${firstDay} to ${lastDay}. ` +
         `Generation is PSE's own count for the same days (his-wlk-cal).`,
-      { now, staleAfterDays: STALE_AFTER_DAYS },
+      { now, staleAfterDays: STALE_AFTER_DAYS, mayHaveGaps: quiet === "closed" },
     ),
     generationProfile: timeOfDayAverageGW(generation),
     generationTotalTWh: totalTWh30d(generation),
