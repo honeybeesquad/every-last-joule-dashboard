@@ -1,7 +1,7 @@
 /**
  * The EIA stamps an hour with the time it ends, and profiles here file a point
  * under the hour it starts. Until December 2026 the stamp was used as it came,
- * so 64 US regions had their whole daily shape an hour late.
+ * so 66 US regions had their whole daily shape an hour late.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
