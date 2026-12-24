@@ -1,7 +1,8 @@
 import { inflateRawSync } from "zlib";
 import { fetchText } from "../lib/fetch.js";
-import { thirtyDayWindow } from "../lib/profile.js";
+import { thirtyDayWindow, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
+import { sunIsDown } from "../lib/solar-mask.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { measuredWasteRegion } from "../lib/waste-status.js";
 import { pathToFileURL } from "url";
@@ -19,6 +20,14 @@ const AREAS: Array<{ area: string; name: string; code: RegExp }> = [
 const FUELS: Array<{ fuel: "wind" | "solar"; type: RegExp }> = [
   { fuel: "wind", type: /wind/i },
   { fuel: "solar", type: /solar|pv/i },
+];
+
+/** Malin Head, the Ards peninsula, Rosslare and Mizen Head: the island's corners. */
+const CORNERS = [
+  { lat: 55.4, lon: -7.4 },
+  { lat: 54.5, lon: -5.4 },
+  { lat: 52.2, lon: -6.4 },
+  { lat: 51.5, lon: -9.8 },
 ];
 
 export interface IrelandPageMeta {
@@ -164,6 +173,17 @@ export function parseEirgridDispatchDownWorkbook(buffer: ArrayBuffer): Record<st
   return parseEirgridDispatchDownSheet(unzipXml(buffer, "xl/worksheets/sheet1.xml"), sharedStrings);
 }
 
+/**
+ * The solar series with its nights at zero. The workbook has small solar
+ * volumes after dark while wind is being cut, up to 2 MW in Northern Ireland,
+ * and no panel can lose output then.
+ */
+function withoutNights(points: CurtailmentPoint[]): { points: CurtailmentPoint[]; darkShare: number } {
+  const daylight = points.map((p) => (sunIsDown(new Date(p.utcTimestamp), CORNERS) ? { ...p, mw: 0 } : p));
+  const all = totalTWh30d(points);
+  return { points: daylight, darkShare: all > 0 ? 1 - totalTWh30d(daylight) / all : 0 };
+}
+
 export function buildIrelandRegions(
   series: Record<string, CurtailmentPoint[]>,
   workbookUrl: string,
@@ -172,12 +192,12 @@ export function buildIrelandRegions(
   const workbook = workbookUrl.split("/").pop();
   return Object.fromEntries(AREAS.flatMap(({ area, name }) => FUELS.map(({ fuel }) => {
     const regionId = `${area}-${fuel}`;
-    return [regionId, measuredWasteRegion(
-      regionId,
-      thirtyDayWindow(series[regionId] ?? [], `EirGrid DD ${regionId}`),
-      `Dispatch-down (curtailment and constraints) of ${fuel} in ${name}, half hour by half hour, from EirGrid and SONI's workbook ${workbook}`,
-      { now, staleAfterDays: STALE_AFTER_DAYS },
-    )];
+    const window = thirtyDayWindow(series[regionId] ?? [], `EirGrid DD ${regionId}`);
+    const { points, darkShare } = fuel === "solar" ? withoutNights(window) : { points: window, darkShare: 0 };
+    const note =
+      `Dispatch-down (curtailment and constraints) of ${fuel} in ${name}, half hour by half hour, from EirGrid and SONI's workbook ${workbook}` +
+      (darkShare >= 0.005 ? `. The ${Math.round(100 * darkShare)}% that the workbook has after dark is left out` : "");
+    return [regionId, measuredWasteRegion(regionId, points, note, { now, staleAfterDays: STALE_AFTER_DAYS })];
   })));
 }
 

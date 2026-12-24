@@ -375,6 +375,8 @@ March 2026 ONS constrained-off rows observed the following member counts in the 
 
 ONS `capacidade-geracao` was used as the installed-capacity cross-check by state because the direct ANEEL SIGA open-data CSV endpoint timed out from this NZ worktree. The ANEEL SIGA page remains the authoritative public reference for capacity by "Resumo Estadual" and "Usinas e Agentes de Geracao"; the ONS capacity table carries the ANEEL `ceg` field and is sufficient to validate state correspondence for this loader.
 
+**2026-12-25, averages:** ONS lists every plant in every half hour, limited or not, and a half hour without a limit counts as zero. So does the time before a state's first plant joins the file. Any other half hour without a row for a state is a gap and is left out. A state with under 27.5 days left keeps its last good record.
+
 This remains a direct curtailment feed, not a calibrated proxy. See `docs/methodology/flare-ercot-brazil.md#brazil-ne` for the citation chain and unresolved direct-SIGA download limitation.
 
 ---
@@ -595,6 +597,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 - A row for each half hour, unit type (`UT_TYPE`: wind or solar) and jurisdiction (`JURISDICTION`: Ireland or Northern Ireland). The loader adds up the dispatch-down in MWh, which covers curtailment (limits of the whole system) and constraints (limits of the grid), and fails on a unit type or jurisdiction it does not know.
 - A month is added two to three weeks after it ends, so the newest hour is two to eight weeks old. The loader serves the newest 30 days.
+- The workbook has small solar volumes after dark while wind is being cut: up to 2 MW in Northern Ireland, about half of its solar volume in November 2026. It does not say what they are. No panel can lose output then, so half hours in which the sun is down all over the island count as zero for solar, and the row's note gives the share left out.
 
 **Changed on 2026-12-25.** Until then the loader added up all rows, divided them 58/42 between the jurisdictions and added 3% for solar. The workbook has both splits.
 

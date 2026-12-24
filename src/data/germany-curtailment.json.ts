@@ -227,8 +227,9 @@ const sumMwh = (points: readonly CurtailmentPoint[]) => points.reduce((sum, p) =
  * An operator without a row of any kind keeps its last good records: the file
  * may have lost it, or give it another name. A total that may be short, because
  * the operator has gone quiet or the file has cuts under some fifth name, is
- * published as `degraded` with a note that says why. Only an operator with
- * neither problem can be a measured zero.
+ * published as `degraded` with a note that says why. Without either problem a
+ * zero is measured, also when only one fuel has it: solar, when every cut fell
+ * at night.
  */
 export function buildGermanyRegions(
   measures: readonly Measure[],
@@ -292,7 +293,7 @@ export function buildGermanyRegions(
       regions[id] = {
         ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
         ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
-        ...(doubts.length === 0 && total === 0 && { wasteStatus: "measured-zero" as const }),
+        ...(doubts.length === 0 && sumMwh(series) === 0 && { wasteStatus: "measured-zero" as const }),
       };
     }
   }

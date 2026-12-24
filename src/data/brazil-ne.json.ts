@@ -1,11 +1,13 @@
 import { relayFreshness } from "../lib/freshness.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { fetchOnsMonthlyFiles, ONS_PUBLICATION_LAG_DAYS, ONS_UTC_OFFSET_HOURS } from "../lib/ons-files.js";
-import { thirtyDayWindow } from "../lib/profile.js";
+import { MIN_WINDOW_HOURS, thirtyDayWindow } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { measuredWasteRegion } from "../lib/waste-status.js";
 import { pathToFileURL } from "url";
 
+const CACHE_NAME = "brazil-ne";
 const WIND_CSV_URL =
   "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_";
 const SOLAR_CSV_URL =
@@ -289,13 +291,16 @@ function makeEmptyReasonBuckets(): Record<BrazilStateId, OnsReasonPoint[]> {
 /**
  * The 30 days up to the newest half hour in `files`, state by state.
  *
- * A state counts every half hour of the window, also those before its first
- * plant joined the file, so its total and its average cover the same days.
+ * ONS lists every plant in every half hour. So where a state has no row, either
+ * its first plant had yet to join the file, which counts as zero, or the file has
+ * a gap, which is left out. A state with under MIN_WINDOW_HOURS hours left keeps
+ * its last good record.
  */
 export function buildBrazilRegions(
   fuel: BrazilFuel,
   files: OnsParsed[],
   now: Date,
+  lastGood: Readonly<Record<string, RegionData>> = {},
 ): Partial<Record<BrazilRegionId, RegionData>> {
   const window = thirtyDayWindow(files.flatMap((file) => file.halfHours), `ONS ${fuel} cuts`);
   const newest = window.at(-1)!.utcTimestamp;
@@ -305,12 +310,9 @@ export function buildBrazilRegions(
   for (const stateId of Object.keys(makeEmptyBuckets()) as BrazilStateId[]) {
     const regionId: BrazilRegionId = `${stateId}-${fuel}`;
     const state = stateId.replace("brazil-", "").toUpperCase();
-    const series = (kind: "points" | "generation"): CurtailmentPoint[] => {
-      const mw = new Map(files.flatMap((file) => file[kind][stateId]).map((p) => [p.utcTimestamp, p.mw]));
-      return window.map((halfHour) => ({ ...halfHour, mw: mw.get(halfHour.utcTimestamp) ?? 0 }));
-    };
+    const listed = new Set(files.flatMap((file) => file.points[stateId]).map((p) => p.utcTimestamp));
 
-    if (!files.some((file) => file.points[stateId].some((p) => inWindow.has(p.utcTimestamp)))) {
+    if (listed.size === 0) {
       out[regionId] = {
         regionId,
         profile: new Array(24).fill(0),
@@ -325,6 +327,19 @@ export function buildBrazilRegions(
       continue;
     }
 
+    const first = [...listed].reduce((a, b) => (a < b ? a : b));
+    const covered = window.filter(({ utcTimestamp }) => utcTimestamp < first || listed.has(utcTimestamp));
+    const hours = covered.length * ONS_INTERVAL_HOURS;
+    if (hours < MIN_WINDOW_HOURS) {
+      const reason = `has ${hours} hours in 30 days, needs ${MIN_WINDOW_HOURS}`;
+      out[regionId] = keepLastGood(CACHE_NAME, regionId, lastGood, reason, now);
+      continue;
+    }
+
+    const series = (kind: "points" | "generation"): CurtailmentPoint[] => {
+      const mw = new Map(files.flatMap((file) => file[kind][stateId]).map((p) => [p.utcTimestamp, p.mw]));
+      return covered.map((halfHour) => ({ ...halfHour, mw: mw.get(halfHour.utcTimestamp) ?? 0 }));
+    };
     const reasons = files.flatMap((file) => file.reasons[stateId]).filter((p) => inWindow.has(p.utcTimestamp));
     const generation = series("generation");
     out[regionId] = measuredWasteRegion(
@@ -344,10 +359,11 @@ export function buildBrazilRegions(
 
 const run = async (): Promise<Record<BrazilRegionId, RegionData>> => {
   const now = new Date();
+  const lastGood = readLastGood(CACHE_NAME);
   const regions = async (fuel: BrazilFuel, baseUrl: string) => {
     const files: OnsParsed[] = [];
     for await (const csv of fetchOnsMonthlyFiles(baseUrl, now)) files.push(parseOnsCurtailmentCsvDetailed(csv));
-    return buildBrazilRegions(fuel, files, now);
+    return buildBrazilRegions(fuel, files, now, lastGood);
   };
   return {
     ...(await regions("wind", WIND_CSV_URL)),
@@ -386,7 +402,7 @@ function splitLegacyBrazilCache(
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback<Record<BrazilRegionId, RegionData> | Record<BrazilStateId, RegionData>>("brazil-ne", run, {
+  withFallback<Record<BrazilRegionId, RegionData> | Record<BrazilStateId, RegionData>>(CACHE_NAME, run, {
     regionTier: "live" as const,
     tagCached: (c) => splitLegacyBrazilCache(
       Object.fromEntries(

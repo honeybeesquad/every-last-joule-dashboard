@@ -33,9 +33,9 @@ function onsFile(days: number, plants: Plant[]): string {
 
 describe("buildBrazilRegions", () => {
   const now = new Date("2026-12-24T21:00:00Z");
-  const build = async (csvText: string, at = now) => {
+  const build = async (csvText: string, at = now, lastGood = {}) => {
     const { buildBrazilRegions, parseOnsCurtailmentCsvDetailed } = await import("../../src/data/brazil-ne.json.js");
-    return buildBrazilRegions("wind", [parseOnsCurtailmentCsvDetailed(csvText)], at) as Record<string, any>;
+    return buildBrazilRegions("wind", [parseOnsCurtailmentCsvDetailed(csvText)], at, lastGood) as Record<string, any>;
   };
   const steady: Plant = ["RN", () => ({ output: 300 })];
 
@@ -76,6 +76,28 @@ describe("buildBrazilRegions", () => {
     // 6 days × 24 h × 50 MW, averaged over 30 days.
     expect(region.totalTWh).toBeCloseTo(0.0072, 9);
     expect(region.profile[12]).toBeCloseTo(0.01, 9);
+  });
+
+  describe("when a state's rows stop for some days and come back", () => {
+    const cutOff = (days: number): Plant =>
+      ["RS", (_, daysAgo) => (daysAgo >= 5 && daysAgo < 5 + days ? null : { output: 100, cut: 50 })];
+
+    it("leaves a short gap out of the average and the total", async () => {
+      const region = (await build(onsFile(33, [steady, cutOff(2)])))["brazil-rs-wind"];
+      expect(region.profile[12]).toBeCloseTo(0.05, 9);
+      expect(region.totalTWh).toBeCloseTo((28 * 24 * 50) / 1e6, 9);
+      expect(region.generationTotalTWh).toBeCloseTo((28 * 24 * 100) / 1e6, 9);
+      expect(region.sourceStatus).toBe("live");
+    });
+
+    it("keeps the state's last good record over a long one, and the other states live", async () => {
+      const file = onsFile(33, [steady, cutOff(15)]);
+      const previous = (await build(onsFile(33, [steady, cutOff(0)])))["brazil-rs-wind"];
+      const regions = await build(file, now, { "brazil-rs-wind": previous });
+      expect(regions["brazil-rs-wind"]).toEqual({ ...previous, sourceStatus: "cached" });
+      expect(regions["brazil-rn-wind"].sourceStatus).toBe("live");
+      await expect(build(file)).rejects.toThrow("brazil-rs-wind has 360 hours in 30 days, needs 660, and has no last-good record");
+    });
   });
 
   it("gives a state without a plant in the file a zero that says why", async () => {

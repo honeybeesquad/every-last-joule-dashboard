@@ -216,6 +216,15 @@ describe("buildGermanyRegions", () => {
     }
   });
 
+  it("calls solar a measured zero when the operator's cuts all fell at night", () => {
+    const regions = build([...daily("TenneT DE"), cut("TransnetBW", "2026-12-20T01:00:00", "2026-12-20T02:00:00", 50)]);
+    const [wind, solar] = [regions["germany-transnetbw-wind"], regions["germany-transnetbw-solar"]];
+    expect(wind.totalTWh).toBeCloseTo(50 / 1e6, 12);
+    expect(wind.wasteStatus).toBeUndefined();
+    expect(solar).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+    expect(isPublishedZero(solar)).toBe(true);
+  });
+
   it("does not call the zero measured once the operator has been quiet for ten days", () => {
     const wind = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-05")])["germany-transnetbw-wind"];
     expect(wind).toMatchObject({ totalTWh: 0, sourceStatus: "degraded" });

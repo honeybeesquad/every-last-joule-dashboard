@@ -22,8 +22,8 @@
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchBytes } from "../lib/fetch.js";
-import { D2R, solarDeclination } from "../lib/globe-camera.js";
 import { withFallback } from "../lib/resilient.js";
+import { sunIsDown } from "../lib/solar-mask.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unzipFirstText } from "../lib/unzip.js";
 import { unpublishedGenerationRegion } from "../lib/waste-status.js";
@@ -49,9 +49,6 @@ const FETCH_CONCURRENCY = 6;
 const FETCH_TIMEOUT_MS = 8000;
 const FETCH_RETRIES = 1;
 const FETCH_BACKOFF_MS = 1000;
-/** Sun altitude counted as dark. Below the horizon by enough (about 16 min) to
- *  absorb the equation of time, which solarAltitude ignores. */
-const DARK_ALTITUDE_DEG = -4;
 /** West Luzon (last sunset) and east Mindanao (first sunrise). */
 const DAYLIGHT_POINTS = [
   { lat: 15, lon: 120 },
@@ -90,20 +87,9 @@ export function iemopFuel(resourceName: string): "solar" | "wind" | null {
   return null;
 }
 
-function solarAltitude(date: Date, lat: number, lon: number): number {
-  const solarHour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
-  const hourAngle = (solarHour - 12) * 15 * D2R;
-  const dec = solarDeclination(date) * D2R;
-  const sin =
-    Math.sin(lat * D2R) * Math.sin(dec) +
-    Math.cos(lat * D2R) * Math.cos(dec) * Math.cos(hourAngle);
-  return Math.asin(sin) / D2R;
-}
-
 /** True when the sun is down across the whole country. */
 export function isPhilippineNight(utcTimestamp: string): boolean {
-  const date = new Date(utcTimestamp);
-  return DAYLIGHT_POINTS.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
+  return sunIsDown(new Date(utcTimestamp), DAYLIGHT_POINTS);
 }
 
 function headerIndex(header: string[], name: string): number {
