@@ -168,13 +168,13 @@ function makeEiaResponse(mw: number, n = 30 * 24): EIAResponse {
   return { response: { total: n, data } };
 }
 
-const CONFIG: EiaIsoConfig = {
+const CONFIG = {
   regionId: "test-iso",
   respondent: "TEST",
   displayName: "Test ISO",
   windRate: 0.1,
   solarRate: 0.05,
-};
+} satisfies EiaIsoConfig;
 
 describe("rate-derived build paths declare a derived basis", () => {
   it("eia-iso per-fuel: both records are derived, and neither yields a share", () => {

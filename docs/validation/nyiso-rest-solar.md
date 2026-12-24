@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** solar
-- **Source:** EIA NYISO solar (ex-Zones D/E)
+- **Source:** EIA NYISO solar output, all zones, × 2.1%, the share curtailed in 2025 (NYISO)
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
 - **Loader:** [`nyiso.json.ts`](../../src/data/nyiso.json.ts)
 - **Structural gap:** no

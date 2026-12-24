@@ -53,6 +53,16 @@ describe("ercot parser (EIA proxy)", () => {
     expect(result["ercot-east-solar"].peakGW).toBeCloseTo(Math.max(...result["ercot-east-solar"].profile), 3);
   });
 
+  it("uses the market monitor's rates for 2025: 4.7% of wind and 6% of solar", () => {
+    const result = parseErcotPerFuel(fixture, fixture);
+    const wind = result["ercot-west-wind"].totalTWh + result["ercot-east-wind"].totalTWh;
+    const solar = result["ercot-west-solar"].totalTWh + result["ercot-east-solar"].totalTWh;
+    // The same output for both fuels, so the totals are in the ratio of the rates.
+    expect(solar / wind).toBeCloseTo(0.06 / 0.047, 10);
+    expect(result["ercot-west-wind"].sourceNote).toContain("wind × 4.7% calibrated curtailment");
+    expect(result["ercot-east-solar"].sourceNote).toContain("Rate: 2025 State of the Market report for ERCOT");
+  });
+
   it("source notes mention the regional split", () => {
     const result = parseErcotPerFuel(fixture);
     expect(result["ercot-west-wind"].sourceNote).toContain("66%");

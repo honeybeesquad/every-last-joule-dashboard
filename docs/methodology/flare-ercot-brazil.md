@@ -69,7 +69,7 @@ These are annualized satellite estimates, not live gas-meter readings. Basin box
 
 ### Citation Chain
 
-The best public annual curtailment anchor found is Potomac Economics' 2024 State of the Market Report for ERCOT, prepared as Independent Market Monitor for the PUCT. It publishes ERCOT-wide wind and solar production and estimated curtailment figures, but not an authoritative West/East dispatched-down allocation.
+The best public annual curtailment anchor found is Potomac Economics' 2024 State of the Market Report for ERCOT, prepared as Independent Market Monitor for the PUCT. It publishes ERCOT-wide wind and solar production and estimated curtailment figures, but not an authoritative West/East dispatched-down allocation. Since 2026-12-24 the live rates come from the 2025 report: roughly 4.7% of wind and 6% of solar. It gives no zonal split either.
 
 ERCOT public pages confirm adjacent data products exist:
 
@@ -86,6 +86,7 @@ The ERCOT-west and ERCOT-east loaders sit in `T1-live-TSO` because the upstream 
 ### URLs
 
 - Potomac Economics 2024 ERCOT State of the Market Report: https://www.potomaceconomics.com/wp-content/uploads/2025/06/2024-State-of-the-Market-Report.pdf
+- Potomac Economics 2025 ERCOT State of the Market Report: https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf
 - ERCOT Generation reports page: https://www.ercot.com/gridinfo/generation
 - ERCOT Combined Wind and Solar dashboard: https://www.ercot.com/gridmktinfo/dashboards/combinedwindandsolar
 - ERCOT Resource Adequacy 2024 page: https://www.ercot.com/gridinfo/resource/2024

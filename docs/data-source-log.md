@@ -196,10 +196,12 @@ curtailment_MW(h)  = wind_generation_MW(h) × 0.0615
 
 The 30-day time-of-day average of this series inherits the real diurnal shape of ERCOT wind (night-heavy output → night-heavy proxy curtailment), which matches the actual pattern of Texas curtailment (overnight low-demand + high-wind hours are when Generic Transmission Constraints bind most often).
 
+**Rates since 2026-12-24:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output. On potential output the rates would be about a twentieth higher.
+
 **Methodology-page labelling:**
 
 - Region cards: "ERCOT West" and "ERCOT East".
-- Source label: "EIA hourly wind × calibrated curtailment rate (6.15 %, per ERCOT 2024 actuals)".
+- Source label: the rate, its year and its source (`src/lib/regions.ts`).
 - "Live observation" qualifier: **No** - this is a derived proxy, not a directly reported curtailment figure. Native ERCOT upgrade planned for v0.5.
 
 **v0.5 B1 split:** the single ERCOT series is emitted as two regions using a 66/34 West/East proportional split, matching the book's 2024 West+Panhandle share of ERCOT curtailment (5.3 TWh of ~8 TWh).
@@ -269,10 +271,10 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 **v1o regions and calibration citations:**
 
-- MISO (`MISO`): Minnesota, Iowa, Illinois, Michigan, Indiana, Wisconsin, Missouri, Arkansas, Mississippi, Louisiana. Rates: wind 8%, solar 4%, based on ~5 TWh 2024 wind curtailment plus ~0.5 TWh solar against ~65 TWh wind and ~12 TWh solar. Source: MISO 2024 State of the Market, Potomac Economics.
+- MISO (`MISO`): Minnesota, Iowa, Illinois, Michigan, Indiana, Wisconsin, Missouri, Arkansas, Mississippi, Louisiana. Rates since 2026-12-24: curtailed over actual output in the market monitor's quarterly reports, each applied to its own months. Wind 4.3% ([fall 2025](https://potomaceconomics.com/wp-content/uploads/2025/12/IMM-Quarterly-Report_Fall-2025_MSC.pdf)), 3.7% ([winter](https://www.potomaceconomics.com/wp-content/uploads/2026/03/IMM-Quarterly-Report_Winter-2026-MSC.pdf)), 5.8% ([spring](https://www.potomaceconomics.com/wp-content/uploads/2026/07/2026-IMM-Quarterly-Report-Spring.pdf)) and 2.5% ([summer 2026](https://www.potomaceconomics.com/wp-content/uploads/2026/10/IMM-Quarterly-Report_-Summer-2026-MSC.pdf)); solar 1.2%, 1.0%, 2.6% and 1.0%. The four quarters come to 4.9 TWh. Before that, 8% and 4%, which took ~5 TWh of curtailed wind over ~65 TWh of output. For 2024 they gave 8.4 TWh on the EIA's output, against the monitor's 5.5 (`docs/methodology/validation-discrepancies.md`).
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. Rates: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. Rates: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
-- NYISO (`NYIS`): New York state including Long Island. Rates: wind 3%, solar 2%, with low current curtailment and expected offshore wind growth from Sunrise Wind and Empire Wind. Sources: NYISO 2024 Power Trends Report and Gold Book 2024.
+- NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 74.4 GWh: 47.8 in the Central zone, 25.1 in zones D and E and 1.5 in the West, so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
 - ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates: wind 3%, solar 2%, reflecting small total regional curtailment. Source: ISO-NE 2024 Regional Electricity Outlook.
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. Rates: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 

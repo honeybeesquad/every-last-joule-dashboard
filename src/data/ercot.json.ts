@@ -4,8 +4,11 @@ import { withFallback } from "../lib/resilient.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
-const WIND_RATE = 0.0615;
-const SOLAR_RATE = 0.04;
+// The share of each fuel's output curtailed in 2025, from the ERCOT market
+// monitor's State of the Market report: "roughly 4.7%" and "roughly 6%".
+const WIND_RATE = 0.047;
+const SOLAR_RATE = 0.06;
+const RATE_SOURCE = "2025 State of the Market report for ERCOT, Potomac Economics";
 const ERCOT_WEST_SHARE = 0.66;
 const ERCOT_EAST_SHARE = 0.34;
 
@@ -71,7 +74,7 @@ export function parseErcotPerFuel(
       peakGW: peakGW(windWestPoints),
       lastUpdated: windWestLast,
       lastSuccessAt: windWestLast,
-      sourceNote: `EIA ERCO wind × ${(WIND_RATE * 100).toFixed(2)}% calibrated curtailment, illustrative 66% West/Panhandle split`,
+      sourceNote: `EIA ERCO wind × ${(WIND_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 66% West/Panhandle split. Rate: ${RATE_SOURCE}`,
     },
     "ercot-west-solar": {
       regionId: "ercot-west-solar",
@@ -81,7 +84,7 @@ export function parseErcotPerFuel(
       peakGW: peakGW(solarWestPoints),
       lastUpdated: solarWestLast,
       lastSuccessAt: solarWestLast,
-      sourceNote: `EIA ERCO solar × ${(SOLAR_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 66% West/Panhandle split`,
+      sourceNote: `EIA ERCO solar × ${(SOLAR_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 66% West/Panhandle split. Rate: ${RATE_SOURCE}`,
     },
     "ercot-east-wind": {
       regionId: "ercot-east-wind",
@@ -91,7 +94,7 @@ export function parseErcotPerFuel(
       peakGW: peakGW(windEastPoints),
       lastUpdated: windEastLast,
       lastSuccessAt: windEastLast,
-      sourceNote: `EIA ERCO wind × ${(WIND_RATE * 100).toFixed(2)}% calibrated curtailment, illustrative 34% East/Central split`,
+      sourceNote: `EIA ERCO wind × ${(WIND_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 34% East/Central split. Rate: ${RATE_SOURCE}`,
     },
     "ercot-east-solar": {
       regionId: "ercot-east-solar",
@@ -101,7 +104,7 @@ export function parseErcotPerFuel(
       peakGW: peakGW(solarEastPoints),
       lastUpdated: solarEastLast,
       lastSuccessAt: solarEastLast,
-      sourceNote: `EIA ERCO solar × ${(SOLAR_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 34% East/Central split`,
+      sourceNote: `EIA ERCO solar × ${(SOLAR_RATE * 100).toFixed(1)}% calibrated curtailment, illustrative 34% East/Central split. Rate: ${RATE_SOURCE}`,
     },
   };
 }

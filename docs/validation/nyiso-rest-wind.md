@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** wind
-- **Source:** EIA NYISO wind (ex-Zones D/E)
+- **Source:** EIA NYISO wind output × 1.1%, the share curtailed in 2025. The zones other than D and E had 66% of it (NYISO).
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
 - **Loader:** [`nyiso.json.ts`](../../src/data/nyiso.json.ts)
 - **Structural gap:** no

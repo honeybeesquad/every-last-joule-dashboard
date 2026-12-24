@@ -40,12 +40,17 @@ export function eiaHourStartUtc(period: string): string {
   return new Date(Date.parse(`${period}:00:00Z`) - 3_600_000).toISOString();
 }
 
+/** Waste as a share of output: one figure for the year, or twelve, January to December. */
+export type CurtailmentRate = number | readonly number[];
+
 export interface EiaIsoConfig {
   regionId: string;
   respondent: string;
   displayName: string;
-  windRate: number;
-  solarRate: number;
+  windRate: CurtailmentRate;
+  solarRate: CurtailmentRate;
+  /** Where the rates come from. It ends the source note. */
+  rateSource?: string;
   /**
    * Default fuel share used by the stale-cache shape adapter when the
    * EIA-fail fallback path returns a pre-Phase-3b aggregate snapshot
@@ -122,11 +127,19 @@ function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoin
     .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw }));
 }
 
-function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
-  return raw.response.data.map((r) => ({
-    utcTimestamp: eiaHourStartUtc(r.period),
-    mw: Math.max(0, Number(r.value) * rate),
-  }));
+function toPoints(raw: EIAResponse, rate: CurtailmentRate): CurtailmentPoint[] {
+  return raw.response.data.map((r) => {
+    const utcTimestamp = eiaHourStartUtc(r.period);
+    const rateNow = typeof rate === "number" ? rate : rate[new Date(utcTimestamp).getUTCMonth()];
+    return { utcTimestamp, mw: Math.max(0, Number(r.value) * rateNow) };
+  });
+}
+
+/** A rate for a source note. Monthly rates give what they came to over the window. */
+function formatRate(rate: CurtailmentRate, waste: CurtailmentPoint[], generation: CurtailmentPoint[]): string {
+  const sum = (points: CurtailmentPoint[]) => points.reduce((s, p) => s + p.mw, 0);
+  const effective = typeof rate === "number" ? rate : sum(waste) / (sum(generation) || 1);
+  return `${(effective * 100).toFixed(1)}%`;
 }
 
 /** Extract raw generation points (pre-rate) from an EIA response. */
@@ -199,6 +212,7 @@ export function parseEiaIsoRegionPerFuel(
   // Raw generation points (pre-rate) for the two-sided output.
   const windGenPoints = toGenPoints(windRaw);
   const solarGenPoints = toGenPoints(solarRaw ?? { response: { total: 0, data: [] } });
+  const rateSource = config.rateSource ? `. Rate: ${config.rateSource}` : "";
 
   const wind: RegionData = {
     regionId: `${config.regionId}-wind`,
@@ -208,11 +222,11 @@ export function parseEiaIsoRegionPerFuel(
     peakGW: peakGW(windPoints),
     lastUpdated: windLast,
     lastSuccessAt: windLast,
-    sourceNote: `EIA ${config.respondent} wind × ${(config.windRate * 100).toFixed(1)}% calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)`,
+    sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, windGenPoints)} calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)${rateSource}`,
     generationProfile: timeOfDayAverageGW(windGenPoints),
     generationTotalTWh: totalTWh30d(windGenPoints),
     // Curtailment above IS this generation x config.windRate, so the implied
-    // share is the rate constant. Declared derived so `curtailmentShare()`
+    // share is only the rate again. Declared derived so `curtailmentShare()`
     // refuses to publish it. See src/lib/generation-share.ts.
     generationBasis: "derived-from-generation",
   };
@@ -225,7 +239,7 @@ export function parseEiaIsoRegionPerFuel(
     peakGW: peakGW(solarPoints),
     lastUpdated: solarLast,
     lastSuccessAt: solarLast,
-    sourceNote: `EIA ${config.respondent} solar × ${(config.solarRate * 100).toFixed(1)}% calibrated curtailment (observed 30d share: solar ${(fuelShare.solar * 100).toFixed(0)}%)`,
+    sourceNote: `EIA ${config.respondent} solar × ${formatRate(config.solarRate, solarPoints, solarGenPoints)} calibrated curtailment (observed 30d share: solar ${(fuelShare.solar * 100).toFixed(0)}%)${rateSource}`,
     generationProfile: timeOfDayAverageGW(solarGenPoints),
     generationTotalTWh: totalTWh30d(solarGenPoints),
     generationBasis: "derived-from-generation",
@@ -239,14 +253,8 @@ export function parseEiaIsoRegion(
   windRaw: EIAResponse,
   solarRaw?: EIAResponse,
 ): RegionData {
-  const windPoints: CurtailmentPoint[] = windRaw.response.data.map((r) => ({
-    utcTimestamp: eiaHourStartUtc(r.period),
-    mw: Math.max(0, Number(r.value) * config.windRate),
-  }));
-  const solarPoints: CurtailmentPoint[] = (solarRaw?.response?.data ?? []).map((r) => ({
-    utcTimestamp: eiaHourStartUtc(r.period),
-    mw: Math.max(0, Number(r.value) * config.solarRate),
-  }));
+  const windPoints = toPoints(windRaw, config.windRate);
+  const solarPoints = toPoints(solarRaw ?? { response: { total: 0, data: [] } }, config.solarRate);
 
   const combined = mergeSum(windPoints, solarPoints);
   const windTotalMw = windPoints.reduce((sum, p) => sum + p.mw, 0);
@@ -270,7 +278,7 @@ export function parseEiaIsoRegion(
     peakGW: peakGW(combined),
     lastUpdated: lastPeriod,
     lastSuccessAt: lastPeriod,
-    sourceNote: `EIA ${config.respondent} hourly wind × ${(config.windRate * 100).toFixed(1)}% + solar × ${(config.solarRate * 100).toFixed(1)}% calibrated curtailment (observed 30d split: wind ${(fuelShare.wind * 100).toFixed(0)}% / solar ${(fuelShare.solar * 100).toFixed(0)}%)`,
+    sourceNote: `EIA ${config.respondent} hourly wind × ${formatRate(config.windRate, windPoints, windGenPoints)} + solar × ${formatRate(config.solarRate, solarPoints, solarGenPoints)} calibrated curtailment (observed 30d split: wind ${(fuelShare.wind * 100).toFixed(0)}% / solar ${(fuelShare.solar * 100).toFixed(0)}%)`,
     fuelShare,
     generationProfile: timeOfDayAverageGW(combinedGen),
     generationTotalTWh: totalTWh30d(combinedGen),
@@ -351,6 +359,7 @@ function synthesizeSolarFromWind(
   const solarTotalMw = solarPoints.reduce((s, p) => s + p.mw, 0);
   const denom = windTotalMw + solarTotalMw;
   const fuelShare = denom > 0 ? { wind: windTotalMw / denom, solar: solarTotalMw / denom } : { wind: 1, solar: 0 };
+  const rateSource = config.rateSource ? `. Rate: ${config.rateSource}` : "";
   return {
     wind: {
       regionId: `${config.regionId}-wind`,
@@ -360,7 +369,7 @@ function synthesizeSolarFromWind(
       peakGW: peakGW(windPoints),
       lastUpdated: windLast,
       lastSuccessAt: windLast,
-      sourceNote: `EIA ${config.respondent} wind × ${(config.windRate * 100).toFixed(1)}% calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)`,
+      sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, toGenPoints(windRaw))} calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)${rateSource}`,
     },
     solar: {
       regionId: `${config.regionId}-solar`,
@@ -370,7 +379,7 @@ function synthesizeSolarFromWind(
       peakGW: peakGW(solarPoints),
       lastUpdated: windLast,
       lastSuccessAt: windLast,
-      sourceNote: `EIA ${config.respondent} solar × ${(config.solarRate * 100).toFixed(1)}% calibrated curtailment — synthesized from wind profile via ${(split.solar * 100).toFixed(0)}% fallback split (EIA solar data gap)`,
+      sourceNote: `EIA ${config.respondent} solar output has a gap: synthesized from wind curtailment via a ${(split.solar * 100).toFixed(0)}% fallback split`,
     },
   };
 }

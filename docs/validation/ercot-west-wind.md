@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** wind
-- **Source:** EIA ERCO wind
+- **Source:** EIA ERCO wind output × 4.7%, the share curtailed in 2025 (ERCOT market monitor). 66% goes to West and the Panhandle, an illustrative split.
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
 - **Loader:** [`ercot.json.ts`](../../src/data/ercot.json.ts)
 - **Structural gap:** no

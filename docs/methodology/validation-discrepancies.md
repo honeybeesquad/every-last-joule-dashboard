@@ -16,6 +16,12 @@ Per-region MDs diagnose the specific feed-vs-anchor story; this
 document surveys the dataset as a whole and explains why v0.5 ships
 with the backfill rates unchanged.
 
+**Since this audit.** On 2026-12-24 the live loaders for MISO, ERCOT and
+NYISO moved to rates from the market monitors' and NYISO's own reports for
+2025 and 2026 (`docs/data-source-log.md`). MISO's comes to 4.9 TWh for
+September 2025 to August 2026, where 8% and 4% gave 8.4 TWh for 2024. The
+archive and the figures below keep the old rates.
+
 ## Headline numbers (from Figure 2)
 
 | Count | Classification | Region-year pairs |
