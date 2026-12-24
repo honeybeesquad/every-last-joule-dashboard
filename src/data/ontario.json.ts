@@ -170,7 +170,10 @@ const run = async (): Promise<OntarioRegions> => {
     }),
   );
 
-  const parsedDocs = xmlDocs.map((xml) => (xml ? parseOntarioXml(xml) : { points: [], windPoints: [], solarPoints: [], windMwTotal: 0, solarMwTotal: 0 }));
+  // The list runs back from today. Oldest day first makes the last point the newest hour.
+  const parsedDocs = xmlDocs
+    .map((xml) => (xml ? parseOntarioXml(xml) : { points: [], windPoints: [], solarPoints: [], windMwTotal: 0, solarMwTotal: 0 }))
+    .reverse();
   const points = parsedDocs.flatMap((p) => p.points);
   if (points.length === 0) throw new Error("IESO returned no usable wind or solar output points");
 
