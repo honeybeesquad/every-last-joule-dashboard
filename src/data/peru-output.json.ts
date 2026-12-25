@@ -32,26 +32,30 @@ type PlantFuel = "solar" | "wind";
 /** Rubí and Clemesí have 260 MW (energiminas.com/2024/10/01). Wayra Solar, which has no row, has 94.2 (energiminas.com/2026/12/01). */
 const RUBI_AND_CLEMESI = 260 / (260 + 94.2);
 
-/**
- * The plants with a row of their own, each with the name that COES gives its company.
- * `part` is below 1 where the company has more plants of the fuel. When one of them opens
- * a new plant, its part has to go down: the log of each build lists the companies' output.
- */
-export const PLANTS: Record<string, { fuel: PlantFuel; company: string; part: number }> = {
-  "solar-sunny": { fuel: "solar", company: "KALLPA GENERACION S.A.", part: 1 },
-  "solar-san-martin": { fuel: "solar", company: "JOYA SOLAR S.A.C.", part: 1 },
+interface Plant {
+  fuel: PlantFuel;
+  /** What COES calls its company. After a change of name, add the new one and leave the old one in for 30 days. */
+  names: string[];
+  /** Below 1 where the company has more plants of the fuel. When it opens a new one, this has to go down: the log of each build lists the companies' output. */
+  part: number;
+}
+
+/** The plants with a row of their own. */
+export const PLANTS: Record<string, Plant> = {
+  "solar-sunny": { fuel: "solar", names: ["KALLPA GENERACION S.A."], part: 1 },
+  "solar-san-martin": { fuel: "solar", names: ["JOYA SOLAR S.A.C."], part: 1 },
   // Rubí made 39,513 MWh and Clemesí 29,718 from 24 June to 31 July 2026.
-  "solar-rubi": { fuel: "solar", company: "ORYGEN PERU S.A.A.", part: RUBI_AND_CLEMESI * 0.571 },
-  "solar-clemesi": { fuel: "solar", company: "ORYGEN PERU S.A.A.", part: RUBI_AND_CLEMESI * 0.429 },
-  "solar-intipampa": { fuel: "solar", company: "ENGIE ENERGIA PERU S.A.A.", part: 1 },
-  "solar-matarani": { fuel: "solar", company: "GR CORTARRAMA SOCIEDAD ANONIMA CERRADA", part: 1 },
-  "solar-majes": { fuel: "solar", company: "MAJES ARCUS S.A.C.", part: 1 },
-  "wind-punta-lomitas": { fuel: "wind", company: "ENGIE ENERGIA PERU S.A.A.", part: 1 },
-  "wind-wayra": { fuel: "wind", company: "ORYGEN PERU S.A.A.", part: 1 },
-  "wind-san-juan": { fuel: "wind", company: "ENERGIA RENOVABLE DEL SUR S.A.", part: 1 },
-  "wind-tres-hermanas": { fuel: "wind", company: "PARQUE EOLICO TRES HERMANAS S.A.C.", part: 1 },
+  "solar-rubi": { fuel: "solar", names: ["ORYGEN PERU S.A.A."], part: RUBI_AND_CLEMESI * 0.571 },
+  "solar-clemesi": { fuel: "solar", names: ["ORYGEN PERU S.A.A."], part: RUBI_AND_CLEMESI * 0.429 },
+  "solar-intipampa": { fuel: "solar", names: ["ENGIE ENERGIA PERU S.A.A."], part: 1 },
+  "solar-matarani": { fuel: "solar", names: ["GR CORTARRAMA SOCIEDAD ANONIMA CERRADA"], part: 1 },
+  "solar-majes": { fuel: "solar", names: ["MAJES ARCUS S.A.C."], part: 1 },
+  "wind-punta-lomitas": { fuel: "wind", names: ["ENGIE ENERGIA PERU S.A.A."], part: 1 },
+  "wind-wayra": { fuel: "wind", names: ["ORYGEN PERU S.A.A."], part: 1 },
+  "wind-san-juan": { fuel: "wind", names: ["ENERGIA RENOVABLE DEL SUR S.A."], part: 1 },
+  "wind-tres-hermanas": { fuel: "wind", names: ["PARQUE EOLICO TRES HERMANAS S.A.C."], part: 1 },
   // Cupisnique has 83.2 MW, and Talara, which has no row, 30.9 (contourglobal.com/location/peru).
-  "wind-cupisnique": { fuel: "wind", company: "ENERGÍA EÓLICA S.A.", part: 83.2 / (83.2 + 30.9) },
+  "wind-cupisnique": { fuel: "wind", names: ["ENERGÍA EÓLICA S.A."], part: 83.2 / (83.2 + 30.9) },
 };
 
 /**
@@ -60,7 +64,7 @@ export const PLANTS: Record<string, { fuel: PlantFuel; company: string; part: nu
  */
 const SOLAR_DAY = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0013, 0.0453, 0.102, 0.1098, 0.1106, 0.1111, 0.1119, 0.1127, 0.1115, 0.1064, 0.0695, 0.0079, 0];
 
-/** A company that is missing for so many days in a row has probably changed its name. */
+/** After so many days without a company, its rows stop. */
 const DAYS_UNTIL_GONE = 3;
 
 interface CoesSeries {
@@ -113,32 +117,33 @@ export function parseCoesDay(raw: CoesResponse, day: string): PeruDay {
   };
 }
 
-/** What a row stands for on one day, in MWh: a plant, or what the plants with rows of their own leave of the country. */
-function rowMwh(id: string, fuel: PlantFuel, byCompany: ReadonlyMap<string, number>): number {
-  const plantMwh = ({ company, part }: { company: string; part: number }) => part * (byCompany.get(company) ?? 0);
-  if (PLANTS[id]) return plantMwh(PLANTS[id]);
-  return sum(byCompany.values()) - sum(Object.values(PLANTS).filter((plant) => plant.fuel === fuel).map(plantMwh));
-}
+/** What a plant made on one day, in MWh. */
+const plantMwh = ({ names, part }: Plant, byCompany: ReadonlyMap<string, number>): number =>
+  part * sum(names.map((name) => byCompany.get(name) ?? 0));
 
-/** The hours of a row on one day. A day without the companies' output is a gap. */
-function rowPoints(id: string, fuel: PlantFuel, { day, wind, mwh }: PeruDay): CurtailmentPoint[] {
-  const national = sum(mwh[fuel].values());
-  if (national === 0) return [];
-  const row = rowMwh(id, fuel, mwh[fuel]);
-  if (fuel === "wind") return wind.map((point) => ({ ...point, mw: (point.mw * row) / national }));
-  return SOLAR_DAY.map((part, hour) => ({ utcTimestamp: `${day}T${String(hour).padStart(2, "0")}:00:00.000Z`, mw: row * part }));
+/** `output` MWh of one day by the hour: wind as in the whole country, solar as in `SOLAR_DAY`. */
+function pointsOfDay(fuel: PlantFuel, output: number, { day, wind }: PeruDay): CurtailmentPoint[] {
+  if (fuel === "solar") {
+    return SOLAR_DAY.map((part, hour) => ({ utcTimestamp: `${day}T${String(hour).padStart(2, "0")}:00:00.000Z`, mw: output * part }));
+  }
+  const national = sum(wind.map(({ mw }) => mw / 2));
+  return national === 0 ? [] : wind.map((point) => ({ ...point, mw: (point.mw * output) / national }));
 }
 
 /**
- * The 15 rows over the 30 days in `days`, oldest first. When COES lists no output for a
- * company on the newest three of them, its name has probably changed. Then its plants and
- * the country's row of that fuel keep their last good record. Otherwise the days since the
- * change would count as zeros, and the plant's output would go to the country's row.
+ * The 15 rows over the 30 days in `days`, oldest first.
+ *
+ * COES leaves out a company that made nothing, so a day without it counts as zero. That is
+ * not certain for the newest days: the company may have a new name, and its output would
+ * then count as the rest of the country's. So a plant's row and the country's row of that
+ * fuel end with the last day that has the company, and after three days without it they
+ * keep their last good record.
  */
 export function buildPeruOutput(
   days: readonly PeruDay[],
   lastGood: Readonly<Record<string, RegionData>>,
   now: Date,
+  plants: Readonly<Record<string, Plant>> = PLANTS,
 ): Record<string, RegionData> {
   const region = (id: string, kind: "hydro-seasonal" | PlantFuel, points: CurtailmentPoint[], what: string): RegionData => ({
     ...unpublishedGenerationRegion(
@@ -149,25 +154,39 @@ export function buildPeruOutput(
     ),
     lastSuccessAt: now.toISOString(),
   });
-  const plantRegion = (id: string, fuel: PlantFuel, companies: string[], what: string): RegionData => {
-    const newest = days.filter(({ mwh }) => mwh[fuel].size > 0).slice(-DAYS_UNTIL_GONE);
-    const gone = companies.filter((company) => !newest.some(({ mwh }) => mwh[fuel].has(company)));
+  /** A row that rests on the companies of `basis`. `mwhOf` is its output on one day. */
+  const companyRegion = (
+    id: string,
+    fuel: PlantFuel,
+    basis: Plant[],
+    mwhOf: (byCompany: ReadonlyMap<string, number>) => number,
+    what: string,
+  ): RegionData => {
+    const listed = days.filter(({ mwh }) => mwh[fuel].size > 0);
+    const daysWith = ({ names }: Plant) => 1 + listed.map(({ mwh }) => names.some((name) => mwh[fuel].has(name))).lastIndexOf(true);
+    const gone = basis.filter((plant) => daysWith(plant) === 0 || listed.length - daysWith(plant) >= DAYS_UNTIL_GONE);
     if (gone.length > 0) {
-      return keepLastGood(CACHE_NAME, id, lastGood, `has had no output under the name ${gone.join(", ")} for ${DAYS_UNTIL_GONE} days`, now);
+      const names = [...new Set(gone.map((plant) => plant.names.at(-1)))].join(", ");
+      return keepLastGood(CACHE_NAME, id, lastGood, `has had no output under the name ${names} for ${DAYS_UNTIL_GONE} days`, now);
     }
-    return region(id, fuel, days.flatMap((day) => rowPoints(id, fuel, day)), what);
+    const counted = listed.slice(0, Math.min(...basis.map(daysWith)));
+    return region(id, fuel, counted.flatMap((day) => pointsOfDay(fuel, mwhOf(day.mwh[fuel]), day)), what);
   };
-  const companiesOf = (fuel: PlantFuel) =>
-    [...new Set(Object.values(PLANTS).filter((plant) => plant.fuel === fuel).map(({ company }) => company))];
+  /** What the plants with a row of their own leave of the country. */
+  const restOfCountry = (fuel: PlantFuel, what: string): RegionData => {
+    const own = Object.values(plants).filter((plant) => plant.fuel === fuel);
+    return companyRegion(`peru-${fuel}`, fuel, own, (byCompany) => sum(byCompany.values()) - sum(own.map((plant) => plantMwh(plant, byCompany))), what);
+  };
 
   return {
     "peru-hydro": region("peru-hydro", "hydro-seasonal", days.flatMap(({ hydro }) => hydro), "the country's hydro output by half hour"),
-    "peru-solar": plantRegion("peru-solar", "solar", companiesOf("solar"), "the solar output of a day, without the seven plants that have a row of their own"),
-    "peru-wind": plantRegion("peru-wind", "wind", companiesOf("wind"), "the wind output by half hour, without the five plants that have a row of their own"),
-    ...Object.fromEntries(Object.entries(PLANTS).map(([id, { fuel, company, part }]) => [
-      id,
-      plantRegion(id, fuel, [company], `${part < 1 ? `${Math.round(part * 100)}% of ` : ""}the ${fuel} output of ${company} by day`),
-    ])),
+    "peru-solar": restOfCountry("solar", "the solar output of a day, without the seven plants that have a row of their own"),
+    "peru-wind": restOfCountry("wind", "the wind output by half hour, without the five plants that have a row of their own"),
+    ...Object.fromEntries(Object.entries(plants).map(([id, plant]) => {
+      const part = plant.part < 1 ? `${Math.round(plant.part * 100)}% of ` : "";
+      const what = `${part}the ${plant.fuel} output of ${plant.names.at(-1)} by day`;
+      return [id, companyRegion(id, plant.fuel, [plant], (byCompany) => plantMwh(plant, byCompany), what)];
+    })),
   };
 }
 
