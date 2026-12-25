@@ -55,10 +55,13 @@ class MergeDays(unittest.TestCase):
     def test_refuses_another_header(self) -> None:
         self.assertEqual(self.merged("date,entity_name,solar_mw", *WEDNESDAY), MONDAY + TUESDAY)
 
-    def test_leaves_out_an_empty_copy_and_a_line_cut_off_in_its_date(self) -> None:
-        self.write(self.src)
+    def test_leaves_out_a_row_cut_off_in_its_date_or_with_a_day_to_come(self) -> None:
+        for bad in ("2026-12-1", "2999-01-05,Gujarat,3.1"):
+            self.assertEqual(self.merged(HEADER, *MONDAY, *TUESDAY, bad), MONDAY + TUESDAY)
+
+    def test_an_empty_copy_changes_nothing(self) -> None:
         self.assertEqual(self.merged(HEADER), MONDAY + TUESDAY)
-        self.assertEqual(self.merged(HEADER, *MONDAY, *TUESDAY, "2026-12-1"), MONDAY + TUESDAY)
+        self.assertEqual(self.merged(""), MONDAY + TUESDAY)
 
     def test_takes_the_copy_when_no_file_is_committed(self) -> None:
         self.dst.unlink()

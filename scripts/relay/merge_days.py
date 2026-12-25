@@ -8,15 +8,17 @@ Grid-India's daily counts. A corrected report may change, rename or drop rows of
 an old day, so each day is taken whole. A relay that has lost its old reports
 must not take their days away here, so those stay.
 
-The first column is the date. A copy with another header is refused. Always exits
-0: a refusal is logged, not a failure of the pull, so one source cannot hold the
-other relay files back.
+The first column is the date. Rows without one, or with a day still to come, are
+left out: a day that is wrong would stay here for good. A copy with another header
+is refused. Always exits 0: a refusal is logged, not a failure of the pull, so one
+source cannot hold the other relay files back.
 """
 from __future__ import annotations
 
 import csv
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -24,10 +26,11 @@ Row = list[str]
 
 
 def read_rows(path: Path) -> tuple[Row, list[Row]]:
-    """The header, and the rows that start with a date."""
+    """The header, and the rows with a day up to today."""
+    today = date.today().isoformat()
     with path.open(encoding="utf-8", newline="") as file:
         header, *rows = list(csv.reader(file)) or [[]]
-    return header, [row for row in rows if row and DATE.fullmatch(row[0])]
+    return header, [row for row in rows if row and DATE.fullmatch(row[0]) and row[0] <= today]
 
 
 def merge(src: Path, dst: Path) -> str:
