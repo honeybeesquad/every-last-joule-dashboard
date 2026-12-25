@@ -77,13 +77,14 @@ function parseCsv(text: string): CsvRow[] {
 }
 
 /**
- * Read committed CSV and sum trailing-N-day generation.
+ * Read committed CSV and sum trailing-N-day generation. `lastDate` is the
+ * newest day in the file.
  * Returns null if the file is missing or has fewer than 30 rows (too sparse).
  */
 export function readStateCsvTotal(
   csvPath: string,
   days = 365,
-): { windTWh: number; solarTWh: number; nRows: number } | null {
+): { windTWh: number; solarTWh: number; nRows: number; lastDate: string } | null {
   let text: string;
   try {
     text = readFileSync(csvPath, "utf-8");
@@ -96,7 +97,7 @@ export function readStateCsvTotal(
   const tail = rows.slice(-days);
   const windSum  = tail.reduce((s, r) => s + r.windGwh,  0);
   const solarSum = tail.reduce((s, r) => s + r.solarGwh, 0);
-  return { windTWh: windSum / 1000, solarTWh: solarSum / 1000, nRows: rows.length };
+  return { windTWh: windSum / 1000, solarTWh: solarSum / 1000, nRows: rows.length, lastDate: rows[rows.length - 1].date };
 }
 
 /**

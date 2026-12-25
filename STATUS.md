@@ -15,6 +15,7 @@
 - **Fixed: "Gen now 0.00 GW".** The card of a grid without a waste figure always said so, because the live update wrote the waste into the cell for the output. That hid the output of 41 grids.
 - **Fixed: geothermal rows were called "Hydro"** on their card and in the home page's list. They keep hydro's colour.
 - **Fixed: four rows that no page drew or listed.** Burundi, Cuba, Equatorial Guinea and Rwanda have several fuels, and nothing said how to divide them. They now go by the country's output.
+- **Fixed: Grid-India's output is dated by its own files.** The row carried the time of the build, although the state sheets behind it end on 2026-10-15. It now carries the last day that every sheet reaches, and says that it is out of date.
 - **Uruguay's reference figure corrected.** The page gave 0.108 TWh for 2024, which nothing reproduces. The operator's workbook adds up to 0.407 TWh, and the country's energy balance has 0.49.
 - **Open.**
   - **China.** Only five of its provinces have a hydro row. The others made 655 TWh in 2024, 313 of them in Yunnan.
