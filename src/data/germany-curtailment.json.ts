@@ -19,9 +19,9 @@
  * the month's total was within 0.02% of where it stood weeks later (see the
  * builds in data/historical/curtailment_history.parquet).
  *
- * The feed holds the transmission operators' own measures. Cuts for limits in
- * the distribution grids are not in it: 35% of the total in 2025, by the
- * regulator's count.
+ * The feed holds the measures for limits in the transmission grid. Those for
+ * limits in the distribution grids, 35% of the total in 2025 by the regulator's
+ * count, are not in it; germany-distribution.json.ts estimates them.
  *
  * Wind or solar: the feed does not say which was cut, so each hour's volume is
  * divided by what the two would have lost at last year's rates: their output in
@@ -82,15 +82,13 @@ export const OPERATORS: readonly Operator[] = [
 ];
 
 /**
- * Energy cut in 2025 for limits in the transmission grid, per unit of output.
- * The regulator's volumes (SMARD, 30 March 2026) are 3,351 GWh of offshore wind,
- * 3,225 of onshore wind, 2,704 of solar and 9,379 for all renewables, 65% of it
- * for the transmission grid. Offshore parks feed into that grid, so all of
- * theirs is in the 65%. The rest of it, 2,745 GWh, is taken to fall on onshore
- * wind and solar in proportion to their volumes. Output was 26.1, 106.5 and
- * 74.1 TWh.
+ * Energy cut in 2025 for limits in the transmission grid, per unit of output:
+ * the regulator's volumes for all grids (SMARD, 30 March 2026) less the part for
+ * the distribution grids, divided as in germany-distribution.json.ts. That
+ * leaves 3,351 GWh of offshore wind, 1,602 of 3,225 of onshore wind and 1,043 of
+ * 2,704 of solar. Output was 26.1, 106.5 and 74.1 TWh.
  */
-export const LOSS_RATE: Record<Series, number> = { offshoreWind: 0.128, onshoreWind: 0.014, solar: 0.017 };
+export const LOSS_RATE: Record<Series, number> = { offshoreWind: 0.128, onshoreWind: 0.015, solar: 0.014 };
 
 const FUEL: Record<Series, Fuel> = { offshoreWind: "wind", onshoreWind: "wind", solar: "solar" };
 

@@ -13,6 +13,7 @@ import {
   type HourlyOutput,
   type Measure,
 } from "../../src/data/germany-curtailment.json.js";
+import { divideByFuel } from "../../src/data/germany-distribution.json.js";
 import { checkWindow } from "../../scripts/lib/window-ratio.js";
 import { isPublishedZero } from "../../scripts/lib/zero-allowlist.js";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch.js";
@@ -159,11 +160,16 @@ describe("the division between wind and solar", () => {
   });
 
   it("holds the loss rates that the regulator's 2025 volumes give", () => {
-    const transmission = 0.65 * 9379;
-    const onshoreAndSolar = (transmission - 3351) / (3225 + 2704);
+    const forDistributionGrids = [
+      divideByFuel({ distributionCut: 0.21 * 2153, cut: { wind: 758, solar: 234 } }),
+      { wind: 301, solar: 802 }, // published by fuel
+      divideByFuel({ distributionCut: 0.41 * 2411, cut: { wind: 747, solar: 1157 } }),
+      divideByFuel({ distributionCut: 0.29 * 2552, cut: { wind: 1194, solar: 145 } }),
+    ];
+    const sum = (fuel: "wind" | "solar") => forDistributionGrids.reduce((gwh, quarter) => gwh + quarter[fuel], 0);
     expect(LOSS_RATE.offshoreWind).toBeCloseTo(3351 / 26_100, 3);
-    expect(LOSS_RATE.onshoreWind).toBeCloseTo((3225 * onshoreAndSolar) / 106_500, 3);
-    expect(LOSS_RATE.solar).toBeCloseTo((2704 * onshoreAndSolar) / 74_100, 3);
+    expect(LOSS_RATE.onshoreWind).toBeCloseTo((3225 - sum("wind")) / 106_500, 3);
+    expect(LOSS_RATE.solar).toBeCloseTo((2704 - sum("solar")) / 74_100, 3);
   });
 });
 
