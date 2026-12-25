@@ -30,9 +30,13 @@ describe("parseEntsoePrices", () => {
     expect([...prices]).toEqual([[at("03T23:00"), 7], [at("04T00:00"), 6], [at("04T23:00"), 9], [at("05T00:00"), 8]]);
   });
 
-  it("does not mix two auctions", () => {
+  it("reads the first day-ahead auction only, not a second one or an intraday auction", () => {
     const day = ["2026-12-03T23:00Z", "2026-12-04T23:00Z"] as const;
-    const prices = parseEntsoePrices(priceXml(priceSeries(...day, { 1: 90 }, { sequence: 2 }), priceSeries(...day, { 1: 50 }, { sequence: 1 })));
+    const prices = parseEntsoePrices(priceXml(
+      priceSeries(...day, { 1: 90 }, { sequence: 2 }),
+      priceSeries(...day, { 1: 50 }),
+      priceSeries(...day, { 1: 0 }, { contract: "A07" }),
+    ));
     expect(new Set(prices.values())).toEqual(new Set([50]));
   });
 
@@ -67,6 +71,7 @@ describe("fetchEntsoePrices", () => {
     expect(Object.fromEntries(asked[0].searchParams)).toEqual({
       securityToken: "test-dummy-token",
       documentType: "A44",
+      "contract_MarketAgreement.type": "A01",
       in_Domain: "10Y1001A1001A45N",
       out_Domain: "10Y1001A1001A45N",
       periodStart: "202612040000",

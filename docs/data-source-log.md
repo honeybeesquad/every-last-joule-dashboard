@@ -1341,8 +1341,8 @@ against what a model makes of the weather, and finds 2.90 TWh that was not made:
 - **Other counts:** the same article has 2.4% of the wind lost in "South Sweden" from January to September 2025, and does not say whose count that is. The
   study's 0.35 TWh for SE3 and SE4 are 2.1% of their output. ACER has 1 GWh of curtailed output for all of Sweden
   [in 2023](https://aegis.acer.europa.eu/chest/dataitems/567/view), and does not say what it counts.
-- **Prices:** ENTSO-E's day-ahead prices by area (document type A44). They are set by the quarter-hour since October 2025, and an hour has the mean of its
-  four, as in the study. The output beside the loss is from ENTSO-E too, and does not enter the loss.
+- **Prices:** ENTSO-E's day-ahead prices by area (document type A44, contract type A01, which leaves out intraday prices). They are set by the
+  quarter-hour since October 2025, and an hour has the mean of its four, as in the study. The output beside the loss is from ENTSO-E too, and does not enter the loss.
 - **Not seen yet:** a real answer with prices. There is no key for ENTSO-E where this was written or in previews, so the reader goes by the documented
   form, and the first production build is its first test. Until then, and after a failed fetch, the rows keep an earlier copy.
 - **The first copy** has the 30 days to 25 December 2026, with the prices of [elprisetjustnu.se](https://www.elprisetjustnu.se/elpris-api), which takes them from
