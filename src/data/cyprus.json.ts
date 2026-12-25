@@ -35,7 +35,7 @@ export interface CutDay {
   /** YYYY-MM-DD in Cyprus. */
   day: string;
   mwh: number;
-  /** Minutes after midnight, local time: the first start and the last end that the block gives. */
+  /** Minutes after midnight, local time. */
   from: number;
   to: number;
 }
@@ -54,7 +54,8 @@ export function reportUrls(html: string): string[] {
 /**
  * The days in a report's text. The labels wrap around their values, so the lost
  * energy is told from the block's other amounts by the percentage: it is that
- * share of another one, the output expected on the day.
+ * share of the largest, the output expected on the day. The hours are the ones in
+ * the title of the block's chart, "(ώρα περικοπής: 08:45 - 13:45)".
  */
 export function parseCutDays(text: string): CutDay[] {
   const [head, ...blocks] = text.split(/Ημερομηνία\s+Περικοπής|Date\s+of\s+Curtailment/);
@@ -64,12 +65,15 @@ export function parseCutDays(text: string): CutDay[] {
     const date = /^\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(block);
     const amounts = [...block.matchAll(/([\d.]+)\s*MWh/g)].map(([, mwh]) => Number(mwh));
     const percent = Number(/([\d.]+)\s*%/.exec(block)?.[1]);
-    const mwh = amounts.find((cut) => amounts.some((expected) => Math.abs((100 * cut) / expected - percent) < 0.02));
-    const times = [...block.matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)].map(([, h, m]) => Number(h) * 60 + Number(m));
-    const from = Math.min(...times);
-    const to = Math.max(...times);
-    if (!date || mwh === undefined || !(from < to)) throw unreadable(block);
-    return { day: `${date[3]}-${date[2].padStart(2, "0")}-${date[1].padStart(2, "0")}`, mwh, from, to };
+    const mwh = amounts.find((cut) => Math.abs((100 * cut) / Math.max(...amounts) - percent) < 0.5);
+    const hours = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/.exec(block)?.slice(1).map(Number);
+    if (!date || mwh === undefined || !hours) throw unreadable(block);
+    return {
+      day: `${date[3]}-${date[2].padStart(2, "0")}-${date[1].padStart(2, "0")}`,
+      mwh,
+      from: hours[0] * 60 + hours[1],
+      to: hours[2] * 60 + hours[3],
+    };
   });
 }
 

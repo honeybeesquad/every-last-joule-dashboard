@@ -6,21 +6,39 @@ vi.mock("../../src/lib/pdf-text.js", () => ({ pdfToText: vi.fn() }));
 
 const NOW = new Date("2026-12-25T01:30:00Z");
 
-/** Two days of EAC's November 2026 report. The second has no Group 2. */
+/** Two days of EAC's November 2026 report, as the PDF's text comes out: the labels wrap round the values. */
 const NOVEMBER = `
-Ημερομηνία Περικοπής: 12/11/2026
-Ώρα Έναρξης Περικοπής (Ομάδας 1, χωρίς προτεραιότητα)  8:45  Ώρα Έναρξης Περικοπής (Ομάδας 2, Προτεραιότητα)  10:45
-Ώρα Λήξης Περικοπής (Ομάδας 1, χωρίς προτεραιότητα)  13:45  Ώρα Λήξης Περικοπής (Ομάδας 2, Προτεραιότητα)  13:30
-Λόγος Περικοπής:
-Συνολική Εκτιμώμενη Ενέργεια της ημέρας: 1338.9 MWh  Συνολική Εκτιμώμενη Ενέργεια των Φ/Β συστημάτων που αποκόπηκαν μέσω ΣΤΗΦΟΡ (RIPPLE): 26.7MWh
-Συνολική Εκτιμώμενη Ενέργεια που περικόπηκε: 562.9 MWh
-Ποσοστό Ενέργειας που περικόπηκε: 42.04%
+Ημερομηνία Περικοπής: 08/11/2026  Αποκοπή Φ/Β συστημάτων μέσω ΣΤΗΦΟΡ (RIPPLE) και IoT:
+Ώρα Έναρξης Περικοπής
+(Ομάδας 1, χωρίς  7:30
+προτεραιότητα)
+Ώρα Έναρξης Περικοπής  Περιοχή/ες αποκοπής μέσω ΣΤΗΦΟΡ (RIPPLE): NIC 3, LAR 1, LAR 2, LIM 1,
+8:00
+(Ομάδας 2, Προτεραιότητα)  PAF 2
+Περιοχή/ες αποκοπής μέσω IoT: PV-NIC2, PV-NIC3, PV-NIC5, PV-NIC6, PV- NIC7, PV-LIM1, PV-LIM2, PV-LIM4, PV-PAF2, PV-PAF3, PV -ARTICLE 102, PV -
+Ώρα Λήξης Περικοπής  PROD 1, PV- NPZEX1
+(Ομάδας 1, χωρίς  15:30
+προτεραιότητα)
+Ώρα Λήξης Περικοπής  15:45
+(Ομάδας 2, Προτεραιότητα)  Οδηγία από ΔΣΜΚ: ΝΑΙ
+Ώρα Έναρξης Αποκοπής: 07:15  Ώρα Λήξης Αποκοπής: 18:15
+Λόγος Περικοπής: Περιορισμός παραγωγής ΑΠΕ λογω χαμηλής φόρτισης ηλεκτρικού συστήματος
+Συνολική Εκτιμώμενη  Συνολική Εκτιμώμενη Ενέργεια των Φ/Β συστημάτων που αποκόπηκαν
+1745.2 MWh
+Ενέργεια της ημέρας:  μέσω ΣΤΗΦΟΡ (RIPPLE): 355.5MWh
+Συνολική Εκτιμώμενη  Συνολική Εκτιμώμενη Ενέργεια των Φ/Β συστημάτων που αποκόπηκαν
+1370 MWh
+Ενέργεια που περικόπηκε:  μέσω IoT: 373MWh
+Ποσοστό Ενέργειας που  78.56%
+περικόπηκε:
+ΦΒ Παραγωγή στο ΣΤΗΔ στις 08/11/2026 (ώρα περικοπής: 07:30 - 15:30)
 Ημερομηνία Περικοπής: 11/11/2026
 Ώρα Έναρξης Περικοπής (Ομάδας 1, χωρίς προτεραιότητα)  8:30
 Ώρα Λήξης Περικοπής (Ομάδας 1, χωρίς προτεραιότητα)  11:45
 Συνολική Εκτιμώμενη Ενέργεια της ημέρας: 1090.4 MWh
 Συνολική Εκτιμώμενη Ενέργεια που περικόπηκε: 199 MWh
 Ποσοστό Ενέργειας που περικόπηκε: 18.25%
+ΦΒ Παραγωγή στο ΣΤΗΔ στις 11/11/2026 (ώρα περικοπής: 08:30 - 11:45)
 `;
 
 /** The one day of March 2026 that the operator reported in English. */
@@ -32,6 +50,7 @@ Start of cut-off: 08:45  End of cut-off: 17:30
 Total Estimated Energy of the day: 2209.6 MWh  Total Est. Energy of the cut-off PV systems using RIPPLE: 379.1MWh
 Total Estimated Curtailed Energy: 1774.8 MWh  Total Est. Energy of the cut-off PV systems using IoT: 474.2MWh
 Percentage of Curtailed Energy: 80.32%
+Scada PVs Generation on 27/03/2026 (curtailment time: 07:30 - 17:30)
 `;
 
 const report = (month: string) => `/app/uploads/2026/12/ΠΕΡΙΚΟΠΕΣ_${month}.pdf`;
@@ -39,15 +58,15 @@ const report = (month: string) => `/app/uploads/2026/12/ΠΕΡΙΚΟΠΕΣ_${mon
 describe("the operator's reports", () => {
   it("are read day by day, with the hours of the cut", () => {
     expect(parseCutDays(NOVEMBER)).toEqual([
-      { day: "2026-11-12", mwh: 562.9, from: 525, to: 825 },
+      { day: "2026-11-08", mwh: 1370, from: 450, to: 930 },
       { day: "2026-11-11", mwh: 199, from: 510, to: 705 },
     ]);
     expect(parseCutDays(ENGLISH)).toEqual([{ day: "2026-03-27", mwh: 1774.8, from: 450, to: 1050 }]);
   });
 
   it("are refused when a day has no energy or no hours", () => {
-    expect(() => parseCutDays(NOVEMBER.replace("562.9 MWh", ""))).toThrow("unreadable report: : 12/11/2026");
-    expect(() => parseCutDays(NOVEMBER.replace(/8:30|11:45/g, ""))).toThrow("unreadable report: : 11/11/2026");
+    expect(() => parseCutDays(NOVEMBER.replace("1370 MWh", ""))).toThrow("unreadable report: : 08/11/2026");
+    expect(() => parseCutDays(NOVEMBER.replace("08:30 - 11:45", ""))).toThrow("unreadable report: : 11/11/2026");
     expect(() => parseCutDays("Ετήσια έκθεση")).toThrow("unreadable report: Ετήσια έκθεση");
   });
 
@@ -63,19 +82,19 @@ describe("the operator's reports", () => {
 describe("Cyprus", () => {
   it("loses each day's energy during the hours of its cut", () => {
     const cyprus = buildCyprusRegion(parseCutDays(NOVEMBER), NOW);
-    expect(cyprus.totalTWh).toBeCloseTo((562.9 + 199) / 1e6, 12);
-    // 8:45 to 13:45 in Cyprus is 6:45 to 11:45 UTC in winter, and 8:30 to 11:45 is 6:30 to 9:45.
-    const [twelfth, eleventh] = [562.9 / 5, 199 / 3.25];
-    expect(cyprus.profile[7]).toBeCloseTo((twelfth + eleventh) / 30 / 1000, 12);
-    expect(cyprus.profile[11]).toBeCloseTo((twelfth * 0.75) / 30 / 1000, 12);
-    expect(cyprus.profile[5]).toBe(0);
-    expect(cyprus.profile[12]).toBe(0);
+    expect(cyprus.totalTWh).toBeCloseTo((1370 + 199) / 1e6, 12);
+    // 7:30 to 15:30 in Cyprus is 5:30 to 13:30 UTC in winter, and 8:30 to 11:45 is 6:30 to 9:45.
+    const [eighth, eleventh] = [1370 / 8, 199 / 3.25];
+    expect(cyprus.profile[7]).toBeCloseTo((eighth + eleventh) / 30 / 1000, 12);
+    expect(cyprus.profile[13]).toBeCloseTo((eighth * 0.5) / 30 / 1000, 12);
+    expect(cyprus.profile[4]).toBe(0);
+    expect(cyprus.profile[14]).toBe(0);
     expect(cyprus).toMatchObject({
       wasteStatus: "measured",
       sourceStatus: "live",
-      lastUpdated: "2026-11-12T21:45:00.000Z",
+      lastUpdated: "2026-11-11T21:45:00.000Z",
     });
-    expect(cyprus.sourceNote).toContain("from 2026-10-14 to 2026-11-12, 2 days with a cut");
+    expect(cyprus.sourceNote).toContain("from 2026-10-13 to 2026-11-11, 2 days with a cut");
   });
 
   it("uses the summer clock in summer, and on the day it starts", () => {
@@ -109,7 +128,7 @@ describe("the loader", () => {
       .mockResolvedValueOnce(NOVEMBER.replaceAll("/11/2026", "/10/2026"));
     const cyprus = await loadCyprus(NOW);
     expect(asked.slice(1)).toEqual(["11_2026", "10_2026"].map((month) => `https://www.eac.com.cy${report(month)}`));
-    expect(cyprus.lastUpdated).toBe("2026-11-12T21:45:00.000Z");
+    expect(cyprus.lastUpdated).toBe("2026-11-11T21:45:00.000Z");
   });
 
   it("fails when the page has too few reports", async () => {
