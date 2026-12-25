@@ -78,13 +78,15 @@ const EDF_SEI_IDS = new Set(["corsica", "reunion", "guadeloupe", "martinique", "
 
 const CHINA_HYDRO_IDS = new Set(Object.keys(PROVINCE_RIVERS).map((province) => regionIdFor(province, "hydro")));
 
-/** Rows on a volume that a regulator or a plant owner reports, with the file that has it. */
+/** Rows on a volume from a named report, with the file that has it. */
 const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.keys(PUBLISHED).map((id) => [id, "published-volumes"])),
   "hawaii-island": "statics",
   "hawaii-maui": "statics",
   "hawaii-oahu": "statics",
   "argentina-hydro": "statics",
+  "greece-wind": "greece",
+  "greece-solar": "greece",
   "italy-hydro": "statics",
   "kenya-wind": "statics",
   "uruguay-hydro": "statics",
@@ -106,6 +108,12 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   "quebec-wind",
   "gb-scotland-solar",
   "gb-england-wales-solar",
+  "denmark-west-wind",
+  "denmark-west-solar",
+  "denmark-east-wind",
+  "denmark-east-solar",
+  "turkey-wind",
+  "turkey-solar",
   ...EDF_SEI_IDS,
 ]);
 
@@ -234,9 +242,13 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
           ? "quebec"
           : id.startsWith("gb-")
             ? "gb-solar"
-            : EDF_SEI_IDS.has(id)
-              ? "edf-sei"
-              : id;
+            : id.startsWith("denmark")
+              ? "denmark-output"
+              : id.startsWith("turkey")
+                ? "turkey-output"
+                : EDF_SEI_IDS.has(id)
+                  ? "edf-sei"
+                  : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
   if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {
@@ -255,7 +267,7 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   }
   const reportedIn = REPORTED_VOLUMES[id];
   if (reportedIn) {
-    return { collectStatus: "not-collecting", loaderKey: reportedIn, wasteStatus: "legacy-unspecified", notes: "The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed." };
+    return { collectStatus: "not-collecting", loaderKey: reportedIn, wasteStatus: "legacy-unspecified", notes: "A named report has the volume; it is typed in. No feed." };
   }
   if (tier === "anchored") {
     return { collectStatus: "not-collecting", loaderKey: "statics", wasteStatus: "legacy-unspecified", notes: "T2 annual waste anchor. Not hourly TSO collection." };
