@@ -7,7 +7,8 @@
  *
  * These run the loader for real (all its zones, withFallback's stamping, the
  * fetch layer's timeouts, retries and aborts) against a stubbed `fetch` and
- * fake timers, with the build prefetch's knobs (15 s per request, one retry).
+ * fake timers, with the build prefetch's knobs (a deadline of 180 s, and 15 s and
+ * one retry per request, for which the loader has its own values).
  * Time is faked, so 180 s of stall costs milliseconds and the timings asserted
  * here are exact. The snapshot is a temp directory: nothing here reads or
  * writes data/snapshots except the last test, which only reads.
@@ -123,7 +124,8 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     vi.stubEnv("LOADER_DEADLINE_MS", "180000");
     vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
     vi.stubEnv("LOADER_FETCH_RETRIES", "1");
-    vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", "6");
+    // Fewer at a time than in a build, so that the stop falls before the end of the list.
+    vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", "12");
     resetFetchDeadlineForTests();
 
     behaviours = new Map();
@@ -172,7 +174,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
   });
 
   describe("the 29 Sep incident: ENTSO-E stops answering after the first zones", () => {
-    // Few enough that the loader stops before it gets to the zones that isNew selects.
+    // The loader gets to them after the zones that the snapshot lacks, and stops before the end of the list.
     const FRESH = 6;
     const isFresh = (z: Zone) => ZONES.indexOf(z) < FRESH;
 
@@ -237,7 +239,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       }
     });
 
-    it("keeps the zones the snapshot lacks as unpublished markers that say they were not fetched", async () => {
+    it("keeps the zones the snapshot lacks as unpublished markers that say the fetch failed", async () => {
       writeSnapshot(junesSnapshot());
       setBehaviour("hang", (_z, i) => i >= FRESH);
 
@@ -254,9 +256,21 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
         // Never "live": nothing was fetched. Never a claim that ENTSO-E's answer was empty.
         // `degraded`, not `cached`: a marker is not a fresh reading.
         expect(r.sourceStatus, zone.id).toBe("degraded");
-        expect(r.sourceNote, zone.id).toMatch(/not fetched before the loader's time budget ran out/);
+        expect(r.sourceNote, zone.id).toMatch(/fetch failed with no last-good cache/);
         expect(r.sourceNote, zone.id).not.toMatch(/empty in-window/);
       }
+    });
+
+    it("says of a zone it did not get to that it was not fetched", async () => {
+      vi.stubEnv("LOADER_DEADLINE_MS", "60000"); // stops in the first round of 12 requests
+      writeSnapshot(junesSnapshot());
+      setBehaviour("hang", () => true);
+
+      const result = await (await runFor(61_000)).done;
+
+      const notes = ZONES.filter(isAllowEmpty).map((zone) => result[zone.id].sourceNote ?? "");
+      expect(notes.filter((note) => /fetch failed with no last-good cache/.test(note))).toHaveLength(12);
+      expect(notes.filter((note) => /not fetched before the loader's time budget ran out/.test(note))).toHaveLength(4);
     });
 
     it("starts no request after the stop, and leaves none open", async () => {
@@ -270,7 +284,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(requests.filter((r) => r.at > stopAt)).toEqual([]);
       // The zones at the end of the list were never reached.
       const reached = new Set(requests.map((r) => key(r.domain, r.psrType)));
-      for (const zone of ZONES.filter(isNew)) {
+      for (const zone of ZONES.filter((z) => !isAllowEmpty(z) && withTechnologies(z)).slice(-10)) {
         for (const t of zone.technologies) expect(reached.has(key(zone.domain, t.psrType)), zone.id).toBe(false);
       }
       // Nothing left waiting on the fake clock: no timer keeps the loader's process alive.
@@ -305,8 +319,8 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
     it("does not stop a slow run that finishes inside its budget", async () => {
       writeSnapshot(junesSnapshot());
-      // Every answer takes 8 s: 60 zones, six at a time, 10 rounds, about 80 s.
-      setBehaviour("slow:8000", () => true);
+      // Every answer takes 20 s: 60 zones, 12 at a time, five rounds, 100 s.
+      setBehaviour("slow:20000", () => true);
 
       const run = await runFor(181_000);
       const result = await run.done;
@@ -324,77 +338,122 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(said(errored)).not.toMatch(/stopped at/);
     });
 
-    it("returns before the deadline under the library's default knobs, when the stop lands in a retry backoff", async () => {
-      // SKIP_PREFETCH=1 and a plain `observable build` run without the prefetch's
-      // knobs: 30 s per request, three retries, backoffs of 1, 2 and 3 s.
-      vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "");
-      vi.stubEnv("LOADER_FETCH_RETRIES", "");
-      // A zone that hangs costs 126 s. The second batch starts at 126 s, times out at
-      // 156 s and sleeps 1 s: a stop at 90% of 174 s, 156.6 s, lands in that backoff.
-      vi.stubEnv("LOADER_DEADLINE_MS", "174000");
+    it("asks again at once after an error, whether or not another zone has answered", async () => {
       writeSnapshot(junesSnapshot());
-      setBehaviour("hang", (_z, i) => i >= 10);
+      const answer = globalThis.fetch;
+      const failed = new Set<string>();
+      vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+        if (failed.has(input)) return answer(input, init);
+        failed.add(input); // the first request for each zone
+        return Promise.resolve(new Response("busy", { status: 503 }));
+      });
 
-      const run = await runFor(175_000);
+      const run = await runFor(20_000);
       const result = await run.done;
 
-      // A request in its backoff finishes it before the loader can return: 157 s, not 156.6 s.
-      expect(run.elapsed()).toBeGreaterThan(156_600);
-      expect(run.elapsed()).toBeLessThanOrEqual(156_600 + 3_000);
-      expect(said(errored)).toMatch(/ENTSO-E stopped at 156\.6s of its 174s budget/);
-      expect(Object.keys(result)).toHaveLength(ZONES.length);
-      expect(requests.filter((r) => r.at > run.started + 156_600)).toEqual([]);
+      expect(run.elapsed()).toBe(5_000); // five rounds of 12 zones, with a pause of 1 s in each
+      expect(result["portugal-wind"].sourceStatus).toBe("live");
+      expect(said(warned)).not.toMatch(/ failed: /);
     });
 
-    // One answer that takes 200 s, past a stop at 162 s and the deadline at 180 s.
-    // Requests are allowed 1000 s so that only the loader's own budget can end it.
-    const oneAnswerAt200s = () => {
-      vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "1000000");
-      setBehaviour("slow:200000", byId("portugal-wind"));
-    };
-
-    it("stops at 90% of its budget for a zone that would answer after it", async () => {
+    it("waits for an answer that takes longer than a build gives a request, and logs how long it took", async () => {
       writeSnapshot(junesSnapshot());
-      oneAnswerAt200s();
+      setBehaviour("slow:50000", byId("portugal-wind"));
 
-      const run = await runFor(300_000);
+      const run = await runFor(60_000);
       const result = await run.done;
 
-      expect(run.elapsed()).toBe(162_000);
-      expect(result["portugal-wind"].sourceStatus).toBe("degraded");
-      expect(result["portugal-wind"].totalTWh).toBe(LAST_GOOD_TWH);
-      expect(result["portugal-solar"].sourceStatus).toBe("live"); // the other zones answered at once
+      expect(run.elapsed()).toBe(50_000);
+      expect(result["portugal-wind"].sourceStatus).toBe("live");
+      expect(result["portugal-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
+      expect(said(warned)).toContain("ENTSO-E answered in 0.0 to 50.0 s per zone, half of them within 0.0 s");
     });
 
     it("has no stop and no deadline when LOADER_DEADLINE_MS is 0", async () => {
       vi.stubEnv("LOADER_DEADLINE_MS", "0");
       writeSnapshot(junesSnapshot());
-      oneAnswerAt200s();
+      setBehaviour("slow:50000", () => true); // five rounds of 50 s, past a stop at 162 s and the deadline at 180 s
 
-      const run = await runFor(300_000);
+      const run = await runFor(251_000);
       const result = await run.done;
 
-      expect(run.elapsed()).toBe(200_000);
-      expect(result["portugal-wind"].sourceStatus).toBe("live");
-      expect(result["portugal-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
+      expect(run.elapsed()).toBe(250_000);
+      for (const zone of ZONES.filter((z) => withTechnologies(z) && !isUnpublished(z))) {
+        expect(result[zone.id].sourceStatus, zone.id).toBe("live");
+      }
       expect(said(errored)).not.toMatch(/stopped at/);
     });
   });
 
+  describe("when ENTSO-E is too slow for the whole list", () => {
+    const hoursAgo = (h: number) => new Date(INCIDENT.getTime() - h * 3_600_000).toISOString();
+
+    it("asks first for the zones whose last fetch is longest ago", async () => {
+      const zones = ZONES.filter(withTechnologies);
+      // The further down the table, the older. One zone has no record, and one the marker of a fetch
+      // that failed an hour ago.
+      const snapshot = Object.fromEntries(zones.map((z, i) => [z.id, lastGood(z.id, hoursAgo(2 + i))]));
+      delete snapshot["finland-solar"];
+      snapshot.malta = { ...lastGood("malta", hoursAgo(1)), generationTotalTWh: 0, sourceStatus: "degraded" };
+      writeSnapshot(snapshot);
+
+      await (await runFor(1_000)).done;
+
+      const asked = [...new Set(requests.map((r) => zones.find((z) =>
+        z.domain === r.domain && z.technologies.some((t) => t.psrType === r.psrType))!.id))];
+      const oldestFirst = zones.map((z) => z.id).filter((id) => id !== "finland-solar" && id !== "malta").reverse();
+      expect(asked).toEqual(["finland-solar", "malta", ...oldestFirst]);
+    });
+
+    it("gets to the zones that answer when 36 others never do", async () => {
+      vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", ""); // as in a build
+      const zones = ZONES.filter(withTechnologies);
+      const silent = zones.slice(0, 36);
+      writeSnapshot(Object.fromEntries(zones.map((z) => [z.id, lastGood(z.id, silent.includes(z) ? hoursAgo(100) : hoursAgo(1))])));
+      setBehaviour("slow:10000", () => true);
+      setBehaviour("hang", byId(...silent.map((z) => z.id)));
+
+      const result = await (await runFor(181_000)).done;
+
+      for (const zone of zones) {
+        const fetched = result[zone.id].lastSuccessAt! >= INCIDENT.toISOString();
+        expect(fetched, zone.id).toBe(!silent.includes(zone));
+      }
+    });
+
+    it("gets to every zone in two builds", async () => {
+      writeSnapshot(junesSnapshot());
+      setBehaviour("slow:50000", () => true); // three rounds of 12 zones before the stop
+
+      const first = await (await runFor(181_000)).done; // also the last-good snapshot of the next build
+      const fetchedOf = (result: Record<string, RegionData>) =>
+        ZONES.filter((z) => withTechnologies(z) && result[z.id].lastSuccessAt !== JUNE && result[z.id].generationTotalTWh);
+      expect(fetchedOf(first)).toHaveLength(36);
+
+      resetFetchDeadlineForTests();
+      vi.setSystemTime(new Date(INCIDENT.getTime() + 3 * 3_600_000));
+      const second = await (await runFor(181_000)).done;
+      expect(fetchedOf(second)).toHaveLength(ZONES.filter(withTechnologies).length);
+    });
+  });
+
   describe("a failed request is not an empty answer", () => {
-    it("retries a zone that failed in the first pass, and serves it live when the retry answers", async () => {
+    it.each([
+      ["with the build's deadline", "180000"],
+      ["without a deadline", "0"],
+    ])("retries a zone that failed in the first pass, and serves it live when the retry answers, %s", async (_name, deadline) => {
+      vi.stubEnv("LOADER_DEADLINE_MS", deadline);
       // Nov 2026: about six zones a build lost a request to a timeout and went out on June's
       // last-good record, though ENTSO-E answered them a minute later.
       writeSnapshot(junesSnapshot());
       const romaniaWind = key("10YRO-TEL------P", "B19");
       behaviours.set(romaniaWind, "hang");
-      // The hang lasts the first pass only (a request and the one retry LOADER_FETCH_RETRIES=1
-      // allows, so two attempts); the second pass answers.
+      // The hang lasts the first pass only, which asks once; the second pass answers.
       const realFetch = globalThis.fetch;
       let attempts = 0;
       vi.stubGlobal("fetch", (input: string | URL | Request, init?: RequestInit) => {
         const params = new URL(String(input)).searchParams;
-        if (key(params.get("in_Domain") ?? "", params.get("psrType") ?? "") === romaniaWind && ++attempts > 2) {
+        if (key(params.get("in_Domain") ?? "", params.get("psrType") ?? "") === romaniaWind && ++attempts > 1) {
           behaviours.set(romaniaWind, "fast");
         }
         return realFetch(input, init);

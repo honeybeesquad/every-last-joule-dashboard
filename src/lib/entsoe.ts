@@ -5,6 +5,13 @@ import type { RegionData, CurtailmentPoint } from "./types.js";
 
 const API = "https://web-api.tp.entsoe.eu/api";
 
+/**
+ * How long to wait for one answer. A build gives a request 15 s, and ENTSO-E is often
+ * slower than that. In December 2026 an answer took 5 to 13 s on a good day, and from
+ * 20 to 25 December 36 of 49 builds got none at all.
+ */
+export const ENTSOE_TIMEOUT_MS = 60_000;
+
 type EntsoeFuel = "solar" | "wind" | "hydro";
 
 export interface EntsoeTechnologySpec {
@@ -254,7 +261,11 @@ export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData>
     });
 
     try {
-      const xml = await fetchText(`${API}?${params.toString()}`);
+      const xml = await fetchText(`${API}?${params.toString()}`, {
+        timeoutMs: ENTSOE_TIMEOUT_MS,
+        retries: 1,
+        retryTimeouts: false, // a minute without an answer is enough; the loader's second pass may ask again
+      });
       const points = parseEntsoeXml(xml);
       if (points.length === 0) {
         console.warn(`ENTSO-E ${zone.id} ${technology.psrType} returned zero data; continuing`);

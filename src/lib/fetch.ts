@@ -7,6 +7,7 @@ export interface FetchJSONOptions {
   timeoutMs?: number;      // default LOADER_FETCH_TIMEOUT_MS, else 30000; 0 means none
   retries?: number;        // default LOADER_FETCH_RETRIES, else 3
   backoffBaseMs?: number;  // default 1000 (linear backoff)
+  retryTimeouts?: boolean; // default true; false: no retry after a timeout, only after an error
   method?: string;
   body?: BodyInit | null;
 }
@@ -134,6 +135,7 @@ async function withRetries<T>(
     timeoutMs = DEFAULT_TIMEOUT_MS(),
     retries = DEFAULT_RETRIES(),
     backoffBaseMs = 1000,
+    retryTimeouts = true,
     method = "GET",
     body,
   } = opts;
@@ -156,7 +158,7 @@ async function withRetries<T>(
       return data;
     } catch (err) {
       lastErr = redactQuotedUrl(err, url);
-      if (deadlineTripped) break;
+      if (deadlineTripped || (controller.signal.aborted && !retryTimeouts)) break;
       if (attempt < retries) {
         await new Promise((r) => setTimeout(r, backoffBaseMs * (attempt + 1)));
       }

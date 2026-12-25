@@ -42,8 +42,9 @@ describe("norway loader helpers", () => {
   });
 });
 
-describe("the wind of Norway's zones", () => {
+describe("the Norway loader", () => {
   const ZONES = ["norway-no1", "norway-no2", "norway-no3", "norway-no4"];
+  const IDS = ZONES.flatMap((zone) => [`${zone}-hydro`, `${zone}-wind`]);
   let root: string;
 
   /** What a build made until December 2026: 8% of an output of 1 GW, hydro and wind alike. */
@@ -61,31 +62,48 @@ describe("the wind of Norway's zones", () => {
     generationBasis: "derived-from-generation",
     confidenceTier: "T1a-live-tso",
   });
-  const load = async () => (await loadNorway()) as Record<string, RegionData>;
+
+  /** Answers each request after `ms`, and never one for the bidding zone `silent`. */
+  const answerAfter = (ms: number, silent?: string) =>
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => new Promise<Response>((resolve, reject) => {
+      if (!silent || !url.includes(silent)) setTimeout(() => resolve(new Response(xml)), ms);
+      init.signal!.addEventListener("abort", () => reject(new DOMException("This operation was aborted", "AbortError")));
+    }));
+
+  /** The loader's records after `ms` of fake time, on 26 December 2026. */
+  async function loadWithin(ms: number) {
+    const done = loadNorway() as Promise<Record<string, RegionData>>;
+    await vi.advanceTimersByTimeAsync(ms);
+    return done;
+  }
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "elj-norway-"));
     vi.spyOn(process, "cwd").mockReturnValue(root);
-    vi.stubEnv("ENTSOE_API_TOKEN", "test-dummy-token");
-    vi.stubEnv("LOADER_FETCH_RETRIES", "0");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.setSystemTime(new Date("2026-12-26T12:00:00.000Z"));
+    vi.stubEnv("ENTSOE_API_TOKEN", "test-dummy-token");
+    // The build prefetch's knobs.
+    vi.stubEnv("LOADER_DEADLINE_MS", "180000");
+    vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
     const dir = join(root, "data", "snapshots", "last-good");
     mkdirSync(dir, { recursive: true });
-    const ids = ZONES.flatMap((zone) => [`${zone}-hydro`, `${zone}-wind`]);
-    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(ids.map((id) => [id, earlier(id)]))));
+    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(IDS.map((id) => [id, earlier(id)]))));
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("counts the regulators' 0.12% in every zone, and leaves hydro at the zone's own rate", async () => {
+  it("counts the regulators' 0.12% of the wind in every zone, and leaves hydro at the zone's own rate", async () => {
     vi.stubGlobal("fetch", async () => new Response(xml));
-    const regions = await load();
+    const regions = await loadWithin(0);
     for (const zone of ZONES) {
       const wind = regions[`${zone}-wind`];
       expect(wind.totalTWh / wind.generationTotalTWh!, zone).toBeCloseTo(0.0012, 12);
@@ -104,11 +122,24 @@ describe("the wind of Norway's zones", () => {
     ["no zone answers", async () => new Response("", { status: 503 })],
   ])("gives an earlier record today's rate when %s", async (_when, answer) => {
     vi.stubGlobal("fetch", answer);
-    const { "norway-no2-wind": wind, "norway-no2-hydro": hydro } = await load();
+    const { "norway-no2-wind": wind, "norway-no2-hydro": hydro } = await loadWithin(1_000); // a second try, after 1 s
     expect(wind.totalTWh).toBeCloseTo(0.72 * 0.0012, 12);
     expect(wind.peakGW).toBeCloseTo(2 * 0.0012, 12);
-    expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored" });
-    expect(wind.sourceStatus).not.toBe("live");
-    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T1a-live-tso" });
+    expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored", sourceStatus: "degraded" });
+    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T1a-live-tso", sourceStatus: "degraded" });
+  });
+
+  it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {
+    answerAfter(50_000);
+    const regions = await loadWithin(50_000);
+    expect(Object.keys(regions)).toEqual(IDS);
+    for (const id of IDS) expect(regions[id].sourceStatus, id).toBe("live");
+  });
+
+  it("keeps the earlier record of a zone that does not answer, before its three minutes are over", async () => {
+    answerAfter(1_000, "10YNO-2");
+    const regions = await loadWithin(121_000); // two requests of 60 s, and a pause of 1 s
+    expect(IDS.filter((id) => regions[id].sourceStatus === "degraded")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
+    expect(regions["norway-no2-hydro"].totalTWh).toBe(0.0576);
   });
 });
