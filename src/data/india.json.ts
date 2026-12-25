@@ -76,7 +76,7 @@ const ALL_INDIA_GWH: Readonly<Record<string, number>> = {
  */
 const INTERSTATE_GWH: Readonly<Record<string, number>> = { "2026-Q1": 470 };
 
-/** Wind was 479 of the 9,522 GWh beyond the three states from April to October 2026. */
+/** Wind was 478 of the 9,517 GWh beyond the three states from April to October 2026. */
 const WIND_SHARE = 0.05;
 
 const WINDOW_DAYS = 30;
@@ -106,21 +106,34 @@ function daysOf(rows: readonly Row[], wind: string, solar: string): Day[] {
 }
 
 /**
- * A state's count for each day that has one. The report sometimes repeats an earlier
- * day's cuts to the last digit, power and energy alike. Such a day has no count.
+ * Groups of lines of the report, oldest first, without those that are the same as an
+ * earlier one to the last digit, power and energy alike. A group without any cut stays.
+ */
+function withoutRepeats(groups: readonly Row[][]): Row[][] {
+  const seen = new Set<string>();
+  return groups.filter((rows) => {
+    const cuts = rows.map((row) =>
+      [row.entity_name, row.wind_max_mw, row.wind_curtailed_gwh, row.solar_max_mw, row.solar_curtailed_gwh].join(),
+    );
+    const text = cuts.sort().join("\n");
+    const repeated = seen.has(text);
+    if (rows.some((row) => Number(row.wind_curtailed_gwh) + Number(row.solar_curtailed_gwh) > 0)) seen.add(text);
+    return !repeated;
+  });
+}
+
+/**
+ * A state's count for each day that has one. The report sometimes repeats an earlier day,
+ * either in a single line or in the whole table. A repeated line is no count, and nor
+ * are the zeros of a repeated table.
  */
 export function dailyCounts(report: readonly Row[], id: string): Day[] {
-  const seen = new Set<string>();
-  const rows = report
-    .filter((row) => row.entity_kind === "re_state" && row.region_id === id)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .filter((row) => {
-      const cuts = [row.wind_max_mw, row.wind_curtailed_gwh, row.solar_max_mw, row.solar_curtailed_gwh].join();
-      const repeated = seen.has(cuts);
-      if (Number(row.wind_curtailed_gwh) + Number(row.solar_curtailed_gwh) > 0) seen.add(cuts);
-      return !repeated;
-    });
-  return daysOf(rows, "wind_curtailed_gwh", "solar_curtailed_gwh");
+  const tables = new Map<string, Row[]>();
+  for (const row of report) tables.set(row.date, [...(tables.get(row.date) ?? []), row]);
+  const lines = withoutRepeats([...tables.values()].sort(([a], [b]) => a.date.localeCompare(b.date)))
+    .flat()
+    .filter((row) => row.entity_kind === "re_state" && row.region_id === id);
+  return daysOf(withoutRepeats(lines.map((line) => [line])).flat(), "wind_curtailed_gwh", "solar_curtailed_gwh");
 }
 
 /**
@@ -260,7 +273,7 @@ export function buildIndia(
   lastGood: Readonly<Record<string, RegionData>> = {},
 ): Record<string, RegionData> {
   const report = parseDelimitedRows(read(DAILY_REPORT));
-  const counts = (id: string) => dailyCounts(report, id);
+  const counts = COUNTED_IDS.map((id) => dailyCounts(report, id));
   const sheet = (id: string) => {
     const days = daysOf(parseDelimitedRows(read(`${id}-gen-daily.csv`)), "wind_gwh", "solar_gwh");
     return lastThirtyDays(days);
@@ -273,9 +286,9 @@ export function buildIndia(
     }
   };
   const rows = [
-    ...COUNTED_IDS.map((id) => row(id, () => countedState(id, lastThirtyDays(counts(id)), now))),
+    ...COUNTED_IDS.map((id, state) => row(id, () => countedState(id, lastThirtyDays(counts[state]), now))),
     ...OUTPUT_ONLY_IDS.map((id) => row(id, () => outputOnlyState(id, sheet(id), now))),
-    row(NATIONAL_ID, () => otherCuts(COUNTED_IDS.map(counts), [...COUNTED_IDS, ...OUTPUT_ONLY_IDS].map(sheet), now)),
+    row(NATIONAL_ID, () => otherCuts(counts, [...COUNTED_IDS, ...OUTPUT_ONLY_IDS].map(sheet), now)),
   ];
   return Object.fromEntries(rows.map((region) => [region.regionId, region]));
 }

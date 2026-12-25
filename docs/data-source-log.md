@@ -1133,20 +1133,20 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 | April | 171.6 | 1.0 | 76.7 | 2,417 of solar | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) |
 | May | 123.7 | 3.6 | 89.5 | 3,235 of solar | the same answer |
 | June | 89.7 | 0.4 | 59.1 | 2,481 of solar, and 323 of wind in the quarter | the same answer; [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
-| July | 180.6 | 46.8 | 43.3 | 1,166.52 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
-| August | 118.2 | 21.5 | 27.7 | 667.76 | the same page |
-| September | 182.1 | 6.2 | 0.2 | 378.52 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
+| July | 180.6 | 48.4 | 44.9 | 1,166.52 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
+| August | 118.2 | 22.2 | 28.7 | 667.76 | the same page |
+| September | 182.1 | 6.4 | 0.2 | 378.52 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
 | October | 73.4 | 0 | 20.4 | 189.17 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
 | November | 53.7 | 77.1 | 28.2 | 824.74 | the same page |
-| **Twelve months** | **1,104** | **157** | **364** | **12,332** | with 130 GWh that the three states had in the first quarter |
+| **Twelve months** | **1,104** | **159** | **366** | **12,332** | with 130 GWh that the three states had in the first quarter |
 
 **The three states** are the first table's rows for plants on the states' own grids. The relay ([`docs/ops/bangalore-nldc-relay.md`](ops/bangalore-nldc-relay.md)) reads them into
 `data/historical/india-nldc-remc-vre-daily.csv`.
 
 - From 1 December 2025 to 30 November 2026, 354 of the 365 days have a report. A day without one, or with a repeated one, is taken to be like the others: those of the same month in the table above, and
   those of the same 30 days on the rows. The counts alone come to 1,017, 137 and 335 GWh.
-- Some reports repeat an earlier day's cuts to the last digit, power and energy alike. The loader does not count such a day: 20 lines of the three states since January 2025, 111 GWh, and Gujarat from
-  5 to 9 June 2026 among them.
+- Some reports repeat an earlier day's cuts to the last digit, power and energy alike. The loader does not count such a line: 20 of the three states since January 2025, 111 GWh, and Gujarat from
+  5 to 9 June 2026 among them. Eight times the whole table is that of an earlier day, on 27 July 2026 for example. Then no state has a count for the day, because the zeros are repeated as well.
 - Without the repeats the table has 473.0 GWh of solar and 111.8 of wind from April to June 2026, with the interstate stations. CREA counted 473 and 112.
 - For September 2026 JMK Research has 146.73 GWh in the first table, and there are 170.0 here. The difference was not explained. If JMK's total lacks those 23 GWh, the row for the other cuts is too low by as much.
 - Maharashtra's own monthly reports (MSLDC, `india-maharashtra-sldc-curtailed-daily.csv`) have 33.3 GWh in 15 months between January 2025 and June 2026. The daily table has 36.7 for the same months, and 12 of the 15 are

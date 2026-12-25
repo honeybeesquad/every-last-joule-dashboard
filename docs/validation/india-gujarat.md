@@ -22,8 +22,8 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0 | 20.4 | 11.5 | 78.9 | 171.6 | 123.7 | 89.7 | 180.6 | 118.2 | 182.1 | 73.4 | 53.7 |
 
-- **Last 30 days:** the count of the 30 days up to the newest report, 59 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
-- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (14 days since January 2025, among them 5 to 9 June 2026).
+- **Last 30 days:** the count of the 30 days up to the newest report, 62 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
+- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (14 days since January 2025, among them 5 to 9 June 2026). When the whole table is that of an earlier day, no state has one: eight days since January 2025.
 <!-- END MANUAL -->
 ## Calibration
 
@@ -58,7 +58,7 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-Until December 2026 the row took the average of the same daily series since January 2025, 65 GWh for any 30 days. It now has the count of the last 30 days: 59 GWh to 21 December 2026. In the monsoon and in spring the difference is larger: July 2026 had 181 GWh.
+Until December 2026 the row took the average of the same daily series since January 2025, 65 GWh for any 30 days. It now has the count of the last 30 days: 62 GWh to 21 December 2026. In the monsoon and in spring the difference is larger: July 2026 had 181 GWh.
 
 ## Known limitations
 

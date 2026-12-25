@@ -23,12 +23,12 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 | April | 2,523.5 | 249.3 | 2,274.2 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) for solar, [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
 | May | 3,345.0 | 216.8 | 3,128.2 | the same |
 | June | 2,587.5 | 149.2 | 2,438.3 | the same |
-| July | 1,166.5 | 270.7 | 895.9 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
-| August | 667.8 | 167.4 | 500.4 | the same page |
-| September | 378.5 | 188.5 | 190.0 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
+| July | 1,166.5 | 273.8 | 892.7 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
+| August | 667.8 | 169.1 | 498.7 | the same page |
+| September | 378.5 | 188.7 | 189.8 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
 | October | 189.2 | 93.9 | 95.3 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
 | November | 824.7 | 159.0 | 665.7 | the same page |
-| **Twelve months** | | | **10,708** | |
+| **Twelve months** | | | **10,703** | |
 
 - **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year, 172 GWh on 25 December 2026.
 - **Fuels:** 95% solar and 5% wind, the split of what is on this row from April to October 2026. The hours are a typical solar day, with the wind even.

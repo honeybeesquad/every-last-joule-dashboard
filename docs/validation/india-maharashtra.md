@@ -8,7 +8,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** anchored
 - **Kind:** mixed
-- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 157 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
+- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 159 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
 - **Source URL:** [https://grid-india.in/](https://grid-india.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
@@ -16,14 +16,14 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 <!-- BEGIN MANUAL -->
 - **What is counted:** the row "Maharashtra" in the first table of Grid-India's daily report on renewables, "VRE Curtailment Details due to real time system constraints". It is for plants on the state's own grid. Stations of the interstate grid
   in Maharashtra have lines of their own, and those cuts are on the row [India, other cuts](./india-grid-india.md).
-- **GWh by month:** 157 in twelve months, 14 of wind and 143 of solar. 351 of the 365 days have a count, 137 GWh together, and the others are taken to be like those of their month.
+- **GWh by month:** 159 in twelve months, 14 of wind and 145 of solar. 347 of the 365 days have a count, 137 GWh together, and the others are taken to be like those of their month.
 
 | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 0.3 | 0 | 0 | 1.0 | 3.6 | 0.4 | 46.8 | 21.5 | 6.2 | 0 | 77.1 |
+| 0 | 0.3 | 0 | 0 | 1.0 | 3.6 | 0.4 | 48.4 | 22.2 | 6.4 | 0 | 77.1 |
 
 - **Last 30 days:** the count of the 30 days up to the newest report, 3.0 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
-- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (5 days since January 2025).
+- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (5 days since January 2025). When the whole table is that of an earlier day, no state has one: eight days since January 2025.
 <!-- END MANUAL -->
 ## Calibration
 

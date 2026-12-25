@@ -5,7 +5,7 @@
 
 ## India on published counts (2026-12-25)
 
-**#2103.** No tier changes: golden T1a 167, T1b 32, T1c 1, T2 22, T3 448, total 670. India goes from 274 to 234 GWh for the 30 days to 25 December 2026. For those to 31 May it would have been 3.2 TWh, not 0.27. The twelve months to November 2026 have 12.3 TWh, where the rows came to 3.3 a year. Merged with the owner's sign-off.
+**#2103.** No tier changes: golden T1a 167, T1b 32, T1c 1, T2 22, T3 448, total 670. India goes from 274 to 237 GWh for the 30 days to 25 December 2026. For those to 31 May it would have been 3.2 TWh, not 0.27. The twelve months to November 2026 have 12.3 TWh, where the rows came to 3.3 a year. Merged with the owner's sign-off.
 
 - **What was wrong.** 16 states showed 1% to 5% of their output as lost, credited to Ember without a document. Gujarat showed its average since January 2025. Maharashtra's reports ended in June 2026, and Rajasthan's in May. In July 2026 the government told parliament that 8.1 TWh of solar had been cut from April to June alone.
 - **Three states with a count.** Gujarat, Maharashtra and Rajasthan have the last 30 days of Grid-India's daily report, which the relay in Bangalore collects. Days that repeat an earlier one to the last digit do not count. From April to June 2026 the table then has 473.0 GWh of solar and 111.8 of wind. CREA counted 473 and 112.

@@ -104,10 +104,10 @@ jobs:
           done
 
           # Grid-India NLDC REMC daily MU (Bangalore droplet). Each run there reads
-          # all reports again, so an old value may change, but no line may be missing.
+          # all reports again, so an old day may change. A day that it lacks stays.
           if [ -f /tmp/relay/india-nldc-remc-vre-daily.csv ]; then
-            python3 scripts/relay/accept_append_only.py --key date,entity_kind,entity_name \
-              /tmp/relay/india-nldc-remc-vre-daily.csv data/historical/india-nldc-remc-vre-daily.csv
+            python3 scripts/relay/merge_days.py /tmp/relay/india-nldc-remc-vre-daily.csv \
+              data/historical/india-nldc-remc-vre-daily.csv
           fi
           # The same for Gujarat alone. No loader reads it now.
           if [ -f /tmp/relay/india-gujarat-nldc-curtailed-daily.csv ]; then

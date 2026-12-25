@@ -43,7 +43,7 @@ It is from the time when only that row used them, and no loader reads it now.
 ```
 
 Each run in Bangalore reads all reports again, so a corrected report changes an old
-line. The pull takes `india-nldc-remc-vre-daily.csv` only when it still has a line for
-every day, state and station committed here (`scripts/relay/accept_append_only.py`),
-because the national row needs the counts of a whole year. `relay-freshness.yml` opens
-an issue when the newest day is more than 10 days old.
+day. The pull merges `india-nldc-remc-vre-daily.csv` by day
+(`scripts/relay/merge_days.py`): it takes every day that the table has, and keeps
+committed days that it lacks, because the national row needs the counts of a whole
+year. `relay-freshness.yml` opens an issue when the newest day is more than 10 days old.

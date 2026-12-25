@@ -36,8 +36,8 @@ class AcceptAppendOnly(unittest.TestCase):
     def write_src(self, lines: list[str]) -> None:
         self.src.write_text("\n".join(lines) + "\n")
 
-    def run_guard(self, *options: str) -> str:
-        guard.main(["x", *options, str(self.src), str(self.dst)])
+    def run_guard(self) -> str:
+        guard.main(["x", str(self.src), str(self.dst)])
         return self.dst.read_text()
 
     def test_accepts_strict_append(self) -> None:
@@ -75,17 +75,6 @@ class AcceptAppendOnly(unittest.TestCase):
         new = "2026-11-17T00:00:00Z,2900,10,100,160"
         self.src.write_bytes(("\r\n".join([HEADER, *COMMITTED, new]) + "\r\n").encode())
         self.assertIn(new, self.run_guard())
-
-    def test_key_takes_a_corrected_line(self) -> None:
-        corrected = COMMITTED[0].replace("3202.84", "3100.00")
-        self.write_src([HEADER, corrected, COMMITTED[1]])
-        self.assertNotIn(corrected, self.run_guard())
-        self.assertIn(corrected, self.run_guard("--key", "utc_timestamp"))
-
-    def test_key_refuses_a_lost_or_cut_line(self) -> None:
-        for rest in ("2026-11-17T00:00:00Z,2900,10,100,160", COMMITTED[1][:12]):
-            self.write_src([HEADER, COMMITTED[0], rest])
-            self.assertEqual(self.run_guard("--key", "utc_timestamp,eolica_mw").splitlines()[1:], COMMITTED)
 
 
 if __name__ == "__main__":

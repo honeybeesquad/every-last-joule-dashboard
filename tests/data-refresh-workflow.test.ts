@@ -174,17 +174,13 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     }
   });
 
-  it("copies Bangalore's NLDC tables, the one with all states only when it keeps every committed line", () => {
+  it("copies Bangalore's NLDC table of Gujarat, and merges the one with every state by day", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
     expect(text).toContain("bangalore-nldc-push.sh");
     expect(text).toMatch(/cp \/tmp\/relay\/india-gujarat-nldc-curtailed-daily\.csv/);
-
     const table = "india-nldc-remc-vre-daily.csv";
+    expect(text).toContain(`python3 scripts/relay/merge_days.py /tmp/relay/${table} \\\n              data/historical/${table}\n`);
     expect(text).not.toContain(`cp /tmp/relay/${table}`);
-    const guarded = text.match(/accept_append_only\.py --key (\S+) \\\n +(\S+) (\S+)\n/)!;
-    expect(guarded.slice(2)).toEqual([`/tmp/relay/${table}`, `data/historical/${table}`]);
-    const [header] = readFileSync(join(__dirname, "../data/historical", table), "utf8").split("\n", 1);
-    expect(header.split(",")).toEqual(expect.arrayContaining(guarded[1].split(",")));
   });
 
   it("copies a CEA gen-daily file only through the overwrite guard", () => {

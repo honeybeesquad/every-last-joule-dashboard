@@ -8,7 +8,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** anchored
 - **Kind:** mixed
-- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 364 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
+- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 366 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
 - **Source URL:** [https://grid-india.in/](https://grid-india.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
@@ -16,14 +16,14 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 <!-- BEGIN MANUAL -->
 - **What is counted:** the row "Rajasthan" in the first table of Grid-India's daily report on renewables, "VRE Curtailment Details due to real time system constraints". It is for plants on the state's own grid. Stations of the interstate grid
   in Rajasthan have lines of their own, and those cuts are on the row [India, other cuts](./india-grid-india.md).
-- **GWh by month:** 364 in twelve months, 47 of wind and 316 of solar. 337 of the 365 days have a count, 335 GWh together, and the others are taken to be like those of their month.
+- **GWh by month:** 366 in twelve months, 48 of wind and 319 of solar. 333 of the 365 days have a count, 335 GWh together, and the others are taken to be like those of their month.
 
 | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 2.1 | 0 | 16.3 | 76.7 | 89.5 | 59.1 | 43.3 | 27.7 | 0.2 | 20.4 | 28.2 |
+| 0 | 2.1 | 0 | 16.3 | 76.7 | 89.5 | 59.1 | 44.9 | 28.7 | 0.2 | 20.4 | 28.2 |
 
 - **Last 30 days:** the count of the 30 days up to the newest report, 0.1 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
-- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (26 May 2026).
+- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (26 May 2026). When the whole table is that of an earlier day, no state has one: eight days since January 2025.
 <!-- END MANUAL -->
 ## Calibration
 
@@ -38,7 +38,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Grid-India, daily report: 0.36 TWh from December 2025 to November 2026, for the limits of the grid
+- **TSO annual curtailment (latest published):** Grid-India, daily report: 0.37 TWh from December 2025 to November 2026, for the limits of the grid
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, all states and stations together. The daily table has 473.0 and 111.8

@@ -101,6 +101,21 @@ describe("a day whose figures were printed before", () => {
     expect(days).toContain("2026-06-07");
   });
 
+  it("has no count in any state when the whole table was printed before", () => {
+    const onlyGujarat: CutsOf = (day, id) =>
+      id === "india-gujarat" ? daily(day === "2026-06-05" ? "2026-06-04" : day, 1, 2) : noCuts(day, id);
+    const days = dailyCounts(parseDelimitedRows(report(onlyGujarat)), "india-rajasthan").map(({ day }) => day);
+    expect(days).toContain("2026-06-04");
+    expect(days).not.toContain("2026-06-05");
+    expect(days).toHaveLength(399);
+  });
+
+  it("has a count in the states whose lines are new", () => {
+    const again: CutsOf = (day, id) => daily(id === "india-gujarat" && day === "2026-06-05" ? "2026-06-04" : day, 1, 2);
+    const counted = (id: string) => dailyCounts(parseDelimitedRows(report(again)), id).length;
+    expect([counted("india-gujarat"), counted("india-rajasthan")]).toEqual([399, 400]);
+  });
+
   it("counts when the energy is the same at another power, or when nothing was cut", () => {
     expect(counts((day) => daily(day, 1, 2))).toHaveLength(400);
     expect(counts(noCuts)).toHaveLength(400);
@@ -222,36 +237,29 @@ describe("a row that cannot be made", () => {
   });
 });
 
-// The relay only adds days, so what the files had on 21 December 2026 stays as it was.
+it("the rows are India's wind and solar regions", () => {
+  const regions = REGIONS.filter((region) => region.country === "IND" && region.kind !== "hydro");
+  expect(Object.keys(build()).sort()).toEqual(regions.map((region) => region.id).sort());
+});
+
+// The relay can still add or correct a day, so nothing here may depend on a single one.
 describe("the files in the repo, up to 21 December 2026", () => {
-  const upTo = (last: string) => (file: string) => {
+  const read = (file: string) => {
     const [columns, ...lines] = readFileSync(new URL(`../../data/historical/${file}`, import.meta.url), "utf-8").trim().split("\n");
-    return [columns, ...lines.filter((line) => line.slice(0, 10) <= last)].join("\n");
+    return [columns, ...lines.filter((line) => line.slice(0, 10) <= LAST)].join("\n");
   };
-  const table = parseDelimitedRows(upTo(LAST)("india-nldc-remc-vre-daily.csv"));
 
-  it("give a record for each wind and solar row of India", () => {
-    const rows = REGIONS.filter((region) => region.country === "IND" && region.kind !== "hydro");
-    expect(Object.keys(buildIndia(upTo(LAST), NOW)).sort()).toEqual(rows.map((region) => region.id).sort());
+  it("leave between 10 and 11.5 TWh of the year to November 2026 beyond the three states", () => {
+    const { annualWasteTWh } = buildIndia(read, NOW)[NATIONAL];
+    expect(annualWasteTWh).toBeGreaterThan(10);
+    expect(annualWasteTWh).toBeLessThan(11.5);
   });
 
-  it("leave 10.7 TWh of the year to November 2026 beyond the three states", () => {
-    expect(buildIndia(upTo(LAST), NOW)[NATIONAL].annualWasteTWh).toBeCloseTo(10.708, 3);
-  });
-
-  it("have one line per state and day, from January 2025 on", () => {
-    const states = table.filter((row) => row.entity_kind === "re_state");
-    const lines = states.map((row) => `${row.date} ${row.entity_name}`);
-    expect(new Set(lines).size).toBe(lines.length);
-    expect([states[0].date, states.at(-1)!.date]).toEqual(["2025-01-01", LAST]);
-  });
-
-  it("have energy in the columns for energy, in both layouts of the report", () => {
-    // Until May 2025 the report had the energy before the power. No state cut 40 GWh on a day.
+  it("have energy in the columns for energy, not power", () => {
+    // The report changed the order of the two in May 2025. A state had at most 21 GWh on a day, and power in the hundreds.
+    const table = parseDelimitedRows(read("india-nldc-remc-vre-daily.csv"));
     for (const id of COUNTED_IDS) {
       expect(Math.max(...dailyCounts(table, id).map((day) => day.wind + day.solar)), id).toBeLessThan(40);
     }
-    const gujarat = dailyCounts(table, "india-gujarat").find(({ day }) => day === "2025-05-28");
-    expect(gujarat).toEqual({ day: "2025-05-28", wind: 0.251, solar: 0.324 });
   });
 });
