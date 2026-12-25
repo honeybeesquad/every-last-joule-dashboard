@@ -364,6 +364,7 @@ hours with a negative day-ahead price, times the loss per MWh that gives RTE's v
 - **Perhaps too low since April 2026.** From the middle of that month plants under a purchase obligation can be told to
   stop too, 7.4 GW of them by June. The first half of 2026 has only eleven weeks of that.
 - **A year.** The 30 days say little about a year, so `annualWasteTWh` has RTE's count for 2025, the latest whole year.
+- **RTE's volumes for 2025 take in what it ordered down itself** (pp. 36 and 41 of the report), about 0.1 TWh of wind and solar (p. 43). Wind at sea is not in the 1.3: RTE ordered 63.8 GWh of it down (p. 45).
 - **Not in the rows:** the cuts that RTE orders to keep the grid in balance. It gives no dates for them. They were
   [18 GWh in 2024](https://assets.rte-france.com/prod/public/2025-09/04092025-Bilan-electrique-2024-rapport-complet.pdf) and 0.15 to 0.2 TWh in the first half of 2026.
 - **To renew,** when RTE has a new half-year (July, and February or March): put its volumes and the output from
@@ -807,7 +808,10 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Window: loader fetches the latest complete month and emits the latest 30 complete days from the workbook.
 - Method: parse the hourly "Restricciones Operativas" XLSX, match renewable plant columns against `info_consignas.php` plus a fallback renewable plant registry, and sum hourly MWh directly.
 - Calibration rationale: no rate calibration is applied; ADME workbook values are already hourly MWh of energy not supplied from operating restrictions.
-- Cross-check: the workbook adds up to 0.407 TWh for 2024 and 0.204 for 2025 (`docs/research/2026-05-08-uruguay-adme-annual-floor.md`). Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) has 0.49 TWh of wind and solar that were not used in 2024. Until 2026-12-25 this line had ~0.108 and ~0.0055 TWh, which nothing in the repository reproduces.
+- What it holds: ADME's annual reports ([2025](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual2025_ADME_2026.pdf), annex II, pp. 25 and 26, and [2021](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual_2021.pdf), p. 26) call it wind and solar energy not supplied because of operational restrictions.
+- Cross-check: the Catholic University's monthly monitor has ADME's figure for each month of 2025, in GWh: [January 36.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5276/Monitor-Enero-2025.pdf), [February 8.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5919/Monitor-Febrero-2025.pdf), [March 3.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5920/Monitor-Marzo-2025.pdf), [April 16.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5918/Monitor-Abril-2025.pdf), [May 42.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6059/Monitor-Mayo-2025.pdf), [June 18.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6058/Monitor-Junio-2025.pdf), [July 5.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6670/Monitor-Julio-2025.pdf), [August 4.8](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6669/Monitor-Agosto-2025.pdf), [September 23.0](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6671/Monitor-Setiembre-2025.pdf), [October 12.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7085/Monitor-Octubre-2025.pdf), [November 76.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7084/Monitor-Noviembre-2025.pdf), [December 19.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf). That is 267 GWh. It defines the figure as what the plants could have made, but did not because the dispatch centre asked.
+- **Our own sums are too low:** 0.407 TWh for 2024 and 0.204 for 2025 (`docs/research/2026-05-08-uruguay-adme-annual-floor.md`). Until 2026-11-21 the code turned "Peralta" into "ralta" and never found those plants, and its list lacked Juan Pablo Terra. They have to be made again, from a network that reaches adme.com.uy. The restrictions by wind farm on p. 30 of [UTE's report for 2025](https://portal.ute.com.uy/sites/default/files/memorias/Memoria%20anual%202025_0.pdf) are a check: 13.1 GWh at Juan Pablo Terra, 18.1 at Pampa, 12.1 at Arias, 10.8 at Valentines and 7.6 at Artilleros.
+- Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) has 0.49 TWh of wind and solar that were not used in 2024. Until 2026-12-25 this line had ~0.108 and ~0.0055 TWh, which nothing in the repository reproduces.
 - Quirk: source is measured TSO data but monthly-fresh, not real-time; if the workbook or plant matching fails, `withFallback` serves the last-good snapshot.
 
 ---
@@ -911,6 +915,7 @@ and the energy that the plants lost: the output expected of them less what their
   "Αποκοπής" are another thing: when small rooftop systems were switched off.
 - **Check:** January to May 2026 add up to 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162. The
   reports also estimate what the rooftop systems lost (RIPPLE and IoT). That is not added, because the two counts agree without it.
+- **2025:** 356 daily reports add up to 306.9 GWh. An industry estimate in the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix) has 306.
 - **Months of 2026, GWh:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, June 40.1, July 25.7, August 23.5, September 30.0, October 34.9,
   November 26.9: 345 in all. Every day from June to September has a cut. June's report says that its figures can be incomplete, because the operator was
   changing its system.
@@ -981,8 +986,8 @@ val_geracao, 0)`. ONS's dictionary defines that column as computed only for REL 
 half-hours, for CCEE settlement; it was empty in 97% of 2025 rows and gave 3.8 TWh. The floor now uses ONS's
 own frustrated-generation definition (`val_geracaonaorealizadaapurada`: `max(0, referencia − geracao)` on
 limited half-hours), verified to reproduce ONS's published column to the MW on 2026-08. **Brazil 2025 =
-37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9). The 2025 floor is 43.2 TWh over 18
-rows. The dashboard loader's alignment to the same definition is PR #960.
+37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9). The 2025 floor was 43.2 TWh over 18
+rows until 2026-12-26 (see the next section). The dashboard loader's alignment to the same definition is PR #960.
 
 Layer discipline is unchanged: source-verified floor, measured-feed annualisation backlog, source-derived
 research candidates, modelled envelope, excluded/missing. Do not publish a single undifferentiated global
@@ -991,11 +996,31 @@ Paraguay, Yunnan, Shandong, Inner Mongolia, Vietnam, Guangdong, and Rajasthan's 
 (≈6.3 TWh/yr on `main` as of 2026-08; the official-PDF research sample is 0.052 TWh for Jan–May 2026 and
 remains research-only pending QA).
 
-**Uruguay stays out of the floor.** `scripts/research/uruguay-adme-annual-floor.ts` sums the ADME
+**Uruguay stays out of the floor** (updated 2026-12-26: what the columns hold is settled, but our sums miss some plants; see
+"Uruguay ADME restriction workbook" above). `scripts/research/uruguay-adme-annual-floor.ts` sums the ADME
 `ro_excel.php` workbook's renewable plant columns to 0.407 TWh (2024) / 0.204 TWh (2025), while the
 dashboard loader reads the same workbook family as zero for 2026-07 (STATUS 2026-09-05). Column semantics
 are unreconciled; rows are marked `production_ready=no`. Since then the country's energy balance has turned up
 0.49 TWh of wind and solar not used in 2024, which supports the sums (see `docs/validation/uruguay.md`).
+
+---
+
+## Energy lost in a calendar year: the official counts for 2025 (used)
+
+**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 71 rows, 121.3 TWh in 16 countries. The rule for what counts is in the README beside it.
+Each source, what it counts and the check against someone else's count is in [`docs/validation/annual-floor-2025.md`](validation/annual-floor-2025.md). This section has what
+helps to make another year.
+
+- **Operators' files.** `scripts/research/operator-calendar-year.ts` reads Great Britain, Spain, Poland and Australia, some 150 MB for a year, with the loaders' own code where a loader reads the same files.
+  Australia's loader works from a list of plants. The script takes AEMO's totals by state instead (`DISPATCHREGIONSUM`: `SS_WIND_UIGF` less `SS_WIND_CLEAREDMW`, and the same for solar).
+- **Spain's archive.** Until September 2026 a day's file is an Excel 97 workbook, which `scripts/lib/xls.ts` reads. For 2025 the archive has every day, 2 October twice, and 2 May and 5 August
+  as bare workbooks instead of zips. Until October 2025 sheet 08 has a column with the unit's name before the code.
+- **Cyprus.** EAC's reports for 2025 are PDFs with one page for every day with a cut. The days were read by hand into `docs/research/2026-12-26-cyprus-curtailment-days-2025.csv`.
+- **Published totals** are typed into `docs/research/2026-12-26-published-volumes-2025.csv`, with their pages. RTE's report for 2025 came out in March 2026, TenneT's in April, and EPRA's second half of 2025 in March.
+- **Looked for, and not found:** an official volume for 2025 in Argentina (whole year), Belgium, Denmark, Finland, and for Germany's stops at negative prices.
+- **Next:** Chile's hydro, from the same workbooks as its wind and solar (www.coordinador.cl). The US Plains for the calendar year, from SPP's own files (portal.spp.org). Uruguay, once its
+  workbook is added up again.
+- **Not made again:** `docs/research/2026-09-10-public-release-layer-manifest.*` still has the 18 rows of September. Its other rows are the reconciliation of May 2026, which the site has left behind.
 
 ---
 
@@ -1260,7 +1285,7 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 **The Netherlands.**
 
 - **There are two counts for 2025.** The state's [Monitor Zon-PV 2026](https://www.solar365.nl/365-nl/_sitefiles/file/zon-pv-2026-monitoring-rvo.pdf) (p. 18) gives both and calls
-  the subject very uncertain: about 1 TWh by TenneT, from the bids in the auction, and about 4.7 TWh by Entrance, which makes
+  the subject very uncertain: about 1 TWh by TenneT, from the bids in the auction (1,026 GWh in its [Annual Market Update 2025](https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-04/Annual%20Market%20Update%202025.pdf), p. 26), and about 4.7 TWh by Entrance, which makes
   Energieopwek.nl: what the plants could have made less what they made. The rows use the second. It is the same kind of
   count as Germany's and RTE's, and bids only show part of what stops. If the first is right, the rows are over four times too high.
 - **It has every kind of cut in it,** those by the grid operators too, so the country has no other row. ACER has 62 GWh of those

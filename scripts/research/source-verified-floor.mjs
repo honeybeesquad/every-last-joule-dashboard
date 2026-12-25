@@ -23,6 +23,7 @@ const FLOOR_VALIDATION_DOC = `docs/validation/annual-floor-${YEAR}.md`;
 const TABLES_STAMP = "2026-12-26";
 const OPERATOR_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-operator-calendar-year-${YEAR}.csv`);
 const PUBLISHED_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-published-volumes-${YEAR}.csv`);
+const CYPRUS_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-cyprus-curtailment-days-${YEAR}.csv`);
 const OUTSIDE_CSV = path.join(OUT_DIR, `${YEAR}-outside.csv`);
 const BRAZIL_FORMULA =
   "sum(max(val_geracaoreferencia - val_geracao, 0) * 0.5h) over half-hours where val_geracaolimitada is non-null (ONS GNRa definition; val_geracaonaorealizadaapurada read directly where the file carries it)";
@@ -277,6 +278,33 @@ function brazilHydroRows() {
   }));
 }
 
+/** EAC has a report for every day with a cut. A day without one counts as zero. */
+function cyprusRows() {
+  if (!fs.existsSync(CYPRUS_CSV)) return [];
+  const days = readCsv(CYPRUS_CSV);
+  const mwh = days.reduce((sum, day) => sum + num(day.curtailed_mwh), 0);
+  return [{
+    year: YEAR,
+    region_id: "cyprus",
+    country: "CYP",
+    kind: "solar",
+    curtailed_energy_twh: mwh / 1_000_000,
+    curtailed_energy_mwh: mwh,
+    source_tier: "source_verified_annual_floor",
+    source_type: "operator_interval_files",
+    source_name: "EAC, distribution system operator: PV generation curtailment reports",
+    source_url: "https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx",
+    source_dataset: "one report for every day with a cut",
+    source_field_formula: "sum(Total Estimated Curtailed Energy)",
+    interval_hours: 24,
+    calendar_coverage: `${days.length} daily reports; the other days of ${YEAR} have none and count as zero`,
+    definition_status: "source_fields_locked",
+    validation_doc: FLOOR_VALIDATION_DOC,
+    research_artifact: path.relative(ROOT, CYPRUS_CSV),
+    notes: "Solar plants on the distribution grid. Rooftop systems that were switched off are not in it.",
+  }];
+}
+
 /** Totals for the whole year that an official body printed, typed from its report. */
 function publishedRows() {
   if (!fs.existsSync(PUBLISHED_CSV)) return [];
@@ -311,8 +339,8 @@ function sumsBy(rows, key) {
 
 const COUNTRIES = new Intl.DisplayNames(["en"], { type: "region" });
 const ISO2 = {
-  AUS: "AU", BRA: "BR", CAN: "CA", CHL: "CL", DEU: "DE", ESP: "ES", GBR: "GB", IRL: "IE",
-  ITA: "IT", KEN: "KE", POL: "PL", PRY: "PY", URY: "UY", USA: "US",
+  AUS: "AU", BRA: "BR", CAN: "CA", CHL: "CL", CYP: "CY", DEU: "DE", ESP: "ES", FRA: "FR", GBR: "GB",
+  IRL: "IE", ITA: "IT", KEN: "KE", NLD: "NL", POL: "PL", PRY: "PY", URY: "UY", USA: "US",
 };
 
 function main() {
@@ -323,6 +351,7 @@ function main() {
     ...chileRows(),
     ...uruguayRows(),
     ...operatorRows(),
+    ...cyprusRows(),
     ...publishedRows(),
   ].sort((a, b) => b.curtailed_energy_twh - a.curtailed_energy_twh || a.region_id.localeCompare(b.region_id));
   const header = [
@@ -359,7 +388,7 @@ function main() {
     generated_at: TABLES_STAMP,
     year: YEAR,
     release_rule:
-      "Energy lost over the whole calendar year, counted by the grid operator, the regulator or the official market monitor, or reported to the regulator: output that the operator or its market dispatch turned down, and water that idle turbines could have used.",
+      "Energy lost over the whole calendar year, counted by the grid operator, the regulator or the official market monitor, or reported to the regulator: output turned down or switched off for a limit in the grid, for balance or because of the price, and water that idle turbines could have used.",
     total_twh: totalTWh,
     rows,
   };
