@@ -1,7 +1,9 @@
 import { pathToFileURL } from "url";
 import { acerNote, atTodaysRate, fetchEntsoeZone, noteWithRate, type EntsoeMultiZoneSpec } from "../lib/entsoe.js";
+import { abortInflightFetches } from "../lib/fetch.js";
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
-import { withFallback } from "../lib/resilient.js";
+import { softStopMs } from "../lib/loader-deadline.js";
+import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 import { unpublishedEmptyRegion } from "../lib/waste-status.js";
 
@@ -43,15 +45,19 @@ const ROWS: readonly EntsoeMultiZoneSpec[] = ZONES.flatMap(({ id, domain, place 
   return hasWindRow ? [hydro, wind] : [hydro];
 });
 
-/** An earlier build's records at today's rates. A row without a record of its output is a marker. */
+/** An earlier build's records at today's rates. A hydro row without a record of its output is a marker. */
 function asOfToday(records: Readonly<Record<string, RegionData>>): Record<string, RegionData> {
-  return Object.fromEntries(ROWS.map((row) => {
+  const out: Record<string, RegionData> = {};
+  for (const row of ROWS) {
     const sourceNote = noteWithRate(row);
     const record = records[row.id];
-    return [row.id, record?.generationTotalTWh
-      ? atTodaysRate(record, { rate: row.technologies[0].rate, sourceNote, wasteStatus: row.wasteStatus })
-      : { ...unpublishedEmptyRegion(row.id, sourceNote), sourceStatus: "degraded" as const }];
-  }));
+    if (row.wasteStatus === "unpublished" && !record?.generationTotalTWh) {
+      out[row.id] = { ...unpublishedEmptyRegion(row.id, sourceNote), sourceStatus: "degraded" };
+    } else if (record) {
+      out[row.id] = atTodaysRate(record, { rate: row.technologies[0].rate, sourceNote, wasteStatus: row.wasteStatus });
+    }
+  }
+  return out;
 }
 
 async function tryRow(row: EntsoeMultiZoneSpec): Promise<RegionData | undefined> {
@@ -63,15 +69,29 @@ async function tryRow(row: EntsoeMultiZoneSpec): Promise<RegionData | undefined>
   }
 }
 
-export async function buildNorwayData(): Promise<Record<string, RegionData>> {
-  // All rows at once: an answer can take a minute, and the loader has three.
-  const first = await Promise.all(ROWS.map(tryRow));
-  if (!first.some(Boolean)) throw new Error("ENTSO-E answered for no zone of Norway");
-  const fresh = await Promise.all(ROWS.map((row, i) => first[i] ?? tryRow(row)));
+export async function buildNorwayData(
+  budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() },
+): Promise<Record<string, RegionData>> {
+  // Past its deadline withFallback throws away the rows that did answer, so stop before it.
+  const stopAfterMs = softStopMs(budget.deadlineMs);
+  const stopTimer = stopAfterMs > 0
+    ? setTimeout(
+        () => abortInflightFetches(`norway stopped at its ${stopAfterMs / 1000}s budget`),
+        budget.startedAt + stopAfterMs - Date.now(),
+      )
+    : undefined;
+  try {
+    // All rows at once: an answer can take a minute, and the loader has three.
+    const first = await Promise.all(ROWS.map(tryRow));
+    if (!first.some(Boolean)) throw new Error("ENTSO-E answered for no zone of Norway");
+    const fresh = await Promise.all(ROWS.map((row, i) => first[i] ?? tryRow(row)));
 
-  const earlier = asOfToday(readLastGood("norway"));
-  return Object.fromEntries(ROWS.map((row, i) =>
-    [row.id, fresh[i] ?? keepLastGood("norway", row.id, earlier, "got no answer from ENTSO-E", new Date())]));
+    const earlier = asOfToday(readLastGood("norway"));
+    return Object.fromEntries(ROWS.map((row, i) =>
+      [row.id, fresh[i] ?? keepLastGood("norway", row.id, earlier, "got no answer from ENTSO-E", new Date())]));
+  } finally {
+    clearTimeout(stopTimer);
+  }
 }
 
 export function loadNorway(): Promise<Record<string, RegionData>> {

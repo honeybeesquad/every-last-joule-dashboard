@@ -5,6 +5,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { loadNorway } from "../../src/data/norway.json";
 import { parseEntsoeXml } from "../../src/lib/entsoe";
+import { resetFetchDeadlineForTests } from "../../src/lib/fetch";
 import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -42,10 +43,11 @@ describe("the Norway loader", () => {
     confidenceTier: "T1a-live-tso",
   });
 
-  /** Answers each request after `ms`, and never one for the bidding zone `silent`. */
-  const answerAfter = (ms: number, silent?: string) =>
+  /** Answers each request after a time, with the sample or an error status. "never" leaves it open. */
+  const answer = (reply: (url: string) => { ms: number; status?: number } | "never") =>
     vi.stubGlobal("fetch", (url: string, init: RequestInit) => new Promise<Response>((resolve, reject) => {
-      if (!silent || !url.includes(silent)) setTimeout(() => resolve(new Response(xml)), ms);
+      const how = reply(url);
+      if (how !== "never") setTimeout(() => resolve(new Response(how.status ? "" : xml, { status: how.status ?? 200 })), how.ms);
       init.signal!.addEventListener("abort", () => reject(new DOMException("This operation was aborted", "AbortError")));
     }));
 
@@ -79,6 +81,7 @@ describe("the Norway loader", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    resetFetchDeadlineForTests();
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -127,15 +130,27 @@ describe("the Norway loader", () => {
     expect(oslo.generationTotalTWh).toBeGreaterThan(0);
   });
 
+  it("does not call a wind row unpublished when there is no earlier record of it", async () => {
+    rmSync(join(root, "data"), { recursive: true });
+    vi.stubGlobal("fetch", async (url: unknown) =>
+      (String(url).includes("10YNO-2") ? new Response("", { status: 503 }) : new Response(xml)));
+    const rejected = expect(loadNorway()).rejects.toThrow("norway-no2-wind got no answer from ENTSO-E, and has no last-good record");
+    await vi.advanceTimersByTimeAsync(2_000);
+    await rejected;
+  });
+
   it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {
-    answerAfter(50_000);
+    answer(() => ({ ms: 50_000 }));
     const regions = await loadWithin(50_000);
     for (const id of [...HYDRO, ...WIND]) expect(regions[id].lastSuccessAt, id).toBe("2026-12-26T12:00:00.000Z"); // when the loader started
   });
 
-  it("keeps the earlier record of a zone that does not answer, before its three minutes are over", async () => {
-    answerAfter(1_000, "10YNO-2");
-    const regions = await loadWithin(120_000); // two requests of 60 s
+  it.each([
+    ["does not answer", () => "never" as const, 120_000], // two requests of 60 s
+    ["fails slowly", () => ({ ms: 45_000, status: 503 }), 162_000], // four, and the loader stops itself at 90% of its three minutes
+  ])("keeps the earlier record of a zone that %s, and what the others sent", async (_how, reply, ms) => {
+    answer((url) => (url.includes("10YNO-2") ? reply() : { ms: 10_000 }));
+    const regions = await loadWithin(ms);
     expect([...HYDRO, ...WIND].filter((id) => regions[id].sourceStatus === "degraded")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
     expect(regions["norway-no2-hydro"].generationTotalTWh).toBe(0.72);
   });
