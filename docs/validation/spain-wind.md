@@ -27,7 +27,7 @@ Last updated: 2026-12-25 · Sprint: operators' own cut volumes · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** REE I3DIA files: 6.91 TWh in 2025 (this feed)
+- **TSO annual curtailment (latest published):** REE I3DIA files: 6.92 TWh in 2025 (this feed)
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
@@ -39,14 +39,16 @@ REE, the system operator, publishes every change it orders to the day-ahead and 
 
 | Year | For the grid | For balance | Total |
 |---|---|---|---|
-| 2025 (363 of 365 days) | 1.16 | 5.75 | 6.91 |
-| 2026, to 20 December | 1.39 | 9.81 | 11.20 |
+| 2025 (363 of 365 days) | 1.17 | 5.76 | 6.92 |
+| 2026, to 20 December | 1.44 | 9.87 | 11.31 |
+
+**Renewable hybrids** are 1% of the cuts and 2% of the output. The files name two kinds. With storage they are solar plants with a battery: the output follows the panels', with a second peak just after sunset. They count as solar. The others count as wind, which made 70% of their output in 2026 (least squares on the output of the wind and the solar fleet).
 
 **Cuts for balance are waste too.** REE turns gas plants up for voltage and other grid limits, and wind and solar down by the same amount to make room (codes `ECO*`). Plants offer a price for this. The energy is lost all the same: in every month of 2026 the final programme (P48) for wind and for solar ended below the level these cuts had left it at, so it was not sold again later in the day.
 
 **Against other counts.** For all renewables, hydro included, both kinds come to 18.6 TWh in 2025 and 27.3 in 2026 to 20 December. The trade body APPA counts [19.7 TWh in 2025 and about 29 in 2026](https://www.democrata.es/en/economy/appa-warns-that-spills-slow-down-renewables-in-2026-and-leave-40-twh-unused/) as technical curtailment. The operator's own figure leaves out the cuts for balance: 4.9 TWh in 2025 ([APPA's 2025 report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf)), where the cuts for the grid come to 4.7 here.
 
-**Generation** is the final programme (P48) in the same files, the schedule after every cut: 5.23 TWh in the 30 days to 20 December 2026, so the site shows 14.5% lost. It runs a little above output. The programme had 27.7 TWh of wind from January to May 2026, where REE metered 26.5 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
+**Generation** is the final programme (P48) in the same files, the schedule after every cut: 5.28 TWh in the 30 days to 20 December 2026, so the site shows 14.4% lost. It runs a little above output. The programme had 28.0 TWh of wind from January to May 2026, where REE metered 26.5 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
 
 **Not counted:** cheap offers that the day-ahead market did not buy, [nearly 9 TWh from January to November 2025](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment). No file lists them, and nobody told those plants to stop. Until 24 December 2026 the region served that count's rate for 2024 (6.7% of wind) on ENTSO-E generation: 0.33 TWh for the 30 days to 23 December 2026. REE's cuts for the newest 30 days come to 0.76.
 <!-- END MANUAL -->
@@ -55,7 +57,7 @@ REE, the system operator, publishes every change it orders to the day-ahead and 
 
 <!-- BEGIN MANUAL -->
 - Files arrive four or five days late, so the window ends that long ago. The archive lacks two days of 2025; the loader works with 28 of 30.
-- Hybrid plants are 1% of the volume. They count as solar while solar panels are being cut, and as wind otherwise. After dark they are wind.
+- The panels of wind farms without a battery are counted here, because the files do not split a hybrid plant. They made about 0.46 TWh in 2026 to 20 December.
 - ESIOS's firewall refuses about a third of requests at random. The loader asks again up to six times. A build that is still refused serves the last-good snapshot.
 - Mainland Spain only. The Canary and Balearic Islands are separate systems with their own regions.
 <!-- END MANUAL -->

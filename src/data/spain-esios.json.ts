@@ -27,7 +27,13 @@
  *
  * Solar panels sell some output for hours after dark, and REE cuts most of it.
  * They could not have made it, so it is left out: 0.08 TWh of cuts in 2025.
- * Solar thermal plants do run after dark, from stored heat.
+ * Solar thermal plants and solar plants with a battery do run after dark.
+ *
+ * Renewable hybrids, 1% of the cuts and 2% of the output, are filed by name.
+ * With storage ("almacenamiento") they are solar plants with a battery: their
+ * output follows the panels', with a second peak just after sunset. The others
+ * are mostly wind: 70% of their output of 2026, by least squares on the output
+ * of the wind and the solar fleet.
  *
  * Not counted: cheap offers that the day-ahead market did not buy. No file
  * lists them, and nobody told those plants to stop. One count has nearly 9 TWh
@@ -72,10 +78,11 @@ const STALE_AFTER_DAYS = 10;
 const QUIET_DAY_MWH = 1_000;
 const MAX_QUIET_DAYS = 1;
 /**
- * The final programme had at least 29 GWh of wind and 32 GWh of solar on every
- * day of 2025 and 2026. So a day with much less means the same.
+ * The final programme had at least 30 GWh of wind and 34 GWh of solar on every
+ * day of 2025 and 2026, and at most 11 GWh of the hybrids that count as wind.
+ * So a day with much less means the same.
  */
-const MIN_PROGRAMME_MWH = 10_000;
+const MIN_PROGRAMME_MWH = 20_000;
 /** Cuts under codes that are not known yet, as a share of the rest, that can be left out. */
 const MAX_UNKNOWN_SHARE = 0.01;
 /** ESIOS's firewall refuses about a third of requests at random, at once. */
@@ -102,16 +109,20 @@ function kindOf(sheet: string, code: string): CutKind | null {
   return /^(DESCOM\d|INDIS|UPLMER)$/.test(code) ? null : "unknown";
 }
 
-type Fuel = "wind" | "panels" | "thermal" | "hybrid";
+/** "stored" is solar that can run after dark: solar thermal plants, and solar plants with a battery. */
+type Fuel = "wind" | "panels" | "stored";
 type Sheet = "02" | "03" | "08";
 
 /** "Eólica", "Solar fotovoltaica", "Solar térmica", "Híbrida renovable-almacenamiento" and 20 other names. */
 function fuelOf(technology: string): Fuel | null {
   const name = technology.toLowerCase();
-  if (name.startsWith("híbrida")) return name.includes("renovable") && !name.includes("no renovable") ? "hybrid" : null;
+  if (name.startsWith("híbrida")) {
+    if (!name.includes("renovable") || name.includes("no renovable")) return null;
+    return name.includes("almacenamiento") ? "stored" : "wind";
+  }
   if (name.includes("eólica")) return "wind";
   if (name.includes("fotovolt")) return "panels";
-  return name.includes("solar") ? "thermal" : null;
+  return name.includes("solar") ? "stored" : null;
 }
 
 /** MWh in each quarter hour of the local day (92, 96 or 100 of them). */
@@ -185,12 +196,8 @@ export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): Spa
       }
       return total;
     };
-    const wind = byFuel("wind");
-    const panels = byFuel("panels").map((mwh, i) => (dark[i] ? 0 : mwh));
-    const solar = byFuel("thermal").map((mwh, i) => mwh + panels[i]);
-    // Hybrid plants are 1% of the cuts and 2% of the output: solar while panels are, wind otherwise.
-    byFuel("hybrid").forEach((mwh, i) => ((panels[i] > 0 ? solar : wind)[i] += mwh));
-    return { wind, solar };
+    const panels = byFuel("panels");
+    return { wind: byFuel("wind"), solar: byFuel("stored").map((mwh, i) => mwh + (dark[i] ? 0 : panels[i])) };
   };
   const afterDarkMWh = rows
     .filter((row) => row.fuel === "panels" && (row.kind === "grid" || row.kind === "balance"))

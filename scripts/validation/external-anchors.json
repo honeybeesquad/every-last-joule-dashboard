@@ -1704,14 +1704,14 @@
     }
   },
   "spain-wind": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.16 TWh) and for balance (5.75 TWh): 6.91 TWh in 2025.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.17 TWh) and for balance (5.76 TWh): 6.92 TWh in 2025.",
     "tso_annual_twh": {
-      "2025": 6.911
+      "2025": 6.922
     },
     "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 6.911,
+        "value": 6.922,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
@@ -1726,14 +1726,14 @@
     ]
   },
   "spain-solar": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.50 TWh) and for balance (4.22 TWh): 7.71 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.49 TWh) and for balance (4.22 TWh): 7.70 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
     "tso_annual_twh": {
-      "2025": 7.714
+      "2025": 7.703
     },
     "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 7.714,
+        "value": 7.703,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"

@@ -885,10 +885,10 @@ someone else before they were wired in.
 | Delay | A few hours | 4 to 5 days | 1 day |
 | Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
 | Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
-| 2025, wind | 10,226 GWh | 6,911 GWh (1,157 grid, 5,754 balance) | 395 GWh |
-| 2025, solar | not published | 7,714 GWh (3,495 grid, 4,219 balance) | 982 GWh |
-| 2026 so far, wind | 12,552 GWh, to 24 December | 11,200 GWh, to 20 December | 547 GWh, to 23 December |
-| 2026 so far, solar | not published | 11,612 GWh, to 20 December | 1,264 GWh, to 23 December |
+| 2025, wind | 10,226 GWh | 6,922 GWh (1,166 grid, 5,757 balance) | 395 GWh |
+| 2025, solar | not published | 7,703 GWh (3,487 grid, 4,216 balance) | 982 GWh |
+| 2026 so far, wind | 12,552 GWh, to 24 December | 11,306 GWh, to 20 December | 547 GWh, to 23 December |
+| 2026 so far, solar | not published | 11,505 GWh, to 20 December | 1,264 GWh, to 23 December |
 | Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 19.69 TWh for all renewables with hydro ([APPA](https://www.energias-renovables.com/panorama/espa-a-desperdicia-una-cuarta-parte-de-20261222)); the same files give 18.6 | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
@@ -926,8 +926,15 @@ had left it at, so none of it was sold later in the day.
 **Spain's solar panels after dark are left out** (since 2026-12-25). Panels sell some output for hours when the sun
 is down, and REE cuts most of it for balance: 81 GWh in 2025, which left 19 in the final programme, and 59 GWh in
 2026 to 20 December. They could not have made that energy, so nothing was lost. The loader counts panels as zero, in
-the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland, and a
-renewable hybrid as wind. Solar thermal plants do run after dark, from stored heat, and stay in.
+the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
+thermal plants and solar plants with a battery do run after dark, and stay in.
+
+**Spain's hybrids are filed by name** (since 2026-12-25). `Híbrida renovable-almacenamiento` is solar with a
+battery: 160 to 190 MW by day in the 30 days to 20 December 2026, 230 in the hour after sunset and 20 at night. It
+counts as solar. `Híbrida renovable` has 160 to 190 MW at night and 270 at noon. It counts as wind. By least squares
+on the output of the wind and the solar fleet in 2026, 70% of it is wind. The first kind made 0.74 TWh in 2026 to 20
+December and the second 1.52; the cuts were 107 and 194 GWh. Until then both were solar whenever any solar was
+running, and wind otherwise.
 
 **Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
 quarter hours. PSE counts it. REE's daily files hold the final programme (P48), the schedule after every cut: from
