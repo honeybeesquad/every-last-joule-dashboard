@@ -286,7 +286,7 @@ const regionData = {
   "new-zealand-wind":  feeds.newZealandOutput.wind,
   "new-zealand-solar": feeds.newZealandOutput.solar,
   "new-zealand-geo":   feeds.newZealandOutput.geo,
-  "new-zealand-hydro": feeds.newZealandHydro,
+  "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,

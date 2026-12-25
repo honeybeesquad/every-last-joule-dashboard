@@ -97,6 +97,10 @@ Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of
 
 All of them are T3, and each has a section in `docs/data-source-log.md`.
 
+### 11f. New Zealand's hydro spill is worked out from weekly averages
+
+`new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, which puts the figure too high. Two things put it too low. Water let out of Lake Takapō misses the Ōhau stations as well as Takapō's own, and only Takapō's are counted. And for Lake Pūkaki the output of the three stations that the water missed is worked out from that of all six on the river, without the rivers that join below. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.09 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
+
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`. The fallback shapes had no source for their level. Those that were left on 25 December 2026 lost their figure then (see 16).

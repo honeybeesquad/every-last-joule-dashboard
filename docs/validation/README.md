@@ -436,7 +436,7 @@ Last generated: 2026-08-20
 | Nepal | estimated | hydro | 0 | [nepal](./nepal.md) |
 | Nauru | estimated | solar | 0 | [nauru](./nauru.md) |
 | New Zealand Geo | estimated | geo | 0 | [new-zealand-geo](./new-zealand-geo.md) |
-| New Zealand Hydro | live | hydro | 0 | [new-zealand-hydro](./new-zealand-hydro.md) |
+| New Zealand Hydro | anchored | hydro | 0 | [new-zealand-hydro](./new-zealand-hydro.md) |
 | New Zealand Solar | estimated | solar | 0 | [new-zealand-solar](./new-zealand-solar.md) |
 | New Zealand Wind | estimated | wind | 0 | [new-zealand-wind](./new-zealand-wind.md) |
 | Oman | estimated | solar | 0 | [oman](./oman.md) |

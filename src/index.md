@@ -256,7 +256,7 @@ document.getElementById("app-root").innerHTML = `
         </div>
         <p class="caption" id="caption-copy">
           <strong>Network hashrate</strong> from mempool.space (24-hour rolling).
-          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI (NZ), IESO (ON), MSA (AB), and more.
+          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI and Energy Link (NZ), IESO (ON), MSA (AB), and more.
           <strong>Annual baselines</strong> from the reports of regulators, grid operators and plant owners (see <a href="./methodology">Methodology</a>).
         </p>
       </div>
@@ -383,7 +383,7 @@ const regionData = {
   "new-zealand-wind":  feeds.newZealandOutput.wind,
   "new-zealand-solar": feeds.newZealandOutput.solar,
   "new-zealand-geo":   feeds.newZealandOutput.geo,
-  "new-zealand-hydro": feeds.newZealandHydro,
+  "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,

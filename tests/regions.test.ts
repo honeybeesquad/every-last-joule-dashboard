@@ -243,10 +243,11 @@ describe("regions", () => {
     // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
     // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
     // T1a: 158→118; T1b: 31→43; T1c: 1→0; total live: 190→161.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(118);
+    // The same day: new-zealand-hydro live → anchored (weekly spill report). T1a: 118→117; total live: 161→160.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(117);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(43);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(161);
+    expect(liveTotal).toBe(160);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -297,10 +298,11 @@ describe("regions", () => {
     // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
     // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
     // T1a: 158→118; T1b: 31→43; T1c: 1→0; total live: 190→161.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(118);
+    // The same day: new-zealand-hydro live → anchored (weekly spill report). T1a: 118→117; total live: 161→160.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(117);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(43);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(161);
+    expect(liveTotal).toBe(160);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -419,7 +421,7 @@ describe("regions", () => {
     expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(498);
   });
 
-  it("has 5 anchored regions", () => {
+  it("has 15 anchored regions", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -439,7 +441,8 @@ describe("regions", () => {
     // The same day: cuts at low prices on published volumes, three new rows (Spain and
     // Finland) and four that had a flat rate (Belgium, Switzerland, hungary-solar). 5 -> 12.
     // The same day: Portugal's two rows on an association's counts. 12 -> 14.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(14);
+    // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(15);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {

@@ -87,7 +87,7 @@ export const DATA_LOADERS = [
   { key: "denmarkOutput",       file: FileAttachment("../data/denmark-output.json"),       label: "Denmark" },
   { key: "greece",              file: FileAttachment("../data/greece.json"),               label: "Greece" },
   { key: "newZealandOutput",    file: FileAttachment("../data/new-zealand-output.json"),   label: "New Zealand" },
-  { key: "newZealandHydro",     file: FileAttachment("../data/new-zealand-hydro.json"),    label: "NZ Hydro" },
+  { key: "newZealandHydroSpill", file: FileAttachment("../data/new-zealand-hydro-spill.json"), label: "NZ Hydro" },
   { key: "norway",              file: FileAttachment("../data/norway.json"),               label: "Norway" },
   { key: "atacama",             file: FileAttachment("../data/atacama-chile.json"),        label: "Atacama Chile" },
   { key: "chileWind",           file: FileAttachment("../data/chile-wind.json"),           label: "Chile Wind" },

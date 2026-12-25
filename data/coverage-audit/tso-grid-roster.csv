@@ -188,7 +188,7 @@ Peru Solar,PER,solar,live-tso,peru-output,unpublished,peru-solar,TSO generation 
 Peru Wind,PER,wind,live-tso,peru-output,unpublished,peru-wind,TSO generation collected; waste unpublished.
 South Africa Solar,ZAF,solar,live-tso,,legacy-unspecified,south-africa-solar,Existing live waste or Path-B generation×rate.
 South Africa Wind,ZAF,wind,live-tso,,legacy-unspecified,south-africa-wind,Existing live waste or Path-B generation×rate.
-New Zealand Hydro,NZL,hydro,live-tso,,legacy-unspecified,new-zealand-hydro,Existing live waste or Path-B generation×rate.
+New Zealand Hydro,NZL,hydro,not-collecting,new-zealand-hydro-spill,measured,new-zealand-hydro,"Energy Link's weekly report: average spill and output on four rivers. A consultancy's figures, not the operator's."
 New Zealand Wind,NZL,wind,live-tso,new-zealand-output,unpublished,new-zealand-wind,TSO generation collected; waste unpublished.
 New Zealand Solar,NZL,solar,live-tso,new-zealand-output,unpublished,new-zealand-solar,TSO generation collected; waste unpublished.
 New Zealand Geo,NZL,geo,live-tso,new-zealand-output,unpublished,new-zealand-geo,TSO generation collected; waste unpublished.

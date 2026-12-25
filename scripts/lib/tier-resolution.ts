@@ -120,6 +120,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "india-andhra-pradesh": "solar",
   "india-tamil-nadu": "wind",
   "india-maharashtra": "flat",   // T2 measured MSLDC monthly totals; daily energy only, no intraday shape claimed
+  "new-zealand-hydro": "flat",   // T2 weekly averages; no shape within a week claimed
   "india-madhya-pradesh": "solar",
   "india-telangana": "mixed",
   "india-uttar-pradesh": "solar",

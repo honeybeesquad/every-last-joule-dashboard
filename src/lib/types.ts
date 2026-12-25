@@ -214,7 +214,8 @@ export interface RegionData {
    *                              `generation x rate`. `totalTWh /
    *                              generationTotalTWh` returns `rate` — the
    *                              input, not a finding. Never publish it as a
-   *                              share.
+   *                              share. Also for spill that is counted up to
+   *                              capacity less generation (New Zealand).
    *   "anchor-implied"           generation is measured but the curtailment
    *                              magnitude is a published annual anchor spread
    *                              across the window, not a measurement of it.
