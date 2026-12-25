@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { buildPeruRegions, parseCoesGeneration, parseDailySolarGenerationMwh } from "../../src/data/peru.json";
-import { declaredPlantsDailyMwh } from "../../src/data/peru-per-plant.json";
+import { buildPeruRegions, OWN_REGION_COMPANIES, parseCoesGeneration } from "../../src/data/peru.json";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(
@@ -34,8 +33,13 @@ describe("peru parser (COES proxy)", () => {
     expect(hasSignal).toBe(true);
   });
 
-  it("extracts daily solar generation from COES company detail totals", () => {
-    expect(parseDailySolarGenerationMwh(fixture)).toBeGreaterThan(0);
+  it("reads the day's solar and wind output of each company", () => {
+    const { solar, wind } = parseCoesGeneration(fixture).mwhByCompany;
+    expect(solar.get("KALLPA GENERACION S.A.")).toBe(1672.83);
+    expect(wind.get("ENGIE ENERGIA PERU S.A.A.")).toBe(5035.35);
+    // The companies add up to the national wind series.
+    const national = parseCoesGeneration(fixture).windPoints.reduce((sum, p) => sum + p.mw / 0.02 / 2, 0);
+    expect([...wind.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(national, 1);
   });
 
   it("redistributes Peru solar curtailment into daylight-only local hours", () => {
@@ -53,36 +57,69 @@ describe("peru parser (COES proxy)", () => {
   });
 });
 
-describe("the plants with a region of their own", () => {
-  /** One day of a flat output, as points at the loader's 2% rate. */
-  const day = (mw: number) => Array.from({ length: 24 }, (_, hour) => ({
-    utcTimestamp: new Date(Date.UTC(2026, 11, 23, hour)).toISOString(), mw: mw * 0.02, intervalHours: 1,
-  }));
+describe("buildPeruRegions", () => {
+  const now = new Date("2026-12-24T12:00:00Z");
+  const OWN_SOLAR = Object.fromEntries(Object.keys(OWN_REGION_COMPANIES.solar).map((name) => [name, 1_000]));
+  const OWN_WIND = Object.fromEntries(Object.keys(OWN_REGION_COMPANIES.wind).map((name) => [name, 1_000]));
+  const companies = (fuel: string, mwh: Record<string, number>) =>
+    Object.entries(mwh).map(([Name, Valor]) => ({ Name, Data: [{ Nombre: fuel, Valor }] }));
 
-  it("are taken off the national solar and wind rows, so none counts twice", () => {
-    const national = { hydroPoints: day(3_000), solarPoints: day(400), windPoints: day(500) };
-    const regions = buildPeruRegions(national, { solar: 7_200, wind: 9_000 });
-    // 9,600 MWh of solar less 7,200, and 12,000 MWh of wind less 9,000, at 2%.
-    expect(regions["peru-solar"].totalTWh).toBeCloseTo(0.000048, 12);
-    expect(regions["peru-solar"].profile[12]).toBeCloseTo(0.002, 12);
+  /** `count` days up to 23 December with the same output (MWh a day) by company, spread evenly over the half hours. */
+  const daysOf = (solar: Record<string, number>, wind: Record<string, number>, count = 30) =>
+    Array.from({ length: count }, (_, i) => {
+      const midnight = Date.UTC(2026, 11, 24 - count + i);
+      const flat = (Name: string, mw: number) => ({
+        Name,
+        Data: Array.from({ length: 48 }, (_, h) => ({
+          Nombre: new Date(midnight + (h + 1) * 1_800_000).toISOString().slice(0, 19).replaceAll("-", "/").replace("T", " "),
+          Valor: mw,
+        })),
+      });
+      const windMwh = Object.values(wind).reduce((a, b) => a + b, 0);
+      const date = new Date(midnight);
+      return parseCoesGeneration({
+        GraficoPorEmpresa: { SeriesAdicional: [...companies("SOLAR", solar), ...companies("EÓLICA", wind)] },
+        GraficoTipoCombustible: { Series: [flat("EÓLICA", windMwh / 24), flat("HÍDRICO", 3_000)] },
+      }, { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() });
+    });
+  const solar = { ...OWN_SOLAR, "PANAMERICANA  SOLAR SAC. ": 2_000 };
+  const wind = { ...OWN_WIND, "PARQUE EOLICO MARCONA S.A.C.": 1_000 };
+
+  it("knows each company with a plant shown on its own by the name COES gives it", () => {
+    const { mwhByCompany } = parseCoesGeneration(fixture);
+    for (const fuel of ["solar", "wind"] as const) {
+      for (const name of Object.keys(OWN_REGION_COMPANIES[fuel])) expect(mwhByCompany[fuel].get(name), name).toBeGreaterThan(0);
+    }
+  });
+
+  it("takes those plants off the national solar and wind rows, so that none counts twice", () => {
+    const regions = buildPeruRegions(daysOf(solar, wind), now);
+    // 2,000 of 8,000 MWh of solar a day, over 30 days, at 2%.
+    expect(regions["peru-solar"].totalTWh).toBeCloseTo((2_000 * 30 * 0.02) / 1e6, 12);
     expect(regions["peru-solar"].sourceNote).toContain("(75% of the output) are left out");
-    expect(regions["peru-wind"].totalTWh).toBeCloseTo(0.00006, 12);
-    expect(regions["peru-hydro"].totalTWh).toBeCloseTo(0.00144, 12);
+    // Marcona, and Talara's 30.9 MW of Energía Eólica's 114.1.
+    expect(regions["peru-wind"].totalTWh).toBeCloseTo(((1_000 + (1_000 * 30.9) / 114.1) * 30 * 0.02) / 1e6, 12);
+    expect(regions["peru-hydro"].totalTWh).toBeCloseTo((3_000 * 24 * 30 * 0.02) / 1e6, 12);
     expect(regions["peru-hydro"].sourceNote).not.toContain("left out");
   });
 
-  it("never take off more than there is", () => {
-    const regions = buildPeruRegions({ hydroPoints: [], solarPoints: day(100), windPoints: [] }, { solar: 7_200, wind: 0 });
-    expect(regions["peru-solar"].totalTWh).toBe(0);
+  it("follows the season in both parts (regression: the plants' output of June to August came off every month)", () => {
+    const calm = Object.fromEntries(Object.entries(wind).map(([name, mwh]) => [name, mwh / 2]));
+    const [windy, quiet] = [wind, calm].map((mwh) => buildPeruRegions(daysOf(solar, mwh), now)["peru-wind"].totalTWh);
+    expect(quiet).toBeCloseTo(windy / 2, 12);
   });
 
-  it("are the ones in the relay file, by their average day", () => {
-    const row = (id: string, kind: string, days: number, mwh: number) =>
-      [id, kind, "2026-06-24", "2026-08-01", days, mwh, ...Array(24).fill(0)].join(",");
-    const header = ["plant_id", "kind", "window_start", "window_end", "n_days", "total_gen_mwh",
-      ...Array.from({ length: 24 }, (_, h) => `h${String(h).padStart(2, "0")}`)].join(",");
-    const csv = [header, row("solar-sunny", "solar", 38, 3_800), row("solar-majes", "solar", 40, 400),
-      row("wind-wayra", "wind", 39, 780), row("not-a-region", "solar", 1, 1_000_000)].join("\n");
-    expect(declaredPlantsDailyMwh(csv)).toEqual({ solar: 110, wind: 20 });
+  it("keeps the last good record of a fuel when one of the companies is gone from the answers", () => {
+    const renamed = Object.fromEntries(Object.entries(solar)
+      .map(([name, mwh]) => [name.replace("KALLPA GENERACION", "KALLPA ENERGIA"), mwh]));
+    const before = buildPeruRegions(daysOf(solar, wind), now);
+    const regions = buildPeruRegions(daysOf(renamed, wind), now, before);
+    expect(regions["peru-solar"]).toEqual({ ...before["peru-solar"], sourceStatus: "cached" });
+    expect(regions["peru-wind"]).toEqual(before["peru-wind"]);
+    expect(() => buildPeruRegions(daysOf(renamed, wind), now)).toThrow("peru-solar has no output under the name KALLPA GENERACION S.A.");
+  });
+
+  it("does not pass for 30 days when COES answers for fewer", () => {
+    expect(() => buildPeruRegions(daysOf(solar, wind, 27), now)).toThrow("a 30-day total needs 660");
   });
 });

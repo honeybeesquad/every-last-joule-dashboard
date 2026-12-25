@@ -613,7 +613,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 - Method: sum `SOLAR` + `EÓLICA/EOLICA`, aggregate half-hours to hourly values, then apply a 2% calibrated curtailment proxy
 - Calibration rationale: Peru renewable curtailment is still modest at a system scale, but southern transmission constraints justify a small non-zero proxy
 - Quirk: timestamps are local Peru time and converted to UTC in-loader
-- Double count, removed 2026-12-25: twelve solar and wind plants have regions of their own (`src/data/peru-per-plant.json.ts`), and the national figures include them. The national rows now leave them out, by their average daily output in the newest relay file (`data/historical/peru-coes-per-plant.csv`)
+- Double count, removed 2026-12-25: twelve solar and wind plants have regions of their own (`src/data/peru-per-plant.json.ts`), and the national figures include them. The national rows now leave them out. The same answers list each company's daily output by fuel (`GraficoPorEmpresa`), so the companies that own those plants come off, day for day (`OWN_REGION_COMPANIES`). Energía Eólica S.A. owns Cupisnique, which has a region, and Talara, which has none, and is divided by [capacity](https://www.contourglobal.com/location/peru/), 83.2 and 30.9 MW. When COES lists no output for one of the companies, that row keeps its last good record
 
 ---
 

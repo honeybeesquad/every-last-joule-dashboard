@@ -1,8 +1,9 @@
-import { declaredPlantsDailyMwh, type Fuel as PlantFuel } from "./peru-per-plant.json.js";
 import { fetchJSON } from "../lib/fetch.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import {
   latestCompleteUtcDayProfileGW,
   peakGW,
+  thirtyDayWindow,
   timeOfDayAverageGW,
   totalTWh30d,
 } from "../lib/profile.js";
@@ -12,6 +13,7 @@ import { applyUncertainty } from "../lib/uncertainty.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
+const CACHE_NAME = "peru";
 const COES_URL = "https://www.coes.org.pe/Portal/portalinformacion/Generacion";
 const CURTAILMENT_RATE = 0.02;
 const HALF_HOUR = 0.5;
@@ -23,6 +25,36 @@ interface CoesResponse {
   GraficoPorEmpresa?: { SeriesAdicional?: CoesSeries[] };
   GraficoTipoCombustible?: { Series?: CoesSeries[] };
 }
+
+type PlantFuel = "solar" | "wind";
+
+/** COES's name for the fuel in its daily totals by company. */
+const COMPANY_FUEL: Record<PlantFuel, RegExp> = { solar: /^SOLAR$/i, wind: /^E[ÓO]LICA$/i };
+
+/**
+ * The companies behind the plants that have a region of their own
+ * (peru-per-plant.json.ts), each with the part of its output that those plants
+ * are. It comes off the national rows, so that no plant counts twice. If one of
+ * these companies opens a plant that has no region, its part goes below 1.
+ */
+export const OWN_REGION_COMPANIES: Record<PlantFuel, Record<string, number>> = {
+  solar: {
+    "KALLPA GENERACION S.A.": 1, // Sunny
+    "JOYA SOLAR S.A.C.": 1, // San Martín
+    "ORYGEN PERU S.A.A.": 1, // Rubí and Clemesí
+    "ENGIE ENERGIA PERU S.A.A.": 1, // Intipampa
+    "GR CORTARRAMA SOCIEDAD ANONIMA CERRADA": 1, // Matarani
+    "MAJES ARCUS S.A.C.": 1, // Majes
+  },
+  wind: {
+    "ENGIE ENERGIA PERU S.A.A.": 1, // Punta Lomitas
+    "ORYGEN PERU S.A.A.": 1, // Wayra
+    "ENERGIA RENOVABLE DEL SUR S.A.": 1, // San Juan
+    "PARQUE EOLICO TRES HERMANAS S.A.C.": 1,
+    // Cupisnique has 83.2 MW and Talara, which has no region, 30.9 (contourglobal.com/location/peru).
+    "ENERGÍA EÓLICA S.A.": 83.2 / (83.2 + 30.9),
+  },
+};
 
 function formatCoesDate(date: Date): string {
   return `${String(date.getUTCDate()).padStart(2, "0")}/${String(date.getUTCMonth() + 1).padStart(2, "0")}/${date.getUTCFullYear()}`;
@@ -76,17 +108,24 @@ function localHourToUtcIso(localDate: { y: number; m: number; d: number }, local
   )).toISOString();
 }
 
-export function parseDailySolarGenerationMwh(raw: CoesResponse): number {
-  const companySeries = raw.GraficoPorEmpresa?.SeriesAdicional ?? [];
-  let total = 0;
-  for (const entry of companySeries) {
-    for (const pt of entry.Data ?? []) {
-      if (!/^SOLAR$/i.test(pt.Nombre.trim())) continue;
-      const val = Math.max(0, Number(pt.Valor));
-      if (Number.isFinite(val)) total += val;
+type MwhByCompany = Map<string, number>;
+
+const sumMwh = (byCompany: MwhByCompany) => [...byCompany.values()].reduce((sum, mwh) => sum + mwh, 0);
+
+function addMwh(byCompany: MwhByCompany, company: string, mwh: number): void {
+  byCompany.set(company, (byCompany.get(company) ?? 0) + mwh);
+}
+
+/** Each company's output from one fuel on the day of `raw`. */
+function dailyMwhByCompany(raw: CoesResponse, fuel: PlantFuel): MwhByCompany {
+  const byCompany: MwhByCompany = new Map();
+  for (const { Name, Data } of raw.GraficoPorEmpresa?.SeriesAdicional ?? []) {
+    for (const { Nombre, Valor } of Data ?? []) {
+      const mwh = Math.max(0, Number(Valor));
+      if (COMPANY_FUEL[fuel].test(Nombre.trim()) && Number.isFinite(mwh)) addMwh(byCompany, Name.trim(), mwh);
     }
   }
-  return total;
+  return byCompany;
 }
 
 function solarCurtailmentPointsFromDailyMwh(
@@ -105,6 +144,7 @@ export interface PeruParsed {
   hydroPoints: CurtailmentPoint[];
   solarPoints: CurtailmentPoint[];
   windPoints: CurtailmentPoint[];
+  mwhByCompany: Record<PlantFuel, MwhByCompany>;
 }
 
 export function parseCoesGeneration(
@@ -128,18 +168,19 @@ export function parseCoesGeneration(
       }
     }
   }
-  const dailySolarMwh = parseDailySolarGenerationMwh(raw);
+  const mwhByCompany = { solar: dailyMwhByCompany(raw, "solar"), wind: dailyMwhByCompany(raw, "wind") };
+  const dailySolarMwh = sumMwh(mwhByCompany.solar);
   const solarPoints = localDate && dailySolarMwh > 0
     ? solarCurtailmentPointsFromDailyMwh(localDate, dailySolarMwh)
     : [];
-  return { hydroPoints, solarPoints, windPoints };
+  return { hydroPoints, solarPoints, windPoints, mwhByCompany };
 }
 
-/** The share of a national series that comes from plants without a region of their own. */
-function shareOfOtherPlants(points: CurtailmentPoint[], ownRegionDailyMwh: number): number {
-  const days = points.reduce((hours, p) => hours + (p.intervalHours ?? 1), 0) / 24;
-  const dailyMwh = (totalTWh30d(points) * 1_000_000) / CURTAILMENT_RATE / days;
-  return dailyMwh > 0 ? Math.max(0, 1 - ownRegionDailyMwh / dailyMwh) : 1;
+/** The part of the output that comes from plants with a region of their own. */
+function ownRegionShare(fuel: PlantFuel, byCompany: MwhByCompany): number {
+  const own = Object.entries(OWN_REGION_COMPANIES[fuel])
+    .reduce((sum, [company, part]) => sum + part * (byCompany.get(company) ?? 0), 0);
+  return own / sumMwh(byCompany);
 }
 
 function buildRegion(
@@ -147,10 +188,9 @@ function buildRegion(
   nationalPoints: CurtailmentPoint[],
   fuel: "hydro" | "solar" | "wind",
   lastUpdated: string,
-  plantsDailyMwh: Record<PlantFuel, number>,
+  ownShare: number,
 ): RegionData {
-  const share = fuel === "hydro" ? 1 : shareOfOtherPlants(nationalPoints, plantsDailyMwh[fuel]);
-  const points = nationalPoints.map((p) => ({ ...p, mw: p.mw * share }));
+  const points = nationalPoints.map((p) => ({ ...p, mw: p.mw * (1 - ownShare) }));
   const base: RegionData = {
     regionId,
     profile: timeOfDayAverageGW(points),
@@ -162,7 +202,7 @@ function buildRegion(
     sourceNote: (fuel === "solar"
       ? `COES RER Energía Dejada de Inyectar reports document southern solar curtailment (Repartición 71.63 MWh approved Feb 2026; Majes Solar 3.904 MWh approved Nov 2025). Live magnitude uses COES daily solar generation by company distributed over a daylight-only southern Peru solar profile × ${CURTAILMENT_RATE * 100}% calibration; fuel type: ${fuel}`
       : `COES SINAC generation-by-fuel endpoint; ${fuel} half-hourly × ${CURTAILMENT_RATE * 100}% curtailment calibration (derived from ~0.8 TWh/yr published vertimiento anchor); fuel type: ${fuel}`) +
-      (fuel === "hydro" ? "" : `; the ${fuel} plants shown on their own (${Math.round((1 - share) * 100)}% of the output) are left out`),
+      (ownShare > 0 ? `; the ${fuel} plants shown on their own (${Math.round(ownShare * 100)}% of the output) are left out` : ""),
     fuelShare: { [fuel]: 1 },
   };
   return applyUncertainty(base, {
@@ -194,27 +234,44 @@ function normalizeCachedPeru(cached: unknown): Record<string, RegionData> {
   return cached as Record<string, RegionData>;
 }
 
+/**
+ * The 30 days in `days`, one entry for each. When COES lists no output for one of
+ * the companies in OWN_REGION_COMPANIES, its name may have changed and its plant
+ * would count twice, so that fuel keeps its last good record.
+ */
 export function buildPeruRegions(
-  { hydroPoints, solarPoints, windPoints }: PeruParsed,
-  plantsDailyMwh: Record<PlantFuel, number>,
+  days: readonly PeruParsed[],
+  now: Date,
+  lastGood: Readonly<Record<string, RegionData>> = {},
 ): Record<string, RegionData> {
-  if (hydroPoints.length === 0 && solarPoints.length === 0 && windPoints.length === 0) {
-    throw new Error("COES generation endpoint returned no renewable points");
-  }
-  if (solarPoints.length === 0) {
-    throw new Error("COES generation endpoint returned no solar points");
-  }
+  const hydroPoints = thirtyDayWindow(days.flatMap((d) => d.hydroPoints), "peru-hydro");
+  const plantPoints = {
+    solar: thirtyDayWindow(days.flatMap((d) => d.solarPoints), "peru-solar"),
+    wind: thirtyDayWindow(days.flatMap((d) => d.windPoints), "peru-wind"),
+  };
+  const lastUpdated = [...hydroPoints, ...plantPoints.solar, ...plantPoints.wind]
+    .reduce((newest, p) => (p.utcTimestamp > newest ? p.utcTimestamp : newest), "");
 
-  const allPoints = [...hydroPoints, ...solarPoints, ...windPoints];
-  const lastUpdated = allPoints
-    .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp))
-    .at(-1)?.utcTimestamp ?? new Date().toISOString();
-
-  const out: Record<string, RegionData> = {};
-  if (hydroPoints.length > 0) out["peru-hydro"] = buildRegion("peru-hydro", hydroPoints, "hydro", lastUpdated, plantsDailyMwh);
-  if (solarPoints.length > 0) out["peru-solar"] = buildRegion("peru-solar", solarPoints, "solar", lastUpdated, plantsDailyMwh);
-  if (windPoints.length > 0) out["peru-wind"] = buildRegion("peru-wind", windPoints, "wind", lastUpdated, plantsDailyMwh);
-  return out;
+  const plantRegion = (fuel: PlantFuel): RegionData => {
+    const regionId = `peru-${fuel}`;
+    const byCompany: MwhByCompany = new Map();
+    for (const day of days) {
+      for (const [company, mwh] of day.mwhByCompany[fuel]) addMwh(byCompany, company, mwh);
+    }
+    // A jump in one of OWN_REGION_COMPANIES here means a new plant.
+    const byOutput = [...byCompany].sort(([, a], [, b]) => b - a);
+    console.warn(`[${CACHE_NAME}] ${fuel}, GWh: ${byOutput.map(([company, mwh]) => `${company} ${(mwh / 1000).toFixed(1)}`).join(", ")}`);
+    const missing = Object.keys(OWN_REGION_COMPANIES[fuel]).filter((company) => !byCompany.get(company));
+    if (missing.length > 0) {
+      return keepLastGood(CACHE_NAME, regionId, lastGood, `has no output under the name ${missing.join(", ")}`, now);
+    }
+    return buildRegion(regionId, plantPoints[fuel], fuel, lastUpdated, ownRegionShare(fuel, byCompany));
+  };
+  return {
+    "peru-hydro": buildRegion("peru-hydro", hydroPoints, "hydro", lastUpdated, 0),
+    "peru-solar": plantRegion("solar"),
+    "peru-wind": plantRegion("wind"),
+  };
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
@@ -225,9 +282,7 @@ const run = async (): Promise<Record<string, RegionData>> => {
     peruNow.getUTCMonth(),
     peruNow.getUTCDate() - 1,
   ));
-  const hydroPoints: CurtailmentPoint[] = [];
-  const solarPoints: CurtailmentPoint[] = [];
-  const windPoints: CurtailmentPoint[] = [];
+  const days: PeruParsed[] = [];
 
   const fetchDay = async (date: Date): Promise<void> => {
     const body = new URLSearchParams({
@@ -242,14 +297,11 @@ const run = async (): Promise<Record<string, RegionData>> => {
       timeoutMs: 25000,
       retries: 0,
     });
-    const parsed = parseCoesGeneration(raw, {
+    days.push(parseCoesGeneration(raw, {
       y: date.getUTCFullYear(),
       m: date.getUTCMonth() + 1,
       d: date.getUTCDate(),
-    });
-    hydroPoints.push(...parsed.hydroPoints);
-    solarPoints.push(...parsed.solarPoints);
-    windPoints.push(...parsed.windPoints);
+    }));
   };
 
   for (let day = 29; day >= 0; day--) {
@@ -261,18 +313,13 @@ const run = async (): Promise<Record<string, RegionData>> => {
     try { await fetchDay(date); } catch { /* individual days may publish late */ }
   }
 
-  return buildPeruRegions({ hydroPoints, solarPoints, windPoints }, declaredPlantsDailyMwh());
+  return buildPeruRegions(days, now, readLastGood(CACHE_NAME));
 };
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData>>("peru", run, {
-    tagLive: (r) => {
-      const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };
-      return tagged;
-    },
+  withFallback<Record<string, RegionData>>(CACHE_NAME, run, {
     tagCached: (c) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(normalizeCachedPeru(c))) tagged[k] = { ...v, sourceStatus: "cached" as const };

@@ -52,7 +52,7 @@ const CURTAILMENT_RATE = 0.02;
 /** Committed totals are over the published window; normalise to a 30-day figure. */
 const NORMALISE_DAYS = 30;
 
-export type Fuel = "solar" | "wind";
+type Fuel = "solar" | "wind";
 
 interface PeruPlant {
   id: string;
@@ -136,24 +136,6 @@ function parseCsv(text: string): CsvRow[] {
   return rows;
 }
 
-/** Rows of the plants that have a region of their own. */
-function declaredRows(text: string): Array<{ row: CsvRow; plant: PeruPlant }> {
-  return parseCsv(text).flatMap((row) => {
-    const plant = PLANT_BY_ID.get(row.plantId);
-    return plant?.kind === row.kind ? [{ row, plant }] : [];
-  });
-}
-
-/**
- * What those plants generate together in an average day (MWh). peru.json.ts takes
- * it off the national rows, so that no plant counts twice.
- */
-export function declaredPlantsDailyMwh(text = readFileSync(CSV_PATH, "utf8")): Record<Fuel, number> {
-  const daily: Record<Fuel, number> = { solar: 0, wind: 0 };
-  for (const { row } of declaredRows(text)) daily[row.kind] += row.totalGenMwh / row.nDays;
-  return daily;
-}
-
 function buildRegion(row: CsvRow, plant: PeruPlant): PeruPlantRegionData {
   // One curtailment point per UTC hour (generation × national calibration).
   // All points carry the window-end date so latestProfile resolves to a
@@ -199,8 +181,11 @@ function buildRegion(row: CsvRow, plant: PeruPlant): PeruPlantRegionData {
 }
 
 const run = async (): Promise<Record<string, PeruPlantRegionData>> => {
+  const rows = parseCsv(readFileSync(CSV_PATH, "utf8"));
   const out: Record<string, PeruPlantRegionData> = {};
-  for (const { row, plant } of declaredRows(readFileSync(CSV_PATH, "utf8"))) {
+  for (const row of rows) {
+    const plant = PLANT_BY_ID.get(row.plantId);
+    if (!plant || plant.kind !== row.kind) continue; // emit only declared plants
     out[row.plantId] = buildRegion(row, plant);
   }
   if (Object.keys(out).length === 0) {
