@@ -94,9 +94,9 @@ describe("buildPeruRegions", () => {
 
   it("takes those plants off the national solar and wind rows, so that none counts twice", () => {
     const regions = buildPeruRegions(daysOf(solar, wind), now);
-    // 2,000 of 8,000 MWh of solar a day, over 30 days, at 2%.
-    expect(regions["peru-solar"].totalTWh).toBeCloseTo((2_000 * 30 * 0.02) / 1e6, 12);
-    expect(regions["peru-solar"].sourceNote).toContain("(75% of the output) are left out");
+    // A day, over 30 days, at 2%: Panamericana's 2,000 MWh, and Wayra Solar's 94.2 MW of Orygen's 354.2.
+    expect(regions["peru-solar"].totalTWh).toBeCloseTo(((2_000 + (1_000 * 94.2) / 354.2) * 30 * 0.02) / 1e6, 12);
+    expect(regions["peru-solar"].sourceNote).toContain("(72% of the output) are left out");
     // Marcona, and Talara's 30.9 MW of Energía Eólica's 114.1.
     expect(regions["peru-wind"].totalTWh).toBeCloseTo(((1_000 + (1_000 * 30.9) / 114.1) * 30 * 0.02) / 1e6, 12);
     expect(regions["peru-hydro"].totalTWh).toBeCloseTo((3_000 * 24 * 30 * 0.02) / 1e6, 12);

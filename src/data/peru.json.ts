@@ -41,7 +41,9 @@ export const OWN_REGION_COMPANIES: Record<PlantFuel, Record<string, number>> = {
   solar: {
     "KALLPA GENERACION S.A.": 1, // Sunny
     "JOYA SOLAR S.A.C.": 1, // San Martín
-    "ORYGEN PERU S.A.A.": 1, // Rubí and Clemesí
+    // Rubí and Clemesí have 260 MW (energiminas.com/2024/10/01). Wayra Solar, which has no region,
+    // has 94.2 and has fed in since August 2026 (energiminas.com/2026/12/01).
+    "ORYGEN PERU S.A.A.": 260 / (260 + 94.2),
     "ENGIE ENERGIA PERU S.A.A.": 1, // Intipampa
     "GR CORTARRAMA SOCIEDAD ANONIMA CERRADA": 1, // Matarani
     "MAJES ARCUS S.A.C.": 1, // Majes

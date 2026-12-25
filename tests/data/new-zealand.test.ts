@@ -49,7 +49,7 @@ describe("new zealand parser", () => {
     expect(parsed.solarPoints[0].mw).toBe(0);
     expect(parsed.solarPoints[1].mw).toBeCloseTo(4 * 0.013, 9);
 
-    const { wind, solar } = buildNewZealandPerFuelData(parsed);
+    const { wind, solar } = buildNewZealandPerFuelData(parsed, new Date("2026-08-10T00:00:00Z"));
     expect(solar.profile[12]).toBe(0);
     expect(solar.profile[0]).toBeGreaterThan(0);
     expect(wind.profile[12]).toBeCloseTo(wind.profile[0], 12);
@@ -69,20 +69,27 @@ describe("newestThirtyDays", () => {
   };
   const october = month("2026-10", 31, { wind: 9_000, solar: 9_000, geo: 9_000 });
   const november = month("2026-11", 30, { wind: 500_000, solar: 100_000, geo: 400_000 });
+  const now = new Date("2026-12-24T22:00:00Z");
 
   it("counts 30 days of the two monthly files, not all 61", async () => {
     const window = newestThirtyDays([october, november]);
     const { checkWindow } = await import("../../scripts/lib/window-ratio.js");
-    for (const region of Object.values(buildNewZealandPerFuelData(window))) {
+    for (const region of Object.values(buildNewZealandPerFuelData(window, now))) {
       expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
       expect(region.lastUpdated).toBe("2026-11-30T10:00:00.000Z");
     }
     // 720 h × 1 GWh/h × 1.3%, with nothing left of October.
-    const { wind, solar, geo } = buildNewZealandPerFuelData(window);
+    const { wind, solar, geo } = buildNewZealandPerFuelData(window, now);
     expect(wind.totalTWh).toBeCloseTo(0.00936, 9);
     expect(solar.totalTWh).toBeCloseTo(0.001872, 9);
     expect(geo.totalTWh).toBeCloseTo(0.007488, 9);
     expect(wind.sourceNote).toContain("wind 50% / solar 10% / geothermal 40%");
+  });
+
+  it("does not pass for live once a month's file is overdue", () => {
+    const status = (at: string) => buildNewZealandPerFuelData(newestThirtyDays([october, november]), new Date(at)).wind.sourceStatus;
+    expect(status("2027-02-20T00:00:00Z")).toBe("live");
+    expect(status("2027-02-25T00:00:00Z")).toBe("degraded");
   });
 
   it("stops, so the last good snapshot is served, when the files hold too few days", () => {
