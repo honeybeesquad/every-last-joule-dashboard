@@ -393,22 +393,26 @@ that it does not have. Energy Link is a consultancy, and the report needs no acc
 | River | The spill misses | MW per cumec | Capacity, MW |
 |---|---|---:|---:|
 | Takapō | Tekapo A and B | 1.5169 | 187 |
-| Pūkaki | Ōhau A, B and C; the water is back in the river at Lake Benmore | 1.3338 | 1,553, all six stations below the lake |
+| Pūkaki | Ōhau A, B and C; the water is back in the river at Lake Benmore | 1.3338 | 688 |
 | Clutha | Clyde and Roxburgh | 0.9197 | 752 |
 | Manapōuri | the power station | 1.5314 | 800 |
 
 - **What is counted:** the spill's energy up to the stations' capacity less their output in the week. The rest is more water than the turbines can take. ONS leaves it
-  out in Brazil too. At Manapōuri 16 cumecs come off first: the lower Waiau must have 12 to 16, by season
+  out in Brazil too.
+- **Pūkaki:** the report's output is that of all six stations below the lake. The spilled water still runs through the last three, Benmore, Aviemore and Waitaki (1.2900 MW per
+  cumec, 865 MW). So they made 1.2900 parts in 2.6238 of the output and the spill's energy together, and at most 865 MW. The rest of the output is that of Ōhau A, B and C, and what they had
+  left of their 688 MW is the room.
+- **Manapōuri:** 16 cumecs come off first: the lower Waiau must have 12 to 16, by season
   ([Meridian's compliance report for 2023](https://meridianenergy.co.nz/public/about-us/consent-documents/Manapouri-Hydrometric-Compliance-Report.pdf)).
 
 | Period | All the spill, GWh | Counted | Output |
 |---|---:|---:|---:|
-| 52 weeks to 1 October 2026 | 4,052 | 2,124 | 18,114 |
+| 52 weeks to 1 October 2026 | 4,052 | 2,094 | 18,114 |
 | of which Manapōuri | 2,096 | 451 | |
 | of which the Clutha | 1,391 | 1,158 | |
-| of which Pūkaki | 522 | 509 | |
+| of which Pūkaki | 522 | 479 | |
 | of which Takapō | 43 | 6 | |
-| 4 weeks to 17 December 2026 | 788 | 304 | 1,509 |
+| 4 weeks to 17 December 2026 | 788 | 293 | 1,509 |
 
 - **Checks**, on the 64 reports from 2 October 2025 to 17 December 2026. None is missing, and all have the four rivers.
   - Meridian has 521 GWh for "the most recent spill event", in a passage about Lake Pūkaki
@@ -418,6 +422,8 @@ that it does not have. Energy Link is a consultancy, and the report needs no acc
     and 3,644 ([yearly results](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Investor-Presentation.pdf),
     [September 2026](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Monthly-operating-reports/FY27/September-2026-monthly-operating-report.pdf)). So
     the Waitaki's figure is without Takapō's two stations.
+  - The reports have the flow of the Waitaki River too. If the output of its last three stations is worked out from that, Pūkaki comes to 502 GWh in the 52 weeks and not 479, and
+    to 94 in the last four and not 84. In weeks without spill the flows and the factors above give 9% more than the six stations made, on average.
   - The reports also have the inflow and storage of the lakes in GWh. At Manapōuri, the inflow less what was stored and what the station made leaves 2,828 GWh. The spill × the
     factor, less the 16 cumecs, gives 2,918.
 - **An average year is lower.** Meridian puts it at about 600 GWh at Manapōuri and 800 with the Waitaki, all water counted

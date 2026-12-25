@@ -64,8 +64,8 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
   circular: {
     label: "n/a — derived",
     reason:
-      "This loader computes curtailment as generation x a calibrated rate, so a share would " +
-      "return that assumed rate rather than an observation.",
+      "This loader computes curtailment from generation, by a calibrated rate or as the capacity " +
+      "left idle, so a share would return that assumption rather than an observation.",
   },
   "anchor-implied": {
     label: "n/a — anchored",

@@ -92,6 +92,18 @@ describe("New Zealand's hydro spill", () => {
     expect(buildNewZealandHydro(everyWeek(only(2, 958.6, 760)), NOW).totalTWh).toBe(0);
   });
 
+  it("asks at Lake Pūkaki only what the stations that the water missed had left", () => {
+    // Output and spill together are 1,493 MW of water. Benmore, Aviemore and Waitaki make 1.29 of every 2.6238 of it,
+    // 734 MW, so Ōhau A, B and C ran at 266 of their 688 MW.
+    const usable = (spillMW: number, outputMW: number) =>
+      (buildNewZealandHydro(everyWeek(only(1, spillMW / 1.3338, outputMW)), NOW).totalTWh * 1e6) / MONTH_H;
+    expect(usable(493, 1_000)).toBeCloseTo(688 - (1_000 - (1_493 * 1.29) / 2.6238), 6);
+    // The three can't make more than their 865 MW, and Ōhau never has more than its 688 to give.
+    expect(usable(900, 1_200)).toBeCloseTo(688 - (1_200 - 865), 6);
+    expect(usable(900, 100)).toBeCloseTo(688, 6);
+    expect(usable(100, 1_553)).toBe(0);
+  });
+
   it("leaves out the flow that the river below Manapōuri must have", () => {
     expect(buildNewZealandHydro(everyWeek(only(3, 26, 0)), NOW).totalTWh).toBeCloseTo((10 * 1.5314 * MONTH_H) / 1e6, 10);
     expect(buildNewZealandHydro(everyWeek(only(3, 12, 0)), NOW)).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero" });
@@ -100,8 +112,9 @@ describe("New Zealand's hydro spill", () => {
   it("covers the 30 days up to the newest report's date, beside the stations' output", () => {
     const flood = { day: "2026-12-17", rivers: parseReport(FLOOD) };
     const region = buildNewZealandHydro([flood, ...everyWeek(parseReport(CALM), THURSDAYS.slice(1))], NOW);
-    // The turbines had room for all of it at Takapō, and for 483, 367 and 67 MW on the other rivers.
-    const floodMW = 13.1 * 1.5169 + 483 + 367 + 67;
+    // The turbines had room for all of it at Takapō, and for 419, 367 and 67 MW on the other rivers.
+    const ohauMW = 1_070 - ((1_070 + 420 * 1.3338) * 1.29) / 2.6238;
+    const floodMW = 13.1 * 1.5169 + (688 - ohauMW) + 367 + 67;
     const calmMW = 800 - 620;
     expect(region.totalTWh).toBeCloseTo((168 * floodMW + 552 * calmMW) / 1e6, 10);
     expect(region.generationTotalTWh).toBeCloseTo((168 * 2_265.5 + 552 * 2_164.8) / 1e6, 10);
@@ -109,7 +122,7 @@ describe("New Zealand's hydro spill", () => {
     expect(region).toMatchObject({
       wasteStatus: "measured",
       sourceStatus: "live",
-      generationBasis: "measured-independent",
+      generationBasis: "derived-from-generation",
       // The last hour of 16 December in New Zealand.
       lastUpdated: "2026-12-16T10:00:00.000Z",
     });

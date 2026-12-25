@@ -82,7 +82,7 @@ Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of
 
 ### 11f. New Zealand's hydro is the most that the turbines could have used
 
-`new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, so the true figure is at or below it. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.12 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
+`new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, so the true figure is at or below it. For Lake Pūkaki the output of the three stations that the water missed is worked out from that of all six on the river. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.09 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 

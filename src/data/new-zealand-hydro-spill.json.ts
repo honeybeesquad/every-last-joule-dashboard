@@ -34,6 +34,21 @@ const STALE_AFTER_DAYS = 14;
 
 const AMOUNT = String.raw`([\d,]+(?:\.\d+)?)`;
 
+interface Stations {
+  capacityMW: number;
+  mwPerCumec: number;
+}
+
+/** The stations that a river's spill misses. */
+interface River extends Stations {
+  name: string;
+  /** Flow that the river must have past the stations. It is not spill. */
+  requiredCumecs: number;
+  spill: string;
+  /** Stations that the spilled water does run through, and whose output is in the report's figure. */
+  downstream?: Stations;
+}
+
 /**
  * Capacity in MW, and MW for every cumec, from tables 6 and 7 of the EMBER 2.0
  * Online Companion (Guan and Philpott, University of Auckland, 2018):
@@ -42,7 +57,7 @@ const AMOUNT = String.raw`([\d,]+(?:\.\d+)?)`;
  * `spill` is the report's sentence, which comes straight after the one with the
  * river's output. It says so in words when nothing was spilled.
  */
-const RIVERS = [
+const RIVERS: readonly River[] = [
   {
     name: "Takapō",
     capacityMW: 27 + 160,
@@ -51,12 +66,12 @@ const RIVERS = [
     spill: `Lake Takapō (?:did not spill|spill was ${AMOUNT} cumecs)`,
   },
   {
-    // The water is back in the river at Lake Benmore, so it only misses Ōhau A, B
-    // and C. The capacity and the report's output are those of all six stations
-    // below Lake Pūkaki.
+    // The water only misses Ōhau A, B and C. It is back in the river for Benmore,
+    // Aviemore and Waitaki, which the report's output has too.
     name: "Pūkaki",
-    capacityMW: 264 + 212 + 212 + 540 + 220 + 105,
+    capacityMW: 264 + 212 + 212,
     mwPerCumec: 0.5004 + 0.4167 + 0.4167,
+    downstream: { capacityMW: 540 + 220 + 105, mwPerCumec: 0.8176 + 0.31 + 0.1624 },
     requiredCumecs: 0,
     spill: `Lake Pūkaki (?:did not spill|spill was ${AMOUNT} cumecs)`,
   },
@@ -76,7 +91,7 @@ const RIVERS = [
     requiredCumecs: 16,
     spill: `Estimated spill at the Māraroa Weir was ${AMOUNT} cumecs`,
   },
-] as const;
+];
 
 /** A week's averages on one river. */
 export interface RiverWeek {
@@ -103,10 +118,22 @@ export function parseReport(text: string): RiverWeek[] {
   });
 }
 
-/** What the river's spill would have made, in MW: all of it, and the part that the idle turbines could have used. */
-export function lostMW(river: (typeof RIVERS)[number], { spillCumecs, outputMW }: RiverWeek): { all: number; usable: number } {
-  const all = Math.max(0, spillCumecs - river.requiredCumecs) * river.mwPerCumec;
-  return { all, usable: Math.min(all, Math.max(0, river.capacityMW - outputMW)) };
+/**
+ * What the river's spill would have made, in MW: all of it, and the part that the
+ * idle turbines could have used.
+ *
+ * Stations downstream also get the spilled water, so they made their share of what
+ * the river made and lost together, up to their capacity. The rest of the output is
+ * from the stations that the water missed. Rivers that join downstream are left out:
+ * with them, more of those stations would have stood idle.
+ */
+function lostMW({ requiredCumecs, capacityMW, mwPerCumec, downstream }: River, { spillCumecs, outputMW }: RiverWeek) {
+  const all = Math.max(0, spillCumecs - requiredCumecs) * mwPerCumec;
+  const madeDownstream = downstream
+    ? Math.min(downstream.capacityMW, ((outputMW + all) * downstream.mwPerCumec) / (mwPerCumec + downstream.mwPerCumec))
+    : 0;
+  const idle = capacityMW - Math.max(0, outputMW - madeDownstream);
+  return { all, usable: Math.min(all, Math.max(0, idle)) };
 }
 
 /** The 30 days up to the newest report. A week's average holds for each of its hours. */
@@ -136,7 +163,7 @@ export function buildNewZealandHydro(reports: readonly Report[], now: Date): Reg
     .join(", ");
   const last = zonedDay(Date.parse(window.at(-1)!.utcTimestamp), NEW_ZEALAND);
 
-  return measuredWasteRegion(
+  const region = measuredWasteRegion(
     "new-zealand-hydro",
     window.map(({ utcTimestamp, usable }) => ({ utcTimestamp, mw: usable.reduce((sum, mw) => sum + mw, 0) })),
     `Hydro Watch, Energy Link's weekly report: water spilled past the big South Island stations in the 30 days to ${last}, ` +
@@ -149,6 +176,8 @@ export function buildNewZealandHydro(reports: readonly Report[], now: Date): Reg
       generation: window.map(({ utcTimestamp, output }) => ({ utcTimestamp, mw: output })),
     },
   );
+  // In a flood the loss is the capacity less this output, so a share of it would not be a measurement.
+  return { ...region, generationBasis: "derived-from-generation" };
 }
 
 /** The latest Thursday up to a day, YYYY-MM-DD. */

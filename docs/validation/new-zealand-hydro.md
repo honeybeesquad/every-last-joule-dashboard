@@ -17,6 +17,8 @@ Last updated: 2026-12-25 · Sprint: every figure has a source · Paper section: 
 - **Spill:** the week's average in cumecs (cubic metres a second) at Lake Takapō, Lake Pūkaki, on the Clutha and at the Māraroa Weir below Lake Manapōuri.
 - **Energy:** the spill × the MW that a cumec makes in the stations it misses, from a [University of Auckland paper](https://www.epoc.org.nz/papers/EMBEROnlineCompanion.pdf) (tables 6 and 7).
 - **What is counted:** the spill up to the stations' capacity less their average output in the week, which is in the same report. The rest is water that the turbines could not have used. The record's note has the sum with it.
+- **Lake Pūkaki:** its water only misses Ōhau A, B and C (688 MW), and the report's output has Benmore, Aviemore and Waitaki too. Those three get the spilled water as well, so their part of the output is worked out from the MW per cumec, and the rest is Ōhau's. The [data source log](../data-source-log.md) has the sum.
+- **No share of output is shown.** In a flood the loss is capacity less output, so a share would only repeat the output.
 - **Window:** the 30 days up to the newest report, from five reports. Each week's average holds for all of its hours.
 - **Why T2:** the reports are current, but they are a consultancy's weekly averages and not the operators' own record, and the energy comes from a paper's factors.
 <!-- END MANUAL -->
@@ -51,10 +53,11 @@ Last updated: 2026-12-25 · Sprint: every figure has a source · Paper section: 
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-All 64 reports from 2 October 2025 to 17 December 2026 were read. In the 52 weeks to 1 October 2026 the water spilled would have made 4,052 GWh, and the turbines had room for 2,124. It was a wet year: Meridian had its highest inflows [since 1998](https://www.meridianenergy.co.nz/news-and-events/meridian-energy-monthly-operating-report-for-june-2026).
+All 64 reports from 2 October 2025 to 17 December 2026 were read. In the 52 weeks to 1 October 2026 the water spilled would have made 4,052 GWh, and the turbines had room for 2,094. It was a wet year: Meridian had its highest inflows [since 1998](https://www.meridianenergy.co.nz/news-and-events/meridian-energy-monthly-operating-report-for-june-2026).
 
 - Pūkaki's spill from December 2025 to February 2026 comes to 522 GWh. [Meridian's results](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Interim-results-and-reports/2026/Transcript-of-interim-results-announcement-25-Feb-2026.pdf) have 521 GWh for "the most recent spill event", in a passage about that lake (slide 19).
 - The stations' output in the reports is within 1% of what Meridian publishes for its own.
+- The room at Ōhau can also be worked out from the flow of the Waitaki River, which the reports have. Pūkaki then comes to 502 GWh in those 52 weeks, where the row's method has 479.
 - The reports also have the inflow and the storage of the lakes in GWh. At Manapōuri those leave 2,828 GWh for the spill over the 64 weeks. The row's factor gives 2,918.
 
 Until 2026-12-25 the row was the output at nodes with a price of $0 or less. That is power sold for nothing and not spill, and it read zero while the lakes were spilling.
@@ -63,6 +66,7 @@ Until 2026-12-25 the row was the output at nodes with a price of $0 or less. Tha
 
 - **It is the most that could have been used.** Turbines that stood still for repairs count as room, and so does room in hours without spill.
 - The Clutha's spill and the flow at the Māraroa Weir are Energy Link's estimates.
+- The output of Ōhau A, B and C is worked out, not published.
 - Some of the water at the Māraroa Weir comes from the Mararoa River, which is not let into the lake when it is muddy.
 - Water let out of Lake Takapō also misses the three Ōhau stations. Only Takapō's own two are counted.
 - The North Island is missing. The report has the Waikato's output but no spill there.
