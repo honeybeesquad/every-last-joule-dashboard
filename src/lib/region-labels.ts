@@ -35,7 +35,7 @@ export const QUALITY_LABEL: Record<PageQuality, string> = {
 /** One-line definition of each, for the directory legend. */
 export const QUALITY_GLOSS: Record<PageQuality, string> = {
   measured: "A grid operator publishes the underlying series, by the hour or by the day.",
-  anchored: "No live feed. Scaled to a published annual or monthly total.",
+  anchored: "The waste has no live feed. A published total or rate sets the level.",
   estimated: "Modelled profile scaled to a capacity or literature anchor.",
   none: "The grid is known, and how much it wastes is not published or not collected.",
 };
@@ -49,7 +49,7 @@ export const TIER_GLOSS: Record<RegionTier, string> = {
   "live-neighbour-anchored":
     "The operator publishes an hourly series, but no domestic rate is published, so the rate is extrapolated from a neighbouring zone.",
   anchored:
-    "No live feed. A published annual or monthly total from an operator, regulator, or satellite programme sets the level.",
+    "The waste has no live feed. A published total or rate from an operator, regulator, study or satellite programme sets the level.",
   estimated:
     "No live feed and no published total for this region. A typical-shape profile is scaled to a capacity-based or literature anchor.",
 };
