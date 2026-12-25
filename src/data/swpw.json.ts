@@ -1,7 +1,7 @@
-import { buildEiaIsoRegionPerFuel } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { attachEiaGeneration, fetchSppVerCurtailments } from "./spp.json.js";
+import { fetchSppVerCurtailments } from "./spp.json.js";
 
 /**
  * SPP RTO West (`swpw-wind` / `swpw-solar`). SPP took over the former WACM
@@ -24,23 +24,13 @@ const eia = buildEiaIsoRegionPerFuel({
   wasteMode: "unpublished",
 });
 
-const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-  const [measured, gen] = await Promise.allSettled([fetchSppVerCurtailments("SWPW"), eia.run()]);
-  const genPair = gen.status === "fulfilled" ? gen.value : null;
-  if (gen.status === "rejected") {
-    console.warn(`SWPW EIA-930 generation unavailable: ${(gen.reason as Error).message}`);
-  }
-  if (measured.status === "rejected") {
-    throw new Error(`SWPW measured curtailment unavailable: ${(measured.reason as Error).message}`);
-  }
-  return attachEiaGeneration(measured.value, genPair);
-};
+const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), eia.run());
 
 if (eia.isMain(import.meta.url)) {
   withFallback<{ wind: RegionData; solar: RegionData }>("swpw", run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
-    tagCached: (c) => c as { wind: RegionData; solar: RegionData },
+    tagCached: (c) => c,
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

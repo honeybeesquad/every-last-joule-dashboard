@@ -2,79 +2,20 @@ import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { adaptCachedAggregateToPerFuel, eiaHourStartUtc, fetchEia } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
-import { pathToFileURL } from "url";
 
-const SOLAR_RATE = 0.0425;
-const WIND_RATE = 0.042;
-
-const API_BASE = "https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/";
 const DAILY_REPORT_BASE = "https://www.caiso.com/documents/daily-renewable-report";
 
-interface EIAResponse {
-  response: {
-    total: string | number;
-    data: Array<{
-      period: string;
-      respondent: string;
-      fueltype: string;
-      value: string;
-    }>;
-  };
-}
-
-function toPoints(raw: EIAResponse, rate: number): CurtailmentPoint[] {
-  return raw.response.data.map((r) => ({
-    utcTimestamp: eiaHourStartUtc(r.period),
-    mw: Math.max(0, Number(r.value) * rate),
-  }));
-}
-
-function scalePoints(points: CurtailmentPoint[], share: number): CurtailmentPoint[] {
-  return points.map((p) => ({ ...p, mw: p.mw * share }));
-}
-
-export function parseCaisoPerFuel(
-  solarRaw: EIAResponse,
-  windRaw?: EIAResponse,
-): { wind: RegionData; solar: RegionData } {
-  const solarPoints = toPoints(solarRaw, SOLAR_RATE);
-  const windPoints = toPoints(windRaw ?? { response: { total: 0, data: [] } }, WIND_RATE);
-
-  const solarLast = solarPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
-  const windLast = windPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
-
-  const solarTotalMw = solarPoints.reduce((s, p) => s + p.mw, 0);
-  const windTotalMw = windPoints.reduce((s, p) => s + p.mw, 0);
-  const denom = solarTotalMw + windTotalMw;
-  const fuelShare = denom > 0
-    ? { solar: solarTotalMw / denom, wind: windTotalMw / denom }
-    : { solar: 1, wind: 0 };
-
-  return {
-    solar: {
-      regionId: "caiso-solar",
-      profile: timeOfDayAverageGW(solarPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(solarPoints),
-      totalTWh: totalTWh30d(solarPoints),
-      peakGW: peakGW(solarPoints),
-      lastUpdated: solarLast,
-      lastSuccessAt: solarLast,
-      sourceNote: `EIA CISO solar × ${(SOLAR_RATE * 100).toFixed(2)}% calibrated curtailment (CAISO 2024: 3.4 TWh / 80 TWh)`,
-    },
-    wind: {
-      regionId: "caiso-wind",
-      profile: timeOfDayAverageGW(windPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(windPoints),
-      totalTWh: totalTWh30d(windPoints),
-      peakGW: peakGW(windPoints),
-      lastUpdated: windLast,
-      lastSuccessAt: windLast,
-      sourceNote: `EIA CISO wind × ${(WIND_RATE * 100).toFixed(1)}% calibrated curtailment (CAISO 2024: 0.5 TWh / 12 TWh)`,
-    },
-  };
-}
+/** Output only: what is lost is counted in the daily reports below. */
+const eia = buildEiaIsoRegionPerFuel({
+  regionId: "caiso",
+  respondent: "CISO",
+  displayName: "CAISO",
+  windRate: 0,
+  solarRate: 0,
+  wasteMode: "unpublished",
+});
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 /** Curtailment categories in the report: economic, self-schedule, operator instruction; local and system. */
@@ -168,7 +109,7 @@ function daysBefore(d: CaisoDay, n: number): CaisoDay {
   return { year: t.getUTCFullYear(), month: t.getUTCMonth() + 1, day: t.getUTCDate() };
 }
 
-/** Fewer report days than this and the loader falls back to the EIA estimate. */
+/** Fewer report days than this and the last measured snapshot is served. */
 const MIN_REPORT_DAYS = 20;
 
 export function buildCaisoMeasuredRegions(
@@ -199,7 +140,7 @@ export function buildCaisoMeasuredRegions(
       totalTWh: totalTWh30d(points) * (30 / days.length),
       peakGW: peakGW(points),
       lastUpdated: last,
-      lastSuccessAt: last, // the last data hour, as the EIA path stamps it
+      lastSuccessAt: last,
       sourceNote: note,
     };
   };
@@ -215,8 +156,7 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
   const today = pacificToday(now);
   const candidates = Array.from({ length: 33 }, (_, i) => daysBefore(today, i + 1));
   // Eight at a time, no retry, the build's per-request timeout: an unreachable
-  // caiso.com costs about five timeouts, well inside withFallback's deadline,
-  // and the EIA estimate still runs.
+  // caiso.com costs about five timeouts, well inside withFallback's deadline.
   const results = await mapWithConcurrency(candidates, 8, async (date) => {
     try {
       const html = await fetchText(caisoDailyReportUrl(date), { retries: 0 });
@@ -233,55 +173,19 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
   return buildCaisoMeasuredRegions(days);
 }
 
-export const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-  try {
-    return await fetchCaisoDailyReports();
-  } catch (err) {
-    console.warn(`CAISO measured curtailment unavailable; falling back to the EIA estimate: ${(err as Error).message}`);
-  }
+/**
+ * Measured curtailment from the daily reports, with the output of EIA-930
+ * respondent CISO beside it. The EIA's window runs to the latest hour, the
+ * reports' to the end of the day before yesterday or so.
+ */
+const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), eia.run());
 
-  const apiKey = process.env.EIA_API_KEY;
-  if (!apiKey) throw new Error("EIA_API_KEY not set");
-
-  const now = new Date();
-  const end = now.toISOString().slice(0, 13);
-  const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000)
-    .toISOString()
-    .slice(0, 13);
-
-  const makeUrl = (fueltype: "SUN" | "WND") => {
-    const params = new URLSearchParams({
-      api_key: apiKey,
-      frequency: "hourly",
-      "data[0]": "value",
-      "facets[respondent][]": "CISO",
-      "facets[fueltype][]": fueltype,
-      start,
-      end,
-      "sort[0][column]": "period",
-      "sort[0][direction]": "asc",
-      length: "5000",
-    });
-    return `${API_BASE}?${params.toString()}`;
-  };
-  const [solar, wind] = await Promise.all([
-    fetchEia(makeUrl("SUN")),
-    fetchEia(makeUrl("WND")).catch((err) => {
-      console.warn(`CAISO WND fetch failed, continuing solar-only: ${(err as Error).message}`);
-      return undefined;
-    }),
-  ]);
-  return parseCaisoPerFuel(solar, wind);
-};
-
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isMain) {
-  withFallback<{ wind: RegionData; solar: RegionData }>("caiso", run, {
+if (eia.isMain(import.meta.url)) {
+  // Not "caiso": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
+  withFallback<{ wind: RegionData; solar: RegionData }>("caiso-daily-reports", run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
-    tagCached: (c) =>
-      adaptCachedAggregateToPerFuel(c, "caiso", { wind: 0.15, solar: 0.85 }),
+    tagCached: (c) => c,
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

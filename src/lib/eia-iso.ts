@@ -403,6 +403,44 @@ function synthesizeSolarFromWind(
   };
 }
 
+/** The output of the same balancing authority beside a measured loss, each fuel by itself. */
+export function attachEiaGeneration(
+  measured: { wind: RegionData; solar: RegionData },
+  eia: { wind: RegionData; solar: RegionData } | null,
+): { wind: RegionData; solar: RegionData } {
+  const attach = (m: RegionData, e: RegionData | undefined): RegionData =>
+    e && Array.isArray(e.generationProfile) && typeof e.generationTotalTWh === "number"
+      ? {
+          ...m,
+          generationProfile: e.generationProfile,
+          generationTotalTWh: e.generationTotalTWh,
+          generationBasis: "measured-independent",
+        }
+      : m;
+  return { wind: attach(measured.wind, eia?.wind), solar: attach(measured.solar, eia?.solar) };
+}
+
+/**
+ * A grid operator's own count of the lost energy, with the EIA's output beside
+ * it. Without the count this throws, so that withFallback serves the last
+ * measured snapshot, stamped cached: an output times a rate is never served as
+ * measured. Without the output the count stands alone.
+ */
+export async function measuredWithOutput(
+  name: string,
+  measured: Promise<{ wind: RegionData; solar: RegionData }>,
+  output: Promise<{ wind: RegionData; solar: RegionData }>,
+): Promise<{ wind: RegionData; solar: RegionData }> {
+  const [count, eia] = await Promise.allSettled([measured, output]);
+  if (count.status === "rejected") {
+    throw new Error(`${name} measured curtailment unavailable: ${(count.reason as Error).message}`);
+  }
+  if (eia.status === "rejected") {
+    console.warn(`${name} EIA-930 output unavailable, measured curtailment only: ${(eia.reason as Error).message}`);
+  }
+  return attachEiaGeneration(count.value, eia.status === "fulfilled" ? eia.value : null);
+}
+
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
@@ -461,7 +499,7 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
       config.regionId,
       run,
       {
-        regionTier: (config.wasteMode === "unpublished" ? "estimated" : "live") as "estimated" | "live",
+        regionTier: config.wasteMode === "unpublished" ? "estimated" : "live-domestic-anchored",
         tagLive: (r) => r,
         tagCached: (c) =>
           adaptCachedAggregateToPerFuel(c, config.regionId, fallbackSplit),

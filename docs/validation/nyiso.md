@@ -6,7 +6,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 - **Region id:** `nyiso`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** mixed
 - **Source:** EIA NYIS wind+solar (whole-ISO aggregate; dashboard splits into Zones D/E + rest)
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)

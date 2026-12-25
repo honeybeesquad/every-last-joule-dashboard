@@ -1,20 +1,19 @@
-import { buildEiaIsoRegionPerFuel, adaptCachedAggregateToPerFuel } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
 import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
-const loader = buildEiaIsoRegionPerFuel({
+/** Output only: what is lost is counted in the report below. */
+const eia = buildEiaIsoRegionPerFuel({
   regionId: "spp",
   respondent: "SWPP",
   displayName: "SPP",
-  windRate: 0.04,
-  solarRate: 0.03,
-  fallbackSplit: { wind: 0.85, solar: 0.15 },
+  windRate: 0,
+  solarRate: 0,
+  wasteMode: "unpublished",
 });
-
-export const parseSpp = loader.parsePerFuel;
 
 const VER_BASE = "https://portal.spp.org/file-browser-api/download/ver-curtailments";
 
@@ -111,7 +110,7 @@ export function parseSppVerCurtailments(csv: string, baa: SppBaa = "SPP"): {
 
 /** A day with fewer 5-minute intervals than this (22 hours) is partial and left out. */
 const MIN_INTERVALS_PER_DAY = 264;
-/** Fewer complete days than this and the loader falls back to the EIA estimate. */
+/** Fewer complete days than this and the last measured snapshot is served. */
 const MIN_DAYS = 20;
 
 /** Five-minute intervals in 30 days. */
@@ -184,9 +183,9 @@ export async function fetchSppVerCurtailments(
   const candidates = Array.from({ length: 33 }, (_, i) => ymdUtc(now.getTime() - (i + 1) * 86_400_000));
   // Eight at a time, no retry: portal.spp.org drops traffic from some networks
   // (on 2026-11-21 it timed out from a home connection in New Zealand and from
-  // a cloud dev container, and answered from a Vercel sandbox in iad1). The
-  // EIA estimate runs alongside (see run), so an unreachable portal costs
-  // about five request timeouts without delaying it.
+  // a cloud dev container, and answered from a Vercel sandbox in iad1). An
+  // unreachable portal costs about five request timeouts, well inside
+  // withFallback's deadline.
   const results = await mapWithConcurrency(candidates, 8, async (ymd) => {
     try {
       const parsed = parseSppVerCurtailments(await fetchText(sppVerCurtailmentsUrl(ymd), { retries: 0 }), baa);
@@ -208,50 +207,18 @@ export async function fetchSppVerCurtailments(
 }
 
 /**
- * Measured curtailment from the VER report, with EIA-930 generation for the
- * same BA attached: respondent SWPP for the SPP BA, SWPW for SPP RTO West
- * (its own respondent and BAA since April 2026). The two cover the same BA, and as
- * curtailment is now measured rather than generation x a rate, the generation
- * is an independent denominator. The EIA window runs to the latest hour; the
- * report's runs to the end of yesterday.
+ * Measured curtailment from the VER report, with the output of EIA-930
+ * respondent SWPP beside it. The EIA's window runs to the latest hour, the
+ * report's to the end of yesterday.
  */
-export function attachEiaGeneration(
-  measured: { wind: RegionData; solar: RegionData },
-  eia: { wind: RegionData; solar: RegionData } | null,
-): { wind: RegionData; solar: RegionData } {
-  const attach = (m: RegionData, e: RegionData | undefined): RegionData =>
-    e && Array.isArray(e.generationProfile) && typeof e.generationTotalTWh === "number"
-      ? {
-          ...m,
-          generationProfile: e.generationProfile,
-          generationTotalTWh: e.generationTotalTWh,
-          generationBasis: "measured-independent",
-        }
-      : m;
-  return { wind: attach(measured.wind, eia?.wind), solar: attach(measured.solar, eia?.solar) };
-}
+const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), eia.run());
 
-const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-  // Both at once, so an unreachable portal does not hold up the EIA fallback.
-  const [measured, eia] = await Promise.allSettled([fetchSppVerCurtailments(), loader.run()]);
-  if (measured.status === "fulfilled") {
-    if (eia.status === "rejected") {
-      console.warn(`SPP EIA-930 generation unavailable; measured curtailment only: ${(eia.reason as Error).message}`);
-    }
-    return attachEiaGeneration(measured.value, eia.status === "fulfilled" ? eia.value : null);
-  }
-  console.warn(
-    `SPP measured curtailment unavailable; falling back to the EIA estimate: ${(measured.reason as Error).message}`,
-  );
-  if (eia.status === "fulfilled") return eia.value;
-  throw eia.reason;
-};
-
-if (loader.isMain(import.meta.url)) {
-  withFallback<{ wind: RegionData; solar: RegionData }>("spp", run, {
+if (eia.isMain(import.meta.url)) {
+  // Not "spp": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
+  withFallback<{ wind: RegionData; solar: RegionData }>("spp-ver-curtailments", run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
-    tagCached: (c) => adaptCachedAggregateToPerFuel(c, "spp", { wind: 0.85, solar: 0.15 }),
+    tagCached: (c) => c,
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

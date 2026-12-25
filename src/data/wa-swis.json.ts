@@ -21,17 +21,10 @@ import type { CurtailmentPoint, RegionData } from "../lib/types.js";
  *   - `quantity` is generation energy for a 5-minute interval (MWh), so
  *     instantaneous MW = quantity × 12.
  *
- * Strategy: AEMO WEM does not publish a SEMIDISPATCHCAP-style direct curtailment
- * signal (unlike NEM Next-Day Dispatch). Instead, mirror the static-loader
- * approach: take observed wind+solar generation × an 8% calibrated curtailment
- * rate. The 8% rate derives from the AEMO WA 2024 published anchor (~0.4 TWh
- * RES curtailment against ~5 TWh of solar+wind generation in SWIS); SWIS is an
- * islanded grid so its curtailment fraction runs higher than NEM's ~3%.
- *
- * Output remains live-tier (T1a-live-tso) because the underlying generation
- * series is hourly TSO-published; only the multiplier is calibrated. This
- * matches the precedent set by the south-africa loader (Eskom Total_Hourly_
- * Generation × 12% calibrated curtailment).
+ * The waste is that output × 8%. The rate is assumed. It was credited to a
+ * figure of AEMO's for 2024, about 0.4 TWh lost, and no document with that
+ * figure was found (December 2026). So the rows are T3, though the output is
+ * read live. A count would have to come from AEMO's dispatch files for the WEM.
  *
  * Per-fuel split (Pattern-PF, PR #19): the WEM SCADA data tags each facility
  * by DUID so wind and solar are tracked separately. Instead of one blended
@@ -41,7 +34,7 @@ import type { CurtailmentPoint, RegionData } from "../lib/types.js";
  */
 
 const DIRECTORY_URL = "https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/";
-const RATE = 0.08; // 8% calibrated curtailment rate (WA-SWIS 2024 anchor: 0.4 TWh/yr)
+const RATE = 0.08; // assumed, see above
 
 /**
  * SWIS large wind facility DUIDs from AEMO WEM Registered Facilities (2025).
@@ -184,7 +177,7 @@ function buildWaSwisRegionData(
     peakGW: peakGW(hourly),
     lastUpdated,
     lastSuccessAt: new Date().toISOString(),
-    sourceNote: `AEMO WEM Facility SCADA hourly RE × 8% calibrated curtailment (WA-SWIS 2024 anchor: 0.4 TWh/yr; SWIS islanded; fuel type: ${fuel})`,
+    sourceNote: `AEMO, WEM Facility SCADA: ${fuel} output of the south-western grid (SWIS) × 8%. The share is assumed: no published figure was found for what is cut there.`,
     fuelShare: { [fuel]: 1 },
   };
 }
@@ -255,7 +248,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 
 if (isMain) {
   withFallback<Record<string, RegionData>>("wa-swis", run, {
-    regionTier: "live" as const,
+    regionTier: "estimated" as const,
     tagLive: (r) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };

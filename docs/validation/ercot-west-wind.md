@@ -1,12 +1,12 @@
 # Validation — ERCOT West Wind (`ercot-west-wind`)
 
-Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `ercot-west-wind`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** wind
 - **Source:** EIA ERCO wind output × 4.7%, the share curtailed in 2025 (ERCOT market monitor). 66% goes to West and the Panhandle, an illustrative split.
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
@@ -37,7 +37,7 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. The split into West and East is an illustration, not a count. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
 
 ## Links
 

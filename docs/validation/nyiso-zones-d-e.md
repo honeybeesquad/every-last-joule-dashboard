@@ -1,12 +1,12 @@
 # Validation — NYISO Zones D+E (`nyiso-zones-d-e`)
 
-Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `nyiso-zones-d-e`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** wind
 - **Source:** EIA NYISO wind output × 1.1%, the share curtailed in 2025. Zones D and E had 34% of it (NYISO).
 - **Source URL:** [https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)
@@ -37,7 +37,7 @@ _No backfill and no TSO anchor. Region relies solely on the live snapshot; nothi
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to these zones is the operator's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
 
 ## Links
 

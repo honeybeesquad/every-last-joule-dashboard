@@ -5,21 +5,23 @@ export type QualityBucket = "measured" | "anchored" | "estimated";
 export type PageQuality = QualityBucket | "none";
 export type DotStyle = "solid" | "ringed" | "hollow" | "degraded";
 
-/** confidenceTier values that count as live-measured. */
+/** confidenceTier values of a loss that the grid operator's own figures show. */
 const MEASURED_TIERS = new Set([
   "T1a-live-tso",
-  "T1b-live-domestic-anchored",
-  "T1c-live-neighbour-anchored",
   "T1-live-TSO", // pre-2026-04-25 alias
 ]);
-/** confidenceTier values that count as published-annual anchored. */
-const ANCHORED_TIERS = new Set(["T2-annual-calibrated"]);
+/** confidenceTier values of a loss that rests on a published volume or rate. */
+const ANCHORED_TIERS = new Set([
+  "T1b-live-domestic-anchored",
+  "T1c-live-neighbour-anchored",
+  "T2-annual-calibrated",
+]);
 
-/** region.tier values that count as live-measured (fallback path). */
-const MEASURED_REGION_TIERS = new Set([
-  "live",
+/** The same for region.tier, where there is no record to read. */
+const ANCHORED_REGION_TIERS = new Set([
   "live-domestic-anchored",
   "live-neighbour-anchored",
+  "anchored",
 ]);
 
 /**
@@ -27,6 +29,9 @@ const MEASURED_REGION_TIERS = new Set([
  * `confidenceTier`; falls back to the canonical `region.tier` when a loader
  * has not stamped one. Anything not measured/anchored (incl. T3-modelled,
  * T4-structural-gap, or unknown) is "estimated".
+ *
+ * "Measured" is about the loss, not the feed: live output times a published
+ * rate is "anchored", however fresh the output is.
  */
 export function qualityBucket(region: Region, data?: RegionData | null): QualityBucket {
   const ct = data?.confidenceTier;
@@ -35,8 +40,8 @@ export function qualityBucket(region: Region, data?: RegionData | null): Quality
     if (ANCHORED_TIERS.has(ct)) return "anchored";
     return "estimated";
   }
-  if (MEASURED_REGION_TIERS.has(region.tier)) return "measured";
-  if (region.tier === "anchored") return "anchored";
+  if (region.tier === "live") return "measured";
+  if (ANCHORED_REGION_TIERS.has(region.tier)) return "anchored";
   return "estimated";
 }
 

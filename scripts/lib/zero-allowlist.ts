@@ -91,18 +91,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
-    regionId: "bosnia-and-herzegovina",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-03-15",
-    note: "Small Balkan zone; limited renewable installed base; A75 legitimately zero for the window. Re-confirmed 2026-09-05: ENTSO-E feed alive — 52 of 54 zones carry positive signal in the same snapshot.",
-  },
-  {
-    regionId: "montenegro",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-03-15",
-    note: "Small Balkan zone; limited renewable installed base; A75 legitimately zero for the window. Re-confirmed 2026-09-05: ENTSO-E feed alive — 52 of 54 zones carry positive signal in the same snapshot.",
-  },
-  {
     regionId: "nyiso-rest-solar",
     addedDate: "2026-05-12",
     reviewBy: "2027-04-01",

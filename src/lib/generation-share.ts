@@ -36,6 +36,9 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *     each plant could not generate under its limit and what it did generate;
  *   - Poland's wind and solar — PSE reports the cuts it orders (poze-redoze) and
  *     the output it counts (his-wlk-cal) for the same quarter hours;
+ *   - California and the two balancing authorities of the Southwest Power Pool —
+ *     the operator counts the cuts, and the EIA the hourly output of the same
+ *     balancing authority;
  *   - mainland Spain's wind and solar — REE's daily files hold the cuts it orders
  *     and the final programme after them. The programme stands in for output: it
  *     runs about 5% above the metered figure, so the share reads slightly low.

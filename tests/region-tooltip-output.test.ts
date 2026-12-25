@@ -77,12 +77,15 @@ describe("the figures on a region's card", () => {
     expect(badge(waste)).toMatch(/^● live · /);
   });
 
-  it("warns when the feed under a yearly figure fails", () => {
+  it.each([
+    ["anchored", "live", "◆ anchored · 2026"],
+    ["estimated", "cached", "◆ modeled · 2026"],
+  ])("warns when the feed under an %s figure fails", (tier, status, usual) => {
     const badge = (row: Row) => {
       document.body.innerHTML = "";
-      return setup([row], undefined, "wind", "anchored").querySelector("[class^=region-tooltip-freshness]")?.textContent;
+      return setup([row], undefined, "wind", tier).querySelector("[class^=region-tooltip-freshness]")?.textContent;
     };
-    expect(badge({ ...waste, sourceStatus: "live" })).toBe("◆ anchored · 2026");
+    expect(badge({ ...waste, sourceStatus: status })).toBe(usual);
     expect(badge({ ...waste, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
   });
 

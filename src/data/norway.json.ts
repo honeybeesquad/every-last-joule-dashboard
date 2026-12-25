@@ -23,16 +23,16 @@ const API = "https://web-api.tp.entsoe.eu/api";
 interface ZoneSpec {
   id: string;                 // base region id prefix
   domain: string;             // ENTSO-E EIC code
-  rate: number;               // waste rate of the zone's hydro
+  rate: number;               // waste rate of the zone's hydro: assumed, no document has it
   label: string;              // short description for sourceNote
   hydroOnly?: boolean;        // if true, only emit hydro (no wind split)
 }
 
 const ZONES: readonly ZoneSpec[] = [
-  { id: "norway-no1", domain: "10YNO-1--------2", rate: 0.015, label: "NO1 Oslo / South-East hydro (load-centre, low curtailment)" },
-  { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2 Kristiansand / South-West hydro+offshore wind (NorNed/NordLink/North Sea Link cable zone, export-constrained)" },
-  { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3 Trondheim / Central hydro+onshore wind" },
-  { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4 Tromsø / North hydro+wind (export-constrained; unchanged from pre-split calibration)" },
+  { id: "norway-no1", domain: "10YNO-1--------2", rate: 0.015, label: "NO1, Oslo and the south-east" },
+  { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2, Kristiansand and the south-west" },
+  { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3, Trondheim and the middle" },
+  { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4, Tromsø and the north" },
   // NO5 (Bergen/West reservoir hydro) removed 2026-06-07: Statnett does not
   // publish per-zone A75 data for this bidding zone — all psrTypes (B11, B12,
   // B13…B19) return code 999 going back 12+ months. Region downgraded to
@@ -46,6 +46,10 @@ const WIND_RATE = 0.0012;
 function windNote(spec: ZoneSpec): string {
   const technologies = [{ psrType: "B19", fuel: "wind", rate: WIND_RATE }] as const;
   return noteWithRate({ ...spec, technologies, sourceNote: acerNote("Norway") });
+}
+
+function hydroNote(spec: ZoneSpec): string {
+  return `ENTSO-E hydro output of ${spec.label}, × ${Number((spec.rate * 100).toPrecision(3))}%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.`;
 }
 
 /** Records of an earlier build, with today's rate on the wind rows. */
@@ -137,11 +141,7 @@ async function buildZone(spec: ZoneSpec): Promise<Record<string, RegionData>> {
     ? { hydro: hydroTotalMw / denom, wind: windTotalMw / denom }
     : undefined;
 
-  const noteSuffix = fuelShare
-    ? `× ${(spec.rate * 100).toFixed(1)}% rate (observed 30d split: hydro ${(fuelShare.hydro * 100).toFixed(0)}% / wind ${(fuelShare.wind * 100).toFixed(0)}%)`
-    : `× ${(spec.rate * 100).toFixed(1)}% rate`;
-
-  const hydroData = buildZoneData(`${spec.id}-hydro`, hydro, spec.rate, `${spec.label} ${noteSuffix} — hydro share`);
+  const hydroData = buildZoneData(`${spec.id}-hydro`, hydro, spec.rate, hydroNote(spec));
   const windData = buildZoneData(`${spec.id}-wind`, wind, WIND_RATE, windNote(spec));
 
   return {

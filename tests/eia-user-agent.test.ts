@@ -8,7 +8,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { run as runCaiso } from "../src/data/caiso.json";
 import { run as runErcot } from "../src/data/ercot.json";
 import { buildEiaIsoRegion, buildEiaIsoRegionPerFuel, fetchEia, type EiaIsoConfig } from "../src/lib/eia-iso.js";
 import { resetFetchDeadlineForTests } from "../src/lib/fetch.js";
@@ -32,7 +31,6 @@ beforeEach(() => {
   names = [];
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    // Every other host is down, which sends the CAISO loader to the EIA.
     if (new URL(url).hostname !== "api.eia.gov") return new Response("", { status: 404 });
     names.push(new Headers(init.headers).get("user-agent"));
     const fueltype = new URL(url).searchParams.get("facets[fueltype][]");
@@ -61,7 +59,6 @@ describe("EIA requests", () => {
     ["buildEiaIsoRegion", buildEiaIsoRegion(config).run],
     ["buildEiaIsoRegionPerFuel", buildEiaIsoRegionPerFuel(config).run],
     ["the ERCOT loader", runErcot],
-    ["the CAISO loader, when its own reports are down", runCaiso],
   ])("name the site from %s, for wind and for solar", async (_name, run) => {
     await run();
     expect(names).toEqual([SITE, SITE]);
@@ -75,7 +72,7 @@ describe("EIA requests", () => {
         .filter(({ source }) => source.includes("https://api.eia.gov/v2")),
     );
     expect(files.map(({ file }) => file)).toEqual(
-      expect.arrayContaining(["src/data/caiso.json.ts", "src/data/ercot.json.ts", "src/lib/eia-iso.ts"]),
+      expect.arrayContaining(["src/data/ercot.json.ts", "src/lib/eia-iso.ts"]),
     );
     for (const { file, source } of files) {
       // fetchEia itself holds the one fetchJSON call.

@@ -6,7 +6,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 
 - **Region id:** `south-africa-wind`
 - **Country:** ZAF
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** wind
 - **Source:** Eskom Data Portal, hourly wind output × 18.7%: the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036)
 - **Source URL:** [https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/)
@@ -54,6 +54,7 @@ Until 2026-12-25 the rate was 12%. It cited 4,363 GWh of curtailment in 2024 fro
 
 ## Known limitations
 
+- The output is read live, and how much is lost is not: the rate is the excess of January to September 2026 over the output of the same months, for wind and solar together. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
 - The company gives one volume for all plants, so wind and solar get the same rate.
 - The rate is the same in every hour. The outlook expects the excess in daylight hours, when solar output is highest (p. 50), so the row has too much at night and too little around noon.
 - The volume is growing fast: 307 GWh in all of 2024, 403 GWh from January to September 2025, and 2,580 in the same months of 2026. The rate needs a new look with every outlook, once a year in October.

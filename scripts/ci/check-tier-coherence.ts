@@ -44,11 +44,6 @@ const NON_REGION_FILES = new Set(["cbeci.json"]);
  * That is the preferred fix; the allow-list is the escape hatch.
  */
 const KNOWN_AGGREGATE_IDS = new Set<string>([
-  // pre-split iso-ne.json — canonical split is iso-ne-maine-vermont +
-  // iso-ne-rest, retained for legacy fallback.
-  "iso-ne",
-  // pre-split nyiso.json — canonical split is nyiso-zones-d-e + nyiso-rest.
-  "nyiso",
   // pre-split norway.json — canonical split is norway-no1..no5, retained
   // for the all-zones aggregate displayed in the legacy hotspot list.
   "n-norway",
@@ -57,19 +52,6 @@ const KNOWN_AGGREGATE_IDS = new Set<string>([
   // spike is promoted to canonical.
   "ercot-native-west",
   "ercot-native-east",
-  // US ISO aggregates pending cron-bot regen with per-fuel split (Phase 3b-v2):
-  // Old aggregate snapshots restored for resilience (EIA_API_KEY unavailable).
-  // These IDs no longer exist in regions.ts but snapshots are kept so the
-  // build degrades gracefully to stale data when live API is unavailable.
-  // cron-bot should regenerate per-fuel snapshots (caiso-wind/solar, etc.)
-  // once EIA API access is restored.
-  "caiso",
-  "ercot-east",
-  "ercot-west",
-  "miso",
-  "spp",
-  // (nyiso and iso-ne already declared above as pre-split aggregates;
-  //  the Phase 3b-v2 batch reuses the same ids so no duplicate needed.)
 ]);
 
 // Legacy T1-live-TSO is an accepted alias of T1a-live-tso for pre-2026-04-25

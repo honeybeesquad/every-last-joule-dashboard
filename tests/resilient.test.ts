@@ -161,6 +161,35 @@ describe("withFallback", () => {
     expect(result["caiso-wind"].sourceStatus).toBe("live");
   });
 
+  it("never lets a record claim a higher tier than its region has", async () => {
+    // The last-good copy of a build from before norway-no2-hydro and miso-wind were lowered.
+    const old = (id: string) => ({
+      ...cachedRegion(now.toISOString()), regionId: id, peakGW: 1,
+      confidenceTier: "T1a-live-tso" as const, uncertaintyLowGW: 0.85, uncertaintyHighGW: 1.15,
+      sourceProvenance: "verified" as const,
+    });
+    writeFileSync(cachePath, JSON.stringify({ "norway-no2-hydro": old("norway-no2-hydro"), "miso-wind": old("miso-wind"), "caiso-wind": old("caiso-wind") }));
+    const result = await withFallback<Record<string, RegionData>>(
+      testCacheName, async () => { throw new Error("down"); }, { now: () => now, regionTier: "live" },
+    );
+
+    expect(result["norway-no2-hydro"]).toMatchObject({
+      confidenceTier: "T3-modelled", uncertaintyLowGW: 0.6, uncertaintyHighGW: 1.4, sourceProvenance: "modelled-fallback",
+    });
+    expect(result["miso-wind"]).toMatchObject({ confidenceTier: "T1b-live-domestic-anchored", uncertaintyLowGW: 0.5, uncertaintyHighGW: 1.5 });
+    expect(result["caiso-wind"]).toMatchObject({ confidenceTier: "T1a-live-tso", uncertaintyLowGW: 0.85 });
+  });
+
+  it("lets a record claim less than its region has, as a modelled stand-in does", async () => {
+    const result = await withFallback<RegionData>(
+      testCacheName,
+      async () => ({ ...cachedRegion(now.toISOString()), regionId: "caiso-wind", confidenceTier: "T3-modelled" as const }),
+      { now: () => now, regionTier: "live" },
+    );
+
+    expect(result.confidenceTier).toBe("T3-modelled");
+  });
+
   it("writes snapshot on live success", async () => {
     await withFallback(testCacheName, async () => ({ v: 42 }));
     expect(existsSync(cachePath)).toBe(true);

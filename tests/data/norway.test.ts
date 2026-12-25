@@ -101,7 +101,7 @@ describe("the Norway loader", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("counts the regulators' 0.12% of the wind in every zone, and leaves hydro at the zone's own rate", async () => {
+  it("counts the regulators' 0.12% of the wind in every zone, and leaves hydro at the zone's assumed rate", async () => {
     vi.stubGlobal("fetch", async () => new Response(xml));
     const regions = await loadWithin(0);
     for (const zone of ZONES) {
@@ -112,7 +112,8 @@ describe("the Norway loader", () => {
     }
     const hydro = regions["norway-no2-hydro"];
     expect(hydro.totalTWh / hydro.generationTotalTWh!).toBeCloseTo(0.08, 12);
-    expect(hydro.confidenceTier).toBe("T1a-live-tso");
+    expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .*, × 8%\. The share is assumed\./);
+    expect(hydro.confidenceTier).toBe("T3-modelled");
   });
 
   it.each([
@@ -126,14 +127,15 @@ describe("the Norway loader", () => {
     expect(wind.totalTWh).toBeCloseTo(0.72 * 0.0012, 12);
     expect(wind.peakGW).toBeCloseTo(2 * 0.0012, 12);
     expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored", sourceStatus: "degraded" });
-    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T1a-live-tso", sourceStatus: "degraded" });
+    // The earlier record said T1a.
+    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T3-modelled", sourceStatus: "degraded" });
   });
 
   it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {
     answerAfter(50_000);
     const regions = await loadWithin(50_000);
     expect(Object.keys(regions)).toEqual(IDS);
-    for (const id of IDS) expect(regions[id].sourceStatus, id).toBe("live");
+    for (const id of IDS) expect(regions[id].lastSuccessAt, id).toBe("2026-12-26T12:00:00.000Z"); // when the loader started
   });
 
   it("keeps the earlier record of a zone that does not answer, before its three minutes are over", async () => {

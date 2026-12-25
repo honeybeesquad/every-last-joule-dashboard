@@ -267,13 +267,32 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 ---
 
-## CAISO OASIS direct curtailment / EIA fallback (used)
+## California — CAISO's Daily Renewable Report (used)
 
-**Direct feed attempted:** `https://oasis.caiso.com/oasisapi/SingleZip?queryname=SLD_REN_CURTAIL&version=1&...&resultformat=6`
+**Used for:** `caiso-wind` and `caiso-solar`, by `src/data/caiso.json.ts`.
 
-**v1b outcome:** the loader now attempts `SLD_REN_CURTAIL` first and parses wind+solar curtailment CSVs when OASIS returns them. From this NZ environment, the endpoint still returns `INVALID_REQUEST.xml.zip` for the surveyed query name/date format, so the production path falls back inside the loader to the prior EIA CISO solar proxy when `EIA_API_KEY` is present, or to the resilient last-good snapshot when not.
+- **Feed:** a page for each day, `https://www.caiso.com/documents/daily-renewable-report-dec-23-2026.html`, out on the next morning. For wind and
+  for solar it has the MWh cut in each hour in six parts: economic cuts, cuts of self-schedules and operator instructions, each for local limits
+  and for the whole system. The rows are the sum of the six.
+- **Window:** the last 30 days with a report. For the 30 days to 23 December 2026 that is 132 GWh of solar and 108 of wind.
+- **Output:** EIA-930, respondent `CISO`, since 2026-12-25.
+- **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 it served the EIA output × 4.25% (solar)
+  and 4.2% (wind) under the label "Measured".
+- **Dead end:** `SLD_REN_CURTAIL` on CAISO's OASIS answers "Invalid Parameters" (tried on 2026-11-21).
 
-**Fallback method:** EIA hourly CISO solar × 4.25% calibrated curtailment rate. This remains a calibrated proxy until the correct OASIS query contract is confirmed.
+---
+
+## Southwest Power Pool — the VER Curtailments report (used)
+
+**Used for:** `spp-wind` and `spp-solar`, by `src/data/spp.json.ts`, and `swpw-wind` and `swpw-solar`, by `src/data/swpw.json.ts`.
+
+- **Feed:** a CSV for each day, `https://portal.spp.org/file-browser-api/download/ver-curtailments?path=/2026/11/VER-Curtailments-20261119.csv`. It has the MW
+  cut in each five minutes by balancing authority: `SPP`, and since April 2026 `SWPW`, its part of the Western Interconnection. The rows are the redispatch
+  cuts and the manual ones. `CurtailedForEnergy` reads as a part of the redispatch cuts and is left out. SPP does not explain the columns.
+- **Window:** the last 30 days with at least 22 hours of values. For the 30 days to 24 December 2026 that is 1,122 GWh of wind and 14 of solar in SPP.
+- **Output:** EIA-930, respondents `SWPP` and `SWPW`.
+- **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 the two `spp-*` rows were then the EIA
+  output × 4% (wind) and 3% (solar), under the label "Measured".
 
 ---
 
@@ -287,11 +306,13 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
+**Tier:** T1b ("Anchored") since 2026-12-25, and T1a before. The output is live, and the rates are what the market monitor or the operator counted in a quarter or a year.
+
 **v1o regions and calibration citations:**
 
 - MISO (`MISO`): Minnesota, Iowa, Illinois, Michigan, Indiana, Wisconsin, Missouri, Arkansas, Mississippi, Louisiana. Rates since 2026-12-24: curtailed over actual output in the market monitor's quarterly reports, each applied to its own months. Wind 4.3% ([fall 2025](https://potomaceconomics.com/wp-content/uploads/2025/12/IMM-Quarterly-Report_Fall-2025_MSC.pdf)), 3.7% ([winter](https://www.potomaceconomics.com/wp-content/uploads/2026/03/IMM-Quarterly-Report_Winter-2026-MSC.pdf)), 5.8% ([spring](https://www.potomaceconomics.com/wp-content/uploads/2026/07/2026-IMM-Quarterly-Report-Spring.pdf)) and 2.5% ([summer 2026](https://www.potomaceconomics.com/wp-content/uploads/2026/10/IMM-Quarterly-Report_-Summer-2026-MSC.pdf)); solar 1.2%, 1.0%, 2.6% and 1.0%. The four quarters come to 4.9 TWh. Before that, 8% and 4%, which took ~5 TWh of curtailed wind over ~65 TWh of output. For 2024 they gave 8.4 TWh on the EIA's output, against the monitor's 5.5 (`docs/methodology/validation-discrepancies.md`).
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
-- SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. Rates: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
+- SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. (Superseded: measured since 2026-11-21, see "Southwest Power Pool" above.) Rates until then, and as a stand-in until 2026-12-25: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
 - NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
 - ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook).
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
@@ -444,12 +465,16 @@ that it does not have. Energy Link is a consultancy, and the report needs no acc
 ## Norway — four price areas via ENTSO-E (used)
 
 **Feed used:** ENTSO-E Transparency API `A75` actual generation per type, for the price areas NO1 (`10YNO-1--------2`), NO2
-(`10YNO-2--------T`), NO3 (`10YNO-3--------J`) and NO4 (`10YNO-4--------9`), a hydro row (`B12`) and a wind row (`B19`) for each. NO5 has no data there
-and is an estimate in `src/data/statics.json.ts`.
+(`10YNO-2--------T`), NO3 (`10YNO-3--------J`) and NO4 (`10YNO-4--------9`), a hydro row (`B12`) and a wind row (`B19`) for each. NO5 has no data there.
+Its row has 0.11 TWh a year in `src/data/statics.json.ts`, which is assumed.
 
 - **Wind** counts 0.12% of the output, ACER's share for Norway in 2024: see "Europe — ACER's yearly shares of curtailed output" below. Until
   2026-12-25 it had the hydro's rates.
-- **Hydro** counts 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4. These rates have no source.
+- **Hydro** counts 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4. These rates have no source, so the four rows are T3
+  ("Estimated") since 2026-12-25.
+- **What is published on the hydro:** the regulator NVE puts the water that goes past the turbines, in floods and for minimum flows, at about
+  14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010). It has no split by zone,
+  month or year, and does not say how much of it idle turbines could have used, which is what this site counts.
 
 ---
 
@@ -518,7 +543,7 @@ What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENT
 | Finland, Croatia, Romania, Austria | 0.01% to 0.87% | ACER's figure for 2024: see "Europe — ACER's yearly shares of curtailed output" below |
 | Portugal | 0.5% | APREN's bulletins: see "Portugal" there |
 | Italy, 14 rows | 0.26% to 6.3% | The regulator's volumes for 2025: see "Italy's wind and solar" below |
-| Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source |
+| Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source, so T3 |
 | Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia | none | No published figure: output only |
 | Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; Sweden's SE1 and SE2 | none | Output only |
 
@@ -621,7 +646,7 @@ These 12 regions close Australia non-NEM, South/Southeast Asia, East Asia, Russi
 
 **Since 2026-12-25** NT & Pilbara, Indonesia, Russia, Taiwan, Saudi Arabia, UAE and Oman no longer serve the figures below, because none had a source. Malaysia shows its output only. South Korea has the power exchange's counts. See "Rows whose figure had no source" and "South Korea" below.
 
-- Western Australia (SWIS): probed `https://data.wa.aemo.com.au/public/market-data/wem/` (404 from this environment), `https://aemo.com.au/energy-systems/electricity/wholesale-electricity-market-wem/data-wem/data-dashboard-wem` (Cloudflare 403), and `https://data.wa.aemo.com.au/` (market-data shell only). Fallback: solar-shaped SWIS profile peaking UTC 04:00, 0.4 TWh/yr, fuelShare solar 70% / wind 30%.
+- Western Australia (SWIS): (Superseded: the output of its plants is read live, see "Western Australia" below.) Probed `https://data.wa.aemo.com.au/public/market-data/wem/` (404 from this environment), `https://aemo.com.au/energy-systems/electricity/wholesale-electricity-market-wem/data-wem/data-dashboard-wem` (Cloudflare 403), and `https://data.wa.aemo.com.au/` (market-data shell only). Fallback: solar-shaped SWIS profile peaking UTC 04:00, 0.4 TWh/yr, fuelShare solar 70% / wind 30%.
 - NT & Pilbara: probed Horizon Power public site; Pilbara captive mining networks expose no public hourly curtailment. Fallback: solar profile peaking UTC 04:00, 0.2 TWh/yr.
 - Indonesia: probed PLN public site; daily/generation materials are not an unauthenticated hourly curtailment feed. Fallback: Java-Bali solar profile peaking UTC 05:00, 0.3 TWh/yr.
 - Malaysia: probed TNB/SEDA public sources; no hourly curtailment endpoint integrated. Fallback: Peninsular solar profile peaking UTC 04:00, 0.15 TWh/yr.
@@ -683,16 +708,39 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 ---
 
-## Ontario IESO generator output (used)
+## Ontario — IESO's output by plant × an assumed share (estimated)
+
+**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario.json.ts`.
 
 **Feed used:** `https://reports-public.ieso.ca/public/GenOutputCapability/PUB_GenOutputCapability*.xml`
 
 - Cadence: daily XML, hourly per-unit output and capability
 - Window: current rolling XML plus 29 dated daily files
-- Method: sum `FuelType=WIND` hourly output across all units, then apply a 4% calibrated curtailment proxy
-- Calibration rationale: Ontario wind curtailment is modest relative to total wind generation; v0.5 uses ~1.5 TWh / 35 TWh as the proxy baseline
-- Quirk: the XML is local-market hourly output rather than direct curtailment, so this remains a proxy feed
+- Method: the hourly output of all units with `FuelType` `WIND` × 4%, and of all with `SOLAR` × 2%
+- The shares are assumed, so the rows are T3 ("Estimated") since 2026-12-25. Until then this entry gave "~1.5 TWh / 35 TWh" as the ground for the 4%.
+  No document has it, and the wind plants of this feed made 1.5 TWh in the 30 days to 25 December 2026 alone
+- What is published: the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
+  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (p. 25). The 4% comes to about 0.5
+- The feed's hourly forecast for each wind plant follows its output by an hour, so forecast less output does not show the cuts. IESO itself adds the
+  lost energy back only for plants that it knows were cut
+  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3)
 - Clock: hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC
+
+---
+
+## Western Australia — AEMO's output by plant × an assumed share (estimated)
+
+**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis.json.ts`.
+
+- **Feed:** a zip for each day with the energy of every plant in five-minute steps,
+  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. The wind and solar plants are picked by their codes.
+- **Method:** the output × 8%. The share is assumed, so the rows are T3 ("Estimated") since 2026-12-25. It was credited to a figure of AEMO's for 2024,
+  about 0.4 TWh lost, and no document with that figure was found.
+- **Read in December 2026, without a figure for lost wind or solar:** the text of AEMO's 2026 WEM Electricity Statement of Opportunities as far as it
+  could be read (sections 1 and 2), the WEM Operation Effectiveness Report 2025, and the papers of the Market Advisory Committee of 18 June and
+  3 December 2026.
+- **Where it may be:** the part on Western Australia in AEMO's Quarterly Energy Dynamics, and the dispatch files beside the feed above, which have the
+  limits on each plant.
 
 ---
 
@@ -1331,7 +1379,7 @@ Until 2026-12-25 they had rates of 1% to 3% without a source, 26 GWh in the 30 d
 ### Sweden
 
 `sweden-north` is the price area SE3, in the middle of the country (`10Y1001A1001A46L`), not the north. It is called "Sweden SE3 Wind" since
-2026-12-25. Its rate of 1%, and the 2% and 7% of SE4, still have no source. For 2025 there is one:
+2026-12-25. Its rate of 1%, and the 2% and 7% of SE4, still have no source, so the three rows are T3. For 2025 there is one:
 [a degree project with the grid operator](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf)
 has 2.90 TWh of wind that was cut, 65% of it in SE2, 23% in SE1 and 12% in SE3 and SE4 together, and 87% in hours with a price
 under 3 EUR/MWh. Using it needs the prices of each area.

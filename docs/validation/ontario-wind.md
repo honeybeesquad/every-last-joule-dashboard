@@ -1,21 +1,21 @@
 # Validation — Ontario Wind (`ontario-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `ontario-wind`
 - **Country:** CAN
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** wind
-- **Source:** IESO wind generation capability
+- **Source:** IESO hourly wind output × 4%. The share is assumed, not published.
 - **Source URL:** [https://reports-public.ieso.ca/public/GenOutputCapability/](https://reports-public.ieso.ca/public/GenOutputCapability/)
 - **Loader:** [`ontario.json.ts`](../../src/data/ontario.json.ts)
 - **Structural gap:** no
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** nowhere: the rate is assumed
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -33,11 +33,12 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-No wind-only backfill is currently archived. The loader uses IESO hourly wind generation capability and applies the 4% Ontario wind curtailment proxy.
+No wind-only backfill is archived, and no published volume is there to compare with, apart from the one below.
 
 ## Known limitations
 
-IESO does not publish direct hourly curtailment in this feed. The live hourly shape comes from generation capability; curtailed magnitude remains rate-calibrated.
+- The rate is assumed: no document has it, and the operator, IESO, publishes no figure for what it cuts. The [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf) put the wind that was cut from 2020 to 2023 at 1.3 TWh a year on average (September 2024, p. 25), more than twice what this rate gives.
+- The hours follow the output. Cuts come when the province has more power than it can use, and not in step with it.
 
 ## Links
 
