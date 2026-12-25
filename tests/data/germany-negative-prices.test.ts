@@ -51,5 +51,6 @@ describe("the loader", () => {
     expect(regions["germany-negative-prices-wind"].totalTWh).toBeCloseTo((720 * 11_000 * wind.lost) / wind.output / 1e6, 12);
     expect(regions["germany-negative-prices-solar"].totalTWh).toBeCloseTo((720 * 7_000 * solar.lost) / solar.output / 1e6, 12);
     expect(regions["germany-negative-prices-solar"].lastUpdated).toBe("2026-05-31T23:00:00.000Z");
+    expect(Object.values(regions).map((region) => region.annualWasteTWh)).toEqual([2.11, 0.63]);
   });
 });

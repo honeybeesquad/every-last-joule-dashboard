@@ -9,8 +9,10 @@ const NOW = new Date("2026-05-31T01:30:00Z");
 const month = (value: (hour: number, day: number) => number) =>
   new Map(Array.from({ length: 720 }, (_, i) => [START + i * HOUR, value(i % 24, Math.floor(i / 24))]));
 
+const RATES = { lossPerMWh: 0.25, annualWasteTWh: 2 };
+
 const build = (price: Map<number, number>, output = month(() => 8_000)) =>
-  negativePriceRegion("somewhere-solar", { output, price, lossPerMWh: 0.25 }, "A note.", { now: NOW, staleAfterDays: 3 });
+  negativePriceRegion("somewhere-solar", { output, price, ...RATES }, "A note.", { now: NOW, staleAfterDays: 3 });
 
 describe("negativePriceRegion", () => {
   it("loses a share of the output in the hours with a negative price, and nothing in the others", () => {
@@ -31,9 +33,9 @@ describe("negativePriceRegion", () => {
     expect(region.generationBasis).toBe("anchor-implied");
   });
 
-  it("explains a month without a negative price", () => {
+  it("explains a month without a negative price, and still gives the year's waste", () => {
     const region = build(month(() => 0));
-    expect([region.totalTWh, region.peakGW]).toEqual([0, 0]);
+    expect([region.totalTWh, region.peakGW, region.annualWasteTWh]).toEqual([0, 0, 2]);
     expect(region.sourceNote).toBe("No hour of these 30 days had a negative price, so nothing was cut for that reason. A note.");
   });
 
@@ -53,7 +55,7 @@ describe("negativePriceRegion", () => {
     expect(build(price)).toMatchObject({ sourceStatus: "live", lastUpdated: "2026-05-28T21:00:00.000Z" });
     const late = negativePriceRegion(
       "somewhere-solar",
-      { output: month(() => 8_000), price, lossPerMWh: 0.25 },
+      { output: month(() => 8_000), price, ...RATES },
       "A note.",
       { now: new Date("2026-06-02T01:30:00Z"), staleAfterDays: 3 },
     );

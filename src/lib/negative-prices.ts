@@ -17,6 +17,8 @@ export interface NegativePriceCuts {
   price: ReadonlyMap<number, number>;
   /** MWh lost for each MWh generated in an hour with a negative price. */
   lossPerMWh: number;
+  /** TWh lost in the latest whole year that has been published. */
+  annualWasteTWh: number;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface NegativePriceCuts {
  */
 export function negativePriceRegion(
   regionId: string,
-  { output, price, lossPerMWh }: NegativePriceCuts,
+  { output, price, lossPerMWh, annualWasteTWh }: NegativePriceCuts,
   note: string,
   { now, staleAfterDays }: { now: Date; staleAfterDays: number },
 ): RegionData {
@@ -50,5 +52,6 @@ export function negativePriceRegion(
     generationProfile: timeOfDayAverageGW(generation),
     generationTotalTWh: totalTWh30d(generation),
     generationBasis: "anchor-implied",
+    annualWasteTWh,
   };
 }

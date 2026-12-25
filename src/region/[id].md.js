@@ -86,8 +86,8 @@ const docBody = demoteHeadings(rewriteDocLinks(body));
 const bucket = pageQuality(region);
 const confidenceTier = deriveTier({ regionTier: region.tier });
 const provenance = region.sourceProvenance ?? "modelled-fallback";
-const band = uncertaintyBandPercent(region.tier);
-const bandCaveat = uncertaintyBandCaveat(region.tier);
+const band = uncertaintyBandPercent(region.tier, region.id);
+const bandCaveat = uncertaintyBandCaveat(region.tier, region.id);
 // Without a waste figure, the tier's modelling gloss and envelope would
 // describe something that does not exist.
 const unpublished = bucket === "none";

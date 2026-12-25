@@ -56,7 +56,7 @@ The paper has 2.11 TWh for 2025, which would be 0.23 MWh lost per MWh. Plants re
 ## Known limitations
 
 - The hours are an estimate. The paper gives volumes by the year.
-- Every negative price counts the same. In the paper wind gives up 15% of what it could make at -10 to 0 EUR/MWh and 57% below -100. Set against those steps, the row's months of 2024 and 2025 are 0.7 to 1.4 times as large; the sum of a year is the same.
+- Every negative price counts the same. In the paper wind gives up 15% of what it could make at -10 to 0 EUR/MWh and 57% below -100. Set against those steps, the row's months of 2024 and 2025 are 0.7 to 1.4 times as large; the sum of a year is the same. So the row has a band of ±50%, not the ±20% of its tier.
 - Whatever the paper's weather model gets wrong is in its volume. In the years before plants reacted to prices (2010 to 2014) that was up to 0.1 TWh a year.
 - The cuts that grid operators order are not in it. The paper takes them off first: 6.57 TWh of wind in 2025, the regulator's total for all grids.
 

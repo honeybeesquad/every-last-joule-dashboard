@@ -44,6 +44,9 @@ export const FIRST_HALF_2026 = {
   solar: { lost: 1.4, output: 4.882 },
 } as const;
 
+/** TWh that RTE counted in 2025, the latest whole year; wind is on land only. */
+const YEAR_2025 = { wind: 1.3, solar: 1.6 } as const;
+
 const COLUMN: Record<Fuel, string> = { wind: "eolien", solar: "solaire" };
 
 /**
@@ -77,7 +80,8 @@ export function buildFranceRegions(
       `In such an hour the row counts ${(lost / base).toFixed(2)} MWh lost for every MWh of ${fuel} output (RTE eco2mix), ` +
       `which gives the ${lost} TWh that RTE counted in the first half of 2026. An estimate: RTE gives no hours. Prices from SMARD.`;
     const id = `france-${fuel}`;
-    return [id, negativePriceRegion(id, { output: output[fuel], price, lossPerMWh: lost / base }, note, {
+    const cuts = { output: output[fuel], price, lossPerMWh: lost / base, annualWasteTWh: YEAR_2025[fuel] };
+    return [id, negativePriceRegion(id, cuts, note, {
       now,
       staleAfterDays: STALE_AFTER_DAYS,
     })];

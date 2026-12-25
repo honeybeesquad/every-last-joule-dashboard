@@ -162,7 +162,7 @@ What puts those sixteen in T2 rather than T1a is the provenance of the *rate*, n
 **Critical distinction — T2 vs T3:**
 Both tiers pair an annual anchor with an hourly series, and neither is decided by `profileKind` — the `tier:` field in `src/lib/regions.ts` decides, and everything below is the review-time test for setting it. T2 requires that the magnitude come from a published curtailment total or rate **and** that the hourly series be either genuinely shapeless (a flat base, where flatness is the claim) or genuinely measured (a live generation feed). If the magnitude is a capacity-based back-calculation, or the hourly series is a typical-shape archetype standing in for data that does not exist, the region is T3.
 
-**Envelope:** ±20% of peakGW.
+**Envelope:** ±20% of peakGW. Germany's two rows for cuts at negative prices have ±50%: the study's volume is a year's, and a month of these rows can be further off (`envelopeFraction` in `src/lib/uncertainty.ts`).
 
 ---
 

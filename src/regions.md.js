@@ -103,7 +103,7 @@ function row({ region, quality, provenance }) {
     region.country,
     KIND_LABEL[region.kind] ?? region.kind,
     // Without a waste figure there is nothing for the envelope to apply to.
-    quality === "none" ? "no waste figure" : `±${uncertaintyBandPercent(region.tier)}`,
+    quality === "none" ? "no waste figure" : `±${uncertaintyBandPercent(region.tier, region.id)}`,
   ]
     .map(escapeHtml)
     .join(" · ");

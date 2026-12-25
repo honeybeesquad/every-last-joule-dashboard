@@ -74,6 +74,22 @@ export const TIER_DEFAULT_FRACTION: Record<ConfidenceTier, number> = {
   "T4-structural-gap":           0.00,  // n/a
 };
 
+/**
+ * Rows that can be further off than their tier allows for. The volume of a year
+ * is published, and the row spreads it over the hours with a negative price at
+ * one rate. Set against a study's rates by price, a month of these rows came out
+ * at 0.7 to 1.6 times its size (docs/data-source-log.md).
+ */
+const REGION_FRACTION: Readonly<Record<string, number>> = {
+  "germany-negative-prices-wind": 0.5,
+  "germany-negative-prices-solar": 0.5,
+};
+
+/** A region's fractional ± envelope: its own if it has one, or else its tier's. */
+export function envelopeFraction(tier: ConfidenceTier, regionId = ""): number {
+  return REGION_FRACTION[regionId] ?? TIER_DEFAULT_FRACTION[tier];
+}
+
 /** Inputs that determine a region's confidence tier. */
 export interface TierInputs {
   /**
@@ -145,7 +161,7 @@ export interface Bounds {
  * When `observedStdGW` is provided (from the 5-year backfill archive for a
  * T1 region), bounds are ±2σ. This is the preferred model — it reflects the
  * actual observed year-over-year variance of peak curtailment hours. When
- * absent, the function falls back to a tier-level default fraction.
+ * absent, the function falls back to `fraction`, by default the tier's.
  *
  * Bounds are clamped so that uncertaintyLow ≥ 0 (peak curtailment cannot be
  * negative) and uncertaintyHigh ≥ peakGW (the point estimate is always in
@@ -155,6 +171,7 @@ export function computeBounds(
   peakGW: number,
   tier: ConfidenceTier,
   observedStdGW?: number,
+  fraction = envelopeFraction(tier),
 ): Bounds {
   if (!Number.isFinite(peakGW) || peakGW < 0) {
     return { uncertaintyLowGW: 0, uncertaintyHighGW: 0 };
@@ -178,7 +195,7 @@ export function computeBounds(
     // rule remains the standard published interval).
     delta = 2 * observedStdGW;
   } else {
-    delta = TIER_DEFAULT_FRACTION[tier] * peakGW;
+    delta = fraction * peakGW;
   }
 
   const low = Math.max(0, peakGW - delta);
@@ -205,6 +222,7 @@ export function applyUncertainty(
     data.peakGW,
     tier,
     observedStdGW,
+    envelopeFraction(tier, data.regionId),
   );
   return {
     ...data,

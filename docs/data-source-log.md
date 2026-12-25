@@ -340,10 +340,11 @@ hours with a negative day-ahead price, times the loss per MWh that gives RTE's v
   reason why it has fewer negative hours in 2026 than RTE. The loss per MWh is worked out on SMARD's own hours.
 - **Perhaps too low since April 2026.** From the middle of that month plants under a purchase obligation can be told to
   stop too, 7.4 GW of them by June. The first half of 2026 has only eleven weeks of that.
+- **A year.** The 30 days say little about a year, so `annualWasteTWh` has RTE's count for 2025, the latest whole year.
 - **Not in the rows:** the cuts that RTE orders to keep the grid in balance. It gives no dates for them. They were
   [18 GWh in 2024](https://assets.rte-france.com/prod/public/2025-09/04092025-Bilan-electrique-2024-rapport-complet.pdf) and 0.15 to 0.2 TWh in the first half of 2026.
 - **To renew,** when RTE has a new half-year (July, and February or March): put its volumes and the output from
-  `scripts/calibration/negative-price-output.ts` into `FIRST_HALF_2026`.
+  `scripts/calibration/negative-price-output.ts` into `FIRST_HALF_2026`, and a new whole year into `YEAR_2025`.
 
 **Changed on 2026-12-25.** Until then both rows were 3% of all output, whatever the price. The rate had no source. As the
 average of a year it was not far off (RTE has 2.4% for 2024), but it put the waste in the wrong months: 178 GWh in the 30
@@ -1038,13 +1039,16 @@ a fixed loss per MWh. Output (series 1225, 4067 and 4068) and prices (4169) are 
 - **One loss per MWh for every negative price.** In the paper, plants give up more as the price falls: wind 15% of what it
   could make at -10 to 0 EUR/MWh and 57% below -100, solar 2% and 8%. With those steps the sum of a year is the same, but
   not that of a month. For 2024 and 2025 this method has 0.7 to 1.4 times the wind and 0.9 to 1.6 times the solar of a
-  month. It is low in April, when prices fall furthest, and high in winter months with few such hours.
+  month. It is low in April, when prices fall furthest, and high in winter months with few such hours. That is why the
+  rows have a band of ±50%, not the ±20% of their tier.
 - **Not counted twice.** The paper's cuts for the grid in 2025 are 6.57 TWh of wind, which is the regulator's total for all
   grids (3,351 GWh at sea and 3,225 on land). So the cuts of the two sections above are off before the loss at negative
   prices is worked out. The paper gives no such figure for solar.
+- **A year.** The 30 days say little about a year, so `annualWasteTWh` has the paper's volumes for 2025, the latest whole
+  year.
 - **Not in the rows:** the loss in hours in which only the price within the day was negative. The paper finds some.
 - **To renew,** when a later period is published: put its volumes and the output from
-  `scripts/calibration/negative-price-output.ts` into `JANUARY_TO_OCTOBER_2026`.
+  `scripts/calibration/negative-price-output.ts` into `JANUARY_TO_OCTOBER_2026`, and a new whole year into `YEAR_2025`.
 
 ---
 

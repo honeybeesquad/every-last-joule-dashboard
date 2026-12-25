@@ -12,6 +12,8 @@
 - **France** showed 3% of all output, a rate without a source: 178 GWh for the 30 days to 24 December 2026, which had no negative price. The grid operator counted 2.5 TWh in the first half of 2026. The loss per MWh is set on that, and gives 1.93 TWh for the first half of 2025 and 2.91 for the year, where the operator has 1.9 and 2.9.
 - **Germany** had no row for this. A paper puts it at 4.3 TWh from January to October 2026, after 2.7 in 2025. It takes the grid operators' cuts off first, so nothing is counted twice with the ten other German rows.
 - **A zero that is checked.** Zero is the right answer in a month without a negative price. The health check and `scripts/lib/zero-allowlist.ts` accept it in these rows while the output is above zero.
+- **A year and a band.** The 30 days of these rows cannot be multiplied up, so `annualWasteTWh` has the published volume of 2025. The two German rows have ±50%, not the ±20% of T2: set against the paper's rates by price, a month comes out at 0.7 to 1.6 times its size.
+- **The globe's ring** without a pillar now always means that a grid has no waste figure. Grids that wasted nothing at the hour shown had one too.
 - **Not in the rows:** cuts that the French operator orders (18 GWh in 2024, 0.15 to 0.2 TWh in the first half of 2026), because it gives no dates.
 - **The France reference figure corrected.** `external-anchors.json` had 1.2 TWh for 2024. The operator's report has 1.7.
 - **Method, checks and how to renew it:** [`docs/data-source-log.md`](docs/data-source-log.md), "France" and "Germany".

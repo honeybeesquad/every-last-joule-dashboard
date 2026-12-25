@@ -18,7 +18,7 @@
 
 import type { Region, RegionTier, RegionKind, SourceProvenance } from "./types.js";
 import { qualityBucket, type PageQuality } from "./region-quality.ts";
-import { deriveTier, TIER_DEFAULT_FRACTION } from "./uncertainty.ts";
+import { deriveTier, envelopeFraction } from "./uncertainty.ts";
 import { UNPUBLISHED_WASTE_IDS } from "./unpublished-waste.ts";
 
 export function pageQuality(region: Region): PageQuality {
@@ -92,24 +92,28 @@ export const KIND_LABEL: Record<RegionKind, string> = {
 };
 
 /**
- * Published ± envelope on peak GW for a region's tier, as a percentage string.
+ * Published ± envelope on peak GW for a region, as a percentage string.
  *
- * This is `TIER_DEFAULT_FRACTION` rendered for humans. It is the single most
+ * This is `envelopeFraction` rendered for humans. It is the single most
  * under-surfaced number in the dataset: every `RegionData` record carries the
  * absolute bounds and no dashboard surface shows them.
  */
-export function uncertaintyBandPercent(tier: RegionTier): string {
-  const fraction = TIER_DEFAULT_FRACTION[deriveTier({ regionTier: tier })];
-  const percent = fraction * 100;
+export function uncertaintyBandPercent(tier: RegionTier, regionId?: string): string {
+  const percent = envelopeFraction(deriveTier({ regionTier: tier }), regionId) * 100;
   return `${Number.isInteger(percent) ? percent : Number(percent.toFixed(1))}%`;
 }
 
 /**
  * The caveat that belongs next to `uncertaintyBandPercent`, or null when the
  * band is used as written. Live own-jurisdiction regions replace the default
- * fraction with ±2σ of observed variance once a backfill archive exists.
+ * fraction with ±2σ of observed variance once a backfill archive exists, and a
+ * few rows have a band of their own.
  */
-export function uncertaintyBandCaveat(tier: RegionTier): string | null {
+export function uncertaintyBandCaveat(tier: RegionTier, regionId?: string): string | null {
+  const tierBand = uncertaintyBandPercent(tier);
+  if (uncertaintyBandPercent(tier, regionId) !== tierBand) {
+    return `Not the ±${tierBand} of its tier: a year's volume is published, but how it falls on the months is an estimate.`;
+  }
   return tier === "live"
     ? "Regions with a five-year backfill archive use ±2σ of observed annual variance instead of this default fraction."
     : null;

@@ -39,6 +39,9 @@ export const JANUARY_TO_OCTOBER_2026 = {
   solar: { lost: 1.76, output: 17.141 },
 } as const;
 
+/** TWh in 2025, the latest whole year that the study has. */
+const YEAR_2025 = { wind: 2.11, solar: 0.63 } as const;
+
 export function buildGermanyRegions(
   output: Output,
   price: ReadonlyMap<number, number>,
@@ -51,7 +54,8 @@ export function buildGermanyRegions(
       `which gives the ${lost} TWh that Lion Hirth estimated for January to October 2026 (arXiv 2609.10053). ` +
       "An estimate: no source gives the hours. Output and prices from SMARD.";
     const id = `germany-negative-prices-${fuel}`;
-    return [id, negativePriceRegion(id, { output: output[fuel], price, lossPerMWh: lost / base }, note, {
+    const cuts = { output: output[fuel], price, lossPerMWh: lost / base, annualWasteTWh: YEAR_2025[fuel] };
+    return [id, negativePriceRegion(id, cuts, note, {
       now,
       staleAfterDays: STALE_AFTER_DAYS,
     })];

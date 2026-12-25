@@ -66,6 +66,7 @@ describe("the loader", () => {
     expect(wind.generationTotalTWh).toBeCloseTo((720 * 4_000) / 1e6, 12);
     expect(wind.totalTWh).toBeCloseTo((4_000 * FIRST_HALF_2026.wind.lost) / FIRST_HALF_2026.wind.output / 1e6, 12);
     expect(solar.totalTWh).toBeCloseTo((1_000 * FIRST_HALF_2026.solar.lost) / FIRST_HALF_2026.solar.output / 1e6, 12);
+    expect([wind.annualWasteTWh, solar.annualWasteTWh]).toEqual([1.3, 1.6]);
     expect(wind.sourceNote).toContain("1 of the 720 hours had a negative price.");
     expect(wind).toMatchObject({ lastUpdated: "2026-12-24T23:00:00.000Z", sourceStatus: "live" });
   });

@@ -56,7 +56,7 @@ The paper has 0.63 TWh for 2025, which would be 0.04 MWh lost per MWh. Plants re
 ## Known limitations
 
 - The hours are an estimate. The paper gives volumes by the year.
-- Every negative price counts the same. In the paper solar gives up 2% of what it could make at -10 to 0 EUR/MWh and 8% below -100. Set against those steps, the row's months of 2024 and 2025 are 0.9 to 1.6 times as large; the sum of a year is the same.
+- Every negative price counts the same. In the paper solar gives up 2% of what it could make at -10 to 0 EUR/MWh and 8% below -100. Set against those steps, the row's months of 2024 and 2025 are 0.9 to 1.6 times as large; the sum of a year is the same. So the row has a band of ±50%, not the ±20% of its tier.
 - Whatever the paper's weather model gets wrong is in its volume. It has -0.14 TWh for 2023 and -0.27 for 2024, where nothing below zero is possible, so an error of 0.3 TWh is possible in 2026 too.
 - The cuts that grid operators order are taken off first, so the row does not count them. The paper gives no figure for those of solar, so this could not be checked.
 

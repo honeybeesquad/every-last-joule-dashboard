@@ -204,6 +204,12 @@ describe("uncertainty band labels", () => {
     expect(uncertaintyBandCaveat("live")).toMatch(/2σ/);
     expect(uncertaintyBandCaveat("estimated")).toBeNull();
   });
+
+  it("gives a row's own band, and says that it is not its tier's", () => {
+    expect(uncertaintyBandPercent("anchored", "germany-negative-prices-solar")).toBe("50%");
+    expect(uncertaintyBandCaveat("anchored", "germany-negative-prices-solar")).toMatch(/^Not the ±20% of its tier/);
+    expect(uncertaintyBandCaveat("anchored", "india-gujarat")).toBeNull();
+  });
 });
 
 describe("region filter", () => {
@@ -276,7 +282,7 @@ describe("the rendered region page", () => {
       // both appear above the "## Validation record" heading.
       const header = page.slice(0, page.indexOf("## Validation record"));
       expect(header).toContain(`<code>${region.tier}</code>`);
-      expect(header).toContain(uncertaintyBandPercent(region.tier));
+      expect(header).toContain(uncertaintyBandPercent(region.tier, region.id));
       expect(header).toContain(region.sourceProvenance ?? "modelled-fallback");
       // No dead repo-relative links survive into the page.
       expect(/\]\(\.{1,2}\//.test(page)).toBe(false);
