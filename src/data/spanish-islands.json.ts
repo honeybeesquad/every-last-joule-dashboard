@@ -327,14 +327,15 @@ async function run(): Promise<Record<string, RegionData>> {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<Record<string, RegionData>>("spain-islands", () => run(), {
+  // Not "spain-islands": the live site's copy of that name has no lost energy, and a failed fetch would bring it back.
+  withFallback<Record<string, RegionData>>("spanish-islands", () => run(), {
     regionTier: "estimated" as const,
     tagLive: (r) => r,
     tagCached: (c) => c as Record<string, RegionData>,
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
-      console.error("spain-islands loader failed", err);
+      console.error("spanish-islands loader failed", err);
       process.exit(1);
     });
 }

@@ -737,7 +737,9 @@ and the energy that the plants lost: the output expected of them less what their
   "Αποκοπής" are another thing: when small rooftop systems were switched off.
 - **Check:** January to May 2026 add up to 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162. The
   reports also estimate what the rooftop systems lost (RIPPLE and IoT). That is not added, because the two counts agree without it.
-- **Months of 2026, GWh:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, October 34.9, November 26.9.
+- **Months of 2026, GWh:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, June 40.1, July 25.7, August 23.5, September 30.0, October 34.9,
+  November 26.9: 345 in all. Every day from June to September has a cut. June's report says that its figures can be incomplete, because the operator was
+  changing its system.
 - **Access.** `pilot.eac.com.cy`, where the reports were until December 2026, now redirects to `www.eac.com.cy`. Vercel's build machines can read it.
 
 **`tsoc.org.cy` does not help.** The transmission operator's site answers 403 to every client that is not a browser, from two unrelated
@@ -1006,7 +1008,7 @@ Ontario Energy Board.
 
 ## Dominican Republic — OC's monthly reports, through the press (used)
 
-**Used for:** `dominican-republic`, by `src/data/dominican.json.ts`.
+**Used for:** `dominican-republic`, by `src/data/dominican-republic.json.ts`.
 
 The system's coordinator (OC) counts the wind and solar output that the grid did not take. Its reports could not be read from here, so the figures
 are the ones that the press quotes.
@@ -1053,7 +1055,7 @@ produced less what the grid took, and that the workbook is updated every quarter
 
 ## Canary Islands — REE's output × the share that the government gives as lost (estimated)
 
-**Used for:** `canary-islands-wind` and `canary-islands-solar`, by `src/data/spain-islands.json.ts`.
+**Used for:** `canary-islands-wind` and `canary-islands-solar`, by `src/data/spanish-islands.json.ts`.
 
 - **Output:** REE's REData, daily, for the islands' electric system. The region pages describe it.
 - **Share lost, 15%:** on 13 October 2026 the islands' government said that

@@ -13,7 +13,7 @@ import {
   redataUrl,
   selectWindow,
   type RedataResponse,
-} from "../../src/data/spain-islands.json";
+} from "../../src/data/spanish-islands.json";
 
 const NOW = new Date("2026-11-18T10:30:00Z");
 
@@ -49,7 +49,7 @@ const bodies = () => ({
   baleares: body({ solar: 1300 }),
 });
 
-describe("spain-islands REData daily generation", () => {
+describe("spanish-islands REData daily generation", () => {
   it("requests day resolution for each electric system", () => {
     const urls = ISLAND_SYSTEMS.map((s) => redataUrl(s, NOW));
     expect(urls[0]).toContain("time_trunc=day");

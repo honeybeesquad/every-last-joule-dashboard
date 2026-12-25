@@ -32,7 +32,7 @@
  * Until December 2026 these rows were ENTSO-E generation × 6.7% (wind) and ×
  * 3.9% (solar), which are that count's rates for 2024.
  *
- * The islands are separate systems: spain-islands.json.ts.
+ * The islands are separate systems: spanish-islands.json.ts.
  */
 import { pathToFileURL } from "node:url";
 import { parseCsvLine } from "../lib/csv.js";

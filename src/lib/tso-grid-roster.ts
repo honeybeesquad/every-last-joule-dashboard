@@ -100,7 +100,7 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
 };
 
-/** REE REData daily generation for Spain's island systems (spain-islands.json.ts). */
+/** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
 const SPAIN_ISLANDS = new Set([
   "canary-islands-wind",
   "canary-islands-solar",
@@ -123,7 +123,7 @@ const PROBE_2026_11_18: Record<string, Partial<Pick<TsoGridRosterRow, "collectSt
 /** Operators with no dashboard region, or honesty overlays. */
 const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "KPX", iso3: "KOR", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "southKorea", wasteStatus: "unpublished", regionIds: "south-korea-wind;south-korea-solar", notes: "PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists." },
-  { operator: "OC SENI", iso3: "DOM", fuels: "mixed", collectStatus: "live-tso", loaderKey: "dominican", wasteStatus: "unpublished", regionIds: "dominican-republic;dominican-republic-wind", notes: "GetGeneracionReprogramadaJSon has the hourly output of the whole system. The wind and solar output that is lost is only in OC's monthly reports, so the served volume is typed in from the press." },
+  { operator: "OC SENI", iso3: "DOM", fuels: "mixed", collectStatus: "live-tso", loaderKey: "dominicanRepublic", wasteStatus: "unpublished", regionIds: "dominican-republic;dominican-republic-wind", notes: "GetGeneracionReprogramadaJSon has the hourly output of the whole system. The wind and solar output that is lost is only in OC's monthly reports, so the served volume is typed in from the press." },
   { operator: "Noga / IEC", iso3: "ISR", fuels: "solar", collectStatus: "not-collecting", loaderKey: "israel", wasteStatus: "unpublished", regionIds: "israel", notes: "noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists." },
   { operator: "NEPCO", iso3: "JOR", fuels: "solar,wind", collectStatus: "not-collecting", loaderKey: "jordan", wasteStatus: "unpublished", regionIds: "jordan", notes: "No hourly dashboard. PDF commentary is not a TSO series." },
   { operator: "Taipower", iso3: "TWN", fuels: "mixed", collectStatus: "not-collecting", loaderKey: "taiwan", wasteStatus: "unpublished", regionIds: "taiwan", notes: "genary.txt geo-blocked from this IP. Relay from in-region IP required." },
@@ -180,13 +180,13 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spainIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
+    return { collectStatus: "live-tso", loaderKey: "spanishIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
     const loaderKey = id.startsWith("philippines")
       ? "philippines"
       : id.startsWith("dominican")
-        ? "dominican"
+        ? "dominicanRepublic"
         : id.startsWith("quebec")
           ? "quebec"
           : id.startsWith("gb-")

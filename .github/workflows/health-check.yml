@@ -166,6 +166,7 @@ jobs:
           # scripts/lib/zero-allowlist.ts.
           LOADER_CHECKED_ZERO = {
               "colombia",
+              "cyprus",
               "gb-england-wales-wind",
               "germany-50hertz-wind",
               "germany-50hertz-solar",

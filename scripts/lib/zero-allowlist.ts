@@ -142,10 +142,14 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * Northern Ireland lost 0.08 GWh of solar in November 2026 and can lose none in
  * December; the workbook has a row for every half hour either way, and the Irish
  * loader wants all of them (`src/data/ireland.json.ts`).
+ * Cyprus's operator has a report for every month, with a block for each day with a
+ * cut; the loader wants the newest one, and stops when it finds no block in it
+ * (`src/data/cyprus-curtailment.json.ts`).
  * `health-check.yml` has the same list.
  */
 export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
   "colombia",
+  "cyprus",
   "gb-england-wales-wind",
   "germany-50hertz-wind",
   "germany-50hertz-solar",

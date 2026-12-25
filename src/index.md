@@ -563,11 +563,11 @@ const regionData = {
   // Philippines: IEMOP RTD SCHED_MW. Supersedes the statics entry (removed 2026-04-30).
   ...feeds.philippines,
   // OC SENI total generation; supersedes IRENA invented waste in statics.
-  ...feeds.dominican,
+  ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
   // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
-  ...feeds.spainIslands,
+  ...feeds.spanishIslands,
   "india-grid-india": feeds.indiaGridIndia,
 };
 

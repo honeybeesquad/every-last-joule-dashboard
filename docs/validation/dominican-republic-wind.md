@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 - **Kind:** wind
 - **Source:** OC does not split its figures by fuel. The wind output that is lost is counted in dominican-republic. Waste unpublished for wind alone.
 - **Source URL:** [https://www.oc.org.do/](https://www.oc.org.do/)
-- **Loader:** [`dominican.json.ts`](../../src/data/dominican.json.ts)
+- **Loader:** [`dominican-republic.json.ts`](../../src/data/dominican-republic.json.ts)
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
 
@@ -42,7 +42,7 @@ OC gives one figure for wind and solar. It is on [dominican-republic](./dominica
 
 ## Links
 
-- Loader source: [`dominican.json.ts`](../../src/data/dominican.json.ts)
+- Loader source: [`dominican-republic.json.ts`](../../src/data/dominican-republic.json.ts)
 - Backfill archive: `data/historical/backfill/*_dominican-republic-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

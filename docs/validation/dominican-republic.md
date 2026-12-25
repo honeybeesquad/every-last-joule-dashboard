@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 - **Kind:** mixed
 - **Source:** OC's monthly reports, as the press quotes them: 546 GWh of wind and solar output lost in January to September 2026, spread evenly over the days in the shape of a typical solar day. Generation is OC's hourly output of the whole system
 - **Source URL:** [https://www.oc.org.do/](https://www.oc.org.do/)
-- **Loader:** [`dominican.json.ts`](../../src/data/dominican.json.ts)
+- **Loader:** [`dominican-republic.json.ts`](../../src/data/dominican-republic.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
@@ -49,7 +49,7 @@ Before 2026-12-25 the row showed the system's output and marked the waste as unp
 
 ## Links
 
-- Loader source: [`dominican.json.ts`](../../src/data/dominican.json.ts)
+- Loader source: [`dominican-republic.json.ts`](../../src/data/dominican-republic.json.ts)
 - Backfill archive: `data/historical/backfill/*_dominican-republic_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -420,7 +420,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "gb-scotland-solar": "solar",
   "gb-england-wales-solar": "solar",
   // REE REData daily generation; waste estimated for the Canaries, unpublished for
-  // the Balearics (spain-islands.json.ts).
+  // the Balearics (spanish-islands.json.ts).
   "canary-islands-wind": "wind",
   "canary-islands-solar": "solar",
   "balearic-islands-solar": "solar",

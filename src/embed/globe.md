@@ -450,10 +450,10 @@ const regionData = {
   ...feeds.statics,
   ...feeds.publishedVolumes,
   ...feeds.philippines,
-  ...feeds.dominican,
+  ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
-  ...feeds.spainIslands,
+  ...feeds.spanishIslands,
   "india-grid-india": feeds.indiaGridIndia,
 };
 

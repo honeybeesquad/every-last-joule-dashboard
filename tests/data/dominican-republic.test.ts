@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildDominicanFromOcJson, parseOcGeneration } from "../../src/data/dominican.json";
+import { buildDominicanFromOcJson, parseOcGeneration } from "../../src/data/dominican-republic.json";
 
 function ocDay(date: string) {
   return {
@@ -59,7 +59,7 @@ describe("dominican OC SENI", () => {
   });
 
   it("ships a last-good snapshot that is OC SENI data, not this file's fixture", () => {
-    const snapshot = JSON.parse(readFileSync("data/snapshots/last-good/dominican.json", "utf8"));
+    const snapshot = JSON.parse(readFileSync("data/snapshots/last-good/dominican-republic.json", "utf8"));
     const fixture = buildDominicanFromOcJson([ocDay("2026-09-18"), ocDay("2026-09-19")]);
     const id = "dominican-republic";
     expect(snapshot[id].generationProfile).toHaveLength(24);

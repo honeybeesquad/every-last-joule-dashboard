@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: Spain island systems (REE REData) · Paper s
 - **Kind:** solar
 - **Source:** REE REData daily solar PV output, Canary Islands electric system, × the share that the islands' government gives as lost, over 15% (October 2026, no method or period given). Daily totals only; the 24-hour shape is a typical solar curve, not measured.
 - **Source URL:** [https://apidatos.ree.es/en/datos/generacion/estructura-generacion](https://apidatos.ree.es/en/datos/generacion/estructura-generacion)
-- **Loader:** [`spain-islands.json.ts`](../../src/data/spain-islands.json.ts)
+- **Loader:** [`spanish-islands.json.ts`](../../src/data/spanish-islands.json.ts)
 - **Structural gap:** no
 - **Waste status:** an estimate. The output is measured; the share lost is one published figure.
 
@@ -54,7 +54,7 @@ Asked for a range ending on the fetch date, REData returns a full-day figure for
 
 ## Links
 
-- Loader source: [`spain-islands.json.ts`](../../src/data/spain-islands.json.ts)
+- Loader source: [`spanish-islands.json.ts`](../../src/data/spanish-islands.json.ts)
 - Backfill archive: `data/historical/backfill/*_canary-islands-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

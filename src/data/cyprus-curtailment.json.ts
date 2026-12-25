@@ -11,7 +11,7 @@
  * the transmission grid are not in it.
  *
  * Replaces ENTSO-E's solar output scaled to an assumed 0.15 TWh a year. The
- * reports have 0.16 TWh for January to May 2026 alone.
+ * reports have 0.34 TWh for January to November 2026.
  */
 
 import { pathToFileURL } from "node:url";
@@ -42,24 +42,23 @@ export interface CutDay {
 
 export interface Report {
   url: string;
-  /** The last day of its month or year, YYYY-MM-DD. */
-  lastDay: string;
+  /** YYYY-MM. */
+  month: string;
 }
 
 /**
- * The reports, newest first. One whose month or year is not over is left out,
+ * The monthly reports, newest first. One whose month is not over is left out,
  * because the days that it does not have yet would read as days without a cut.
+ * So are the yearly ones, which repeat the months of earlier years.
  */
 export function reportsOn(html: string, today: string): Report[] {
   return [...html.matchAll(/href="([^"]+\.pdf)"/gi)]
     .flatMap(([, href]) => {
-      const period = /ΠΕΡ\S*ΚΟΠΕΣ_(?:(\d{2})_)?(\d{4})\.pdf$/.exec(decodeURI(href));
-      if (!period) return [];
-      const lastDay = new Date(Date.UTC(Number(period[2]), Number(period[1] ?? 12), 0)).toISOString().slice(0, 10);
-      return [{ url: new URL(href, LIST_URL).href, lastDay }];
+      const period = /ΠΕΡ\S*ΚΟΠΕΣ_(\d{2})_(\d{4})\.pdf$/.exec(decodeURI(href));
+      return period ? [{ url: new URL(href, LIST_URL).href, month: `${period[2]}-${period[1]}` }] : [];
     })
-    .filter(({ lastDay }) => lastDay < today)
-    .sort((a, b) => b.lastDay.localeCompare(a.lastDay));
+    .filter(({ month }) => month < today.slice(0, 7))
+    .sort((a, b) => b.month.localeCompare(a.month));
 }
 
 /**
@@ -114,12 +113,17 @@ export function buildCyprusRegion(cutDays: CutDay[], last: string, now: Date): R
   );
 }
 
-/** The newest two reports hold more than 30 days. */
+/** The newest report holds the 30 days, except in February, which needs January's too. */
 export async function loadCyprus(now = new Date()): Promise<RegionData> {
-  const reports = reportsOn(await fetchText(LIST_URL), zonedDay(now.getTime(), CYPRUS)).slice(0, 2);
-  if (reports.length < 2) throw new Error(`EAC Cyprus: ${reports.length} reports on the page, and the window needs 2`);
-  const cutDays = await Promise.all(reports.map(async ({ url }) => parseCutDays(await pdfToText(await fetchBytes(url)))));
-  return buildCyprusRegion(cutDays.flat(), reports[0].lastDay, now);
+  const reports = reportsOn(await fetchText(LIST_URL), zonedDay(now.getTime(), CYPRUS));
+  if (reports.length === 0) throw new Error("EAC Cyprus: no monthly report on the page");
+  const [year, month] = reports[0].month.split("-").map(Number);
+  const last = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  const months = new Set([last, addDays(last, 1 - WINDOW_DAYS)].map((day) => day.slice(0, 7)));
+  const needed = reports.filter((report) => months.has(report.month));
+  if (needed.length < months.size) throw new Error(`EAC Cyprus: the 30 days to ${last} need the reports of ${[...months].join(" and ")}`);
+  const cutDays = await Promise.all(needed.map(async ({ url }) => parseCutDays(await pdfToText(await fetchBytes(url)))));
+  return buildCyprusRegion(cutDays.flat(), last, now);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

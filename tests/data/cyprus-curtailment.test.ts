@@ -54,6 +54,7 @@ Scada PVs Generation on 27/03/2026 (curtailment time: 07:30 - 17:30)
 `;
 
 const report = (month: string) => `/app/uploads/2026/12/ΠΕΡΙΚΟΠΕΣ_${month}.pdf`;
+const pageOf = (links: string[]) => links.map((href) => `<a href="${href}">x</a>`).join("\n");
 
 describe("the operator's reports", () => {
   it("are read day by day, with the hours of the cut", () => {
@@ -70,13 +71,11 @@ describe("the operator's reports", () => {
     expect(() => parseCutDays("Ετήσια έκθεση")).toThrow("unreadable report: Ετήσια έκθεση");
   });
 
-  it("are taken from the page, newest first, once their month or year is over", () => {
-    const links = [report("10_2026"), encodeURI(report("11_2026")), report("2025"), "/app/uploads/2026/06/QandA_PV_gr.pdf"];
-    const html = [...links, report("12_2026"), report("2026")].map((href) => `<a href="${href}">x</a>`).join("\n");
-    expect(reportsOn(html, "2026-12-25").map(({ url, lastDay }) => [decodeURI(url), lastDay])).toEqual([
-      [`https://www.eac.com.cy${report("11_2026")}`, "2026-11-30"],
-      [`https://www.eac.com.cy${report("10_2026")}`, "2026-10-31"],
-      [`https://www.eac.com.cy${report("2025")}`, "2025-12-31"],
+  it("are taken from the page month by month, newest first, once the month is over", () => {
+    const links = [report("10_2026"), encodeURI(report("11_2026")), report("12_2026"), report("2025"), "/app/uploads/2026/06/QandA_PV_gr.pdf"];
+    expect(reportsOn(pageOf(links), "2026-12-25").map(({ url, month }) => [decodeURI(url), month])).toEqual([
+      [`https://www.eac.com.cy${report("11_2026")}`, "2026-11"],
+      [`https://www.eac.com.cy${report("10_2026")}`, "2026-10"],
     ]);
   });
 });
@@ -119,27 +118,45 @@ describe("Cyprus", () => {
 });
 
 describe("the loader", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("reads the newest two reports", async () => {
+  /** Answers every request with the operator's page, and returns the list of what was asked for. */
+  function servePage(...months: string[]): string[] {
     const asked: string[] = [];
     vi.stubGlobal("fetch", async (url: string) => {
       asked.push(decodeURI(url));
-      const links = ["09_2026", "10_2026", "11_2026"].map((month) => `<a href="${report(month)}">x</a>`);
-      return new Response(links.join("\n"), { status: 200 });
+      return new Response(pageOf(months.map(report)), { status: 200 });
     });
-    vi.mocked(pdfToText)
-      .mockResolvedValueOnce(NOVEMBER)
-      .mockResolvedValueOnce(NOVEMBER.replaceAll("/11/2026", "/10/2026"));
+    return asked;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.mocked(pdfToText).mockReset();
+  });
+
+  it("reads the newest monthly report", async () => {
+    const asked = servePage("09_2026", "10_2026", "11_2026", "2025");
+    vi.mocked(pdfToText).mockResolvedValueOnce(NOVEMBER);
     const cyprus = await loadCyprus(NOW);
-    expect(asked.slice(1)).toEqual(["11_2026", "10_2026"].map((month) => `https://www.eac.com.cy${report(month)}`));
+    expect(asked.slice(1)).toEqual([`https://www.eac.com.cy${report("11_2026")}`]);
     expect(cyprus.lastUpdated).toBe("2026-11-30T21:45:00.000Z");
   });
 
-  it("fails when the page has too few reports", async () => {
-    vi.stubGlobal("fetch", async () => new Response(`<a href="${report("11_2026")}">x</a>`, { status: 200 }));
-    await expect(loadCyprus(NOW)).rejects.toThrow("1 reports on the page");
+  it("reads January's beside February's, which is too short for the 30 days", async () => {
+    const march = new Date("2027-03-15T06:00:00Z");
+    const asked = servePage("01_2027", "02_2027");
+    vi.mocked(pdfToText)
+      .mockResolvedValueOnce(NOVEMBER.replaceAll("/11/2026", "/02/2027"))
+      .mockResolvedValueOnce(NOVEMBER.replaceAll("08/11/2026", "30/01/2027").replaceAll("11/11/2026", "29/01/2027"));
+    const cyprus = await loadCyprus(march);
+    expect(asked.slice(1)).toEqual(["02_2027", "01_2027"].map((month) => `https://www.eac.com.cy${report(month)}`));
+    expect(cyprus.sourceNote).toContain("from 2027-01-30 to 2027-02-28, 3 days with a cut");
+
+    servePage("02_2027");
+    await expect(loadCyprus(march)).rejects.toThrow("need the reports of 2027-02 and 2027-01");
+  });
+
+  it("fails when the page has no monthly report", async () => {
+    servePage("2025");
+    await expect(loadCyprus(NOW)).rejects.toThrow("no monthly report on the page");
   });
 });

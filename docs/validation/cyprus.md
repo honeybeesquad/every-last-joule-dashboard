@@ -49,7 +49,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-The reports for January to May 2026 add up to 163.8 GWh. [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162 GWh for the same months. The yearly figures above are from [Balkan Green Energy News](https://balkangreenenergynews.com/cyprus-curtails-as-much-renewable-electricity-in-first-half-of-2025-as-whole-last-year/) and the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix).
+The eleven reports for January to November 2026 add up to 345 GWh. The ones for January to May have 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162 GWh for the same months. June's says that its figures can be incomplete, because the operator was changing its system. The yearly figures above are from [Balkan Green Energy News](https://balkangreenenergynews.com/cyprus-curtails-as-much-renewable-electricity-in-first-half-of-2025-as-whole-last-year/) and the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix).
 
 Until 2026-12-25 the row was ENTSO-E's solar output, scaled to an assumed 0.15 TWh a year. That gave 12.3 GWh per 30 days in December 2026, where the operator has 26.9 GWh for November.
 
