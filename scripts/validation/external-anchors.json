@@ -665,7 +665,7 @@
       "publication_date": "2024-12-31",
       "source_url": "https://www.adme.com.uy/panelControl/ro_excel.php?anod=2024&mesd=01&anoh=2024&mesh=12",
       "_provenance_meta": {
-        "notes": "Direct hourly MWh restrictions workbook; local audit sum on 2026-04-29 was ~0.108 TWh across renewable plant columns."
+        "notes": "Sum of the hourly MWh in the renewable plant columns, 2024: 0.407 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08). An earlier note of ~0.108 TWh cannot be reproduced and was dropped on 2026-12-25."
       },
       "retrieved_at": "2026-04-29",
       "retrieved_by": "codex"
@@ -742,6 +742,33 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "P. 41: 307 GWh of excess energy in 2024."
+    },
+    "adme-2025-annual": {
+      "title": "ADME control-panel Restricciones Operativas workbook, Jan-Dec 2025",
+      "publisher": "ADME",
+      "publication_date": null,
+      "source_url": "https://www.adme.com.uy/panelControl/ro_excel.php?anod=2025&mesd=01&anoh=2025&mesh=12",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Sum of the hourly MWh in the renewable plant columns, 2025: 0.204 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08)."
+    },
+    "uruguay-ben-2024": {
+      "title": "Anuario Estadístico Nacional 2025, table 4.5.13: energy balance, primary energy, in ktoe",
+      "publisher": "Instituto Nacional de Estadística, Uruguay",
+      "publication_date": null,
+      "source_url": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Not used (\"no utilizada\") in 2024: wind 40.5 and solar 1.5 ktoe, 0.49 TWh; hydro 380.0 ktoe, 4.42 TWh."
+    },
+    "ctm-salto-grande-2024": {
+      "title": "Memoria de Gestión 2024 and earlier years",
+      "publisher": "Comisión Técnica Mixta de Salto Grande",
+      "publication_date": "2025",
+      "source_url": "https://saltogrande.org/memoria_gestion/2024/Memoria_Gestion_2024.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Usable energy in the water spilled (energía turbinable vertida), for the whole dam: 437 GWh in 2017, 132 in 2019, 7 in 2020, about 230 in 2022 and about 1,200 in 2024. Links for each year: docs/validation/uruguay-hydro.md."
     }
   },
   "_schema_version": 2,
@@ -854,6 +881,42 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "argentina-hydro": {
+    "tso_annual_latest": "Salto Grande's commission: about 1.2 TWh of usable water spilled in 2024, for both countries together",
+    "tso_annual_anchors": {
+      "2017": {
+        "value": 0.219,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2019": {
+        "value": 0.066,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2020": {
+        "value": 0.004,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2022": {
+        "value": 0.115,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2024": {
+        "value": 0.6,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      }
+    },
+    "limitations": "Half of Salto Grande's volume. The country's other dams have no figure."
   },
   "atacama": {
     "tso_annual_latest": "CEN 2024 Atacama solar curtailment ~2 TWh (MRE / central system dispatch restrictions)",
@@ -2614,19 +2677,68 @@
     }
   },
   "uruguay": {
-    "tso_annual_latest": "ADME 2024 hourly renewable operating restrictions ~0.108 TWh",
+    "tso_annual_latest": "0.407 TWh of wind and solar in 2024 and 0.204 TWh in 2025, the sum of ADME's hourly workbook",
     "tso_annual_anchors": {
       "2024": {
-        "value": 0.108,
+        "value": 0.407,
         "unit": "TWh",
         "provenance_id": "adme-2024-annual",
+        "method": "direct-hourly-sum"
+      },
+      "2025": {
+        "value": 0.204,
+        "unit": "TWh",
+        "provenance_id": "adme-2025-annual",
         "method": "direct-hourly-sum"
       }
     },
     "_anchor_meta": {
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
-    }
+    },
+    "other_anchor": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+    "other_anchors": [
+      {
+        "label": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+        "provenance_id": "uruguay-ben-2024"
+      }
+    ]
+  },
+  "uruguay-hydro": {
+    "tso_annual_latest": "Salto Grande's commission: about 1.2 TWh of usable water spilled in 2024, for both countries together",
+    "tso_annual_anchors": {
+      "2017": {
+        "value": 0.219,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2019": {
+        "value": 0.066,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2020": {
+        "value": 0.004,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2022": {
+        "value": 0.115,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      },
+      "2024": {
+        "value": 0.6,
+        "unit": "TWh",
+        "provenance_id": "ctm-salto-grande-2024",
+        "method": "derived"
+      }
+    },
+    "limitations": "Half of Salto Grande's volume. The country's other dams have no figure."
   },
   "vietnam": {
     "tso_annual_latest": "EVN 2024 solar curtailment ~3 TWh (2022 peak, tapering)",

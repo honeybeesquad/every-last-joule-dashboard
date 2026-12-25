@@ -1,0 +1,109 @@
+import { readFileSync } from "node:fs";
+import { geoDistance } from "d3-geo";
+import { describe, expect, it } from "vitest";
+import { markerOutput, nationalOutput } from "../../src/lib/national-generation";
+import { REGIONS } from "../../src/lib/regions";
+import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS, TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers";
+
+// A country's fleet can be missing from the dataset without anyone noticing, as
+// 84 were until December 2026. These tests go through the yearly output of
+// every country and ask where each large fleet is.
+
+const KINDS = ["solar", "wind", "hydro", "geo"] as const;
+const LARGE_TWH = 1;
+/** Older figures are left over in the table: Japan's geothermal stops in 1999. */
+const RECENT = 2020;
+
+const { countries } = JSON.parse(
+  readFileSync(new URL("../../data/national-generation.json", import.meta.url), "utf-8"),
+) as { countries: Record<string, unknown> };
+
+/** Fleets without a row of their own kind, and the row of several fuels that holds them. */
+const IN_A_MIXED_ROW: Record<string, string> = {
+  "DOM/solar": "dominican-republic",
+  "GEO/hydro": "georgia",
+  "LKA/solar": "sri-lanka",
+  "MAR/solar": "morocco",
+  "MAR/wind": "morocco",
+  "TWN/solar": "taiwan",
+  "TWN/wind": "taiwan",
+};
+
+/** "Other renewables" in the table, but not geothermal power. */
+const NOT_GEOTHERMAL = new Set(["CHE/geo"]);
+
+const largeFleets = Object.keys(countries).flatMap((country) =>
+  KINDS.map((kind) => ({ country, kind, output: nationalOutput(country, kind) })),
+).filter(({ output }) => output && output.twh >= LARGE_TWH && output.year >= RECENT);
+
+const rowsOf = (country: string, kind: string) => REGIONS.filter((r) => r.country === country && r.kind === kind);
+
+describe("large national fleets", () => {
+  it("reads a table that has them", () => {
+    expect(largeFleets.length).toBeGreaterThan(200);
+  });
+
+  it("each have a row", () => {
+    const missing = largeFleets
+      .filter(({ country, kind }) => rowsOf(country, kind).length === 0)
+      .map(({ country, kind }) => `${country}/${kind}`)
+      .filter((fleet) => !NOT_GEOTHERMAL.has(fleet));
+    expect(missing.sort()).toEqual(Object.keys(IN_A_MIXED_ROW).sort());
+  });
+
+  it("are held by rows that exist, where they are in a row of several fuels", () => {
+    for (const [fleet, id] of Object.entries(IN_A_MIXED_ROW)) {
+      const row = REGIONS.find((r) => r.id === id);
+      expect([row?.kind, row?.country], fleet).toEqual(["mixed", fleet.slice(0, 3)]);
+    }
+  });
+});
+
+describe("markers for a whole fleet", () => {
+  const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
+  const whole = TSO_GRID_MARKERS.filter((m) => !m.partOfCountry);
+  const degreesApart = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
+    geoDistance([a.lon, a.lat], [b.lon, b.lat]) * (180 / Math.PI);
+
+  it("are the only row of their country and kind", () => {
+    // The output on the marker is the country's. A second row of the kind would
+    // hold a part of it, and the marker would then claim too much.
+    const shared = whole.map((m) => regionOf(m.id)).filter((r) => rowsOf(r.country, r.kind).length > 1);
+    expect(shared.map((r) => r.id)).toEqual([]);
+  });
+
+  it("carry the output that earned them their place", () => {
+    for (const marker of TSO_GRID_MARKERS.filter((m) => FLEET_MARKER_IDS.has(m.id))) {
+      const output = markerOutput(marker, regionOf(marker.id));
+      expect(output?.twh, marker.id).toBeGreaterThanOrEqual(LARGE_TWH);
+      expect(output?.year, marker.id).toBeGreaterThanOrEqual(RECENT);
+    }
+  });
+
+  it("keep clear of the rows with a figure, so that a click can tell them apart", () => {
+    // At the globe's largest zoom 0.4 degrees is about ten pixels.
+    const tooClose = REGIONS.filter((r) => FLEET_MARKER_IDS.has(r.id)).flatMap((marker) =>
+      REGIONS.filter((r) => !TSO_GRID_MARKER_IDS.has(r.id) && degreesApart(marker, r) < 0.4).map((r) => `${marker.id} and ${r.id}`));
+    expect(tooClose).toEqual([]);
+  });
+
+  it("show no output when they are a part of the country's fleet", () => {
+    const kauai = TSO_GRID_MARKERS.find((m) => m.id === "kauai")!;
+    expect(kauai.partOfCountry).toBe(true);
+    expect(markerOutput(kauai, regionOf("kauai"))).toBeUndefined();
+  });
+});
+
+describe("a country's output", () => {
+  it("is the table's latest figure for the fuel", () => {
+    expect(nationalOutput("USA", "hydro")).toEqual({ twh: 237.04, year: 2024 });
+    expect(nationalOutput("ITA", "geo")).toEqual({ twh: 5.67, year: 2024 });
+  });
+
+  it("is undefined for a mix, an unknown country and a recorded zero", () => {
+    expect(nationalOutput("USA", "mixed")).toBeUndefined();
+    expect(nationalOutput("XXX", "hydro")).toBeUndefined();
+    const zero = Object.keys(countries).find((c) => (countries[c] as Record<string, { twh: number } | null>).hydro?.twh === 0)!;
+    expect(nationalOutput(zero, "hydro")).toBeUndefined();
+  });
+});

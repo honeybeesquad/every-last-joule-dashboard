@@ -124,6 +124,13 @@ describe("homeRow (the C2 home page's list)", () => {
     expect(tag("measured", true)).toBe("USA · Wind · Measured · Stale");
   });
 
+  it("calls geothermal by its name, in hydro's colour", () => {
+    const geo = { id: "new-zealand-geo", name: "New Zealand Geothermal", country: "NZL", kind: "geo" };
+    const row = li(homeRow({ region: geo, fuel: "hydro", bucket: "measured", value: "0.1" }));
+    expect(row.querySelector(".c2-tag")?.textContent).toBe("NZL · Geothermal · Measured");
+    expect(row.classList.contains("fuel-hydro")).toBe(true);
+  });
+
   it("escapes names and leaves out a missing country", () => {
     const row = li(homeRow({ region: { id: "x<y", name: "A & <B>" }, fuel: "solar", bucket: "estimated", value: "0.20", unit: "" }));
     expect(row.querySelector(".c2-name")?.textContent).toBe("A & <B>");

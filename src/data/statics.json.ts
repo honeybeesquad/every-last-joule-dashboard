@@ -192,6 +192,12 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   haiti: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 16.8, source: "IRENA Haiti 2024 (EDH); severe load-shed; solar+hydro; small grid)", reportDate: "2024" },
   // venezuela → tso-grid-markers.json.ts (2026-09-29: anchor at or above national wind generation; waste unpublished)
   "italy-hydro": { annualTWh: 0.052, kind: "hydro", source: "ARERA, report 301/2026: 52 GWh of run-of-river output turned down by Terna in 2025, 48 of them because the grid had too much power. No months are given, so it is spread evenly", reportDate: "2025" },
+  // Salto Grande's commission (CTM) gives the usable energy that went over the dam's
+  // spillway in each year's report: 437 GWh in 2017, 132 in 2019, 7 in 2020, about
+  // 230 in 2022 and about 1,200 in 2024. The mean, 401, is halved between the two
+  // countries that own the dam. The reports of 2018 and 2023 could not be read.
+  "uruguay-hydro": { annualTWh: 0.2006, kind: "hydro", source: "Salto Grande's commission (CTM), yearly reports: usable water spilled, 437 GWh in 2017, 132 in 2019, 7 in 2020, 230 in 2022 and 1,200 in 2024. This is half of their mean, 401 GWh a year, spread evenly: no months are given after 2017", reportDate: "2024" },
+  "argentina-hydro": { annualTWh: 0.2006, kind: "hydro", source: "Salto Grande's commission (CTM), yearly reports: usable water spilled, 437 GWh in 2017, 132 in 2019, 7 in 2020, 230 in 2022 and 1,200 in 2024. This is half of their mean, 401 GWh a year, spread evenly: no months are given after 2017", reportDate: "2024" },
   // --- EUROPE (9 new) ---
   andorra: { annualTWh: 0.01, kind: "hydro", source: "IRENA Andorra 2024 (FEDA); hydro+pumped storage; small high-altitude grid)", reportDate: "2024" },
   liechtenstein: { annualTWh: 0.01, kind: "hydro", source: "IRENA Liechtenstein 2024 (LFV); Alpine hydro+pumped storage; import-dependent)", reportDate: "2024" },

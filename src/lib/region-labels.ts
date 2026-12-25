@@ -16,22 +16,28 @@
  * Framework's client bundler do.
  */
 
-import type { RegionTier, RegionKind, SourceProvenance } from "./types.js";
-import type { QualityBucket } from "./region-quality.js";
+import type { Region, RegionTier, RegionKind, SourceProvenance } from "./types.js";
+import { qualityBucket, type PageQuality } from "./region-quality.ts";
 import { deriveTier, TIER_DEFAULT_FRACTION } from "./uncertainty.ts";
+import { UNPUBLISHED_WASTE_IDS } from "./unpublished-waste.ts";
 
-/** Short label for the coarse three-way quality bucket used by the globe legend. */
-export const QUALITY_LABEL: Record<QualityBucket, string> = {
+export function pageQuality(region: Region): PageQuality {
+  return UNPUBLISHED_WASTE_IDS.has(region.id) ? "none" : qualityBucket(region);
+}
+
+export const QUALITY_LABEL: Record<PageQuality, string> = {
   measured: "Measured",
   anchored: "Anchored",
   estimated: "Estimated",
+  none: "No waste figure",
 };
 
-/** One-line definition of each quality bucket, for the directory legend. */
-export const QUALITY_GLOSS: Record<QualityBucket, string> = {
+/** One-line definition of each, for the directory legend. */
+export const QUALITY_GLOSS: Record<PageQuality, string> = {
   measured: "A grid operator publishes the underlying series, by the hour or by the day.",
   anchored: "No live feed. Scaled to a published annual or monthly total.",
   estimated: "Modelled profile scaled to a capacity or literature anchor.",
+  none: "The grid is known, and how much it wastes is not published or not collected.",
 };
 
 /** Plain-English gloss of each canonical `Region.tier`, from types.ts. */
@@ -65,15 +71,16 @@ export const PROVENANCE_GLOSS: Record<SourceProvenance, string> = {
 };
 
 /**
- * Grids in src/lib/tso-grid-markers.ts carry no waste figure, so the tier's
+ * Regions in src/lib/unpublished-waste.ts carry no waste figure, so the tier's
  * usual gloss ("a typical-shape profile is scaled to … an anchor"), its ±
- * envelope and the modelled-fallback gloss would describe a figure that
- * does not exist. The region page shows these instead.
+ * envelope and the provenance gloss would describe a figure that does not
+ * exist. The region page shows these instead.
  */
-export const MARKER_TIER_GLOSS =
-  "No waste figure: no curtailment series is collected for this grid and none is modelled, so the globe shows it as a grid marker without a waste pillar. The T3 label only records that nothing here is measured.";
-export const MARKER_UNCERTAINTY_GLOSS = "No waste figure, so there is no envelope to publish.";
-export const MARKER_PROVENANCE_GLOSS = "There is no verified upstream link, and no waste figure is served for this grid.";
+export const UNPUBLISHED_TIER_GLOSS =
+  "No waste figure: no curtailment series is collected for this grid and none is modelled, so the globe shows it as a grid marker without a waste pillar. The T3 label only records that no waste is measured here.";
+export const UNPUBLISHED_UNCERTAINTY_GLOSS = "No waste figure, so there is no envelope to publish.";
+export const UNPUBLISHED_PROVENANCE_GLOSS =
+  "No waste figure is served for this grid. The label only says what is known about its source.";
 
 /** Display label for the waste modality. */
 export const KIND_LABEL: Record<RegionKind, string> = {

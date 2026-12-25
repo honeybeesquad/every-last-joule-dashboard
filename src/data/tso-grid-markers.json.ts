@@ -1,4 +1,6 @@
 import { pathToFileURL } from "url";
+import { markerOutput } from "../lib/national-generation.js";
+import { REGIONS } from "../lib/regions.js";
 import { withFallback } from "../lib/resilient.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
 import type { RegionData } from "../lib/types.js";
@@ -9,9 +11,13 @@ export { TSO_GRID_MARKERS };
 
 function run(): Record<string, RegionData> {
   const out: Record<string, RegionData> = {};
+  const regions = new Map(REGIONS.map((r) => [r.id, r]));
   for (const marker of TSO_GRID_MARKERS) {
+    const region = regions.get(marker.id);
+    if (!region) throw new Error(`${marker.id} is not in REGIONS`);
+    const annualGeneration = markerOutput(marker, region);
     out[marker.id] = applyUncertainty(
-      unpublishedEmptyRegion(marker.id, marker.note),
+      { ...unpublishedEmptyRegion(marker.id, marker.note), ...(annualGeneration && { annualGeneration }) },
       { regionTier: "estimated", profileKind: marker.profileKind },
     );
   }

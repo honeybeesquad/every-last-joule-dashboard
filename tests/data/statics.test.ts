@@ -74,7 +74,9 @@ describe("static regions", () => {
     // Colombia loader serves) moved to tso-grid-markers. 106 − 28 = 78.
     // 2026-12-25: zambia moved to tso-grid-markers, kenya-wind and italy-hydro
     // added on published volumes. 78 − 1 + 2 = 79.
-    expect(Object.keys(data).length).toBe(79);
+    // 2026-12-25: uruguay-hydro and argentina-hydro added, on the spill that
+    // Salto Grande's commission reports. 79 + 2 = 81.
+    expect(Object.keys(data).length).toBe(81);
   });
 
   it("keeps the 65 non-canonical bulk-coverage candidates out of dashboard output", () => {
@@ -124,7 +126,8 @@ describe("static regions", () => {
     // 2026-11-18: bolivia moved to the CNDC loader. 111 − 1 = 110.
     // 2026-12-24: 28 anchors moved to tso-grid-markers. 110 − 28 = 82.
     // 2026-12-25: zambia followed, kenya-wind and italy-hydro added. 82 − 1 + 2 = 83.
-    expect(Object.keys(researchData).length).toBe(83);
+    // 2026-12-25: uruguay-hydro and argentina-hydro added. 83 + 2 = 85.
+    expect(Object.keys(researchData).length).toBe(85);
     expect(Object.keys(researchData).filter((id) => !canonicalIds.has(id)).length).toBe(4);
   });
 

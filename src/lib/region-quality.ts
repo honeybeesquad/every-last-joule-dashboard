@@ -1,6 +1,8 @@
 import type { Region, RegionData } from "./types.js";
 
 export type QualityBucket = "measured" | "anchored" | "estimated";
+/** What the pages show: the bucket, or that there is no waste figure to judge. */
+export type PageQuality = QualityBucket | "none";
 export type DotStyle = "solid" | "ringed" | "hollow" | "degraded";
 
 /** confidenceTier values that count as live-measured. */

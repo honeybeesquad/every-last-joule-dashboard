@@ -1,7 +1,7 @@
 import { regionGWAtHour, generationGWAtHour } from "../lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
-import { vintageYear } from "../lib/freshness.js";
-import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
+import { UNKNOWN_TIME, vintageYear } from "../lib/freshness.js";
+import { getFuelColor, dominantFuel, fuelName, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
 import { dockCard, hides, placeCard } from "../lib/card-position.js";
 import { atMostEvery } from "../lib/pacing.js";
@@ -50,7 +50,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   }
 
   function fuelLabel(region) {
-    return FUEL_LABEL[dominantFuel(region, regionData[region.id])];
+    return fuelName(region, dominantFuel(region, regionData[region.id]));
   }
 
   /**
@@ -207,28 +207,26 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     ctx.restore();
   }
 
+  /** The card's "now" figures: waste and output at the clock's hour, summed over its regions. */
+  const nowGW = {
+    waste: (group) => sumOver(group, (d) => regionGWAtHour(d, clock.hour, getMode?.() ?? "avg30d")),
+    generation: (group) => sumOver(group, (d) => generationGWAtHour(d, clock.hour)),
+  };
+
+  function sumOver(group, figure) {
+    return group.reduce((sum, r) => sum + (regionData[r.id] ? figure(regionData[r.id]) : 0), 0);
+  }
+
   function updateLive() {
     if (!currentGroup) return;
-    const mode = getMode?.() ?? "avg30d";
+    for (const cell of el.querySelectorAll("[data-now]")) {
+      setText(cell, `${nowGW[cell.dataset.now](currentGroup).toFixed(2)} GW`);
+    }
     const canvas = el.querySelector("canvas.region-tooltip-sparkline");
-
     if (currentGroup.length > 1) {
-      // Multi-fuel group: sum GW across all members.
-      const nowGW = currentGroup.reduce((s, r) => {
-        const d = regionData[r.id];
-        return s + (d ? regionGWAtHour(d, clock.hour, mode) : 0);
-      }, 0);
-      const nowEl = el.querySelector("[data-now]");
-      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
       drawStackedSparkline(canvas, currentGroup);
-    } else {
-      const region = currentGroup[0];
-      const data = regionData[region.id];
-      if (!data) return;
-      const nowGW = regionGWAtHour(data, clock.hour, mode);
-      const nowEl = el.querySelector("[data-now]");
-      if (nowEl) setText(nowEl, `${nowGW.toFixed(2)} GW`);
-      drawSparkline(canvas, data);
+    } else if (regionData[currentGroup[0].id]) {
+      drawSparkline(canvas, regionData[currentGroup[0].id]);
     }
   }
 
@@ -276,7 +274,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
 
   function wasteCaption(data) {
     if (wasteStatusOf(data) === "unpublished") {
-      return `<div class="region-tooltip-note">Operator does not publish curtailment/spill. Missing ≠ zero.</div>`;
+      return `<div class="region-tooltip-note">No curtailment or spill figure collected. Missing ≠ zero.</div>`;
     }
     if (wasteStatusOf(data) === "measured-zero") {
       return `<div class="region-tooltip-note">Measured waste is zero in this window.</div>`;
@@ -284,25 +282,37 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     return "";
   }
 
-  function generationStats(group, { live = false } = {}) {
-    const genNow = group.reduce((s, r) => {
-      const d = regionData[r.id];
-      return s + (d ? generationGWAtHour(d, clock.hour) : 0);
-    }, 0);
-    const genTWh = group.reduce((s, r) => s + (regionData[r.id]?.generationTotalTWh ?? 0), 0);
-    const hasGen = group.some((r) => Array.isArray(regionData[r.id]?.generationProfile));
-    if (!hasGen) return "";
-    const liveAttr = live ? " data-now" : "";
-    return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular"${liveAttr}>${genNow.toFixed(2)} GW</span></div>
+  /**
+   * Output over the trailing 30 days. A grid whose output is not collected has
+   * zeros there, which are no finding: it shows its country's yearly output, or
+   * nothing.
+   */
+  function generationStats(group) {
+    const genTWh = sumOver(group, (d) => d.generationTotalTWh ?? 0);
+    if (genTWh > 0) {
+      return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowGW.generation(group).toFixed(2)} GW</span></div>
           <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${genTWh.toFixed(2)} TWh</span></div>`;
+    }
+    return group.map((r) => regionData[r.id]?.annualGeneration).filter(Boolean).map(({ twh, year }) => {
+      const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
+      return `<div class="region-tooltip-stat" title="The country's output of this fuel in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
+    }).join("");
   }
 
-  function wasteStats(group, nowGW, peakGW, totalTWh) {
-    if (!group.some((r) => showsWastePillar(regionData[r.id]))) return "";
-    return `<div class="region-tooltip-stat"><span>Waste now</span><span class="num-tabular" data-now>${nowGW.toFixed(2)} GW</span></div>
-          <div class="region-tooltip-stat"><span>24h peak</span><span class="num-tabular">${peakGW.toFixed(2)} GW</span></div>
-          <div class="region-tooltip-stat" title="Trailing 30-day cumulative waste energy"><span>30d waste</span><span class="num-tabular">${totalTWh.toFixed(2)} TWh</span></div>`;
+  /** Whether any region of the card has a waste figure, which may be zero. */
+  const hasWaste = (group) => group.some((r) => showsWastePillar(regionData[r.id]));
+
+  function wasteStats(group) {
+    if (!hasWaste(group)) return "";
+    return `<div class="region-tooltip-stat"><span>Waste now</span><span class="num-tabular" data-now="waste">${nowGW.waste(group).toFixed(2)} GW</span></div>
+          <div class="region-tooltip-stat"><span>24h peak</span><span class="num-tabular">${sumOver(group, (d) => d.peakGW ?? 0).toFixed(2)} GW</span></div>
+          <div class="region-tooltip-stat" title="Trailing 30-day cumulative waste energy"><span>30d waste</span><span class="num-tabular">${sumOver(group, (d) => d.totalTWh ?? 0).toFixed(2)} TWh</span></div>`;
   }
+
+  /** The waste curve. Without a waste figure there is none to draw: a flat line would read as zero. */
+  const wasteCurve = (group) => hasWaste(group)
+    ? `<canvas class="region-tooltip-sparkline" width="240" height="48" aria-label="24-hour curtailment profile"></canvas>`
+    : "";
 
   function formatAge(iso) {
     if (!iso) return "unknown";
@@ -329,12 +339,21 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   // T2/T3 regions don't run live fetches, so "lastSuccessAt 2024-01-01"
   // is the data vintage — surfacing "861d ago" misleads the reader into
   // thinking the live feed is broken. See PR for context.
+  // Without a waste figure nothing on the card is modeled, so the badge dates the
+  // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
     if (!region) return "";
     const tier = region.tier;
     const isLiveTier = tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored";
+    const outputOnly = wasteStatusOf(data) === "unpublished";
 
-    if (!isLiveTier) {
+    if (outputOnly && data.sourceStatus !== "degraded") {
+      if (!(data.generationTotalTWh > 0)) return "";
+      const newest = String(data.lastUpdated ?? "unknown date").slice(0, 10);
+      return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
+    }
+
+    if (!isLiveTier && !outputOnly) {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;
@@ -352,10 +371,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       : data.sourceStatus === "cached"
         ? "cached"
         : "live";
-    const age = formatAge(data.lastSuccessAt ?? data.lastUpdated);
+    const newest = data.lastSuccessAt ?? data.lastUpdated;
     const klass = `region-tooltip-freshness-${status}`;
     const icon = status === "live" ? "●" : "⚠";
-    const label = status === "live" ? `live · ${age}` : `${status} · ${age}`;
+    // A record that no fetch ever filled has no age to state.
+    const label = newest === UNKNOWN_TIME ? status : `${status} · ${formatAge(newest)}`;
     const titleAttr = `sourceStatus=${status}; lastSuccessAt=${data.lastSuccessAt ?? "?"}; lastUpdated=${data.lastUpdated ?? "?"}`;
     return `<span class="${klass}" title="${text(titleAttr)}">${icon} ${text(label)}</span>`;
   }
@@ -363,17 +383,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   function show(regionOrGroup, anchor) {
     // Normalise to always-array.
     currentGroup = Array.isArray(regionOrGroup) ? regionOrGroup : [regionOrGroup];
-    const mode = getMode?.() ?? "avg30d";
 
     if (currentGroup.length > 1) {
       // Composite multi-fuel pillar: aggregate stats across all members.
       const rep = currentGroup[0];
-      const nowGW = currentGroup.reduce((s, r) => {
-        const d = regionData[r.id];
-        return s + (d ? regionGWAtHour(d, clock.hour, mode) : 0);
-      }, 0);
-      const peakGW = currentGroup.reduce((s, r) => s + (regionData[r.id]?.peakGW ?? 0), 0);
-      const totalTWh = currentGroup.reduce((s, r) => s + (regionData[r.id]?.totalTWh ?? 0), 0);
       // Build a legend row per fuel member.
       const fuelRows = currentGroup
         .map((r) => {
@@ -394,10 +407,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
           </div>
         </div>
         <div class="region-tooltip-stats">
-          ${wasteStats(currentGroup, nowGW, peakGW, totalTWh)}
-          ${generationStats(currentGroup, { live: !currentGroup.some((r) => showsWastePillar(regionData[r.id])) })}
+          ${wasteStats(currentGroup)}
+          ${generationStats(currentGroup)}
         </div>
-        <canvas class="region-tooltip-sparkline" width="240" height="48" aria-label="24-hour curtailment profile"></canvas>
+        ${wasteCurve(currentGroup)}
         ${wasteCaption(regionData[rep.id])}
         <div class="region-tooltip-footer">
           ${rep.sourceUrl ? `<a href="${text(rep.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(rep.source)}</a>` : `<span>${text(rep.source)}</span>`}
@@ -408,9 +421,6 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     } else {
       const region = currentGroup[0];
       const data = regionData[region.id];
-      const nowGW = data ? regionGWAtHour(data, clock.hour, mode) : 0;
-      const peakGW = data?.peakGW ?? 0;
-      const totalTWh = data?.totalTWh ?? 0;
       const sourceNote = data?.sourceNote ?? "";
       const color = colorFor(region);
       const label = fuelLabel(region);
@@ -426,10 +436,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
           </div>
         </div>
         <div class="region-tooltip-stats">
-          ${wasteStats(currentGroup, nowGW, peakGW, totalTWh)}
-          ${generationStats(currentGroup, { live: !showsWastePillar(data) })}
+          ${wasteStats(currentGroup)}
+          ${generationStats(currentGroup)}
         </div>
-        <canvas class="region-tooltip-sparkline" width="240" height="48" aria-label="24-hour curtailment profile"></canvas>
+        ${wasteCurve(currentGroup)}
         ${wasteCaption(data)}
         <div class="region-tooltip-footer">
           ${region.sourceUrl ? `<a href="${text(region.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(region.source)}</a>` : `<span>${text(region.source)}</span>`}

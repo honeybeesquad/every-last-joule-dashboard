@@ -227,6 +227,12 @@ export interface RegionData {
    */
   generationBasis?: GenerationBasis;
   /**
+   * A country's yearly output of the region's fuel, for a grid whose output is
+   * not collected as a series. `generationProfile` is all zeros there, and those
+   * zeros are not a finding.
+   */
+  annualGeneration?: AnnualGeneration;
+  /**
    * Whether `profile` is TSO-published waste. See `WasteStatus`.
    * TSO-collected grids with unpublished waste keep `profile` as zeros and
    * must emit `generationProfile` — never copy generation into `profile`.
@@ -235,6 +241,13 @@ export interface RegionData {
    * `src/data/eia-vre-bas.json.ts`).
    */
   wasteStatus?: WasteStatus;
+}
+
+/** See `RegionData.annualGeneration`. */
+export interface AnnualGeneration {
+  twh: number;
+  /** The calendar year that the figure covers. */
+  year: number;
 }
 
 /** See `RegionData.generationBasis`. */

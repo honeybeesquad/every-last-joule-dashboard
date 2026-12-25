@@ -19,6 +19,7 @@
  */
 
 import { REGIONS } from "../../src/lib/regions.js";
+import { TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers.js";
 import type { Region } from "../../src/lib/types.js";
 import {
   deriveTier,
@@ -83,7 +84,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "china-jilin-solar": "solar",
   iceland: "hydro-seasonal",
   ukraine: "solar",
-  "ukraine-wind": "wind",
   "hawaii-oahu": "solar",
   "hawaii-maui": "solar",
   "hawaii-island": "solar",
@@ -94,8 +94,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "british-columbia": "hydro-seasonal",
   "atacama-hydro": "hydro-seasonal",
   colombia: "hydro-seasonal",
-  "colombia-wind": "wind",
-  "colombia-solar": "solar",
   egypt: "solar",
   ethiopia: "hydro-seasonal",
   "gansu-wind": "wind",
@@ -206,14 +204,12 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // profileKind "mixed" to retain the ±40% T3 envelope honestly.
   "costa-rica": "mixed",
   panama: "solar",
-  "guatemala-siepac": "solar",
   // Cuba's anchor reflects post-Hurricane-Ian grid stress (mixed-fuel
   // composite); flat profile, T3 envelope.
   cuba: "mixed",
   "dominican-republic": "mixed",
   "dominican-republic-wind": "wind",
   jamaica: "solar",
-  barbados: "solar",
   bolivia: "solar",
   ecuador: "mixed",
   "french-guiana": "mixed",
@@ -222,31 +218,15 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // collapse done inside `buildStaticRegion` (hydro→mixed for tier
   // resolution, since both produce a flat profile and route to T3-modelled).
   // See `src/data/statics.json.ts` for the canonical specs.
-  algeria: "solar",
-  angola: "solar",
-  benin: "solar",
-  botswana: "solar",
-  "burkina-faso": "solar",
-  "cabo-verde": "mixed",
   cameroon: "mixed",
   "congo-drc": "mixed",
-  "cote-divoire": "mixed",
-  eswatini: "mixed",
   gabon: "mixed",
-  ghana: "mixed",
   madagascar: "mixed",
   malawi: "mixed",
-  mauritania: "wind",
-  mauritius: "mixed",
   mozambique: "mixed",
-  nigeria: "mixed",
   rwanda: "mixed",
-  senegal: "mixed",
   tanzania: "mixed",
-  togo: "solar",
-  tunisia: "mixed",
   uganda: "mixed",
-  zambia: "hydro-seasonal",
   zimbabwe: "mixed",
   // Lithuania/Latvia/Malta reverted live→estimated 2026-05-11: ENTSO-E A75 produces
   // no usable curtailment rate for any of them. Production data flows via the
@@ -269,27 +249,14 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   azerbaijan: "mixed",
   uzbekistan: "solar",
   "sri-lanka": "mixed",
-  sudan: "solar",
-  venezuela: "wind",
-  laos: "solar",
   cambodia: "solar",
-  myanmar: "solar",
   // Phase 4-A completionist Tier A (2026-05-05): 17 new T3-static countries
   // sourced from IRENA RCS 2025. hydro → mixed per T3 routing.
-  afghanistan: "solar",
-  bahrain: "solar",
-  "belarus-wind": "wind",
   "belarus-solar": "solar",
-  brunei: "solar",
   haiti: "solar",
   kyrgyzstan: "mixed",
   lebanon: "solar",
-  libya: "solar",
-  mali: "solar",
-  niger: "solar",
-  "north-korea": "solar",
   singapore: "solar",
-  syria: "solar",
   tajikistan: "mixed",
   turkmenistan: "solar",
   yemen: "solar",
@@ -311,16 +278,11 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   liberia: "mixed",
   maldives: "solar",
   "papua-new-guinea": "mixed",
-  "solomon-islands": "solar",
   "sierra-leone": "mixed",
-  somalia: "solar",
-  "south-sudan": "solar",
   "sao-tome": "solar",
   seychelles: "solar",
   chad: "solar",
   "east-timor": "solar",
-  vanuatu: "solar",
-  samoa: "solar",
   // Phase 4-C completionist Tier C (2026-05-05): 19 new T3-static
   // microstates/small-island states from IRENA RCS 2025.
   // Small hydro grids (andorra, liechtenstein, belize) use "mixed" profileKind
@@ -330,19 +292,14 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   monaco: "solar",
   "san-marino": "solar",
   "antigua-and-barbuda": "solar",
-  bahamas: "solar",
   belize: "mixed",
   dominica: "solar",
   grenada: "solar",
-  "st-kitts-and-nevis": "solar",
-  "st-lucia": "solar",
   "st-vincent": "solar",
-  kiribati: "solar",
   "marshall-islands": "solar",
   micronesia: "solar",
   nauru: "solar",
   palau: "solar",
-  tonga: "solar",
   tuvalu: "solar",
   // Peru per-plant (2026-06-20): COES SINAC per-plant generation × 2% national
   // curtailment calibration (T3-modelled). Real generation shape from a
@@ -412,8 +369,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "montenegro-solar": "solar",
   "kosovo-wind": "wind",
   "kosovo-solar": "solar",
-  kauai: "solar",
-  "alaska-railbelt": "mixed",
   "puerto-rico-wind": "wind",
   "puerto-rico-solar": "solar",
   // NESO solar generation; waste unpublished (gb-solar.json.ts).
@@ -424,36 +379,17 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "canary-islands-wind": "wind",
   "canary-islands-solar": "solar",
   "balearic-islands-solar": "solar",
-  guam: "solar",
-  "us-virgin-islands": "solar",
-  "american-samoa": "solar",
-  "northern-mariana-islands": "solar",
-  "new-brunswick": "mixed",
-  saskatchewan: "wind",
-  iran: "solar",
-  mongolia: "wind",
-  "nova-scotia": "wind",
-  "prince-edward-island": "wind",
-  "newfoundland-labrador": "hydro-seasonal",
   yukon: "hydro-seasonal",
-  "northwest-territories": "hydro-seasonal",
-  nunavut: "mixed",
-  greenland: "hydro-seasonal",
-  "hong-kong-clp": "solar",
-  "hong-kong-hke": "solar",
-  macau: "solar",
-  "malaysia-sarawak": "hydro-seasonal",
-  "malaysia-sabah": "solar",
   reunion: "mixed",
   martinique: "mixed",
   guadeloupe: "mixed",
   corsica: "mixed",
-  "new-caledonia": "solar",
-  "french-polynesia": "solar",
-  "wallis-and-futuna": "solar",
-  qatar: "solar",
-  kuwait: "solar",
   "india-grid-india": "solar",
+  // Salto Grande's spill, half each (statics.json.ts).
+  "uruguay-hydro": "mixed",
+  "argentina-hydro": "mixed",
+  // Grids without a waste figure.
+  ...Object.fromEntries(TSO_GRID_MARKERS.map((marker) => [marker.id, marker.profileKind])),
 };
 
 export interface ResolvedRegion {

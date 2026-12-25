@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mountRegionTooltip } from "../src/components/region-tooltip.js";
+import { UNKNOWN_TIME } from "../src/lib/freshness.js";
+
+// A card shows what a grid loses, what it makes, or both. Until December 2026
+// the card of a grid without a waste figure read "Gen now 0.00 GW", because the
+// live update wrote its waste into the cell for its output.
+
+type Row = Record<string, unknown>;
+const FLAT = (gw: number) => Array(24).fill(gw);
+const waste: Row = { profile: FLAT(1), peakGW: 1.5, totalTWh: 0.72 };
+const none: Row = { profile: FLAT(0), peakGW: 0, totalTWh: 0, wasteStatus: "unpublished" };
+const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
+const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
+
+function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind") {
+  const regions = rows.map((_, i) => ({
+    id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
+    tier: "live", source: "A source", sourceUrl: "https://example.test/",
+  }));
+  const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
+  const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
+  const tooltip = mountRegionTooltip({ clock, regionData, getMode: () => "avg30d", regions });
+  tooltip.show(regions.length > 1 ? regions : regions[0], { clientX: 10, clientY: 10 });
+  return document.querySelector<HTMLElement>(".region-tooltip")!;
+}
+
+const stats = (card: HTMLElement) => Object.fromEntries(
+  [...card.querySelectorAll(".region-tooltip-stat")].map((s) => [...s.children].map((c) => c.textContent)),
+);
+
+beforeEach(() => {
+  // jsdom has no 2d context. What the curve looks like is not tested here.
+  const context = new Proxy({}, { get: () => () => ({ addColorStop() {} }) });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as RenderingContext);
+  // The card updates its figures in the frame after it opens: run that at once.
+  vi.stubGlobal("requestAnimationFrame", (run: () => void) => { run(); return 0; });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+});
+
+describe("the figures on a region's card", () => {
+  it("has both the waste and the output of a grid that publishes them", () => {
+    expect(stats(setup([{ ...waste, ...output }]))).toEqual({
+      "Waste now": "1.00 GW", "24h peak": "1.50 GW", "30d waste": "0.72 TWh", "Gen now": "4.00 GW", "Gen 30d": "2.88 TWh",
+    });
+  });
+
+  it("has the output, not zero, of a grid without a waste figure", () => {
+    const card = setup([{ ...none, ...output }]);
+    expect(stats(card)).toEqual({ "Gen now": "4.00 GW", "Gen 30d": "2.88 TWh" });
+    expect(card.textContent).toContain("No curtailment or spill figure collected. Missing ≠ zero.");
+  });
+
+  it("draws no waste curve for a grid without a waste figure", () => {
+    expect(setup([{ ...none, ...output }]).querySelector("canvas")).toBeNull();
+    document.body.innerHTML = "";
+    expect(setup([waste]).querySelector("canvas")).not.toBeNull();
+  });
+
+  it("dates the output of a grid without a waste figure, and warns when its feed fails", () => {
+    const badge = (row: Row) => {
+      document.body.innerHTML = "";
+      return setup([row]).querySelector("[class^=region-tooltip-freshness]")?.textContent;
+    };
+    expect(badge({ ...none, ...output })).toBe("◆ output to 2026-12-24");
+    expect(badge({ ...none, ...output, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
+    // Its feed failed and there is no earlier copy: not "20812d ago".
+    expect(badge({ ...none, ...noOutput, sourceStatus: "degraded", lastUpdated: UNKNOWN_TIME, lastSuccessAt: UNKNOWN_TIME })).toBe("⚠ degraded");
+    // A marker has neither a feed nor a model, so there is nothing to date.
+    expect(badge({ ...none, ...noOutput, sourceStatus: "cached" })).toBeUndefined();
+    expect(badge(waste)).toMatch(/^● live · /);
+  });
+
+  it("has the country's yearly output where only that is known", () => {
+    expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 237.04, year: 2024 } }]))).toEqual({ "Gen 2024": "237.0 TWh" });
+    document.body.innerHTML = "";
+    expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
+  });
+
+  it("calls geothermal by its name, although it is drawn as hydro", () => {
+    const card = setup([{ ...none, ...noOutput, annualGeneration: { twh: 17.52, year: 2024 } }], { hour: 9 }, "geo");
+    expect(card.textContent).toContain("Geothermal");
+    expect(card.textContent).not.toContain("Hydro");
+  });
+
+  it("has no figure at all where nothing is collected", () => {
+    expect(stats(setup([{ ...none, ...noOutput }]))).toEqual({});
+  });
+
+  it("keeps each figure in its own cell as the clock moves", () => {
+    const tick: { hour: number; run?: () => void } = { hour: 0 };
+    const ramp = Array.from({ length: 24 }, (_, h) => h);
+    const card = setup([{ ...waste, profile: ramp, ...output, generationProfile: ramp.map((h) => 10 * h) }], tick);
+    tick.hour = 6;
+    tick.run!();
+    expect(stats(card)).toMatchObject({ "Waste now": "6.00 GW", "Gen now": "60.00 GW" });
+  });
+
+  it("adds up the regions of a shared card", () => {
+    const card = setup([{ ...waste, ...output }, { ...waste, ...output }]);
+    expect(stats(card)).toMatchObject({ "Waste now": "2.00 GW", "30d waste": "1.44 TWh", "Gen now": "8.00 GW", "Gen 30d": "5.76 TWh" });
+  });
+});

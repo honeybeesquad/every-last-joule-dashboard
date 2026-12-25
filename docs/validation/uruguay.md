@@ -1,6 +1,6 @@
 # Validation — Uruguay (`uruguay`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -26,16 +26,18 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** ADME 2024 hourly renewable operating restrictions ~0.108 TWh
+- **TSO annual curtailment (latest published):** 0.407 TWh of wind and solar in 2024 and 0.204 TWh in 2025, the sum of ADME's hourly workbook
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used
 
 ## Discrepancy analysis
 
-The prior T3 assumption of ~0.4-0.5 TWh/yr is not supported by the ADME hourly restriction workbook. Direct ADME rows resolve the annual-anchor conflict toward ~0.1 TWh for 2024 and near-zero 2025 restrictions.
+ADME's hourly workbook adds up to 0.407 TWh of wind and solar cut in 2024 and 0.204 TWh in 2025. The sums are in [`docs/research/2026-05-08-uruguay-adme-annual-floor.md`](../research/2026-05-08-uruguay-adme-annual-floor.md), and `scripts/research/uruguay-adme-annual-floor.ts` makes them.
 
-2026-05-08 recheck: `scripts/research/uruguay-adme-annual-floor.ts` reproduced the annual workbook pull but obtained higher raw sums (0.407454 TWh for 2024 and 0.203744 TWh for 2025) when summing all matched renewable restriction columns. These values are preserved as research-only in `docs/research/2026-05-08-uruguay-adme-annual-floor.*` and are not production floor rows. The blocker is the unresolved source-definition conflict: the workbook column key and active-restriction denominator must be reconciled against the earlier ~0.108 TWh note before Uruguay can be published in `data/source-verified-floor/`.
+- **Other counts agree.** Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) for 2024 has 40.5 ktoe of wind and 1.5 of solar that were not used, 0.49 TWh. A [university monitor](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7858/Monitor-Junio-2026.pdf) has 14.4 GWh for June 2026. The row had 13.2 GWh for September 2026 and 25.4 for October.
+- **Corrected on 2026-12-25.** This page gave about 0.108 TWh for 2024 and almost nothing for 2025. Nothing in the repository reproduces those figures, and the workbook and the balance both contradict them, so they were dropped.
+- **Still open.** The rows stay out of the measured floor (`data/source-verified-floor/`) until someone confirms that the workbook's columns hold energy cut. The balance makes that likely.
 
 ## Known limitations
 

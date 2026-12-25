@@ -1,6 +1,7 @@
 import { relayFreshness } from "./freshness.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
-import type { CurtailmentPoint, GenerationBasis, RegionData, WasteStatus } from "./types.js";
+import { qualityBucket, type PageQuality } from "./region-quality.js";
+import type { CurtailmentPoint, GenerationBasis, Region, RegionData, WasteStatus } from "./types.js";
 import { applyUncertainty, type TierInputs } from "./uncertainty.js";
 
 export const WASTE_STATUS_VALUES = ["measured", "measured-zero", "unpublished"] as const;
@@ -46,6 +47,23 @@ export function countPublishedWasteRegions(
   regionIds: readonly { id: string }[],
 ): number {
   return regionIds.reduce((n, r) => n + (showsWastePillar(regionData[r.id]) ? 1 : 0), 0);
+}
+
+/**
+ * How many regions have each data quality. The three with a figure add up to
+ * countPublishedWasteRegions(), so one page never gives two totals. A region
+ * whose data file did not load is left out: it is not one without a figure.
+ */
+export function countByQuality(
+  regionData: Record<string, RegionData | null | undefined>,
+  regions: readonly Region[],
+): Record<PageQuality, number> {
+  const counts = { measured: 0, anchored: 0, estimated: 0, none: 0 };
+  for (const region of regions) {
+    const data = regionData[region.id];
+    if (data) counts[showsWastePillar(data) ? qualityBucket(region) : "none"] += 1;
+  }
+  return counts;
 }
 
 /**

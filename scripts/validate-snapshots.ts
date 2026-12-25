@@ -46,6 +46,7 @@ interface PerRegion {
   generationProfile?: unknown;
   generationTotalTWh?: unknown;
   generationBasis?: unknown;
+  annualGeneration?: unknown;
 }
 
 // Required matches dataset/schema/region-snapshot.schema.json which in
@@ -173,6 +174,18 @@ function validate(obj: unknown, ctx: string): string[] {
       if (!genOk) {
         errs.push("wasteStatus unpublished requires generationProfile of length 24 (TSO-collected claim)");
       }
+    }
+  }
+
+  // annualGeneration is optional. It stands in for an output series, so it goes
+  // only with a record that has none.
+  if ("annualGeneration" in r && r.annualGeneration !== undefined) {
+    const { twh, year } = (r.annualGeneration ?? {}) as { twh?: unknown; year?: unknown };
+    if (!isNonNegNumber(twh) || twh === 0 || !Number.isInteger(year)) {
+      errs.push(`annualGeneration = ${JSON.stringify(r.annualGeneration)} is not { twh > 0, year }`);
+    }
+    if (r.wasteStatus !== "unpublished" || r.generationTotalTWh !== 0) {
+      errs.push("annualGeneration on a record that has a waste figure or an output series");
     }
   }
 

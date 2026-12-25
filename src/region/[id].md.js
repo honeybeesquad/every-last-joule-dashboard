@@ -28,8 +28,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { markerOutput } from "../lib/national-generation.ts";
 import { REGIONS } from "../lib/regions.ts";
-import { qualityBucket } from "../lib/region-quality.ts";
 import { deriveTier, TIER_LABEL } from "../lib/uncertainty.ts";
 import {
   GITHUB_BLOB_BASE,
@@ -41,17 +41,18 @@ import {
 } from "../lib/region-docs.ts";
 import {
   KIND_LABEL,
-  MARKER_PROVENANCE_GLOSS,
-  MARKER_TIER_GLOSS,
-  MARKER_UNCERTAINTY_GLOSS,
   PROVENANCE_GLOSS,
   PROVENANCE_LABEL,
   QUALITY_LABEL,
   TIER_GLOSS,
+  UNPUBLISHED_PROVENANCE_GLOSS,
+  UNPUBLISHED_TIER_GLOSS,
+  UNPUBLISHED_UNCERTAINTY_GLOSS,
+  pageQuality,
   uncertaintyBandCaveat,
   uncertaintyBandPercent,
 } from "../lib/region-labels.ts";
-import { TSO_GRID_MARKER_IDS } from "../lib/tso-grid-markers.ts";
+import { TSO_GRID_MARKERS } from "../lib/tso-grid-markers.ts";
 
 // Resolve the docs directory from this module's own location rather than the
 // process cwd, so the loader is indifferent to where Framework is invoked.
@@ -82,14 +83,16 @@ const { body } = parseValidationDoc(readFileSync(docPath, "utf8"));
 // The doc's own sections nest under this page's "Validation record" H2.
 const docBody = demoteHeadings(rewriteDocLinks(body));
 
-const bucket = qualityBucket(region);
+const bucket = pageQuality(region);
 const confidenceTier = deriveTier({ regionTier: region.tier });
 const provenance = region.sourceProvenance ?? "modelled-fallback";
 const band = uncertaintyBandPercent(region.tier);
 const bandCaveat = uncertaintyBandCaveat(region.tier);
-// A grid marker serves no waste figure, so the tier's modelling gloss and
-// envelope would describe something that does not exist.
-const isMarker = TSO_GRID_MARKER_IDS.has(region.id);
+// Without a waste figure, the tier's modelling gloss and envelope would
+// describe something that does not exist.
+const unpublished = bucket === "none";
+const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
+const output = marker && markerOutput(marker, region);
 
 const lat = `${Math.abs(region.lat).toFixed(2)}° ${region.lat >= 0 ? "N" : "S"}`;
 const lon = `${Math.abs(region.lon).toFixed(2)}° ${region.lon >= 0 ? "E" : "W"}`;
@@ -104,6 +107,7 @@ const facts = [
   fact("Country", escapeHtml(region.country)),
   fact("Waste modality", escapeHtml(KIND_LABEL[region.kind] ?? region.kind)),
   fact("Coordinates", `${escapeHtml(lat)}, ${escapeHtml(lon)}`),
+  ...(output ? [fact(`National ${KIND_LABEL[region.kind].toLowerCase()} output in ${output.year}`, escapeHtml(`${output.twh} TWh`))] : []),
 ].join("\n  ");
 
 const out = `---
@@ -140,15 +144,15 @@ pager: false
 <dl class="region-provenance-grid">
   <div class="region-provenance-row">
     <dt>Tier</dt>
-    <dd><code>${escapeHtml(region.tier)}</code> · ${escapeHtml(confidenceTier)}${isMarker ? `<p>${escapeHtml(MARKER_TIER_GLOSS)}</p>` : `<p>${escapeHtml(TIER_GLOSS[region.tier])}</p><p class="region-provenance-note">${escapeHtml(TIER_LABEL[confidenceTier])}</p>`}</dd>
+    <dd><code>${escapeHtml(region.tier)}</code> · ${escapeHtml(confidenceTier)}${unpublished ? `<p>${escapeHtml(UNPUBLISHED_TIER_GLOSS)}</p>` : `<p>${escapeHtml(TIER_GLOSS[region.tier])}</p><p class="region-provenance-note">${escapeHtml(TIER_LABEL[confidenceTier])}</p>`}</dd>
   </div>
   <div class="region-provenance-row">
     <dt>Uncertainty</dt>
-    <dd>${isMarker ? `<strong>None</strong><p>${escapeHtml(MARKER_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>Published envelope for this tier. See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
+    <dd>${unpublished ? `<strong>None</strong><p>${escapeHtml(UNPUBLISHED_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>Published envelope for this tier. See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
   </div>
   <div class="region-provenance-row">
     <dt>Source provenance</dt>
-    <dd><code>${escapeHtml(provenance)}</code> · ${escapeHtml(PROVENANCE_LABEL[provenance])}<p>${escapeHtml(isMarker ? MARKER_PROVENANCE_GLOSS : PROVENANCE_GLOSS[provenance])}</p></dd>
+    <dd><code>${escapeHtml(provenance)}</code> · ${escapeHtml(PROVENANCE_LABEL[provenance])}<p>${escapeHtml(unpublished ? UNPUBLISHED_PROVENANCE_GLOSS : PROVENANCE_GLOSS[provenance])}</p></dd>
   </div>
   <div class="region-provenance-row">
     <dt>Source</dt>

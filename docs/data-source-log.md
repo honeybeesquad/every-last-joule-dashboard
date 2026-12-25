@@ -642,7 +642,7 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Window: loader fetches the latest complete month and emits the latest 30 complete days from the workbook.
 - Method: parse the hourly "Restricciones Operativas" XLSX, match renewable plant columns against `info_consignas.php` plus a fallback renewable plant registry, and sum hourly MWh directly.
 - Calibration rationale: no rate calibration is applied; ADME workbook values are already hourly MWh of energy not supplied from operating restrictions.
-- Cross-check: Jan-Dec 2024 sums to ~0.108 TWh; Jan-Dec 2025 sums to ~0.0055 TWh. This resolves the prior 0.4-0.5 TWh modelled assumption downward.
+- Cross-check: the workbook adds up to 0.407 TWh for 2024 and 0.204 for 2025 (`docs/research/2026-05-08-uruguay-adme-annual-floor.md`). Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) has 0.49 TWh of wind and solar that were not used in 2024. Until 2026-12-25 this line had ~0.108 and ~0.0055 TWh, which nothing in the repository reproduces.
 - Quirk: source is measured TSO data but monthly-fresh, not real-time; if the workbook or plant matching fails, `withFallback` serves the last-good snapshot.
 
 ---
@@ -823,7 +823,8 @@ remains research-only pending QA).
 **Uruguay stays out of the floor.** `scripts/research/uruguay-adme-annual-floor.ts` sums the ADME
 `ro_excel.php` workbook's renewable plant columns to 0.407 TWh (2024) / 0.204 TWh (2025), while the
 dashboard loader reads the same workbook family as zero for 2026-07 (STATUS 2026-09-05). Column semantics
-are unreconciled; rows are marked `production_ready=no`.
+are unreconciled; rows are marked `production_ready=no`. Since then the country's energy balance has turned up
+0.49 TWh of wind and solar not used in 2024, which supports the sums (see `docs/validation/uruguay.md`).
 
 ---
 
@@ -1076,3 +1077,65 @@ produced less what the grid took, and that the workbook is updated every quarter
 ARERA's [report 301/2026](https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf), p. 18, has the run-of-river output that the grid operator (Terna) turned down: 52 GWh in 2025 and 33 in 2024. Of
 the 52, 48 were for more generation than the grid could absorb, and 50 were in the North zone. It gives no months. The same page has about 640 GWh of
 wind and 162 GWh of solar for 2025, against 347.5 and 7.5 in 2024. The 14 wind and solar rows for Italy, 74.8 GWh per 30 days, fit the 802 GWh of 2025.
+
+---
+
+## Salto Grande — the dam commission's yearly reports (used)
+
+**Used for:** `uruguay-hydro` and `argentina-hydro`, in `src/data/statics.json.ts`.
+
+The dam on the Uruguay river belongs to Argentina and Uruguay in equal parts. The commission that runs it (Comisión Técnica Mixta, CTM) reports the
+energy that its turbines could have made from the water that it spilled (*energía turbinable vertida*), which leaves out the water that they could not
+have taken.
+
+| Year | GWh | Report |
+|---|---:|---|
+| 2017 | 437 | [2017](https://saltogrande.org/pdf/Memoria%20Gestion%20Anual%202017%20SG.PDF): 437,167 MWh, most of it from March to May |
+| 2019 | 132 | [2019](https://saltogrande.org/pdf/Memoria_Gestion_2019.pdf) |
+| 2020 | 7 | [2020](https://saltogrande.org/pdf/Memoria_Gestion_2020.pdf) |
+| 2022 | about 230 | [2022](https://www.saltogrande.org/pdf/Memoria_Gestion_2022.pdf), p. 36 |
+| 2024 | about 1,200 | [2024](https://saltogrande.org/memoria_gestion/2024/Memoria_Gestion_2024.pdf), p. 38 |
+
+- **Mean:** 401 GWh, so 200.6 GWh a year for each country. It is spread evenly over the year, because only the report of 2017 has months.
+- **Missing:** the reports of 2018 and 2023 did not load on 2026-12-25, and none was found for 2021 and 2025.
+- **To update:** add the new report's year to the mean. They come out in the year after.
+- **Not used:** the hydro energy that Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance)
+  counts as "not used", 380 ktoe in 2024 (4.4 TWh). It does not say how that is counted, and it probably includes water that no turbine could have
+  taken. The Latin American energy organisation's [report of June 2025](https://www.olacde.org/wp-content/uploads/2025/06/Vertimientos-de-energia-renovable-OLADE_Jun20.pdf)
+  repeats the balance's total for the country, 4,906 GWh with wind and solar.
+
+---
+
+## Yearly output of whole fleets (used)
+
+**Used for:** the markers in `src/lib/tso-grid-markers.ts`, which show a country's yearly output next to "waste unpublished".
+
+- **Table:** `data/national-generation.json`, from [Our World in Data](https://ourworldindata.org/grapher/electricity-prod-source-stacked) (Ember and the Energy Institute), fetched on
+  2026-09-29. Its latest figures are for 2024. It has no geothermal column, so those fleets take "other renewables", which for these countries is geothermal.
+- **Japan's geothermal, 3.9 TWh:** the table stops in 1999 for it. The figure is the [ministry's](https://www.meti.go.jp/press/2026/04/20260414001/20260414001-1.pdf) for the year to March 2025.
+- **Mexico's geothermal, 3.5 TWh in 2024:** from [IEA Geothermal](https://www.iea-gia.org/our-members/mexico), for the same reason.
+- **Which fleets have a marker:** every solar, wind, hydro or geothermal fleet of 1 TWh a year or more, with a figure from 2020 or later, in a
+  country that has no other row of that kind. `tests/data/national-fleets.test.ts` checks it.
+
+---
+
+## Hydro fleets: where a spill figure was looked for
+
+Looked for in December 2026, for countries whose hydro has a marker without a waste figure. Nothing below has a volume or a rate of usable water
+spilled. The pages of these countries in `docs/validation/` point here.
+
+**Reports read**
+
+- **United States:** the Bonneville Power Administration's 2026 White Book, and the Northwest Power Council's report 2026-2. The spill for fish on the Columbia
+  and the Snake is a legal duty, so it would not count as waste.
+- **India:** the Central Electricity Authority's Review Book for 2024-25, its first 100,000 characters.
+- **France:** the grid operator's (RTE) report on the first half of 2026.
+- **Sweden:** Svenska kraftnät's hydro report for 2026.
+- **Panama:** the regulator's [statistics for 2025](https://asep.gob.pa/wp-content/uploads/electricidad/estadisticas/2025/segundo_semestre/oferta.pdf).
+- **Albania:** the regulator's [report for 2025](https://mail.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf), its first 100,000 characters of about 120,000.
+- **Costa Rica,** which has a row for its hydro: the operator's [report for 2025](https://apps.grupoice.com/CenceWeb/documentos/3/3008/28/Informe%20Anual%202025.pdf).
+
+**Web searches without a usable result:** Angola, Australia (Tasmania), Austria, Bolivia, Finland, Guatemala, Japan, Mexico, Pakistan, Portugal,
+Switzerland, Türkiye, Ukraine and Vietnam.
+
+**Not looked for yet:** all the others, among them Ecuador, El Salvador, Ghana, Honduras, Kazakhstan, Nigeria and South Korea.

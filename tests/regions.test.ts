@@ -139,7 +139,10 @@ describe("regions", () => {
     // 2026-12-25: Germany's distribution grids, wind and solar. 558 + 2 = 560.
     // The same day: ontario-hydro, kenya-wind and italy-hydro, on published
     // volumes. 560 + 3 = 563.
-    expect(REGIONS.length).toBe(563);
+    // The same day: every national fleet of 1 TWh a year or more that had no row,
+    // 84 as markers with the yearly output, and Uruguay's and Argentina's hydro
+    // on Salto Grande's spill. 563 + 86 = 649.
+    expect(REGIONS.length).toBe(649);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -384,7 +387,8 @@ describe("regions", () => {
     // The same day: GB solar live → estimated, waste unpublished. 333 + 2 = 335.
     // 2026-12-25: ontario-hydro, kenya-wind and italy-hydro added, Alberta's two rows
     // live → estimated, cyprus estimated → live. 335 + 3 + 2 − 1 = 339.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(339);
+    // The same day: the 86 rows for national fleets without one. 339 + 86 = 425.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(425);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {
