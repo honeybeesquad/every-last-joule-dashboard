@@ -87,9 +87,9 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
   },
   "no-generation": {
     label: "n/a — no generation feed",
-    reason:
-      "Curtailment is measured here, but the source publishes no generation series for the " +
-      "same window, so there is no honest denominator.",
+    // Not "curtailment is measured": rows with an assumed rate get this text too,
+    // when their loader does not say what the output was.
+    reason: "This row has no generation series for the same window, so there is no honest denominator.",
   },
 };
 
@@ -141,7 +141,8 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
   // "measured-independent" that still failed the arithmetic above (zero or
   // missing denominator, e.g. a last-good snapshot predating the generation
   // columns) reads as a missing feed, which is what it is.
-  if (region.tier === "estimated") return describe("modelled");
+  // `annualWasteTWh` marks an estimate that is spread over the window, in any tier.
+  if (region.tier === "estimated" || data?.annualWasteTWh !== undefined) return describe("modelled");
   return describe("no-generation");
 }
 

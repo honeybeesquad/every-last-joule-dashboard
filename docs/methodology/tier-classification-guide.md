@@ -112,7 +112,9 @@ These are the canonical definitions. Any classification decision must satisfy th
 - A neighbour zone's rate used as a proxy (→ T1c)
 - A rate calculated from the data itself without a named published source
 
-**A split can also be in time.** Germany's cuts for the distribution grids (regulator, by the quarter) and France's cuts at negative prices (RTE, by the half-year) are published as one volume, and a rule spreads it over the hours. The volume has a source and the hours are a model, so these rows are T1b even where, as in France, the feed and the volume are from the same operator.
+**A split can also be in time.** Germany's cuts for the distribution grids (regulator, by the quarter), France's cuts at negative prices (RTE, by the half-year) and the Netherlands' at prices of zero or below (Energieopwek.nl, by the quarter; the government's solar monitor quotes its count for the year) are published as one volume, and a rule spreads it over the hours. The volume has a source and the hours are a model, so these rows are T1b even where, as in France, the feed and the volume are from the same operator.
+
+**A share from ACER counts as domestic.** ACER, the agency of the EU's energy regulators, publishes the share of each country's renewable output that was curtailed in a year, from what the national regulators and ENTSO-E report. Wind and solar in Finland, Romania, Croatia and Austria and the wind of Norway's zones are ENTSO-E's output × that share. The share is the country's, and the row is one fuel or one zone of it, which is item 3 above.
 
 **Envelope:** ±50% of peakGW.
 
@@ -134,6 +136,8 @@ These are the canonical definitions. Any classification decision must satisfy th
 
 **Envelope:** ±35.5% of peakGW.
 
+**No region is in this tier since 2026-12-25.** Switzerland was the only one. It borrowed the Czech rate, which had no source either, and is now T2 on a published volume.
+
 ---
 
 ### T2-annual-calibrated
@@ -142,7 +146,7 @@ These are the canonical definitions. Any classification decision must satisfy th
 
 **What this requires (ALL must be satisfied):**
 1. An explicit, named, dated document that states an annual curtailment total for a specific region — **or** an externally published curtailment *rate* for that region, applied to a live generation feed
-2. The document is from one of: TSO annual report, Ember country report, IEA WEO, ACER decision, a regulator's or load-despatch centre's periodic curtailment register, a utility IRP or peer-reviewed/agency literature anchor, or equivalent authoritative source
+2. The document is from one of: TSO annual report, Ember country report, IEA WEO, ACER decision, a regulator's or load-despatch centre's periodic curtailment register, a utility IRP or peer-reviewed/agency literature anchor, or equivalent authoritative source. An association's or a firm's count of lost energy is accepted where no operator or agency publishes one, and the row then has a band of ±50%
 3. The annual figure (or rate) is a measured or independently estimated value — not a capacity-based calculation (installed capacity × capacity factor × curtailment rate)
 
 **What this does NOT accept:**
@@ -151,19 +155,19 @@ These are the canonical definitions. Any classification decision must satisfy th
 - An invented figure with no published source
 - A vague citation like "IRENA 2024" without a specific document URL or page reference
 
-**Four mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 23 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
+**Four mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 15 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
 
-- **Annual-anchored flat base — 4 regions.** Russia Murmansk wind, India Maharashtra, India Gujarat, and India Rajasthan. These are the regions carrying `profileKind: "flat"` in `STATIC_PROFILE_KIND`: a published total with no intraday shape claimed (Maharashtra: measured MSLDC monthly totals; Gujarat: measured NLDC REMC daily MU; Rajasthan: RRVPNL PDF event energy over Jan–May 2026, not annualised). Austria APG left this list when generation moved onto unpublished ENTSO A75, and four Chinese provincial hydro regions (Hunan, Hubei, Guizhou, Chongqing) left it on 2026-12-25, because the bulletin that they cited does not have their volumes.
-- **EIA-930 second-tier US balancing authorities — 16 regions.** Southern Company, PacifiCorp West, PacifiCorp East, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power and Tucson Electric Power, wind and solar each, all built on `src/lib/eia-iso.ts`. Their hourly shape is a **live** EIA-930 per-fuel generation feed; only the magnitude is externally anchored. They carry no `STATIC_PROFILE_KIND` entry, because nothing about their shape is modelled.
-- **Germany's cuts at negative prices — 2 regions.** `germany-negative-prices-wind` and `germany-negative-prices-solar`. The volume is a study's estimate for January to October 2026. It is spread over the hours with a negative day-ahead price, by the output in them, and both of these are live. No operator or agency counts these cuts, which is why the rows are not T1b.
+- **Annual-anchored flat base — 3 regions.** India Maharashtra, India Gujarat, and India Rajasthan. They carry `profileKind: "flat"` in `STATIC_PROFILE_KIND`: a published total with no intraday shape claimed (Maharashtra: measured MSLDC monthly totals; Gujarat: measured NLDC REMC daily MU; Rajasthan: RRVPNL PDF event energy over Jan–May 2026, not annualised). Austria APG left this list when generation moved onto unpublished ENTSO A75, and four Chinese provincial hydro regions (Hunan, Hubei, Guizhou, Chongqing) left it on 2026-12-25, because the bulletin that they cited does not have their volumes. Russia's Murmansk wind left it on the same day: its total was worked out from two limits in MW, which no document gives as energy.
+- **Live output × an external rate — 2 regions.** Portugal's wind and solar: ENTSO-E's output × 0.5%, from the monthly counts of the renewables association APREN.
+- **Plants that stop at low prices — 9 regions.** `germany-negative-prices-wind` and `-solar`, `spain-low-prices-wind` and `-solar`, `belgium-wind` and `-solar`, `finland-low-prices-wind`, `switzerland` and `hungary-solar`. The volume is a study's, an association's or a firm's count for a half-year or a year. It is spread over the hours with a day-ahead price below zero (Germany) or of zero or below (the others), and the prices are live. No count by an operator or an agency was found, which is why the rows are not T1b.
 - **New Zealand's hydro spill — 1 region.** `new-zealand-hydro`. A consultancy's weekly report has the water spilled on four rivers and the output of the stations on them. The energy comes from the MW per cumec in a university's paper. The volumes are current, but no operator publishes them, and the hours within a week are flat.
 
-What puts those sixteen in T2 rather than T1a is the provenance of the *rate*, not the shape: the rate is a literature/IRP anchor rather than a number the balancing authority itself published, which is `docs/methodology/live-data-paths.md` Path B failing Test 2 ("the rate has a TSO-published numerator"). Each region's `docs/validation/<id>.md` states this in its Known limitations section.
+**Sixteen US rows left this tier on 2026-12-25.** Wind and solar of Southern Company, PacifiCorp West, PacifiCorp East, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power and Tucson Electric Power were a live EIA-930 generation feed times a rate that this page called a "literature/IRP anchor". No document with those rates was found, so requirement 1 was never met. The rows show their output now, and their waste is `unpublished` (T3). A live feed times a rate stays a valid T2 mechanic, but only if the document that has the rate is named, with its page.
 
 **Critical distinction — T2 vs T3:**
 Both tiers pair an annual anchor with an hourly series, and neither is decided by `profileKind` — the `tier:` field in `src/lib/regions.ts` decides, and everything below is the review-time test for setting it. T2 requires that the magnitude come from a published curtailment total or rate **and** that the hourly series be either genuinely shapeless (a flat base, where flatness is the claim) or genuinely measured (a live generation feed). If the magnitude is a capacity-based back-calculation, or the hourly series is a typical-shape archetype standing in for data that does not exist, the region is T3.
 
-**Envelope:** ±20% of peakGW. Germany's two rows for cuts at negative prices have ±50%: the study's volume is a year's, and a month of these rows can be further off (`envelopeFraction` in `src/lib/uncertainty.ts`).
+**Envelope:** ±20% of peakGW. The nine rows for plants that stop at low prices and Portugal's two have ±50%: their volume is a half-year's or a year's, and a month can be further off (`envelopeFraction` in `src/lib/uncertainty.ts`).
 
 ---
 

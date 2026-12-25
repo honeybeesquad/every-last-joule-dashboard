@@ -1,0 +1,34 @@
+#!/usr/bin/env tsx
+/**
+ * The hours of a period with a day-ahead price of zero or below, for whole days in
+ * local time (the last date is not included). A published volume of cuts divided by
+ * them is the loss per hour in src/data/europe-low-prices.json.ts and
+ * src/data/belgium-low-prices.json.ts. For a country with a solar row there, the
+ * hours come weighted by the height of the sun too.
+ *
+ *   npx tsx scripts/calibration/low-price-hours.ts Spain 2025-01-01 2026-01-01
+ */
+
+import { ROWS } from "../../src/data/europe-low-prices.json.js";
+import { fetchEmberPrices } from "../../src/lib/ember-prices.js";
+import { sunShare } from "../../src/lib/typical-profiles.js";
+import { zonedDayStartMs } from "../../src/lib/zoned-days.js";
+
+const [country, from, to] = process.argv.slice(2);
+if (!country || !from || !to) {
+  console.error("usage: low-price-hours.ts <Ember's name of the country> <first day> <day after the last>");
+  process.exit(1);
+}
+
+// Finland's clock is an hour ahead of the others'.
+const timeZone = country === "Finland" ? "Europe/Helsinki" : "Europe/Paris";
+const [startMs, endMs] = [from, to].map((day) => zonedDayStartMs(day, timeZone));
+const price = (await fetchEmberPrices([country], startMs, endMs)).get(country)!;
+const low = [...price.keys()].filter((ms) => price.get(ms)! <= 0);
+console.log(`${country}, ${from} to ${to}: ${low.length} of ${price.size} hours had a price of zero or below`);
+
+const noonUtc = ROWS.find((row) => row.country === country && row.noonUtc !== undefined)?.noonUtc;
+if (noonUtc !== undefined) {
+  const sunHours = low.reduce((sum, ms) => sum + sunShare(new Date(ms).getUTCHours(), noonUtc), 0);
+  console.log(`weighted by the height of the sun: ${sunHours.toFixed(1)}`);
+}

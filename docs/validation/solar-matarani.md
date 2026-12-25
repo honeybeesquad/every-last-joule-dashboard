@@ -1,6 +1,6 @@
 # Validation — Matarani Solar (`solar-matarani`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,21 +8,22 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** PER
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** COES SINAC medidoresgeneracion per-plant generation × 2% national curtailment calibration
-- **Source URL:** [https://www.coes.org.pe/Portal/mediciones/medidoresgeneracion](https://www.coes.org.pe/Portal/mediciones/medidoresgeneracion)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** COES: the solar output by day of the company behind the plant. Waste unpublished: the operator COES only decides on claims for single events
+- **Source URL:** [https://www.coes.org.pe/Portal/portalinformacion/generacion](https://www.coes.org.pe/Portal/portalinformacion/generacion)
+- **Loader:** [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,22 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+<!-- BEGIN MANUAL -->
+Until 2026-12-25 the row multiplied the output by an assumed 2%, worked out from "about 0.8 TWh a year", a figure without a document. The output came from a file that ended on 1 August 2026: 18.2 GWh per 30 days, so 0.36 GWh of waste.
+
+The operator COES decides on claims for energy that a plant could not feed in (*energía dejada de inyectar*). Two were found: 71.63 MWh at Repartición, granted in February 2026, and 3.904 at Majes, in November 2025. No total was found. In April 2026 the president of COES said that cuts can happen in single places, for lack of lines, and are not a problem of the whole system ([Energiminas](https://energiminas.com/2026/04/17/peru-enfrentara-vertimiento-localizado-si-no-se-acelera-inversion-en-transmision/)). A survey of Latin America from 24 December 2026 has volumes for Brazil, Chile, the Dominican Republic and Argentina, and none for Peru ([Energía Estratégica](https://www.energiaestrategica.com/es/notes/el-mapa-del-curtailment-en-latam-brasil-22-dominicana-14-y-chile-preve-77-menos-en-diciembre)).
+<!-- END MANUAL -->
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
+- COES gives output by company, not by plant. We know of no other solar plant of GR CORTARRAMA SOCIEDAD ANONIMA CERRADA If it opens one, the row counts that too until `PLANTS` in the loader is changed.
+- COES gives solar output by the day. The hours follow the metered output of seven plants from 24 June to 31 July 2026, so a day in December is a little too short.
+- When COES lists no output under the company's name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or the plant stands still.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - Backfill archive: `data/historical/backfill/*_solar-matarani_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

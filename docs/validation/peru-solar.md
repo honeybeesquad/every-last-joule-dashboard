@@ -1,28 +1,29 @@
 # Validation — Peru Solar (`peru-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `peru-solar`
 - **Country:** PER
-- **Tier:** live-domestic-anchored
+- **Tier:** estimated
 - **Kind:** solar
-- **Source:** COES RER EDI reports + live daily solar generation by company × 2% curtailment calibration, without the plants shown on their own
-- **Source URL:** [https://www.coes.org.pe/Portal/PostOperacion/Informes/MagEnergiaDejadaInyectar](https://www.coes.org.pe/Portal/PostOperacion/Informes/MagEnergiaDejadaInyectar)
-- **Loader:** [`peru.json.ts`](../../src/data/peru.json.ts)
+- **Source:** COES: the country's solar output by day, without the seven plants that have rows of their own. Waste unpublished: the operator COES only decides on claims for single events. The former rate of 2% had no source
+- **Source URL:** [https://www.coes.org.pe/Portal/portalinformacion/generacion](https://www.coes.org.pe/Portal/portalinformacion/generacion)
+- **Loader:** [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,21 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_No backfill and no continuous dispatch-down telemetry. Region now uses the official COES EDI reports as the direct curtailment evidence/anchor and the COES generation dashboard only for the live daily solar magnitude._
+<!-- BEGIN MANUAL -->
+Until 2026-12-25 the row multiplied the output by an assumed 2% and was labelled live (T1b). That gave 0.80 GWh in the 30 days to 24 December 2026, from an output of 40 GWh. The rate was worked out from "about 0.8 TWh a year", a figure without a document.
+
+The operator COES decides on claims for energy that a plant could not feed in (*energía dejada de inyectar*). Two were found: 71.63 MWh at Repartición, granted in February 2026, and 3.904 at Majes, in November 2025. No total was found. In April 2026 the president of COES said that cuts can happen in single places, for lack of lines, and are not a problem of the whole system ([Energiminas](https://energiminas.com/2026/04/17/peru-enfrentara-vertimiento-localizado-si-no-se-acelera-inversion-en-transmision/)). A survey of Latin America from 24 December 2026 has volumes for Brazil, Chile, the Dominican Republic and Argentina, and none for Peru ([Energía Estratégica](https://www.energiaestrategica.com/es/notes/el-mapa-del-curtailment-en-latam-brasil-22-dominicana-14-y-chile-preve-77-menos-en-diciembre)).
+<!-- END MANUAL -->
 
 ## Known limitations
 
-The COES EDI source is published as monthly PDFs, so the live loader does not scrape those reports for an hourly series. It uses COES daily solar generation by company and distributes the calibrated curtailed MWh over a daylight-only southern Peru solar profile. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent daily solar totals; the 2% curtailment multiplier and EDI/report anchor remain the limiting assumptions. The plants with a region of their own are left out: COES gives each company's output for the same days, and the loader takes off the companies that own them. When one of those companies opens another plant, the list in the loader needs a look.
+- No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
+- COES gives solar output by the day. The hours follow the metered output of seven plants from 24 June to 31 July 2026, so a day in December is a little too short.
+- The seven plants with rows of their own are left out. When COES lists no output under one of their companies' name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or a plant stands still.
 
 ## Links
 
-- Loader source: [`peru.json.ts`](../../src/data/peru.json.ts)
+- Loader source: [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - Backfill archive: `data/historical/backfill/*_peru-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
