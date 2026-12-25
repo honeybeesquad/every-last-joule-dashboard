@@ -1,5 +1,5 @@
 import { needleGlyph } from "./needle-glyph.js";
-import { FUEL_LABEL } from "../lib/fuel.js";
+import { fuelName } from "../lib/fuel.js";
 
 /** Rows the "Largest now" rail renders (redesign plan 3: ten in both modes). */
 export const RAIL_LIST_LIMIT = 10;
@@ -51,7 +51,7 @@ const QUALITY_WORD = { measured: "Measured", anchored: "Anchored", estimated: "E
  * by brightness (WCAG 1.4.1): Measured, Anchored or Est., plus Stale for a
  * live feed more than 24 hours old.
  *
- * @param {{ rank?: number | null, region: { id: string, name: string, country?: string }, fuel: string,
+ * @param {{ rank?: number | null, region: { id: string, name: string, country?: string, kind?: string }, fuel: string,
  *   bucket: string, stale?: boolean, value: string, unit?: string, title?: string, extraClass?: string,
  *   base?: string }} row
  * @returns {string}
@@ -59,7 +59,7 @@ const QUALITY_WORD = { measured: "Measured", anchored: "Anchored", estimated: "E
 export function homeRow({
   rank = null, region, fuel, bucket, stale = false, value, unit = "GW", title = "", extraClass = "", base = ".",
 }) {
-  const tag = [region.country, FUEL_LABEL[fuel] ?? fuel, QUALITY_WORD[bucket] ?? QUALITY_WORD.estimated]
+  const tag = [region.country, fuelName(region, fuel) ?? fuel, QUALITY_WORD[bucket] ?? QUALITY_WORD.estimated]
     .concat(stale ? ["Stale"] : [])
     .filter(Boolean)
     .join(" · ");

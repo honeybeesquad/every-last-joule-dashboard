@@ -13,6 +13,7 @@
 - **"No waste figure" is a group of its own** on the home page and in the region list, with 154 grids. They were counted as "Estimated ±40%", although nothing is estimated for them.
 - **A marker gives way to a pillar.** Some markers stand beside the foot of a pillar. A click or a pointer there now goes to the pillar (`pickUnit()` in `src/lib/pillar-layout.ts`), and zooming in brings the two apart.
 - **Fixed: "Gen now 0.00 GW".** The card of a grid without a waste figure always said so, because the live update wrote the waste into the cell for the output. That hid the output of 41 grids.
+- **Fixed: geothermal rows were called "Hydro"** on their card and in the home page's list. They keep hydro's colour.
 - **Fixed: four rows that no page drew or listed.** Burundi, Cuba, Equatorial Guinea and Rwanda have several fuels, and nothing said how to divide them. They now go by the country's output.
 - **Uruguay's reference figure corrected.** The page gave 0.108 TWh for 2024, which nothing reproduces. The operator's workbook adds up to 0.407 TWh, and the country's energy balance has 0.49.
 - **Open.**

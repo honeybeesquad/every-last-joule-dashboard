@@ -23,6 +23,11 @@ export const FUEL_LABEL: Record<Fuel, string> = {
   hydro: "Hydro",
 };
 
+/** What to call a region's fuel. Geothermal has hydro's bucket and colour, not its name. */
+export function fuelName(region: Pick<Region, "kind">, fuel: Fuel): string {
+  return region.kind === "geo" ? "Geothermal" : FUEL_LABEL[fuel];
+}
+
 /**
  * Per-fuel colour tokens. Themed at runtime via CSS custom properties so
  * that switching mode (light / dark) re-colours every canvas-painted

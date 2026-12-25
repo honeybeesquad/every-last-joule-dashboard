@@ -14,9 +14,9 @@ const none: Row = { profile: FLAT(0), peakGW: 0, totalTWh: 0, wasteStatus: "unpu
 const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
 const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
 
-function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }) {
+function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind") {
   const regions = rows.map((_, i) => ({
-    id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : "wind",
+    id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
     tier: "live", source: "A source", sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
@@ -70,6 +70,12 @@ describe("the figures on a region's card", () => {
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 237.04, year: 2024 } }]))).toEqual({ "Gen 2024": "237.0 TWh" });
     document.body.innerHTML = "";
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
+  });
+
+  it("calls geothermal by its name, although it is drawn as hydro", () => {
+    const card = setup([{ ...none, ...noOutput, annualGeneration: { twh: 17.52, year: 2024 } }], { hour: 9 }, "geo");
+    expect(card.textContent).toContain("Geothermal");
+    expect(card.textContent).not.toContain("Hydro");
   });
 
   it("has no figure at all where nothing is collected", () => {

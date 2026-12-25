@@ -1,7 +1,7 @@
 import { regionGWAtHour, generationGWAtHour } from "../lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
 import { vintageYear } from "../lib/freshness.js";
-import { getFuelColor, FUEL_LABEL, dominantFuel, getRegionFuelColor } from "../lib/fuel.js";
+import { getFuelColor, dominantFuel, fuelName, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
 import { dockCard, hides, placeCard } from "../lib/card-position.js";
 import { atMostEvery } from "../lib/pacing.js";
@@ -50,7 +50,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   }
 
   function fuelLabel(region) {
-    return FUEL_LABEL[dominantFuel(region, regionData[region.id])];
+    return fuelName(region, dominantFuel(region, regionData[region.id]));
   }
 
   /**

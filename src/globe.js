@@ -2,7 +2,7 @@ import * as d3 from "d3-geo";
 import * as topojson from "topojson-client";
 import { regionGWAtHour, generationGWAtHour } from "./lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "./lib/waste-status.js";
-import { getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
+import { getFuelColor, fuelShareAtHour, dominantFuel, fuelName } from "./lib/fuel.js";
 import { readGlobeTokens } from "./lib/theme-tokens.js";
 import { buildPillarUnits, pickUnit, REACH_PX } from "./lib/pillar-layout.js";
 import { qualityBucket, qualityOpacity, dotStyleFor } from "./lib/region-quality.js";
@@ -842,7 +842,7 @@ export async function mountGlobe(canvas, initial) {
       const swatch = document.createElement("span");
       swatch.className = `dot dot--${fuel}`;
       swatch.setAttribute("aria-hidden", "true");
-      fuelEl.append(swatch, FUEL_LABEL[fuel]);
+      fuelEl.append(swatch, fuelName(region, fuel));
       meta.append(kicker, fuelEl);
       const name = document.createElement("a");
       name.className = "gs-name";
