@@ -39,5 +39,10 @@ It is from the time when only that row used them, and no loader reads it now.
               → parse first table (RE State MU)
               → push india-gujarat-nldc-curtailed-daily.csv
                  and india-nldc-remc-vre-daily.csv
-19:15 UTC   colombia-relay-pull.yml copies those CSVs into data/historical/
+19:15 UTC   colombia-relay-pull.yml takes them into data/historical/
 ```
+
+The pull takes `india-nldc-remc-vre-daily.csv` only when it still has every line
+committed here (`scripts/relay/accept_append_only.py`), because the national row
+needs the counts of a whole year. If the parser ever changes old lines, commit the
+new file in a pull request once, and the pull goes on from there.

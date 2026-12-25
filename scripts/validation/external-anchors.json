@@ -1783,10 +1783,10 @@
     ]
   },
   "india-gujarat": {
-    "tso_annual_latest": "Grid-India, daily report: 1.02 TWh from December 2025 to November 2026, for the limits of the grid"
+    "tso_annual_latest": "Grid-India, daily report: 1.10 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-maharashtra": {
-    "tso_annual_latest": "Grid-India, daily report: 0.14 TWh from December 2025 to November 2026, for the limits of the grid"
+    "tso_annual_latest": "Grid-India, daily report: 0.16 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-north": {
     "tso_annual_latest": "POSOCO 2024 North region RES curtailment ~0.4 TWh",
@@ -1804,7 +1804,7 @@
     }
   },
   "india-rajasthan": {
-    "tso_annual_latest": "Grid-India, daily report: 0.34 TWh from December 2025 to November 2026, for the limits of the grid"
+    "tso_annual_latest": "Grid-India, daily report: 0.36 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-south": {
     "tso_annual_latest": "POSOCO 2024 South region wind+solar curtailment ~1.0 TWh (Tamil Nadu wind)",

@@ -174,13 +174,10 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     }
   });
 
-  it("copies Bangalore NLDC Gujarat CSVs in colombia-relay-pull.yml", () => {
+  it("copies Bangalore's NLDC table of Gujarat in colombia-relay-pull.yml", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
     expect(text).toContain("bangalore-nldc-push.sh");
-    expect(text).toContain("india-gujarat-nldc-curtailed-daily.csv");
-    expect(text).toContain("india-nldc-remc-vre-daily.csv");
     expect(text).toMatch(/cp \/tmp\/relay\/india-gujarat-nldc-curtailed-daily\.csv/);
-    expect(text).toMatch(/cp \/tmp\/relay\/india-nldc-remc-vre-daily\.csv/);
   });
 
   it("copies a CEA gen-daily file only through the overwrite guard", () => {
@@ -189,11 +186,12 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     expect(text).not.toContain('cp "$src" "$dst"');
   });
 
-  it("copies abed's append-only relay CSVs only through the append-only guard, and stages them", () => {
+  it("copies the append-only relay CSVs of abed and Bangalore only through the append-only guard, and stages them", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
-    expect(text).toContain("for f in puerto-rico-genera argentina-cammesa mexico-generacion; do");
+    const files = ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion", "india-nldc-remc-vre-daily"];
+    expect(text).toContain(`for f in ${files.join(" ")}; do`);
     expect(text).toContain('python3 scripts/relay/accept_append_only.py \\\n                "/tmp/relay/$f.csv" "data/historical/$f.csv"');
-    for (const f of ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion"]) {
+    for (const f of files) {
       expect(text).not.toMatch(new RegExp(`cp /tmp/relay/${f}\\.csv`));
     }
     expect(text).toMatch(/\n +git add data\/historical\/\n/);

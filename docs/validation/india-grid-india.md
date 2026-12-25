@@ -8,29 +8,29 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** estimated
 - **Kind:** mixed
-- **Source:** Wind and solar cut in India beyond the daily counts of Gujarat, Maharashtra and Rajasthan, about 10.8 TWh from December 2025 to November 2026: the government's answer to parliament for April to June 2026, and counts of Grid-India's reports by CREA, Ember and JMK Research for the other months. A lower bound: from July on, cuts at plants with temporary access to the interstate grid are missing. The output is the whole country's (CEA).
+- **Source:** Wind and solar cut in India beyond the daily counts of Gujarat, Maharashtra and Rajasthan, about 10.7 TWh from December 2025 to November 2026: the government's answer to parliament for April to June 2026, and counts of Grid-India's reports by CREA, Ember and JMK Research for the other months. A lower bound: from July on, cuts at plants with temporary access to the interstate grid are missing. The output is the whole country's (CEA).
 - **Source URL:** [https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **What is counted:** what plants in India were told to hold back, less the daily counts of [Gujarat](./india-gujarat.md), [Maharashtra](./india-maharashtra.md) and [Rajasthan](./india-rajasthan.md), which have rows of their own.
+- **What is counted:** what plants in India were told to hold back, less the volumes of [Gujarat](./india-gujarat.md), [Maharashtra](./india-maharashtra.md) and [Rajasthan](./india-rajasthan.md), which have rows of their own. So India's rows add up to the published totals.
 
 | Period | All of India, GWh | Less the three states | On this row | Source of the total |
 |---|---:|---:|---:|---|
 | December 2025 | 50 | 0 | 50 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/): "below 50" |
 | January to March 2026 | 470 | (not in it) | 470 | [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/), interstate plants only |
-| April | 2,523.5 | 241.0 | 2,282.5 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) for solar, [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
-| May | 3,345.0 | 201.2 | 3,143.8 | the same |
-| June | 2,587.5 | 134.2 | 2,453.3 | the same |
-| July | 1,166.5 | 254.7 | 911.8 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
-| August | 667.8 | 161.8 | 506.0 | the same page |
-| September | 378.5 | 170.1 | 208.5 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
-| October | 189.2 | 79.4 | 109.8 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
-| November | 824.7 | 125.6 | 699.2 | the same page |
-| **Twelve months** | | | **10,835** | |
+| April | 2,523.5 | 249.3 | 2,274.2 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) for solar, [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
+| May | 3,345.0 | 216.8 | 3,128.2 | the same |
+| June | 2,587.5 | 149.2 | 2,438.3 | the same |
+| July | 1,166.5 | 270.7 | 895.9 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
+| August | 667.8 | 167.4 | 500.4 | the same page |
+| September | 378.5 | 188.5 | 190.0 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
+| October | 189.2 | 93.9 | 95.3 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
+| November | 824.7 | 159.0 | 665.7 | the same page |
+| **Twelve months** | | | **10,708** | |
 
-- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year, 179 GWh on 25 December 2026.
+- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year, 172 GWh on 25 December 2026.
 - **Fuels:** 95% solar and 5% wind, the split of what is on this row from April to October 2026. The hours are a typical solar day, with the wind even.
 - **Output:** the whole country's, from the daily sheets of the Central Electricity Authority: 26,434 GWh in the 30 days to 15 October 2026. It is not shown as a share, because the cuts are for other days.
 <!-- END MANUAL -->
@@ -50,7 +50,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **TSO annual curtailment (latest published):** Government of India, answer to the Rajya Sabha of 28 July 2026, from Grid-India: 8.13 TWh of solar from April to June 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the four Indian rows have 10,882
+- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the four Indian rows have 10,890
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
@@ -62,7 +62,7 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 | 1 | DSM / deviation values used as curtailment | no | All sources count curtailed energy. The authority's table of deviations is not used |
 | 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volumes are published as energy (GWh or MU) |
 | 3 | Instruction percentage without a generation denominator | no | No percentage is used |
-| 4 | Blank or dash treated as zero | no | December 2025 is known only as "below 50" and is taken as 50, not zero. The loader refuses a month for which the daily table has no day |
+| 4 | Blank or dash treated as zero | no | December 2025 is known only as "below 50" and is taken as 50, not zero. A month with a count for less than half of its days is refused |
 | 5 | Modelled fallback labelled as verified measurement | no | The row is T3 with the provenance `official-lead`, and the note calls it an estimate and a lower bound |
 <!-- END MANUAL -->
 ## Discrepancy analysis

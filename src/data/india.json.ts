@@ -9,7 +9,8 @@
  *
  * - Gujarat, Maharashtra and Rajasthan have their own daily count, from the first
  *   table.
- * - `india-grid-india` has what the national totals hold beyond those counts.
+ * - `india-grid-india` has what the national totals hold beyond those counts, so that
+ *   the rows add up to the published totals.
  *
  * The first table has next to no cuts in the other states, but the second has, and it is
  * not published by state for most months. So these rows have no figure for the waste, only
@@ -23,6 +24,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseDelimitedRows } from "../lib/csv.js";
 import { relayFreshness } from "../lib/freshness.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { withFallback } from "../lib/resilient.js";
 import { hydroProfile, solarProfile } from "../lib/typical-profiles.js";
 import type { RegionData } from "../lib/types.js";
@@ -30,8 +32,10 @@ import { unpublishedEmptyRegion } from "../lib/waste-status.js";
 import { addDays } from "../lib/zoned-days.js";
 import { buildPublishedRegion } from "./published-volumes.json.js";
 
+const CACHE_NAME = "india";
 const HISTORY = join(dirname(fileURLToPath(import.meta.url)), "../../data/historical");
 const DAILY_REPORT = "india-nldc-remc-vre-daily.csv";
+const NATIONAL_ID = "india-grid-india";
 
 /** The states with a count of their own. */
 export const COUNTED_IDS = ["india-gujarat", "india-maharashtra", "india-rajasthan"] as const;
@@ -72,12 +76,10 @@ const ALL_INDIA_GWH: Readonly<Record<string, number>> = {
  */
 const INTERSTATE_GWH: Readonly<Record<string, number>> = { "2026-Q1": 470 };
 
-/** Wind was 498 of the 9,617 GWh beyond the three counts from April to October 2026. */
+/** Wind was 479 of the 9,522 GWh beyond the three states from April to October 2026. */
 const WIND_SHARE = 0.05;
 
 const WINDOW_DAYS = 30;
-/** Of the 30 days. Between July 2025 and December 2026 it was never fewer than 19. */
-const FEWEST_DAYS = 15;
 /** The report of a day comes out two to four days later, and some days have none. */
 const REPORT_STALE_AFTER_DAYS = 10;
 /** The sheets reach the repo a day or two late. A week without a new one means that they have stopped. */
@@ -92,8 +94,8 @@ type Fuel = "wind" | "solar";
 type ByFuel<T> = Record<Fuel, T>;
 /** GWh of a day, by fuel. */
 type Day = ByFuel<number> & { day: string };
-/** GWh of the 30 days up to `day`, by fuel, and how many of them had a figure. */
-type Month = Day & { days: number };
+/** GWh of a run of days up to `day`, by fuel, and how many of them had a figure. */
+type Volume = Day & { days: number };
 
 /** The days of a table with both amounts, oldest first. */
 function daysOf(rows: readonly Row[], wind: string, solar: string): Day[] {
@@ -121,15 +123,30 @@ export function dailyCounts(report: readonly Row[], id: string): Day[] {
   return daysOf(rows, "wind_curtailed_gwh", "solar_curtailed_gwh");
 }
 
-/** The 30 days up to the newest one. A day without a figure is taken to be like the others. */
-function lastThirtyDays(days: readonly Day[], id: string): Month {
-  const newest = days.at(-1)?.day ?? "";
-  const window = days.filter(({ day }) => day > addDays(newest, -WINDOW_DAYS));
-  if (window.length < FEWEST_DAYS) {
-    throw new Error(`${id}: ${window.length} of the 30 days to ${newest} have a figure, and it takes ${FEWEST_DAYS}`);
+/**
+ * The volume of `length` days up to `last`. A day without a figure is taken to be like
+ * the others, and at least half of the days must have one. In every 30 days from July
+ * 2025 to December 2026, 19 or more had a count.
+ */
+function volumeUpTo(last: string, length: number, days: readonly Day[]): Volume {
+  const known = days.filter(({ day }) => day > addDays(last, -length) && day <= last);
+  if (known.length < length / 2) {
+    throw new Error(`${known.length} of the ${length} days to ${last} have a figure, and it takes half of them`);
   }
-  const gwh = (fuel: Fuel) => (window.reduce((sum, day) => sum + day[fuel], 0) * WINDOW_DAYS) / window.length;
-  return { day: newest, days: window.length, wind: gwh("wind"), solar: gwh("solar") };
+  const gwh = (fuel: Fuel) => (known.reduce((sum, day) => sum + day[fuel], 0) * length) / known.length;
+  return { day: last, days: known.length, wind: gwh("wind"), solar: gwh("solar") };
+}
+
+function lastThirtyDays(days: readonly Day[]): Volume {
+  if (days.length === 0) throw new Error("no day has a figure");
+  return volumeUpTo(days[days.length - 1].day, WINDOW_DAYS, days);
+}
+
+/** `month` is "2026-11". */
+function volumeOfMonth(month: string, days: readonly Day[]): Volume {
+  const [year, number] = month.split("-").map(Number);
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return volumeUpTo(`${month}-${length}`, length, days);
 }
 
 /** GW by UTC hour from TWh a year. No source has hours: solar follows a typical solar day, and wind is even. */
@@ -162,8 +179,7 @@ function output({ wind, solar }: ByFuel<number>) {
 
 const amount = (gwh: number) => `${gwh.toLocaleString("en", { maximumFractionDigits: gwh < 100 ? 1 : 0 })} GWh`;
 
-function countedState(id: string, counts: readonly Day[], now: Date): RegionData {
-  const month = lastThirtyDays(counts, id);
+function countedState(id: string, month: Volume, now: Date): RegionData {
   const gwh = month.wind + month.solar;
   const gw = gwh / (WINDOW_DAYS * 24);
   return {
@@ -183,7 +199,7 @@ function countedState(id: string, counts: readonly Day[], now: Date): RegionData
   };
 }
 
-function outputOnlyState(id: string, sheet: Month, now: Date): RegionData {
+function outputOnlyState(id: string, sheet: Volume, now: Date): RegionData {
   const fuels = sheet.wind > 0 ? "wind and solar" : "solar";
   const note =
     `Central Electricity Authority (CEA), daily sheets: ${amount(sheet.wind + sheet.solar)} of ${fuels} output in the ` +
@@ -197,13 +213,12 @@ function outputOnlyState(id: string, sheet: Month, now: Date): RegionData {
   };
 }
 
-/** The national totals less the counts of the three states, with the country's output beside them. */
-function otherCuts(counts: readonly Day[], sheets: readonly Month[], now: Date): RegionData {
+/** The national totals less the volumes of the three states, with the country's output beside them. */
+function otherCuts(counts: readonly Day[][], sheets: readonly Volume[], now: Date): RegionData {
   const gwh = { ...INTERSTATE_GWH };
   for (const [month, total] of Object.entries(ALL_INDIA_GWH)) {
-    const counted = counts.filter(({ day }) => day.startsWith(month));
-    if (counted.length === 0) throw new Error(`no daily count for ${month}, so the national total would have it twice`);
-    gwh[month] = Math.max(0, total - counted.reduce((sum, { wind, solar }) => sum + wind + solar, 0));
+    const ofTheStates = counts.map((days) => volumeOfMonth(month, days));
+    gwh[month] = Math.max(0, total - ofTheStates.reduce((sum, { wind, solar }) => sum + wind + solar, 0));
   }
   const cuts = (annualTWh: number) =>
     typicalHours({ wind: annualTWh * WIND_SHARE, solar: annualTWh * (1 - WIND_SHARE) });
@@ -217,7 +232,7 @@ function otherCuts(counts: readonly Day[], sheets: readonly Month[], now: Date):
     "parliament for April to June 2026, and counts of Grid-India's reports by CREA, Ember and JMK Research for the other months. " +
     "From July on, cuts at plants with temporary access to the interstate grid are missing, so it is a lower bound. " +
     "December 2025 is only known to be below 50 GWh, and is taken as 50.";
-  const region = buildPublishedRegion("india-grid-india", { gwh, shape: (annualTWh) => together(cuts(annualTWh)), note }, now);
+  const region = buildPublishedRegion(NATIONAL_ID, { gwh, shape: (annualTWh) => together(cuts(annualTWh)), note }, now);
   return {
     ...region,
     sourceNote:
@@ -231,26 +246,39 @@ function otherCuts(counts: readonly Day[], sheets: readonly Month[], now: Date):
   };
 }
 
-/** All of India's wind and solar rows. `read` gives the text of a file of data/historical/. */
+/**
+ * All of India's wind and solar rows. `read` gives the text of a file of
+ * data/historical/. A row whose data are missing or too thin keeps its record in
+ * `lastGood` and does not hold the others back.
+ */
 export function buildIndia(
   read = (file: string) => readFileSync(join(HISTORY, file), "utf8"),
   now = new Date(),
+  lastGood: Readonly<Record<string, RegionData>> = {},
 ): Record<string, RegionData> {
   const report = parseDelimitedRows(read(DAILY_REPORT));
-  const counts = COUNTED_IDS.map((id) => dailyCounts(report, id));
-  const sheet = (id: string) =>
-    lastThirtyDays(daysOf(parseDelimitedRows(read(`${id}-gen-daily.csv`)), "wind_gwh", "solar_gwh"), id);
-  const outputs = OUTPUT_ONLY_IDS.map(sheet);
+  const counts = (id: string) => dailyCounts(report, id);
+  const sheet = (id: string) => {
+    const days = daysOf(parseDelimitedRows(read(`${id}-gen-daily.csv`)), "wind_gwh", "solar_gwh");
+    return lastThirtyDays(days);
+  };
+  const row = (id: string, build: () => RegionData) => {
+    try {
+      return build();
+    } catch (err) {
+      return keepLastGood(CACHE_NAME, id, lastGood, `failed (${err instanceof Error ? err.message : String(err)})`, now);
+    }
+  };
   const rows = [
-    ...COUNTED_IDS.map((id, i) => countedState(id, counts[i], now)),
-    ...OUTPUT_ONLY_IDS.map((id, i) => outputOnlyState(id, outputs[i], now)),
-    otherCuts(counts.flat(), [...COUNTED_IDS.map(sheet), ...outputs], now),
+    ...COUNTED_IDS.map((id) => row(id, () => countedState(id, lastThirtyDays(counts(id)), now))),
+    ...OUTPUT_ONLY_IDS.map((id) => row(id, () => outputOnlyState(id, sheet(id), now))),
+    row(NATIONAL_ID, () => otherCuts(COUNTED_IDS.map(counts), [...COUNTED_IDS, ...OUTPUT_ONLY_IDS].map(sheet), now)),
   ];
-  return Object.fromEntries(rows.map((row) => [row.regionId, row]));
+  return Object.fromEntries(rows.map((region) => [region.regionId, region]));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback("india", async () => buildIndia(), { regionTier: "estimated" })
+  withFallback(CACHE_NAME, async () => buildIndia(undefined, undefined, readLastGood(CACHE_NAME)), { regionTier: "estimated" })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("india loader failed", err);

@@ -8,7 +8,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** anchored
 - **Kind:** mixed
-- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 1,017 GWh from December 2025 to November 2026. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
+- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 1,104 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
 - **Source URL:** [https://grid-india.in/](https://grid-india.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
@@ -16,11 +16,11 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 <!-- BEGIN MANUAL -->
 - **What is counted:** the row "Gujarat" in the first table of Grid-India's daily report on renewables, "VRE Curtailment Details due to real time system constraints". It is for plants on the state's own grid. Stations of the interstate grid
   in Gujarat have lines of their own, and those cuts are on the row [India, other cuts](./india-grid-india.md).
-- **GWh by month:** 1,017 in twelve months, 226 of wind and 791 of solar, on 338 days with a count.
+- **GWh by month:** 1,104 in twelve months, 243 of wind and 860 of solar. 338 of the 365 days have a count, 1,017 GWh together, and the others are taken to be like those of their month.
 
 | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 20.4 | 11.1 | 73.8 | 165.9 | 119.7 | 74.8 | 168.9 | 114.4 | 163.9 | 61.6 | 42.9 |
+| 0 | 20.4 | 11.5 | 78.9 | 171.6 | 123.7 | 89.7 | 180.6 | 118.2 | 182.1 | 73.4 | 53.7 |
 
 - **Last 30 days:** the count of the 30 days up to the newest report, 59 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
 - **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (14 days since January 2025, among them 5 to 9 June 2026).
@@ -38,7 +38,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Grid-India, daily report: 1.02 TWh from December 2025 to November 2026, for the limits of the grid
+- **TSO annual curtailment (latest published):** Grid-India, daily report: 1.10 TWh from December 2025 to November 2026, for the limits of the grid
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, all states and stations together. The daily table has 473.0 and 111.8
@@ -54,11 +54,11 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 | 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it |
 | 3 | Instruction percentage without a generation denominator | no | The report has energy, not percentages |
 | 4 | Blank or dash treated as zero | no | A line with 0 MU is a zero. A day without a line, or with a repeated one, has no figure, and the 30 days are scaled up for it |
-| 5 | Modelled fallback labelled as verified measurement | no | No fallback: the loader refuses a table with too few days. The even hours are stated in the note |
+| 5 | Modelled fallback labelled as verified measurement | no | No estimate stands in for the count: with too few days the row keeps its last record, and the site marks it as stale. The even hours are stated in the note |
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-Until December 2026 the row took the average of the same daily series since January 2025, 65 GWh for any 30 days. It now has the count of the last 30 days: 59 GWh to 21 December 2026. In the monsoon and in spring the difference is larger, 169 GWh in July 2026.
+Until December 2026 the row took the average of the same daily series since January 2025, 65 GWh for any 30 days. It now has the count of the last 30 days: 59 GWh to 21 December 2026. In the monsoon and in spring the difference is larger: July 2026 had 181 GWh.
 
 ## Known limitations
 

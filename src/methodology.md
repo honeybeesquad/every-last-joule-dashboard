@@ -96,7 +96,7 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 
 3. **Rate-proxy drift.** Calibrated rates use a single published year. A weird 2024 (drought, unusual wind) will not match 2025 volumes. Envelopes (±15% / ±50% / ±35.5% of peakGW) cover that; they do not remove it.
 
-4. **T3 shape.** Typical-shape profiles match annual magnitude, not local transmission events. Filter on `confidenceTier` if the analysis needs measured hours only. Some modelled annuals are far from later figures. Until December 2026 the wind and solar of 16 Indian states had assumed rates of 1% to 5% that came to 2.4 TWh a year, and the published national totals leave 10.8 TWh for the cuts beyond Gujarat, Maharashtra and Rajasthan.
+4. **T3 shape.** Typical-shape profiles match annual magnitude, not local transmission events. Filter on `confidenceTier` if the analysis needs measured hours only. Some modelled annuals are far from later figures. Until December 2026 the wind and solar of 16 Indian states had assumed rates of 1% to 5% that came to 2.4 TWh a year, and the published national totals leave 10.7 TWh for the cuts beyond Gujarat, Maharashtra and Rajasthan.
 
 5. **ASIC efficiency.** The ratio at 16 J/TH is about 78% higher than at 28.5 J/TH. Both are shown.
 

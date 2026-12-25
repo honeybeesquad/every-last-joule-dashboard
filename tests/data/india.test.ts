@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildIndia, COUNTED_IDS, dailyCounts, OUTPUT_ONLY_IDS } from "../../src/data/india.json.js";
 import { parseDelimitedRows } from "../../src/lib/csv.js";
 import { REGIONS } from "../../src/lib/regions.js";
+import type { RegionData } from "../../src/lib/types.js";
 import { addDays } from "../../src/lib/zoned-days.js";
 
 const NOW = new Date("2026-12-25T10:00:00Z");
@@ -41,14 +42,16 @@ interface Options {
   last?: string;
   /** A state's wind and solar output on a day, as the sheet has them. */
   made?: (day: string, id: string) => string;
+  lastGood?: Readonly<Record<string, RegionData>>;
 }
 
-function build(cutsOf: CutsOf = noCuts, { now = NOW, last = LAST, made = () => "2.0,3.0" }: Options = {}) {
-  return buildIndia((file) => {
+function build(cutsOf: CutsOf = noCuts, { now = NOW, last = LAST, made = () => "2.0,3.0", lastGood }: Options = {}) {
+  const read = (file: string) => {
     if (file === "india-nldc-remc-vre-daily.csv") return report(cutsOf, last);
     const id = file.replace("-gen-daily.csv", "");
     return ["date,wind_gwh,solar_gwh", ...daysUpTo(last, 60).map((day) => `${day},${made(day, id)}`)].join("\n");
-  }, now);
+  };
+  return buildIndia(read, now, lastGood);
 }
 
 describe("the states with a daily count", () => {
@@ -73,7 +76,7 @@ describe("the states with a daily count", () => {
 
   it("are refused when fewer than half of the days have a report", () => {
     const thin: CutsOf = (day) => (day > addDays(LAST, -30) && day <= addDays(LAST, -14) ? null : daily(day, 0, 1));
-    expect(() => build(thin)).toThrow("india-gujarat: 14 of the 30 days to 2026-12-21 have a figure, and it takes 15");
+    expect(() => build(thin)).toThrow("india-gujarat failed (14 of the 30 days to 2026-12-21 have a figure, and it takes half of them)");
   });
 
   it("say so when nothing was cut", () => {
@@ -137,7 +140,7 @@ describe("the other states", () => {
 describe("the national row", () => {
   const twoADay: CutsOf = (day, id) => daily(day, 0, id === "india-gujarat" ? 1.5 : 0.25);
 
-  it("has what the national totals hold beyond the three counts", () => {
+  it("has what the national totals hold beyond the three states", () => {
     // The 30 days to 30 May 2026 are all in May.
     const now = new Date("2026-05-31T10:00:00Z");
     expect(build(noCuts, { now })[NATIONAL].totalTWh * 1000).toBeCloseTo((3345 * 30) / 31, 6);
@@ -147,6 +150,12 @@ describe("the national row", () => {
   it("keeps Ember's figure for January to March whole, because it leaves out the plants on the states' grids", () => {
     const now = new Date("2027-02-15T10:00:00Z");
     expect(build(twoADay, { now })[NATIONAL].totalTWh * 1000).toBeCloseTo((470 * 30) / 90, 6);
+  });
+
+  it("makes the published total of a month with the three states, also when days have no report", () => {
+    const twoOfThree: CutsOf = (day, id) => (Number(day.slice(8)) % 3 === 1 ? null : twoADay(day, id));
+    const rows = build(twoOfThree, { last: "2026-11-30", now: new Date("2026-12-01T10:00:00Z") });
+    expect(sum([...COUNTED_IDS, NATIONAL].map((id) => rows[id].totalTWh * 1000))).toBeCloseTo(824.74, 6);
   });
 
   it("adds up to the published year with the counts", () => {
@@ -175,26 +184,60 @@ describe("the national row", () => {
 
   it("is refused when the daily table does not go back to the months of the totals", () => {
     const recent: CutsOf = (day) => (day < "2026-04-01" ? null : [0, 0, 0, 0]);
-    expect(() => build(recent)).toThrow("no daily count for 2025-12");
+    expect(() => build(recent)).toThrow("india-grid-india failed (0 of the 31 days to 2025-12-31 have a figure");
   });
 });
 
-describe("the files in the repo", () => {
-  const table = parseDelimitedRows(
-    readFileSync(new URL("../../data/historical/india-nldc-remc-vre-daily.csv", import.meta.url), "utf-8"),
-  );
-  const states = table.filter((row) => row.entity_kind === "re_state");
+describe("a row that cannot be made", () => {
+  const before = build((day) => daily(day, 0, 0.5));
+  const keptFrom = (id: string) => ({ ...before[id], sourceStatus: "degraded" });
+
+  it("keeps its last good record, and the others are fresh", () => {
+    const thin: CutsOf = (day, id) =>
+      id === "india-maharashtra" && day > addDays(LAST, -30) && day <= addDays(LAST, -14) ? null : daily(day, 0, 1);
+    const rows = build(thin, { lastGood: before });
+    expect(rows["india-maharashtra"]).toEqual(keptFrom("india-maharashtra"));
+    expect(rows["india-gujarat"].totalTWh).toBeCloseTo(0.03, 10);
+    expect(rows[NATIONAL].annualWasteTWh).toBeCloseTo(build((day) => daily(day, 0, 1))[NATIONAL].annualWasteTWh!, 10);
+  });
+
+  it("is the national one when a single state misses half of a month", () => {
+    const july: CutsOf = (day, id) => (id === "india-gujarat" && day >= "2026-07-10" && day < "2026-08" ? null : daily(day, 0, 1));
+    const rows = build(july, { lastGood: before });
+    expect(rows[NATIONAL]).toEqual(keptFrom(NATIONAL));
+    expect(rows["india-gujarat"].totalTWh).toBeCloseTo(0.03, 10);
+  });
+
+  it("is the state and the country when an output sheet has no energy", () => {
+    const rows = build(noCuts, { lastGood: before, made: (_, id) => (id === "india-assam" ? "-,-" : "4.0,6.0") });
+    expect(rows["india-assam"]).toEqual(keptFrom("india-assam"));
+    expect(rows[NATIONAL]).toEqual(keptFrom(NATIONAL));
+    expect(rows["india-kerala"].generationTotalTWh).toBeCloseTo(0.3, 10);
+  });
+});
+
+// The relay only adds days, so what the files had on 21 December 2026 stays as it was.
+describe("the files in the repo, up to 21 December 2026", () => {
+  const upTo = (last: string) => (file: string) => {
+    const [columns, ...lines] = readFileSync(new URL(`../../data/historical/${file}`, import.meta.url), "utf-8").trim().split("\n");
+    return [columns, ...lines.filter((line) => line.slice(0, 10) <= last)].join("\n");
+  };
+  const table = parseDelimitedRows(upTo(LAST)("india-nldc-remc-vre-daily.csv"));
 
   it("give a record for each wind and solar row of India", () => {
     const rows = REGIONS.filter((region) => region.country === "IND" && region.kind !== "hydro");
-    expect(Object.keys(buildIndia()).sort()).toEqual(rows.map((region) => region.id).sort());
+    expect(Object.keys(buildIndia(upTo(LAST), NOW)).sort()).toEqual(rows.map((region) => region.id).sort());
+  });
+
+  it("leave 10.7 TWh of the year to November 2026 beyond the three states", () => {
+    expect(buildIndia(upTo(LAST), NOW)[NATIONAL].annualWasteTWh).toBeCloseTo(10.708, 3);
   });
 
   it("have one line per state and day, from January 2025 on", () => {
+    const states = table.filter((row) => row.entity_kind === "re_state");
     const lines = states.map((row) => `${row.date} ${row.entity_name}`);
     expect(new Set(lines).size).toBe(lines.length);
-    expect(states[0].date).toBe("2025-01-01");
-    expect(states.at(-1)!.date >= "2026-12-21").toBe(true);
+    expect([states[0].date, states.at(-1)!.date]).toEqual(["2025-01-01", LAST]);
   });
 
   it("have energy in the columns for energy, in both layouts of the report", () => {

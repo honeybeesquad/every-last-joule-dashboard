@@ -3,10 +3,10 @@
 
 Usage: accept_append_only.py SRC DST
 
-abed's relay fetchers (CAMMESA, CENACE, PREPA) only ever append rows. A relay
-copy is accepted when it has the same header as the committed file and contains
-every committed data line; otherwise the committed file stays as it is, so a
-re-seeded or truncated relay file can never rewind the dashboard's series.
+The relay's fetchers for CAMMESA, CENACE, PREPA and Grid-India only ever append
+rows. A relay copy is accepted when it has the same header as the committed file
+and contains every committed data line; otherwise the committed file stays as it
+is, so a re-seeded or truncated relay file can never rewind the dashboard's series.
 A missing DST is accepted outright. Always exits 0: a refusal is logged, not a
 failure of the pull, so one source cannot hold the other relay files back.
 """
