@@ -60,6 +60,9 @@ export const PLANTS: Record<string, { fuel: PlantFuel; company: string; part: nu
  */
 const SOLAR_DAY = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0013, 0.0453, 0.102, 0.1098, 0.1106, 0.1111, 0.1119, 0.1127, 0.1115, 0.1064, 0.0695, 0.0079, 0];
 
+/** A company that is missing for so many days in a row has probably changed its name. */
+const DAYS_UNTIL_GONE = 3;
+
 interface CoesSeries {
   Name: string;
   Data: { Nombre: string; Valor: number | null }[] | null;
@@ -127,9 +130,10 @@ function rowPoints(id: string, fuel: PlantFuel, { day, wind, mwh }: PeruDay): Cu
 }
 
 /**
- * The 15 rows over the 30 days in `days`. When COES lists no output at all for a company,
- * its name has probably changed. Then its plants and the country's row of that fuel keep
- * their last good record.
+ * The 15 rows over the 30 days in `days`, oldest first. When COES lists no output for a
+ * company on the newest three of them, its name has probably changed. Then its plants and
+ * the country's row of that fuel keep their last good record. Otherwise the days since the
+ * change would count as zeros, and the plant's output would go to the country's row.
  */
 export function buildPeruOutput(
   days: readonly PeruDay[],
@@ -146,9 +150,10 @@ export function buildPeruOutput(
     lastSuccessAt: now.toISOString(),
   });
   const plantRegion = (id: string, fuel: PlantFuel, companies: string[], what: string): RegionData => {
-    const gone = companies.filter((company) => !days.some(({ mwh }) => mwh[fuel].has(company)));
+    const newest = days.filter(({ mwh }) => mwh[fuel].size > 0).slice(-DAYS_UNTIL_GONE);
+    const gone = companies.filter((company) => !newest.some(({ mwh }) => mwh[fuel].has(company)));
     if (gone.length > 0) {
-      return keepLastGood(CACHE_NAME, id, lastGood, `has no output under the name ${gone.join(", ")}`, now);
+      return keepLastGood(CACHE_NAME, id, lastGood, `has had no output under the name ${gone.join(", ")} for ${DAYS_UNTIL_GONE} days`, now);
     }
     return region(id, fuel, days.flatMap((day) => rowPoints(id, fuel, day)), what);
   };

@@ -43,7 +43,7 @@ The operator COES decides on claims for energy that a plant could not feed in (*
 ## Known limitations
 
 - No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
-- The five plants with rows of their own are left out. When COES lists no output at all under one of their companies' name, the row keeps its last good record, and is marked as degraded after 24 hours.
+- The five plants with rows of their own are left out. When COES lists no output under one of their companies' name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or a plant stands still.
 
 ## Links
 

@@ -44,7 +44,7 @@ The operator COES decides on claims for energy that a plant could not feed in (*
 
 - No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
 - COES gives solar output by the day. The hours follow the metered output of seven plants from 24 June to 31 July 2026, so a day in December is a little too short.
-- The seven plants with rows of their own are left out. When COES lists no output at all under one of their companies' name, the row keeps its last good record, and is marked as degraded after 24 hours.
+- The seven plants with rows of their own are left out. When COES lists no output under one of their companies' name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or a plant stands still.
 
 ## Links
 

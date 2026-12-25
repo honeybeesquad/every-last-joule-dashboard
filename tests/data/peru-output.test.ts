@@ -88,11 +88,15 @@ describe("Peru's rows", () => {
     expect(() => buildPeruOutput(month((raw, i) => (i < 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now)).toThrow("peru-solar: 648 hours of data");
   });
 
-  it("keep their last good record when their company is gone from every answer", () => {
+  it("keep their last good record once their company is missing for three days, as after a change of name", () => {
     const old: Record<string, RegionData> = Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { ...row, generationTotalTWh: 7 }]));
-    const renamed = buildPeruOutput(month(without("ORYGEN PERU S.A.A.")), old, now);
-    const kept = Object.keys(renamed).filter((id) => renamed[id].generationTotalTWh === 7).sort();
-    expect(kept).toEqual(["peru-solar", "peru-wind", "solar-clemesi", "solar-rubi", "wind-wayra"]);
-    expect(() => buildPeruOutput(month(without("ORYGEN PERU S.A.A.")), {}, now)).toThrow("peru-solar has no output under the name ORYGEN PERU S.A.A.");
+    const missingFrom = (first: number) => month((raw, i) => (i >= first ? without("ORYGEN PERU S.A.A.")(raw) : raw));
+    const kept = (first: number) => {
+      const built = buildPeruOutput(missingFrom(first), old, now);
+      return Object.keys(built).filter((id) => built[id].generationTotalTWh === 7).sort();
+    };
+    expect(kept(28)).toEqual([]);
+    for (const first of [27, 0]) expect(kept(first)).toEqual(["peru-solar", "peru-wind", "solar-clemesi", "solar-rubi", "wind-wayra"]);
+    expect(() => buildPeruOutput(missingFrom(27), {}, now)).toThrow("peru-solar has had no output under the name ORYGEN PERU S.A.A. for 3 days");
   });
 });

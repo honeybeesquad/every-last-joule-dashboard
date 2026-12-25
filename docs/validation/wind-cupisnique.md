@@ -45,7 +45,7 @@ The operator COES decides on claims for energy that a plant could not feed in (*
 - No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
 - The company also has Talara (30.9 MW). The row has a fixed 73% of their output, by capacity. So it cannot show that one of them stands still.
 - COES gives a company's wind output by the day. The hours follow the wind output of the whole country.
-- When COES lists no output at all under the company's name, the row keeps its last good record, and is marked as degraded after 24 hours.
+- When COES lists no output under the company's name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or the plant stands still.
 
 ## Links
 

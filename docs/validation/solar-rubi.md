@@ -45,7 +45,7 @@ The operator COES decides on claims for energy that a plant could not feed in (*
 - No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
 - Orygen has three solar plants, Rubí, Clemesí and Wayra Solar. The row has a fixed 42% of their output: 260 MW of 354.2 for the first two, which Rubí and Clemesí shared 57 to 43 in June and July 2026. So it cannot show that one of them stands still.
 - COES gives solar output by the day. The hours follow the metered output of seven plants from 24 June to 31 July 2026, so a day in December is a little too short.
-- When COES lists no output at all under the company's name, the row keeps its last good record, and is marked as degraded after 24 hours.
+- When COES lists no output under the company's name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or the plant stands still.
 
 ## Links
 
