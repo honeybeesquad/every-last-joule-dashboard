@@ -36,6 +36,7 @@ function parseCsv(text: string): Record<string, string>[] {
 
 const FLOOR = "data/source-verified-floor";
 const OPERATOR_FILE = "docs/research/2026-12-26-operator-calendar-year-2025.csv";
+const SPILL_FILE = "docs/research/2026-12-24-brazil-ons-usable-hydro-spill.csv";
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 const sum = (rows: Record<string, string>[], column: string) =>
   rows.reduce((total, row) => total + Number(row[column]), 0);
@@ -80,7 +81,7 @@ describe("source-verified annual floor", () => {
 
   it("counts Brazil's usable hydro spill once, with Itaipu in halves", () => {
     const spill = rows.filter((row) => row.source_field_formula.includes("val_energiavertidaturbinavel"));
-    const research = parseCsv(read("docs/research/2026-12-24-brazil-ons-usable-hydro-spill.csv"))
+    const research = parseCsv(read(SPILL_FILE))
       .filter((row) => row.month.startsWith("2025-"));
     expect(sum(spill, "curtailed_energy_twh")).toBeCloseTo(sum(research, "usable_spill_twh"), 6);
     expect(twh((row) => row.region_id === "paraguay")).toBeCloseTo(twh((row) => row.region_id === "brazil-itaipu-hydro"), 9);
@@ -159,14 +160,14 @@ describe("source-verified-floor.mjs", () => {
   afterEach(() => made.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
   /** Runs the script on a copy of its inputs. */
-  function make(change?: (dir: string) => void): string {
+  function make(change?: (dir: string) => void, year = "2025"): string {
     const dir = mkdtempSync(join(tmpdir(), "floor-"));
     made.push(dir);
     mkdirSync(join(dir, FLOOR), { recursive: true });
     cpSync(join(ROOT, FLOOR, "2025-outside.csv"), join(dir, FLOOR, "2025-outside.csv"));
     cpSync(join(ROOT, "docs/research"), join(dir, "docs/research"), { recursive: true });
     change?.(dir);
-    execFileSync(process.execPath, [join(ROOT, "scripts/research/source-verified-floor.mjs"), "2025"], { cwd: dir, stdio: "pipe" });
+    execFileSync(process.execPath, [join(ROOT, "scripts/research/source-verified-floor.mjs"), year], { cwd: dir, stdio: "pipe" });
     return dir;
   }
 
@@ -178,9 +179,9 @@ describe("source-verified-floor.mjs", () => {
   });
 
   it("refuses a year with a missing day or a missing month", () => {
-    const edit = (change: (lines: string[]) => string[]) => (dir: string) => {
-      const lines = read(OPERATOR_FILE).trimEnd().split("\n");
-      writeFileSync(join(dir, OPERATOR_FILE), `${change(lines).join("\n")}\n`);
+    const edit = (change: (lines: string[]) => string[], file = OPERATOR_FILE) => (dir: string) => {
+      const lines = read(file).trimEnd().split("\n");
+      writeFileSync(join(dir, file), `${change(lines).join("\n")}\n`);
     };
     const header = read(OPERATOR_FILE).split("\n", 1)[0].split(",");
     const oneDayShort = (line: string) => {
@@ -190,5 +191,11 @@ describe("source-verified-floor.mjs", () => {
     };
     expect(() => make(edit(([head, first, ...rest]) => [head, oneDayShort(first), ...rest]))).toThrow(/of 31 days/);
     expect(() => make(edit(([head, , ...rest]) => [head, ...rest]))).toThrow(/11 months/);
+    const withoutJune = (lines: string[]) => lines.filter((line) => !line.includes("2025-06"));
+    expect(() => make(edit(withoutJune, SPILL_FILE))).toThrow(/11 months of spill/);
+  });
+
+  it("refuses a year that was not over when the table of spill was made", () => {
+    expect(() => make(undefined, "2026")).toThrow(/before the end of 2026/);
   });
 });

@@ -48,6 +48,18 @@ The figures are in [a table](../research/2026-12-26-published-volumes-2025.csv),
 - **Nothing is in it twice.** Itaipu is in halves. NESO's file has no farm in Northern Ireland. `caiso`, `alberta` and `netherlands` have wind and solar together, and no other row for the same plants.
 - **It does not match the site.** The site shows the last 30 days, with estimates for places that are missing here. For the Netherlands it uses [a wider count](netherlands-wind.md).
 
+## Bad-conversions check
+
+The five in the [tier guide](../methodology/tier-classification-guide.md#bad-conversions-you-must-reject):
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled |
+| 2 | Capacity at risk used as energy | no | Every volume is energy |
+| 3 | A percentage without the output | no | No row is a percentage, not even one with the output known |
+| 4 | Blank treated as zero | no | Every operator's file covers all days of the year, and the scripts stop at a missing one. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
+| 5 | A modelled fallback called a measurement | no | No row is an estimate of ours. Where the official count is itself an estimate, the table above says so |
+
 ## The size, checked against the IEA
 
 The IEA puts the technical curtailment of wind and solar in key markets at almost 200 TWh in 2025 ([Renewables 2026](https://www.iea.org/files/5a08feca-f5fe-4754-87b6-24860baca9c7/Renewables2026.pdf), p. 11). China's 132 by its official rates, and the 71 here for Brazil, Spain, Great Britain and Germany, come to about 204. That only shows that the size is right: we have no volumes by country from the IEA.

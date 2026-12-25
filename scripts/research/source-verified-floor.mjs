@@ -17,7 +17,9 @@ const BRAZIL_ANNUAL_CSV = path.join(
   RESEARCH_DIR,
   `${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.csv`,
 );
-const BRAZIL_HYDRO_CSV = path.join(RESEARCH_DIR, "2026-12-24-brazil-ons-usable-hydro-spill.csv");
+/** The day the table of spill was made. It holds 2018 up to that day. */
+const BRAZIL_HYDRO_STAMP = "2026-12-24";
+const BRAZIL_HYDRO_CSV = path.join(RESEARCH_DIR, `${BRAZIL_HYDRO_STAMP}-brazil-ons-usable-hydro-spill.csv`);
 const FLOOR_VALIDATION_DOC = `docs/validation/annual-floor-${YEAR}.md`;
 /** The day the tables below were made. */
 const TABLES_STAMP = "2026-12-26";
@@ -59,6 +61,13 @@ function readCsv(file) {
   });
 }
 
+/** The rows of an input table. Without the table its rows are missing from the count, and the run says so. */
+function readInput(file) {
+  if (fs.existsSync(file)) return readCsv(file);
+  console.warn(`No ${path.relative(ROOT, file)}: its rows are missing from the count`);
+  return [];
+}
+
 function csvEscape(value) {
   const s = value == null ? "" : String(value);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -74,8 +83,7 @@ function fmt(value, digits = 6) {
 }
 
 function brazilRows() {
-  if (!fs.existsSync(BRAZIL_ANNUAL_CSV)) return [];
-  const sourceRows = readCsv(BRAZIL_ANNUAL_CSV);
+  const sourceRows = readInput(BRAZIL_ANNUAL_CSV);
   return sourceRows
     // brazil-other-* is the residual bucket for unmapped state codes, not a region.
     .filter((row) => !row.region_id.startsWith("brazil-other"))
@@ -109,8 +117,7 @@ function brazilRows() {
 }
 
 function uruguayRows() {
-  if (!fs.existsSync(URUGUAY_ANNUAL_CSV)) return [];
-  return readCsv(URUGUAY_ANNUAL_CSV)
+  return readInput(URUGUAY_ANNUAL_CSV)
     .filter((row) => Number(row.year) === YEAR)
     .filter((row) => row.production_ready === "yes")
     .map((row) => {
@@ -209,9 +216,8 @@ const OPERATORS = {
 };
 
 function operatorRows() {
-  if (!fs.existsSync(OPERATOR_CSV)) return [];
   const regions = new Map();
-  for (const row of readCsv(OPERATOR_CSV)) {
+  for (const row of readInput(OPERATOR_CSV)) {
     const region = regions.get(row.region_id) ?? { ...row, months: 0, mwh: 0 };
     if (row.days_read !== row.days_in_month) throw new Error(`${row.region_id} ${row.month}: ${row.days_read} of ${row.days_in_month} days`);
     region.months += 1;
@@ -240,10 +246,13 @@ function operatorRows() {
 
 /** Spill that idle turbines could have used, by river basin. Itaipu belongs to Brazil and Paraguay in equal halves. */
 function brazilHydroRows() {
+  if (BRAZIL_HYDRO_STAMP <= `${YEAR}-12-31`) throw new Error(`The table of spill is from ${BRAZIL_HYDRO_STAMP}, before the end of ${YEAR}: make it again`);
   const mwh = new Map();
+  const months = new Map();
   const add = (region, value) => mwh.set(region, (mwh.get(region) ?? 0) + value);
-  for (const row of readCsv(BRAZIL_HYDRO_CSV)) {
+  for (const row of readInput(BRAZIL_HYDRO_CSV)) {
     if (!row.month.startsWith(`${YEAR}-`)) continue;
+    months.set(row.region, (months.get(row.region) ?? 0) + 1);
     const spill = num(row.usable_spill_twh) * 1_000_000;
     if (row.region === "itaipu") {
       add("brazil-itaipu-hydro", spill / 2);
@@ -251,6 +260,9 @@ function brazilHydroRows() {
     } else {
       add(row.region, spill);
     }
+  }
+  for (const [region, count] of months) {
+    if (count !== 12) throw new Error(`${region}: ${count} months of spill`);
   }
   return [...mwh].map(([region_id, value]) => ({
     year: YEAR,
@@ -280,8 +292,8 @@ function brazilHydroRows() {
 
 /** EAC has a report for every day with a cut. A day without one counts as zero. */
 function cyprusRows() {
-  if (!fs.existsSync(CYPRUS_CSV)) return [];
-  const days = readCsv(CYPRUS_CSV);
+  const days = readInput(CYPRUS_CSV);
+  if (days.length === 0) return [];
   const mwh = days.reduce((sum, day) => sum + num(day.curtailed_mwh), 0);
   return [{
     year: YEAR,
@@ -307,8 +319,7 @@ function cyprusRows() {
 
 /** Totals for the whole year that an official body printed, typed from its report. */
 function publishedRows() {
-  if (!fs.existsSync(PUBLISHED_CSV)) return [];
-  return readCsv(PUBLISHED_CSV).map((row) => ({
+  return readInput(PUBLISHED_CSV).map((row) => ({
     year: YEAR,
     region_id: row.region_id,
     country: row.country,
