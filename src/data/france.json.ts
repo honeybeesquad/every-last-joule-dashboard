@@ -107,6 +107,7 @@ const run = async (): Promise<Record<string, RegionData>> => {
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await (await import("../lib/negative-price-probe.js")).probe(); // temporary
   withFallback<Record<string, RegionData>>("france", run, {
     regionTier: "live" as const,
     tagLive: (r) => {

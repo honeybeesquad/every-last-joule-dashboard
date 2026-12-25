@@ -1,0 +1,99 @@
+/**
+ * Wind and solar power that France's plants gave up because the price was
+ * negative: 2.5 TWh in the first half of 2026, by the count of the grid operator
+ * (RTE, "Bilan électrique du premier semestre 2026", section 7.2).
+ *
+ * RTE counts it twice a year and not by the hour. So this is an estimate:
+ * France's output in the hours with a negative day-ahead price, times the loss
+ * per MWh that gives RTE's volume for that half-year. src/lib/negative-prices.ts
+ * has the method.
+ *
+ * Not in it: the cuts that RTE orders to keep the grid in balance, 0.15 to 0.2
+ * TWh in the same half-year, for which it gives no dates.
+ */
+
+import { pathToFileURL } from "node:url";
+import { parseDelimitedRows } from "../lib/csv.js";
+import { fetchText } from "../lib/fetch.js";
+import { negativePriceRegion } from "../lib/negative-prices.js";
+import { withFallback } from "../lib/resilient.js";
+import { fetchSmardHourly, SMARD_PRICES } from "../lib/smard.js";
+import type { RegionData } from "../lib/types.js";
+
+const ECO2MIX = "https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/eco2mix-national-tr/exports/csv";
+
+const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
+/** The newest hour is up to a day old when both feeds are up to date. */
+const STALE_AFTER_DAYS = 3;
+
+const FUELS = ["wind", "solar"] as const;
+type Fuel = (typeof FUELS)[number];
+type Output = Record<Fuel, Map<number, number>>;
+
+/** What RTE counted in the first half of 2026, and France's output in the hours with a negative price, in TWh. */
+export const FIRST_HALF_2026 = {
+  wind: { lost: 1.1, output: 3.3 },
+  solar: { lost: 1.4, output: 4.6 },
+} as const;
+
+const COLUMN: Record<Fuel, string> = { wind: "eolien", solar: "solaire" };
+
+/** MWh generated in each hour, by its start, from RTE's rows of average MW. Rows still to come have no values. */
+export function parseEco2mix(csv: string): Output {
+  const rows = parseDelimitedRows(csv, ";");
+  const hourly = (fuel: Fuel) => {
+    const mw = new Map<number, number[]>();
+    for (const row of rows) {
+      const value = row[COLUMN[fuel]];
+      if (!value) continue;
+      const hour = Math.floor(Date.parse(row.date_heure) / HOUR_MS) * HOUR_MS;
+      mw.set(hour, [...(mw.get(hour) ?? []), Math.max(0, Number(value))]);
+    }
+    return new Map([...mw].map(([hour, values]) => [hour, values.reduce((a, b) => a + b, 0) / values.length]));
+  };
+  return { wind: hourly("wind"), solar: hourly("solar") };
+}
+
+export function buildFranceRegions(
+  output: Output,
+  price: ReadonlyMap<number, number>,
+  now: Date,
+): Record<string, RegionData> {
+  return Object.fromEntries(FUELS.map((fuel) => {
+    const { lost, output: base } = FIRST_HALF_2026[fuel];
+    const note =
+      `In such an hour the row counts ${(lost / base).toFixed(2)} MWh lost for every MWh of ${fuel} output (RTE eco2mix), ` +
+      `which gives the ${lost} TWh that RTE counted in the first half of 2026. An estimate: RTE gives no hours. Prices from SMARD.`;
+    const id = `france-${fuel}`;
+    return [id, negativePriceRegion(id, { output: output[fuel], price, lossPerMWh: lost / base }, note, {
+      now,
+      staleAfterDays: STALE_AFTER_DAYS,
+    })];
+  }));
+}
+
+/** The 30 days up to yesterday. */
+export async function loadFrance(now = new Date()): Promise<Record<string, RegionData>> {
+  const endMs = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+  const startMs = endMs - 30 * DAY_MS;
+  const day = (ms: number) => `date'${new Date(ms).toISOString().slice(0, 10)}'`;
+  const query = new URLSearchParams({
+    select: "date_heure,eolien,solaire",
+    where: `date_heure >= ${day(startMs)} and date_heure < ${day(endMs)}`,
+  });
+  const [csv, price] = await Promise.all([
+    fetchText(`${ECO2MIX}?${query}`),
+    fetchSmardHourly(SMARD_PRICES.france, "DE-LU", startMs, endMs),
+  ]);
+  return buildFranceRegions(parseEco2mix(csv), price, now);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  withFallback("france-negative-prices", () => loadFrance(), { regionTier: "live-domestic-anchored" })
+    .then((data) => process.stdout.write(JSON.stringify(data)))
+    .catch((err) => {
+      console.error("france-negative-prices loader failed", err);
+      process.exit(1);
+    });
+}
