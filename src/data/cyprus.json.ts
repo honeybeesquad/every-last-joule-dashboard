@@ -51,18 +51,24 @@ export function reportUrls(html: string): string[] {
     .map(({ url }) => url);
 }
 
-/** The days in a report's text. The odd block is in English. */
+/**
+ * The days in a report's text. The labels wrap around their values, so the lost
+ * energy is told from the block's other amounts by the percentage: it is that
+ * share of another one, the output expected on the day.
+ */
 export function parseCutDays(text: string): CutDay[] {
   const [head, ...blocks] = text.split(/Ημερομηνία\s+Περικοπής|Date\s+of\s+Curtailment/);
-  const unreadable = (part: string) => new Error(`EAC Cyprus: unreadable report: ${part.replace(/\s+/g, " ").slice(0, 400)}`);
+  const unreadable = (part: string) => new Error(`EAC Cyprus: unreadable report: ${part.replace(/\s+/g, " ").slice(0, 1200)}`);
   if (blocks.length === 0) throw unreadable(head);
   return blocks.map((block) => {
     const date = /^\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(block);
-    const mwh = Number(/(?:Ενέργεια\s+που\s+περικόπηκε|Estimated\s+Curtailed\s+Energy)\s*:?\s*([\d.]+)/.exec(block)?.[1]);
+    const amounts = [...block.matchAll(/([\d.]+)\s*MWh/g)].map(([, mwh]) => Number(mwh));
+    const percent = Number(/([\d.]+)\s*%/.exec(block)?.[1]);
+    const mwh = amounts.find((cut) => amounts.some((expected) => Math.abs((100 * cut) / expected - percent) < 0.02));
     const times = [...block.matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)].map(([, h, m]) => Number(h) * 60 + Number(m));
     const from = Math.min(...times);
     const to = Math.max(...times);
-    if (!date || !(mwh >= 0) || !(from < to)) throw unreadable(block);
+    if (!date || mwh === undefined || !(from < to)) throw unreadable(block);
     return { day: `${date[3]}-${date[2].padStart(2, "0")}-${date[1].padStart(2, "0")}`, mwh, from, to };
   });
 }
