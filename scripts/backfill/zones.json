@@ -172,7 +172,7 @@
     {
       "source": "entsoe",
       "id": "italy-south",
-      "domain": "10Y1001A1001A86H",
+      "domain": "10Y1001A1001A788",
       "technologies": [
         {
           "psrType": "B16",
@@ -391,7 +391,7 @@
     {
       "source": "entsoe",
       "id": "norway-no5",
-      "domain": "10YNO-5--------8",
+      "domain": "10Y1001A1001A48H",
       "technologies": [
         {
           "psrType": "B12",

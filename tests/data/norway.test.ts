@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { loadNorway } from "../../src/data/norway.json";
-import { parseEntsoeXml, buildZoneData } from "../../src/lib/entsoe";
+import { parseEntsoeXml } from "../../src/lib/entsoe";
 import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -18,33 +18,12 @@ describe("norway loader helpers", () => {
     expect(last).toBeDefined();
     expect(points[0]!.utcTimestamp < last!.utcTimestamp).toBe(true);
   });
-
-  it("builds RegionData for each of the 5 Norwegian bidding zones", () => {
-    const points = parseEntsoeXml(xml);
-    const zones = [
-      { id: "norway-no1", rate: 0.015 },
-      { id: "norway-no2", rate: 0.08 },
-      { id: "norway-no3", rate: 0.04 },
-      { id: "norway-no4", rate: 0.06 },
-      { id: "norway-no5", rate: 0.025 },
-    ];
-    for (const { id, rate } of zones) {
-      const region = buildZoneData(
-        id,
-        points,
-        rate,
-        `${id} hydro+wind × ${(rate * 100).toFixed(1)}% calibrated waste rate`,
-      );
-      expect(region.regionId).toBe(id);
-      expect(region.profile.length).toBe(24);
-      expect(region.sourceNote).toContain(`${(rate * 100).toFixed(1)}%`);
-    }
-  });
 });
 
 describe("the Norway loader", () => {
-  const ZONES = ["norway-no1", "norway-no2", "norway-no3", "norway-no4"];
-  const IDS = ZONES.flatMap((zone) => [`${zone}-hydro`, `${zone}-wind`]);
+  const HYDRO = ["norway-no1-hydro", "norway-no2-hydro", "norway-no3-hydro", "norway-no4-hydro", "norway-no5"];
+  const WIND = ["norway-no1-wind", "norway-no2-wind", "norway-no3-wind", "norway-no4-wind"];
+  const BERGEN = "10Y1001A1001A48H";
   let root: string;
 
   /** What a build made until December 2026: 8% of an output of 1 GW, hydro and wind alike. */
@@ -90,7 +69,9 @@ describe("the Norway loader", () => {
     vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
     const dir = join(root, "data", "snapshots", "last-good");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(IDS.map((id) => [id, earlier(id)]))));
+    // Bergen never had a record of its output in those builds.
+    const ids = [...HYDRO, ...WIND].filter((id) => id !== "norway-no5");
+    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(ids.map((id) => [id, earlier(id)]))));
   });
 
   afterEach(() => {
@@ -101,19 +82,23 @@ describe("the Norway loader", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("counts the regulators' 0.12% of the wind in every zone, and leaves hydro at the zone's assumed rate", async () => {
+  it("counts the regulators' 0.12% of the wind, and shows the hydro output of all five zones without a figure for its spill", async () => {
     vi.stubGlobal("fetch", async () => new Response(xml));
     const regions = await loadWithin(0);
-    for (const zone of ZONES) {
-      const wind = regions[`${zone}-wind`];
-      expect(wind.totalTWh / wind.generationTotalTWh!, zone).toBeCloseTo(0.0012, 12);
-      expect(wind.sourceNote, zone).toMatch(/^ENTSO-E wind output × 0\.12%\. ACER, .* Norway's renewable output as curtailed in 2024\.$/);
-      expect(wind.confidenceTier, zone).toBe("T1b-live-domestic-anchored");
+    expect(Object.keys(regions).sort()).toEqual([...HYDRO, ...WIND].sort());
+    for (const id of WIND) {
+      const wind = regions[id];
+      expect(wind.totalTWh / wind.generationTotalTWh!, id).toBeCloseTo(0.0012, 12);
+      expect(wind.sourceNote, id).toMatch(/^ENTSO-E wind output × 0\.12%\. ACER, .* Norway's renewable output as curtailed in 2024\.$/);
+      expect(wind.confidenceTier, id).toBe("T1b-live-domestic-anchored");
     }
-    const hydro = regions["norway-no2-hydro"];
-    expect(hydro.totalTWh / hydro.generationTotalTWh!).toBeCloseTo(0.08, 12);
-    expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .*, × 8%\. The share is assumed\./);
-    expect(hydro.confidenceTier).toBe("T3-modelled");
+    for (const id of HYDRO) {
+      const hydro = regions[id];
+      expect(hydro, id).toMatchObject({ totalTWh: 0, peakGW: 0, wasteStatus: "unpublished", confidenceTier: "T3-modelled" });
+      // Run-of-river and reservoirs: twice the output of a row that reads one type.
+      expect(hydro.generationTotalTWh, id).toBeCloseTo(2 * regions["norway-no1-wind"].generationTotalTWh!, 12);
+      expect(hydro.sourceNote, id).toMatch(/^ENTSO-E hydro output of NO[1-5], .*\. No figure for the water that its turbines could have used is published\./);
+    }
   });
 
   it.each([
@@ -121,28 +106,37 @@ describe("the Norway loader", () => {
     ["one zone's requests fail", async (url: unknown) =>
       (String(url).includes("10YNO-2") ? new Response("", { status: 503 }) : new Response(xml))],
     ["no zone answers", async () => new Response("", { status: 503 })],
-  ])("gives an earlier record today's rate when %s", async (_when, answer) => {
+  ])("puts an earlier record on today's terms when %s", async (_when, answer) => {
     vi.stubGlobal("fetch", answer);
-    const { "norway-no2-wind": wind, "norway-no2-hydro": hydro } = await loadWithin(1_000); // a second try, after 1 s
+    const { "norway-no2-wind": wind, "norway-no2-hydro": hydro } = await loadWithin(2_000); // two tries, a second apart, and again
     expect(wind.totalTWh).toBeCloseTo(0.72 * 0.0012, 12);
     expect(wind.peakGW).toBeCloseTo(2 * 0.0012, 12);
     expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored", sourceStatus: "degraded" });
-    // The earlier record said T1a, and did not say that the rate is assumed.
-    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T3-modelled", sourceStatus: "degraded" });
-    expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .* × 8%\. The share is assumed\./);
+    // The earlier record counted 8% of the output as lost. The output stays.
+    expect(hydro).toMatchObject({
+      totalTWh: 0, peakGW: 0, generationTotalTWh: 0.72, wasteStatus: "unpublished", confidenceTier: "T3-modelled", sourceStatus: "degraded",
+    });
+    expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .*\. No figure for the water/);
+  });
+
+  it("puts a marker for Bergen when it does not answer and has no earlier record of its output", async () => {
+    vi.stubGlobal("fetch", async (url: unknown) =>
+      (String(url).includes(BERGEN) ? new Response("", { status: 503 }) : new Response(xml)));
+    const { "norway-no5": bergen, "norway-no1-hydro": oslo } = await loadWithin(2_000);
+    expect(bergen).toMatchObject({ regionId: "norway-no5", totalTWh: 0, generationTotalTWh: 0, wasteStatus: "unpublished", sourceStatus: "degraded" });
+    expect(oslo.generationTotalTWh).toBeGreaterThan(0);
   });
 
   it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {
     answerAfter(50_000);
     const regions = await loadWithin(50_000);
-    expect(Object.keys(regions)).toEqual(IDS);
-    for (const id of IDS) expect(regions[id].lastSuccessAt, id).toBe("2026-12-26T12:00:00.000Z"); // when the loader started
+    for (const id of [...HYDRO, ...WIND]) expect(regions[id].lastSuccessAt, id).toBe("2026-12-26T12:00:00.000Z"); // when the loader started
   });
 
   it("keeps the earlier record of a zone that does not answer, before its three minutes are over", async () => {
     answerAfter(1_000, "10YNO-2");
-    const regions = await loadWithin(121_000); // two requests of 60 s, and a pause of 1 s
-    expect(IDS.filter((id) => regions[id].sourceStatus === "degraded")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
-    expect(regions["norway-no2-hydro"].totalTWh).toBe(0.0576);
+    const regions = await loadWithin(120_000); // two requests of 60 s
+    expect([...HYDRO, ...WIND].filter((id) => regions[id].sourceStatus === "degraded")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
+    expect(regions["norway-no2-hydro"].generationTotalTWh).toBe(0.72);
   });
 });

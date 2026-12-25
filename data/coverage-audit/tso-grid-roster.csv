@@ -164,15 +164,15 @@ Upper Paraná Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-upper-parana
 Iguaçu Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-iguacu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 South Brazil Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-south-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Itaipu Hydro (Brazil half),BRA,hydro,live-tso,brazil-hydro,measured,brazil-itaipu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
-Norway NO1 Hydro (Oslo),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no1-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
+Norway NO1 Hydro (Oslo),NOR,hydro,live-tso,norway,unpublished,norway-no1-hydro,ENTSO-E A75 generation; waste unpublished.
 Norway NO1 Wind (Oslo),NOR,wind,live-tso,,legacy-unspecified,norway-no1-wind,Existing live waste or Path-B generation×rate.
-Norway NO2 Hydro (Kristiansand),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no2-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
+Norway NO2 Hydro (Kristiansand),NOR,hydro,live-tso,norway,unpublished,norway-no2-hydro,ENTSO-E A75 generation; waste unpublished.
 Norway NO2 Wind (Kristiansand),NOR,wind,live-tso,,legacy-unspecified,norway-no2-wind,Existing live waste or Path-B generation×rate.
-Norway NO3 Hydro (Trondheim),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no3-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
+Norway NO3 Hydro (Trondheim),NOR,hydro,live-tso,norway,unpublished,norway-no3-hydro,ENTSO-E A75 generation; waste unpublished.
 Norway NO3 Wind (Trondheim),NOR,wind,live-tso,,legacy-unspecified,norway-no3-wind,Existing live waste or Path-B generation×rate.
-Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no4-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
+Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,norway,unpublished,norway-no4-hydro,ENTSO-E A75 generation; waste unpublished.
 Norway NO4 Wind (Tromsø),NOR,wind,live-tso,,legacy-unspecified,norway-no4-wind,Existing live waste or Path-B generation×rate.
-Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Country/T3 stub — Ember/IRENA is not TSO collection.
+Norway NO5 (Bergen),NOR,hydro,live-tso,norway,unpublished,norway-no5,ENTSO-E A75 generation; waste unpublished.
 Switzerland,CHE,solar,live-tso,europe-low-prices,legacy-unspecified,switzerland,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Ontario Wind,CAN,wind,live-tso,ontario,legacy-unspecified,ontario-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
 Ontario Solar,CAN,solar,live-tso,ontario,legacy-unspecified,ontario-solar,"Output by the hour. The waste is a share of it that is assumed, not published."

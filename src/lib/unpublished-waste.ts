@@ -27,6 +27,8 @@ const WITH_A_LOADER: readonly string[] = [
     "montenegro", "slovakia", "slovenia", "sweden-se1", "sweden-se2",
   ]),
   "albania", "hungary-wind", "malta", "north-macedonia-wind", "serbia-wind",
+  // norway.json.ts
+  "norway-no1-hydro", "norway-no2-hydro", "norway-no3-hydro", "norway-no4-hydro", "norway-no5",
   // denmark-output.json.ts, turkey-output.json.ts
   ...windAndSolar(["denmark-east", "denmark-west", "turkey"]),
   // edf-sei.json.ts

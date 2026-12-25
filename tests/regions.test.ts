@@ -808,7 +808,6 @@ describe("regions", () => {
   it("includes the 2026-04-24 Norway 5-zone split and Switzerland", () => {
     // Norway split into per-fuel entries (NO1–NO4 each get hydro+wind; NO5 stays hydro).
     // Phase 3c: norway-no1..no4 replaced by norway-no{1..4}-hydro + norway-no{1..4}-wind.
-    // 2026-06-07: norway-no5 reverted to estimated (Statnett does not publish A75 for this zone).
     for (const id of [
       "norway-no1-hydro", "norway-no1-wind",
       "norway-no2-hydro", "norway-no2-wind",
@@ -817,11 +816,10 @@ describe("regions", () => {
     ]) {
       const region = REGIONS.find(r => r.id === id);
       expect(region, `missing Norway zone ${id}`).toBeDefined();
-      // 2026-12-25: wind is on ACER's national share, hydro on an assumed rate.
+      // 2026-12-26: wind is on ACER's national share, hydro has no figure for its spill.
       expect(region?.tier).toBe(region?.kind === "wind" ? "live-domestic-anchored" : "estimated");
       expect(region?.country).toBe("NOR");
     }
-    // NO5 is now estimated (ENTSO-E A75 never submitted by Statnett for this zone)
     const no5 = REGIONS.find(r => r.id === "norway-no5");
     expect(no5, "missing norway-no5").toBeDefined();
     expect(no5?.tier).toBe("estimated");

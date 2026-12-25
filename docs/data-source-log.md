@@ -462,19 +462,25 @@ that it does not have. Energy Link is a consultancy, and the report needs no acc
 
 ---
 
-## Norway — four price areas via ENTSO-E (used)
+## Norway — five price areas via ENTSO-E (used)
 
 **Feed used:** ENTSO-E Transparency API `A75` actual generation per type, for the price areas NO1 (`10YNO-1--------2`), NO2
-(`10YNO-2--------T`), NO3 (`10YNO-3--------J`) and NO4 (`10YNO-4--------9`), a hydro row (`B12`) and a wind row (`B19`) for each. NO5 has no data there.
-Its row has 0.11 TWh a year in `src/data/statics.json.ts`, which is assumed.
+(`10YNO-2--------T`), NO3 (`10YNO-3--------J`), NO4 (`10YNO-4--------9`) and NO5 (`10Y1001A1001A48H`): a hydro row (`B11` and `B12`) for
+each, and a wind row (`B19`) for all but NO5.
 
 - **Wind** counts 0.12% of the output, ACER's share for Norway in 2024: see "Europe — ACER's yearly shares of curtailed output" below. Until
   2026-12-25 it had the hydro's rates.
-- **Hydro** counts 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4. These rates have no source, so the four rows are T3
-  ("Estimated") since 2026-12-25.
+- **Hydro** shows its output and no waste since 2026-12-26. Until then it counted 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4,
+  and 0.11 TWh a year in NO5, about 6 TWh a year in all. No document has these rates.
 - **What is published on the hydro:** the regulator NVE puts the water that goes past the turbines, in floods and for minimum flows, at about
-  14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010). It has no split by zone,
-  month or year, and does not say how much of it idle turbines could have used, which is what this site counts.
+  14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010). It does not say how much of
+  it idle turbines could have used, which is what this site counts. Some 20 reports of NVE, the grid operator Statnett and the broadcaster NRK had
+  no volume by zone, month or year.
+- **NO5's code.** The loader and the archive asked for `10YNO-5--------8`, which does not exist. ENTSO-E answers a code it does not know as it does an
+  area without data, so in June 2026 the zone was taken for one that is not reported, and the loader stopped asking. The right code is in ENTSO-E's
+  [list of areas](https://transparencyplatform.zendesk.com/hc/en-us/articles/15885757676308). Lithuania (`10YLT-1001A0008Q`) and Kosovo
+  (`10Y1001C--00100H`) had wrong codes from September 2026, when their rows were added, and the south of Italy (`10Y1001A1001A788`) had one in the archive
+  only. All are corrected since 2026-12-26. `tests/eic-codes.test.ts` checks the last character of every code, which follows from the ones before it.
 
 ---
 

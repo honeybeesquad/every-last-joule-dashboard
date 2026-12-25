@@ -1,6 +1,6 @@
 # Validation — Lithuania Wind (`lithuania-wind`)
 
-Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -39,6 +39,8 @@ Grid-completeness row. Waste is unpublished unless a later loader adds a publish
 ## Known limitations
 
 See `docs/methodology/historical-backfill.md` and STATUS.md TSO-grid completeness.
+
+Until 2026-12-26 this row had no output. ENTSO-E was asked for the area `10YLT-1001A00070`, which does not exist, and answers such a code as it does an area without data. The code is `10YLT-1001A0008Q`.
 
 ## Links
 

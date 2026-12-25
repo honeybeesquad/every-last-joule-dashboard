@@ -42,7 +42,7 @@ const NORWAY_ZONES = [
   { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2 Kristiansand / South-West hydro+offshore wind (export-constrained)" },
   { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3 Trondheim / Central hydro+onshore wind" },
   { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4 Tromsø / North hydro+wind (export-constrained)" },
-  { id: "norway-no5", domain: "10YNO-5--------8", rate: 0.025, label: "NO5 Bergen / West reservoir hydro (spring-spill only)" },
+  { id: "norway-no5", domain: "10Y1001A1001A48H", rate: 0.025, label: "NO5 Bergen / West reservoir hydro (spring-spill only)" },
 ];
 for (const z of NORWAY_ZONES) {
   zones.push({

@@ -62,6 +62,11 @@ const ENTSO_UNPUBLISHED = new Set([
   "montenegro-solar",
   "kosovo-wind",
   "kosovo-solar",
+  "norway-no1-hydro",
+  "norway-no2-hydro",
+  "norway-no3-hydro",
+  "norway-no4-hydro",
+  "norway-no5",
 ]);
 
 const RELAY_TSO = new Set([
@@ -161,10 +166,6 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
 
 /** Live output × a share that no document has, with the loader that reads the output. */
 const ASSUMED_SHARE: Readonly<Record<string, string>> = {
-  "norway-no1-hydro": "norway",
-  "norway-no2-hydro": "norway",
-  "norway-no3-hydro": "norway",
-  "norway-no4-hydro": "norway",
   "ontario-solar": "ontario",
   "ontario-wind": "ontario",
   "sweden-north": "entsoe",
@@ -236,7 +237,8 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "live-tso", loaderKey: "eia-vre-bas", wasteStatus: "unpublished", notes: "EIA-930 generation; BA publishes no curtailment rate." };
   }
   if (ENTSO_UNPUBLISHED.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "entsoe", wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
+    const loaderKey = id.startsWith("norway") ? "norway" : "entsoe";
+    return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
   }
   if (CHINA_HYDRO_IDS.has(id)) {
     return { collectStatus: "not-collecting", loaderKey: "chinaHydro", wasteStatus: "unpublished", notes: "Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river." };

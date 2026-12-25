@@ -2169,7 +2169,14 @@
     ]
   },
   "norway-no5": {
-    "tso_annual_latest": "Statnett NO5 hydro spring spill only (not in A75)"
+    "tso_annual_latest": "None found for the hydro of NO5 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+    "other_anchors": [
+      {
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
+      }
+    ]
   },
   "nyiso": {
     "tso_annual_latest": "NYISO 2023 statewide wind curtailment ~0.162 TWh (NYISO Power Trends 2024). Solar curtailment not separately reported.",
