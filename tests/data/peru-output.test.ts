@@ -87,6 +87,20 @@ describe("Peru's rows", () => {
     expect(gap["solar-san-martin"].generationProfile![17]).toBeCloseTo(rows["solar-san-martin"].generationProfile![17], 9);
   });
 
+  it("keep the level of the wind on a day with few half hours", () => {
+    // 3 hours from midnight in Lima, 05:00 to 08:00 UTC, and the output by company as on any other day.
+    const few = buildPeruOutput(month((raw, i) => (i !== 3 ? raw : {
+      ...raw,
+      GraficoTipoCombustible: { Series: raw.GraficoTipoCombustible!.Series!.map((series) => (series.Name === "EÓLICA" ? { ...series, Data: series.Data!.slice(0, 6) } : series)) },
+    })), {}, now);
+    for (const id of ["peru-wind", "wind-wayra"]) {
+      for (const hour of [5, 6, 7]) {
+        const usual = rows[id].generationProfile![hour];
+        expect(Math.abs(few[id].generationProfile![hour] / usual - 1), `${id} at ${hour}:00`).toBeLessThan(0.05);
+      }
+    }
+  });
+
   const orygenRows = ["peru-solar", "peru-wind", "solar-clemesi", "solar-rubi", "wind-wayra"];
   /** COES leaves Orygen out from this day on, as it would after a change of name. */
   const noOrygenFrom = (first: number) => month((raw, i) => (i >= first ? without("ORYGEN PERU S.A.A.")(raw) : raw));

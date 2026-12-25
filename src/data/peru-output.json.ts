@@ -125,7 +125,9 @@ function pointsOfDay(fuel: PlantFuel, output: number, { day, wind }: PeruDay): C
     return SOLAR_DAY.map((part, hour) => ({ utcTimestamp: `${day}T${String(hour).padStart(2, "0")}:00:00.000Z`, mw: output * part }));
   }
   const national = sum(wind.map(({ mw }) => mw / 2));
-  return national === 0 ? [] : wind.map((point) => ({ ...point, mw: (point.mw * output) / national }));
+  // A half hour without a reading takes its part of the output along. Otherwise the others would carry the whole day.
+  const covered = (output * wind.length) / 48;
+  return national === 0 ? [] : wind.map((point) => ({ ...point, mw: (point.mw * covered) / national }));
 }
 
 /**
