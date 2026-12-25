@@ -144,10 +144,11 @@ describe("regions", () => {
     // on Salto Grande's spill. 563 + 86 = 649.
     // The same day: 19 provinces of China get a hydro row. 649 + 19 = 668.
     // The same day: German wind and solar that stop at negative prices. 668 + 2 = 670.
-    expect(REGIONS.length).toBe(670);
+    // The same day: the same for Spain (wind and solar) and Finland (wind). 670 + 3 = 673.
+    expect(REGIONS.length).toBe(673);
   });
 
-  it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
+  it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
     // ... (unchanged through phase-2.6) ...
     // PR #19 peru split (2026-04-29): peru → peru-hydro + peru-solar + peru-wind.
     // With the parent removed, this is net +2 live. 63 + 2 = 65.
@@ -234,10 +235,19 @@ describe("regions", () => {
     // The same day: alberta-wind and alberta-solar live → estimated (quarterly
     // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
     // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(167);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(32);
-    expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(200);
+    // The same day: PJM, BPA and New Zealand's wind, solar and geothermal live → estimated:
+    // output only, because their loss rates had no source. T1a: 167→160; total live: 200→193.
+    // The same day: Peru's hydro, wind and solar for the same reason. T1a: 160→158; T1b: 32→31; total live: 193→190.
+    // The same day, Europe's flat rates: 10 rows T1a→T1b (Finland, Croatia, Romania and
+    // Norway's wind on ACER's shares), austria-wind and austria-solar estimated→T1b,
+    // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
+    // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
+    // T1a: 158→118; T1b: 31→43; T1c: 1→0; total live: 190→161.
+    // The same day: new-zealand-hydro live → anchored (weekly spill report). T1a: 118→117; total live: 161→160.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(117);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(43);
+    expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
+    expect(liveTotal).toBe(160);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -280,10 +290,19 @@ describe("regions", () => {
     // The same day: alberta-wind and alberta-solar live → estimated (quarterly
     // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
     // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(167);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(32);
-    expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(200);
+    // The same day: PJM, BPA and New Zealand's wind, solar and geothermal live → estimated:
+    // output only, because their loss rates had no source. T1a: 167→160; total live: 200→193.
+    // The same day: Peru's hydro, wind and solar for the same reason. T1a: 160→158; T1b: 32→31; total live: 193→190.
+    // The same day, Europe's flat rates: 10 rows T1a→T1b (Finland, Croatia, Romania and
+    // Norway's wind on ACER's shares), austria-wind and austria-solar estimated→T1b,
+    // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
+    // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
+    // T1a: 158→118; T1b: 31→43; T1c: 1→0; total live: 190→161.
+    // The same day: new-zealand-hydro live → anchored (weekly spill report). T1a: 118→117; total live: 161→160.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(117);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(43);
+    expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
+    expect(liveTotal).toBe(160);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -293,7 +312,8 @@ describe("regions", () => {
     //                   baltics (−58.9%), italy-north-zone (−45.0%)
     // Phase 3a (2026-05-04): all 4 split into wind/solar per-fuel pairs.
     // Each pair inherits the T1b tier from the parent.
-    expect(REGIONS.find((r) => r.id === "switzerland")?.tier).toBe("live-neighbour-anchored");
+    // 2026-12-25: switzerland leaves T1c for a published volume of its own (T2).
+    expect(REGIONS.find((r) => r.id === "switzerland")?.tier).toBe("anchored");
     // baltics retired 2026-05-04 (legacy Lithuania-only feed); see test above.
     for (const id of ["italy-sardinia-wind", "netherlands-wind", "italy-north-zone-wind"]) {
       expect(REGIONS.find((r) => r.id === id)?.tier, `${id} should be live-domestic-anchored`).toBe("live-domestic-anchored");
@@ -305,7 +325,7 @@ describe("regions", () => {
     expect(REGIONS.find((r) => r.id === "italy-north-zone")).toBeUndefined();
   });
 
-  it("has 249 estimated (T3) regions", () => {
+  it("has 475 estimated (T3) regions", () => {
     // v0.6: +5 statics (Hawaii×3, Austria, Russia Murmansk) → 60 + 5 = 65.
     // Colombia removed pending live XM API access; no modelled fallback.
     // tier-routing fix (2026-04-25): -6 (brazil non-NE states promoted live).
@@ -393,10 +413,15 @@ describe("regions", () => {
     // live → estimated, cyprus estimated → live. 335 + 3 + 2 − 1 = 339.
     // The same day: the 86 rows for national fleets without one. 339 + 86 = 425.
     // The same day: China's hydro, 19 new rows and four that leave T2. 425 + 23 = 448.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(448);
+    // The same day: 24 rows whose loss rate had no source, now output only: seven
+    // live, 16 of the EIA-930 rows and russia-murmansk-wind. 448 + 24 = 472.
+    // The same day: Peru's hydro, wind and solar, output only. 472 + 3 = 475.
+    // The same day: 17 ENTSO-E rows without a published figure come in, Austria's two leave. 475 + 15 = 490.
+    // The same day: so do Denmark's four and Türkiye's two, and Greece's two on monthly volumes. 490 + 8 = 498.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(498);
   });
 
-  it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {
+  it("has 15 anchored regions", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -411,24 +436,28 @@ describe("regions", () => {
     // 2026-12-25: hydro in Hunan, Hubei, Guizhou and Chongqing left T2, because the
     // bulletin that the rows cited does not have their volumes. 24 -> 20.
     // The same day: two German rows for cuts at negative prices, on a paper's volumes.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
+    // The same day: the 16 EIA-930 US rows and russia-murmansk-wind left T2, because
+    // no document has their rates. 22 -> 5.
+    // The same day: cuts at low prices on published volumes, three new rows (Spain and
+    // Finland) and four that had a flat rate (Belgium, Switzerland, hungary-solar). 5 -> 12.
+    // The same day: Portugal's two rows on an association's counts. 12 -> 14.
+    // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
+    // The three Indian states stay, all on Grid-India's daily count since that day.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(15);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {
     const allowedBundledBacklog = new Set([
       // Phase 3c: still mixed (insufficient per-fuel sourcing)
       "china-guangdong", "china-zhejiang", "china-fujian", "china-tianjin",
-      // India (static mixed — geoblocked / CEA residual)
-      "india-maharashtra", "india-telangana", "india-kerala",
-      // Morocco (static mixed)
-      "morocco",
-      // Phase 2 T3-static mixed
-      "georgia", "azerbaijan", "sri-lanka",
-      // Other static mixed
-      "taiwan", "manitoba", "hawaii-island",
-      "cuba", "rwanda",
-      // Phase 4-B T3-static mixed (completionist Tier B, IRENA RCS 2025)
-      "burundi", "equatorial-guinea",
+      // India: the daily count and the output sheets of a state have wind and solar, and
+      // the national totals are not split by fuel for every month
+      "india-gujarat", "india-maharashtra", "india-rajasthan",
+      "india-andhra-pradesh", "india-karnataka", "india-kerala", "india-madhya-pradesh", "india-tamil-nadu", "india-telangana",
+      "india-grid-india",
+      // Grid markers for several fuels, waste unpublished
+      "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
+      "hawaii-island",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
       // OC SENI total-system generation; operator does not fuel-split
@@ -603,10 +632,14 @@ describe("regions", () => {
   it("includes the v1o US ISO expansion", () => {
     // Phase 3b: US ISOs split into per-fuel (wind/solar) children.
     // nyiso-zones-d-e and iso-ne-maine-vermont kept as wind-only carve-outs.
-    for (const id of ["miso-wind", "miso-solar", "pjm-wind", "pjm-solar", "spp-wind", "spp-solar", "bpa-wind", "bpa-solar"]) {
+    for (const id of ["miso-wind", "miso-solar", "spp-wind", "spp-solar"]) {
       const region = REGIONS.find(r => r.id === id);
       expect(region).toBeDefined();
       expect(region?.tier).toBe("live");
+    }
+    // Output only since December 2026: neither operator gives a volume.
+    for (const id of ["pjm-wind", "pjm-solar", "bpa-wind", "bpa-solar"]) {
+      expect(REGIONS.find(r => r.id === id)?.tier).toBe("estimated");
     }
     expect(REGIONS.find(r => r.id === "miso")).toBeUndefined();
     expect(REGIONS.find(r => r.id === "pjm")).toBeUndefined();
@@ -737,25 +770,22 @@ describe("regions", () => {
       }
     }
 
-    // 5 new non-live regions — Hawaii 3-island system (estimated), Austria + Russia Murmansk wind (anchored).
-    for (const id of ["hawaii-oahu", "hawaii-maui", "hawaii-island"]) {
+    // 5 new non-live regions — Hawaii 3-island system, Austria + Russia Murmansk wind.
+    for (const id of ["hawaii-oahu", "hawaii-maui", "hawaii-island", "russia-murmansk-wind"]) {
       const region = REGIONS.find(r => r.id === id);
       expect(region, `missing estimated region ${id}`).toBeDefined();
       expect(region?.tier).toBe("estimated");
     }
-    const murmansk = REGIONS.find(r => r.id === "russia-murmansk-wind");
-    expect(murmansk, "missing anchored region russia-murmansk-wind").toBeDefined();
-    expect(murmansk?.tier).toBe("anchored");
     expect(REGIONS.find(r => r.id === "austria")).toBeUndefined();
-    expect(REGIONS.find(r => r.id === "austria-wind")?.tier).toBe("estimated");
-    expect(REGIONS.find(r => r.id === "austria-solar")?.tier).toBe("estimated");
+    // Without a waste figure until 2026-12-25, on ACER's national share since then.
+    expect(REGIONS.find(r => r.id === "austria-wind")?.tier).toBe("live-domestic-anchored");
+    expect(REGIONS.find(r => r.id === "austria-solar")?.tier).toBe("live-domestic-anchored");
 
     // Former aggregate ids must now be absent.
     for (const id of ["ireland", "iso-ne", "nyiso", "north-sea", "denmark"]) {
       expect(REGIONS.find(r => r.id === id), `old aggregate ${id} should be removed`).toBeUndefined();
     }
 
-    // Russia Murmansk is a wind region (SO UPS monthly DPM VIE data).
     expect(REGIONS.find(r => r.id === "russia-murmansk-wind")?.kind).toBe("wind");
     // Hawaii Big Island is 58.7% renewable mix (geothermal + solar + wind).
     expect(REGIONS.find(r => r.id === "hawaii-island")?.kind).toBe("mixed");
@@ -773,7 +803,8 @@ describe("regions", () => {
     ]) {
       const region = REGIONS.find(r => r.id === id);
       expect(region, `missing Norway zone ${id}`).toBeDefined();
-      expect(region?.tier).toBe("live");
+      // 2026-12-25: wind is on ACER's national share, hydro on the zone's own rate.
+      expect(region?.tier).toBe(region?.kind === "wind" ? "live-domestic-anchored" : "live");
       expect(region?.country).toBe("NOR");
     }
     // NO5 is now estimated (ENTSO-E A75 never submitted by Statnett for this zone)
@@ -784,13 +815,11 @@ describe("regions", () => {
     expect(REGIONS.find(r => r.id === "n-norway")).toBeUndefined();
     expect(REGIONS.find(r => r.id === "norway-no1")).toBeUndefined();
 
-    // Switzerland added as live ENTSO-E region (PV-only via Swissgrid).
-    // CODEX-7 / B4 Option B: Switzerland is the only T1c live-neighbour-
-    // anchored region; its calibration rate is extrapolated from the
-    // Czech CEPS rate (no domestic Swiss curtailment rate is published).
+    // Switzerland was the only T1c region until 2026-12-25, on the Czech rate.
+    // It counts Montel's volume of unsold offers at zero prices since then.
     const switzerland = REGIONS.find(r => r.id === "switzerland");
     expect(switzerland).toBeDefined();
-    expect(switzerland?.tier).toBe("live-neighbour-anchored");
+    expect(switzerland?.tier).toBe("anchored");
     expect(switzerland?.kind).toBe("solar");
     expect(switzerland?.country).toBe("CHE");
   });

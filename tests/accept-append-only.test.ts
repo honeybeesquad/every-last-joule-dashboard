@@ -1,7 +1,7 @@
 /**
- * scripts/relay/accept_append_only.py guards the abed append-only relay copies (PREPA,
- * CAMMESA, CENACE) in
- * colombia-relay-pull.yml. unittest, because CI has no pytest.
+ * What colombia-relay-pull.yml takes from the relay: accept_append_only.py guards abed's
+ * append-only copies (PREPA, CAMMESA, CENACE), and merge_days.py merges Grid-India's
+ * daily table. unittest, because CI has no pytest.
  */
 
 import { spawnSync } from "node:child_process";
@@ -12,9 +12,9 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(__dirname, "..");
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
-describe("scripts/relay/accept_append_only.py", () => {
+describe.each(["accept_append_only.py", "merge_days.py"])("scripts/relay/%s", (script) => {
   it.skipIf(!hasPython)("passes its unittest suite", () => {
-    const r = spawnSync("python3", [join("scripts", "relay", "test_accept_append_only.py")], {
+    const r = spawnSync("python3", [join("scripts", "relay", `test_${script}`)], {
       cwd: ROOT,
       encoding: "utf8",
     });

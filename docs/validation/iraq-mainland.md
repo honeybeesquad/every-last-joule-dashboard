@@ -1,6 +1,6 @@
 # Validation — Iraq (`iraq-mainland`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,44 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** IRQ
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Ministry of Electricity fallback
+- **Source:** No curtailment series collected; grid present, waste unpublished. Until December 2026 the site showed a typical solar shape here at about 0.1 TWh/yr. That figure had no source, so it was dropped.
 - **Source URL:** [https://moelc.gov.iq/](https://moelc.gov.iq/)
-- **Loader:** [`iraq-mainland.json.ts`](../../src/data/iraq-mainland.json.ts)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** MoE Iraq no public data; structural gap
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.1 TWh a year, 8.2 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
+
+The electricity ministry's public pages (`moelc.gov.iq`) have no curtailment figures.
 
 ## Known limitations
 
-No public hourly archive. Iraq's Ministry of Electricity (`moelc.gov.iq`) public pages do not expose hourly PV curtailment. The loader emits a typical solar shape (peak UTC 7) scaled to a ~0.1 TWh/yr anchor for emerging Karbala and Dhi Qar PV plant curtailment, deliberately kept separate from the `s-iraq` flare region (Item 11 in `docs/known-limitations.md` covers flare; this region is mainland renewable, not flare). T3-modelled, ±40% envelope. The 0.1 TWh anchor is conservative and reflects nascent grid-scale solar deployment; a higher anchor would be defensible if Iraq publishes 2025 PV capacity adds in line with current PPA pipeline.
+- No published volume of curtailment is known. None was looked for in particular (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"). So the waste is marked unpublished, not zero.
+- The row is a part of a country, and the output table has whole countries only, so it shows no output.
 
 ## Links
 
-- Loader source: [`iraq-mainland.json.ts`](../../src/data/iraq-mainland.json.ts)
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_iraq-mainland_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

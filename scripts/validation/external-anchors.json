@@ -168,17 +168,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "energinet-2024-annual": {
-      "title": "Energinet Energi Data Service 2024",
-      "publisher": "Energinet",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "nyiso-2024-annual": {
       "title": "NYISO Power Trends 2024",
       "publisher": "NYISO",
@@ -193,51 +182,6 @@
     "ieso-2024-annual": {
       "title": "IESO Annual Planning Outlook 2024",
       "publisher": "IESO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "terna-2024-annual": {
-      "title": "Terna RES Integration Report 2024",
-      "publisher": "Terna",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "elia-2024-annual": {
-      "title": "Elia Open Data 2024",
-      "publisher": "Elia",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "ren-2024-annual": {
-      "title": "REN Dados Técnicos 2024",
-      "publisher": "REN",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini",
-      "notes": "v0.5 backfill reconstructs Portugal 2024 curtailment at 0.913 TWh, +128% vs this anchor's 0.400 TWh. Diagnosis: rate placeholder — 10% (solar) / 3% (wind) flagged in docs/methodology/entsoe-rates.md; no citable 2024 curtailed-energy total published by REN to ground-truth the rate against. Documented in docs/methodology/validation-discrepancies.md (Portugal row); Figure 2 row retained to document the gap. v1 candidate for REN 2024 Dados Técnicos / SEN bulletin scrape."
-    },
-    "mavir-2024-annual": {
-      "title": "MAVIR Annual Report 2024",
-      "publisher": "MAVIR",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -279,31 +223,9 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "psm-2024-annual": {
-      "title": "PSM Annual Report 2024",
-      "publisher": "PSM",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "litgrid-2024-annual": {
       "title": "Litgrid Annual Report 2024",
       "publisher": "Litgrid",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "eso-2024-annual": {
-      "title": "ESO Annual Report 2024",
-      "publisher": "ESO",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -333,40 +255,6 @@
       },
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
-    },
-    "eetc-2024-annual": {
-      "title": "EETC Annual Report 2024",
-      "publisher": "EETC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "fingrid-2024-annual": {
-      "title": "Fingrid Annual Report 2024",
-      "publisher": "Fingrid",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "haee-ipto-2024-annual": {
-      "title": "HAEE/IPTO Annual Report 2024",
-      "publisher": "HAEE/IPTO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini",
-      "notes": "v0.5 backfill reconstructs Greece 2024 curtailment at 0.802 TWh, +129% vs this anchor's 0.350 TWh. Diagnosis: aggregate rate 3.6% grounded against HAEE 860 GWh (2023-era); Ember-2024 VRE denominator may underrepresent 2024 growth. Documented in docs/methodology/validation-discrepancies.md (Greece row); flagged as v1 candidate for Ember denominator refresh."
     },
     "narrow-2024-annual": {
       "title": "Narrow Annual Report 2024",
@@ -440,22 +328,22 @@
       "notes": "Average MW per quarter hour, negative for a cut; dtime_utc is the end of the quarter hour."
     },
     "montel-2025-curtailment": {
-      "title": "Renewable curtailment in GB and Ireland: 2025 report",
+      "title": "Montel's report on price-sensitive curtailment in Europe, 2025",
       "publisher": "Montel",
-      "publication_date": null,
-      "source_url": "https://montel.energy/resources/reports/2025-gb-and-ireland-curtailment-report",
-      "retrieved_at": "2026-12-24",
+      "publication_date": "2026",
+      "source_url": "https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf",
+      "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "The page gives no date. Figures as reported by The Energyst: https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/"
+      "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
     },
     "appa-2025-curtailment": {
-      "title": "España desperdicia una cuarta parte de su potencial renovable",
-      "publisher": "Energías Renovables, citing APPA Renovables",
-      "publication_date": "2026-12-22",
-      "source_url": "https://www.energias-renovables.com/panorama/espa-a-desperdicia-una-cuarta-parte-de-20261222",
-      "retrieved_at": "2026-12-24",
+      "title": "Estudio del Impacto Macroeconómico de las Energías Renovables 2025",
+      "publisher": "APPA Renovables, with Deloitte",
+      "publication_date": "2026-10",
+      "source_url": "https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf",
+      "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "2025: 19.69 TWh of technical curtailment, 55.2% more than in 2024."
+      "notes": "P. 14 and chart 8.3: 19.69 TWh of lost output in 2025, of which 11.41 cut after the day-ahead market, 1.09 in real time, and 7.19 that the market did not take (6.10 in 2024). The first two match the grid operator's files for wind and solar panels, 12.52 TWh. An earlier entry here took all of the 19.69 for technical cuts."
     },
     "forum-energii-2025-redispatch": {
       "title": "Wyłączenia fotowoltaiki w Polsce przybierają na sile",
@@ -477,86 +365,9 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "noga-2024-annual": {
-      "title": "NOGA Annual Report 2024",
-      "publisher": "NOGA",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "broader-2024-annual": {
-      "title": "Broader Annual Report 2024",
-      "publisher": "Broader",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "modelled-2024-annual": {
-      "title": "MODELLED: Annual Report 2024",
-      "publisher": "MODELLED:",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "meti-occto-2024-annual": {
       "title": "METI/OCCTO Annual Report 2024",
       "publisher": "METI/OCCTO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "kpx-2024-annual": {
-      "title": "KPX Annual Report 2024",
-      "publisher": "KPX",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "nepco-2024-annual": {
-      "title": "NEPCO Annual Report 2024",
-      "publisher": "NEPCO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "kegoc-2024-annual": {
-      "title": "KEGOC Annual Report 2024",
-      "publisher": "KEGOC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "onee-2024-annual": {
-      "title": "ONEE Annual Report 2024",
-      "publisher": "ONEE",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -576,108 +387,9 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "ntdc-2024-annual": {
-      "title": "NTDC Annual Report 2024",
-      "publisher": "NTDC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "coes-sinac-2024-annual": {
-      "title": "COES-SINAC Annual Report 2024",
-      "publisher": "COES-SINAC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "pjm-2024-annual": {
-      "title": "PJM Annual Report 2024",
-      "publisher": "PJM",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "saskpower-2024-annual": {
-      "title": "SaskPower Annual Report 2024",
-      "publisher": "SaskPower",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "sec-2024-annual": {
-      "title": "SEC Annual Report 2024",
-      "publisher": "SEC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "spp-2024-annual": {
       "title": "SPP Annual Report 2024",
       "publisher": "SPP",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "swissgrid-2024-annual": {
-      "title": "Swissgrid Annual Report 2024",
-      "publisher": "Swissgrid",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "taipower-2024-annual": {
-      "title": "Taipower Annual Report 2024",
-      "publisher": "Taipower",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "teiaş-epiaş-2024-annual": {
-      "title": "TEİAŞ/EPİAŞ Annual Report 2024",
-      "publisher": "TEİAŞ/EPİAŞ",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "epias-2024-annual": {
-      "title": "EPIAS Annual Report 2024",
-      "publisher": "EPIAS",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -696,17 +408,6 @@
       },
       "retrieved_at": "2026-04-29",
       "retrieved_by": "codex"
-    },
-    "evn-2024-annual": {
-      "title": "EVN Annual Report 2024",
-      "publisher": "EVN",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
     },
     "cyprusgrid-2024-curtailment": {
       "title": "Cyprus curtails as much renewable electricity in first half of 2025 as whole last year",
@@ -751,7 +452,7 @@
       "source_url": "https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "P. 18: run-of-river output turned down by Terna, 33 GWh in 2024 and 52 in 2025."
+      "notes": "Pp. 17 to 19: wind that Terna cut on the high-voltage grids in 2025, about 640 GWh (Centre-South 272, South 257), and solar, about 162 (Centre-South 101). P. 18: run-of-river output turned down by Terna, 33 GWh in 2024 and 52 in 2025."
     },
     "heco-curtailment-workbook": {
       "title": "Historical curtailment workbook",
@@ -814,6 +515,180 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "The rates of 2025. The NEA's own bulletin for 2025 was not found in December 2026. The report's 2020 to 2024 agree with the NEA's bulletins to 0.1 point. All years: data/china-river-utilisation.csv."
+    },
+    "prayas-2026-india": {
+      "title": "BT Big Story: Wasted green power and rising coal define India's energy paradox",
+      "publisher": "Business Today, quoting Prayas (Energy Group)",
+      "publication_date": "2026-12-15",
+      "source_url": "https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "16,038 GWh of wind and solar curtailed in January to August 2026, by Prayas's estimate."
+    },
+    "sfoc-2025-jeju": {
+      "title": "제주 출력제어 사례로 본 최소발전용량 하향 조정의 편익",
+      "publisher": "Solutions for Our Climate, with KPX's answers to the National Assembly",
+      "publication_date": "2025-10",
+      "source_url": "https://content.forourclimate.org/files/research/aunioBf.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Table 1, p. 4. MWh cut on the mainland: solar 7,899 in 2024 and 64,057 in January to June 2025, wind 157 and 8,249. Jeju: wind 26,201 in 2023 and 9,370 in 2024, solar 9,357 and 2,570."
+    },
+    "motie-2026-solar-cuts": {
+      "title": "Solar output cut in 2025, from the energy ministry's answer to a member of the National Assembly",
+      "publisher": "Herald Business",
+      "publication_date": "2026-04-22",
+      "source_url": "https://biz.heraldcorp.com/article/10723255",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "About 65 GWh of solar on the mainland in 2025."
+    },
+    "kpx-jeju-cut-list": {
+      "title": "Output cuts on Jeju, open data list",
+      "publisher": "Korea Power Exchange (KPX)",
+      "publication_date": "2026-10",
+      "source_url": "https://www.data.go.kr/data/15132422/fileData.do",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Renewed each quarter. The list that was read goes to 30 September 2026 and has no cut after June 2024."
+    },
+    "nepra-per-2025": {
+      "title": "Performance Evaluation Report of power generation, fiscal year 2024-25",
+      "publisher": "National Electric Power Regulatory Authority (NEPRA), Pakistan",
+      "publication_date": "2026",
+      "source_url": "https://nepra.org.pk/M&E/PER/Generation/2026/PER%20GENERATION%20FY%202024-25.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 9: 184, 89, 84 and 162 GWh by quarter that 36 wind plants could have made and the grid did not take."
+    },
+    "nepra-soi-2024": {
+      "title": "State of Industry Report 2024",
+      "publisher": "National Electric Power Regulatory Authority (NEPRA), Pakistan",
+      "publication_date": "2024",
+      "source_url": null,
+      "_provenance_meta": {
+        "needs_url": true
+      },
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "1,337 GWh of missed wind output in the year to June 2024."
+    },
+    "galt-taggart-2026-10": {
+      "title": "Power Generation Cuts Cause Major Losses in Georgia",
+      "publisher": "BM.ge, on a report by Galt & Taggart",
+      "publication_date": "2026-10-20",
+      "source_url": "https://bm.ge/en/news/power-generation-cuts-cause-major-losses-in-georgia",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "About 0.5 TWh of hydro output not made from May to July 2026, for lack of demand."
+    },
+    "bte-chile-2025-vertimiento": {
+      "title": "Vertimiento de energías renovables llegó a 6.205 GWh en 2025 y BESS contuvo el alza",
+      "publisher": "Reporte Minero, on figures of Broker & Trader Energy Chile",
+      "publication_date": "2026-01-21",
+      "source_url": "https://www.reporteminero.cl/noticia/noticias/2026/01/vertimiento-renovables-chile-2025",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "One total for solar, wind and hydro. The operator's workbooks have 4,405 GWh of solar and 1,620 of wind for the same year."
+    },
+    "nepal-oag-2020": {
+      "title": "Electricity going to waste for lack of power lines, Auditor General says",
+      "publisher": "The Kathmandu Post, on the Auditor General's report",
+      "publication_date": "2020-07-22",
+      "source_url": "https://kathmandupost.com/money/2020/07/22/electricity-going-to-waste-for-lack-of-power-lines-auditor-general-says",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "95.61 GWh from 18 private hydro companies in the fiscal year 2018-19."
+    },
+    "lbnl-2024-wind-market": {
+      "title": "Land-Based Wind Market Report: 2024 Edition",
+      "publisher": "Lawrence Berkeley National Laboratory",
+      "publication_date": "2024-08",
+      "source_url": "https://escholarship.org/content/qt5697p8s6/qt5697p8s6.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 38: at least 0.1% of PJM's wind output was curtailed in 2023."
+    },
+    "bpa-joc-2025": {
+      "title": "Slides on oversupply (OMP) for BPA's annual joint operating committee, 2025",
+      "publisher": "Bonneville Power Administration",
+      "publication_date": "2025",
+      "source_url": "https://www.bpa.gov/-/media/Aep/transmission/joint-operating-committee/omp-ppt-for-bpa-annual-joc-presentation2025.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Slide 2: no oversupply event in 2024."
+    },
+    "aee-2025-lost-wind": {
+      "title": "AEE's macroeconomic study of the wind sector, 2026 edition",
+      "publisher": "Asociación Empresarial Eólica (AEE)",
+      "publication_date": "2026-12",
+      "source_url": "https://aeeolica.org/wp-content/uploads/2026/12/AF-Macroeconomico-2026-AEE.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 11: 6,927 GWh of wind cut by the grid operator in 2025, after 5,074 in 2024. With what found no buyer AEE has 9.2 TWh of lost wind in 2025: https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415"
+    },
+    "rvo-2026-monitor-zonpv": {
+      "title": "Monitor Zon-PV 2026",
+      "publisher": "Rijksdienst voor Ondernemend Nederland (RVO)",
+      "publication_date": "2026",
+      "source_url": "https://www.solar365.nl/365-nl/_sitefiles/file/zon-pv-2026-monitoring-rvo.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Section 2.2, p. 18: two estimates of lost wind and solar in 2025, about 1 TWh by TenneT (bids in the day-ahead auction) and about 4.7 by Entrance (what plants could have made less what they made)."
+    },
+    "montel-2026-h1-curtailment": {
+      "title": "Montel's report on price-sensitive curtailment in Europe, first half of 2026",
+      "publisher": "Montel",
+      "publication_date": "2026",
+      "source_url": "https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Volume offered in the day-ahead auction below zero that did not sell, in GWh: Finland 23, Switzerland 50, Belgium 17, Austria 64, Netherlands 255."
+    },
+    "acer-2024-curtailment": {
+      "title": "Share of renewable generation curtailed in 2024, by country (ACER CHEST, item 823)",
+      "publisher": "ACER, the European Union Agency for the Cooperation of Energy Regulators",
+      "publication_date": "2025-09-04",
+      "source_url": "https://aegis.acer.europa.eu/chest/dataitems/823/view",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Shares: Finland 0.87%, Croatia 0.33%, Norway 0.12%, Austria 0.02%, Romania 0.01%. For 2023, with volumes: https://aegis.acer.europa.eu/chest/dataitems/567/view"
+    },
+    "apren-2026-bulletins": {
+      "title": "Monthly bulletins on renewable electricity, April to September 2026",
+      "publisher": "APREN, Associação Portuguesa de Energias Renováveis",
+      "publication_date": "2026-10",
+      "source_url": "https://www.apren.pt/wp-content/uploads/2026/10/Set2026_Boletim.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Lost wind and solar, GWh: April 9.0, May 19.0, June 17.1, July 16.8, August 30.4, September 15.4. One bulletin a month; docs/data-source-log.md has the links."
+    },
+    "svk-2026-lost-wind": {
+      "title": "Estimation of daily wind power potential in Sweden's bidding areas (UPTEC STS 26031)",
+      "publisher": "Uppsala University, with Svenska kraftnät",
+      "publication_date": "2026-06",
+      "source_url": "https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%."
+    },
+    "green-tank-2026-bulletins": {
+      "title": "Trends in electricity production, monthly bulletins, November 2025 to October 2026",
+      "publisher": "The Green Tank",
+      "publication_date": "2026-11-30",
+      "source_url": "https://thegreentank.gr/en/trends_electricity_en/",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Wind and solar output that plants were told to cut, from the schedules of the grid operator IPTO: 899 GWh in 2024, 1,867 in 2025 and 2,313.5 from January to October 2026. docs/data-source-log.md has every month with its link, and Ricardo's estimate of the part that is wind."
+    },
+    "meridian-annual-results-2026": {
+      "title": "Annual results 2026, transcript of the presentation",
+      "publisher": "Meridian Energy",
+      "publication_date": "2026-08-26",
+      "source_url": "https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Transcript-Annual-Results-2026.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Slide 11. Average spill of a year: about 600 GWh in the Waiau (Manapouri) and about 800 GWh with the Waitaki. All water counted, also what the turbines could not have used."
     }
   },
   "_schema_version": 2,
@@ -1022,19 +897,7 @@
     "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"
   },
   "nt-pilbara": {
-    "tso_annual_latest": "PSM 2024 Pilbara grid curtailment ~0.1 TWh (mining-dominated demand)",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.1,
-        "unit": "TWh",
-        "provenance_id": "psm-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "baltics": {
     "tso_annual_latest": "Litgrid 2024 Baltic states combined wind curtailment ~0.2 TWh",
@@ -1057,30 +920,33 @@
   "bangladesh": {
     "tso_annual_latest": "BPDB 2024 RES curtailment minimal (coal-dominant grid)"
   },
-  "belgium": {
-    "tso_annual_latest": "Elia 2024 RES curtailment ~0.3 TWh",
-    "other_anchor": "Elia Open Data",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.3,
-        "unit": "TWh",
-        "provenance_id": "elia-2024-annual",
-        "method": "inferred"
-      }
-    },
+  "belgium-wind": {
+    "other_anchor": "Montel: 17 GWh of wind and solar in the first half of 2026, after 58 in 2025",
     "other_anchors": [
       {
-        "label": "Elia Open Data",
-        "provenance_id": "elia-2024-annual"
+        "label": "Montel: 17 GWh of wind and solar in the first half of 2026, after 58 in 2025",
+        "provenance_id": "montel-2026-h1-curtailment"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "belgium-solar": {
+    "other_anchor": "Montel: 17 GWh of wind and solar in the first half of 2026, after 58 in 2025",
+    "other_anchors": [
+      {
+        "label": "Montel: 17 GWh of wind and solar in the first half of 2026, after 58 in 2025",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
   },
   "bpa": {
-    "tso_annual_latest": "BPA hydro spill + minimal wind/solar curtailment; no single authoritative TWh figure — BPAT EIA proxy serves as best available"
+    "tso_annual_latest": "No published volume of wind or solar cuts. BPA had no oversupply event in 2024.",
+    "other_anchor": "BPA, joint operating committee 2025, slide 2: no oversupply event in 2024",
+    "other_anchors": [
+      {
+        "label": "BPA, joint operating committee 2025, slide 2: no oversupply event in 2024",
+        "provenance_id": "bpa-joc-2025"
+      }
+    ]
   },
   "brazil-bahia": {
     "tso_annual_latest": "ONS 2024 BA ~1.1 TWh",
@@ -1182,24 +1048,6 @@
   "british-columbia": {
     "tso_annual_latest": "BC Hydro 2024 curtailment minimal (hydro baseload)"
   },
-  "bulgaria": {
-    "tso_annual_latest": "ESO 2024 RES curtailment ~0.1 TWh",
-    "tso_annual_twh": {
-      "2024": 0.1
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.1,
-        "unit": "TWh",
-        "provenance_id": "eso-2024-annual",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "caiso": {
     "tso_annual_latest": "CAISO ~3.4 TWh solar + ~0.5 TWh wind (2024, Ascend Analytics / CAISO daily reports)",
     "tso_annual_twh": {
@@ -1266,60 +1114,6 @@
       }
     }
   },
-  "czech-republic": {
-    "tso_annual_latest": "ČEPS 2024 RES curtailment statement: '<0.1 TWh' (no precise figure published). Anchor uses 0.05 TWh midpoint for Δ% calc but any parquet value up to 0.1 TWh is consistent with the published upper bound.",
-    "tso_annual_twh": {
-      "2024": 0.05
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.05,
-        "unit": "TWh",
-        "provenance_id": "ons-2024-restricao",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
-  "denmark-east": {
-    "tso_annual_latest": "Energinet 2024 DK2 ~0.2 TWh",
-    "tso_annual_twh": {
-      "2024": 0.2
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "energinet-2024-annual",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
-  "denmark-west": {
-    "tso_annual_latest": "Energinet 2024 DK1 wind+solar afkobling ~0.8 TWh",
-    "tso_annual_twh": {
-      "2024": 0.8
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.8,
-        "unit": "TWh",
-        "provenance_id": "energinet-2024-annual",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "e-saudi": {
     "tso_annual_latest": "GGFR 2024 East Saudi flaring ~5 Bcm ≈ 15 TWh equivalent",
     "limitations": "Base-load flare region — see permian for flat-shape rationale.",
@@ -1337,19 +1131,7 @@
     }
   },
   "egypt": {
-    "tso_annual_latest": "EETC 2024 RES curtailment ~0.2 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "eetc-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "ercot-east": {
     "tso_annual_latest": "ERCOT ~8 TWh wind + ~0.8 TWh solar (2024, Potomac Economics SoM) × 34% East/Central share",
@@ -1390,21 +1172,34 @@
     }
   },
   "ethiopia": {
-    "tso_annual_latest": "EEP 2024 hydro-dominant, minimal curtailment"
+    "tso_annual_latest": "No published volume of lost output found (December 2026)."
   },
   "finland-wind": {
-    "tso_annual_latest": "Fingrid wind curtailment low single-digit TWh/yr",
-    "other_anchor": "Fingrid Annual Report 2024",
+    "other_anchor": "ACER: 0.87% of renewable output curtailed in 2024, after 0.46% (93 GWh) in 2023",
     "other_anchors": [
       {
-        "label": "Fingrid Annual Report 2024",
-        "provenance_id": "fingrid-2024-annual"
+        "label": "ACER: 0.87% of renewable output curtailed in 2024, after 0.46% (93 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-05-06"
-    }
+    ]
+  },
+  "finland-solar": {
+    "other_anchor": "ACER: 0.87% of renewable output curtailed in 2024, after 0.46% (93 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.87% of renewable output curtailed in 2024, after 0.46% (93 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "finland-low-prices-wind": {
+    "other_anchor": "Montel: 23 GWh in the first half of 2026, after 297 in 2025",
+    "other_anchors": [
+      {
+        "label": "Montel: 23 GWh in the first half of 2026, after 297 in 2025",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
   },
   "france-wind": {
     "tso_annual_latest": "RTE, 2025: 1.3 TWh of wind on land given up at negative prices, after 0.9 in 2024",
@@ -1599,30 +1394,23 @@
       }
     ]
   },
-  "greece": {
-    "tso_annual_latest": "HAEE/IPTO 2024 RES curtailment officially published (see docs/data-source-log.md)",
-    "tso_annual_twh": {
-      "2024": 0.35
-    },
-    "other_anchor": "Ember 2024 Greece report",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.35,
-        "unit": "TWh",
-        "provenance_id": "haee-ipto-2024-annual",
-        "method": "reported"
-      }
-    },
+  "greece-wind": {
+    "other_anchor": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
     "other_anchors": [
       {
-        "label": "Ember 2024 Greece report",
-        "provenance_id": "ember-2024-greece"
+        "label": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+        "provenance_id": "green-tank-2026-bulletins"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "greece-solar": {
+    "other_anchor": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+    "other_anchors": [
+      {
+        "label": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+        "provenance_id": "green-tank-2026-bulletins"
+      }
+    ]
   },
   "hawaii-island": {
     "tso_annual_latest": "Hawaiian Electric: 1.9 GWh in 2024",
@@ -1658,25 +1446,16 @@
     }
   },
   "honduras": {
-    "tso_annual_latest": "ENEE 2024 RES curtailment low"
+    "tso_annual_latest": "Unchecked: 201.87 GWh of wind and solar in 2023, credited to the grid operator's quarterly tables, which were not found again in December 2026."
   },
-  "hungary": {
-    "tso_annual_latest": "MAVIR 2024 RES curtailment ~0.15 TWh (solar dominant)",
-    "tso_annual_twh": {
-      "2024": 0.15
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.15,
-        "unit": "TWh",
-        "provenance_id": "mavir-2024-annual",
-        "method": "reported"
+  "hungary-solar": {
+    "other_anchor": "Montel: 54 GWh in 2025",
+    "other_anchors": [
+      {
+        "label": "Montel: 54 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "spain": {
     "tso_annual_latest": "REE Informe del Sistema Eléctrico 2024 broad renewable curtailment: 6.8 TWh wind + 2.4 TWh PV + 1.4 TWh CSP = ~10.6 TWh/yr total. The wind+solar+CSP rates in src/data/entsoe.json.ts were calibrated to this broad figure (vertidos por restricciones técnicas + redespacho + congestión).",
@@ -1708,7 +1487,7 @@
     "tso_annual_twh": {
       "2025": 6.922
     },
-    "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
+    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
         "value": 6.922,
@@ -1717,11 +1496,11 @@
         "method": "derived"
       }
     },
-    "other_anchor": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+    "other_anchor": "AEE, the wind association: 6.93 TWh of wind cut by the operator in 2025, after 5.07 in 2024",
     "other_anchors": [
       {
-        "label": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
-        "provenance_id": "appa-2025-curtailment"
+        "label": "AEE, the wind association: 6.93 TWh of wind cut by the operator in 2025, after 5.07 in 2024",
+        "provenance_id": "aee-2025-lost-wind"
       }
     ]
   },
@@ -1730,7 +1509,7 @@
     "tso_annual_twh": {
       "2025": 7.703
     },
-    "limitations": "Two days of 2025 are missing from the archive. Offers too dear for the day-ahead market are not in it.",
+    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
         "value": 7.703,
@@ -1739,10 +1518,28 @@
         "method": "derived"
       }
     },
-    "other_anchor": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
     "other_anchors": [
       {
-        "label": "APPA counted 19.69 TWh of technical curtailment in Spain in 2025, for all renewables with hydro.",
+        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
+        "provenance_id": "appa-2025-curtailment"
+      }
+    ]
+  },
+  "spain-low-prices-wind": {
+    "other_anchor": "APPA with Deloitte: 7.19 TWh of wind and solar that found no buyer in 2025, after 6.10 in 2024",
+    "other_anchors": [
+      {
+        "label": "APPA with Deloitte: 7.19 TWh of wind and solar that found no buyer in 2025, after 6.10 in 2024",
+        "provenance_id": "appa-2025-curtailment"
+      }
+    ]
+  },
+  "spain-low-prices-solar": {
+    "other_anchor": "APPA with Deloitte: 7.19 TWh of wind and solar that found no buyer in 2025, after 6.10 in 2024",
+    "other_anchors": [
+      {
+        "label": "APPA with Deloitte: 7.19 TWh of wind and solar that found no buyer in 2025, after 6.10 in 2024",
         "provenance_id": "appa-2025-curtailment"
       }
     ]
@@ -1763,8 +1560,21 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "india-east": {
-    "tso_annual_latest": "POSOCO 2024 East region RES curtailment low"
+  "india-grid-india": {
+    "tso_annual_latest": "Government of India, answer to the Rajya Sabha of 28 July 2026, from Grid-India: 8.13 TWh of solar from April to June 2026",
+    "other_anchor": "Prayas (Energy Group), an estimate: 16.0 TWh of wind and solar from January to August 2026",
+    "other_anchors": [
+      {
+        "label": "Prayas (Energy Group), an estimate: 16.0 TWh of wind and solar from January to August 2026",
+        "provenance_id": "prayas-2026-india"
+      }
+    ]
+  },
+  "india-gujarat": {
+    "tso_annual_latest": "Grid-India, daily report: 1.10 TWh from December 2025 to November 2026, for the limits of the grid"
+  },
+  "india-maharashtra": {
+    "tso_annual_latest": "Grid-India, daily report: 0.16 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-north": {
     "tso_annual_latest": "POSOCO 2024 North region RES curtailment ~0.4 TWh",
@@ -1780,6 +1590,9 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "india-rajasthan": {
+    "tso_annual_latest": "Grid-India, daily report: 0.37 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-south": {
     "tso_annual_latest": "POSOCO 2024 South region wind+solar curtailment ~1.0 TWh (Tamil Nadu wind)",
@@ -1929,19 +1742,7 @@
     }
   },
   "israel": {
-    "tso_annual_latest": "NOGA 2024 PV curtailment ~0.2 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "noga-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "italy-hydro": {
     "tso_annual_latest": "ARERA: 0.052 TWh of run-of-river output in 2025 and 0.033 TWh in 2024",
@@ -1960,63 +1761,169 @@
       }
     }
   },
-  "italy-north-zone": {
-    "tso_annual_latest": "MODELLED: 35% of Terna 2024 national 0.31 TWh RES curtailment anchor = ~0.108 TWh. The 35/45/20 zonal split (north/south/sardinia) is a modelling assumption based on bidding-zone congestion patterns in Terna 2023 RES Integration Report, NOT a directly-published Terna per-zone figure. Used for src/data/entsoe.json.ts rate calibration. Follow-up: hunt Terna Rapporto Adeguatezza Annuale for actual per-zone published figures and replace this modelled split if found.",
-    "tso_annual_twh": {
-      "2024": 0.108
-    },
-    "other_anchor": "Broader Terna 'zonal overflow redispatch' ~1.1 TWh is a different metric (redispatch, not RES curtailment).",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.108,
-        "unit": "TWh",
-        "provenance_id": "entsoe-2024-a75",
-        "method": "reported"
-      }
-    },
+  "italy-north-zone-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
     "other_anchors": [
       {
-        "label": "Broader Terna 'zonal overflow redispatch' ~1.1 TWh is a different metric (redispatch, not RES curtailment).",
-        "provenance_id": "broader-2024-annual"
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
-  "italy-sardinia": {
-    "tso_annual_latest": "MODELLED: 20% of Terna 2024 national 0.31 TWh RES curtailment anchor = ~0.062 TWh. Modelled split (see italy-north-zone note). The Sardinia share assumption reflects island isolation (HVDC Sapei link capacity-limited) producing higher per-GWh curtailment rate; not a directly-published Terna Sardinia-specific figure.",
-    "tso_annual_twh": {
-      "2024": 0.062
-    },
+  "italy-north-zone-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-cnord-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-cnord-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-csud-wind": {
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.062,
+      "2025": {
+        "value": 0.272,
         "unit": "TWh",
-        "provenance_id": "modelled-2024-annual",
+        "provenance_id": "arera-301-2026",
         "method": "reported"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "ARERA, 2025: 272 GWh in this zone",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
   },
-  "italy-south": {
-    "tso_annual_latest": "Terna 2024 Italy South zonal ~2.3 TWh (PV-heavy congestion)",
+  "italy-csud-solar": {
     "tso_annual_anchors": {
-      "2024": {
-        "value": 2.3,
+      "2025": {
+        "value": 0.101,
         "unit": "TWh",
-        "provenance_id": "terna-2024-annual",
-        "method": "inferred"
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "ARERA, 2025: 101 GWh in this zone",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sud-wind": {
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 0.257,
+        "unit": "TWh",
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
+      }
+    },
+    "tso_annual_latest": "ARERA, 2025: 257 GWh in this zone",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sud-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-calabria-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-calabria-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sicily-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sicily-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sardinia-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sardinia-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
   },
   "japan": {
     "tso_annual_latest": "METI/OCCTO 2024 wind+solar curtailment ~2.5 TWh (Kyushu dominant)",
@@ -2034,49 +1941,78 @@
     }
   },
   "jeju": {
-    "tso_annual_latest": "KPX 2024 Jeju wind+solar curtailment ~0.15 TWh",
+    "tso_annual_latest": "KPX: 26.2 GWh of wind in 2023 and 9.4 in 2024, and no cut from July 2024 to September 2026. Solar on the island was cut by another 9.4 and 2.6 GWh.",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.15,
+      "2023": {
+        "value": 0.0262,
         "unit": "TWh",
-        "provenance_id": "kpx-2024-annual",
-        "method": "inferred"
+        "provenance_id": "sfoc-2025-jeju",
+        "method": "reported"
+      },
+      "2024": {
+        "value": 0.0094,
+        "unit": "TWh",
+        "provenance_id": "sfoc-2025-jeju",
+        "method": "reported"
+      },
+      "2025": {
+        "value": 0.0,
+        "unit": "TWh",
+        "provenance_id": "kpx-jeju-cut-list",
+        "method": "reported"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
     }
+  },
+  "pakistan-wind": {
+    "tso_annual_latest": "NEPRA: 0.519 TWh that the grid did not take in the year to June 2025, after 1.337 in the year to June 2024",
+    "other_anchor": "NEPRA: 0.519 TWh of missed wind output in the year to June 2025; NEPRA: 1.337 TWh in the year to June 2024",
+    "other_anchors": [
+      {
+        "label": "NEPRA: 0.519 TWh of missed wind output in the year to June 2025",
+        "provenance_id": "nepra-per-2025"
+      },
+      {
+        "label": "NEPRA: 1.337 TWh in the year to June 2024",
+        "provenance_id": "nepra-soi-2024"
+      }
+    ]
+  },
+  "georgia": {
+    "other_anchor": "Galt & Taggart: about 0.5 TWh of hydro output not made from May to July 2026",
+    "other_anchors": [
+      {
+        "label": "Galt & Taggart: about 0.5 TWh of hydro output not made from May to July 2026",
+        "provenance_id": "galt-taggart-2026-10"
+      }
+    ],
+    "limitations": "One bank's estimate for three months. No count by the grid operator was found."
+  },
+  "atacama-hydro": {
+    "other_anchor": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025. The operator's own counts for solar and wind leave about 0.18 for hydro.",
+    "other_anchors": [
+      {
+        "label": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025. The operator's own counts for solar and wind leave about 0.18 for hydro.",
+        "provenance_id": "bte-chile-2025-vertimiento"
+      }
+    ],
+    "limitations": "A small difference between two large counts, which can be off by half or more."
+  },
+  "nepal": {
+    "tso_annual_latest": "Auditor General: 95.61 GWh from 18 private hydro companies in the fiscal year 2018-19. No later count was found.",
+    "other_anchor": "Auditor General of Nepal: 0.0956 TWh from 18 private hydro companies in the fiscal year 2018-19",
+    "other_anchors": [
+      {
+        "label": "Auditor General of Nepal: 0.0956 TWh from 18 private hydro companies in the fiscal year 2018-19",
+        "provenance_id": "nepal-oag-2020"
+      }
+    ],
+    "limitations": "Hydro capacity has more than tripled since, so the figure is low for today."
   },
   "jordan": {
-    "tso_annual_latest": "NEPCO 2024 RES curtailment ~0.1 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.1,
-        "unit": "TWh",
-        "provenance_id": "nepco-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "kazakhstan": {
-    "tso_annual_latest": "KEGOC 2024 RES curtailment ~0.15 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.15,
-        "unit": "TWh",
-        "provenance_id": "kegoc-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "kenya": {
     "tso_annual_latest": "EPRA, July 2025 to June 2026: 0.39 TWh of geothermal output not used"
@@ -2089,7 +2025,7 @@
     "limitations": "Structural gap: no public hourly archive."
   },
   "malaysia": {
-    "tso_annual_latest": "TNB 2024 RES curtailment low"
+    "tso_annual_latest": "No published volume of lost output found (December 2026)."
   },
   "manitoba": {
     "tso_annual_latest": "Manitoba Hydro 2024 curtailment minimal (hydro baseload)"
@@ -2119,50 +2055,44 @@
     "tso_annual_latest": "NDC 2024 wind curtailment low"
   },
   "morocco": {
-    "tso_annual_latest": "ONEE 2024 RES curtailment ~0.2 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "onee-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "namibia": {
     "tso_annual_latest": "NamPower 2024 RES curtailment minimal"
   },
-  "netherlands": {
-    "tso_annual_latest": "TenneT TSO-only wind+solar curtailment 2024: ~0.8 TWh transmission-connected (ENTSO-E A75 scope). The loader src/data/entsoe.json.ts uses ENTSO-E A75 actual-generation × calibrated rates; A75 reports transmission-level only and cannot see distribution-PV (Liander/Stedin/Enexis grids), which dominates NL solar capacity.",
-    "tso_annual_twh": {
-      "2024": 0.8
-    },
-    "other_anchor": "Broader IEEFA 2025 summary of TenneT 2024: ~3.0 TWh wind+solar (4.9% VRE rate) including distribution-grid PV curtailment — different scope, ~2.2 TWh additional sits below the TSO measurement layer.",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.8,
-        "unit": "TWh",
-        "provenance_id": "entsoe-2024-a75",
-        "method": "reported"
-      }
-    },
+  "netherlands-wind": {
+    "tso_annual_latest": "TenneT, 2025: about 1 TWh of wind and solar, from the bids in the day-ahead auction",
+    "other_anchor": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
     "other_anchors": [
       {
-        "label": "Broader IEEFA 2025 summary of TenneT 2024: ~3.0 TWh wind+solar (4.9% VRE rate) including distribution-grid PV curtailment — different scope, ~2.2 TWh additional sits below the TSO measurement layer.",
-        "provenance_id": "broader-2024-annual"
+        "label": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
+        "provenance_id": "rvo-2026-monitor-zonpv"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "netherlands-solar": {
+    "tso_annual_latest": "TenneT, 2025: about 1 TWh of wind and solar, from the bids in the day-ahead auction",
+    "other_anchor": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
+    "other_anchors": [
+      {
+        "label": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
+        "provenance_id": "rvo-2026-monitor-zonpv"
+      }
+    ]
   },
   "new-zealand": {
-    "tso_annual_latest": "Transpower 2024 RES curtailment low"
+    "tso_annual_latest": "No published volume of lost output found (December 2026)."
+  },
+  "new-zealand-hydro": {
+    "tso_annual_latest": "Meridian: about 0.8 TWh of spill in an average year on the Waitaki and at Manapouri together, all water counted",
+    "other_anchor": "Meridian's average for the Waitaki and Manapouri, without the Clutha.",
+    "other_anchors": [
+      {
+        "label": "Meridian's average for the Waitaki and Manapouri, without the Clutha.",
+        "provenance_id": "meridian-annual-results-2026"
+      }
+    ],
+    "limitations": "An average over many years, and all the water. The row has only the part that the turbines had room for, and the Clutha too."
   },
   "ningxia": {
     "tso_annual_latest": "Ember China 2024 Ningxia ~2.5 TWh",
@@ -2350,21 +2280,6 @@
       }
     }
   },
-  "pakistan": {
-    "tso_annual_latest": "NTDC 2024 wind curtailment ~0.3 TWh (Jhimpir cluster)",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.3,
-        "unit": "TWh",
-        "provenance_id": "ntdc-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "paraguay": {
     "tso_annual_latest": "ONS, 2025: 0.03 TWh of usable spill (half of the plant)"
   },
@@ -2384,34 +2299,15 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "peru": {
-    "tso_annual_latest": "COES-SINAC 2024 solar curtailment ~0.2 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "coes-sinac-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "pjm": {
-    "tso_annual_latest": "PJM small but growing curtailment, concentrated in NJ/MD/VA solar (2024 PJM State of the Market)",
-    "other_anchor": "PJM Renewable Integration Study 2024; PJM Markets Monitor 2024",
+    "tso_annual_latest": "No published volume for the whole grid. Berkeley Lab's wind market report of 2024 (p. 38) has at least 0.1% of wind output curtailed in 2023.",
+    "other_anchor": "Berkeley Lab, Land-Based Wind Market Report 2024: at least 0.1% of wind output in 2023",
     "other_anchors": [
       {
-        "label": "PJM Renewable Integration Study 2024; PJM Markets Monitor 2024",
-        "provenance_id": "pjm-2024-annual"
+        "label": "Berkeley Lab, Land-Based Wind Market Report 2024: at least 0.1% of wind output in 2023",
+        "provenance_id": "lbnl-2024-wind-market"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "poland": {
     "tso_annual_latest": "URE 2024 redispatch report: 621 GWh PV + 128 GWh wind non-market RES reductions = 0.749 TWh. The number the rates in src/data/entsoe.json.ts were calibrated to. Broader PSE 'redispatch' ~1.5 TWh is a different scope.",
@@ -2475,30 +2371,23 @@
       }
     ]
   },
-  "portugal": {
-    "tso_annual_latest": "REN 2024 renewable curtailment ~0.4 TWh",
-    "tso_annual_twh": {
-      "2024": 0.4
-    },
-    "other_anchor": "REN Dados Técnicos 2024",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.4,
-        "unit": "TWh",
-        "provenance_id": "ren-2024-annual",
-        "method": "reported"
-      }
-    },
+  "portugal-wind": {
+    "other_anchor": "APREN: 108 GWh of wind and solar cut from April to September 2026, 1.2% of the output",
     "other_anchors": [
       {
-        "label": "REN Dados Técnicos 2024",
-        "provenance_id": "ren-2024-annual"
+        "label": "APREN: 108 GWh of wind and solar cut from April to September 2026, 1.2% of the output",
+        "provenance_id": "apren-2026-bulletins"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "portugal-solar": {
+    "other_anchor": "APREN: 108 GWh of wind and solar cut from April to September 2026, 1.2% of the output",
+    "other_anchors": [
+      {
+        "label": "APREN: 108 GWh of wind and solar cut from April to September 2026, 1.2% of the output",
+        "provenance_id": "apren-2026-bulletins"
+      }
+    ]
   },
   "qinghai": {
     "tso_annual_latest": "Ember China 2024 Qinghai ~4 TWh",
@@ -2519,8 +2408,23 @@
   "quebec": {
     "tso_annual_latest": "Hydro-Québec 2024 wind curtailment low (hydro-reservoir buffered)"
   },
-  "romania": {
-    "tso_annual_latest": "Transelectrica 2024 renewable curtailment low (grid-capacity-driven)"
+  "romania-wind": {
+    "other_anchor": "ACER: 0.01% of renewable output curtailed in 2024, after 0 in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.01% of renewable output curtailed in 2024, after 0 in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "romania-solar": {
+    "other_anchor": "ACER: 0.01% of renewable output curtailed in 2024, after 0 in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.01% of renewable output curtailed in 2024, after 0 in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
   },
   "russia-mainland": {
     "tso_annual_latest": "SO UPS no public data; structural gap",
@@ -2547,35 +2451,10 @@
     }
   },
   "saskatchewan": {
-    "tso_annual_latest": "Unverified: no SaskPower curtailment figure traced. An AI pass on 2026-04-26 recorded ~0.2 TWh (2024, method inferred) with no source URL; not served since 2026-11-18.",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "saskpower-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "saudi-solar": {
-    "tso_annual_latest": "SEC 2024 PV curtailment ~0.1 TWh (early-stage)",
-    "limitations": "Structural gap for hourly; static snapshot from annual estimate.",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.1,
-        "unit": "TWh",
-        "provenance_id": "sec-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "sichuan": {
     "tso_annual_latest": "NEA: 20.2 TWh spilled on Sichuan's main rivers in 2020, the last full-year volume found (27.9 in 2019, and 10.2 in the first nine months of 2021). Unverified: an AI pass on 2026-04-26 recorded ~8 TWh (2024, method inferred, credited to Ember) with no page behind it.",
@@ -2623,21 +2502,6 @@
     },
     "limitations": "One volume for wind and solar together."
   },
-  "south-korea": {
-    "tso_annual_latest": "KPX 2024 RES curtailment ~0.8 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.8,
-        "unit": "TWh",
-        "provenance_id": "kpx-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "spp": {
     "tso_annual_latest": "SPP ~3 TWh wind on ~75 TWh generation (2024 SoM)",
     "tso_annual_twh": {
@@ -2657,7 +2521,13 @@
     }
   },
   "sweden-north": {
-    "tso_annual_latest": "Svk 2024 SE1+SE2 minimal curtailment — hydro baseload dominates"
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
+        "provenance_id": "svk-2026-lost-wind"
+      }
+    ]
   },
   "sweden-south": {
     "tso_annual_latest": "Svk 2024 SE3+SE4 ~0.2 TWh wind curtailment",
@@ -2678,37 +2548,16 @@
     }
   },
   "switzerland": {
-    "tso_annual_latest": "Swissgrid 2024 PV curtailment ~0.1 TWh; hydro spill not in A75 (excluded from our figure)",
-    "tso_annual_twh": {
-      "2024": 0.1
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.1,
-        "unit": "TWh",
-        "provenance_id": "swissgrid-2024-annual",
-        "method": "reported"
+    "other_anchor": "Montel: 50 GWh in the first half of 2026, after 173 in 2025",
+    "other_anchors": [
+      {
+        "label": "Montel: 50 GWh in the first half of 2026, after 173 in 2025",
+        "provenance_id": "montel-2026-h1-curtailment"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "taiwan": {
-    "tso_annual_latest": "Taipower 2024 RES curtailment ~0.3 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.3,
-        "unit": "TWh",
-        "provenance_id": "taipower-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "thailand": {
     "tso_annual_latest": "EGAT 2024 RES curtailment low"
@@ -2729,46 +2578,12 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "turkey": {
-    "tso_annual_latest": "TEİAŞ/EPİAŞ 2024 RES curtailment ~0.5 TWh (estimate)",
-    "other_anchor": "EPIAS Transparency Dashboard",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.5,
-        "unit": "TWh",
-        "provenance_id": "teiaş-epiaş-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "other_anchors": [
-      {
-        "label": "EPIAS Transparency Dashboard",
-        "provenance_id": "epias-2024-annual"
-      }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "uae": {
     "tso_annual_latest": "DEWA/EWEC 2024 PV curtailment low",
     "limitations": "Structural gap for hourly."
   },
   "ukraine": {
-    "tso_annual_latest": "Ember 2024 Ukraine (ENTSO-E absent post-war); ~0.4 TWh solar curtailment",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.4,
-        "unit": "TWh",
-        "provenance_id": "ember-2024-ukraine",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "uruguay": {
     "tso_annual_latest": "0.407 TWh of wind and solar in 2024 and 0.204 TWh in 2025, the sum of ADME's hourly workbook",
@@ -2835,19 +2650,7 @@
     "limitations": "Half of Salto Grande's volume. The country's other dams have no figure."
   },
   "vietnam": {
-    "tso_annual_latest": "EVN 2024 solar curtailment ~3 TWh (2022 peak, tapering)",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 3.0,
-        "unit": "TWh",
-        "provenance_id": "evn-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "w-siberia": {
     "tso_annual_latest": "GGFR 2024 West Siberia flaring ~15 Bcm ≈ 44 TWh equivalent",
@@ -3003,5 +2806,105 @@
       }
     ],
     "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "south-korea-solar": {
+    "tso_annual_latest": "KPX and the energy ministry, through the National Assembly: about 65 GWh of solar on the mainland in 2025, after 7.9 in 2024. January to June 2026: 77.7 GWh.",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.0079,
+        "unit": "TWh",
+        "provenance_id": "sfoc-2025-jeju",
+        "method": "reported"
+      },
+      "2025": {
+        "value": 0.065,
+        "unit": "TWh",
+        "provenance_id": "motie-2026-solar-cuts",
+        "method": "reported"
+      }
+    }
+  },
+  "south-korea-wind": {
+    "tso_annual_latest": "KPX, through the National Assembly: 0.157 GWh of wind on the mainland in 2024, and 8.2 from January to June 2025. No later count was found.",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.000157,
+        "unit": "TWh",
+        "provenance_id": "sfoc-2025-jeju",
+        "method": "reported"
+      }
+    }
+  },
+  "croatia-wind": {
+    "other_anchor": "ACER: 0.33% of renewable output curtailed in 2024, after 1.27% (45 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.33% of renewable output curtailed in 2024, after 1.27% (45 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "croatia-solar": {
+    "other_anchor": "ACER: 0.33% of renewable output curtailed in 2024, after 1.27% (45 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.33% of renewable output curtailed in 2024, after 1.27% (45 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "austria-wind": {
+    "other_anchor": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "austria-solar": {
+    "other_anchor": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "norway-no1-wind": {
+    "other_anchor": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "norway-no2-wind": {
+    "other_anchor": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "norway-no3-wind": {
+    "other_anchor": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "norway-no4-wind": {
+    "other_anchor": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+    "other_anchors": [
+      {
+        "label": "ACER: 0.12% of renewable output curtailed in 2024, after 0.21% (30 GWh) in 2023",
+        "provenance_id": "acer-2024-curtailment"
+      }
+    ]
   }
 }

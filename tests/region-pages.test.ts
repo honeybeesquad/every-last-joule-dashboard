@@ -166,27 +166,28 @@ describe("escapeHtml", () => {
 describe("pages of regions without a waste figure", () => {
   it("say so instead of describing a modelled anchor and envelope", () => {
     // Three grid markers, and two rows whose loaders collect output only.
-    for (const id of ["ghana", "algeria", "kauai", "quebec", "austria-wind"]) {
+    for (const id of ["ghana", "algeria", "kauai", "quebec", "slovenia-wind"]) {
       expect(UNPUBLISHED_WASTE_IDS.has(id)).toBe(true);
       const html = renderRegionPage(id);
       expect(html).toContain(escapeHtml(UNPUBLISHED_TIER_GLOSS));
       expect(html).not.toContain(escapeHtml(TIER_GLOSS.estimated));
       expect(html).not.toContain("of peak GW");
     }
-    const modelled = renderRegionPage("panama");
+    const modelled = renderRegionPage("nepal");
     expect(modelled).toContain(escapeHtml(TIER_GLOSS.estimated));
     expect(modelled).toContain("of peak GW");
   });
 
   it("show their quality as having no waste figure, not as estimated", () => {
     expect(renderRegionPage("us-hydro")).toContain('class="ql-dot ql-none"');
-    expect(renderRegionPage("panama")).toContain('class="ql-dot ql-estimated"');
+    expect(renderRegionPage("nepal")).toContain('class="ql-dot ql-estimated"');
   });
 
   it("give the country's yearly output for a whole fleet, and none for a part of one", () => {
     const fleet = renderRegionPage("us-hydro");
     expect(fleet).toMatch(/National hydro output in 2024[\s\S]*?237\.04 TWh/);
     expect(renderRegionPage("us-geo")).toContain("National geothermal output in 2024");
+    expect(renderRegionPage("morocco")).toMatch(/National wind, solar and hydro output in 2024[\s\S]*?10\.31 TWh/);
     expect(renderRegionPage("kauai")).not.toContain("output in 20");
   });
 });
@@ -269,7 +270,7 @@ describe("the rendered region page", () => {
   const samples = [
     REGIONS.find((r) => r.tier === "live")!,
     REGIONS.find((r) => r.tier === "anchored")!,
-    REGIONS.find((r) => r.tier === "estimated")!,
+    REGIONS.find((r) => r.tier === "estimated" && !UNPUBLISHED_WASTE_IDS.has(r.id))!,
   ];
 
   for (const region of samples) {
