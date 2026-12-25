@@ -56,14 +56,22 @@ describe("the figures on a region's card", () => {
     expect(card.textContent).toContain("No curtailment or spill figure collected. Missing ≠ zero.");
   });
 
-  it("draws no waste curve and shows no badge for a grid without a waste figure", () => {
-    const card = setup([{ ...none, ...output }]);
-    expect(card.querySelector("canvas")).toBeNull();
-    expect(card.querySelector("[class^=region-tooltip-freshness]")).toBeNull();
+  it("draws no waste curve for a grid without a waste figure", () => {
+    expect(setup([{ ...none, ...output }]).querySelector("canvas")).toBeNull();
     document.body.innerHTML = "";
-    const measured = setup([waste]);
-    expect(measured.querySelector("canvas")).not.toBeNull();
-    expect(measured.querySelector("[class^=region-tooltip-freshness]")).not.toBeNull();
+    expect(setup([waste]).querySelector("canvas")).not.toBeNull();
+  });
+
+  it("dates the output of a grid without a waste figure, and warns when its feed fails", () => {
+    const badge = (row: Row) => {
+      document.body.innerHTML = "";
+      return setup([row]).querySelector("[class^=region-tooltip-freshness]")?.textContent;
+    };
+    expect(badge({ ...none, ...output })).toBe("◆ output to 2026-12-24");
+    expect(badge({ ...none, ...output, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
+    // A marker has neither a feed nor a model, so there is nothing to date.
+    expect(badge({ ...none, ...noOutput, sourceStatus: "cached" })).toBeUndefined();
+    expect(badge(waste)).toMatch(/^● live · /);
   });
 
   it("has the country's yearly output where only that is known", () => {

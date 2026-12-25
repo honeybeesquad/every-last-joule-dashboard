@@ -56,6 +56,12 @@ describe("the region card", () => {
     }
   });
 
+  it("shows markup in the date of a feed that has output only as text", () => {
+    const card = setup({ lastUpdated: `">${MARKUP}`, wasteStatus: "unpublished", generationTotalTWh: 1 });
+    expect(card.querySelectorAll("img, b")).toHaveLength(0);
+    expect(card.querySelector<HTMLElement>("[class^=region-tooltip-freshness]")!.title).toContain(MARKUP);
+  });
+
   it("keeps an ampersand in a region's source readable", () => {
     const card = setup({}, { source: "Power & Water" });
     expect(card.querySelector(".region-tooltip-footer a")!.textContent).toBe("Power & Water");

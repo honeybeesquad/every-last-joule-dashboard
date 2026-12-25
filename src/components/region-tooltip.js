@@ -339,13 +339,21 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   // T2/T3 regions don't run live fetches, so "lastSuccessAt 2024-01-01"
   // is the data vintage — surfacing "861d ago" misleads the reader into
   // thinking the live feed is broken. See PR for context.
-  // A region without a waste figure has no badge: nothing on it is modeled.
+  // Without a waste figure nothing on the card is modeled, so the badge dates the
+  // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
-    if (!region || wasteStatusOf(data) === "unpublished") return "";
+    if (!region) return "";
     const tier = region.tier;
     const isLiveTier = tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored";
+    const outputOnly = wasteStatusOf(data) === "unpublished";
 
-    if (!isLiveTier) {
+    if (outputOnly && data.sourceStatus !== "degraded") {
+      if (!(data.generationTotalTWh > 0)) return "";
+      const newest = String(data.lastUpdated ?? "unknown date").slice(0, 10);
+      return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
+    }
+
+    if (!isLiveTier && !outputOnly) {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;
