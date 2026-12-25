@@ -516,6 +516,15 @@
       "retrieved_by": "claude",
       "notes": "The rates of 2025. The NEA's own bulletin for 2025 was not found in December 2026. The report's 2020 to 2024 agree with the NEA's bulletins to 0.1 point. All years: data/china-river-utilisation.csv."
     },
+    "prayas-2026-india": {
+      "title": "BT Big Story: Wasted green power and rising coal define India's energy paradox",
+      "publisher": "Business Today, quoting Prayas (Energy Group)",
+      "publication_date": "2026-12-15",
+      "source_url": "https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "16,038 GWh of wind and solar curtailed in January to August 2026, by Prayas's estimate."
+    },
     "sfoc-2025-jeju": {
       "title": "제주 출력제어 사례로 본 최소발전용량 하향 조정의 편익",
       "publisher": "Solutions for Our Climate, with KPX's answers to the National Assembly",
@@ -1551,8 +1560,21 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "india-east": {
-    "tso_annual_latest": "POSOCO 2024 East region RES curtailment low"
+  "india-grid-india": {
+    "tso_annual_latest": "Government of India, answer to the Rajya Sabha of 28 July 2026, from Grid-India: 8.13 TWh of solar from April to June 2026",
+    "other_anchor": "Prayas (Energy Group), an estimate: 16.0 TWh of wind and solar from January to August 2026",
+    "other_anchors": [
+      {
+        "label": "Prayas (Energy Group), an estimate: 16.0 TWh of wind and solar from January to August 2026",
+        "provenance_id": "prayas-2026-india"
+      }
+    ]
+  },
+  "india-gujarat": {
+    "tso_annual_latest": "Grid-India, daily report: 1.10 TWh from December 2025 to November 2026, for the limits of the grid"
+  },
+  "india-maharashtra": {
+    "tso_annual_latest": "Grid-India, daily report: 0.16 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-north": {
     "tso_annual_latest": "POSOCO 2024 North region RES curtailment ~0.4 TWh",
@@ -1568,6 +1590,9 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "india-rajasthan": {
+    "tso_annual_latest": "Grid-India, daily report: 0.37 TWh from December 2025 to November 2026, for the limits of the grid"
   },
   "india-south": {
     "tso_annual_latest": "POSOCO 2024 South region wind+solar curtailment ~1.0 TWh (Tamil Nadu wind)",

@@ -605,7 +605,7 @@ These regions intentionally use typical-shape fallback profiles after one-day li
 - Japan: OCCTO/JEPX/METI probed; Kyushu solar fallback, 1.7 TWh/yr, solar profile peaking UTC 03:00.
 - Vietnam: EVN/EVNEPS/NSMO/EAV/MOIT/IEA/VWEM re-probed in the 2026 section above; no accessible hourly feed found, so the existing `vietnam.json.ts` typical solar fallback remains.
 - Thailand: EGAT/ERC probed; central solar fallback, 0.3 TWh/yr, solar profile peaking UTC 05:30. (Dropped 2026-12-25: no source.)
-- North India: NRLDC/CEA/MERIT probed; Rajasthan/Northern Region solar fallback, 1.5 TWh/yr, solar profile peaking UTC 06:30. (Superseded on the dashboard by the 2026-08 CEA × Ember rate anchor; the May-2026 research findings below are research-only.)
+- North India: NRLDC/CEA/MERIT probed; Rajasthan/Northern Region solar fallback, 1.5 TWh/yr, solar profile peaking UTC 06:30. (Superseded; see "India" below. The May-2026 findings in the next lines are research only.)
 - Rajasthan (research, 2026-05-07): RRVPNL SLDC RE curtailment PDF source confirmed at `https://sldc.rajasthan.gov.in/rrvpnl/re-curtailment` from a non-datacenter egress (times out from NZ and 403s from a Bangalore droplet). The research extractor (`scripts/research/rajasthan-curtailment-reconciliation.mjs`) parses both event-style PDFs and monthly-summary text PDFs, integrating `Relief/Curtailment (MW) × curtailment-period hours`; the Jan–May 2026 month-filter sample produced 75 event/fuel rows and 0.052327 TWh after adding 52 explicitly tagged `manual_from_scanned_pdf` rows for scanned official PDFs. The research CSV preserves `source_page` and `notes` for manual rows. February 2026, November 2025, and December 2025 remain scanned/image-only under `pdftotext`; Tesseract 5.5.2 OCR plus contact-sheet review found no obvious non-NIL curtailment pages in those reports, but they should remain OCR-reviewed rather than machine-confirmed zero until independent review. The listing inventory finds 15 unique curtailment PDFs. Dashboard remains T3-modelled; the >50× gap against the CEA × Ember anchor is tracked separately.
 - Karnataka (research, 2026-05-07): KPTCL/KSLDC official `RE Curtailment Details` source confirmed at `https://kptclsldc.in/recurtail.aspx` (still public 2026-09-10). The ASP.NET TreeView postback exposes iframe paths under `RE Curtailment/<filename>.pdf`; `scripts/research/karnataka-curtailment-postback-probe.mjs` resolves and downloads six one-page official PDFs, producing `docs/research/2026-05-07-karnataka-curtailment-instruction-inventory.{md,csv}`. The PDFs are text-extractable and yield seven instruction rows, but they report percentage curtailment instructions/windows rather than curtailed MWh. A denominator search found the official `loadwindhis.aspx` historical LoadWindSolar page, but the visible archive is 2026-era and does not cover the six 2019/2021/2024 instruction windows. Dashboard remains T3-modelled.
 - India CEA monthly anchors (research, 2026-05-07): CEA renewable generation PDFs expose Table 11, `RE Curtailment Data as available from SLDCs`, with state-level monthly curtailment in MU and source attribution. `scripts/research/cea-monthly-curtailment-extract.mjs` source-locks Dec 2019 and Dec 2021 into `docs/research/2026-05-07-cea-monthly-curtailment.{md,csv}`. Dec 2019 includes Andhra Pradesh `22.53 MU`, true `0` rows for Telangana/Karnataka/Rajasthan/Madhya Pradesh, and missing dash rows for Tamil Nadu/Maharashtra/Gujarat. Dec 2021 has the same table structure with blank/dash/underscore values that must remain missing, not zero. Jan 2025 was a negative control: the broad overview no longer contains the curtailment table and instead has `RE Deviation Data for ISGS`, which must not be treated as curtailment.
@@ -1452,6 +1452,68 @@ are the ones that the press quotes.
 - No figure was found for October 2026 or later, and none for wind and solar apart. The row divides the energy by capacity: 1,700 MW of solar and
   482 MW of wind in June 2026 ([Diario Libre](https://www.diariolibre.com/economia/energia/2026/06/11/el-14--de-la-capacidad-de-generar-energia-renovable-se-desperdicia/3562779)).
 - **Generation:** `GetGeneracionReprogramadaJSon` on `apps.oc.org.do`, hourly, for the whole system.
+
+---
+
+## India — Grid-India's daily counts and the published national totals (used)
+
+**Used for:** India's 20 rows of wind and solar, by `src/data/india.json.ts`.
+
+Grid-India tells wind and solar plants to hold back for three reasons. Its daily report on renewables counts the first two, in a table each:
+
+1. the limits of the grid in real time;
+2. emergencies, when there is too much supply ("TRAS Down");
+3. a full line, where plants with only temporary access to the interstate grid (T-GNA) go first. These cuts are in neither table.
+
+| GWh | Gujarat | Maharashtra | Rajasthan | All of India | Source of the national total |
+|---|---:|---:|---:|---:|---|
+| December 2025 | 0 | 0 | 0 | below 50 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
+| January 2026 | 20.4 | 0.3 | 2.1 | | |
+| February | 11.5 | 0 | 0 | | |
+| March | 78.9 | 0 | 16.3 | 470 in the quarter, interstate plants only | [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/) |
+| April | 171.6 | 1.0 | 76.7 | 2,417 of solar | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) |
+| May | 123.7 | 3.6 | 89.5 | 3,235 of solar | the same answer |
+| June | 89.7 | 0.4 | 59.1 | 2,481 of solar, and 323 of wind in the quarter | the same answer; [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
+| July | 180.6 | 48.4 | 44.9 | 1,166.52 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
+| August | 118.2 | 22.2 | 28.7 | 667.76 | the same page |
+| September | 182.1 | 6.4 | 0.2 | 378.52 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
+| October | 73.4 | 0 | 20.4 | 189.17 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
+| November | 53.7 | 77.1 | 28.2 | 824.74 | the same page |
+| **Twelve months** | **1,104** | **159** | **366** | **12,332** | with 130 GWh that the three states had in the first quarter |
+
+**The three states** are the first table's rows for plants on the states' own grids. The relay ([`docs/ops/bangalore-nldc-relay.md`](ops/bangalore-nldc-relay.md)) reads them into
+`data/historical/india-nldc-remc-vre-daily.csv`.
+
+- From 1 December 2025 to 30 November 2026, 354 of the 365 days have a report. A day without one, or with a repeated one, is taken to be like the others: those of the same month in the table above, and
+  those of the same 30 days on the rows. The counts alone come to 1,017, 137 and 335 GWh.
+- Some reports repeat an earlier day's cuts to the last digit, power and energy alike. The loader does not count such a line: 20 of the three states since January 2025, 111 GWh, and Gujarat from
+  5 to 9 June 2026 among them. Eight times the whole table is that of an earlier day, on 27 July 2026 for example. Then no state has a count for the day, because the zeros are repeated as well.
+- Without the repeats the table has 473.0 GWh of solar and 111.8 of wind from April to June 2026, with the interstate stations. CREA counted 473 and 112.
+- For September 2026 JMK Research has 146.73 GWh in the first table, and there are 170.0 here. The difference was not explained. If JMK's total lacks those 23 GWh, the row for the other cuts is too low by as much.
+- Maharashtra's own monthly reports (MSLDC, `india-maharashtra-sldc-curtailed-daily.csv`) have 33.3 GWh in 15 months between January 2025 and June 2026. The daily table has 36.7 for the same months, and 12 of the 15 are
+  within 0.1 GWh. Rajasthan's event reports (RRVPNL, `india-rajasthan-rrvpnl-curtailed-events.csv`) have 52.3 GWh for January to May 2026, and the daily table has 168.3. The site showed these two until December 2026.
+  Neither had anything newer than June.
+
+**`india-grid-india`, "India, other cuts",** is the national total of each month less the three volumes in the table, so that India's rows add up to the published totals. Ember's figure for January to March is taken whole, because it leaves out the plants on the states' grids.
+
+- The government's answer to the Rajya Sabha of 28 July 2026 has all three kinds of cut, for solar. CREA's 323 GWh of wind, 112 in the first table and 211 in the second, are divided over April to June by the days.
+- JMK Research's figures from July on are the two tables without the third kind. CREA has the same for July and August together: [1,462 GWh of solar and 373 of wind](https://energyandcleanair.org/quarterly-energy-snapshot-for-india-q2-2026-27/).
+- December 2025 is taken as 50 GWh, the upper end of "below 50".
+- **It is a lower bound.** The same answer to parliament has [about 6,900 GWh of solar](https://www.opis.com/resources/energy-market-news-from-opis/india-approves-floating-solar-scheme-with-mandatory-storage-amid-rising-curtailment/)
+  for the year to March 2026, without the months, so the figures for the winter are probably far too low. Prayas (Energy Group) estimates
+  [16,038 GWh of solar and wind for January to August 2026](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15), where the table above has 10,890.
+- Another answer to parliament, of 22 December 2026, has [686.10 GWh for the year to March 2026](https://currentaffairs.decodecivils.com/current-affairs/2026-12-24/grid-curtailed-686-million-units-of-solar-wind-power-in-2025-26-VuU8olqieVjY0W6RAyoKZQBX/),
+  462.65 of solar and 223.45 of wind. That is near the first table alone, which has 514 GWh for the three states.
+
+**The other 16 states and groups of states** show their output and no waste. The first table has next to no cuts there: Madhya Pradesh had 0.2 GWh in the twelve months, and the others none. The second table has some, for example 21 GWh in
+Karnataka in September 2026, but it is quoted by state for two months only. Until December 2026 these rows took 1% to 5% of the output, credited to "Ember India 2024". No document with such rates was found.
+
+**Output** is from the daily sheets of the Central Electricity Authority (CEA), `india-*-gen-daily.csv`. They stand still at 15 October 2026, because
+`scripts/relay/accept_india_gen_daily.py` refuses the relay's copies: those end earlier, and have a date's Excel number in place of an energy. So the 16 rows and the national one read as stale. The three states with a count do not show their
+output: it would be for other days than the cuts, and for all plants in the state, not only those on the state's grid.
+
+**To update:** JMK Research's page for a month comes out early in the next one. Its figure replaces the one for the same month a year earlier in `ALL_INDIA_GWH`. CREA has every quarter with the split by table and fuel. When the text of the
+daily reports is on the relay, the second table can be read by state and day, and will replace JMK's figures.
 
 ---
 

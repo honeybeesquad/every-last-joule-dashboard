@@ -306,7 +306,7 @@ const regionData = {
   "japan-tohoku-solar": feeds.japanTohoku["japan-tohoku-solar"],
   "japan-tohoku-wind":  feeds.japanTohoku["japan-tohoku-wind"],
   vietnam: feeds.vietnam,
-  "india-rajasthan": feeds.indiaRajasthan,
+  ...feeds.india,
   cyprus: feeds.cyprusCurtailment,
   ...feeds.waSwis,
   malaysia: feeds.malaysiaOutput,
@@ -324,24 +324,7 @@ const regionData = {
   "yunnan-solar": feeds.yunnan.solar,
   "tibet-wind":  feeds.tibet.wind,
   "tibet-solar": feeds.tibet.solar,
-  "india-gujarat": feeds.indiaGujarat,
-  "india-tamil-nadu": feeds.indiaTamilNadu,
-  "india-karnataka": feeds.indiaKarnataka,
-  "india-andhra-pradesh": feeds.indiaAndhraPradesh,
-  "india-maharashtra": feeds.indiaMaharashtra,
-  "india-east": feeds.indiaEast,
-  "india-madhya-pradesh": feeds.indiaMadhyaPradesh,
-  "india-telangana": feeds.indiaTelangana,
-  "india-uttar-pradesh": feeds.indiaUttarPradesh,
-  "india-punjab": feeds.indiaPunjab,
-  "india-odisha": feeds.indiaOdisha,
-  "india-chhattisgarh": feeds.indiaChhattisgarh,
-  "india-kerala": feeds.indiaKerala,
-  "india-haryana": feeds.indiaHaryana,
-  "india-assam": feeds.indiaAssam,
-  "india-himachal-pradesh": feeds.indiaHimachalPradesh,
-  "india-uttarakhand": feeds.indiaUttarakhand,
-  "india-rest": feeds.indiaRest,
+
   bangladesh: feeds.bangladesh,
   guatemala: feeds.guatemala,
   yukon: feeds.yukon,
@@ -403,7 +386,6 @@ const regionData = {
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
   ...feeds.spanishIslands,
-  "india-grid-india": feeds.indiaGridIndia,
 };
 
 // Finalize the assembled region data — shared with src/index.md. Note: this

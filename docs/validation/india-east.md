@@ -1,6 +1,6 @@
 # Validation — India East (`india-east`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,42 +8,61 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** IND
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** CEA gen-re.cea.gov.in daily Excel residual — Eastern Region solar excluding Odisha (Bihar + West Bengal + Jharkhand + Sikkim) × Ember India 2024 1% rate (≈0.006 TWh/yr at ~0.57 TWh/yr solar). Odisha is its own region and is not counted here. ERLDC still has no public curtailment series. Hourly shape is synthetic. Not a measured TSO series.
+- **Source:** Central Electricity Authority (CEA): daily output of solar in Bihar, Jharkhand, Sikkim and West Bengal. Waste unpublished: any cuts are only in the national total (see India, other cuts). The former loss, 1% of the output, was credited to Ember without a document.
 - **Source URL:** [https://gen-re.cea.gov.in/](https://gen-re.cea.gov.in/)
-- **Loader:** [`india-east.json.ts`](../../src/data/india-east.json.ts)
+- **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
+<!-- BEGIN MANUAL -->
+- **Output:** the State-Wise sheet of the Central Electricity Authority's daily workbook: 62 GWh in the 30 days to 15 October 2026, and 0.57 TWh of solar in the year before that date (362 days with a sheet).
+- **Cuts:** the first table of Grid-India's daily report has no cut here since January 2025. The second one, for emergencies, is not in the repo yet. Any cuts there are in the national total on the row [India, other cuts](./india-grid-india.md).
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no waste is estimated. See [`docs/data-source-log.md`](../data-source-log.md), "India"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
 - **TSO annual curtailment (latest published):** —
-- **CEA residual generation (trailing 365 days):** ~0.57 TWh solar (Bihar-dominated; WB/Jharkhand/Sikkim ~0)
-- **Dashboard modelled curtailment:** ≈0.006 TWh/yr (Ember 1%). The previous 0.2 TWh/yr ERLDC stub double-counted Odisha.
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-reject`](../methodology/tier-classification-guide.md#bad-conversions-you-must-reject) for the checklist.
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | No curtailment figure is served. The authority's table of deviations is not used |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The output is energy (MU), not capacity |
+| 3 | Instruction percentage without a generation denominator | no | No percentage is used |
+| 4 | Blank or dash treated as zero | no | The waste is marked unpublished, not zero, also where the first table has a zero. A day without both amounts is left out of the output |
+| 5 | Modelled fallback labelled as verified measurement | no | The waste is unpublished. The hours of the output are a typical shape, and the note says so |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-The previous 0.2 TWh/yr stub treated Odisha and West Bengal as one ERLDC aggregate. Odisha is now its own region. This row is CEA Eastern residual solar excluding Odisha (almost entirely Bihar) × Ember 1%. ERLDC still publishes no curtailment series.
+Until December 2026 the row showed 0.5 GWh for 30 days: 1% of the solar output, as a share of what could have been made. The rate was credited to "Ember India 2024", and no document with it was found. Ember's reports on cuts in India have national and regional totals only.
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The published cuts are not split by state for most months, so the row has no figure.
+- The output sheets end on 15 October 2026, and the site marks the row as stale. The relay's copies are refused, because they end earlier and hold wrong values.
+- The sheets have daily energy. The solar part follows a typical solar day and the wind part is even.
+- The dispatch centre of the eastern region (ERLDC) publishes no series of cuts.
 
 ## Links
 
-- Loader source: [`india-east.json.ts`](../../src/data/india-east.json.ts)
+- Loader source: [`india.json.ts`](../../src/data/india.json.ts)
 - Backfill archive: `data/historical/backfill/*_india-east_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

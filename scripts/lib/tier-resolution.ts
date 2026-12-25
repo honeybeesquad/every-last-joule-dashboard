@@ -106,33 +106,28 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "guangxi-wind": "wind",
   "guangxi-solar": "solar",
   honduras: "solar",
+  // India (india.json.ts). Three states have a daily count without hours; the others have output only.
+  "india-gujarat": "flat",
+  "india-maharashtra": "flat",
+  "india-rajasthan": "flat",
+  "india-andhra-pradesh": "mixed",
+  "india-assam": "solar",
+  "india-chhattisgarh": "solar",
   "india-east": "solar",
-  // India W1/W2/W3 state-SLDC loaders: declared `tier: "live"` from
-  // 2026-05-02 in anticipation of an India-egress relay, but the live
-  // sources are geoblocked / unparsed from the build environment so each
-  // loader currently emits T3-modelled typical-shape data. Reverted to
-  // `tier: "estimated"` on 2026-05-03 to make tier honesty match emitted data
-  // (Sci-Data integrity); flip back to `tier: "live"` plus remove these
-  // entries once each loader's live path is actually wired up.
-  "india-rajasthan": "flat",  // T2 measured RRVPNL PDF event energy; not a 24h series, so not a solar archetype
-  "india-gujarat": "flat",    // T2 measured NLDC REMC daily MU; daily energy only, no intraday shape claimed
-  "india-karnataka": "solar",
-  "india-andhra-pradesh": "solar",
-  "india-tamil-nadu": "wind",
-  "india-maharashtra": "flat",   // T2 measured MSLDC monthly totals; daily energy only, no intraday shape claimed
-  "new-zealand-hydro": "flat",   // T2 weekly averages; no shape within a week claimed
-  "india-madhya-pradesh": "solar",
+  "india-haryana": "solar",
+  "india-himachal-pradesh": "solar",
+  "india-karnataka": "mixed",
+  "india-kerala": "mixed",
+  "india-madhya-pradesh": "mixed",
+  "india-odisha": "solar",
+  "india-punjab": "solar",
+  "india-rest": "solar",
+  "india-tamil-nadu": "mixed",
   "india-telangana": "mixed",
   "india-uttar-pradesh": "solar",
-  "india-punjab": "solar",
-  "india-odisha": "solar",
-  "india-chhattisgarh": "solar",
-  "india-kerala": "mixed",
-  "india-haryana": "solar",
-  "india-assam": "solar",
-  "india-himachal-pradesh": "solar",
   "india-uttarakhand": "solar",
-  "india-rest": "solar",
+  "india-grid-india": "mixed",
+  "new-zealand-hydro": "flat",   // T2 weekly averages; no shape within a week claimed
   // ireland-republic / northern-ireland: live as of 82b5496 (Phase 2.6).
   // The entries below are kept as a fallback profileKind in case the
   // EirGrid/SONI DD-HH workbook wind data split ROI 58% / NI 42% per
@@ -321,7 +316,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   martinique: "mixed",
   guadeloupe: "mixed",
   corsica: "mixed",
-  "india-grid-india": "solar",
   // Salto Grande's spill, half each (statics.json.ts).
   "uruguay-hydro": "mixed",
   "argentina-hydro": "mixed",

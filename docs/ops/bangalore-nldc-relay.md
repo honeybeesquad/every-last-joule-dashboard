@@ -5,8 +5,13 @@ fetches Grid-India NLDC REMC daily VRE PDFs (the CDN TLS-resets from NZ) and
 pushes CSVs to the private `every-last-joule-data-relay` repo. The dashboard
 pulls them at 19:15 UTC via `colombia-relay-pull.yml`.
 
-This is the Gujarat T2 feed (`india-gujarat-nldc-curtailed-daily.csv`). It is
-not a live T1 path. Do not fold the national long CSV into `india-grid-india`.
+This is the T2 feed of Gujarat, Maharashtra and Rajasthan:
+`src/data/india.json.ts` reads `india-nldc-remc-vre-daily.csv`. It is not a live
+T1 path. The row `india-grid-india` has the published national totals less these
+three counts, so never add the table to it.
+
+`india-gujarat-nldc-curtailed-daily.csv` has the same counts for Gujarat alone.
+It is from the time when only that row used them, and no loader reads it now.
 
 ## GitHub
 
@@ -34,5 +39,11 @@ not a live T1 path. Do not fold the national long CSV into `india-grid-india`.
               → parse first table (RE State MU)
               → push india-gujarat-nldc-curtailed-daily.csv
                  and india-nldc-remc-vre-daily.csv
-19:15 UTC   colombia-relay-pull.yml copies those CSVs into data/historical/
+19:15 UTC   colombia-relay-pull.yml takes them into data/historical/
 ```
+
+Each run in Bangalore reads all reports again, so a corrected report changes an old
+day. The pull merges `india-nldc-remc-vre-daily.csv` by day
+(`scripts/relay/merge_days.py`): it takes every day that the table has, and keeps
+committed days that it lacks, because the national row needs the counts of a whole
+year. `relay-freshness.yml` opens an issue when the newest day is more than 10 days old.

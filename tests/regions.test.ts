@@ -442,6 +442,7 @@ describe("regions", () => {
     // Finland) and four that had a flat rate (Belgium, Switzerland, hungary-solar). 5 -> 12.
     // The same day: Portugal's two rows on an association's counts. 12 -> 14.
     // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
+    // The three Indian states stay, all on Grid-India's daily count since that day.
     expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(15);
   });
 
@@ -449,8 +450,11 @@ describe("regions", () => {
     const allowedBundledBacklog = new Set([
       // Phase 3c: still mixed (insufficient per-fuel sourcing)
       "china-guangdong", "china-zhejiang", "china-fujian", "china-tianjin",
-      // India (static mixed — geoblocked / CEA residual)
-      "india-maharashtra", "india-telangana", "india-kerala",
+      // India: the daily count and the output sheets of a state have wind and solar, and
+      // the national totals are not split by fuel for every month
+      "india-gujarat", "india-maharashtra", "india-rajasthan",
+      "india-andhra-pradesh", "india-karnataka", "india-kerala", "india-madhya-pradesh", "india-tamil-nadu", "india-telangana",
+      "india-grid-india",
       // Grid markers for several fuels, waste unpublished
       "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
       "hawaii-island",

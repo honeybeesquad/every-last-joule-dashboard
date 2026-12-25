@@ -74,10 +74,9 @@ export function finalizeRegionData(
     if (region.kind !== "solar") continue;
     const data = regionData[region.id];
     if (!data?.profile) continue;
-    // A uniform profile is the loader saying it has energy and no hours
-    // (Gujarat NLDC, Rajasthan PDF). Zeroing local night would invent a
-    // solar day and drop the wind inside that flat total. A peaked series
-    // still loses its night floor.
+    // A uniform profile is the loader saying it has energy and no hours.
+    // Zeroing local night would invent a solar day. A peaked series still
+    // loses its night floor.
     if (isUniformProfile(data.profile)) continue;
     if (!solarSleepsAtNight(region, data)) continue;
     data.profile = maskSolarNight(data.profile, region.lon);

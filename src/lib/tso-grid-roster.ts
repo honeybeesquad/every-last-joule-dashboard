@@ -2,6 +2,7 @@ import { regionIdFor } from "./chinaParse.js";
 import { REGIONS } from "./regions.js";
 import { PROVINCE_RIVERS } from "../data/china-hydro.json.js";
 import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
+import { COUNTED_IDS, OUTPUT_ONLY_IDS } from "../data/india.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
 
@@ -69,12 +70,14 @@ const RELAY_TSO = new Set([
   "mexico-wind",
   "mexico-solar",
   "argentina",
-  "india-grid-india",
   "puerto-rico-wind",
   "puerto-rico-solar",
 ]);
 
 const EDF_SEI_IDS = new Set(["corsica", "reunion", "guadeloupe", "martinique", "french-guiana"]);
+
+const INDIA_COUNTED = new Set<string>(COUNTED_IDS);
+const INDIA_OUTPUT_ONLY = new Set<string>(OUTPUT_ONLY_IDS);
 
 const CHINA_HYDRO_IDS = new Set(Object.keys(PROVINCE_RIVERS).map((province) => regionIdFor(province, "hydro")));
 
@@ -90,6 +93,7 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   "argentina-hydro": "statics",
   "greece-wind": "greece",
   "greece-solar": "greece",
+  "india-grid-india": "india",
   "italy-hydro": "statics",
   "kenya-wind": "statics",
   nepal: "statics",
@@ -191,7 +195,7 @@ const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "PGCB / BPDB", iso3: "BGD", fuels: "solar", collectStatus: "live-tso", loaderKey: "bangladesh", wasteStatus: "unpublished", regionIds: "bangladesh", notes: "PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped." },
   { operator: "PREPA / LUMA / Genera", iso3: "PRI", fuels: "wind,solar", collectStatus: "relay-tso", loaderKey: "puerto-rico", wasteStatus: "unpublished", regionIds: "puerto-rico-wind;puerto-rico-solar", notes: "operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted." },
   { operator: "Landsnet", iso3: "ISL", fuels: "hydro", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "iceland", notes: "No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists." },
-  { operator: "Grid-India / RLDCs", iso3: "IND", fuels: "solar,wind", collectStatus: "relay-tso", loaderKey: "india-grid-india", wasteStatus: "unpublished", regionIds: "india-grid-india", notes: "CEA gen-re state CSVs summed. abed is not an India PoP. Not a substitute for SLDC subgrids." },
+  { operator: "Grid-India / RLDCs", iso3: "IND", fuels: "solar,wind", collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "measured", regionIds: "india-gujarat;india-maharashtra;india-rajasthan;india-grid-india", notes: "Daily report on renewables (DAILY_VRE_REPORT), first table, by state. The emergency table is not read yet; its volumes are in the national totals that others publish." },
   { operator: "SGCC North", iso3: "CHN", fuels: "wind,solar,hydro", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "No machine-readable dispatch. Provincial Ember×NEA is not this TSO." },
   { operator: "SGCC Central", iso3: "CHN", fuels: "wind,solar,hydro", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "No machine-readable dispatch." },
   { operator: "SGCC East", iso3: "CHN", fuels: "wind,solar,hydro", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "No machine-readable dispatch." },
@@ -230,16 +234,20 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   if (TSO_GRID_MARKER_IDS.has(id)) {
     return { collectStatus: "no-public-series", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", notes: "Grid present; no public ops series wired." };
   }
+  if (INDIA_COUNTED.has(id)) {
+    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "measured", notes: "Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it." };
+  }
+  if (INDIA_OUTPUT_ONLY.has(id)) {
+    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "unpublished", notes: "CEA's daily output by state. Cuts are only published for the country, or by state for a few months." };
+  }
   if (RELAY_TSO.has(id)) {
     const loaderKey = id.startsWith("mexico")
       ? "mexico"
       : id.startsWith("colombia")
         ? "colombia"
-        : id.startsWith("india")
-          ? "india-grid-india"
-          : id.startsWith("puerto-rico")
-            ? "puerto-rico"
-            : "argentina";
+        : id.startsWith("puerto-rico")
+          ? "puerto-rico"
+          : "argentina";
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {

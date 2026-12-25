@@ -97,9 +97,13 @@ Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of
 
 All of them are T3, and each has a section in `docs/data-source-log.md`.
 
-### 11f. New Zealand's hydro spill is worked out from weekly averages
+### 11g. New Zealand's hydro spill is worked out from weekly averages
 
 `new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, which puts the figure too high. Two things put it too low. Water let out of Lake Takapō misses the Ōhau stations as well as Takapō's own, and only Takapō's are counted. And for Lake Pūkaki the output of the three stations that the water missed is worked out from that of all six on the river, without the rivers that join below. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.09 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
+
+### 11h. India's cuts beyond three states are one national row, and too low
+
+Grid-India's daily report counts what plants were told to hold back in two tables, and this project reads only the first one so far. It has cuts in Gujarat, Maharashtra and Rajasthan, 1.6 TWh from December 2025 to November 2026. The second table, for emergencies, and the cuts at plants with temporary access to the interstate grid are known as national totals of a month or a quarter. They are on one row, "India, other cuts", with 10.7 TWh for the same months, and the other 16 Indian rows show their output and no waste. The sum is a lower bound. From July 2026 on nobody has published the cuts at plants with temporary access by month, and the winter is known only in part. The energy group Prayas estimates 16 TWh for January to August 2026, where these rows have 10.9. The national row takes the volume of the same month a year ago until the new one is out, while solar capacity grows fast. See "India" in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
@@ -126,7 +130,7 @@ These are rough stand-ins, not measured series. `docs/methodology/entsoe-rates.m
 
 ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
-Outside that loader these rates have no named document behind them either (state of 25 December 2026): Ontario (4% wind, 2% solar), and the Indian states without a published count (1% to 5%).
+Outside that loader Ontario's rates (4% wind, 2% solar) have no named document behind them either (state of 25 December 2026).
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 
