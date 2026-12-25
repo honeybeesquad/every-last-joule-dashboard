@@ -64,8 +64,8 @@ export const PLANTS: Record<string, Plant> = {
  */
 const SOLAR_DAY = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0013, 0.0453, 0.102, 0.1098, 0.1106, 0.1111, 0.1119, 0.1127, 0.1115, 0.1064, 0.0695, 0.0079, 0];
 
-/** After so many days without a company, its rows stop. */
-const DAYS_UNTIL_GONE = 3;
+/** `thirtyDayWindow` needs 27.5 days. */
+const MIN_DAYS = 28;
 
 interface CoesSeries {
   Name: string;
@@ -136,8 +136,8 @@ function pointsOfDay(fuel: PlantFuel, output: number, { day, wind }: PeruDay): C
  * COES leaves out a company that made nothing, so a day without it counts as zero. That is
  * not certain for the newest days: the company may have a new name, and its output would
  * then count as the rest of the country's. So a plant's row and the country's row of that
- * fuel end with the last day that has the company, and after three days without it they
- * keep their last good record.
+ * fuel end with the last day that has the company. Once that leaves too few days, which is
+ * after three days without it at the latest, they keep their last good record.
  */
 export function buildPeruOutput(
   days: readonly PeruDay[],
@@ -164,12 +164,11 @@ export function buildPeruOutput(
   ): RegionData => {
     const listed = days.filter(({ mwh }) => mwh[fuel].size > 0);
     const daysWith = ({ names }: Plant) => 1 + listed.map(({ mwh }) => names.some((name) => mwh[fuel].has(name))).lastIndexOf(true);
-    const gone = basis.filter((plant) => daysWith(plant) === 0 || listed.length - daysWith(plant) >= DAYS_UNTIL_GONE);
-    if (gone.length > 0) {
-      const names = [...new Set(gone.map((plant) => plant.names.at(-1)))].join(", ");
-      return keepLastGood(CACHE_NAME, id, lastGood, `has had no output under the name ${names} for ${DAYS_UNTIL_GONE} days`, now);
-    }
     const counted = listed.slice(0, Math.min(...basis.map(daysWith)));
+    if (counted.length < MIN_DAYS) {
+      const names = [...new Set(basis.filter((plant) => daysWith(plant) === counted.length).map((plant) => plant.names.at(-1)))].join(", ");
+      return keepLastGood(CACHE_NAME, id, lastGood, `has only ${counted.length} days with the output of ${names}`, now);
+    }
     return region(id, fuel, counted.flatMap((day) => pointsOfDay(fuel, mwhOf(day.mwh[fuel]), day)), what);
   };
   /** What the plants with a row of their own leave of the country. */

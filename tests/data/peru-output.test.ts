@@ -85,7 +85,7 @@ describe("Peru's rows", () => {
     expect(stopped["solar-san-martin"].generationTotalTWh).toBeCloseTo((rows["solar-san-martin"].generationTotalTWh! * 29) / 30, 9);
     const gap = buildPeruOutput(month((raw, i) => (i === 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now);
     expect(gap["solar-san-martin"].generationProfile![17]).toBeCloseTo(rows["solar-san-martin"].generationProfile![17], 9);
-    expect(() => buildPeruOutput(month((raw, i) => (i < 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now)).toThrow("peru-solar: 648 hours of data");
+    expect(() => buildPeruOutput(month((raw, i) => (i < 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now)).toThrow("peru-solar has only 27 days");
   });
 
   describe("when a company is missing from the newest days, as after a change of name", () => {
@@ -102,13 +102,14 @@ describe("Peru's rows", () => {
       }
     });
 
-    it("keep their last good record after three days", () => {
+    it("keep their last good record once fewer than 28 days are left, and leave the other rows alone", () => {
       const old: Record<string, RegionData> = Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { ...row, generationTotalTWh: 7 }]));
-      for (const first of [27, 0]) {
-        const built = buildPeruOutput(missingFrom(first), old, now);
+      // Three days without the company, never there, and two days without it where a third day was not read.
+      for (const days of [missingFrom(27), missingFrom(0), missingFrom(28).filter((_, i) => i !== 3)]) {
+        const built = buildPeruOutput(days, old, now);
         expect(Object.keys(built).filter((id) => built[id].generationTotalTWh === 7).sort()).toEqual(orygenRows);
       }
-      expect(() => buildPeruOutput(missingFrom(27), {}, now)).toThrow("peru-solar has had no output under the name ORYGEN PERU S.A.A. for 3 days");
+      expect(() => buildPeruOutput(missingFrom(27), {}, now)).toThrow("peru-solar has only 27 days with the output of ORYGEN PERU S.A.A.");
     });
 
     it("are whole again once the new name stands beside the old one", () => {
