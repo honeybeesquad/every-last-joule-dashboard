@@ -321,7 +321,7 @@
       "source_url": "https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "P. 14 and chart 8.3: 19.69 TWh of lost output in 2025, of which 11.41 cut after the day-ahead market, 1.09 in real time, and 7.19 that the market did not take (6.10 in 2024). The first two match the grid operator's files for wind and solar panels, 12.52 TWh. An earlier entry here took all of the 19.69 for technical cuts."
+      "notes": "P. 14 and chart 8.3: 19.69 TWh of lost output in 2025, of which 11.41 cut after the day-ahead market, 1.09 in real time, and 7.19 that the market did not take (6.10 in 2024). The first two come to 12.50, where the grid operator's files have 12.53 for wind and solar panels, or 12.61 with the cuts after dark. An earlier entry here took all of the 19.69 for technical cuts."
     },
     "forum-energii-2025-redispatch": {
       "title": "Wyłączenia fotowoltaiki w Polsce przybierają na sile",
@@ -1479,14 +1479,14 @@
     }
   },
   "spain-wind": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.17 TWh) and for balance (5.76 TWh): 6.92 TWh in 2025.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.17 TWh) and for balance (5.82 TWh): 6.99 TWh in 2025.",
     "tso_annual_twh": {
-      "2025": 6.922
+      "2025": 6.987
     },
-    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 6.922,
+        "value": 6.987,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
@@ -1501,23 +1501,23 @@
     ]
   },
   "spain-solar": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.49 TWh) and for balance (4.22 TWh): 7.70 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.50 TWh) and for balance (4.25 TWh): 7.75 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
     "tso_annual_twh": {
-      "2025": 7.703
+      "2025": 7.746
     },
-    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 7.703,
+        "value": 7.746,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
       }
     },
-    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
+    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.53, or 12.61 with the cuts after dark",
     "other_anchors": [
       {
-        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
+        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.53, or 12.61 with the cuts after dark",
         "provenance_id": "appa-2025-curtailment"
       }
     ]

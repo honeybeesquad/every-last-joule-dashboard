@@ -1013,16 +1013,16 @@ someone else before they were wired in.
 | Delay | A few hours | 4 to 5 days | 1 day |
 | Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
 | Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
-| 2025, wind | 10,226 GWh | 6,922 GWh (1,166 grid, 5,757 balance) | 395 GWh |
-| 2025, solar | not published | 7,703 GWh (3,487 grid, 4,216 balance) | 982 GWh |
+| 2025, wind | 10,226 GWh | 6,987 GWh (1,171 grid, 5,817 balance) | 395 GWh |
+| 2025, solar | not published | 7,746 GWh (3,500 grid, 4,245 balance) | 982 GWh |
 | 2026 so far, wind | 12,552 GWh, to 24 December | 11,306 GWh, to 20 December | 547 GWh, to 23 December |
 | 2026 so far, solar | not published | 11,505 GWh, to 20 December | 1,264 GWh, to 23 December |
-| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.44, or 12.52 with the cuts to panels after dark, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.53, or 12.61 with the cuts to panels after dark, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
 local networks. Spain: offers that found no buyer in the day-ahead
 market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
-Finland, Switzerland and Hungary" below), the islands, and 2 May and 5 August 2025, which REE filed as workbooks without the zip. Poland: cuts ordered by the
+Finland, Switzerland and Hungary" below) and the islands. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
 
@@ -1248,7 +1248,7 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 
 - **Not counted twice.** APPA's study, made by Deloitte, has 19.69 TWh of lost renewable output in 2025: 11.41 TWh of technical
   cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files, which `spain-wind` and `spain-solar`
-  use, have 12.52 TWh for wind, solar panels and hybrids. That is the first two parts together (12.50), so the third is
+  use, have 12.53 TWh for wind, solar panels and hybrids. That is the first two parts together (12.50), so the third is
   not in those rows.
 - **The split between wind and solar is uncertain.** AEE, the wind association, and APPA give 32% wind. A
   [count of the offers in the auction](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) has nearly 9 TWh

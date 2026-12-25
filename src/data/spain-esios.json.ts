@@ -9,18 +9,17 @@
  * Two kinds of cut are counted. The source note gives the volume of each.
  *
  * - For the grid: output that a line or a voltage limit cannot take, cut after
- *   the day-ahead market (sheet 03) or in real time (sheet 08). 4.65 TWh of
+ *   the day-ahead market (sheet 03) or in real time (sheet 08). 4.67 TWh of
  *   wind and solar in 2025.
  * - For balance: REE turns other plants up for the grid, and wind and solar
- *   down by the same amount to make room (sheet 03, codes ECO*). 10.0 TWh in
+ *   down by the same amount to make room (sheet 03, codes ECO*). 10.1 TWh in
  *   2025. Plants offer a price for this, but the energy is lost, not sold later
  *   in the day: in all of 2026 the final programme (P48, sheet 02) for wind and
  *   for solar ended each month below the level these cuts had left it at.
  *
- * For wind and solar panels the two come to 12.44 TWh in 2025, or 12.52 with the
+ * For wind and solar panels the two come to 12.53 TWh in 2025, or 12.61 with the
  * cuts after dark that are left out here (see below). APPA, the trade body, has
- * 12.50 (chart 8.3 of its study of that year). 2 May and 5 August 2025 are not in
- * these sums, because REE filed them as workbooks without the zip.
+ * 12.50 (chart 8.3 of its study of that year).
  *   https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf
  *
  * Generation is that final programme, the schedule after every cut. From January
@@ -207,7 +206,7 @@ export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): Spa
 }
 
 /** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
-function sheetText(bytes: Buffer): string {
+export function sheetText(bytes: Buffer): string {
   const utf8 = bytes.toString("utf8");
   return utf8.includes("\uFFFD") ? bytes.toString("latin1") : utf8;
 }

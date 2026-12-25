@@ -55,7 +55,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 For 2024 the same rule gives 6.4 TWh for the two rows together, where APPA counts 6.10.
 
-Nothing is counted twice. The grid operator's files, which `spain-wind` and `spain-solar` use, have 12.52 TWh of cuts for wind and solar panels in 2025. APPA has 12.50 for the operator's cuts, and the 7.19 TWh without a buyer on top.
+Nothing is counted twice. The grid operator's files, which `spain-wind` and `spain-solar` use, have 12.53 TWh of cuts for wind and solar panels in 2025. APPA has 12.50 for the operator's cuts, and the 7.19 TWh without a buyer on top.
 <!-- END MANUAL -->
 
 ## Known limitations

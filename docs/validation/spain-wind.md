@@ -27,7 +27,7 @@ Last updated: 2026-12-25 · Sprint: operators' own cut volumes · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** REE I3DIA files: 6.92 TWh in 2025 (this feed)
+- **TSO annual curtailment (latest published):** REE I3DIA files: 6.99 TWh in 2025 (this feed)
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** AEE, the wind association: 6.93 TWh of wind cut by the operator in 2025, after 5.07 in 2024
@@ -39,14 +39,14 @@ REE, the system operator, publishes every change it orders to the day-ahead and 
 
 | Year | For the grid | For balance | Total |
 |---|---|---|---|
-| 2025 (363 of 365 days) | 1.17 | 5.76 | 6.92 |
+| 2025 | 1.17 | 5.82 | 6.99 |
 | 2026, to 20 December | 1.44 | 9.87 | 11.31 |
 
 **Renewable hybrids** are 1% of the cuts and 2% of the output. The files name two kinds. With storage they are solar plants with a battery: the output follows the panels', with a second peak just after sunset. They count as solar. The others count as wind, which made 70% of their output in 2026 (least squares on the output of the wind and the solar fleet).
 
 **Cuts for balance are waste too.** REE turns gas plants up for voltage and other grid limits, and wind and solar down by the same amount to make room (codes `ECO*`). Plants offer a price for this. The energy is lost all the same: in every month of 2026 the final programme (P48) for wind and for solar ended below the level these cuts had left it at, so it was not sold again later in the day.
 
-**Against other counts.** The wind association AEE has [6.93 TWh of wind](https://aeeolica.org/wp-content/uploads/2026/12/AF-Macroeconomico-2026-AEE.pdf) cut by the operator in 2025, these files 6.92. For wind and solar panels together both kinds come to 12.44 TWh in 2025, or 12.52 with the cuts to panels after dark (the rest of the solar is solar thermal). The trade body APPA has [12.50](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf) for the same, 11.41 of it after the day-ahead market and 1.09 in real time. For 2026 it speaks of [about 29 TWh](https://www.democrata.es/en/economy/appa-warns-that-spills-slow-down-renewables-in-2026-and-leave-40-twh-unused/) of technical cuts. These files have 21.1 for wind and solar panels and 27.3 for all renewables, to 20 December, both with the cuts after dark. The study with that year's parts is not out yet. The operator's own figure leaves out the cuts for balance: 4.9 TWh in 2025 ([APPA's 2025 report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf)), where the cuts for the grid come to 4.7 here.
+**Against other counts.** The wind association AEE has [6.93 TWh of wind](https://aeeolica.org/wp-content/uploads/2026/12/AF-Macroeconomico-2026-AEE.pdf) cut by the operator in 2025, these files 6.99. For wind and solar panels together both kinds come to 12.53 TWh in 2025, or 12.61 with the cuts to panels after dark (the rest of the solar is solar thermal). The trade body APPA has [12.50](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf) for the same, 11.41 of it after the day-ahead market and 1.09 in real time. For 2026 it speaks of [about 29 TWh](https://www.democrata.es/en/economy/appa-warns-that-spills-slow-down-renewables-in-2026-and-leave-40-twh-unused/) of technical cuts. These files have 21.1 for wind and solar panels and 27.3 for all renewables, to 20 December, both with the cuts after dark. The study with that year's parts is not out yet. The operator's own figure leaves out the cuts for balance: 4.9 TWh in 2025 ([APPA's 2025 report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf)), where the cuts for the grid come to 4.7 here.
 
 **Generation** is the final programme (P48) in the same files, the schedule after every cut: 5.28 TWh in the 30 days to 20 December 2026, so the site shows 14.4% lost. It runs a little above output. The programme had 28.0 TWh of wind from January to May 2026, where REE metered 26.5 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
 

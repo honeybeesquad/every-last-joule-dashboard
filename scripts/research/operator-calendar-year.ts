@@ -31,7 +31,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { boaYears, inEnglandOrWales, netCuts, parseBoaCsv, WIND_BOA_PACKAGE_URL, type NesoResource } from "../../src/data/gb-wind.json.js";
 import { cutMw, fetchRedispatch, quarterStart, type RedispatchRow } from "../../src/data/poland-curtailment.json.js";
-import { fetchArchive, parseSpanishDay } from "../../src/data/spain-esios.json.js";
+import { fetchArchive, parseSpanishDay, sheetText } from "../../src/data/spain-esios.json.js";
 import { fetchBytes } from "../../src/lib/fetch.js";
 import { unzipFiles } from "../../src/lib/unzip.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../../src/lib/zoned-days.js";
@@ -108,7 +108,7 @@ const SPANISH_SHEETS = ["02", "03", "08"] as const;
 type SpanishSheets = Record<(typeof SPANISH_SHEETS)[number], string>;
 
 /** A sheet of an old workbook as the text that the loader reads, which is how REE writes its CSV files. */
-function sheetText(rows: XlsCell[][]): string {
+function workbookSheetText(rows: XlsCell[][]): string {
   if (rows[0]?.[0] === "El informe no ha devuelto datos") return "Sin contenido";
   // Until October 2025 sheet 08 had a name in the first column and the code in the next.
   const codeInNextColumn = rows.some((row) => row[0] === "Redespacho" && row[1] === "Tipo");
@@ -126,10 +126,10 @@ export function spanishSheets(file: Uint8Array): SpanishSheets {
   const sheets: Partial<SpanishSheets> = {};
   for (const [name, content] of files) {
     const csv = /^I3DIA(02|03|08)_\d{8}\.csv$/.exec(name);
-    if (csv) sheets[csv[1] as keyof SpanishSheets] = content.toString("latin1");
+    if (csv) sheets[csv[1] as keyof SpanishSheets] = sheetText(content);
     if (!name.endsWith(".xls")) continue;
     for (const [sheet, rows] of readXls(content, (sheet) => SPANISH_SHEETS.some((n) => sheet === `I3DIA${n}`))) {
-      sheets[sheet.slice(5) as keyof SpanishSheets] = sheetText(rows);
+      sheets[sheet.slice(5) as keyof SpanishSheets] = workbookSheetText(rows);
     }
   }
   const missing = SPANISH_SHEETS.filter((n) => sheets[n] === undefined);

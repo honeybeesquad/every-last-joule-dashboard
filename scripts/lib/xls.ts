@@ -67,7 +67,9 @@ function workbookStream(file: Buffer): Buffer {
     const size = directory.readUInt32LE(at + 120);
     // Smaller streams are kept in another place.
     if (size < file.readUInt32LE(56)) throw new Error("xls: a workbook this small is not supported");
-    return chain(directory.readUInt32LE(at + 116)).subarray(0, size);
+    const stream = chain(directory.readUInt32LE(at + 116));
+    if (stream.length < size) throw new Error("xls: the workbook is cut short");
+    return stream.subarray(0, size);
   }
   throw new Error("xls: no Workbook stream (is it older than Excel 97?)");
 }

@@ -17,6 +17,13 @@ const BRAZIL_ANNUAL_CSV = path.join(
   RESEARCH_DIR,
   `${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.csv`,
 );
+const BRAZIL_HYDRO_CSV = path.join(RESEARCH_DIR, "2026-12-24-brazil-ons-usable-hydro-spill.csv");
+const FLOOR_VALIDATION_DOC = `docs/validation/annual-floor-${YEAR}.md`;
+/** The day the tables below were made. */
+const TABLES_STAMP = "2026-12-26";
+const OPERATOR_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-operator-calendar-year-${YEAR}.csv`);
+const PUBLISHED_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-published-volumes-${YEAR}.csv`);
+const OUTSIDE_CSV = path.join(OUT_DIR, `${YEAR}-outside.csv`);
 const BRAZIL_FORMULA =
   "sum(max(val_geracaoreferencia - val_geracao, 0) * 0.5h) over half-hours where val_geracaolimitada is non-null (ONS GNRa definition; val_geracaonaorealizadaapurada read directly where the file carries it)";
 
@@ -164,12 +171,159 @@ function chileRows() {
     .filter((row) => row.curtailed_energy_twh > 0);
 }
 
+/** The four operators that scripts/research/operator-calendar-year.ts adds up. */
+const OPERATORS = {
+  GBR: {
+    source_name: "NESO: bids and offers accepted from wind farms",
+    source_url: "https://www.neso.energy/data-portal/wind-bmu-boa-volumes",
+    source_dataset: "wind-bmu-boa-volumes, one CSV per April-to-March year",
+    source_field_formula: "sum(max(-sum(BOA_Volume per farm and half hour), 0) * 0.5h)",
+    interval_hours: 0.5,
+    notes: "Farms in the balancing mechanism. Cuts by the local networks and stops at negative prices are not in it.",
+  },
+  ESP: {
+    source_name: "REE: redispatch by technology (I3DIA)",
+    source_url: "https://www.esios.ree.es/en/downloads",
+    source_dataset: "ESIOS archive 32, sheets I3DIA03 and I3DIA08",
+    source_field_formula: "sum(MWh turned down for limits in the grid or for balance), without solar panels after dark",
+    interval_hours: 0.25,
+    notes: "Mainland Spain. Offers that found no buyer in the day-ahead market are not in it.",
+  },
+  POL: {
+    source_name: "PSE: non-market redispatch of wind farms and solar plants",
+    source_url: "https://raporty.pse.pl/",
+    source_dataset: "poze-redoze",
+    source_field_formula: "sum(max(-(balance + network), 0) * 0.25h)",
+    interval_hours: 0.25,
+    notes: "Cuts by the distribution companies and stops at negative prices are not in it.",
+  },
+  AUS: {
+    source_name: "AEMO: dispatch by state",
+    source_url: "https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/",
+    source_dataset: "MMSDM DISPATCHREGIONSUM",
+    source_field_formula: "sum(max(SS_*_UIGF - SS_*_CLEAREDMW, 0) * 5min)",
+    interval_hours: 5 / 60,
+    notes: "What the weather allowed less what the plants were told to make, for limits in the grid and at offers above the price. The eastern market, without Western Australia and the Northern Territory.",
+  },
+};
+
+function operatorRows() {
+  if (!fs.existsSync(OPERATOR_CSV)) return [];
+  const regions = new Map();
+  for (const row of readCsv(OPERATOR_CSV)) {
+    const region = regions.get(row.region_id) ?? { ...row, months: 0, mwh: 0 };
+    if (row.days_read !== row.days_in_month) throw new Error(`${row.region_id} ${row.month}: ${row.days_read} of ${row.days_in_month} days`);
+    region.months += 1;
+    region.mwh += num(row.curtailed_mwh);
+    regions.set(row.region_id, region);
+  }
+  return [...regions.values()].map(({ region_id, country, kind, months, mwh }) => {
+    if (months !== 12) throw new Error(`${region_id}: ${months} months`);
+    return {
+      year: YEAR,
+      region_id,
+      country,
+      kind,
+      curtailed_energy_twh: mwh / 1_000_000,
+      curtailed_energy_mwh: mwh,
+      source_tier: "source_verified_annual_floor",
+      source_type: "operator_interval_files",
+      ...OPERATORS[country],
+      calendar_coverage: `every day of ${YEAR}, in the operator's own time`,
+      definition_status: "source_fields_locked",
+      validation_doc: FLOOR_VALIDATION_DOC,
+      research_artifact: path.relative(ROOT, OPERATOR_CSV),
+    };
+  });
+}
+
+/** Spill that idle turbines could have used, by river basin. Itaipu belongs to Brazil and Paraguay in equal halves. */
+function brazilHydroRows() {
+  const mwh = new Map();
+  const add = (region, value) => mwh.set(region, (mwh.get(region) ?? 0) + value);
+  for (const row of readCsv(BRAZIL_HYDRO_CSV)) {
+    if (!row.month.startsWith(`${YEAR}-`)) continue;
+    const spill = num(row.usable_spill_twh) * 1_000_000;
+    if (row.region === "itaipu") {
+      add("brazil-itaipu-hydro", spill / 2);
+      add("paraguay", spill / 2);
+    } else {
+      add(row.region, spill);
+    }
+  }
+  return [...mwh].map(([region_id, value]) => ({
+    year: YEAR,
+    region_id,
+    country: region_id === "paraguay" ? "PRY" : "BRA",
+    kind: "hydro",
+    curtailed_energy_twh: value / 1_000_000,
+    curtailed_energy_mwh: value,
+    source_tier: "source_verified_annual_floor",
+    source_type: "operator_interval_files",
+    source_name: "ONS Brazil usable hydro spill (energia vertida turbinável)",
+    source_url: "https://dados.ons.org.br/dataset/energia-vertida-turbinavel",
+    source_dataset: "energia-vertida-turbinavel",
+    source_field_formula: /itaipu|paraguay/.test(region_id)
+      ? "sum(val_energiavertidaturbinavel * 1h) * 50%"
+      : "sum(val_energiavertidaturbinavel * 1h)",
+    interval_hours: 1,
+    calendar_coverage: `every day of ${YEAR}, Brasília time`,
+    definition_status: "source_fields_locked",
+    validation_doc: FLOOR_VALIDATION_DOC,
+    research_artifact: "docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md",
+    notes: /itaipu|paraguay/.test(region_id)
+      ? "Half of Itaipu. The 1973 treaty divides the plant's energy equally."
+      : "Water that full turbines could not have used is not in it.",
+  }));
+}
+
+/** Totals for the whole year that an official body printed, typed from its report. */
+function publishedRows() {
+  if (!fs.existsSync(PUBLISHED_CSV)) return [];
+  return readCsv(PUBLISHED_CSV).map((row) => ({
+    year: YEAR,
+    region_id: row.region_id,
+    country: row.country,
+    kind: row.kind,
+    curtailed_energy_twh: num(row.curtailed_gwh) / 1_000,
+    curtailed_energy_mwh: num(row.curtailed_gwh) * 1_000,
+    source_tier: "source_verified_annual_floor",
+    source_type: "official_published_total",
+    source_name: `${row.counted_by}: ${row.source_name}`,
+    source_url: row.source_url,
+    source_dataset: row.page ? `page ${row.page}` : "",
+    source_field_formula: row.sum_of ? `${row.sum_of} GWh` : "as printed",
+    interval_hours: "",
+    calendar_coverage: `calendar year ${YEAR}`,
+    definition_status: "published_total",
+    validation_doc: FLOOR_VALIDATION_DOC,
+    research_artifact: path.relative(ROOT, PUBLISHED_CSV),
+    notes: row.counts,
+  }));
+}
+
+/** TWh by the value of one column, largest first. */
+function sumsBy(rows, key) {
+  const sums = new Map();
+  for (const row of rows) sums.set(row[key], (sums.get(row[key]) ?? 0) + row.curtailed_energy_twh);
+  return [...sums].sort(([, a], [, b]) => b - a);
+}
+
+const COUNTRIES = new Intl.DisplayNames(["en"], { type: "region" });
+const ISO2 = {
+  AUS: "AU", BRA: "BR", CAN: "CA", CHL: "CL", DEU: "DE", ESP: "ES", GBR: "GB", IRL: "IE",
+  ITA: "IT", KEN: "KE", POL: "PL", PRY: "PY", URY: "UY", USA: "US",
+};
+
 function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const rows = [
     ...brazilRows(),
+    ...brazilHydroRows(),
     ...chileRows(),
     ...uruguayRows(),
+    ...operatorRows(),
+    ...publishedRows(),
   ].sort((a, b) => b.curtailed_energy_twh - a.curtailed_energy_twh || a.region_id.localeCompare(b.region_id));
   const header = [
     "year",
@@ -197,64 +351,65 @@ function main() {
   ].join("\n") + "\n";
 
   const totalTWh = rows.reduce((sum, row) => sum + row.curtailed_energy_twh, 0);
-  const byKind = rows.reduce((acc, row) => {
-    acc[row.kind] = (acc[row.kind] ?? 0) + row.curtailed_energy_twh;
-    return acc;
-  }, {});
+  const windAndSolarTWh = rows
+    .filter((row) => ["wind", "solar", "mixed"].includes(row.kind))
+    .reduce((sum, row) => sum + row.curtailed_energy_twh, 0);
 
   const json = {
-    generated_at: "2026-09-10",
+    generated_at: TABLES_STAMP,
     year: YEAR,
-    release_rule: "Only official measured energy rows with locked source fields and a reproducible calendar-year sum are included.",
+    release_rule:
+      "Energy lost over the whole calendar year, counted by the grid operator, the regulator or the official market monitor, or reported to the regulator: output that the operator or its market dispatch turned down, and water that idle turbines could have used.",
     total_twh: totalTWh,
     rows,
   };
 
-  const md = [];
-  md.push(`# Source-Verified Annual Curtailment Floor - ${YEAR}`);
-  md.push("");
-  md.push("This file is the conservative annual floor layer: official measured curtailment energy only.");
-  md.push("");
-  md.push(`Generated by \`node scripts/research/source-verified-floor.mjs ${YEAR}\`.`);
-  md.push("");
-  md.push("## Summary");
-  md.push("");
-  md.push("| Metric | Value |");
-  md.push("|---|---:|");
-  md.push(`| Rows | ${rows.length} |`);
-  md.push(`| Total source-verified floor | ${fmt(totalTWh, 3)} TWh |`);
-  for (const kind of Object.keys(byKind).sort()) {
-    md.push(`| ${kind} | ${fmt(byKind[kind], 3)} TWh |`);
+  const SOURCE_TYPES = {
+    direct_constrained_off: "Added up from the operator's files",
+    direct_operator_workbook: "Added up from the operator's files",
+    operator_interval_files: "Added up from the operator's files",
+    official_published_total: "Yearly total, as an official body printed it",
+  };
+  const KINDS = { wind: "Wind", solar: "Solar", mixed: "Wind and solar, not split", hydro: "Hydro", geo: "Geothermal" };
+  const table = (title, sums, label = (key) => key) => [
+    `| ${title} | TWh |`,
+    "|---|---:|",
+    ...sums.map(([key, twh]) => `| ${label(key)} | ${fmt(twh, twh < 0.1 ? 3 : 1)} |`),
+    "",
+  ];
+  const outside = fs.existsSync(OUTSIDE_CSV) ? readCsv(OUTSIDE_CSV) : [];
+
+  const md = [
+    `# Renewable energy lost in ${YEAR}, as counted by grid operators and regulators`,
+    "",
+    `**${fmt(totalTWh, 1)} TWh in ${new Set(rows.map((row) => row.country)).size} countries, ${fmt(windAndSolarTWh, 1)} of it wind and solar.** This is a floor: a country that is not here has no such count, which does not mean that it lost nothing.`,
+    "",
+    `Generated by \`node scripts/research/source-verified-floor.mjs ${YEAR}\`. The rule for what counts is in [README.md](README.md), and each source with its checks in [\`${FLOOR_VALIDATION_DOC}\`](../../${FLOOR_VALIDATION_DOC}).`,
+    "",
+    "## Totals",
+    "",
+    ...table("Country", sumsBy(rows, "country"), (code) => COUNTRIES.of(ISO2[code])),
+    ...table("Kind", sumsBy(rows, "kind"), (kind) => KINDS[kind]),
+    ...table("Source", sumsBy(rows.map((row) => ({ ...row, source: SOURCE_TYPES[row.source_type] })), "source")),
+    "## Rows",
+    "",
+    "| Region | Kind | TWh | Counted by |",
+    "|---|---|---:|---|",
+    ...rows.map((row) => `| \`${row.region_id}\` | ${row.kind} | ${fmt(row.curtailed_energy_twh, 4)} | [${row.source_name}](${row.source_url}) |`),
+    "",
+  ];
+  if (outside.length > 0) {
+    md.push(
+      "## Known, but not counted here",
+      "",
+      "Do not add these up: the periods and the definitions differ, and some are estimates.",
+      "",
+      "| Place | Kind | TWh | Period | Counted by | Why it is outside |",
+      "|---|---|---:|---|---|---|",
+      ...outside.map((row) => `| ${row.place} | ${row.kind} | ${row.twh} | ${row.period} | [${row.counted_by}](${row.source_url}) | ${row.why_outside} |`),
+      "",
+    );
   }
-  md.push("");
-  md.push("## Included Source");
-  md.push("");
-  md.push("Brazil ONS half-hourly `restricao_coff_eolica_tm` and `restricao_coff_fotovoltaica_tm` open-data files are included because the source fields, units, interval length, and annual calendar coverage are locked.");
-  md.push("");
-  md.push("Formula: ONS's own frustrated-generation definition (`val_geracaonaorealizadaapurada`, GNRa, per the dataset dictionary) — `sum(max(val_geracaoreferencia - val_geracao, 0) * 0.5h)` over half-hours where `val_geracaolimitada` is non-null. Files from 2026 carry GNRa as a column and it is read directly; the recomputation reproduces it to the MW.");
-  md.push("");
-  md.push("Not used: `val_geracaoreferenciafinal` (computed by ONS only for REL half-hours, for CCEE settlement — a fraction of curtailment) and the integral of `val_geracaolimitada` (the cap ONS imposed, not lost energy). `brazil-other-*` residual buckets are excluded because they are not regions.");
-  if (rows.some((row) => row.country === "CHL")) {
-    md.push("");
-    md.push("Chile CEN monthly `Reducciones de Energia Eolica Solar Hidro en el SEN` XLSX workbooks are included for wind and solar because the source publishes plant-level hourly MWh reductions and all 12 calendar months were retrieved.");
-    md.push("");
-    md.push("Formula: `sum(plant-level hourly MWh reductions from the relevant CEN wind/solar reduction sheet)`.");
-  }
-  if (rows.some((row) => row.country === "URY")) {
-    md.push("");
-    md.push("Uruguay ADME hourly `Restricciones Operativas` workbook rows are included when the annual artifact is present, using matched renewable plant columns only.");
-    md.push("");
-    md.push("Formula: `sum(max(hourly renewable restriction plant columns, 0) * 1h)`.");
-  }
-  md.push("");
-  md.push("## Rows");
-  md.push("");
-  md.push("| Region | Kind | Curtailed energy TWh | Validation |");
-  md.push("|---|---|---:|---|");
-  for (const row of rows) {
-    md.push(`| \`${row.region_id}\` | ${row.kind} | ${fmt(row.curtailed_energy_twh, 6)} | ${row.validation_doc} |`);
-  }
-  md.push("");
 
   fs.writeFileSync(path.join(OUT_DIR, `${YEAR}.csv`), csv);
   fs.writeFileSync(path.join(OUT_DIR, `${YEAR}.json`), JSON.stringify(json, null, 2) + "\n");
