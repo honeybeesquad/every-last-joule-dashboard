@@ -151,8 +151,8 @@ describe("the loader", () => {
     expect(asked.slice(1)).toEqual(["02_2027", "01_2027"].map((month) => `https://www.eac.com.cy${report(month)}`));
     expect(cyprus.sourceNote).toContain("from 2027-01-30 to 2027-02-28, 3 days with a cut");
 
-    servePage("02_2027");
-    await expect(loadCyprus(march)).rejects.toThrow("need the reports of 2027-02 and 2027-01");
+    servePage("02_2027", "02_2027");
+    await expect(loadCyprus(march)).rejects.toThrow("need the report of 2027-01");
   });
 
   it("fails when the page has no monthly report", async () => {

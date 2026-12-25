@@ -120,8 +120,11 @@ export async function loadCyprus(now = new Date()): Promise<RegionData> {
   const [year, month] = reports[0].month.split("-").map(Number);
   const last = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
   const months = new Set([last, addDays(last, 1 - WINDOW_DAYS)].map((day) => day.slice(0, 7)));
-  const needed = reports.filter((report) => months.has(report.month));
-  if (needed.length < months.size) throw new Error(`EAC Cyprus: the 30 days to ${last} need the reports of ${[...months].join(" and ")}`);
+  const needed = [...months].map((wanted) => {
+    const report = reports.find((r) => r.month === wanted);
+    if (!report) throw new Error(`EAC Cyprus: the 30 days to ${last} need the report of ${wanted}, which is not on the page`);
+    return report;
+  });
   const cutDays = await Promise.all(needed.map(async ({ url }) => parseCutDays(await pdfToText(await fetchBytes(url)))));
   return buildCyprusRegion(cutDays.flat(), last, now);
 }
