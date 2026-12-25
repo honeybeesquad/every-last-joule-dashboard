@@ -52,9 +52,6 @@ const KNOWN_AGGREGATE_IDS = new Set<string>([
   // pre-split norway.json — canonical split is norway-no1..no5, retained
   // for the all-zones aggregate displayed in the legacy hotspot list.
   "n-norway",
-  // Phase 3c new-zealand.json old flat snapshot — retained for legacy fallback
-  // until next live data pull regenerates the per-fuel snapshot.
-  "new-zealand",
   // Phase B2 ERCOT native-OAuth2 spike outputs (parallel to ercot-west /
   // ercot-east which are EIA-proxy). Both shapes coexist until the native
   // spike is promoted to canonical.
@@ -70,9 +67,7 @@ const KNOWN_AGGREGATE_IDS = new Set<string>([
   "ercot-east",
   "ercot-west",
   "miso",
-  "pjm",
   "spp",
-  "bpa",
   // (nyiso and iso-ne already declared above as pre-split aggregates;
   //  the Phase 3b-v2 batch reuses the same ids so no duplicate needed.)
   // turkey.json per-fuel aggregate — split via splitRegion in index.md into

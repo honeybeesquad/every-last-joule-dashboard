@@ -121,11 +121,11 @@ Owns non-ENTSO-E zero-output live-tier records.
 
 Primary files:
 
-- `src/data/new-zealand.json.ts`
+- `src/data/new-zealand-output.json.ts`
 - `src/data/norway.json.ts`
 - `src/data/nyiso.json.ts`
 - `src/lib/eia-iso.ts`
-- `src/data/peru.json.ts`
+- `src/data/peru-output.json.ts`
 - `src/data/turkey.json.ts`
 - focused tests under `tests/data/`
 

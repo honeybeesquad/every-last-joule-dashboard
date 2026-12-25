@@ -1,6 +1,6 @@
 # Validation — North Macedonia Solar (`north-macedonia-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,21 +8,22 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** MKD
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** IRENA RCS 2025 / pv-magazine 2026 (MEPSO; 833 MW solar end-2024 → 1.2 GW end-2025; EnC Secretariat: transparency below required levels)
-- **Source URL:** [https://www.irena.org/Publications/2025/Mar/Renewable-capacity-statistics-2025](https://www.irena.org/Publications/2025/Mar/Renewable-capacity-statistics-2025)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** No curtailment series collected; grid present, waste unpublished. In May 2025 the grid operator (MEPSO) was allowed to disconnect solar plants over the holidays, as at Easter, but no volume was given. The former 0.02 TWh/yr was an assumed 2% of the output, so it was dropped in December 2026.
+- **Source URL:** [https://serbia-energy.eu/north-macedonia-temporarily-disconnects-solar-power-plants-to-maintain-grid-stability-during-may-day-holidays/](https://serbia-energy.eu/north-macedonia-temporarily-disconnects-solar-power-plants-to-maintain-grid-stability-during-may-day-holidays/)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,20 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+Until 2026-12-25 the row served about 0.02 TWh a year, 1.6 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
+
+The country's solar output was 0.89 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 2% of it.
+
+So cuts do happen: the regulator allowed them because solar plants made more than the system could take over the holidays. Solar stood at about 1.2 GW at the end of 2025. The Energy Community's secretariat found in 2023 that MEPSO does not report solar output to ENTSO-E as it should.
 
 ## Known limitations
 
-MEPSO B16 reporting is non-compliant per the Energy Community Secretariat (IR 2023). The 0.02 TWh/yr anchor is based on end-2024 capacity; with 1.2 GW installed by end-2025 and strong curtailment signals from power exchange price impacts, the true figure is likely 0.03–0.05 TWh/yr and growing. This anchor is a known underestimate and should be recalibrated if a national curtailment source (e.g. MEPSO annual report or power exchange data) becomes machine-readable.
+- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_north-macedonia-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

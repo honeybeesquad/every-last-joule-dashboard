@@ -41,7 +41,7 @@ Loader pattern:
 The calibration rate is a per-loader constant. It is documented in the loader's `sourceNote` and traces to a specific published number in `scripts/validation/external-anchors.json`.
 
 Reference loaders:
-- `src/data/peru.json.ts` — COES SINAC `GraficoTipoCombustible` POST endpoint for hydro + wind, and COES daily company generation totals for solar. Peru Solar uses COES RER Energía Dejada de Inyectar reports as the direct southern-solar curtailment evidence, then distributes daily solar generation × **2%** over a daylight-only southern Peru solar profile. The public EDI reports include `C.S. REPARTICION` 71.63 MWh approved in February 2026 and `C.S. MAJES SOLAR` 3.904 MWh approved in November 2025. Because the EDI source is monthly-PDF anchored rather than an hourly dispatch-down feed, `peru-solar` is classified as `live-domestic-anchored`; `peru-hydro` and `peru-wind` retain the prior generation-by-fuel path.
+- Peru was the first one, at **2%** of the country's hydro, wind and solar. It is no longer a Path-B loader: since 2026-12-25 its rows show their output and no waste figure (`src/data/peru-output.json.ts`), because the anchor of the 2%, "about 0.8 TWh a year", has no document. The claims that the operator grants for energy not fed in (71.63 MWh at Repartición in February 2026, 3.904 at Majes in November 2025) are single events and give no rate.
 - `src/data/eskom.json.ts` — Eskom Data Portal `Total_Hourly_Generation.csv`. Live wind + PV + CSP + other-RE × **18.7%** rate: the 2,580 GWh of excess energy that the grid company (NTCSA) counted from January to September 2026, over the output. Until 2026-12-25 it was 12%, from a figure of 4,363 GWh that the report it cited does not contain.
 
 ## When is Path B acceptable as T1a?
@@ -64,22 +64,24 @@ Three failure modes turn Path B into something weaker than T1a:
 2. **Rate has no TSO numerator.** If the only published curtailment number for a region is from Ember or IRENA — both of which derive curtailment econometrically from observed generation vs expected — then a Path-B loader is a **double-counted estimate**: the rate already encodes a generation-shape inference, and we then multiply it by another generation shape. That collapses to T2-calibrated, not T1a.
 3. **Rate drifts year-over-year by > 30%.** If the TSO's published anchor for 2024 is materially different from 2023 (e.g. Eskom load-shedding regimes change the renewable-curtailment fraction), then the rate is not a stable constant and Path B becomes a 12-month-stale model. In that case the loader should publish a `rate_year` field and the validation script should check rate × 12 against the *correct year's* anchor.
 
-The current Path-B loaders (Peru, South Africa) passed all three tests on 2026-04-26. They are flagged for re-validation each time the upstream anchor is refreshed.
+Peru and South Africa were recorded here as passing all three tests on 2026-04-26. A Path-B loader is checked again each time its anchor is refreshed.
+
+**Peru, 2026-12-25.** It did not pass Test 2: no document has the anchor of its rate. Its rows say "unpublished" now.
 
 **South Africa, 2026-12-25.** It meets the third failure mode: the volume went from 307 GWh in 2024 to 2,580 GWh in nine months of 2026. The rate now comes from those nine months, so it is as current as the published figures allow, and it needs a new look with every outlook. The region keeps its tier for now. A review of all T1a rows whose rate is not measured is open work.
 
 ## Catalogue — currently-live T1a regions by path
 
-The 167 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) split as follows:
+The 158 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) split as follows:
 
 | Path | Count | Examples | Anchor type |
 |---|---|---|---|
 | **Path A — measured DD** | ~63 | Germany, Spain, Poland, wind in Great Britain, Ontario, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
-| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, Belgium, Denmark, New Zealand, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
+| **Path B — live-shape × rate proxy** | ~3 | South Africa, Belgium, Denmark, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
 
 (The ~3 vs ~63 split is approximate because some loaders are hybrid — e.g. an ENTSO-E zone whose waste is generation (A75) × a rate, which is Path B, and which falls back zone by zone during transparency-platform outages. The full enumeration lives in each loader's `sourceNote`.)
 
-**Stale split, corrected headline (2026-09-14).** The headline above read "66 regions" until this revision — the golden T1a tally after Phase 2.6. T1a has since grown to 160 and the headline now tracks `scripts/ci/golden/tier-counts.json` (asserted by `npm run ci:tier-count-docs`). **The Path A / Path B rows still sum to that old 66 and have not been re-derived**, so read them as the 2026-04-26 shape of the catalogue, not as a current split. Two of the named exemplars have also moved: Peru's hydro and wind aggregates and South Africa are T1a on live feeds, and Peru solar is T1b. Re-deriving the split means classifying all 160 T1a loaders by path, which is open work — the per-loader truth is in each `sourceNote` meanwhile.
+**Stale split, corrected headline (2026-09-14).** The headline above read "66 regions" until this revision — the golden T1a tally after Phase 2.6. T1a has since grown to 158 and the headline now tracks `scripts/ci/golden/tier-counts.json` (asserted by `npm run ci:tier-count-docs`). **The Path A / Path B rows still sum to that old 66 and have not been re-derived**, so read them as the 2026-04-26 shape of the catalogue, not as a current split. Re-deriving the split means classifying all 158 T1a loaders by path, which is open work — the per-loader truth is in each `sourceNote` meanwhile.
 
 ## Implications for backfill validation
 
@@ -114,8 +116,8 @@ The cleanup was discovered while drafting the Phase 2.6 wave-2 dispatch brief (`
 
 ## Sources
 
-- `src/data/ireland.json.ts`, `src/data/peru.json.ts`, `src/data/eskom.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (Peru, South Africa).
-- `data/snapshots/last-good/{ireland,peru,south-africa}.json` (South Africa's is `eskom.json` since 2026-12-25) — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
+- `src/data/ireland.json.ts`, `src/data/eskom.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (South Africa).
+- `data/snapshots/last-good/{ireland,peru,south-africa}.json` (since 2026-12-25 South Africa's is `eskom.json`, and Peru's is `peru-output.json`) — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
 - `scripts/lib/tier-resolution.ts` — STATIC_PROFILE_KIND now annotated to reflect current live status; entries retained as fallback profileKind.
 - `docs/methodology/anchors.md` — anchor source taxonomy (TSO direct / agency synthesis / satellite / ad-hoc).
 - `docs/methodology/uncertainty.md` — how `applyUncertainty` derives the ±15% / 2σ band for live-tso regions.

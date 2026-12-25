@@ -124,11 +124,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   // wa-swis: promoted live in Phase-2.6 (2026-04-26); see live block above.
   yunnan:           { tier: "estimated", profileKind: "hydro-seasonal" },
 
-  // Orphan snapshot — `ukraine.json` predates the move into statics.json.ts.
-  // Still read by index.md's regionData merge, so must carry tier metadata.
-  // Kind: solar, matching STATIC_REGIONS.ukraine in statics.json.ts.
-  ukraine:          { tier: "estimated", profileKind: "solar" },
-
   // Bitcoin hashrate — not a region, skip.
   cbeci:            { tier: "estimated", profileKind: "flat" }, // unused; isRegionData() guards
 };
