@@ -5,18 +5,7 @@
  * for Singapore, where solar noon is 05:00 UTC.
  */
 import { describe, expect, it } from "vitest";
-import { buildEgyptData } from "../../src/data/egypt.json";
-import { buildHondurasData } from "../../src/data/honduras.json";
-import { buildIndonesiaData } from "../../src/data/indonesia.json";
-import { buildIraqMainlandData } from "../../src/data/iraq-mainland.json";
-import { buildKurdistanData } from "../../src/data/kurdistan.json";
-import { buildMalaysiaData } from "../../src/data/malaysia.json";
-import { buildNamibiaData } from "../../src/data/namibia.json";
-import { buildNtPilbaraData } from "../../src/data/nt-pilbara.json";
-import { buildOmanData } from "../../src/data/oman.json";
-import { buildPakistanData } from "../../src/data/pakistan.json";
-import { buildSaudiSolarData } from "../../src/data/saudi-solar.json";
-import { buildSouthKoreaData } from "../../src/data/south-korea.json";
+import { buildPublishedVolumes } from "../../src/data/published-volumes.json";
 import { STATIC_REGIONS, buildStaticRegion } from "../../src/data/statics.json";
 import { buildTibetData } from "../../src/data/tibet.json";
 import { REGIONS } from "../../src/lib/regions";
@@ -39,18 +28,8 @@ function hoursFromSolarNoon(profile: number[], lon: number): number {
 }
 
 const modelled: [string, () => Promise<RegionData>][] = [
-  ["egypt", buildEgyptData],
-  ["honduras", buildHondurasData],
-  ["indonesia", buildIndonesiaData],
-  ["iraq-mainland", buildIraqMainlandData],
-  ["kurdistan", buildKurdistanData],
-  ["malaysia", buildMalaysiaData],
-  ["namibia", buildNamibiaData],
-  ["nt-pilbara", buildNtPilbaraData],
-  ["oman", buildOmanData],
-  ["pakistan-solar", async () => (await buildPakistanData()).solar],
-  ["saudi-solar", buildSaudiSolarData],
-  ["south-korea-solar", async () => (await buildSouthKoreaData()).solar],
+  ["alberta-solar", async () => buildPublishedVolumes()["alberta-solar"]],
+  ["south-korea-solar", async () => buildPublishedVolumes()["south-korea-solar"]],
   ["tibet-solar", async () => (await buildTibetData()).solar],
 ];
 

@@ -233,10 +233,10 @@ export interface RegionData {
    */
   annualGeneration?: AnnualGeneration;
   /**
-   * The year's waste in TWh, on an estimate whose waste falls in a part of the
-   * year: spill in a wet season, or cuts at low prices. `totalTWh` is only
-   * what fell in the 30 days, so do not multiply it up to a year: see
-   * `scripts/lib/yearly-twh.ts`.
+   * The year's waste in TWh, on an estimate whose waste changes with the time of
+   * year: spill in a wet season, cuts at low prices, or a volume that is
+   * published by month or quarter. `totalTWh` is only what fell in the 30 days,
+   * so do not multiply it up to a year: see `scripts/lib/yearly-twh.ts`.
    */
   annualWasteTWh?: number;
   /**

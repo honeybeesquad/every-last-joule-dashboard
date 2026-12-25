@@ -1,6 +1,6 @@
 # Validation — Ukraine (`ukraine`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,44 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** UKR
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Ember Ukraine 2024 (ENTSO-E absent post-war)
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.7 TWh/yr figure was 60% of an assumed 1.2 TWh/yr for all of Ukraine, so it was dropped in December 2026.
 - **Source URL:** [https://ember-energy.org/global-insights/ukraine-electricity-tracker/](https://ember-energy.org/global-insights/ukraine-electricity-tracker/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Ember 2024 Ukraine (ENTSO-E absent post-war); ~0.4 TWh solar curtailment
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.7 TWh a year, 58 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
+
+The country's solar output was 5.08 TWh in 2022 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 14% of it.
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_ukraine_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

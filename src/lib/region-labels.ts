@@ -36,7 +36,7 @@ export const QUALITY_LABEL: Record<PageQuality, string> = {
 export const QUALITY_GLOSS: Record<PageQuality, string> = {
   measured: "A grid operator publishes the underlying series, by the hour or by the day.",
   anchored: "The waste has no live feed. A published total or rate sets the level.",
-  estimated: "Modelled profile scaled to a capacity or literature anchor.",
+  estimated: "Modelled from a published or an assumed volume or rate, with a wider margin of error.",
   none: "The grid is known, and how much it wastes is not published or not collected.",
 };
 
@@ -51,7 +51,7 @@ export const TIER_GLOSS: Record<RegionTier, string> = {
   anchored:
     "The waste has no live feed. A published total or rate from an operator, regulator, study or satellite programme sets the level.",
   estimated:
-    "No live feed and no published total for this region. A typical-shape profile is scaled to a capacity-based or literature anchor.",
+    "The waste has no live feed, so the figure is an estimate: a published or an assumed volume or rate, spread over the hours by a typical shape or by the grid's own output. The source below says which.",
 };
 
 /** Plain-English gloss of each `sourceProvenance`, from types.ts. */
@@ -65,7 +65,7 @@ export const PROVENANCE_LABEL: Record<SourceProvenance, string> = {
 export const PROVENANCE_GLOSS: Record<SourceProvenance, string> = {
   verified: "The snapshot value comes from a verified upstream feed or anchor.",
   "official-lead":
-    "An authoritative source exists and the loader is wired or scaffolded, but the live path is not producing usable data — geoblocked, auth-gated, or parser pending. The emitted snapshot falls back to modelled or last-good values.",
+    "An authoritative source exists, but no live data from it reaches this site: it has no feed, it is geoblocked or auth-gated, or its parser is pending. The emitted snapshot falls back to modelled or last-good values.",
   "modelled-fallback":
     "There is no verified upstream link. The snapshot is a typical-shape profile scaled to an anchor, or otherwise estimated.",
 };

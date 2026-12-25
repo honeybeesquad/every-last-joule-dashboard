@@ -90,6 +90,9 @@ describe("the figures on a region's card", () => {
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 237.04, year: 2024 } }]))).toEqual({ "Gen 2024": "237.0 TWh" });
     document.body.innerHTML = "";
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
+    document.body.innerHTML = "";
+    const mixed = setup([{ ...none, ...noOutput, annualGeneration: { twh: 25.23, year: 2024 } }], { hour: 9 }, "mixed");
+    expect(mixed.querySelector(".region-tooltip-stat")!.getAttribute("title")).toBe("The country's output of these fuels in 2024");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {

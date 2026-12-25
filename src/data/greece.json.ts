@@ -59,8 +59,7 @@ export function buildGreekRow(id: string, output: Output | undefined, now: Date)
     },
     now,
   );
-  const annualWasteTWh = Object.values(gwh).reduce((sum, volume) => sum + volume, 0) / 1000;
-  return withOutput({ ...record, annualWasteTWh }, output);
+  return withOutput(record, output);
 }
 
 export async function loadGreece(now = new Date()): Promise<Record<string, RegionData>> {

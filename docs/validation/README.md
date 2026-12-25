@@ -47,7 +47,7 @@ Last generated: 2026-08-20
 | Austria Wind | live-domestic-anchored | wind | 0 | [austria-wind](./austria-wind.md) |
 | Azerbaijan | estimated | mixed | 0 | [azerbaijan](./azerbaijan.md) |
 | Azerbaijan Hydro | estimated | hydro | 0 | [azerbaijan-hydro](./azerbaijan-hydro.md) |
-| Burundi | estimated | mixed | 0 | [burundi](./burundi.md) |
+| Burundi | estimated | hydro | 0 | [burundi](./burundi.md) |
 | Belgium Solar | anchored | solar | 0 | [belgium-solar](./belgium-solar.md) |
 | Belgium Wind | anchored | wind | 0 | [belgium-wind](./belgium-wind.md) |
 | Benin | estimated | solar | 0 | [benin](./benin.md) |
@@ -271,13 +271,13 @@ Last generated: 2026-08-20
 | Northern Ireland Solar | live | solar | 0 | [northern-ireland-solar](./northern-ireland-solar.md) |
 | Northern Ireland Wind | live | wind | 0 | [northern-ireland-wind](./northern-ireland-wind.md) |
 | UK Hydro | estimated | hydro | 0 | [uk-hydro](./uk-hydro.md) |
-| Georgia | estimated | mixed | 0 | [georgia](./georgia.md) |
+| Georgia | estimated | hydro | 0 | [georgia](./georgia.md) |
 | Ghana | estimated | solar | 0 | [ghana](./ghana.md) |
 | Ghana Hydro | estimated | hydro | 0 | [ghana-hydro](./ghana-hydro.md) |
 | Guinea | estimated | hydro | 0 | [guinea](./guinea.md) |
 | Gambia | estimated | solar | 0 | [gambia](./gambia.md) |
 | Guinea-Bissau | estimated | solar | 0 | [guinea-bissau](./guinea-bissau.md) |
-| Equatorial Guinea | estimated | mixed | 0 | [equatorial-guinea](./equatorial-guinea.md) |
+| Equatorial Guinea | estimated | hydro | 0 | [equatorial-guinea](./equatorial-guinea.md) |
 | Greece Hydro | estimated | hydro | 0 | [greece-hydro](./greece-hydro.md) |
 | Greece Solar | estimated | solar | 0 | [greece-solar](./greece-solar.md) |
 | Greece Wind | estimated | wind | 0 | [greece-wind](./greece-wind.md) |
@@ -435,19 +435,19 @@ Last generated: 2026-08-20
 | Norway NO5 (Bergen) | estimated | hydro | 0 | [norway-no5](./norway-no5.md) |
 | Nepal | estimated | hydro | 0 | [nepal](./nepal.md) |
 | Nauru | estimated | solar | 0 | [nauru](./nauru.md) |
-| New Zealand Geo | live | geo | 0 | [new-zealand-geo](./new-zealand-geo.md) |
+| New Zealand Geo | estimated | geo | 0 | [new-zealand-geo](./new-zealand-geo.md) |
 | New Zealand Hydro | live | hydro | 0 | [new-zealand-hydro](./new-zealand-hydro.md) |
-| New Zealand Solar | live | solar | 0 | [new-zealand-solar](./new-zealand-solar.md) |
-| New Zealand Wind | live | wind | 0 | [new-zealand-wind](./new-zealand-wind.md) |
+| New Zealand Solar | estimated | solar | 0 | [new-zealand-solar](./new-zealand-solar.md) |
+| New Zealand Wind | estimated | wind | 0 | [new-zealand-wind](./new-zealand-wind.md) |
 | Oman | estimated | solar | 0 | [oman](./oman.md) |
 | Pakistan Hydro | estimated | hydro | 0 | [pakistan-hydro](./pakistan-hydro.md) |
 | Pakistan Solar | estimated | solar | 0 | [pakistan-solar](./pakistan-solar.md) |
 | Pakistan Wind | estimated | wind | 0 | [pakistan-wind](./pakistan-wind.md) |
 | Panama | estimated | solar | 0 | [panama](./panama.md) |
 | Panama Hydro | estimated | hydro | 0 | [panama-hydro](./panama-hydro.md) |
-| Peru Hydro | live | hydro | 0 | [peru-hydro](./peru-hydro.md) |
-| Peru Solar | live-domestic-anchored | solar | 0 | [peru-solar](./peru-solar.md) |
-| Peru Wind | live | wind | 0 | [peru-wind](./peru-wind.md) |
+| Peru Hydro | estimated | hydro | 0 | [peru-hydro](./peru-hydro.md) |
+| Peru Solar | estimated | solar | 0 | [peru-solar](./peru-solar.md) |
+| Peru Wind | estimated | wind | 0 | [peru-wind](./peru-wind.md) |
 | Clemesí Solar | estimated | solar | 0 | [solar-clemesi](./solar-clemesi.md) |
 | Intipampa Solar | estimated | solar | 0 | [solar-intipampa](./solar-intipampa.md) |
 | Majes Solar | estimated | solar | 0 | [solar-majes](./solar-majes.md) |
@@ -479,8 +479,8 @@ Last generated: 2026-08-20
 | Romania Hydro | estimated | hydro | 0 | [romania-hydro](./romania-hydro.md) |
 | Romania Solar | live-domestic-anchored | solar | 0 | [romania-solar](./romania-solar.md) |
 | Romania Wind | live-domestic-anchored | wind | 0 | [romania-wind](./romania-wind.md) |
-| Russia (European grid) | estimated | hydro | 0 | [russia-mainland](./russia-mainland.md) |
-| Russia (Murmansk) | anchored | wind | 0 | [russia-murmansk-wind](./russia-murmansk-wind.md) |
+| Russia Hydro | estimated | hydro | 0 | [russia-mainland](./russia-mainland.md) |
+| Russia (Murmansk) | estimated | wind | 0 | [russia-murmansk-wind](./russia-murmansk-wind.md) |
 | Russia Solar | estimated | solar | 0 | [russia-solar](./russia-solar.md) |
 | Rwanda | estimated | mixed | 0 | [rwanda](./rwanda.md) |
 | Saudi Arabia (solar) | estimated | solar | 0 | [saudi-solar](./saudi-solar.md) |
@@ -538,10 +538,10 @@ Last generated: 2026-08-20
 | Ukraine Wind | estimated | wind | 0 | [ukraine-wind](./ukraine-wind.md) |
 | Uruguay | live | wind | 0 | [uruguay](./uruguay.md) |
 | Uruguay Hydro | estimated | hydro | 0 | [uruguay-hydro](./uruguay-hydro.md) |
-| Arizona Public Service Solar | anchored | solar | 0 | [azps-solar](./azps-solar.md) |
-| Arizona Public Service Wind | anchored | wind | 0 | [azps-wind](./azps-wind.md) |
-| BPA Solar | live | solar | 0 | [bpa-solar](./bpa-solar.md) |
-| BPA Wind | live | wind | 0 | [bpa-wind](./bpa-wind.md) |
+| Arizona Public Service Solar | estimated | solar | 0 | [azps-solar](./azps-solar.md) |
+| Arizona Public Service Wind | estimated | wind | 0 | [azps-wind](./azps-wind.md) |
+| BPA Solar | estimated | solar | 0 | [bpa-solar](./bpa-solar.md) |
+| BPA Wind | estimated | wind | 0 | [bpa-wind](./bpa-wind.md) |
 | California Solar | live | solar | 0 | [caiso-solar](./caiso-solar.md) |
 | California Wind | live | wind | 0 | [caiso-wind](./caiso-wind.md) |
 | ERCOT East Solar | live | solar | 0 | [ercot-east-solar](./ercot-east-solar.md) |
@@ -552,8 +552,8 @@ Last generated: 2026-08-20
 | Hawaii (Big Island) | estimated | mixed | 0 | [hawaii-island](./hawaii-island.md) |
 | Hawaii (Maui) | estimated | solar | 0 | [hawaii-maui](./hawaii-maui.md) |
 | Hawaii (Oahu) | estimated | solar | 0 | [hawaii-oahu](./hawaii-oahu.md) |
-| Idaho Power Solar | anchored | solar | 0 | [ipco-solar](./ipco-solar.md) |
-| Idaho Power Wind | anchored | wind | 0 | [ipco-wind](./ipco-wind.md) |
+| Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |
+| Idaho Power Wind | estimated | wind | 0 | [ipco-wind](./ipco-wind.md) |
 | ISO-NE (whole ISO) | live | mixed | 7 | [iso-ne](./iso-ne.md) |
 | ISO-NE Maine/Vermont | live | wind | 0 | [iso-ne-maine-vermont](./iso-ne-maine-vermont.md) |
 | ISO-NE (rest) Solar | live | solar | 0 | [iso-ne-rest-solar](./iso-ne-rest-solar.md) |
@@ -564,22 +564,22 @@ Last generated: 2026-08-20
 | NYISO (rest) Solar | live | solar | 0 | [nyiso-rest-solar](./nyiso-rest-solar.md) |
 | NYISO (rest) Wind | live | wind | 0 | [nyiso-rest-wind](./nyiso-rest-wind.md) |
 | NYISO Zones D+E | live | wind | 0 | [nyiso-zones-d-e](./nyiso-zones-d-e.md) |
-| PacifiCorp East Solar | anchored | solar | 0 | [pace-solar](./pace-solar.md) |
-| PacifiCorp East Wind | anchored | wind | 0 | [pace-wind](./pace-wind.md) |
-| PacifiCorp West Solar | anchored | solar | 0 | [pacw-solar](./pacw-solar.md) |
-| PacifiCorp West Wind | anchored | wind | 0 | [pacw-wind](./pacw-wind.md) |
-| PJM Solar | live | solar | 0 | [pjm-solar](./pjm-solar.md) |
-| PJM Wind | live | wind | 0 | [pjm-wind](./pjm-wind.md) |
-| Public Service Colorado Solar | anchored | solar | 0 | [psco-solar](./psco-solar.md) |
-| Public Service Colorado Wind | anchored | wind | 0 | [psco-wind](./psco-wind.md) |
-| Southern Company Solar | anchored | solar | 0 | [soco-solar](./soco-solar.md) |
-| Southern Company Wind | anchored | wind | 0 | [soco-wind](./soco-wind.md) |
+| PacifiCorp East Solar | estimated | solar | 0 | [pace-solar](./pace-solar.md) |
+| PacifiCorp East Wind | estimated | wind | 0 | [pace-wind](./pace-wind.md) |
+| PacifiCorp West Solar | estimated | solar | 0 | [pacw-solar](./pacw-solar.md) |
+| PacifiCorp West Wind | estimated | wind | 0 | [pacw-wind](./pacw-wind.md) |
+| PJM Solar | estimated | solar | 0 | [pjm-solar](./pjm-solar.md) |
+| PJM Wind | estimated | wind | 0 | [pjm-wind](./pjm-wind.md) |
+| Public Service Colorado Solar | estimated | solar | 0 | [psco-solar](./psco-solar.md) |
+| Public Service Colorado Wind | estimated | wind | 0 | [psco-wind](./psco-wind.md) |
+| Southern Company Solar | estimated | solar | 0 | [soco-solar](./soco-solar.md) |
+| Southern Company Wind | estimated | wind | 0 | [soco-wind](./soco-wind.md) |
 | SPP Solar | live | solar | 0 | [spp-solar](./spp-solar.md) |
 | SPP Wind | live | wind | 0 | [spp-wind](./spp-wind.md) |
-| Salt River Project Solar | anchored | solar | 0 | [srp-solar](./srp-solar.md) |
-| Salt River Project Wind | anchored | wind | 0 | [srp-wind](./srp-wind.md) |
-| Tucson Electric Power Solar | anchored | solar | 0 | [tepc-solar](./tepc-solar.md) |
-| Tucson Electric Power Wind | anchored | wind | 0 | [tepc-wind](./tepc-wind.md) |
+| Salt River Project Solar | estimated | solar | 0 | [srp-solar](./srp-solar.md) |
+| Salt River Project Wind | estimated | wind | 0 | [srp-wind](./srp-wind.md) |
+| Tucson Electric Power Solar | estimated | solar | 0 | [tepc-solar](./tepc-solar.md) |
+| Tucson Electric Power Wind | estimated | wind | 0 | [tepc-wind](./tepc-wind.md) |
 | United States Geothermal | estimated | geo | 0 | [us-geo](./us-geo.md) |
 | United States Hydro | estimated | hydro | 0 | [us-hydro](./us-hydro.md) |
 | TVA (SE United States) | estimated | solar | 0 | [tva](./tva.md) |

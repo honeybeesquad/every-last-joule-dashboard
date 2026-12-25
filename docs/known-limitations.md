@@ -14,7 +14,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total: low-dispatch-data regions remain estimated unless a renewable-curtailment or spill proxy is documented, and structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 394 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -84,11 +84,22 @@ Alberta, Greece, Kenya and Ontario's hydro have no feed of what they lose on thi
 
 ### 11e. Most of the world's hydro is here with its output only
 
-Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 84 of them, 1,560 TWh a year in all and 1,440 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 85 of them, 1,771 TWh a year in all and 1,653 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+
+### 11f. Some figures rest on one old, indirect or unchecked report
+
+- **Nepal:** the Auditor General's count for 2018-19. Hydro capacity has more than tripled since, so it is low for today.
+- **Honduras:** a volume for 2023 that was credited to the grid operator's tables. The tables were not found again, so it is unchecked.
+- **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
+- **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
+- **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
+- **Pakistan's wind:** the regulator's count for the year to June 2025, quarter by quarter.
+
+All of them are T3, and each has a section in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
-See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`.
+See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`. The fallback shapes had no source for their level. Those that were left on 25 December 2026 lost their figure then (see 16).
 
 ### 13. Alaska is below the inclusion threshold, not omitted for lack of curtailment
 
@@ -96,7 +107,7 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 ### 14. v1k global expansion is coverage-first and fallback-labelled
 
-See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column.
+See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. The figures of that expansion were yearly totals without a document behind them. Those that were left on 25 December 2026 were dropped then (see 16).
 
 ### 15. Several ENTSO-E rates remain placeholders after the 2026-04-24 audit
 
@@ -111,6 +122,8 @@ These are rough stand-ins, not measured series. `docs/methodology/entsoe-rates.m
 
 ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
+Outside that loader these rates have no named document behind them either (state of 25 December 2026): Ontario (4% wind, 2% solar), and the Indian states without a published count (1% to 5%).
+
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 
 **Latin-America (16 regions, ~2.9 TWh aggregate anchor).** Sixteen Caribbean, Central American, and small South American grids identified as `recommended_action: introduce-as-T3` in `data/coverage-audit/2026-04-26-latin-america.csv` are now present as `T3-modelled` static rows: Guatemala, El Salvador, Nicaragua, Costa Rica, Panama, Guatemala-SIEPAC corridor, Cuba, Dominican Republic, Jamaica, Trinidad & Tobago, Barbados, Bolivia, Ecuador, Guyana, Suriname, and French Guiana. Anchors are sourced primarily from IRENA Renewable Energy Statistics 2024 country tables, Ember Country Electricity 2024 totals where IRENA was thin, GGFR 2024-25 for the offshore-flare-anchored rows (Trinidad, Guyana, Suriname), and EDF SEI / EU GHG inventory references for French Guiana. None of these sixteen grids publish hourly renewable-curtailment dispatch series in a machine-accessible form at v0; each row carries a flat or solar-typical-shape profile under the ±40% T3-modelled envelope. Cuba's anchor reflects post-Hurricane-Ian grid-restoration mixed-fuel composite reporting. French Guiana sits at the inclusion threshold and is included for South-American Atlantic-coast completeness rather than because of a curtailment signal. Trinidad/Guyana/Suriname report a flare anchor lifted onto the country grid for coverage continuity rather than a renewable-curtailment series; their flat 24/7 profile is presented under the ±40% T3 envelope (not the ±20% T2-flare envelope used for the directly-observed Permian / W-Siberia / S-Iraq / E-Saudi flare bboxes) to keep the modelling-uncertainty signal honest. **2026-11-18:** French Guiana is no longer a static row. It is served by `src/data/edf-sei.json.ts` (EDF SEI real-time generation, waste unpublished) and its provisional 0.05 TWh/yr figure is dropped, so the aggregate above overstates what is served today.
@@ -123,8 +136,8 @@ ENTSO-E A77 is the unavailability document (planned and forced plant outages), n
 
 **2026-12-25: Zambia and Zimbabwe.** Their hydro anchors, 0.5 and 0.3 TWh a year, cited no spill figure. The Zambezi River Authority's daily table has no spill at Lake Kariba, so Zimbabwe's row is now zero. Zambia also has dams for which no figure was found, so its waste is unpublished.
 
-These African regions do not carry hourly upstream feeds — `buildStaticRegion` in `src/data/statics.json.ts` generates a typical solar / wind / flat profile scaled to the published annual anchor. Hydro-dominant grids (Cameroon, DR Congo, Gabon, Ghana, Madagascar, Malawi, Mozambique, Tanzania, Uganda, Zambia, Zimbabwe) use a flat 24/7 profile because no curated `HYDRO_SEASONAL_SHARES` array exists for these basins yet; they still land at T3-modelled because the choice of "flat-as-typical" is itself a modelling assumption. Nigeria is treated as `kind: "mixed"` with a flat profile, citing both Ember 2024 (load-shed component) and GGFR 2024-25 (Niger Delta flare component) — its 7.0 TWh anchor is the largest single contributor to the Africa batch and is a composite phenomenon, not a single-source measurement.
+**2026-12-25: 124 rows whose figure had no document behind it.** They lost it: 85 countries and grids (17.4 TWh a year; Ethiopia, British Columbia, European Russia and Saudi Arabia were the largest), ten US grid areas with wind and solar each, Peru's 15 rows, New Zealand's wind, solar and geothermal, and Malaysia. They stay on the globe and show their output where it is known. Of the two batches above, only the Dominican Republic and Zimbabwe still have a waste figure, each from a named count. `docs/data-source-log.md`, "Rows whose figure had no source", lists the reports that were read and the rows that were not looked up one by one. A published volume for any of them is welcome.
 
-Upgrade path for both batches: any of these 42 regions is eligible for promotion to Pattern-A (live loader) once the operator publishes hourly dispatch-down or generation data publicly. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
+Upgrade path for both batches: a region gets a waste figure again once its operator or regulator publishes a volume, and a live loader (Pattern-A) once hourly dispatch-down data are public. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
 
 Corrections welcome: simon@collins.nu.

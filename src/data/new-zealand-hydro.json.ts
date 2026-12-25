@@ -4,7 +4,7 @@ import { fetchText } from "../lib/fetch.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-import { nzTradingPeriodUtc } from "./new-zealand.json.js";
+import { nzTradingPeriodUtc } from "./new-zealand-output.json.js";
 
 // EMI DispatchNodalPricesAndVolumes — one row per PoC per trading period.
 // EMI migrated this dataset (~2026-Q2) from flat monthly files

@@ -238,6 +238,42 @@ describe("a record whose BA fetch failed, with nothing to serve", () => {
   });
 });
 
+describe("a month without any output", () => {
+  const solarGap = (rows: "zero" | "missing") => async (config: EiaIsoConfig) => {
+    if (config.regionId !== "pjm") return working(config);
+    const solar = eia("SUN", "PJM", 0);
+    if (rows === "missing") solar.response.data = [];
+    return parseEiaIsoRegionPerFuel(config, eia("WND", "PJM", 100), solar);
+  };
+
+  it.each(["zero", "missing"] as const)("is a gap in the feed, with %s rows: the copy stands in for that fuel", async (rows) => {
+    const lastGood = await snapshotFrom(iso(3 * HOUR_MS));
+    const out = await buildEiaVreBasData({ fetchPair: solarGap(rows), lastGood, now });
+    expect(out["pjm-solar"].sourceStatus).toBe("degraded");
+    expect(out["pjm-solar"].lastSuccessAt).toBe(iso(3 * HOUR_MS));
+    expect(out["pjm-solar"].generationTotalTWh).toBe(lastGood["pjm-solar"].generationTotalTWh);
+    expect(out["pjm-solar"].sourceNote).toContain("EIA-930 has no solar output for PJM in the last 30 days");
+    expect(out["pjm-wind"].sourceStatus).not.toBe("degraded");
+    expect(warned()).toContain("pjm-solar");
+  });
+
+  it("shows no output, and not a zero, when there is no copy", async () => {
+    const out = await buildEiaVreBasData({ fetchPair: solarGap("zero"), lastGood: {}, now });
+    expect(out["pjm-solar"].generationProfile).toBeUndefined();
+    expect(out["pjm-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
+  });
+
+  it("is a zero for a fuel that the EIA never shows there", async () => {
+    const noWind = async (config: EiaIsoConfig) =>
+      config.regionId === "tva"
+        ? parseEiaIsoRegionPerFuel(config, eia("WND", "TVA", 0), eia("SUN", "TVA", 200))
+        : working(config);
+    const out = await buildEiaVreBasData({ fetchPair: noWind, lastGood: await snapshotFrom(iso(HOUR_MS)), now });
+    expect(out["tva-wind"].generationTotalTWh).toBe(0);
+    expect(out["tva-wind"].sourceStatus).not.toBe("degraded");
+  });
+});
+
 describe("when every BA fails", () => {
   it("fails the run, naming the first reason, so a failure is never stored as the new last-good", async () => {
     await expect(
@@ -407,9 +443,7 @@ describe("the committed last-good snapshot", () => {
       expect(record.sourceStatus, id).not.toBe("degraded");
       expect(isTsoCollected(record), `${id} has a series`).toBe(true);
     }
-    // Some BAs report no wind or solar, and a BA can have an empty window, but
-    // not all of them at once.
-    const total = Object.values(snapshot).reduce((sum, r) => sum + (r.generationTotalTWh ?? 0), 0);
-    expect(total).toBeGreaterThan(0);
+    const without = Object.keys(snapshot).filter((id) => !(snapshot[id].generationTotalTWh! > 0));
+    expect(without.sort()).toEqual(EIA_VRE_BA_CONFIGS.flatMap((c) => (c.lacks ? [`${c.regionId}-${c.lacks}`] : [])).sort());
   });
 });

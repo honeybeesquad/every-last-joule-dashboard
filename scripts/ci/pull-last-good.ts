@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import {
+  committedOnlyRows,
   decide,
   INDEX_FILE,
   isSnapshotFileName,
@@ -59,6 +60,8 @@ function readLocal(path: string): unknown | undefined {
 
 export interface PullResult {
   taken: string[];
+  /** Taken files that also got rows only the committed copy had. */
+  completed: Array<{ name: string; rows: number }>;
   kept: Array<{ name: string; reason: string }>;
   note: string;
 }
@@ -87,11 +90,12 @@ export async function pullLastGood(opts: {
   try {
     index = parseIndex((await download(get, `${base}/${LAST_GOOD_PATH}/${INDEX_FILE}`)).parsed);
   } catch (err) {
-    return { taken: [], kept: [], note: `no published snapshots (${(err as Error).message}); deploying the committed ones` };
+    return { taken: [], completed: [], kept: [], note: `no published snapshots (${(err as Error).message}); deploying the committed ones` };
   }
-  if (!index) return { taken: [], kept: [], note: "the published index is malformed; deploying the committed ones" };
+  if (!index) return { taken: [], completed: [], kept: [], note: "the published index is malformed; deploying the committed ones" };
 
   const taken: string[] = [];
+  const completed: PullResult["completed"] = [];
   const kept: Array<{ name: string; reason: string }> = [];
   const queue = [...index.files];
   const stopAt = Date.now() + (opts.deadlineMs ?? DEADLINE_MS);
@@ -109,10 +113,11 @@ export async function pullLastGood(opts: {
         kept.push({ name, reason: `download failed: ${(err as Error).message}` });
         continue;
       }
+      const local = readLocal(path);
       const decision = decide({
         name,
         remote: remote.parsed,
-        local: readLocal(path),
+        local,
         knownName: committed.has(name) || loaders.has(name),
         now,
       });
@@ -120,12 +125,15 @@ export async function pullLastGood(opts: {
         kept.push({ name, reason: decision.reason });
         continue;
       }
+      const rows = committedOnlyRows({ remote: remote.parsed, local, now });
+      const added = Object.keys(rows).length;
       const tmp = `${path}.${process.pid}.tmp`;
       try {
-        // The published bytes, unchanged: what withFallback wrote in that build.
-        writeFileSync(tmp, remote.text);
+        // The published bytes, unchanged, unless rows are added: what withFallback wrote in that build.
+        writeFileSync(tmp, added > 0 ? JSON.stringify({ ...(remote.parsed as object), ...rows }) : remote.text);
         renameSync(tmp, path);
         taken.push(name);
+        if (added > 0) completed.push({ name, rows: added });
       } catch (err) {
         rmSync(tmp, { force: true });
         kept.push({ name, reason: `write failed: ${(err as Error).message}` });
@@ -134,9 +142,11 @@ export async function pullLastGood(opts: {
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, work));
   taken.sort();
+  completed.sort((a, b) => a.name.localeCompare(b.name));
   kept.sort((a, b) => a.name.localeCompare(b.name));
   return {
     taken,
+    completed,
     kept,
     note: `took ${taken.length} of ${index.files.length} snapshots published by the build of ${index.builtAt}`,
   };
@@ -147,6 +157,10 @@ function render(result: PullResult): string {
   for (const k of result.kept) reasons.set(k.reason, [...(reasons.get(k.reason) ?? []), k.name]);
   const lines = [`### Rolling last-good`, ``, result.note + "."];
   if (result.taken.length > 0) lines.push(``, `Newer than committed: ${result.taken.join(", ")}`);
+  if (result.completed.length > 0) {
+    const files = result.completed.map((c) => `${c.name} (${c.rows})`).join(", ");
+    lines.push(``, `With rows added that only the committed copy has: ${files}`);
+  }
   for (const [reason, names] of reasons) lines.push(``, `Kept committed (${reason}): ${names.join(", ")}`);
   return lines.join("\n") + "\n";
 }

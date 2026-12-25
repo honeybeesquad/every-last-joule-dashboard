@@ -92,11 +92,10 @@ jobs:
               "japan-tepco",
               "japan-tohoku-solar",
               "japan-tohoku-wind",
-              # NZ ≤$0 nodal-price regions: nine months of EMI final pricing
+              # NZ hydro reads a ≤$0 nodal price: nine months of EMI final pricing
               # (2025-10 → 2026-06) hit ≤$0 at these nodes on one day only, so a
               # zero here is the true reading of a live feed, not a breakage.
               "new-zealand-hydro",
-              "new-zealand-solar",
               # Italian price zones with a small fleet. The share of their
               # output that counts as cut is under the 1 MW (0.001 GW) floor
               # of this check: 1.5% of the Centre-North's wind (55 MW at most

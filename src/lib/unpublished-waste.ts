@@ -18,8 +18,8 @@ const windAndSolar = (areas: readonly string[]) => areas.flatMap((area) => [`${a
 const WITH_A_LOADER: readonly string[] = [
   // eia-vre-bas.json.ts
   ...windAndSolar([
-    "aeci", "banc", "cple", "cplw", "duk", "epe", "fpc", "fpl", "iid", "ldwp", "lgee", "nevp", "pnm", "sceg",
-    "tec", "tva", "walc",
+    "aeci", "azps", "banc", "bpa", "cple", "cplw", "duk", "epe", "fpc", "fpl", "iid", "ipco", "ldwp", "lgee",
+    "nevp", "pace", "pacw", "pjm", "pnm", "psco", "sceg", "soco", "srp", "tec", "tepc", "tva", "walc",
   ]),
   // entsoe.json.ts
   ...windAndSolar([
@@ -35,6 +35,12 @@ const WITH_A_LOADER: readonly string[] = [
   "gb-england-wales-solar", "gb-scotland-solar",
   ...windAndSolar(["mexico", "philippines", "puerto-rico"]),
   "quebec", "quebec-wind",
+  // new-zealand-output.json.ts, malaysia-output.json.ts
+  ...windAndSolar(["new-zealand"]), "new-zealand-geo", "malaysia",
+  // peru-output.json.ts
+  "peru-hydro", ...windAndSolar(["peru"]),
+  "solar-sunny", "solar-san-martin", "solar-rubi", "solar-clemesi", "solar-intipampa", "solar-matarani", "solar-majes",
+  "wind-punta-lomitas", "wind-wayra", "wind-san-juan", "wind-tres-hermanas", "wind-cupisnique",
   // spanish-islands.json.ts, dominican-republic.json.ts
   "balearic-islands-solar", "dominican-republic-wind",
   // china-hydro.json.ts: the provinces without a river of the regulator's table

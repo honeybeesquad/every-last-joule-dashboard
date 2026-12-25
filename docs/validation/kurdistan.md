@@ -1,6 +1,6 @@
 # Validation — Kurdistan (KRG) (`kurdistan`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,44 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** IRQ
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** KRG Ministry fallback
+- **Source:** No curtailment series collected; grid present, waste unpublished. Until December 2026 the site showed a typical solar shape here at about 0.05 TWh/yr. That figure had no source, so it was dropped.
 - **Source URL:** [https://gov.krd/moel-en/](https://gov.krd/moel-en/)
-- **Loader:** [`kurdistan.json.ts`](../../src/data/kurdistan.json.ts)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** KRG no public data; structural gap
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.05 TWh a year, 4.1 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
+
+The ministry's public pages (`gov.krd/moel-en/`) have no curtailment figures.
 
 ## Known limitations
 
-No public hourly archive. The KRG Ministry of Electricity (`gov.krd/moel-en/`) public pages do not expose hourly solar curtailment data. The loader emits a typical solar shape (peak UTC 7) scaled to a nominal ~0.05 TWh/yr anchor — the smallest tracked anchor in the dataset, reflecting an early-stage solar deployment in the Kurdistan Region of Iraq. T3-modelled, ±40% envelope. The region is included for geographic completeness across Iraqi sub-regions (kurdistan / iraq-mainland / s-iraq flare) rather than because of dispatch-down volume; reviewers should treat it as a placeholder pending a public KRG generation/curtailment series.
+- No published volume of curtailment is known. None was looked for in particular (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"). So the waste is marked unpublished, not zero.
+- The row is a part of a country, and the output table has whole countries only, so it shows no output.
 
 ## Links
 
-- Loader source: [`kurdistan.json.ts`](../../src/data/kurdistan.json.ts)
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_kurdistan_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

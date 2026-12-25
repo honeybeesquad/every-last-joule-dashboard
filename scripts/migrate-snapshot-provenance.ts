@@ -7,7 +7,6 @@ import type { RegionData, SourceProvenance } from "../src/lib/types.js";
 const SNAP_DIR = join(process.cwd(), "data", "snapshots", "last-good");
 const NON_REGION_FILES = new Set(["cbeci.json"]);
 const LEGACY_REGION_SOURCE_PROVENANCE: ReadonlyMap<string, SourceProvenance> = new Map([
-  ["bpa", "verified"],
   ["caiso", "verified"],
   ["ercot-east", "verified"],
   ["ercot-native-east", "official-lead"],
@@ -19,7 +18,6 @@ const LEGACY_REGION_SOURCE_PROVENANCE: ReadonlyMap<string, SourceProvenance> = n
   ["north-sea-solar", "verified"],
   ["north-sea-wind", "verified"],
   ["nyiso", "verified"],
-  ["pjm", "verified"],
   ["spp", "verified"],
 ]);
 
