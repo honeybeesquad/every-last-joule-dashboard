@@ -1,8 +1,8 @@
 {
   "totalValidationDocs": 684,
-  "docsCitingBadConversionCheck": 28,
-  "docsNotCiting": 656,
-  "pctCited": 4.09,
+  "docsCitingBadConversionCheck": 42,
+  "docsNotCiting": 642,
+  "pctCited": 6.14,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -1571,23 +1571,31 @@
     },
     {
       "file": "india-assam.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-chhattisgarh.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-east.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-grid-india.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-gujarat.md",
@@ -1598,13 +1606,17 @@
     },
     {
       "file": "india-haryana.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-himachal-pradesh.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-hydro.md",
@@ -1620,13 +1632,17 @@
     },
     {
       "file": "india-kerala.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-madhya-pradesh.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-maharashtra.md",
@@ -1642,13 +1658,17 @@
     },
     {
       "file": "india-odisha.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-punjab.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-rajasthan.md",
@@ -1659,8 +1679,10 @@
     },
     {
       "file": "india-rest.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-south.md",
@@ -1676,18 +1698,24 @@
     },
     {
       "file": "india-telangana.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-uttar-pradesh.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-uttarakhand.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "india-west.md",

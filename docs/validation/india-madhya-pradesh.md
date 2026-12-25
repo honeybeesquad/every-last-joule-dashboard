@@ -1,28 +1,33 @@
 # Validation — Madhya Pradesh (`india-madhya-pradesh`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `india-madhya-pradesh`
 - **Country:** IND
 - **Tier:** estimated
-- **Kind:** solar
-- **Source:** CEA gen-re.cea.gov.in daily Excel × Ember India 2024 2% rate (≈0.15 TWh/yr at ~7.1 TWh/yr solar, trailing 365 days to 2026-10-15). Hourly shape is synthetic. Not a measured TSO series.
+- **Kind:** mixed
+- **Source:** Central Electricity Authority (CEA): daily output of wind and solar. Waste unpublished: any cuts are only in the national total (see India, other cuts). The former loss, 2% of the solar output, was credited to Ember without a document.
 - **Source URL:** [https://gen-re.cea.gov.in/](https://gen-re.cea.gov.in/)
-- **Loader:** [`india-madhya-pradesh.json.ts`](../../src/data/india-madhya-pradesh.json.ts)
+- **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
+<!-- BEGIN MANUAL -->
+- **Output:** the State-Wise sheet of the Central Electricity Authority's daily workbook: 909 GWh in the 30 days to 15 October 2026, and 7.0 TWh of solar and 4.6 of wind in the year before that date (362 days with a sheet).
+- **Cuts:** the first table of Grid-India's daily report has 0.2 GWh in the twelve months to November 2026, the last on 2 May 2026. The second one, for emergencies, is not in the repo yet. JMK Research has 3.72 GWh in [October 2026](https://jmkresearch.com/wp-content/uploads/2026/11/RE-Monthly-Report-October-2026_JMK-Research.pdf) from both tables, and no split by state for other months. These GWh are in the national total on the row [India, other cuts](./india-grid-india.md).
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no waste is estimated. See [`docs/data-source-log.md`](../data-source-log.md), "India"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -31,17 +36,32 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **IRENA annual:** —
 - **Other:** —
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-reject`](../methodology/tier-classification-guide.md#bad-conversions-you-must-reject) for the checklist.
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | No curtailment figure is served. The authority's table of deviations is not used |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The output is energy (MU), not capacity |
+| 3 | Instruction percentage without a generation denominator | no | No percentage is used |
+| 4 | Blank or dash treated as zero | no | The waste is marked unpublished, not zero, also where the first table has a zero. A day without both amounts is left out of the output |
+| 5 | Modelled fallback labelled as verified measurement | no | The waste is unpublished. The hours of the output are a typical shape, and the note says so |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-_New region (granularity survey 2026-06-10, PR #203). Modelled from a capacity/utilisation anchor; promote when a machine-readable operator curtailment series becomes reachable._
+Until December 2026 the row showed 12 GWh for 30 days: 2% of the solar output, as a share of what could have been made. The rate was credited to "Ember India 2024", and no document with it was found. Ember's reports on cuts in India have national and regional totals only.
 
 ## Known limitations
 
-- Magnitude is a modelled estimate (typical solar shape × an annual anchor), not a measured curtailment series. ±40% T3 envelope.
+- The published cuts are not split by state for most months, so the row has no figure.
+- The output sheets end on 15 October 2026, and the site marks the row as stale. The relay's copies are refused, because they end earlier and hold wrong values.
+- The sheets have daily energy. The solar part follows a typical solar day and the wind part is even.
 
 ## Links
 
-- Loader source: [`india-madhya-pradesh.json.ts`](../../src/data/india-madhya-pradesh.json.ts)
+- Loader source: [`india.json.ts`](../../src/data/india.json.ts)
 - Backfill archive: `data/historical/backfill/*_india-madhya-pradesh_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -38,8 +38,11 @@ const WITH_A_LOADER: readonly string[] = [
   ...["anhui", "fujian", "guangdong", "heilongjiang", "henan", "hunan", "jiangxi", "jilin", "liaoning", "shaanxi", "shanxi", "zhejiang"]
     .map((province) => `china-${province}-hydro`),
   "inner-mongolia-hydro", "tibet-hydro", "xinjiang-hydro",
+  // india.json.ts: the states without a count of their own
+  ...["andhra-pradesh", "assam", "chhattisgarh", "east", "haryana", "himachal-pradesh", "karnataka", "kerala", "madhya-pradesh",
+    "odisha", "punjab", "rest", "tamil-nadu", "telangana", "uttar-pradesh", "uttarakhand"].map((state) => `india-${state}`),
   // A file of their own each.
-  "argentina", "bangladesh", "bolivia", "el-salvador", "guatemala", "india-grid-india", "nicaragua", "yukon",
+  "argentina", "bangladesh", "bolivia", "el-salvador", "guatemala", "nicaragua", "yukon",
   // No public feed to collect.
   "israel", "jordan", "vietnam",
 ];

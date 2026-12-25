@@ -46,6 +46,11 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 - **`iso-ne-*`** use the volumes curtailed in 2025 over output, 2.1% of wind and 1.2% of solar, not 3% and 2%, 2026-12-24 ([#2074](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2074)).
 
 ### Changed — anchors
+- **India on published counts**, 2026-12-25 ([#2103](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2103)). No tier change. The 30-day total falls by 0.03 TWh for the 30 days to 25 December 2026, and it would be 3.0 TWh higher for those to 31 May. December 2025 to November 2026 has 12.3 TWh, where the rows came to 3.3 a year. In v1.4.0 every state but Maharashtra has an assumed rate.
+  - `india-gujarat`, `india-maharashtra` and `india-rajasthan` have Grid-India's daily count of the last 30 days. They were an average since January 2025, the monthly reports of Maharashtra's dispatch centre up to June 2026, and five months of Rajasthan's event reports. `fuelShare` is that of the same 30 days.
+  - `india-grid-india` is now named "India, other cuts" and has an estimate, where it had `wasteStatus: "unpublished"`: the national totals of the government, CREA, Ember and JMK Research less the counts of the three states, 10.8 TWh in the twelve months (`annualWasteTWh`). It is a lower bound.
+  - The other 16 rows of wind and solar go the other way. Their losses of 1% to 5% of output were credited to Ember without a document. They have `wasteStatus: "unpublished"`, with `generationProfile` and `generationTotalTWh`.
+  - `kind` is `"mixed"` for Gujarat, Rajasthan, Tamil Nadu, Karnataka, Andhra Pradesh, Madhya Pradesh and the national row, which were `"solar"` or `"wind"`: the counts and the output have both fuels.
 - **Published figures for four more grids**, 2026-12-25 ([#2083](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2083)). No tier change.
   - `south-africa-wind` and `south-africa-solar` lose 18.7% of output, not 12%: the grid company's excess energy from January to September 2026 (2,580 GWh) over the output. The 4,363 GWh behind the old rate is not in the report it cited. Versions up to v1.4.0 carry the old rate.
   - `kenya` uses the energy regulator's figures for the year to June 2026, 392 GWh, not the 669 GWh of the year before.

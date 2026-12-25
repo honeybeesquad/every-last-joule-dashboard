@@ -292,23 +292,24 @@ Last generated: 2026-08-20
 | Indonesia | estimated | solar | 0 | [indonesia](./indonesia.md) |
 | Indonesia Geothermal | estimated | geo | 0 | [indonesia-geo](./indonesia-geo.md) |
 | Indonesia Hydro | estimated | hydro | 0 | [indonesia-hydro](./indonesia-hydro.md) |
-| Andhra Pradesh | estimated | solar | 0 | [india-andhra-pradesh](./india-andhra-pradesh.md) |
+| Andhra Pradesh | estimated | mixed | 0 | [india-andhra-pradesh](./india-andhra-pradesh.md) |
 | Assam | estimated | solar | 0 | [india-assam](./india-assam.md) |
 | Chhattisgarh | estimated | solar | 0 | [india-chhattisgarh](./india-chhattisgarh.md) |
 | India East | estimated | solar | 0 | [india-east](./india-east.md) |
 | India rest | estimated | solar | 0 | [india-rest](./india-rest.md) |
-| Gujarat | anchored | solar | 0 | [india-gujarat](./india-gujarat.md) |
+| Gujarat | anchored | mixed | 0 | [india-gujarat](./india-gujarat.md) |
 | Haryana | estimated | solar | 0 | [india-haryana](./india-haryana.md) |
 | Himachal Pradesh | estimated | solar | 0 | [india-himachal-pradesh](./india-himachal-pradesh.md) |
 | India Hydro | estimated | hydro | 0 | [india-hydro](./india-hydro.md) |
-| Karnataka | estimated | solar | 0 | [india-karnataka](./india-karnataka.md) |
+| India, other cuts | estimated | mixed | 0 | [india-grid-india](./india-grid-india.md) |
+| Karnataka | estimated | mixed | 0 | [india-karnataka](./india-karnataka.md) |
 | Kerala | estimated | mixed | 0 | [india-kerala](./india-kerala.md) |
-| Madhya Pradesh | estimated | solar | 0 | [india-madhya-pradesh](./india-madhya-pradesh.md) |
+| Madhya Pradesh | estimated | mixed | 0 | [india-madhya-pradesh](./india-madhya-pradesh.md) |
 | Maharashtra | anchored | mixed | 0 | [india-maharashtra](./india-maharashtra.md) |
 | Odisha | estimated | solar | 0 | [india-odisha](./india-odisha.md) |
 | Punjab | estimated | solar | 0 | [india-punjab](./india-punjab.md) |
-| Rajasthan | anchored | solar | 0 | [india-rajasthan](./india-rajasthan.md) |
-| Tamil Nadu | estimated | wind | 0 | [india-tamil-nadu](./india-tamil-nadu.md) |
+| Rajasthan | anchored | mixed | 0 | [india-rajasthan](./india-rajasthan.md) |
+| Tamil Nadu | estimated | mixed | 0 | [india-tamil-nadu](./india-tamil-nadu.md) |
 | Telangana | estimated | mixed | 0 | [india-telangana](./india-telangana.md) |
 | Uttar Pradesh | estimated | solar | 0 | [india-uttar-pradesh](./india-uttar-pradesh.md) |
 | Uttarakhand | estimated | solar | 0 | [india-uttarakhand](./india-uttarakhand.md) |

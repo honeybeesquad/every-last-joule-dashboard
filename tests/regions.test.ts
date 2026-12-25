@@ -411,6 +411,7 @@ describe("regions", () => {
     // 2026-12-25: hydro in Hunan, Hubei, Guizhou and Chongqing left T2, because the
     // bulletin that the rows cited does not have their volumes. 24 -> 20.
     // The same day: two German rows for cuts at negative prices, on a paper's volumes.
+    // The three Indian states stay, all on Grid-India's daily count since that day.
     expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
   });
 
@@ -418,8 +419,11 @@ describe("regions", () => {
     const allowedBundledBacklog = new Set([
       // Phase 3c: still mixed (insufficient per-fuel sourcing)
       "china-guangdong", "china-zhejiang", "china-fujian", "china-tianjin",
-      // India (static mixed — geoblocked / CEA residual)
-      "india-maharashtra", "india-telangana", "india-kerala",
+      // India: the daily count and the output sheets of a state have wind and solar, and
+      // the national totals are not split by fuel for every month
+      "india-gujarat", "india-maharashtra", "india-rajasthan",
+      "india-andhra-pradesh", "india-karnataka", "india-kerala", "india-madhya-pradesh", "india-tamil-nadu", "india-telangana",
+      "india-grid-india",
       // Morocco (static mixed)
       "morocco",
       // Phase 2 T3-static mixed

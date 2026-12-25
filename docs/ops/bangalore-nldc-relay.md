@@ -5,8 +5,13 @@ fetches Grid-India NLDC REMC daily VRE PDFs (the CDN TLS-resets from NZ) and
 pushes CSVs to the private `every-last-joule-data-relay` repo. The dashboard
 pulls them at 19:15 UTC via `colombia-relay-pull.yml`.
 
-This is the Gujarat T2 feed (`india-gujarat-nldc-curtailed-daily.csv`). It is
-not a live T1 path. Do not fold the national long CSV into `india-grid-india`.
+This is the T2 feed of Gujarat, Maharashtra and Rajasthan:
+`src/data/india.json.ts` reads `india-nldc-remc-vre-daily.csv`. It is not a live
+T1 path. The row `india-grid-india` has the published national totals less these
+three counts, so never add the table to it.
+
+`india-gujarat-nldc-curtailed-daily.csv` has the same counts for Gujarat alone.
+It is from the time when only that row used them, and no loader reads it now.
 
 ## GitHub
 

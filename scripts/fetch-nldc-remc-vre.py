@@ -9,7 +9,8 @@ operational curtailment in MU. 1 MU = 1 GWh.
 This is genuinely measured operator data. It is NOT a live feed: the PDFs
 publish daily in arrears, the CDN is TLS-reset from outside India, and the
 table is a daily energy total with no hourly shape. Regions that use it land
-at T2-annual-calibrated, not T1.
+at T2-annual-calibrated, not T1. src/data/india.json.ts reads the long CSV for
+Gujarat, Maharashtra and Rajasthan.
 
 Two table layouts exist in the series:
 
@@ -17,15 +18,18 @@ Two table layouts exist in the series:
   2025-06 → present: Wind MW, Wind MU, Solar MW, Solar MU
 
 The parser detects the layout from the section header. It does not read the
-second table (Emergency TRAS Down) — those rows are often MW with 0 MU and
-are not curtailment energy.
+second table yet: Emergency TRAS Down, the cuts in emergencies. It has the
+larger part of the energy (1,497 GWh from April to June 2026 against 585 GWh
+in the first table, by CREA's count). Cuts at plants with temporary access to
+the interstate grid are in neither table.
 
 RE State English names map to dashboard region ids. ISTS pooling-station
 rows are kept on the long CSV as entity_kind=ists_station and must not be
-summed into a state.
+summed into a state. Neither must the rows named "Total Curtailment", which
+are totals of the table.
 
-Do not use this series as a national india-grid-india total on top of
-Maharashtra MSLDC or a Rajasthan SLDC floor — the globe sums regions.
+The row india-grid-india has the published national totals less the counts of
+the three states, so nothing of this series is counted twice.
 
 The Grid-India CDN (webcdn.grid-india.in) TLS-resets from NZ. Fetch from an
 Indian IP (Bangalore relay). Parse of a local PDF/text dir works anywhere.
@@ -88,9 +92,9 @@ STATE_ALIASES = {
     "Sikkim": "india-east",
 }
 
-# Only Gujarat is promoted off this series. Maharashtra stays on MSLDC;
-# Rajasthan's RRVPNL floor is a separate source; NLDC zeros for other
-# states are not treated as complete SLDC coverage.
+# A CSV of its own for Gujarat, from the time when only that row used the
+# series. The site reads the long CSV now. A zero of another state is not
+# taken as "no cuts", because the second table has cuts there.
 PROMOTED_STATES = {"india-gujarat": STATE_OUT}
 
 SKIP_NAMES = {

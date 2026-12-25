@@ -291,25 +291,25 @@ Tohoku Solar (Japan),JPN,solar,live-tso,,legacy-unspecified,japan-tohoku-solar,E
 Tohoku Wind (Japan),JPN,wind,live-tso,,legacy-unspecified,japan-tohoku-wind,Existing live waste or Path-B generation×rate.
 Vietnam,VNM,solar,not-collecting,statics,unpublished,vietnam,Country/T3 stub — Ember/IRENA is not TSO collection.
 Thailand,THA,solar,not-collecting,statics,unpublished,thailand,Country/T3 stub — Ember/IRENA is not TSO collection.
-Rajasthan,IND,solar,not-collecting,statics,legacy-unspecified,india-rajasthan,T2 annual waste anchor. Not hourly TSO collection.
-Gujarat,IND,solar,not-collecting,statics,legacy-unspecified,india-gujarat,T2 annual waste anchor. Not hourly TSO collection.
-Tamil Nadu,IND,wind,not-collecting,,unpublished,india-tamil-nadu,Authoritative operator exists; live path not producing usable waste.
-Karnataka,IND,solar,not-collecting,,unpublished,india-karnataka,Authoritative operator exists; live path not producing usable waste.
-Andhra Pradesh,IND,solar,not-collecting,,unpublished,india-andhra-pradesh,Authoritative operator exists; live path not producing usable waste.
-Maharashtra,IND,mixed,not-collecting,statics,legacy-unspecified,india-maharashtra,T2 annual waste anchor. Not hourly TSO collection.
-India East,IND,solar,not-collecting,,unpublished,india-east,Authoritative operator exists; live path not producing usable waste.
-Madhya Pradesh,IND,solar,not-collecting,,unpublished,india-madhya-pradesh,Authoritative operator exists; live path not producing usable waste.
-Telangana,IND,mixed,not-collecting,,unpublished,india-telangana,Authoritative operator exists; live path not producing usable waste.
-Uttar Pradesh,IND,solar,not-collecting,,unpublished,india-uttar-pradesh,Authoritative operator exists; live path not producing usable waste.
-Punjab,IND,solar,not-collecting,,unpublished,india-punjab,Authoritative operator exists; live path not producing usable waste.
-Odisha,IND,solar,not-collecting,,unpublished,india-odisha,Authoritative operator exists; live path not producing usable waste.
-Chhattisgarh,IND,solar,not-collecting,,unpublished,india-chhattisgarh,Authoritative operator exists; live path not producing usable waste.
-Kerala,IND,mixed,not-collecting,,unpublished,india-kerala,Authoritative operator exists; live path not producing usable waste.
-Haryana,IND,solar,not-collecting,,unpublished,india-haryana,Authoritative operator exists; live path not producing usable waste.
-Assam,IND,solar,not-collecting,,unpublished,india-assam,Authoritative operator exists; live path not producing usable waste.
-Himachal Pradesh,IND,solar,not-collecting,,unpublished,india-himachal-pradesh,Authoritative operator exists; live path not producing usable waste.
-Uttarakhand,IND,solar,not-collecting,,unpublished,india-uttarakhand,Authoritative operator exists; live path not producing usable waste.
-India rest,IND,solar,not-collecting,,unpublished,india-rest,Authoritative operator exists; live path not producing usable waste.
+Rajasthan,IND,mixed,relay-tso,india,measured,india-rajasthan,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+Gujarat,IND,mixed,relay-tso,india,measured,india-gujarat,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+Tamil Nadu,IND,mixed,relay-tso,india,unpublished,india-tamil-nadu,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Karnataka,IND,mixed,relay-tso,india,unpublished,india-karnataka,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Andhra Pradesh,IND,mixed,relay-tso,india,unpublished,india-andhra-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Maharashtra,IND,mixed,relay-tso,india,measured,india-maharashtra,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+India East,IND,solar,relay-tso,india,unpublished,india-east,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Madhya Pradesh,IND,mixed,relay-tso,india,unpublished,india-madhya-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Telangana,IND,mixed,relay-tso,india,unpublished,india-telangana,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Uttar Pradesh,IND,solar,relay-tso,india,unpublished,india-uttar-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Punjab,IND,solar,relay-tso,india,unpublished,india-punjab,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Odisha,IND,solar,relay-tso,india,unpublished,india-odisha,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Chhattisgarh,IND,solar,relay-tso,india,unpublished,india-chhattisgarh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Kerala,IND,mixed,relay-tso,india,unpublished,india-kerala,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Haryana,IND,solar,relay-tso,india,unpublished,india-haryana,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Assam,IND,solar,relay-tso,india,unpublished,india-assam,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Himachal Pradesh,IND,solar,relay-tso,india,unpublished,india-himachal-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Uttarakhand,IND,solar,relay-tso,india,unpublished,india-uttarakhand,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+India rest,IND,solar,relay-tso,india,unpublished,india-rest,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
 Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
 Ethiopia,ETH,hydro,not-collecting,statics,unpublished,ethiopia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
@@ -582,7 +582,7 @@ Canary Islands Solar,ESP,solar,live-tso,spanishIslands,unpublished,canary-island
 Balearic Islands Solar,ESP,solar,live-tso,spanishIslands,unpublished,balearic-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics."
 Qatar (Kahramaa),QAT,solar,no-public-series,tso-grid-markers,unpublished,qatar,Grid present; no public ops series wired.
 Kuwait (MEW),KWT,solar,no-public-series,tso-grid-markers,unpublished,kuwait,Grid present; no public ops series wired.
-Grid-India,IND,solar,relay-tso,india-grid-india,unpublished,india-grid-india,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
+"India, other cuts",IND,mixed,not-collecting,india,legacy-unspecified,india-grid-india,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 United States Hydro,USA,hydro,not-collecting,tso-grid-markers,unpublished,us-hydro,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 India Hydro,IND,hydro,not-collecting,tso-grid-markers,unpublished,india-hydro,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Vietnam Hydro,VNM,hydro,not-collecting,tso-grid-markers,unpublished,vietnam-hydro,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
@@ -681,7 +681,7 @@ NTDC / NPCC,PAK,"wind,solar",not-collecting,pakistan,unpublished,pakistan-wind;p
 PGCB / BPDB,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped.
 PREPA / LUMA / Genera,PRI,"wind,solar",relay-tso,puerto-rico,unpublished,puerto-rico-wind;puerto-rico-solar,operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted.
 Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists.
-Grid-India / RLDCs,IND,"solar,wind",relay-tso,india-grid-india,unpublished,india-grid-india,CEA gen-re state CSVs summed. abed is not an India PoP. Not a substitute for SLDC subgrids.
+Grid-India / RLDCs,IND,"solar,wind",relay-tso,india,measured,india-gujarat;india-maharashtra;india-rajasthan;india-grid-india,"Daily report on renewables (DAILY_VRE_REPORT), first table, by state. The emergency table is not read yet; its volumes are in the national totals that others publish."
 SGCC North,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch. Provincial Ember×NEA is not this TSO.
 SGCC Central,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.
 SGCC East,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.

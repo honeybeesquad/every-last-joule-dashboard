@@ -1,0 +1,208 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { buildIndia, COUNTED_IDS, dailyCounts, OUTPUT_ONLY_IDS } from "../../src/data/india.json.js";
+import { parseDelimitedRows } from "../../src/lib/csv.js";
+import { REGIONS } from "../../src/lib/regions.js";
+import { addDays } from "../../src/lib/zoned-days.js";
+
+const NOW = new Date("2026-12-25T10:00:00Z");
+const LAST = "2026-12-21";
+const NATIONAL = "india-grid-india";
+/** What is published for India in the year to November 2026. */
+const YEAR_GWH = 50 + 470 + 2417 + 3235 + 2481 + 323 + 1166.52 + 667.76 + 378.52 + 189.17 + 824.74;
+
+/** The highest cut in MW and the energy in GWh, for wind and for solar. */
+type Cuts = readonly [windMW: number, windGWh: number, solarMW: number, solarGWh: number];
+type CutsOf = (day: string, id: string) => Cuts | null;
+
+const daysUpTo = (last: string, count: number) => Array.from({ length: count }, (_, i) => addDays(last, i - count + 1));
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+
+/** The same energy each day at another power, so that no day reads as a repeat. */
+const daily = (day: string, windGWh: number, solarGWh: number): Cuts => {
+  const mw = Date.parse(day) / 86_400_000;
+  return [mw, windGWh, mw, solarGWh];
+};
+const noCuts: CutsOf = () => [0, 0, 0, 0];
+
+function report(cutsOf: CutsOf, last = LAST): string {
+  const lines = daysUpTo(last, 400).flatMap((day) =>
+    COUNTED_IDS.flatMap((id) => {
+      const cuts = cutsOf(day, id);
+      return cuts ? [`${day},mw_mu,re_state,${id},${id},${cuts.join()}`] : [];
+    }),
+  );
+  const columns = "date,layout,entity_kind,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,solar_curtailed_gwh";
+  return [columns, ...lines].join("\n");
+}
+
+interface Options {
+  now?: Date;
+  last?: string;
+  /** A state's wind and solar output on a day, as the sheet has them. */
+  made?: (day: string, id: string) => string;
+}
+
+function build(cutsOf: CutsOf = noCuts, { now = NOW, last = LAST, made = () => "2.0,3.0" }: Options = {}) {
+  return buildIndia((file) => {
+    if (file === "india-nldc-remc-vre-daily.csv") return report(cutsOf, last);
+    const id = file.replace("-gen-daily.csv", "");
+    return ["date,wind_gwh,solar_gwh", ...daysUpTo(last, 60).map((day) => `${day},${made(day, id)}`)].join("\n");
+  }, now);
+}
+
+describe("the states with a daily count", () => {
+  it("have the cuts of their 30 days, spread evenly over the hours", () => {
+    const gujarat = build((day, id) => (id === "india-gujarat" ? daily(day, 0.5, 1.5) : [0, 0, 0, 0]))["india-gujarat"];
+    expect(gujarat.totalTWh).toBeCloseTo(0.06, 10);
+    expect(gujarat.profile).toEqual(Array(24).fill(60 / 720));
+    expect(gujarat).toMatchObject({
+      wasteStatus: "measured",
+      fuelShare: { wind: 0.25, solar: 0.75 },
+      lastUpdated: "2026-12-21T00:00:00.000Z",
+      sourceStatus: "live",
+    });
+  });
+
+  it("take a day without a report to be like the others", () => {
+    // Every third day is missing.
+    const some = build((day) => (Date.parse(day) / 86_400_000) % 3 === 0 ? null : daily(day, 0, 1))["india-rajasthan"];
+    expect(some.totalTWh).toBeCloseTo(0.03, 10);
+    expect(some.sourceNote).toContain("20 of these days have a count");
+  });
+
+  it("are refused when fewer than half of the days have a report", () => {
+    const thin: CutsOf = (day) => (day > addDays(LAST, -30) && day <= addDays(LAST, -14) ? null : daily(day, 0, 1));
+    expect(() => build(thin)).toThrow("india-gujarat: 14 of the 30 days to 2026-12-21 have a figure, and it takes 15");
+  });
+
+  it("say so when nothing was cut", () => {
+    expect(build()["india-rajasthan"]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", fuelShare: { solar: 1, wind: 0 } });
+  });
+
+  it("read as stale once the reports stop", () => {
+    expect(build(noCuts, { now: new Date("2026-12-31T00:00:00Z") })["india-gujarat"].sourceStatus).toBe("live");
+    expect(build(noCuts, { now: new Date("2026-12-31T01:00:00Z") })["india-gujarat"].sourceStatus).toBe("degraded");
+  });
+});
+
+describe("a day whose figures were printed before", () => {
+  const counts = (cutsOf: CutsOf) => dailyCounts(parseDelimitedRows(report(cutsOf)), "india-gujarat").map(({ day }) => day);
+
+  it("has no count", () => {
+    const again: Cuts = [928, 2.96, 2407, 6.56];
+    const days = counts((day) => (["2026-06-04", "2026-06-05", "2026-06-06"].includes(day) ? again : daily(day, 1, 2)));
+    expect(days).toContain("2026-06-04");
+    expect(days).not.toContain("2026-06-05");
+    expect(days).not.toContain("2026-06-06");
+    expect(days).toContain("2026-06-07");
+  });
+
+  it("counts when the energy is the same at another power, or when nothing was cut", () => {
+    expect(counts((day) => daily(day, 1, 2))).toHaveLength(400);
+    expect(counts(noCuts)).toHaveLength(400);
+    expect(counts(() => [0, 0, 120, 0])).toHaveLength(400);
+  });
+});
+
+describe("the other states", () => {
+  it("have their output and no figure for the waste", () => {
+    const rows = build();
+    for (const id of OUTPUT_ONLY_IDS) {
+      expect(rows[id]).toMatchObject({ wasteStatus: "unpublished", totalTWh: 0, fuelShare: { wind: 0.4, solar: 0.6 } });
+      expect(rows[id].generationTotalTWh).toBeCloseTo(0.15, 10);
+      expect(sum(rows[id].generationProfile!) * 30).toBeCloseTo(150, 8);
+    }
+  });
+
+  it("have solar by day only, with the most around noon in India", () => {
+    const { generationProfile } = build(noCuts, { made: () => "0,4.8" })["india-punjab"];
+    expect(generationProfile!.indexOf(Math.max(...generationProfile!))).toBe(6);
+    expect(generationProfile![18]).toBe(0);
+  });
+
+  it("leave out a day with something else than energy in the sheet", () => {
+    // Excel's number for 14 October 2025, and a blank cell.
+    const odd: Record<string, string> = { "2026-12-10": "0,45944", "2026-12-11": ",3.0" };
+    const rows = build(noCuts, { made: (day) => odd[day] ?? "2.0,3.0" });
+    expect(rows["india-kerala"].generationTotalTWh).toBeCloseTo(0.15, 10);
+  });
+
+  it("read as stale a week after the last sheet", () => {
+    expect(build(noCuts, { now: new Date("2026-12-28T00:00:00Z") })["india-kerala"].sourceStatus).toBe("live");
+    expect(build(noCuts, { now: new Date("2026-12-28T01:00:00Z") })["india-kerala"].sourceStatus).toBe("degraded");
+  });
+});
+
+describe("the national row", () => {
+  const twoADay: CutsOf = (day, id) => daily(day, 0, id === "india-gujarat" ? 1.5 : 0.25);
+
+  it("has what the national totals hold beyond the three counts", () => {
+    // The 30 days to 30 May 2026 are all in May.
+    const now = new Date("2026-05-31T10:00:00Z");
+    expect(build(noCuts, { now })[NATIONAL].totalTWh * 1000).toBeCloseTo((3345 * 30) / 31, 6);
+    expect(build(twoADay, { now })[NATIONAL].totalTWh * 1000).toBeCloseTo(((3345 - 62) * 30) / 31, 6);
+  });
+
+  it("keeps Ember's figure for January to March whole, because it leaves out the plants on the states' grids", () => {
+    const now = new Date("2027-02-15T10:00:00Z");
+    expect(build(twoADay, { now })[NATIONAL].totalTWh * 1000).toBeCloseTo((470 * 30) / 90, 6);
+  });
+
+  it("adds up to the published year with the counts", () => {
+    const counted = 2 * (365 - 90);
+    expect(build(noCuts)[NATIONAL].annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH, 6);
+    // December 2025 has a national total of 50 GWh, and these counts have 62 in it.
+    expect(build(twoADay)[NATIONAL].annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH - counted + 12, 6);
+  });
+
+  it("is an estimate, beside the output of the whole country", () => {
+    const row = build()[NATIONAL];
+    expect(row.wasteStatus).toBeUndefined();
+    expect(row.generationBasis).toBe("anchor-implied");
+    expect(row.generationTotalTWh).toBeCloseTo(0.15 * (COUNTED_IDS.length + OUTPUT_ONLY_IDS.length), 10);
+    expect(row.sourceNote).toContain("at the rate of 2026-11 and 2025-12");
+  });
+
+  it("has mostly solar, on the hours of the day", () => {
+    const { profile, fuelProfiles, fuelShare, totalTWh } = build()[NATIONAL];
+    const { wind, solar } = fuelProfiles!;
+    profile.forEach((gw, hour) => expect(wind![hour] + solar![hour]).toBeCloseTo(gw, 10));
+    expect(sum(wind!) / sum(profile)).toBeCloseTo(fuelShare!.wind!, 10);
+    expect((sum(profile) * 30) / 1000).toBeCloseTo(totalTWh, 10);
+    expect(solar![18]).toBe(0);
+  });
+
+  it("is refused when the daily table does not go back to the months of the totals", () => {
+    const recent: CutsOf = (day) => (day < "2026-04-01" ? null : [0, 0, 0, 0]);
+    expect(() => build(recent)).toThrow("no daily count for 2025-12");
+  });
+});
+
+describe("the files in the repo", () => {
+  const table = parseDelimitedRows(
+    readFileSync(new URL("../../data/historical/india-nldc-remc-vre-daily.csv", import.meta.url), "utf-8"),
+  );
+  const states = table.filter((row) => row.entity_kind === "re_state");
+
+  it("give a record for each wind and solar row of India", () => {
+    const rows = REGIONS.filter((region) => region.country === "IND" && region.kind !== "hydro");
+    expect(Object.keys(buildIndia()).sort()).toEqual(rows.map((region) => region.id).sort());
+  });
+
+  it("have one line per state and day, from January 2025 on", () => {
+    const lines = states.map((row) => `${row.date} ${row.entity_name}`);
+    expect(new Set(lines).size).toBe(lines.length);
+    expect(states[0].date).toBe("2025-01-01");
+    expect(states.at(-1)!.date >= "2026-12-21").toBe(true);
+  });
+
+  it("have energy in the columns for energy, in both layouts of the report", () => {
+    // Until May 2025 the report had the energy before the power. No state cut 40 GWh on a day.
+    for (const id of COUNTED_IDS) {
+      expect(Math.max(...dailyCounts(table, id).map((day) => day.wind + day.solar)), id).toBeLessThan(40);
+    }
+    const gujarat = dailyCounts(table, "india-gujarat").find(({ day }) => day === "2025-05-28");
+    expect(gujarat).toEqual({ day: "2025-05-28", wind: 0.251, solar: 0.324 });
+  });
+});
