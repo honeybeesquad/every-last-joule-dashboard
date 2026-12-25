@@ -289,7 +289,7 @@ Assam,IND,solar,not-collecting,,unpublished,india-assam,Authoritative operator e
 Himachal Pradesh,IND,solar,not-collecting,,unpublished,india-himachal-pradesh,Authoritative operator exists; live path not producing usable waste.
 Uttarakhand,IND,solar,not-collecting,,unpublished,india-uttarakhand,Authoritative operator exists; live path not producing usable waste.
 India rest,IND,solar,not-collecting,,unpublished,india-rest,Authoritative operator exists; live path not producing usable waste.
-Cyprus,CYP,solar,live-tso,cyprus,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
+Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
 Ethiopia,ETH,hydro,not-collecting,statics,unpublished,ethiopia,Country/T3 stub — Ember/IRENA is not TSO collection.
 Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Kenya Wind,KEN,wind,not-collecting,statics,legacy-unspecified,kenya-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."

@@ -10,13 +10,13 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 - **Kind:** solar
 - **Source:** EAC, distribution system operator: energy cut each day at the plants on its grid, mostly solar (monthly reports)
 - **Source URL:** [https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx)
-- **Loader:** [`cyprus.json.ts`](../../src/data/cyprus.json.ts)
+- **Loader:** [`cyprus-curtailment.json.ts`](../../src/data/cyprus-curtailment.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
 - **Energy:** the report for a month has a block for every day with a cut, with the energy that the plants lost: the output expected of them less what their meters showed, in 15-minute steps ([method](https://www.eac.com.cy/app/uploads/2026/05/Annex_A_Curtailment_Calculation_Methodology.pdf)).
 - **Hours:** a day's energy is spread evenly from the start to the end of its cut. The hours are in the title of the day's chart.
-- **Window:** the 30 days up to the last cut in the newest report. A day without a block had no cut and counts as zero. The report for a month comes out in the first two weeks of the next, so the newest day is one to seven weeks old.
+- **Window:** the last 30 days of the month that the newest report covers. A day without a block had no cut and counts as zero. The report for a month comes out in the first two weeks of the next, so the newest day is one to seven weeks old.
 <!-- END MANUAL -->
 ## Calibration
 
@@ -63,7 +63,7 @@ Until 2026-12-25 the row was ENTSO-E's solar output, scaled to an assumed 0.15 T
 
 ## Links
 
-- Loader source: [`cyprus.json.ts`](../../src/data/cyprus.json.ts)
+- Loader source: [`cyprus-curtailment.json.ts`](../../src/data/cyprus-curtailment.json.ts)
 - Backfill archive: `data/historical/backfill/*_cyprus_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

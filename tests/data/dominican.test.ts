@@ -33,6 +33,9 @@ describe("dominican OC SENI", () => {
     expect(system.generationBasis).toBe("anchor-implied");
     expect(system.wasteStatus).toBeUndefined();
     expect(system.sourceNote).toContain("the whole system, not only wind and solar");
+    // Without a split by fuel, the page would neither draw the row nor list it.
+    expect(system.fuelShare?.solar).toBeCloseTo(0.78, 2);
+    expect(system.fuelShare?.wind).toBeCloseTo(0.22, 2);
     const wind = data["dominican-republic-wind"];
     expect(wind.wasteStatus).toBe("unpublished");
     expect(wind.generationTotalTWh).toBe(0);

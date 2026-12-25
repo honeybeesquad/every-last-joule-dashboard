@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildCyprusRegion, loadCyprus, parseCutDays, reportUrls } from "../../src/data/cyprus.json.js";
+import { buildCyprusRegion, loadCyprus, parseCutDays, reportsOn } from "../../src/data/cyprus-curtailment.json.js";
 import { pdfToText } from "../../src/lib/pdf-text.js";
 
 vi.mock("../../src/lib/pdf-text.js", () => ({ pdfToText: vi.fn() }));
@@ -70,18 +70,20 @@ describe("the operator's reports", () => {
     expect(() => parseCutDays("Ετήσια έκθεση")).toThrow("unreadable report: Ετήσια έκθεση");
   });
 
-  it("are taken from the page by month, with a year's report as its December", () => {
+  it("are taken from the page, newest first, once their month or year is over", () => {
     const links = [report("10_2026"), encodeURI(report("11_2026")), report("2025"), "/app/uploads/2026/06/QandA_PV_gr.pdf"];
-    const html = links.map((href) => `<a href="${href}">x</a>`).join("\n");
-    expect(reportUrls(html).map(decodeURI)).toEqual(
-      ["11_2026", "10_2026", "2025"].map((month) => `https://www.eac.com.cy${report(month)}`),
-    );
+    const html = [...links, report("12_2026"), report("2026")].map((href) => `<a href="${href}">x</a>`).join("\n");
+    expect(reportsOn(html, "2026-12-25").map(({ url, lastDay }) => [decodeURI(url), lastDay])).toEqual([
+      [`https://www.eac.com.cy${report("11_2026")}`, "2026-11-30"],
+      [`https://www.eac.com.cy${report("10_2026")}`, "2026-10-31"],
+      [`https://www.eac.com.cy${report("2025")}`, "2025-12-31"],
+    ]);
   });
 });
 
 describe("Cyprus", () => {
   it("loses each day's energy during the hours of its cut", () => {
-    const cyprus = buildCyprusRegion(parseCutDays(NOVEMBER), NOW);
+    const cyprus = buildCyprusRegion(parseCutDays(NOVEMBER), "2026-11-30", NOW);
     expect(cyprus.totalTWh).toBeCloseTo((1370 + 199) / 1e6, 12);
     // 7:30 to 15:30 in Cyprus is 5:30 to 13:30 UTC in winter, and 8:30 to 11:45 is 6:30 to 9:45.
     const [eighth, eleventh] = [1370 / 8, 199 / 3.25];
@@ -92,20 +94,25 @@ describe("Cyprus", () => {
     expect(cyprus).toMatchObject({
       wasteStatus: "measured",
       sourceStatus: "live",
-      lastUpdated: "2026-11-11T21:45:00.000Z",
+      lastUpdated: "2026-11-30T21:45:00.000Z",
     });
-    expect(cyprus.sourceNote).toContain("from 2026-10-13 to 2026-11-11, 2 days with a cut");
+    expect(cyprus.sourceNote).toContain("from 2026-11-01 to 2026-11-30, 2 days with a cut");
   });
 
   it("uses the summer clock in summer, and on the day it starts", () => {
-    const summer = buildCyprusRegion([{ day: "2026-03-29", mwh: 30, from: 600, to: 660 }], NOW);
+    const summer = buildCyprusRegion([{ day: "2026-03-29", mwh: 30, from: 600, to: 660 }], "2026-03-31", NOW);
     expect(summer.profile[7]).toBeCloseTo(30 / 30 / 1000, 12);
     expect(summer.totalTWh).toBeCloseTo(30 / 1e6, 12);
   });
 
+  it("counts the days after the last cut, which the report covers too", () => {
+    const quiet = buildCyprusRegion([{ day: "2026-10-31", mwh: 100, from: 600, to: 720 }], "2026-11-30", NOW);
+    expect(quiet).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+  });
+
   it("leaves out what is older than 30 days, and says so when the reports have stopped", () => {
     const day = (d: string) => ({ day: d, mwh: 100, from: 600, to: 720 });
-    const cyprus = buildCyprusRegion([day("2026-10-01"), day("2026-10-02"), day("2026-10-31")], NOW);
+    const cyprus = buildCyprusRegion([day("2026-10-01"), day("2026-10-02"), day("2026-10-31")], "2026-10-31", NOW);
     expect(cyprus.totalTWh).toBeCloseTo(200 / 1e6, 12);
     expect(cyprus.sourceStatus).toBe("degraded");
   });
@@ -128,7 +135,7 @@ describe("the loader", () => {
       .mockResolvedValueOnce(NOVEMBER.replaceAll("/11/2026", "/10/2026"));
     const cyprus = await loadCyprus(NOW);
     expect(asked.slice(1)).toEqual(["11_2026", "10_2026"].map((month) => `https://www.eac.com.cy${report(month)}`));
-    expect(cyprus.lastUpdated).toBe("2026-11-11T21:45:00.000Z");
+    expect(cyprus.lastUpdated).toBe("2026-11-30T21:45:00.000Z");
   });
 
   it("fails when the page has too few reports", async () => {

@@ -15,7 +15,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 
 <!-- BEGIN MANUAL -->
 - **Energy lost:** the system's coordinator (OC) counts the wind and solar output that the grid did not take. The press quotes 319.5 GWh for January to May 2026, 58.4 for June, about 85 for July, 60.6 for August and 22.5 for September: 546 GWh in 273 days. Every link is in the source log.
-- **Last 30 days:** an even share of that, in the shape of a typical solar day. The cuts come when wind and solar output is highest, and the country has 1,700 MW of solar against 482 MW of wind.
+- **Last 30 days:** an even share of that, in the shape of a typical solar day. The cuts come when wind and solar output is highest. Nobody divides them by fuel, so the row does it by capacity: 1,700 MW of solar and 482 MW of wind in [June 2026](https://www.diariolibre.com/economia/energia/2026/06/11/el-14--de-la-capacidad-de-generar-energia-renovable-se-desperdicia/3562779), 78% and 22%.
 - **Generation:** OC's hourly output of the whole system.
 <!-- END MANUAL -->
 ## Calibration

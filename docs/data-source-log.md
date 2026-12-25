@@ -725,7 +725,7 @@ Resulting curtailed energy: **solar 1.21 TWh/yr**, **wind 0.149 TWh/yr**. This i
 
 ## Cyprus — EAC's daily curtailment reports (used)
 
-**Used for:** `cyprus`, by `src/data/cyprus.json.ts`.
+**Used for:** `cyprus`, by `src/data/cyprus-curtailment.json.ts`.
 
 The distribution system operator (EAC) publishes a PDF for every month in the first two weeks of the next, on its
 [page for curtailments](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx). Each day with a cut has a block with the hours of the cut
@@ -1022,7 +1022,8 @@ are the ones that the press quotes.
 
 - The row takes 546 GWh over the 273 days, in the shape of a typical solar day. The output is lost
   [at the hours of highest production](https://raizclimatica.com/el-desperdicio-de-energia-renovable-le-sale-caro-a-republica-dominicana/).
-- No figure was found for October 2026 or later, and none for wind and solar apart.
+- No figure was found for October 2026 or later, and none for wind and solar apart. The row divides the energy by capacity: 1,700 MW of solar and
+  482 MW of wind in June 2026 ([Diario Libre](https://www.diariolibre.com/economia/energia/2026/06/11/el-14--de-la-capacidad-de-generar-energia-renovable-se-desperdicia/3562779)).
 - **Generation:** `GetGeneracionReprogramadaJSon` on `apps.oc.org.do`, hourly, for the whole system.
 
 ---

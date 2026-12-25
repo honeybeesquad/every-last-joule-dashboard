@@ -21,7 +21,7 @@ import { zeroFilledPoints } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 import { measuredWasteRegion } from "../lib/waste-status.js";
-import { addDays, zonedDayStartMs } from "../lib/zoned-days.js";
+import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 
 const LIST_URL =
   "https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx";
@@ -40,15 +40,26 @@ export interface CutDay {
   to: number;
 }
 
-/** The reports, the one with the latest month first. A report for a whole year counts as its December. */
-export function reportUrls(html: string): string[] {
+export interface Report {
+  url: string;
+  /** The last day of its month or year, YYYY-MM-DD. */
+  lastDay: string;
+}
+
+/**
+ * The reports, newest first. One whose month or year is not over is left out,
+ * because the days that it does not have yet would read as days without a cut.
+ */
+export function reportsOn(html: string, today: string): Report[] {
   return [...html.matchAll(/href="([^"]+\.pdf)"/gi)]
     .flatMap(([, href]) => {
       const period = /ΠΕΡ\S*ΚΟΠΕΣ_(?:(\d{2})_)?(\d{4})\.pdf$/.exec(decodeURI(href));
-      return period ? [{ url: new URL(href, LIST_URL).href, month: `${period[2]}-${period[1] ?? "12"}` }] : [];
+      if (!period) return [];
+      const lastDay = new Date(Date.UTC(Number(period[2]), Number(period[1] ?? 12), 0)).toISOString().slice(0, 10);
+      return [{ url: new URL(href, LIST_URL).href, lastDay }];
     })
-    .sort((a, b) => b.month.localeCompare(a.month))
-    .map(({ url }) => url);
+    .filter(({ lastDay }) => lastDay < today)
+    .sort((a, b) => b.lastDay.localeCompare(a.lastDay));
 }
 
 /**
@@ -77,12 +88,11 @@ export function parseCutDays(text: string): CutDay[] {
   });
 }
 
-/** The 30 days up to the last one with a cut. A day without a block had none. */
-export function buildCyprusRegion(cutDays: CutDay[], now: Date): RegionData {
-  const byDay = new Map(cutDays.map((d) => [d.day, d]));
-  const last = [...byDay.keys()].sort().at(-1)!;
+/** The 30 days up to `last`, the last day that the newest report covers. A day without a block had no cut. */
+export function buildCyprusRegion(cutDays: CutDay[], last: string, now: Date): RegionData {
   const first = addDays(last, 1 - WINDOW_DAYS);
-  const window = [...byDay.values()].filter(({ day }) => day >= first);
+  const byDay = new Map(cutDays.map((d) => [d.day, d]));
+  const window = [...byDay.values()].filter(({ day }) => day >= first && day <= last);
 
   const mwByStart = new Map<number, number>();
   for (const { day, mwh, from, to } of window) {
@@ -106,17 +116,18 @@ export function buildCyprusRegion(cutDays: CutDay[], now: Date): RegionData {
 
 /** The newest two reports hold more than 30 days. */
 export async function loadCyprus(now = new Date()): Promise<RegionData> {
-  const urls = reportUrls(await fetchText(LIST_URL)).slice(0, 2);
-  if (urls.length < 2) throw new Error(`EAC Cyprus: ${urls.length} reports on the page, and the window needs 2`);
-  const reports = await Promise.all(urls.map(async (url) => parseCutDays(await pdfToText(await fetchBytes(url)))));
-  return buildCyprusRegion(reports.flat(), now);
+  const reports = reportsOn(await fetchText(LIST_URL), zonedDay(now.getTime(), CYPRUS)).slice(0, 2);
+  if (reports.length < 2) throw new Error(`EAC Cyprus: ${reports.length} reports on the page, and the window needs 2`);
+  const cutDays = await Promise.all(reports.map(async ({ url }) => parseCutDays(await pdfToText(await fetchBytes(url)))));
+  return buildCyprusRegion(cutDays.flat(), reports[0].lastDay, now);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback("cyprus", () => loadCyprus(), { regionTier: "live" })
+  // Not "cyprus": the live site's copy of that name is the old estimate, and a failed fetch would bring it back.
+  withFallback("cyprus-curtailment", () => loadCyprus(), { regionTier: "live" })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
-      console.error("cyprus loader failed", err);
+      console.error("cyprus-curtailment loader failed", err);
       process.exit(1);
     });
 }

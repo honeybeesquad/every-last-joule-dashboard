@@ -9,8 +9,9 @@
  * cuts come when wind and solar output is highest, and most of the plants are
  * solar.
  *
- * OC splits neither figure by fuel. Both are on dominican-republic, and
- * dominican-republic-wind stays a grid marker.
+ * OC splits neither figure by fuel. Both are on dominican-republic, where the
+ * lost energy is divided by capacity, and dominican-republic-wind stays a grid
+ * marker.
  */
 
 import { pathToFileURL } from "url";
@@ -32,9 +33,12 @@ const OC_URL =
 const LOST_GWH = 546;
 const LOST_DAYS = 273;
 const SOLAR_NOON_UTC = 16.7;
+/** Capacity in June 2026 (docs/data-source-log.md). */
+const SOLAR_MW = 1700;
+const WIND_MW = 482;
 const NOTE =
   "OC's monthly reports, as the press quotes them: 546 GWh of wind and solar output lost in January to September 2026. " +
-  "An estimate for the last 30 days, at that rate and in the shape of a typical solar day. " +
+  "An estimate for the last 30 days, at that rate and in the shape of a typical solar day, divided between wind and solar by capacity. " +
   "Generation is OC's hourly output of the whole system, not only wind and solar.";
 
 export interface OcGenerationRow {
@@ -91,7 +95,8 @@ export function buildDominicanFromOcJson(
     ),
     { regionTier: "estimated", profileKind: "wind" },
   );
-  return { [SYSTEM_ID]: system, [WIND_ID]: { ...wind, sourceProvenance: "official-lead" } };
+  const fuelShare = { solar: SOLAR_MW / (SOLAR_MW + WIND_MW), wind: WIND_MW / (SOLAR_MW + WIND_MW) };
+  return { [SYSTEM_ID]: { ...system, fuelShare }, [WIND_ID]: { ...wind, sourceProvenance: "official-lead" } };
 }
 
 function mergeHourly(points: CurtailmentPoint[]): CurtailmentPoint[] {
