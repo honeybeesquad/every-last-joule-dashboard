@@ -19,7 +19,6 @@
 - **The rule and its reasons:** [`docs/methodology/tier-classification-guide.md`](docs/methodology/tier-classification-guide.md) and [`docs/methodology/live-data-paths.md`](docs/methodology/live-data-paths.md). Rows with an assumed figure: [`docs/known-limitations.md`](docs/known-limitations.md), section 15.
 - **Open.** A published figure for those twelve rows. For Sweden there is one that needs the prices of each area.
 
-
 ## ENTSO-E: a minute for each answer, and the zones that waited longest first (2026-12-25)
 
 **#2107.** No rate, tier or golden-count change. Rows that stood still get newer output, and their totals move with it. Merged with the owner's sign-off.
