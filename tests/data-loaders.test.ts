@@ -232,9 +232,9 @@ describe("missingFilesNotice", () => {
   const find = (...keys: string[]) => DATA_LOADERS.filter((e) => keys.includes(e.key));
 
   it("names one lost file and counts several", () => {
-    expect(missingFilesNotice(find("kenya"))).toBe(
-      "One data file (Kenya) didn't load, so its regions are missing from these figures. Reload the page to try again.");
-    expect(missingFilesNotice(find("kenya", "caiso", "entsoe"))).toBe(
+    expect(missingFilesNotice(find("cyprus"))).toBe(
+      "One data file (Cyprus) didn't load, so its regions are missing from these figures. Reload the page to try again.");
+    expect(missingFilesNotice(find("cyprus", "caiso", "entsoe"))).toBe(
       "3 data files didn't load, so their regions are missing from these figures. Reload the page to try again.");
   });
 

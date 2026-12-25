@@ -21,16 +21,21 @@ describe("dominican OC SENI", () => {
     expect(points[0].mw).toBe(3600);
   });
 
-  it("puts total generation on dominican-republic and empties the wind row", () => {
+  it("puts the lost wind and solar and the whole system's output on dominican-republic, and nothing on the wind row", () => {
     const data = buildDominicanFromOcJson([ocDay("2026-09-18"), ocDay("2026-09-19")]);
-    const sen = data["dominican-republic"];
+    const system = data["dominican-republic"];
+    // 546 GWh in the 273 days of January to September 2026 is 2 GWh a day.
+    expect(system.totalTWh).toBeCloseTo(0.06, 12);
+    expect(system.profile.indexOf(system.peakGW)).toBe(16);
+    expect(system.profile[4]).toBe(0);
+    expect(system.generationTotalTWh).toBeGreaterThan(0);
+    // The output is not only wind and solar, so the site shows no share.
+    expect(system.generationBasis).toBe("anchor-implied");
+    expect(system.wasteStatus).toBeUndefined();
+    expect(system.sourceNote).toContain("the whole system, not only wind and solar");
     const wind = data["dominican-republic-wind"];
-    expect(sen.wasteStatus).toBe("unpublished");
-    expect(sen.profile.every((v) => v === 0)).toBe(true);
-    expect(sen.generationTotalTWh).toBeGreaterThan(0);
     expect(wind.wasteStatus).toBe("unpublished");
     expect(wind.generationTotalTWh).toBe(0);
-    expect(sen.sourceNote).toMatch(/not VRE/);
   });
 
   it("skips hours OC has not measured yet instead of reading null as zero", () => {

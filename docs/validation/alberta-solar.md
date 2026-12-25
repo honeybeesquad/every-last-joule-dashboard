@@ -1,47 +1,57 @@
 # Validation — Alberta Solar (`alberta-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `alberta-solar`
 - **Country:** CAN
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** solar
-- **Source:** AESO solar snapshot
-- **Source URL:** [http://ets.aeso.ca/ets_web/ip/Market/Reports/CSDReportServlet](http://ets.aeso.ca/ets_web/ip/Market/Reports/CSDReportServlet)
-- **Loader:** [`alberta.json.ts`](../../src/data/alberta.json.ts)
+- **Source:** Alberta Market Surveillance Administrator, quarterly reports: solar output that the grid could not carry, 63 GWh in the year to September 2026
+- **Source URL:** [https://www.albertamsa.ca/assets/Documents/Wholesale-Market-Report-Q3-2026.pdf](https://www.albertamsa.ca/assets/Documents/Wholesale-Market-Report-Q3-2026.pdf)
+- **Loader:** [`published-volumes.json.ts`](../../src/data/published-volumes.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Volumes:** the Market Surveillance Administrator counts "constrained intermittent generation" every quarter: output that the system operator limited because the grid could not carry it. Solar lost 13.6, 3.3, 37.1 and 9.5 GWh from the last quarter of 2025 to the third of 2026. The reports are listed in the source log.
+- **Last 30 days:** each day has an even share of the latest volume for its quarter, so this December reads as last December did until its own volume is out.
+- **Source provenance:** `official-lead` — the volumes are the administrator's, and their spread over the days is an estimate.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Alberta"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** Market Surveillance Administrator, October 2025 to September 2026: 0.06 TWh of solar
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-No solar-only Alberta curtailment anchor is currently archived. The loader uses AESO's live solar supply row and shapes the solar component around Alberta local noon so overnight hours remain zero.
+For the calendar year 2025 the administrator's quarters add up to 1,468 GWh of wind and solar. The system operator has [1,277 GWh](https://www.aeso.ca/assets/Annual-Market-Stats-2025.pdf), and the Pembina Institute [over 1,400 GWh](https://www.pembina.org/sites/default/files/2026-05/Lost_In_Transmission_May_2026.pdf), 8% of what could have been produced.
+
+Until 2026-12-25 the row took the solar output at the moment of the build, repeated it over 30 days in the shape of a solar day, multiplied it by an assumed 5%, and was labelled live. That came to 14 GWh per 30 days in December 2026. The last quarter of 2025 averaged 4 GWh per 30 days.
 
 ## Known limitations
 
-AESO CSD is a current-supply snapshot rather than a historical curtailment feed. The solar child is modelled from the solar snapshot and should be upgraded when AESO publishes an hourly solar curtailment or dispatch-down feed.
+- The hours follow a typical solar day, and every day of a quarter has the same share. Both are an estimate.
+- The volume for a quarter is up to a year old, and it can change a lot.
+- The report for the last quarter of 2025 gives no total for solar. The 13.6 GWh follow from the six solar plants that lost the most, which were 76% of it, and wind has the rest of the 729 GWh.
+- When a new report is out, its quarter takes the place of the year before in `PUBLISHED`, `src/data/published-volumes.json.ts`.
 
 ## Links
 
-- Loader source: [`alberta.json.ts`](../../src/data/alberta.json.ts)
+- Loader source: [`published-volumes.json.ts`](../../src/data/published-volumes.json.ts)
 - Backfill archive: `data/historical/backfill/*_alberta-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

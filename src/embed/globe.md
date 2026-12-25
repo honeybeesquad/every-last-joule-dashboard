@@ -304,7 +304,6 @@ const regionData = {
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   ...feeds.norway,
   ...feeds.ontario,
-  ...feeds.alberta,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
@@ -339,7 +338,6 @@ const regionData = {
   kazakhstan: feeds.kazakhstan,
   honduras: feeds.honduras,
   jeju: feeds.jeju,
-  kenya: feeds.kenya,
   egypt: feeds.egypt,
   morocco: feeds.morocco,
   namibia: feeds.namibia,
@@ -450,6 +448,7 @@ const regionData = {
   "guangxi-wind":  feeds.guangxi.wind,
   "guangxi-solar": feeds.guangxi.solar,
   ...feeds.statics,
+  ...feeds.publishedVolumes,
   ...feeds.philippines,
   ...feeds.dominican,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.

@@ -18,24 +18,32 @@ import { pathToFileURL } from "url";
  * Source: Eskom Data Portal — Total Hourly Renewable Generation CSV.
  * Columns: Wind, PV (utility solar), CSP (concentrated solar thermal),
  * Other_RE. Each is hourly MW of generation; the split output emits wind
- * and PV+CSP children and applies a 12% calibrated curtailment rate to each
- * emitted fuel independently.
+ * and PV+CSP children and applies one curtailment rate to each emitted fuel
+ * independently.
  *
- * The 12% rate derives from SAREM 2025 / Eskom MTSAO Oct 2025: 4,363 GWh
- * renewable curtailment in 2024 against ~36 TWh total renewable generation
- * (≈12.1%).
+ * The rate is what the grid company (NTCSA) counted as excess energy, over the
+ * output: 2,580 GWh from January to September 2026 (Medium-Term System Adequacy
+ * Outlook 2027-2036, p. 66), against nine twelfths of the 18,405 GWh of wind and
+ * solar in Eskom's year to March 2026 (performance report, p. 8). "Renewable
+ * energy that cannot be absorbed is recorded as excess energy" (outlook, p. 18).
+ * It has no split by fuel. In all of 2024 it was 307 GWh, so the rate needs a
+ * new look with every outlook.
+ *
+ * The 12% used until 2026-12-25 cited 4,363 GWh of curtailment in 2024, which the
+ * outlook it named does not contain.
  *
  * Per-fuel split (Pattern-PF, PR #19): the CSV has separate Wind and
  * PV+CSP columns. These are tracked independently so south-africa-solar
  * (PV + CSP) and south-africa-wind (Wind) appear at distinct centroids
  * and in the correct hotspot columns. CSP is grouped with PV as solar
- * (both are solar thermal technologies). The 12% rate is applied to each
+ * (both are solar thermal technologies). The rate is applied to each
  * fuel's generation before summing into the curtailment proxy, preserving
  * the correct proportional split between solar and wind curtailment.
  */
 
 const ESKOM_PAGE_URL = "https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/";
-const CURTAILMENT_RATE = 0.12;
+/** 18.7% of the output. */
+const CURTAILMENT_RATE = 2580 / (0.75 * 18_405);
 
 export interface EskomPageMeta {
   title: string;
@@ -282,7 +290,9 @@ function buildRegion(
     peakGW: peakGW(points),
     lastUpdated,
     lastSuccessAt: lastUpdated,
-    sourceNote: `Eskom Data Portal ${fuel === "solar" ? "PV+CSP" : "Wind"} × 12% calibrated curtailment (SAREM 2025 / Eskom MTSAO Oct 2025 4,363 GWh renewable-curtailment anchor; fuel type: ${fuel})`,
+    sourceNote:
+      `Eskom Data Portal: hourly ${fuel === "solar" ? "PV and CSP" : "wind"} output × ${(CURTAILMENT_RATE * 100).toFixed(1)}%, ` +
+      "the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036: 2,580 GWh of wind and solar together)",
     fuelShare: { [fuel]: 1 },
   };
   return applyUncertainty(base, { regionTier: "live" });

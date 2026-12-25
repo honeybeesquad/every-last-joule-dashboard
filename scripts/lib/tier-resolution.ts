@@ -96,7 +96,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   colombia: "hydro-seasonal",
   "colombia-wind": "wind",
   "colombia-solar": "solar",
-  cyprus: "solar",
   egypt: "solar",
   ethiopia: "hydro-seasonal",
   "gansu-wind": "wind",
@@ -159,6 +158,11 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   jordan: "solar",
   kazakhstan: "wind",
   kenya: "overnight",
+  "kenya-wind": "flat",
+  "alberta-wind": "flat",
+  "alberta-solar": "solar",
+  "ontario-hydro": "flat",
+  "italy-hydro": "mixed",
   kurdistan: "solar",
   // Peru per-plant — COES medidoresgeneracion (estimated curtailment)
   malaysia: "solar",
@@ -242,7 +246,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   togo: "solar",
   tunisia: "mixed",
   uganda: "mixed",
-  zambia: "mixed",
+  zambia: "hydro-seasonal",
   zimbabwe: "mixed",
   // Lithuania/Latvia/Malta reverted live→estimated 2026-05-11: ENTSO-E A75 produces
   // no usable curtailment rate for any of them. Production data flows via the
@@ -415,7 +419,8 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // NESO solar generation; waste unpublished (gb-solar.json.ts).
   "gb-scotland-solar": "solar",
   "gb-england-wales-solar": "solar",
-  // REE REData daily generation; waste unpublished (spain-islands.json.ts).
+  // REE REData daily generation; waste estimated for the Canaries, unpublished for
+  // the Balearics (spain-islands.json.ts).
   "canary-islands-wind": "wind",
   "canary-islands-solar": "solar",
   "balearic-islands-solar": "solar",

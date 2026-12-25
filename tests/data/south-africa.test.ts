@@ -250,6 +250,12 @@ describe("parseEskomTotalHourlyGeneration", () => {
     expect(result.solarPoints).toHaveLength(0);
   });
 
+  it("counts 18.7% of the output as lost: 2,580 GWh over nine twelfths of 18,405 GWh", () => {
+    const { windPoints, solarPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
+    expect(windPoints[0].mw).toBeCloseTo(120 * 0.1869, 1);
+    expect(solarPoints[1].mw).toBeCloseTo(5 * 0.1869, 2);
+  });
+
   it("emits points for rows with non-zero generation", () => {
     const result = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
     expect(result.windPoints.length).toBe(2);

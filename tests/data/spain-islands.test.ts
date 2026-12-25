@@ -145,7 +145,24 @@ describe("spain-islands REData daily generation", () => {
     expect(() => buildSpainIslandsFromRedata({ canarias: body({ wind: 1, solar: 1 }) }, NOW)).toThrow(/Balearic/);
   });
 
-  it("emits the three regions as generation with unpublished waste", () => {
+  it("estimates the Canaries' waste as 15% of what could have been produced, and leaves the Balearics' unpublished", () => {
+    const { "balearic-islands-solar": balearics, ...canaries } = buildSpainIslandsFromRedata(bodies(), NOW);
+    expect(balearics.wasteStatus).toBe("unpublished");
+    expect(balearics.profile).toEqual(Array(24).fill(0));
+    expect(balearics.totalTWh).toBe(0);
+    expect(balearics.peakGW).toBe(0);
+    expect(balearics.sourceNote).toContain("Waste unpublished");
+    for (const r of Object.values(canaries)) {
+      expect(r.wasteStatus).toBeUndefined();
+      expect(r.generationBasis).toBe("derived-from-generation");
+      expect(r.totalTWh / (r.totalTWh + r.generationTotalTWh!)).toBeCloseTo(0.15, 12);
+      expect((r.profile.reduce((a, b) => a + b, 0) * 30) / 1000).toBeCloseTo(r.totalTWh, 12);
+      expect(r.peakGW).toBe(Math.max(...r.profile));
+      expect(r.sourceNote).toContain("Waste is an estimate: 15% of what could have been produced");
+    }
+  });
+
+  it("emits the generation of the three regions", () => {
     const data = buildSpainIslandsFromRedata(bodies(), NOW);
     expect(Object.keys(data).sort()).toEqual([
       "balearic-islands-solar",
@@ -153,10 +170,6 @@ describe("spain-islands REData daily generation", () => {
       "canary-islands-wind",
     ]);
     for (const r of Object.values(data)) {
-      expect(r.wasteStatus).toBe("unpublished");
-      expect(r.profile).toEqual(Array(24).fill(0));
-      expect(r.totalTWh).toBe(0);
-      expect(r.peakGW).toBe(0);
       expect(r.confidenceTier).toBe("T3-modelled");
       expect(r.sourceProvenance).toBe("official-lead");
       expect(r.sourceStatus).toBe("cached");
@@ -165,7 +178,6 @@ describe("spain-islands REData daily generation", () => {
       // sum(GW) × 30 / 1000 is the repo's 30-day TWh convention.
       const fromProfile = (r.generationProfile!.reduce((a, b) => a + b, 0) * 30) / 1000;
       expect(fromProfile).toBeCloseTo(r.generationTotalTWh!, 10);
-      expect(r.sourceNote).toContain("Waste unpublished");
       expect(r.sourceNote).toContain("not measured");
     }
     expect(data["canary-islands-wind"].generationTotalTWh).toBeCloseTo(0.06, 10);

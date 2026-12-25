@@ -1,6 +1,6 @@
 import { relayFreshness } from "./freshness.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "./profile.js";
-import type { CurtailmentPoint, RegionData, WasteStatus } from "./types.js";
+import type { CurtailmentPoint, GenerationBasis, RegionData, WasteStatus } from "./types.js";
 import { applyUncertainty, type TierInputs } from "./uncertainty.js";
 
 export const WASTE_STATUS_VALUES = ["measured", "measured-zero", "unpublished"] as const;
@@ -201,4 +201,22 @@ export function unpublishedGenerationRegion(
     generationTotalTWh,
   };
   return applyUncertainty(base, { regionTier: "estimated", profileKind: kind });
+}
+
+/**
+ * A record of collected generation, with an estimate of the waste: `profile` is a
+ * day's loss in GW by UTC hour. `basis` says why the two make no share.
+ */
+export function withEstimatedWaste(
+  { wasteStatus: _unpublished, ...region }: RegionData,
+  profile: number[],
+  basis: Exclude<GenerationBasis, "measured-independent">,
+): RegionData {
+  const waste = {
+    profile,
+    totalTWh: (profile.reduce((sum, gw) => sum + gw, 0) * 30) / 1000,
+    peakGW: Math.max(...profile),
+    generationBasis: basis,
+  };
+  return applyUncertainty({ ...region, ...waste }, { regionTier: "estimated" });
 }

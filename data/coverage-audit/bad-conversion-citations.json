@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 574,
-  "docsCitingBadConversionCheck": 21,
+  "totalValidationDocs": 577,
+  "docsCitingBadConversionCheck": 24,
   "docsNotCiting": 553,
-  "pctCited": 3.66,
+  "pctCited": 4.16,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -900,8 +900,10 @@
     },
     {
       "file": "cyprus.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "czech-republic-solar.md",
@@ -1555,6 +1557,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "italy-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "italy-north-zone-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1686,6 +1693,11 @@
     },
     {
       "file": "kazakhstan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "kenya-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2175,6 +2187,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "ontario-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "ontario-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2543,13 +2560,17 @@
     },
     {
       "file": "south-africa-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "south-africa-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "south-korea-solar.md",

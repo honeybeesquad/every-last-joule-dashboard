@@ -73,11 +73,6 @@ export const HYDRO_SEASONAL_SHARES = {
   // adjacent region is solar-dominant, central Andes is hydro. Bimodal-ish,
   // with Jan-Apr rainy season being the bigger hydro-spill window.
   peru: [0.15, 0.15, 0.13, 0.10, 0.06, 0.04, 0.04, 0.04, 0.05, 0.06, 0.08, 0.10],
-  // Kenya Olkaria geothermal steam-venting — tracks inverse of demand, not
-  // rainfall. July peak (117.5 GWh in Jul 2024 per EPRA), June trough (6.6 GWh
-  // in Jun 2025). July is coolest/lowest-demand month; June is outlier low
-  // per EPRA 2025 report.
-  kenya:    [0.07, 0.05, 0.05, 0.05, 0.07, 0.01, 0.18, 0.15, 0.12, 0.10, 0.09, 0.06],
   // Chile central/south hydro spill — Andean snowmelt + winter rainfall
   // concentrated in Jun-Sep. CEN 2024 report: ~0.8 TWh/yr hydraulic
   // reducciones. Northern Atacama is solar-dominant; hydro spill comes from
@@ -257,35 +252,4 @@ export function overnightProfile(
     return Math.cos((dist / halfWidthHours) * (Math.PI / 2));
   });
   return scaleProfileToAnnualTWh(shape, annualTWh);
-}
-
-/**
- * Build a RegionData for geothermal overnight-vented curtailment with
- * monthly seasonal scaling. Annual TWh is the base rate; monthly shares
- * determine the seasonal scale factor applied to today's 30-day window.
- */
-export function buildGeothermalOvernightRegion(
-  regionId: string,
-  annualTWh: number,
-  peakUtcHour: number,
-  halfWidthHours: number,
-  monthlyShares: readonly number[],
-  sourceNote: string,
-  lastUpdated = "2024",
-  now: Date = new Date(),
-): RegionData {
-  const factor = seasonalScaleFactor(monthlyShares, now);
-  const rawProfile = overnightProfile(peakUtcHour, halfWidthHours, annualTWh);
-  const profile = rawProfile.map((gw) => gw * factor);
-  const base: RegionData = {
-    regionId,
-    profile,
-    latestProfile: null,
-    totalTWh: ((annualTWh * 30) / 365) * factor,
-    peakGW: Math.max(...profile),
-    lastUpdated,
-    lastSuccessAt: coerceLastSuccessAt(lastUpdated),
-    sourceNote: `${sourceNote} — overnight venting (UTC ${peakUtcHour - halfWidthHours}-${peakUtcHour + halfWidthHours}), seasonal factor ${factor.toFixed(2)}×`,
-  };
-  return applyUncertainty(base, { regionTier: "estimated", profileKind: "overnight" });
 }

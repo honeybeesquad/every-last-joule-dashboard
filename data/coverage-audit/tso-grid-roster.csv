@@ -81,6 +81,7 @@ Turkey (wind),TUR,wind,live-tso,,legacy-unspecified,turkey-wind,Existing live wa
 Turkey (solar),TUR,solar,live-tso,,legacy-unspecified,turkey-solar,Existing live waste or Path-B generation×rate.
 Italy North Wind,ITA,wind,live-tso,,legacy-unspecified,italy-north-zone-wind,Existing live waste or Path-B generation×rate.
 Italy North Solar,ITA,solar,live-tso,,legacy-unspecified,italy-north-zone-solar,Existing live waste or Path-B generation×rate.
+Italy Hydro,ITA,hydro,not-collecting,statics,legacy-unspecified,italy-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Sicily Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sicily-wind,Existing live waste or Path-B generation×rate.
 Sicily Solar,ITA,solar,live-tso,,legacy-unspecified,italy-sicily-solar,Existing live waste or Path-B generation×rate.
 Sardinia Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sardinia-wind,Existing live waste or Path-B generation×rate.
@@ -170,8 +171,9 @@ Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Coun
 Switzerland,CHE,solar,live-tso,,legacy-unspecified,switzerland,Existing live waste or Path-B generation×rate.
 Ontario Wind,CAN,wind,live-tso,,legacy-unspecified,ontario-wind,Existing live waste or Path-B generation×rate.
 Ontario Solar,CAN,solar,live-tso,,legacy-unspecified,ontario-solar,Existing live waste or Path-B generation×rate.
-Alberta Wind,CAN,wind,live-tso,,legacy-unspecified,alberta-wind,Existing live waste or Path-B generation×rate.
-Alberta Solar,CAN,solar,live-tso,,legacy-unspecified,alberta-solar,Existing live waste or Path-B generation×rate.
+Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Ireland (Republic) Wind,IRL,wind,live-tso,,legacy-unspecified,ireland-republic-wind,Existing live waste or Path-B generation×rate.
 Ireland (Republic) Solar,IRL,solar,live-tso,,legacy-unspecified,ireland-republic-solar,Existing live waste or Path-B generation×rate.
 Northern Ireland Wind,GBR,wind,live-tso,,legacy-unspecified,northern-ireland-wind,Existing live waste or Path-B generation×rate.
@@ -287,9 +289,10 @@ Assam,IND,solar,not-collecting,,unpublished,india-assam,Authoritative operator e
 Himachal Pradesh,IND,solar,not-collecting,,unpublished,india-himachal-pradesh,Authoritative operator exists; live path not producing usable waste.
 Uttarakhand,IND,solar,not-collecting,,unpublished,india-uttarakhand,Authoritative operator exists; live path not producing usable waste.
 India rest,IND,solar,not-collecting,,unpublished,india-rest,Authoritative operator exists; live path not producing usable waste.
-Cyprus,CYP,solar,not-collecting,statics,unpublished,cyprus,Country/T3 stub — Ember/IRENA is not TSO collection.
+Cyprus,CYP,solar,live-tso,cyprus,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
 Ethiopia,ETH,hydro,not-collecting,statics,unpublished,ethiopia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kenya,KEN,hydro,not-collecting,statics,unpublished,kenya,Country/T3 stub — Ember/IRENA is not TSO collection.
+Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Kenya Wind,KEN,wind,not-collecting,statics,legacy-unspecified,kenya-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Egypt,EGY,solar,not-collecting,statics,unpublished,egypt,Country/T3 stub — Ember/IRENA is not TSO collection.
 Morocco,MAR,mixed,not-collecting,statics,unpublished,morocco,Country/T3 stub — Ember/IRENA is not TSO collection.
 Namibia,NAM,solar,not-collecting,statics,unpublished,namibia,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -411,9 +414,9 @@ Quebec,CAN,hydro,live-tso,quebec,unpublished,quebec,TSO generation collected; wa
 Quebec Wind,CAN,wind,live-tso,quebec,unpublished,quebec-wind,TSO generation collected; waste unpublished.
 Manitoba,CAN,mixed,not-collecting,statics,unpublished,manitoba,Country/T3 stub — Ember/IRENA is not TSO collection.
 Saskatchewan,CAN,wind,no-public-series,tso-grid-markers,unpublished,saskatchewan,"SaskPower dashboard JSON is one by-fuel MW snapshot per day, no history; no series. Unpublished grid marker since 2026-11-18: the former ~0.15 TWh/yr shape came from a loader that never read SaskPower."
-Hawaii (Oahu),USA,solar,not-collecting,,unpublished,hawaii-oahu,Authoritative operator exists; live path not producing usable waste.
-Hawaii (Maui),USA,solar,not-collecting,,unpublished,hawaii-maui,Authoritative operator exists; live path not producing usable waste.
-Hawaii (Big Island),USA,mixed,not-collecting,,unpublished,hawaii-island,Authoritative operator exists; live path not producing usable waste.
+Hawaii (Oahu),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-oahu,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Hawaii (Maui),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-maui,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Hawaii (Big Island),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-island,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Florida Power & Light Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpl-wind,EIA-930 generation; BA publishes no curtailment rate.
 Florida Power & Light Solar,USA,solar,live-tso,eia-vre-bas,unpublished,fpl-solar,EIA-930 generation; BA publishes no curtailment rate.
 Duke Energy Florida Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpc-wind,EIA-930 generation; BA publishes no curtailment rate.
@@ -463,8 +466,8 @@ Tanzania,TZA,hydro,not-collecting,statics,unpublished,tanzania,Country/T3 stub �
 Togo,TGO,solar,no-public-series,tso-grid-markers,unpublished,togo,Grid present; no public ops series wired.
 Tunisia,TUN,solar,no-public-series,tso-grid-markers,unpublished,tunisia,Grid present; no public ops series wired.
 Uganda,UGA,hydro,not-collecting,statics,unpublished,uganda,Country/T3 stub — Ember/IRENA is not TSO collection.
-Zambia,ZMB,hydro,not-collecting,statics,unpublished,zambia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Zimbabwe,ZWE,hydro,not-collecting,statics,unpublished,zimbabwe,Country/T3 stub — Ember/IRENA is not TSO collection.
+Zambia,ZMB,hydro,no-public-series,tso-grid-markers,unpublished,zambia,Grid present; no public ops series wired.
+Zimbabwe,ZWE,hydro,not-collecting,statics,legacy-unspecified,zimbabwe,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Western Downs Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-wdgph1-solar,Existing live waste or Path-B generation×rate.
 Stockyard Hill Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-stockyd1-wind,Existing live waste or Path-B generation×rate.
 Coopers Gap Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-coopgwf1-wind,Existing live waste or Path-B generation×rate.
@@ -553,14 +556,14 @@ Corsica,FRA,mixed,live-tso,edf-sei,unpublished,corsica,TSO generation collected;
 New Caledonia,NCL,solar,no-public-series,tso-grid-markers,unpublished,new-caledonia,Grid present; no public ops series wired.
 French Polynesia,PYF,solar,no-public-series,tso-grid-markers,unpublished,french-polynesia,Grid present; no public ops series wired.
 Wallis and Futuna,WLF,solar,no-public-series,tso-grid-markers,unpublished,wallis-and-futuna,Grid present; no public ops series wired.
-Canary Islands Wind,ESP,wind,live-tso,spainIslands,unpublished,canary-islands-wind,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
-Canary Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,canary-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
-Balearic Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,balearic-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked."
+Canary Islands Wind,ESP,wind,live-tso,spainIslands,unpublished,canary-islands-wind,"REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics."
+Canary Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,canary-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics."
+Balearic Islands Solar,ESP,solar,live-tso,spainIslands,unpublished,balearic-islands-solar,"REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics."
 Qatar (Kahramaa),QAT,solar,no-public-series,tso-grid-markers,unpublished,qatar,Grid present; no public ops series wired.
 Kuwait (MEW),KWT,solar,no-public-series,tso-grid-markers,unpublished,kuwait,Grid present; no public ops series wired.
 Grid-India,IND,solar,relay-tso,india-grid-india,unpublished,india-grid-india,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
 KPX,KOR,"wind,solar",not-collecting,southKorea,unpublished,south-korea-wind;south-korea-solar,PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists.
-OC SENI,DOM,mixed,live-tso,dominican,unpublished,dominican-republic;dominican-republic-wind,"GetGeneracionReprogramadaJSon GENERACION MW is total system, not VRE waste. Generation collected."
+OC SENI,DOM,mixed,live-tso,dominican,unpublished,dominican-republic;dominican-republic-wind,"GetGeneracionReprogramadaJSon has the hourly output of the whole system. The wind and solar output that is lost is only in OC's monthly reports, so the served volume is typed in from the press."
 Noga / IEC,ISR,solar,not-collecting,israel,unpublished,israel,noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists.
 NEPCO,JOR,"solar,wind",not-collecting,jordan,unpublished,jordan,No hourly dashboard. PDF commentary is not a TSO series.
 Taipower,TWN,mixed,not-collecting,taiwan,unpublished,taiwan,genary.txt geo-blocked from this IP. Relay from in-region IP required.

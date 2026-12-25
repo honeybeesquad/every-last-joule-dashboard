@@ -410,7 +410,6 @@ const regionData = {
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
   ...feeds.ontario,
-  ...feeds.alberta,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
@@ -447,7 +446,6 @@ const regionData = {
   kazakhstan: feeds.kazakhstan,
   honduras: feeds.honduras,
   jeju: feeds.jeju,
-  kenya: feeds.kenya,
   egypt: feeds.egypt,
   morocco: feeds.morocco,
   namibia: feeds.namibia,
@@ -561,6 +559,7 @@ const regionData = {
   "guangxi-wind":  feeds.guangxi.wind,
   "guangxi-solar": feeds.guangxi.solar,
   ...feeds.statics,
+  ...feeds.publishedVolumes,
   // Philippines: IEMOP RTD SCHED_MW. Supersedes the statics entry (removed 2026-04-30).
   ...feeds.philippines,
   // OC SENI total generation; supersedes IRENA invented waste in statics.

@@ -7,8 +7,11 @@
  *     ?time_trunc=day&geo_trunc=electric_system&geo_limit=baleares&geo_ids=8743
  *
  * What this is, and is not:
- *   - Generation only. REData carries no curtailment series for these systems,
- *     so waste is unpublished. No rate is borrowed from mainland Spain.
+ *   - Measured generation only. REData carries no curtailment series for these
+ *     systems. The Canary Islands' waste is an estimate: their government said on
+ *     13 October 2026 that over 15% of renewable output is lost, so 15% of what
+ *     could have been produced is counted, on wind and solar alike. The Balearics'
+ *     waste is unpublished. No rate is borrowed from mainland Spain.
  *   - Daily totals (MWh). `time_trunc=hour` returns HTTP 400 on this widget,
  *     for the peninsula as well as the islands (probed 2026-11-18). The
  *     30-day generation total is therefore REE's; the 24-hour
@@ -37,10 +40,9 @@
  * Measured curtailment for these systems has not been found. REE's open files
  * of the cuts it orders (spain-esios.json.ts) cover the mainland only, and the
  * ESIOS indicator list answers 403 without a token, so it has not been
- * searched. Two figures give the scale for the Canary Islands. Their government
- * said in October 2026 that more than 15% of renewable output is lost, without
- * a method or a period. A study for Gran Canaria's island council has 215 GWh
- * in 2025 on that island, 19.2% of what it could have produced.
+ * searched. The government's figure for the Canary Islands came without a method
+ * or a period. A study for Gran Canaria's island council bears it out: 215 GWh in
+ * 2025 on that island, 19.2% of what it could have produced.
  */
 
 import { pathToFileURL } from "url";
@@ -49,6 +51,7 @@ import { relayFreshness } from "../lib/freshness.js";
 import { withFallback } from "../lib/resilient.js";
 import { solarProfile } from "../lib/typical-profiles.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
+import { withEstimatedWaste } from "../lib/waste-status.js";
 import type { RegionData } from "../lib/types.js";
 
 export const REDATA_BASE = "https://apidatos.ree.es/en/datos/generacion/estructura-generacion";
@@ -88,6 +91,8 @@ export interface IslandSystem {
   geoId: number;
   /** UTC hour of local solar noon: 12 − longitude / 15. */
   solarNoonUtc: number;
+  /** The published share of possible renewable output that is lost. */
+  lostShare?: number;
   fuels: IslandFuel[];
 }
 
@@ -97,6 +102,7 @@ export const ISLAND_SYSTEMS: IslandSystem[] = [
     geoLimit: "canarias",
     geoId: 8742,
     solarNoonUtc: 13.0,
+    lostShare: 0.15,
     fuels: [
       { regionId: "canary-islands-wind", redataId: REDATA_WIND_ID, kind: "wind" },
       { regionId: "canary-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar" },
@@ -206,12 +212,16 @@ export function buildIslandRegion(
   const scaled =
     window.days.length < WINDOW_DAYS ? `, scaled to ${WINDOW_DAYS} days` : "";
   const fuelName = fuel.kind === "solar" ? "solar PV" : "wind";
+  const waste = system.lostShare
+    ? `Waste is an estimate: ${system.lostShare * 100}% of what could have been produced, which the islands' ` +
+      "government gives as the least that is lost (October 2026), without a method or a period"
+    : "Waste unpublished: REData has no curtailment series for this system, " +
+      "and no mainland rate is applied. Missing ≠ zero. Not T1a";
   const sourceNote =
     `REE REData daily generation, ${system.label} electric system, ${fuelName}: ` +
     `${(window.sumMWh / 1000).toFixed(1)} GWh over ${window.days.length} settled days ` +
     `(${first} to ${last})${scaled}. Daily totals only: REData serves no hourly series here. ` +
-    `${shape}. Waste unpublished: REData has no curtailment series for this system, ` +
-    `and no mainland rate is applied. Missing ≠ zero. Not T1a.`;
+    `${shape}. ${waste}.`;
   const nowIso = now.toISOString();
   const base: RegionData = {
     regionId: fuel.regionId,
@@ -232,6 +242,10 @@ export function buildIslandRegion(
     generationProfile,
     generationTotalTWh: window.totalTWh30d,
   };
+  if (system.lostShare) {
+    const lostPerOutput = system.lostShare / (1 - system.lostShare);
+    return withEstimatedWaste(base, generationProfile.map((gw) => gw * lostPerOutput), "derived-from-generation");
+  }
   return applyUncertainty(base, { regionTier: "estimated", profileKind: fuel.kind });
 }
 
