@@ -216,6 +216,9 @@ export async function loadNewZealandHydro(now = new Date()): Promise<RegionData>
     if (!newest) continue;
     const earlier = Array.from({ length: REPORTS_NEEDED - 1 }, (_, i) => readReport(addDays(newest.day, -7 * (i + 1))));
     const reports = [newest, ...(await Promise.all(earlier))].filter((report) => report !== null);
+    if (reports.length < REPORTS_NEEDED) {
+      throw new Error(`Hydro Watch: only ${reports.length} of the ${REPORTS_NEEDED} reports up to ${newest.day}`);
+    }
     return buildNewZealandHydro(reports, now);
   }
   throw new Error(`Hydro Watch: none of the reports of the last ${WEEKS_TO_LOOK_BACK} weeks could be read`);

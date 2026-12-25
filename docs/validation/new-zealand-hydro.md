@@ -64,11 +64,10 @@ Until 2026-12-25 the row was the output at nodes with a price of $0 or less. Tha
 
 ## Known limitations
 
-- **It is the most that could have been used.** Turbines that stood still for repairs count as room, and so does room in hours without spill.
+- **What puts it too high:** turbines that stood still for repairs count as room, and so does room in hours without spill.
+- **What puts it too low:** water let out of Lake Takapō also misses the three Ōhau stations, and only Takapō's own two are counted. The output of Ōhau A, B and C is not published. It is worked out without the rivers that join below them, and by the flow of the Waitaki River there was 5% more to count at Lake Pūkaki.
 - The Clutha's spill and the flow at the Māraroa Weir are Energy Link's estimates.
-- The output of Ōhau A, B and C is worked out, not published.
 - Some of the water at the Māraroa Weir comes from the Mararoa River, which is not let into the lake when it is muddy.
-- Water let out of Lake Takapō also misses the three Ōhau stations. Only Takapō's own two are counted.
 - The North Island is missing. The report has the Waikato's output but no spill there.
 - The hours are flat within a week.
 

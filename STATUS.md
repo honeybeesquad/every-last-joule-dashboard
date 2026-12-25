@@ -11,7 +11,7 @@
 - **Now.** Energy Link's weekly Hydro Watch has the water spilled at Takapō, Pūkaki, the Clutha and Manapōuri, and the output of the stations on them. A University of Auckland paper has the MW that each cumec would have made. The row counts it up to the capacity that stood idle: 303 GWh in the 30 days to 16 December 2026, and 2,094 GWh in the 52 weeks to 1 October.
 - **Water that the turbines could not have used** is left out, as in Brazil. With it, those periods come to 797 and 4,052 GWh.
 - **Checks.** All 64 reports since October 2025 were read. Pūkaki's spill last summer comes to 522 GWh, where Meridian has 521. The stations' output is within 1% of Meridian's own figures.
-- **An upper bound.** Turbines under repair count as room, and the report has weekly averages. It has no spill for the North Island.
+- **It can be off both ways.** Turbines under repair and room in the hours without spill are counted, which puts it too high. Takapō's water misses the Ōhau stations too, and the rivers that join below Lake Pūkaki are left out, which puts it too low. The report has no spill for the North Island.
 - **The zero-allowlist entry is gone.** It would have failed every CI run from 15 January 2027.
 - **Also corrected:** `docs/methodology/live-data-paths.md` listed Ontario among the grids with measured cuts. Its rows are output × an assumed rate.
 - **Method and checks:** [`docs/data-source-log.md`](docs/data-source-log.md), "New Zealand's hydro spill".

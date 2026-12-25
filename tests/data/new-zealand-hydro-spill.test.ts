@@ -174,6 +174,11 @@ describe("the loader", () => {
     await expect(loadNewZealandHydro(NOW)).rejects.toThrow("HTTP 503");
   });
 
+  it("does not make up thirty days from four reports", async () => {
+    bucket(THURSDAYS.slice(0, 4));
+    await expect(loadNewZealandHydro(NOW)).rejects.toThrow("only 4 of the 5 reports up to 2026-12-17");
+  });
+
   it("fails when there is no recent report", async () => {
     const asked = bucket(["2026-11-12"]);
     await expect(loadNewZealandHydro(NOW)).rejects.toThrow("none of the reports of the last 6 weeks could be read");
