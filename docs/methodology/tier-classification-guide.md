@@ -112,6 +112,8 @@ These are the canonical definitions. Any classification decision must satisfy th
 - A neighbour zone's rate used as a proxy (→ T1c)
 - A rate calculated from the data itself without a named published source
 
+**A split can also be in time.** Germany's cuts for the distribution grids (regulator, by the quarter) and France's cuts at negative prices (RTE, by the half-year) are published as one volume, and a rule spreads it over the hours. The volume has a source and the hours are a model, so these rows are T1b even where, as in France, the feed and the volume are from the same operator.
+
 **Envelope:** ±50% of peakGW.
 
 ---
@@ -149,10 +151,11 @@ These are the canonical definitions. Any classification decision must satisfy th
 - An invented figure with no published source
 - A vague citation like "IRENA 2024" without a specific document URL or page reference
 
-**Two mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 20 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
+**Three mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 22 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
 
 - **Annual-anchored flat base — 4 regions.** Russia Murmansk wind, India Maharashtra, India Gujarat, and India Rajasthan. These are the regions carrying `profileKind: "flat"` in `STATIC_PROFILE_KIND`: a published total with no intraday shape claimed (Maharashtra: measured MSLDC monthly totals; Gujarat: measured NLDC REMC daily MU; Rajasthan: RRVPNL PDF event energy over Jan–May 2026, not annualised). Austria APG left this list when generation moved onto unpublished ENTSO A75, and four Chinese provincial hydro regions (Hunan, Hubei, Guizhou, Chongqing) left it on 2026-12-25, because the bulletin that they cited does not have their volumes.
 - **EIA-930 second-tier US balancing authorities — 16 regions.** Southern Company, PacifiCorp West, PacifiCorp East, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power and Tucson Electric Power, wind and solar each, all built on `src/lib/eia-iso.ts`. Their hourly shape is a **live** EIA-930 per-fuel generation feed; only the magnitude is externally anchored. They carry no `STATIC_PROFILE_KIND` entry, because nothing about their shape is modelled.
+- **Germany's cuts at negative prices — 2 regions.** `germany-negative-prices-wind` and `germany-negative-prices-solar`. The volume is a study's estimate for January to October 2026. It is spread over the hours with a negative day-ahead price, by the output in them, and both of these are live. No operator or agency counts these cuts, which is why the rows are not T1b.
 
 What puts those sixteen in T2 rather than T1a is the provenance of the *rate*, not the shape: the rate is a literature/IRP anchor rather than a number the balancing authority itself published, which is `docs/methodology/live-data-paths.md` Path B failing Test 2 ("the rate has a TSO-published numerator"). Each region's `docs/validation/<id>.md` states this in its Known limitations section.
 

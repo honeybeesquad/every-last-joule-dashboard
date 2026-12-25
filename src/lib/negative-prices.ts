@@ -8,11 +8,7 @@ import { regionFromSeries } from "./waste-status.js";
  * hour. What is published is a volume for a half-year or a year. The rows built
  * here spread it over the hours it fell in: an hour with a negative day-ahead
  * price loses a fixed amount for every MWh that was generated in it, and any
- * other hour loses nothing.
- *
- * One amount for all negative prices is enough. In Germany, a loss that grows as
- * the price falls gives monthly sums within a fifth of this one's in the months
- * that hold most of the volume, and up to 40% lower in quiet winter months.
+ * other hour loses nothing. docs/data-source-log.md has the checks.
  */
 export interface NegativePriceCuts {
   /** MWh generated, by the hour's start. */
@@ -21,11 +17,6 @@ export interface NegativePriceCuts {
   price: ReadonlyMap<number, number>;
   /** MWh lost for each MWh generated in an hour with a negative price. */
   lossPerMWh: number;
-}
-
-/** Whether a price is below zero. One just below it can come rounded to -0. */
-export function isNegative(price: number): boolean {
-  return price < 0 || Object.is(price, -0);
 }
 
 /**
@@ -47,7 +38,7 @@ export function negativePriceRegion(
   );
   let negativeHours = 0;
   const cuts = generation.map((point) => {
-    if (!isNegative(price.get(Date.parse(point.utcTimestamp))!)) return { ...point, mw: 0 };
+    if (price.get(Date.parse(point.utcTimestamp))! >= 0) return { ...point, mw: 0 };
     negativeHours += 1;
     return { ...point, mw: point.mw * lossPerMWh };
   });

@@ -329,11 +329,12 @@ const regionData = {
   "germany-transnetbw-wind": feeds.germanyCurtailment["germany-transnetbw-wind"],
   "germany-transnetbw-solar": feeds.germanyCurtailment["germany-transnetbw-solar"],
   ...feeds.germanyDistribution,
+  ...feeds.germanyNegativePrices,
   "portugal-wind": feeds.entsoe["portugal-wind"],
   "portugal-solar": feeds.entsoe["portugal-solar"],
   "finland-wind": feeds.entsoe["finland-wind"],
   "finland-solar": feeds.entsoe["finland-solar"],
-  ...feeds.france,
+  ...feeds.franceNegativePrices,
   "netherlands-wind": feeds.entsoe["netherlands-wind"],
   "netherlands-solar": feeds.entsoe["netherlands-solar"],
   // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.

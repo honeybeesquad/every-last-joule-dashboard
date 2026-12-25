@@ -163,17 +163,25 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * A zero that its own record vouches for: the operator's waste series was read
- * and summed to zero, and the generation the operator publishes for the same
- * window is above zero, so its reporting is alive. It needs no entry above.
- * Without that generation nothing tells a quiet month from a dead feed, so
- * `wasteStatus: "measured-zero"` alone is not enough.
+ * A zero that its own record vouches for. It needs no entry above. There are two
+ * kinds.
+ *
+ * Either the operator's waste series was read and summed to zero, and the
+ * generation the operator publishes for the same window is above zero, so its
+ * reporting is alive. Without that generation nothing tells a quiet month from a
+ * dead feed, so `wasteStatus: "measured-zero"` alone is not enough.
  *
  * Brazil's hydro basins are why: Itaipu had no usable spill in 75 of the 108
  * months from 2018 to 2026, and an entry would expire in most of them. Poland
  * is another: PSE can go a winter month without cutting any wind or solar.
+ *
+ * Or the waste is a published volume spread over that generation
+ * (`anchor-implied`), and none of it fell in the window. France's plants stop
+ * when the price is negative, and most winter months have no such hour
+ * (`src/lib/negative-prices.ts`).
+ *
  * `.github/workflows/health-check.yml` applies the same rule to production, and
- * widens it to a published reading under its 1 MW floor.
+ * widens it to a reading under its 1 MW floor.
  *
  * A region in LOADER_CHECKED_ZERO needs no generation beside its zero, only a
  * reading that is not `degraded`.
@@ -185,13 +193,11 @@ export function isPublishedZero(record: {
   generationBasis?: unknown;
   generationTotalTWh?: unknown;
 }): boolean {
+  const generates = typeof record.generationTotalTWh === "number" && record.generationTotalTWh > 0;
+  if (record.generationBasis === "anchor-implied") return generates;
   if (record.wasteStatus !== "measured-zero") return false;
   if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return record.sourceStatus !== "degraded";
-  return (
-    record.generationBasis === "measured-independent" &&
-    typeof record.generationTotalTWh === "number" &&
-    record.generationTotalTWh > 0
-  );
+  return record.generationBasis === "measured-independent" && generates;
 }
 
 export function zeroAllowlistIds(): ReadonlySet<string> {

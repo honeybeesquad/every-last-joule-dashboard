@@ -143,7 +143,8 @@ describe("regions", () => {
     // 84 as markers with the yearly output, and Uruguay's and Argentina's hydro
     // on Salto Grande's spill. 563 + 86 = 649.
     // The same day: 19 provinces of China get a hydro row. 649 + 19 = 668.
-    expect(REGIONS.length).toBe(668);
+    // The same day: German wind and solar that stop at negative prices. 668 + 2 = 670.
+    expect(REGIONS.length).toBe(670);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -232,8 +233,9 @@ describe("regions", () => {
     // times the regulator's share. T1b: 28→30; total live: 199→201.
     // The same day: alberta-wind and alberta-solar live → estimated (quarterly
     // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(169);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
+    // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(167);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(32);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
     expect(liveTotal).toBe(200);
 
@@ -277,8 +279,9 @@ describe("regions", () => {
     // times the regulator's share. T1b: 28→30; total live: 199→201.
     // The same day: alberta-wind and alberta-solar live → estimated (quarterly
     // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(169);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
+    // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(167);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(32);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
     expect(liveTotal).toBe(200);
   });
@@ -407,7 +410,8 @@ describe("regions", () => {
     // RRVPNL re-curtailment PDFs (0.052 TWh Jan–May 2026, not annualised). 23 -> 24.
     // 2026-12-25: hydro in Hunan, Hubei, Guizhou and Chongqing left T2, because the
     // bulletin that the rows cited does not have their volumes. 24 -> 20.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(20);
+    // The same day: two German rows for cuts at negative prices, on a paper's volumes.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {

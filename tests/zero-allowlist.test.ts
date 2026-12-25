@@ -96,6 +96,12 @@ describe("isPublishedZero", () => {
     expect(isPublishedZero({ ...dry, regionId: "poland-solar" })).toBe(false);
   });
 
+  it("accepts a published volume that has no part in the window, while the plants generate", () => {
+    const winter = { regionId: "france-wind", generationBasis: "anchor-implied", generationTotalTWh: 4.8 };
+    expect(isPublishedZero(winter)).toBe(true);
+    expect(isPublishedZero({ ...winter, generationTotalTWh: 0 })).toBe(false);
+  });
+
   it("has the list of those loaders in the health check too", () => {
     const [, list] = readFileSync(".github/workflows/health-check.yml", "utf8").match(/LOADER_CHECKED_ZERO = \{([^}]*)\}/)!;
     expect([...list.matchAll(/"([^"]+)"/g)].map(([, id]) => id)).toEqual([...LOADER_CHECKED_ZERO]);

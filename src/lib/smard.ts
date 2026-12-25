@@ -16,14 +16,15 @@ const BASE = "https://www.smard.de/app/chart_data";
 /** SMARD's numbers for the series used here: realised generation, in MWh. */
 export const SMARD_SERIES = { offshoreWind: 1225, onshoreWind: 4067, solar: 4068 } as const;
 
-/** The same for day-ahead prices, in EUR/MWh. SMARD files them all under Germany and Luxembourg's market area. */
+/**
+ * The same for day-ahead prices, in EUR/MWh. SMARD files the neighbours' prices
+ * under "DE" too. It has not settled the licence for prices yet, so they only
+ * tell us which hours were negative, and no page shows them.
+ */
 export const SMARD_PRICES = { germany: 4169, france: 254 } as const;
 
-/**
- * Germany, the market area that it shares with Luxembourg, and its four control
- * areas. SMARD has no offshore series for Amprion and TransnetBW.
- */
-export type SmardArea = "DE" | "DE-LU" | "50Hertz" | "Amprion" | "TenneT" | "TransnetBW";
+/** Germany, and its four control areas. SMARD has no offshore series for Amprion and TransnetBW. */
+export type SmardArea = "DE" | "50Hertz" | "Amprion" | "TenneT" | "TransnetBW";
 
 const WEEK_MS = 7 * 86_400_000;
 const HOUR_MS = 3_600_000;

@@ -313,13 +313,41 @@ Both are Elia's historical sets and gain a day the next day.
 
 ---
 
-## France RTE eco2mix national CSV (used)
+## France — plants that stop at negative prices (estimated)
 
-**Feed used:** `https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/eco2mix-national-tr/exports/csv?refine=date_heure:YYYY-MM`
+**Used for:** `france-wind` and `france-solar`, by `src/data/france-negative-prices.json.ts`.
 
-**v1b change:** France moved out of the ENTSO-E multi-zone loader into direct RTE eco2mix national coverage.
+The grid operator (RTE) counts twice a year how much output wind and solar plants gave up because the price was negative.
+It gives no hours, and says only that it estimates what the plants would have made. So the rows are France's output in the
+hours with a negative day-ahead price, times the loss per MWh that gives RTE's volume for the first half of 2026.
 
-**Curtailment method:** calibrated proxy, `eolien_terrestre + eolien_offshore + solaire` × 3%.
+- **Output:** RTE's eco2mix, average MW by the quarter-hour, columns `eolien` and `solaire`,
+  `https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/{set}/exports/csv`, no key,
+  [Licence Ouverte 2.0](https://www.data.gouv.fr/datasets/donnees-eco2mix-nationales-temps-reel-1). The set
+  `eco2mix-national-tr` holds about the last two months. A month moves to `eco2mix-national-cons-def` once RTE has
+  checked it, so the loader asks both.
+- **Prices:** [SMARD](https://www.smard.de/en) (Bundesnetzagentur | SMARD.de), series 254, by the hour. They only tell
+  which hours were negative. The site does not show them.
+
+| Period | Negative hours, SMARD (RTE) | Output in them, TWh, wind / solar | RTE's volume, TWh, wind / solar | This method, TWh, wind / solar |
+|---|---:|---:|---:|---:|
+| First half of 2026 | 364 (407) | 1.374 / 4.882 | [1.1 / 1.4](https://assets.rte-france.com/prod/public/2026-07/2026-07-16-bilan-semestre1.pdf) | 1.1 / 1.4, by design |
+| 2025 | 509 (513) | 1.718 / 5.351 | [1.3 / 1.6](https://assets.rte-france.com/analyse-et-donnees/2026-03/BE2025%20-%20Rapport%20Complet.pdf) | 1.38 / 1.53 |
+| First half of 2025 | 363 (363) | 1.020 / 3.884 | [1.9 together](https://assets.rte-france.com/prod/public/2026-07/2026-07-16-bilan-semestre1.pdf) | 1.93 together |
+| January to October 2026 | 515 | 1.787 / 7.186 | none yet | 1.43 / 2.06 |
+
+- **Hours that SMARD misses.** SMARD gives prices to the cent, so a price just below zero comes as 0. That is the likely
+  reason why it has fewer negative hours in 2026 than RTE. The loss per MWh is worked out on SMARD's own hours.
+- **Perhaps too low since April 2026.** From the middle of that month plants under a purchase obligation can be told to
+  stop too, 7.4 GW of them by June. The first half of 2026 has only eleven weeks of that.
+- **Not in the rows:** the cuts that RTE orders to keep the grid in balance. It gives no dates for them. They were
+  [18 GWh in 2024](https://assets.rte-france.com/prod/public/2025-09/04092025-Bilan-electrique-2024-rapport-complet.pdf) and 0.15 to 0.2 TWh in the first half of 2026.
+- **To renew,** when RTE has a new half-year (July, and February or March): put its volumes and the output from
+  `scripts/calibration/negative-price-output.ts` into `FIRST_HALF_2026`.
+
+**Changed on 2026-12-25.** Until then both rows were 3% of all output, whatever the price. The rate had no source. As the
+average of a year it was not far off (RTE has 2.4% for 2024), but it put the waste in the wrong months: 178 GWh in the 30
+days to 24 December 2026, without one negative hour in them.
 
 ---
 
@@ -983,6 +1011,40 @@ less 26.9, 22.4 and 21.3. Solar: 2,704 GWh less 234, 1,168 and 1,157.
 - **Better, if it comes:** the energy of each cut. E.ON's grid companies list theirs on
   [redispatchdaten.de](https://redispatchdaten.de/) with start, end and step, but
   [without the energy](https://www.enlapa.de/en/project-developers/grid-methodology).
+
+---
+
+## Germany — plants that stop at negative prices (estimated)
+
+**Used for:** `germany-negative-prices-wind` and `germany-negative-prices-solar`, by
+`src/data/germany-negative-prices.json.ts`.
+
+No operator counts these cuts. The volumes are from a paper by Lion Hirth,
+["Do wind and solar curtail at negative electricity prices?"](https://arxiv.org/pdf/2609.10053) (version of 10 November 2026, table A5; not marked
+as peer-reviewed). It takes the output that the weather allowed, and subtracts the output in SMARD and what the grid
+operators turned down. The rows spread that volume as for France: output in the hours with a negative day-ahead price, times
+a fixed loss per MWh. Output (series 1225, 4067 and 4068) and prices (4169) are from [SMARD](https://www.smard.de/en).
+
+| Period | Negative hours, SMARD (paper) | Output in them, TWh, wind / solar | The paper's volume, TWh, wind / solar | Lost per MWh, wind / solar |
+|---|---:|---:|---:|---:|
+| 2025 | 573 (573) | 9.207 / 17.807 | 2.11 / 0.63 | 0.23 / 0.04 |
+| January to October 2026 | 462 (462) | 6.710 / 17.141 | 2.50 / 1.76 | 0.37 / 0.10 |
+
+- **The rows use the second line.** Plants react more every year, so a rate from both periods would be too low now.
+- **How sure the volumes are.** The paper's solar figure is -0.14 TWh for 2023 and -0.27 for 2024, and a true one cannot
+  be below zero. So an error of 0.3 TWh is possible. [Montel](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf) adds up the offers in the day-ahead auction
+  between the negative market price and zero, which found no buyer. It has 1.75 TWh for 2025, wind and solar together, and
+  says that the true figure may be much higher.
+- **One loss per MWh for every negative price.** In the paper, plants give up more as the price falls: wind 15% of what it
+  could make at -10 to 0 EUR/MWh and 57% below -100, solar 2% and 8%. With those steps the sum of a year is the same, but
+  not that of a month. For 2024 and 2025 this method has 0.7 to 1.4 times the wind and 0.9 to 1.6 times the solar of a
+  month. It is low in April, when prices fall furthest, and high in winter months with few such hours.
+- **Not counted twice.** The paper's cuts for the grid in 2025 are 6.57 TWh of wind, which is the regulator's total for all
+  grids (3,351 GWh at sea and 3,225 on land). So the cuts of the two sections above are off before the loss at negative
+  prices is worked out. The paper gives no such figure for solar.
+- **Not in the rows:** the loss in hours in which only the price within the day was negative. The paper finds some.
+- **To renew,** when a later period is published: put its volumes and the output from
+  `scripts/calibration/negative-price-output.ts` into `JANUARY_TO_OCTOBER_2026`.
 
 ---
 
