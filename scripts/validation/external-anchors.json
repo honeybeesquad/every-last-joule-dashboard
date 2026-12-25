@@ -10,6 +10,16 @@
     "discrepancy_discussion": "Optional override for the discrepancy narrative"
   },
   "_provenance": {
+    "nea-2020-renewables": {
+      "title": "NEA press conference, first quarter of 2021 (国家能源局2021年一季度网上新闻发布会文字实录)",
+      "publisher": "National Energy Administration (China)",
+      "publication_date": "2021-01-30",
+      "source_url": "https://www.nea.gov.cn/2021-01/30/c_139708580.htm",
+      "release_id": "NEA-press-2021Q1",
+      "retrieved_at": "2026-12-24",
+      "retrieved_by": "claude",
+      "notes": "Energy spilled on Sichuan's main rivers: 20.2 TWh in 2020, 7.7 less than in 2019, 53% of it on the Dadu."
+    },
     "potomac-2024-som": {
       "title": "ERCOT 2024 State of the Market Report",
       "publisher": "Potomac Economics",
@@ -2568,9 +2578,15 @@
     }
   },
   "sichuan": {
-    "tso_annual_latest": "Ember China 2024 Sichuan ~8 TWh hydro spill",
-    "limitations": "Structural gap — see gansu. Hydro spill is seasonal (spring melt), not diurnal; hourly shape is near-flat by design.",
+    "tso_annual_latest": "NEA: 20.2 TWh spilled on Sichuan's main rivers in 2020, the last full-year volume found (27.9 in 2019, and 10.2 in the first nine months of 2021). Unverified: an AI pass on 2026-04-26 recorded ~8 TWh (2024, method inferred, credited to Ember) with no page behind it.",
+    "limitations": "Structural gap — see gansu. Hydro spill is seasonal (June to October), not diurnal; the hourly shape is flat by design.",
     "tso_annual_anchors": {
+      "2020": {
+        "value": 20.2,
+        "unit": "TWh",
+        "provenance_id": "nea-2020-renewables",
+        "method": "reported"
+      },
       "2024": {
         "value": 8.0,
         "unit": "TWh",

@@ -87,6 +87,19 @@ describe("typical profiles", () => {
       expect(jul).toBeGreaterThan(jan);
     });
 
+    it("Sichuan's season lies between the regulator's spill volumes for 2020 and 2021", () => {
+      const share = (from: number, to: number) => HYDRO_SEASONAL_SHARES.sichuan.slice(from, to).reduce((a, b) => a + b, 0);
+      // NEA, TWh. 2020: 3.7 to June, 16.3 to September, 20.2 in the year.
+      // 2021: 1.2 to June, 10.2 to September, and at most 2.1 more, the national figure for the fourth quarter.
+      const year2021 = 10.17 + 2.11;
+      expect(share(0, 6)).toBeGreaterThan(1.16 / year2021);
+      expect(share(0, 6)).toBeLessThan(3.68 / 20.2);
+      expect(share(6, 9)).toBeGreaterThan((16.3 - 3.68) / 20.2);
+      expect(share(6, 9)).toBeLessThan((10.17 - 1.16) / year2021);
+      expect(share(9, 12)).toBeGreaterThan(0);
+      expect(share(9, 12)).toBeLessThan((20.2 - 16.3) / 20.2);
+    });
+
     it("Peru (SH) factor is > 1 in January and < 1 in July (inverted vs NH)", () => {
       const jan = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.peru, new Date(Date.UTC(2026, 0, 15)));
       const jul = seasonalScaleFactor(HYDRO_SEASONAL_SHARES.peru, new Date(Date.UTC(2026, 6, 15)));
