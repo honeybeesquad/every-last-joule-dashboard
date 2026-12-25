@@ -1389,6 +1389,12 @@
       "migrated_at": "2026-04-26"
     }
   },
+  "germany-distribution-solar": {
+    "tso_annual_latest": "Bundesnetzagentur, July 2025 to June 2026: 3.6 TWh for limits in the distribution grids, 1.7 TWh of it solar by the division above"
+  },
+  "germany-distribution-wind": {
+    "tso_annual_latest": "Bundesnetzagentur, July 2025 to June 2026: 3.6 TWh for limits in the distribution grids, 1.9 TWh of it onshore wind by the division above"
+  },
   "greece": {
     "tso_annual_latest": "HAEE/IPTO 2024 RES curtailment officially published (see docs/data-source-log.md)",
     "tso_annual_twh": {
