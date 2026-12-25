@@ -39,7 +39,7 @@ New on 2026-12-25. The fleet made 5.67 TWh in 2024 ([table](../../data/national-
 ## Known limitations
 
 - No figure for vented steam is collected, so the waste is marked unpublished, not zero.
-- The marker is for the whole country. Its place on the globe: Larderello.
+- The marker is for the whole country. Its place on the globe: the stations south of Larderello in Tuscany.
 - Only the yearly output is served, no hourly series.
 
 ## Links

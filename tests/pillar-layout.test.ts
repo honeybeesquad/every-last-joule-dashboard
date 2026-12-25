@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildPillarUnits, PILLAR_SEPARATION_PX } from "../src/lib/pillar-layout";
+import { buildPillarUnits, pickUnit, PILLAR_SEPARATION_PX } from "../src/lib/pillar-layout";
 
 const r = (id: string, lat: number, lon: number, kind: string) => ({ id, lat, lon, kind });
 
@@ -71,5 +71,31 @@ describe("buildPillarUnits", () => {
     ]);
     expect(units).toHaveLength(2);
     expect(units.every((u) => u.offsetPx === 0)).toBe(true);
+  });
+});
+
+describe("pickUnit", () => {
+  const pillar = (unit: string, px: number) => ({ unit, px, hasFigure: true });
+  const marker = (unit: string, px: number) => ({ unit, px, hasFigure: false });
+
+  test("takes the nearest unit within reach", () => {
+    expect(pickUnit([pillar("far", 15), pillar("near", 9)])).toBe("near");
+    expect(pickUnit([marker("far", 15), marker("near", 9)])).toBe("near");
+    expect(pickUnit([pillar("out of reach", 20)])).toBeNull();
+    expect(pickUnit([])).toBeNull();
+  });
+
+  test("takes the pillar when a marker stands at its foot", () => {
+    // Ten pixels up the pillar, the marker beside its foot is the nearer one.
+    expect(pickUnit([pillar("pillar", 10), marker("marker", 9)])).toBe("pillar");
+    expect(pickUnit([pillar("pillar", 5), marker("marker", 4)])).toBe("pillar");
+  });
+
+  test("takes the marker when the pointer is on its ring, clear of a pillar", () => {
+    expect(pickUnit([pillar("pillar", 8), marker("marker", 2)])).toBe("marker");
+  });
+
+  test("takes a marker with nothing else in reach", () => {
+    expect(pickUnit([marker("marker", 18)])).toBe("marker");
   });
 });

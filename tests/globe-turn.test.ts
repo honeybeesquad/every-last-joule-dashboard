@@ -124,6 +124,20 @@ describe("the home page's globe", () => {
     globe.destroy();
   });
 
+  it("opens a pillar's card, not that of an empty marker beside its foot", async () => {
+    const onRegionClick = vi.fn();
+    const empty = { ...data("m"), profile: new Array(24).fill(0), totalTWh: 0, peakGW: 0, wasteStatus: "unpublished" };
+    const { globe, canvas } = await mounted(-140, {
+      onRegionClick, regions: [region("r", -140), { ...region("m", -140), lat: -0.5 }], regionData: { r: data("r"), m: empty },
+    });
+    // The pillar's foot is at y = 247 and it leans down from there. The marker is
+    // a pixel further down, so it is the nearer one to a pointer on the pillar.
+    pointer(canvas, "pointerdown", 200, 257);
+    pointer(canvas, "pointerup", 200, 257);
+    expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+    globe.destroy();
+  });
+
   it("zooms between the whole globe and 4x, holds while zoomed, and resets", async () => {
     const scales: number[] = [];
     const { globe } = await mounted(-140, { onZoomChange: (scale: number) => scales.push(scale) });

@@ -40,6 +40,31 @@ function compareRegion(a: PillarRegion, b: PillarRegion): number {
   return a.id.localeCompare(b.id);
 }
 
+/**
+ * How near a pointer has to be to what it means, in px. The first is the size
+ * of the ring that a marker without any figure gets, so the pointer is on it.
+ * The second allows for a finger, or a mouse on its way.
+ */
+export const REACH_PX = [7, 20] as const;
+
+/**
+ * The unit that a pointer means: the nearest one that it is on, or else the
+ * nearest one within reach. At either distance a marker without any figure
+ * gives way to units that have one, because it can stand right beside the foot
+ * of a pillar. Zooming in brings the two apart.
+ */
+export function pickUnit<U>(units: readonly { unit: U; px: number; hasFigure: boolean }[]): U | null {
+  for (const reach of REACH_PX) {
+    for (const hasFigure of [true, false]) {
+      const nearest = units
+        .filter((u) => u.px < reach && u.hasFigure === hasFigure)
+        .reduce<(typeof units)[number] | null>((best, u) => (best && best.px <= u.px ? best : u), null);
+      if (nearest) return nearest.unit;
+    }
+  }
+  return null;
+}
+
 export function buildPillarUnits<R extends PillarRegion>(regions: R[]): PillarUnit<R>[] {
   const buckets = new Map<string, R[]>();
   for (const region of regions) {

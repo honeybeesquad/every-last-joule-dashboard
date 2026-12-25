@@ -4,7 +4,7 @@ import { regionGWAtHour, generationGWAtHour } from "./lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "./lib/waste-status.js";
 import { getFuelColor, fuelShareAtHour, dominantFuel, FUEL_LABEL } from "./lib/fuel.js";
 import { readGlobeTokens } from "./lib/theme-tokens.js";
-import { buildPillarUnits } from "./lib/pillar-layout.js";
+import { buildPillarUnits, pickUnit, REACH_PX } from "./lib/pillar-layout.js";
 import { qualityBucket, qualityOpacity, dotStyleFor } from "./lib/region-quality.js";
 import { wrapLongitude, easeOutCubic } from "./lib/globe-geo.js";
 import {
@@ -334,10 +334,10 @@ export async function mountGlobe(canvas, initial) {
   }
 
   /**
-   * Hit-test: given client coords, return the closest drawn pillar group
-   * within `threshold` pixels on the near hemisphere, or null.
+   * Hit-test: given client coords, return the drawn pillar group on the near
+   * hemisphere that the pointer means (pickUnit()), or null.
    */
-  function hitTestRegion(clientX, clientY, threshold = 20) {
+  function hitTestRegion(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -354,24 +354,20 @@ export async function mountGlobe(canvas, initial) {
 
     const units = buildPillarUnitsForState();
     const hour = ((state.utcHour % 24) + 24) % 24;
-    let bestUnit = null;
-    let bestDist2 = threshold * threshold;
+    const near = [];
     for (const unit of units) {
       const rep = unit.regions[0];
       const dist = d3.geoDistance([rep.lon, rep.lat], centerLngLat);
       if (dist > Math.PI / 2) continue;
       const point = projection([rep.lon, rep.lat]);
       if (!point) continue;
-      const targetX = point[0] + unit.offsetPx;
-      const dx = targetX - px;
-      const dy = point[1] - py;
-      const d2 = dx * dx + dy * dy;
-      if (d2 >= bestDist2) continue;
-      const { showWaste, showGen } = g1UnitAmounts(unit.regions, hour);
+      const away = Math.hypot(point[0] + unit.offsetPx - px, point[1] - py);
+      if (away >= Math.max(...REACH_PX)) continue;
+      const { showWaste, showGen, totalGenGW } = g1UnitAmounts(unit.regions, hour);
       if (!showWaste && !showGen) continue;
-      bestDist2 = d2;
-      bestUnit = unit;
+      near.push({ unit, px: away, hasFigure: showWaste || totalGenGW > 0.01 });
     }
+    const bestUnit = pickUnit(near);
     // Return single region for units of one; region array for stacked pillars.
     if (!bestUnit) return null;
     return bestUnit.regions.length === 1 ? bestUnit.regions[0] : bestUnit.regions;

@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { geoDistance } from "d3-geo";
 import { describe, expect, it } from "vitest";
 import { markerOutput, nationalOutput } from "../../src/lib/national-generation";
 import { REGIONS } from "../../src/lib/regions";
-import { FLEET_MARKER_IDS, TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers";
+import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS, TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers";
 
 // A country's fleet can be missing from the dataset without anyone noticing, as
 // 84 were until December 2026. These tests go through the yearly output of
@@ -61,6 +62,8 @@ describe("large national fleets", () => {
 describe("markers for a whole fleet", () => {
   const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
   const whole = TSO_GRID_MARKERS.filter((m) => !m.partOfCountry);
+  const degreesApart = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
+    geoDistance([a.lon, a.lat], [b.lon, b.lat]) * (180 / Math.PI);
 
   it("are the only row of their country and kind", () => {
     // The output on the marker is the country's. A second row of the kind would
@@ -75,6 +78,13 @@ describe("markers for a whole fleet", () => {
       expect(output?.twh, marker.id).toBeGreaterThanOrEqual(LARGE_TWH);
       expect(output?.year, marker.id).toBeGreaterThanOrEqual(RECENT);
     }
+  });
+
+  it("keep clear of the rows with a figure, so that a click can tell them apart", () => {
+    // At the globe's largest zoom 0.4 degrees is about ten pixels.
+    const tooClose = REGIONS.filter((r) => FLEET_MARKER_IDS.has(r.id)).flatMap((marker) =>
+      REGIONS.filter((r) => !TSO_GRID_MARKER_IDS.has(r.id) && degreesApart(marker, r) < 0.4).map((r) => `${marker.id} and ${r.id}`));
+    expect(tooClose).toEqual([]);
   });
 
   it("show no output when they are a part of the country's fleet", () => {
