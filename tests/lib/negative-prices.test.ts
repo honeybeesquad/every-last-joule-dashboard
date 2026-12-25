@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { negativePriceRegion } from "../../src/lib/negative-prices.js";
+import { lowPriceRegion, negativePriceRegion } from "../../src/lib/negative-prices.js";
 
 const HOUR = 3_600_000;
 const START = Date.parse("2026-05-01T00:00:00Z");
@@ -60,5 +60,50 @@ describe("negativePriceRegion", () => {
       { now: new Date("2026-06-02T01:30:00Z"), staleAfterDays: 3 },
     );
     expect(late.sourceStatus).toBe("degraded");
+  });
+});
+
+describe("lowPriceRegion", () => {
+  const build = (price: Map<number, number>, now = NOW) =>
+    lowPriceRegion(
+      "somewhere-wind",
+      { price, lostMWh: (ms) => (new Date(ms).getUTCHours() === 12 ? 900 : 300), annualWasteTWh: 2 },
+      "A note.",
+      { now, staleAfterDays: 3 },
+    );
+
+  it("loses the amount for the hour when the price is zero or below, and nothing at any other price", () => {
+    // On every third day, a price of zero at noon and below zero an hour later. A cent is no cut.
+    const region = build(month((hour, day) => (day % 3 > 0 ? 0.01 : hour === 12 ? 0 : hour === 13 ? -5 : 60)));
+    expect(region.totalTWh).toBeCloseTo((10 * 900 + 10 * 300) / 1e6, 12);
+    expect(region.profile[12]).toBeCloseTo(0.3, 12);
+    expect(region.profile[13]).toBeCloseTo(0.1, 12);
+    expect(region.peakGW).toBeCloseTo(0.3, 12);
+    expect(region.sourceNote).toBe("20 of the 720 hours had a price of zero or below. A note.");
+  });
+
+  it("explains a month without such an hour, and still gives the year's waste", () => {
+    const region = build(month(() => 0.01));
+    expect([region.totalTWh, region.peakGW, region.annualWasteTWh]).toEqual([0, 0, 2]);
+    expect(region.sourceNote).toBe("No hour of these 30 days had a price of zero or below, so nothing was cut for that reason. A note.");
+  });
+
+  it("claims no output, so it is no share of one", () => {
+    const region = build(month(() => -5));
+    expect(region.generationTotalTWh).toBeUndefined();
+    expect(region.generationBasis).toBeUndefined();
+  });
+
+  it("counts the hours that have a price, and refuses a window with too few", () => {
+    const price = month(() => -5);
+    price.delete(START + 100 * HOUR);
+    expect(build(price).sourceNote).toMatch(/^719 of the 719 hours/);
+    for (let i = 0; i < 100; i++) price.delete(START + i * HOUR);
+    expect(() => build(price)).toThrow("somewhere-wind: 619 hours of data in 30 days, and a 30-day total needs 660");
+  });
+
+  it("is degraded when the prices have stopped", () => {
+    expect(build(month(() => 60)).sourceStatus).toBe("live");
+    expect(build(month(() => 60), new Date("2026-06-04T01:30:00Z")).sourceStatus).toBe("degraded");
   });
 });

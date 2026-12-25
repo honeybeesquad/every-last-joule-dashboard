@@ -51,7 +51,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   bpa:            { tier: "live" },
   "brazil-ne":    { tier: "live" },
   caiso:          { tier: "live" },
-  denmark:        { tier: "live" },
   entsoe:         { tier: "live" },
   ercot:          { tier: "live" },
   "ercot-native": { tier: "live" },
@@ -69,7 +68,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   pjm:            { tier: "live" },
   "south-africa": { tier: "live" },
   spp:            { tier: "live" },
-  turkey:         { tier: "live" },
   uruguay:        { tier: "live" },
   "wa-swis":      { tier: "live" },
   "chile-wind":   { tier: "live" },
@@ -179,7 +177,6 @@ const LIVE_TIER_OVERRIDES: Record<string, "live-domestic-anchored" | "live-neigh
   "italy-north-zone": "live-domestic-anchored",
   "netherlands": "live-domestic-anchored",
   "baltics": "live-domestic-anchored",
-  "switzerland": "live-neighbour-anchored",
 };
 
 function tierInputsFor(loaderId: string, regionId: string): TierInputs | null {

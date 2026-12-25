@@ -12,12 +12,13 @@ function scaleProfileToAnnualTWh(profile: number[], annualTWh: number): number[]
   return profile.map((value) => value * scale);
 }
 
+/** Solar output in the middle of a UTC hour, as a share of its peak: 1 at `peakHourUtc`, 0 at night. */
+export function sunShare(hourUtc: number, peakHourUtc: number): number {
+  return Math.max(0, Math.cos(((hourUtc + 0.5 - peakHourUtc) / 12) * Math.PI)) ** 1.8;
+}
+
 export function solarProfile(peakHourUtc: number, annualTWh: number): number[] {
-  const shape = Array.from({ length: 24 }, (_, hour) => {
-    const center = hour + 0.5;
-    const daylight = Math.cos(((center - peakHourUtc) / 12) * Math.PI);
-    return Math.max(0, daylight) ** 1.8;
-  });
+  const shape = Array.from({ length: 24 }, (_, hour) => sunShare(hour, peakHourUtc));
 
   return scaleProfileToAnnualTWh(shape, annualTWh);
 }

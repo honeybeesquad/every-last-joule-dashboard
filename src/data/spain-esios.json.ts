@@ -17,20 +17,20 @@
  *   in the day: in all of 2026 the final programme (P48, sheet 02) for wind and
  *   for solar ended each month below the level these cuts had left it at.
  *
- * For all renewables, with hydro, the two come to 18.6 TWh in 2025, against
- * 19.7 TWh of "technical curtailment" counted by APPA, the trade body. (Two
- * days of 2025 are missing from the archive.)
+ * For wind and solar panels the two come to 12.52 TWh in 2025. APPA, the trade
+ * body, has 12.50 (chart 8.3 of its study of that year). Two days of 2025 are
+ * missing from the archive.
+ *   https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf
  *
  * Generation is that final programme, the schedule after every cut. From January
  * to May 2026 it had 5% more wind and solar than REE metered:
  *   https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf
  *
- * Not counted: cheap offers that the day-ahead market did not buy. No file
- * lists them, and nobody told those plants to stop. One count has nearly 9 TWh
- * from January to November 2025:
+ * Not here: cheap offers that the day-ahead market did not buy, 7.19 TWh in 2025
+ * by the same study. No file lists them, and nobody told those plants to stop.
+ * europe-low-prices.json.ts estimates them. Until December 2026 these rows were
+ * ENTSO-E generation × 6.7% (wind) and × 3.9% (solar), a rate for such offers:
  *   https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment
- * Until December 2026 these rows were ENTSO-E generation × 6.7% (wind) and ×
- * 3.9% (solar), which are that count's rates for 2024.
  *
  * The islands are separate systems: spanish-islands.json.ts.
  */

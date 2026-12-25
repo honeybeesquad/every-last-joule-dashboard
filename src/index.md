@@ -299,7 +299,8 @@ const regionData = {
   "iso-ne-rest-solar":    feeds.isoNe.solar,
   ...feeds.aemo,
   ...feeds.aemoPerPlant,
-  ...feeds.belgium,
+  ...feeds.belgiumLowPrices,
+  ...feeds.europeLowPrices,
   "germany-50hertz-wind": feeds.germanyCurtailment["germany-50hertz-wind"],
   "germany-50hertz-solar": feeds.germanyCurtailment["germany-50hertz-solar"],
   "germany-amprion-wind": feeds.germanyCurtailment["germany-amprion-wind"],
@@ -315,19 +316,13 @@ const regionData = {
   "finland-wind": feeds.entsoe["finland-wind"],
   "finland-solar": feeds.entsoe["finland-solar"],
   ...feeds.franceNegativePrices,
-  "netherlands-wind": feeds.entsoe["netherlands-wind"],
-  "netherlands-solar": feeds.entsoe["netherlands-solar"],
   // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.
-  ...feeds.denmark,
-  "greece-wind": feeds.entsoe["greece-wind"],
-  "greece-solar": feeds.entsoe["greece-solar"],
+  ...feeds.denmarkOutput,
+  ...feeds.greece,
   "romania-wind": feeds.entsoe["romania-wind"],
   "romania-solar": feeds.entsoe["romania-solar"],
-  "turkey-wind": feeds.turkey.wind,
-  "turkey-solar": feeds.turkey.solar,
-  // Italy split into three ENTSO-E bidding zones. IT-South domain
-  // (10Y1001A1001A86H) returns ENTSO-E error 999 from Terna, so Sicily
-  // (10Y1001A1001A75E) is used as the southern-IT signal in its place.
+  ...feeds.turkeyOutput,
+  // Italy by its seven price zones.
   "italy-north-zone-wind": feeds.entsoe["italy-north-zone-wind"],
   "italy-north-zone-solar": feeds.entsoe["italy-north-zone-solar"],
   "italy-sicily-wind": feeds.entsoe["italy-sicily-wind"],
@@ -346,7 +341,6 @@ const regionData = {
   "sweden-south-wind": feeds.entsoe["sweden-south-wind"],
   "sweden-south-solar": feeds.entsoe["sweden-south-solar"],
   "hungary-wind": feeds.entsoe["hungary-wind"],
-  "hungary-solar": feeds.entsoe["hungary-solar"],
   "czech-republic-wind": feeds.entsoe["czech-republic-wind"],
   "czech-republic-solar": feeds.entsoe["czech-republic-solar"],
   "bulgaria-wind": feeds.entsoe["bulgaria-wind"],
@@ -372,9 +366,6 @@ const regionData = {
   "slovakia-solar": feeds.entsoe["slovakia-solar"],
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
-  // Switzerland — PV-only ENTSO-E feed; understates hydro spill but
-  // captures summer-midday PV oversupply on Swissgrid's corridor.
-  switzerland: feeds.entsoe.switzerland,
   ...feeds.entsoe,
   ...feeds.spainEsios,
   ...feeds.polandCurtailment,

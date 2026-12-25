@@ -97,9 +97,16 @@ describe("isPublishedZero", () => {
   });
 
   it("accepts a published volume that has no part in the window, while the plants generate", () => {
-    const winter = { regionId: "france-wind", generationBasis: "anchor-implied", generationTotalTWh: 4.8 };
+    const winter = { regionId: "france-wind", annualWasteTWh: 1.44, generationTotalTWh: 4.8 };
     expect(isPublishedZero(winter)).toBe(true);
     expect(isPublishedZero({ ...winter, generationTotalTWh: 0 })).toBe(false);
+    expect(isPublishedZero({ ...winter, annualWasteTWh: undefined })).toBe(false);
+  });
+
+  it("asks a row on prices alone, without an output, only that its feed works", () => {
+    const winter = { regionId: "netherlands-solar", annualWasteTWh: 2.77, sourceStatus: "cached" };
+    expect(isPublishedZero(winter)).toBe(true);
+    expect(isPublishedZero({ ...winter, sourceStatus: "degraded" })).toBe(false);
   });
 
   it("has the list of those loaders in the health check too", () => {

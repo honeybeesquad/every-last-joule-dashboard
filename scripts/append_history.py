@@ -72,6 +72,9 @@ except ImportError:
     print("ERROR: pyarrow not installed. Run: pip install pyarrow", file=sys.stderr)
     sys.exit(1)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from region_bands import load_region_fractions  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
@@ -455,7 +458,8 @@ def derive_fallback_uncertainty(
     region_id: str, peak_gw: float
 ) -> tuple[str | None, float | None, float | None]:
     """When a snapshot predates per-loader applyUncertainty wiring, fall back
-    to tier-default bounds derived from the regions.ts manifest.
+    to the bounds of its tier in the regions.ts manifest, or to the row's own
+    fraction where uncertainty.ts gives it one.
 
     live                       → T1a-live-tso (±15% fallback).
     live-domestic-anchored     → T1b-live-domestic-anchored (±50%).
@@ -469,7 +473,7 @@ def derive_fallback_uncertainty(
     tier = REGION_TIER_TO_CONFIDENCE_TIER.get(tier_key)
     if tier is None:
         return None, None, None
-    frac = TIER_DEFAULT_FRACTION[tier]
+    frac = load_region_fractions().get(region_id, TIER_DEFAULT_FRACTION[tier])
     delta = frac * peak_gw
     low = max(0.0, peak_gw - delta)
     high = max(peak_gw, peak_gw + delta)

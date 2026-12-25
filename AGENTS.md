@@ -126,7 +126,7 @@ Primary files:
 - `src/data/nyiso.json.ts`
 - `src/lib/eia-iso.ts`
 - `src/data/peru-output.json.ts`
-- `src/data/turkey.json.ts`
+- `src/data/turkey-output.json.ts`
 - focused tests under `tests/data/`
 
 Investigate these records:

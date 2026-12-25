@@ -175,10 +175,12 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
  * months from 2018 to 2026, and an entry would expire in most of them. Poland
  * is another: PSE can go a winter month without cutting any wind or solar.
  *
- * Or the waste is a published volume spread over that generation
- * (`anchor-implied`), and none of it fell in the window. France's plants stop
- * when the price is negative, and most winter months have no such hour
- * (`src/lib/negative-prices.ts`).
+ * Or the waste is a year's published volume that falls in some of its hours
+ * (`annualWasteTWh`), and none of them was in the window. France's and the
+ * Netherlands' plants stop when the price is low, and most winter months have no
+ * such hour (`src/lib/negative-prices.ts`). If the record gives a generation, that
+ * must be above zero. Dutch solar has none: there the loader marks the reading
+ * `degraded` when the prices are old.
  *
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a reading under its 1 MW floor.
@@ -192,9 +194,12 @@ export function isPublishedZero(record: {
   wasteStatus?: unknown;
   generationBasis?: unknown;
   generationTotalTWh?: unknown;
+  annualWasteTWh?: unknown;
 }): boolean {
   const generates = typeof record.generationTotalTWh === "number" && record.generationTotalTWh > 0;
-  if (record.generationBasis === "anchor-implied") return generates;
+  if (record.annualWasteTWh !== undefined) {
+    return generates || (record.generationTotalTWh === undefined && record.sourceStatus !== "degraded");
+  }
   if (record.wasteStatus !== "measured-zero") return false;
   if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return record.sourceStatus !== "degraded";
   return record.generationBasis === "measured-independent" && generates;

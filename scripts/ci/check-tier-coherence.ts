@@ -70,9 +70,6 @@ const KNOWN_AGGREGATE_IDS = new Set<string>([
   "spp",
   // (nyiso and iso-ne already declared above as pre-split aggregates;
   //  the Phase 3b-v2 batch reuses the same ids so no duplicate needed.)
-  // turkey.json per-fuel aggregate — split via splitRegion in index.md into
-  // turkey-wind + turkey-solar; the aggregate snapshot is not in REGIONS.
-  "turkey",
 ]);
 
 // Legacy T1-live-TSO is an accepted alias of T1a-live-tso for pre-2026-04-25
@@ -142,7 +139,7 @@ for (const f of files) {
   const records: { rid: string; rec: PerRegionRecord }[] = [];
   if (isRecordOfRegions(parsed)) {
     for (const [outerKey, rec] of Object.entries(parsed as Record<string, PerRegionRecord>)) {
-      // Per-fuel snapshots store {wind: {regionId: "turkey-wind", ...}, solar: {...}}.
+      // Per-fuel snapshots store {wind: {regionId: "peru-wind", ...}, solar: {...}}.
       // Use the inner regionId when present; fall back to the outer key for legacy formats.
       const rid = typeof rec.regionId === "string" ? rec.regionId : outerKey;
       records.push({ rid, rec });

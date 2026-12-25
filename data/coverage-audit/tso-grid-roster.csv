@@ -45,12 +45,14 @@ South Australia Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-sa-wind,Existing
 South Australia Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-sa-solar,Existing live waste or Path-B generation×rate.
 Tasmania Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-tas-wind,Existing live waste or Path-B generation×rate.
 Tasmania Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-tas-solar,Existing live waste or Path-B generation×rate.
-Belgium Wind,BEL,wind,live-tso,,legacy-unspecified,belgium-wind,Existing live waste or Path-B generation×rate.
-Belgium Solar,BEL,solar,live-tso,,legacy-unspecified,belgium-solar,Existing live waste or Path-B generation×rate.
+Belgium Wind,BEL,wind,live-tso,belgium-low-prices,legacy-unspecified,belgium-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Belgium Solar,BEL,solar,live-tso,belgium-low-prices,legacy-unspecified,belgium-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Spain Wind,ESP,wind,live-tso,spain-esios,measured,spain-wind,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
 Spain Solar,ESP,solar,live-tso,spain-esios,measured,spain-solar,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
-Portugal Wind,PRT,wind,live-tso,,legacy-unspecified,portugal-wind,Existing live waste or Path-B generation×rate.
-Portugal Solar,PRT,solar,live-tso,,legacy-unspecified,portugal-solar,Existing live waste or Path-B generation×rate.
+Spain Low Prices Wind,ESP,wind,live-tso,europe-low-prices,legacy-unspecified,spain-low-prices-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Spain Low Prices Solar,ESP,solar,live-tso,europe-low-prices,legacy-unspecified,spain-low-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Portugal Wind,PRT,wind,not-collecting,statics,legacy-unspecified,portugal-wind,T2 annual waste anchor. Not hourly TSO collection.
+Portugal Solar,PRT,solar,not-collecting,statics,legacy-unspecified,portugal-solar,T2 annual waste anchor. Not hourly TSO collection.
 50Hertz Wind,DEU,wind,live-tso,,legacy-unspecified,germany-50hertz-wind,Existing live waste or Path-B generation×rate.
 50Hertz Solar,DEU,solar,live-tso,,legacy-unspecified,germany-50hertz-solar,Existing live waste or Path-B generation×rate.
 Amprion Wind,DEU,wind,live-tso,,legacy-unspecified,germany-amprion-wind,Existing live waste or Path-B generation×rate.
@@ -61,26 +63,27 @@ TransnetBW Wind,DEU,wind,live-tso,,legacy-unspecified,germany-transnetbw-wind,Ex
 TransnetBW Solar,DEU,solar,live-tso,,legacy-unspecified,germany-transnetbw-solar,Existing live waste or Path-B generation×rate.
 Germany Distribution Grids Wind,DEU,wind,live-tso,,legacy-unspecified,germany-distribution-wind,Existing live waste or Path-B generation×rate.
 Germany Distribution Grids Solar,DEU,solar,live-tso,,legacy-unspecified,germany-distribution-solar,Existing live waste or Path-B generation×rate.
-Germany Negative Prices Wind,DEU,wind,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-wind,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
-Germany Negative Prices Solar,DEU,solar,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-solar,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
+Germany Negative Prices Wind,DEU,wind,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Germany Negative Prices Solar,DEU,solar,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Finland Wind,FIN,wind,live-tso,,legacy-unspecified,finland-wind,Existing live waste or Path-B generation×rate.
 Finland Solar,FIN,solar,live-tso,,legacy-unspecified,finland-solar,Existing live waste or Path-B generation×rate.
-France Wind,FRA,wind,live-tso,france-negative-prices,legacy-unspecified,france-wind,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
-France Solar,FRA,solar,live-tso,france-negative-prices,legacy-unspecified,france-solar,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
-Netherlands Wind,NLD,wind,live-tso,,legacy-unspecified,netherlands-wind,Existing live waste or Path-B generation×rate.
-Netherlands Solar,NLD,solar,live-tso,,legacy-unspecified,netherlands-solar,Existing live waste or Path-B generation×rate.
-Denmark DK1 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-west-wind,Existing live waste or Path-B generation×rate.
-Denmark DK1 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-west-solar,Existing live waste or Path-B generation×rate.
-Denmark DK2 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-east-wind,Existing live waste or Path-B generation×rate.
-Denmark DK2 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-east-solar,Existing live waste or Path-B generation×rate.
+Finland Low Prices Wind,FIN,wind,live-tso,europe-low-prices,legacy-unspecified,finland-low-prices-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+France Wind,FRA,wind,live-tso,france-negative-prices,legacy-unspecified,france-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+France Solar,FRA,solar,live-tso,france-negative-prices,legacy-unspecified,france-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Netherlands Wind,NLD,wind,live-tso,europe-low-prices,legacy-unspecified,netherlands-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Netherlands Solar,NLD,solar,live-tso,europe-low-prices,legacy-unspecified,netherlands-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Denmark DK1 Wind,DNK,wind,live-tso,denmark-output,unpublished,denmark-west-wind,TSO generation collected; waste unpublished.
+Denmark DK1 Solar,DNK,solar,live-tso,denmark-output,unpublished,denmark-west-solar,TSO generation collected; waste unpublished.
+Denmark DK2 Wind,DNK,wind,live-tso,denmark-output,unpublished,denmark-east-wind,TSO generation collected; waste unpublished.
+Denmark DK2 Solar,DNK,solar,live-tso,denmark-output,unpublished,denmark-east-solar,TSO generation collected; waste unpublished.
 Poland Wind,POL,wind,live-tso,poland-curtailment,measured,poland-wind,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Poland Solar,POL,solar,live-tso,poland-curtailment,measured,poland-solar,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
-Greece Wind,GRC,wind,live-tso,,legacy-unspecified,greece-wind,Existing live waste or Path-B generation×rate.
-Greece Solar,GRC,solar,live-tso,,legacy-unspecified,greece-solar,Existing live waste or Path-B generation×rate.
+Greece Wind,GRC,wind,not-collecting,greece,legacy-unspecified,greece-wind,A named report has the volume; it is typed in. No feed.
+Greece Solar,GRC,solar,not-collecting,greece,legacy-unspecified,greece-solar,A named report has the volume; it is typed in. No feed.
 Romania Wind,ROU,wind,live-tso,,legacy-unspecified,romania-wind,Existing live waste or Path-B generation×rate.
 Romania Solar,ROU,solar,live-tso,,legacy-unspecified,romania-solar,Existing live waste or Path-B generation×rate.
-Turkey (wind),TUR,wind,live-tso,,legacy-unspecified,turkey-wind,Existing live waste or Path-B generation×rate.
-Turkey (solar),TUR,solar,live-tso,,legacy-unspecified,turkey-solar,Existing live waste or Path-B generation×rate.
+Turkey (wind),TUR,wind,live-tso,turkey-output,unpublished,turkey-wind,TSO generation collected; waste unpublished.
+Turkey (solar),TUR,solar,live-tso,turkey-output,unpublished,turkey-solar,TSO generation collected; waste unpublished.
 Italy North Wind,ITA,wind,live-tso,,legacy-unspecified,italy-north-zone-wind,Existing live waste or Path-B generation×rate.
 Italy North Solar,ITA,solar,live-tso,,legacy-unspecified,italy-north-zone-solar,Existing live waste or Path-B generation×rate.
 Italy Hydro,ITA,hydro,not-collecting,statics,legacy-unspecified,italy-hydro,A named report has the volume; it is typed in. No feed.
@@ -96,40 +99,40 @@ Italy South Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sud-wind,Existing l
 Italy South Solar,ITA,solar,live-tso,,legacy-unspecified,italy-sud-solar,Existing live waste or Path-B generation×rate.
 Italy Calabria Wind,ITA,wind,live-tso,,legacy-unspecified,italy-calabria-wind,Existing live waste or Path-B generation×rate.
 Italy Calabria Solar,ITA,solar,live-tso,,legacy-unspecified,italy-calabria-solar,Existing live waste or Path-B generation×rate.
-Sweden North,SWE,wind,live-tso,,legacy-unspecified,sweden-north,Existing live waste or Path-B generation×rate.
+Sweden SE3 Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-north,Existing live waste or Path-B generation×rate.
 Sweden South Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-south-wind,Existing live waste or Path-B generation×rate.
 Sweden South Solar,SWE,solar,live-tso,,legacy-unspecified,sweden-south-solar,Existing live waste or Path-B generation×rate.
 Ukraine,UKR,solar,no-public-series,tso-grid-markers,unpublished,ukraine,Grid present; no public ops series wired.
 Ukraine Wind,UKR,wind,no-public-series,tso-grid-markers,unpublished,ukraine-wind,Grid present; no public ops series wired.
-Hungary Wind,HUN,wind,live-tso,,legacy-unspecified,hungary-wind,Existing live waste or Path-B generation×rate.
-Hungary Solar,HUN,solar,live-tso,,legacy-unspecified,hungary-solar,Existing live waste or Path-B generation×rate.
-Czech Republic Wind,CZE,wind,live-tso,,legacy-unspecified,czech-republic-wind,Existing live waste or Path-B generation×rate.
-Czech Republic Solar,CZE,solar,live-tso,,legacy-unspecified,czech-republic-solar,Existing live waste or Path-B generation×rate.
-Bulgaria Wind,BGR,wind,live-tso,,legacy-unspecified,bulgaria-wind,Existing live waste or Path-B generation×rate.
-Bulgaria Solar,BGR,solar,live-tso,,legacy-unspecified,bulgaria-solar,Existing live waste or Path-B generation×rate.
-Serbia Wind,SRB,wind,live-tso,,legacy-unspecified,serbia-wind,Existing live waste or Path-B generation×rate.
+Hungary Wind,HUN,wind,live-tso,entsoe,unpublished,hungary-wind,ENTSO-E A75 generation; waste unpublished.
+Hungary Solar,HUN,solar,live-tso,europe-low-prices,legacy-unspecified,hungary-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Czech Republic Wind,CZE,wind,live-tso,entsoe,unpublished,czech-republic-wind,ENTSO-E A75 generation; waste unpublished.
+Czech Republic Solar,CZE,solar,live-tso,entsoe,unpublished,czech-republic-solar,ENTSO-E A75 generation; waste unpublished.
+Bulgaria Wind,BGR,wind,live-tso,entsoe,unpublished,bulgaria-wind,ENTSO-E A75 generation; waste unpublished.
+Bulgaria Solar,BGR,solar,live-tso,entsoe,unpublished,bulgaria-solar,ENTSO-E A75 generation; waste unpublished.
+Serbia Wind,SRB,wind,live-tso,entsoe,unpublished,serbia-wind,ENTSO-E A75 generation; waste unpublished.
 Serbia Solar,SRB,solar,no-public-series,tso-grid-markers,unpublished,serbia-solar,Grid present; no public ops series wired.
 Bosnia & Herzegovina,BIH,hydro,live-tso,entsoe,unpublished,bosnia-and-herzegovina,ENTSO-E A75 generation; waste unpublished.
-North Macedonia Wind,MKD,wind,live-tso,,legacy-unspecified,north-macedonia-wind,Existing live waste or Path-B generation×rate.
+North Macedonia Wind,MKD,wind,live-tso,entsoe,unpublished,north-macedonia-wind,ENTSO-E A75 generation; waste unpublished.
 North Macedonia Solar,MKD,solar,no-public-series,tso-grid-markers,unpublished,north-macedonia-solar,Grid present; no public ops series wired.
 Montenegro,MNE,hydro,live-tso,entsoe,unpublished,montenegro,ENTSO-E A75 generation; waste unpublished.
 Croatia Wind,HRV,wind,live-tso,,legacy-unspecified,croatia-wind,Existing live waste or Path-B generation×rate.
 Croatia Solar,HRV,solar,live-tso,,legacy-unspecified,croatia-solar,Existing live waste or Path-B generation×rate.
-Slovenia Wind,SVN,wind,live-tso,,legacy-unspecified,slovenia-wind,Existing live waste or Path-B generation×rate.
-Slovenia Solar,SVN,solar,live-tso,,legacy-unspecified,slovenia-solar,Existing live waste or Path-B generation×rate.
-Slovakia Wind,SVK,wind,live-tso,,legacy-unspecified,slovakia-wind,Existing live waste or Path-B generation×rate.
-Slovakia Solar,SVK,solar,live-tso,,legacy-unspecified,slovakia-solar,Existing live waste or Path-B generation×rate.
+Slovenia Wind,SVN,wind,live-tso,entsoe,unpublished,slovenia-wind,ENTSO-E A75 generation; waste unpublished.
+Slovenia Solar,SVN,solar,live-tso,entsoe,unpublished,slovenia-solar,ENTSO-E A75 generation; waste unpublished.
+Slovakia Wind,SVK,wind,live-tso,entsoe,unpublished,slovakia-wind,ENTSO-E A75 generation; waste unpublished.
+Slovakia Solar,SVK,solar,live-tso,entsoe,unpublished,slovakia-solar,ENTSO-E A75 generation; waste unpublished.
 Lithuania Wind,LTU,wind,live-tso,entsoe,unpublished,lithuania-wind,ENTSO-E A75 generation; waste unpublished.
 Lithuania Solar,LTU,solar,live-tso,entsoe,unpublished,lithuania-solar,ENTSO-E A75 generation; waste unpublished.
 Latvia Wind,LVA,wind,live-tso,entsoe,unpublished,latvia-wind,ENTSO-E A75 generation; waste unpublished.
 Latvia Solar,LVA,solar,live-tso,entsoe,unpublished,latvia-solar,ENTSO-E A75 generation; waste unpublished.
-Estonia Wind,EST,wind,live-tso,,legacy-unspecified,estonia-wind,Existing live waste or Path-B generation×rate.
-Estonia Solar,EST,solar,live-tso,,legacy-unspecified,estonia-solar,Existing live waste or Path-B generation×rate.
-Luxembourg Wind,LUX,wind,live-tso,,legacy-unspecified,luxembourg-wind,Existing live waste or Path-B generation×rate.
-Luxembourg Solar,LUX,solar,live-tso,,legacy-unspecified,luxembourg-solar,Existing live waste or Path-B generation×rate.
+Estonia Wind,EST,wind,live-tso,entsoe,unpublished,estonia-wind,ENTSO-E A75 generation; waste unpublished.
+Estonia Solar,EST,solar,live-tso,entsoe,unpublished,estonia-solar,ENTSO-E A75 generation; waste unpublished.
+Luxembourg Wind,LUX,wind,live-tso,entsoe,unpublished,luxembourg-wind,ENTSO-E A75 generation; waste unpublished.
+Luxembourg Solar,LUX,solar,live-tso,entsoe,unpublished,luxembourg-solar,ENTSO-E A75 generation; waste unpublished.
 Malta,MLT,solar,live-tso,entsoe,unpublished,malta,ENTSO-E A75 generation; waste unpublished.
-Moldova Wind,MDA,wind,live-tso,,legacy-unspecified,moldova-wind,Existing live waste or Path-B generation×rate.
-Moldova Solar,MDA,solar,live-tso,,legacy-unspecified,moldova-solar,Existing live waste or Path-B generation×rate.
+Moldova Wind,MDA,wind,live-tso,entsoe,unpublished,moldova-wind,ENTSO-E A75 generation; waste unpublished.
+Moldova Solar,MDA,solar,live-tso,entsoe,unpublished,moldova-solar,ENTSO-E A75 generation; waste unpublished.
 GB Scotland Wind,GBR,wind,live-tso,gb-wind,measured,gb-scotland-wind,"NESO Wind BOA Volumes, per wind farm and half hour."
 GB Scotland Solar,GBR,solar,live-tso,gb-solar,unpublished,gb-scotland-solar,TSO generation collected; waste unpublished.
 GB England+Wales Wind,GBR,wind,live-tso,gb-wind,measured,gb-england-wales-wind,"NESO Wind BOA Volumes, per wind farm and half hour."
@@ -170,7 +173,7 @@ Norway NO3 Wind (Trondheim),NOR,wind,live-tso,,legacy-unspecified,norway-no3-win
 Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,,legacy-unspecified,norway-no4-hydro,Existing live waste or Path-B generation×rate.
 Norway NO4 Wind (Tromsø),NOR,wind,live-tso,,legacy-unspecified,norway-no4-wind,Existing live waste or Path-B generation×rate.
 Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Country/T3 stub — Ember/IRENA is not TSO collection.
-Switzerland,CHE,solar,live-tso,,legacy-unspecified,switzerland,Existing live waste or Path-B generation×rate.
+Switzerland,CHE,solar,live-tso,europe-low-prices,legacy-unspecified,switzerland,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Ontario Wind,CAN,wind,live-tso,,legacy-unspecified,ontario-wind,Existing live waste or Path-B generation×rate.
 Ontario Solar,CAN,solar,live-tso,,legacy-unspecified,ontario-solar,Existing live waste or Path-B generation×rate.
 Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,A named report has the volume; it is typed in. No feed.
@@ -444,8 +447,8 @@ Duke Energy Florida Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpc-wind,EIA-
 Duke Energy Florida Solar,USA,solar,live-tso,eia-vre-bas,unpublished,fpc-solar,EIA-930 generation; BA publishes no curtailment rate.
 Tampa Electric Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tec-wind,EIA-930 generation; BA publishes no curtailment rate.
 Tampa Electric Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tec-solar,EIA-930 generation; BA publishes no curtailment rate.
-Austria Wind,AUT,wind,live-tso,entsoe,unpublished,austria-wind,ENTSO-E A75 generation; waste unpublished.
-Austria Solar,AUT,solar,live-tso,entsoe,unpublished,austria-solar,ENTSO-E A75 generation; waste unpublished.
+Austria Wind,AUT,wind,live-tso,,legacy-unspecified,austria-wind,Existing live waste or Path-B generation×rate.
+Austria Solar,AUT,solar,live-tso,,legacy-unspecified,austria-solar,Existing live waste or Path-B generation×rate.
 Russia (Murmansk),RUS,wind,no-public-series,tso-grid-markers,unpublished,russia-murmansk-wind,Grid present; no public ops series wired.
 TVA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tva-wind,EIA-930 generation; BA publishes no curtailment rate.
 TVA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tva-solar,EIA-930 generation; BA publishes no curtailment rate.

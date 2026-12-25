@@ -1,6 +1,6 @@
 # Validation — Italy Centre-South Wind (`italy-csud-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,41 +8,67 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** ITA
 - **Tier:** live-domestic-anchored
 - **Kind:** wind
-- **Source:** ENTSO-E Terna CSUD zone wind
-- **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** ENTSO-E wind output × 6.3%: the regulator ARERA counts 272 GWh of the Centre-South's wind as cut in 2025
+- **Source URL:** [https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf](https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf)
+- **Loader:** [`entsoe.json.ts`](../../src/data/entsoe.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Output:** the wind output of the zone that Terna reports to ENTSO-E (B19): 550 GWh in the 30 days to 24 December 2026.
+- **Share cut:** 6.3%. The regulator ARERA counts 272 GWh of this zone's wind as cut in 2025, of about 4,317 GWh that it made.
+- **Why T1b:** the output is live, and the share comes from the regulator's volume for a year, not from a feed of the grid operator.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "Italy's wind and solar — the regulator's yearly volumes"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** ARERA, 2025: 272 GWh in this zone
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** Italy as a whole: 640 GWh of wind cut in 2025
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | ARERA counts output that Terna told plants not to make, not deviations from a plan |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volumes are energy, in GWh |
+| 3 | Instruction percentage without a generation denominator | no | The share is the volume over the zone's output of the same year |
+| 4 | Blank or dash treated as zero | no | A missing hour is left out of the average |
+| 5 | Modelled fallback labelled as verified measurement | no | If a feed fails, the last good copy is served as cached or degraded; there is no modelled fallback |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-_New zone (granularity survey 2026-06-10). Completes Italy's 7-zone partition (was 3 of 7 modelled). ENTSO-E A75 live-probed 2026-06-17 (both B16/B19 non-empty). ±50% T1b envelope pending Terna per-zone confirmation._
+<!-- BEGIN MANUAL -->
+The volumes are in ARERA's [report 301/2026](https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf), pp. 17 to 19: output on the high-voltage grids that the grid operator Terna cut in 2025, about 640 GWh of wind, 83% of it in the Centre-South and the South. It was [347.5 GWh in 2024 and 300.7 in 2023](https://www.arera.it/fileadmin/allegati/docs/25/344-2025-I-efr.pdf).
+
+What the zones made is from [Terna's figures by region for 2023](https://www.regione.vda.it/statistica/pubblicazioni/annuari/annuario2025/SITE/12/13.PDF), scaled to the country's output in 2025. On the [sales of 2025 on the day-ahead market](https://www.mercatoelettrico.org/Portals/0/Documents/Newsletter/20260116Newsletter.pdf), of which the zone had 19% of the wind, the share would be 6.7%.
+
+Until 2026-12-25 the rate was 0.6%, from our own split of a national volume. It gave 3.3 GWh in the 30 days to 24 December 2026. The new one gives 35 GWh.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-- The calibration rate is a zone-share of the Terna national anchor, not a Terna per-zone published figure — hence T1b, not T1a. Terna's download center would upgrade this.
+<!-- BEGIN MANUAL -->
+- The report has the year only, so the share is the same all year. Real cuts come when there is too much power for the lines or the country. So no hour, day or month of this row is measured.
+- 2026 will be higher. For the spring alone the report has 224 GWh of wind that was cut on holidays and weekends because there was too much power. That figure is provisional.
+- Plants on the medium-voltage grids lost another 52 GWh in 2025. The report gives neither their fuel nor their zone, so no row has them.
+- ENTSO-E leaves some builds without an answer. Then the row keeps the output of an earlier build and is marked as cached or degraded.
+<!-- END MANUAL -->
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
-- Backfill archive: `data/historical/backfill/*_italy-csud-wind_*.parquet` (0 years)
+- Loader source: [`entsoe.json.ts`](../../src/data/entsoe.json.ts)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
 - Known limitations index: [`docs/known-limitations.md`](../known-limitations.md)
