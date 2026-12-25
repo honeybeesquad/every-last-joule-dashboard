@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # bangalore-nldc-push.sh — cron on the Bangalore droplet (elj-india-relay).
 # Fetches Grid-India NLDC REMC daily VRE PDFs from an Indian IP, parses MU,
-# and pushes CSVs to every-last-joule-data-relay.
+# and pushes CSVs to every-last-joule-data-relay, with the text of each report.
 #
-# Install:  /opt/elj-india-relay/push.sh
+# Install:  /opt/elj-india-relay/push.sh (docs/ops/bangalore-nldc-relay.md)
 # Crontab:  0 2 * * *  /opt/elj-india-relay/push.sh >> /opt/elj-india-relay/push.log 2>&1
 #
 # The Grid-India CDN TLS-resets from NZ/GitHub/Vercel. This host is BLR1.
@@ -57,14 +57,35 @@ git pull --ff-only origin main
 cp "$GJ_CSV" "$REPO_DIR/india-gujarat-nldc-curtailed-daily.csv"
 cp "$LONG_CSV" "$REPO_DIR/india-nldc-remc-vre-daily.csv"
 
-git add india-gujarat-nldc-curtailed-daily.csv india-nldc-remc-vre-daily.csv
+# The text of every report, one gzip file each. The parser here reads only the
+# first table. With the text in the relay repo, the others can be read elsewhere,
+# and a change to the parser needs no change on this host.
+TEXT_DIR="$REPO_DIR/india-nldc-remc-text"
+mkdir -p "$TEXT_DIR"
+TMP_TEXT="$(mktemp)"
+trap 'rm -f "$TMP_TEXT"' EXIT
+NEW_TEXTS=0
+for pdf in "$PDF_DIR"/*.pdf; do
+  [[ -e "$pdf" ]] || continue
+  text="$TEXT_DIR/$(basename "$pdf" .pdf).txt.gz"
+  [[ -s "$text" ]] && continue
+  if pdftotext -layout "$pdf" "$TMP_TEXT" 2>/dev/null && [[ -s "$TMP_TEXT" ]]; then
+    gzip -9nc "$TMP_TEXT" > "$text"
+    NEW_TEXTS=$((NEW_TEXTS + 1))
+  else
+    echo "$LOG_TAG WARN: no text in $(basename "$pdf")" >&2
+  fi
+done
+echo "$LOG_TAG $NEW_TEXTS new report texts"
+
+git add india-gujarat-nldc-curtailed-daily.csv india-nldc-remc-vre-daily.csv india-nldc-remc-text
 if git diff --cached --quiet; then
   echo "$LOG_TAG relay repo already up to date"
 else
   ROWS=$(wc -l < "$REPO_DIR/india-gujarat-nldc-curtailed-daily.csv" | tr -d ' ')
   git config user.name "Bangalore NLDC cron"
   git config user.email "bot@everylastjoule.com"
-  git commit -m "data(india-nldc): daily REMC VRE push ($ROWS Gujarat rows)"
+  git commit -q -m "data(india-nldc): daily REMC VRE push ($ROWS Gujarat rows, $NEW_TEXTS new report texts)"
   git push origin main
   echo "$LOG_TAG pushed to relay repo ($ROWS Gujarat rows)"
 fi
