@@ -95,11 +95,11 @@ if (failedFiles.length > DATA_LOADERS.length / 10) {
 // whole G1 globe. Every figure below is filled by renderPanels() from the same
 // helpers as before; the markup adds none of its own.
 const COUNTRY_COUNT = new Set(REGIONS.map((region) => region.country)).size;
+// The grid markers have no waste figure, so they are not among the estimated.
 const TIER_COUNTS = REGIONS.reduce((counts, region) => {
-  const bucket = qualityBucket(region, null);
-  counts[bucket] = (counts[bucket] ?? 0) + 1;
+  counts[region.id in (feeds.tsoGridMarkers ?? {}) ? "none" : qualityBucket(region, null)] += 1;
   return counts;
-}, { measured: 0, anchored: 0, estimated: 0 });
+}, { measured: 0, anchored: 0, estimated: 0, none: 0 });
 const esc = (value) =>
   String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Without its version file the dataset's links go to the concept DOI, which
@@ -234,6 +234,7 @@ document.getElementById("app-root").innerHTML = `
               <div><dt>Measured</dt><dd>${TIER_COUNTS.measured}</dd></div>
               <div><dt>Anchored</dt><dd>${TIER_COUNTS.anchored}</dd></div>
               <div><dt>Estimated</dt><dd>${TIER_COUNTS.estimated}</dd></div>
+              <div><dt>No waste figure</dt><dd>${TIER_COUNTS.none}</dd></div>
               ${DATASET.version ? `<div><dt>Latest release</dt><dd>v${esc(DATASET.version)}</dd></div>` : ""}
             </dl>
           </div>

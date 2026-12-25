@@ -1,7 +1,7 @@
 import { REGIONS } from "./regions.js";
 import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
-import { TSO_GRID_MARKERS } from "./tso-grid-markers.js";
+import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
 
 export type CollectStatus =
   | "live-tso"
@@ -24,7 +24,6 @@ export interface TsoGridRosterRow {
 const EIA_VRE_IDS = new Set(
   EIA_VRE_BA_CONFIGS.flatMap((c) => [`${c.regionId}-wind`, `${c.regionId}-solar`]),
 );
-const MARKER_IDS = new Set(TSO_GRID_MARKERS.map((m) => m.id));
 
 const ENTSO_UNPUBLISHED = new Set([
   "malta",
@@ -66,8 +65,10 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   "hawaii-island": "statics",
   "hawaii-maui": "statics",
   "hawaii-oahu": "statics",
+  "argentina-hydro": "statics",
   "italy-hydro": "statics",
   "kenya-wind": "statics",
+  "uruguay-hydro": "statics",
   zimbabwe: "statics",
 };
 
@@ -164,7 +165,10 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   if (ENTSO_UNPUBLISHED.has(id)) {
     return { collectStatus: "live-tso", loaderKey: "entsoe", wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
   }
-  if (MARKER_IDS.has(id)) {
+  if (FLEET_MARKER_IDS.has(id)) {
+    return { collectStatus: "not-collecting", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", notes: "A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read." };
+  }
+  if (TSO_GRID_MARKER_IDS.has(id)) {
     return { collectStatus: "no-public-series", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", notes: "Grid present; no public ops series wired." };
   }
   if (RELAY_TSO.has(id)) {

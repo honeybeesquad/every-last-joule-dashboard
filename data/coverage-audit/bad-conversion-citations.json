@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 577,
+  "totalValidationDocs": 663,
   "docsCitingBadConversionCheck": 24,
-  "docsNotCiting": 553,
-  "pctCited": 4.16,
+  "docsNotCiting": 639,
+  "pctCited": 3.62,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -125,6 +125,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "albania-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "albania.md",
       "cited": false,
       "matchedPatterns": []
@@ -157,6 +162,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "angola-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "angola.md",
       "cited": false,
       "matchedPatterns": []
@@ -167,7 +177,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "argentina-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "argentina-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "argentina.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "armenia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -187,6 +212,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "australia-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "austria-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "austria-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -198,6 +233,11 @@
     },
     {
       "file": "austria.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "azerbaijan-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -283,6 +323,11 @@
     },
     {
       "file": "bhutan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bolivia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -554,6 +599,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "bulgaria-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "bulgaria-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -585,6 +635,11 @@
     },
     {
       "file": "caiso-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "cambodia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -839,6 +894,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "congo-drc-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "congo-drc.md",
       "cited": false,
       "matchedPatterns": []
@@ -854,7 +914,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "costa-rica-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "costa-rica-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "costa-rica.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "cote-divoire-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -884,6 +959,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "croatia-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "croatia-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -904,6 +984,11 @@
       "matchedPatterns": [
         "bad[\\s-]conversions?\\s+check"
       ]
+    },
+    {
+      "file": "czech-republic-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
     },
     {
       "file": "czech-republic-solar.md",
@@ -946,6 +1031,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "dominican-republic-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "dominican-republic-wind.md",
       "cited": false,
       "matchedPatterns": []
@@ -976,7 +1066,27 @@
       "matchedPatterns": []
     },
     {
+      "file": "egypt-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "egypt-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "egypt.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "el-salvador-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "el-salvador-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1051,6 +1161,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "finland-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "finland-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1082,6 +1197,11 @@
     },
     {
       "file": "fpl-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "france-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1185,6 +1305,11 @@
       ]
     },
     {
+      "file": "germany-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "germany-tennet-de-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1205,7 +1330,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "ghana-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "ghana.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "greece-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1250,6 +1385,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "guatemala-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "guatemala-siepac.md",
       "cited": false,
       "matchedPatterns": []
@@ -1290,6 +1430,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "honduras-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "honduras.md",
       "cited": false,
       "matchedPatterns": []
@@ -1311,6 +1456,11 @@
     },
     {
       "file": "hungary-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "iceland-geo.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1370,6 +1520,11 @@
     },
     {
       "file": "india-himachal-pradesh.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "india-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1457,6 +1612,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "indonesia-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "indonesia-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "indonesia.md",
       "cited": false,
       "matchedPatterns": []
@@ -1482,7 +1647,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "iran-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "iran-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "iran.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "iraq-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1557,6 +1737,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "italy-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "italy-hydro.md",
       "cited": false,
       "matchedPatterns": []
@@ -1622,6 +1807,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "japan-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "japan-hokkaido-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1633,6 +1823,11 @@
     },
     {
       "file": "japan-hokuriku.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "japan-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1682,6 +1877,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "jordan-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "jordan.md",
       "cited": false,
       "matchedPatterns": []
@@ -1692,7 +1892,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "kazakhstan-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "kazakhstan-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "kazakhstan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "kenya-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1737,7 +1952,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "laos-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "laos.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "latvia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1897,6 +2122,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "mexico-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "mexico-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "mexico-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1967,7 +2202,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "myanmar-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "myanmar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "namibia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2052,6 +2297,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "nigeria-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "nigeria.md",
       "cited": false,
       "matchedPatterns": []
@@ -2067,7 +2317,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "north-korea-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "north-korea.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "north-macedonia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2222,6 +2482,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "pakistan-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "pakistan-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2238,6 +2503,11 @@
     },
     {
       "file": "palestine.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "panama-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2274,6 +2544,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "philippines-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "philippines-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "philippines-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2304,12 +2584,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "poland-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "poland-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
       "file": "poland-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "portugal-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2379,6 +2669,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "romania-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "romania-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2395,6 +2690,11 @@
     },
     {
       "file": "russia-murmansk-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "russia-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2429,6 +2729,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "saudi-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "sceg-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2440,6 +2745,11 @@
     },
     {
       "file": "senegal.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "serbia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2484,12 +2794,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "slovakia-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "slovakia-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
       "file": "slovakia-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "slovenia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2559,6 +2879,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "south-africa-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "south-africa-solar.md",
       "cited": true,
       "matchedPatterns": [
@@ -2573,6 +2898,11 @@
       ]
     },
     {
+      "file": "south-korea-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "south-korea-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2584,6 +2914,11 @@
     },
     {
       "file": "south-sudan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "spain-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2604,6 +2939,11 @@
     },
     {
       "file": "spp-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "sri-lanka-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2638,7 +2978,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "sudan-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "sudan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "sweden-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2678,6 +3028,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "switzerland-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "switzerland.md",
       "cited": false,
       "matchedPatterns": []
@@ -2694,6 +3049,11 @@
     },
     {
       "file": "syria.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "taiwan-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2733,6 +3093,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "thailand-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "thailand-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "thailand.md",
       "cited": false,
       "matchedPatterns": []
@@ -2759,6 +3129,16 @@
     },
     {
       "file": "tunisia.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "turkey-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "turkey-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2808,6 +3188,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "uk-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "ukraine-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "ukraine-wind.md",
       "cited": false,
       "matchedPatterns": []
@@ -2818,12 +3208,37 @@
       "matchedPatterns": []
     },
     {
+      "file": "uruguay-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "uruguay.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
+      "file": "us-geo.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "us-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "us-virgin-islands.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "uzbekistan-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "uzbekistan-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2838,7 +3253,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "venezuela-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "venezuela.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "vietnam-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "vietnam-wind.md",
       "cited": false,
       "matchedPatterns": []
     },

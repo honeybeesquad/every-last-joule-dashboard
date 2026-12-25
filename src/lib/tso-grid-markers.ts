@@ -4,38 +4,45 @@
  * under plain Node, can import it as well as src/data/tso-grid-markers.json.ts
  * and the TSO-grid roster.
  */
+import type { AnnualGeneration } from "./types.js";
 import type { TierInputs } from "./uncertainty.js";
 
 type ProfileKind = NonNullable<TierInputs["profileKind"]>;
+
+export interface TsoGridMarker {
+  id: string;
+  note: string;
+  profileKind: ProfileKind;
+  /** Only a part of its country's fleet, so the country's yearly output is not shown on it. */
+  partOfCountry?: true;
+  /** Its country's yearly output, where data/national-generation.json has no recent figure. */
+  annualGeneration?: AnnualGeneration;
+}
 
 /**
  * Control areas with no public operational series (or a human-gated portal).
  * Visible as unpublished grid markers; not TSO-collected generation.
  */
-export const TSO_GRID_MARKERS: ReadonlyArray<{
-  id: string;
-  note: string;
-  profileKind: ProfileKind;
-}> = [
-  { id: "kauai", note: "KIUC Kauai: annual PDF only; no hourly TSO series. Grid present, ops unpublished.", profileKind: "solar" },
-  { id: "alaska-railbelt", note: "Alaska Railbelt (Chugach/MEA/GVEA/HEA): no public hourly series. Grid present, ops unpublished.", profileKind: "mixed" },
+const GRIDS: readonly TsoGridMarker[] = [
+  { id: "kauai", note: "KIUC Kauai: annual PDF only; no hourly TSO series. Grid present, ops unpublished.", profileKind: "solar", partOfCountry: true },
+  { id: "alaska-railbelt", note: "Alaska Railbelt (Chugach/MEA/GVEA/HEA): no public hourly series. Grid present, ops unpublished.", profileKind: "mixed", partOfCountry: true },
   { id: "guam", note: "GPA Guam: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
   { id: "us-virgin-islands", note: "USVI WAPA: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
   { id: "american-samoa", note: "ASPA: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
   { id: "northern-mariana-islands", note: "CNMI CUC: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
-  { id: "saskatchewan", note: "No curtailment series collected; grid present, waste unpublished. SaskPower publishes one generation-by-fuel snapshot a day, not a series. The former ~0.15 TWh/yr wind-curtailment shape served here had no source: its loader never read SaskPower, and the SaskPower Annual Report 2024 ~0.2 TWh anchor in the validation file has no URL and was inferred, so it was dropped on 2026-11-18.", profileKind: "wind" },
-  { id: "new-brunswick", note: "NB Power: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "mixed" },
-  { id: "nova-scotia", note: "NS Power: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "wind" },
-  { id: "prince-edward-island", note: "Maritime Electric: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "wind" },
-  { id: "newfoundland-labrador", note: "NL Hydro: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "hydro-seasonal" },
-  { id: "northwest-territories", note: "NTPC: isolated diesel/hydro. Grid present, VRE waste unpublished.", profileKind: "hydro-seasonal" },
-  { id: "nunavut", note: "Qulliq Energy: isolated diesel. Grid present, VRE waste unpublished.", profileKind: "mixed" },
+  { id: "saskatchewan", note: "No curtailment series collected; grid present, waste unpublished. SaskPower publishes one generation-by-fuel snapshot a day, not a series. The former ~0.15 TWh/yr wind-curtailment shape served here had no source: its loader never read SaskPower, and the SaskPower Annual Report 2024 ~0.2 TWh anchor in the validation file has no URL and was inferred, so it was dropped on 2026-11-18.", profileKind: "wind", partOfCountry: true },
+  { id: "new-brunswick", note: "NB Power: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "mixed", partOfCountry: true },
+  { id: "nova-scotia", note: "NS Power: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "wind", partOfCountry: true },
+  { id: "prince-edward-island", note: "Maritime Electric: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "wind", partOfCountry: true },
+  { id: "newfoundland-labrador", note: "NL Hydro: no hourly TSO series wired. Grid present, ops unpublished.", profileKind: "hydro-seasonal", partOfCountry: true },
+  { id: "northwest-territories", note: "NTPC: isolated diesel/hydro. Grid present, VRE waste unpublished.", profileKind: "hydro-seasonal", partOfCountry: true },
+  { id: "nunavut", note: "Qulliq Energy: isolated diesel. Grid present, VRE waste unpublished.", profileKind: "mixed", partOfCountry: true },
   { id: "greenland", note: "Nukissiorfiit: isolated hydro/diesel. Grid present, ops unpublished.", profileKind: "hydro-seasonal" },
-  { id: "hong-kong-clp", note: "CLP Hong Kong: Cloudflare/no hourly. Grid present, waste unpublished.", profileKind: "solar" },
-  { id: "hong-kong-hke", note: "HK Electric: Cloudflare/no hourly. Grid present, waste unpublished.", profileKind: "solar" },
+  { id: "hong-kong-clp", note: "CLP Hong Kong: Cloudflare/no hourly. Grid present, waste unpublished.", profileKind: "solar", partOfCountry: true },
+  { id: "hong-kong-hke", note: "HK Electric: Cloudflare/no hourly. Grid present, waste unpublished.", profileKind: "solar", partOfCountry: true },
   { id: "macau", note: "CEM Macau: no hourly series. Grid present, waste unpublished.", profileKind: "solar" },
-  { id: "malaysia-sarawak", note: "Sarawak Energy: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "hydro-seasonal" },
-  { id: "malaysia-sabah", note: "SESB Sabah: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "solar" },
+  { id: "malaysia-sarawak", note: "Sarawak Energy: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "hydro-seasonal", partOfCountry: true },
+  { id: "malaysia-sabah", note: "SESB Sabah: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "solar", partOfCountry: true },
   { id: "new-caledonia", note: "Enercal: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "french-polynesia", note: "EDT: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "wallis-and-futuna", note: "EEWF: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
@@ -51,7 +58,7 @@ export const TSO_GRID_MARKERS: ReadonlyArray<{
   { id: "south-sudan", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.05 TWh/yr anchor (IRENA RCS 2025 / MEM South Sudan) was 5× South Sudan's 2024 solar generation of 0.01 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
   { id: "nigeria", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.5 TWh/yr anchor (Ember Nigeria 2024 + TCN Grid Stability Report 2024) was 3.8× Nigeria's 2024 solar generation of 0.13 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
   { id: "laos", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.2 TWh/yr anchor (IRENA RE Statistics 2024) was 2.2× Laos's 2024 solar generation of 0.09 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
-  { id: "guatemala-siepac", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.1 TWh/yr anchor (IRENA Central America Interconnect 2024) and guatemala's 0.4 together came to 1.8× Guatemala's 2024 solar generation of 0.28 TWh (Our World in Data, from Ember and the Energy Institute), so both were dropped on 2026-09-29.", profileKind: "solar" },
+  { id: "guatemala-siepac", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.1 TWh/yr anchor (IRENA Central America Interconnect 2024) and guatemala's 0.4 together came to 1.8× Guatemala's 2024 solar generation of 0.28 TWh (Our World in Data, from Ember and the Energy Institute), so both were dropped on 2026-09-29.", profileKind: "solar", partOfCountry: true },
   { id: "eswatini", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.05 TWh/yr anchor (IRENA Eswatini 2024) was 1.7× Eswatini's 2024 solar generation of 0.03 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
   { id: "myanmar", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.2 TWh/yr anchor (IRENA RE Statistics 2024) was 1.7× Myanmar's 2024 solar generation of 0.12 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
   { id: "niger", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.05 TWh/yr anchor (IRENA RCS 2025 / NIGELEC) was 1.7× Niger's 2024 solar generation of 0.03 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.", profileKind: "solar" },
@@ -95,5 +102,69 @@ export const TSO_GRID_MARKERS: ReadonlyArray<{
   { id: "zambia", note: "No spill series collected; grid present, waste unpublished. The Zambezi River Authority's daily table shows no spill at Lake Kariba (December 2026), but ZESCO publishes nothing for its dams on the Kafue. The former 0.5 TWh/yr anchor (Ember Zambia 2024) cited no spill figure, so it was dropped on 2026-12-25.", profileKind: "hydro-seasonal" },
 ];
 
+/**
+ * Fleets that make 1 TWh a year or more and had no row until 2026-12-25. Each
+ * marker shows its country's yearly output, so that the gap can be seen at its
+ * size. tests/data/national-fleets.test.ts keeps the list complete.
+ */
+const HYDRO_FLEETS = [
+  "us-hydro", "india-hydro", "vietnam-hydro", "japan-hydro", "turkey-hydro", "venezuela-hydro",
+  "france-hydro", "sweden-hydro", "austria-hydro", "switzerland-hydro", "laos-hydro",
+  "pakistan-hydro", "spain-hydro", "indonesia-hydro", "germany-hydro", "mexico-hydro", "iran-hydro",
+  "north-korea-hydro", "portugal-hydro", "egypt-hydro", "finland-hydro", "romania-hydro",
+  "australia-hydro", "sudan-hydro", "kazakhstan-hydro", "ukraine-hydro", "angola-hydro",
+  "serbia-hydro", "philippines-hydro", "myanmar-hydro", "nigeria-hydro", "ghana-hydro",
+  "uzbekistan-hydro", "albania-hydro", "panama-hydro", "sri-lanka-hydro", "croatia-hydro",
+  "thailand-hydro", "guatemala-hydro", "uk-hydro", "slovenia-hydro", "slovakia-hydro",
+  "cambodia-hydro", "south-korea-hydro", "taiwan-hydro", "honduras-hydro", "greece-hydro",
+  "bolivia-hydro", "latvia-hydro", "kenya-hydro", "cote-divoire-hydro", "azerbaijan-hydro",
+  "bulgaria-hydro", "czech-republic-hydro", "el-salvador-hydro", "poland-hydro", "armenia-hydro",
+  "iraq-hydro", "dominican-republic-hydro", "north-macedonia-hydro", "south-africa-hydro",
+  "namibia-hydro",
+];
+const GEOTHERMAL_FLEETS = [
+  "us-geo", "indonesia-geo", "philippines-geo", "turkey-geo", "italy-geo", "iceland-geo",
+  "japan-geo", "mexico-geo", "costa-rica-geo", "el-salvador-geo",
+];
+const WIND_FLEETS = [
+  "vietnam-wind", "egypt-wind", "thailand-wind", "uzbekistan-wind", "jordan-wind", "saudi-wind",
+  "iran-wind", "costa-rica-wind",
+];
+const SOLAR_FLEETS = [
+  "argentina-solar", "russia-solar", "congo-drc-solar", "kazakhstan-solar",
+];
+
+/** Output from the sources that these two rows name: the table's last figures for them are of 1999. */
+const FLEET_OUTPUT: Readonly<Record<string, AnnualGeneration>> = {
+  "japan-geo": { twh: 3.9, year: 2024 },
+  "mexico-geo": { twh: 3.5, year: 2024 },
+};
+
+/** What is known about a fleet's lost energy, where there is something to say. */
+const FLEET_NOTES: Readonly<Record<string, string>> = {
+  "spain-hydro": "REE's daily files have 3.8 TWh of hydro turned down in 2025, to make room for other plants. They do not say how much of that water stayed in the reservoirs, so it is not counted as lost.",
+};
+
+function fleets(ids: readonly string[], fuel: string, profileKind: ProfileKind): TsoGridMarker[] {
+  return ids.map((id) => ({
+    id,
+    note: [`One marker for the country's whole ${fuel} fleet.`, FLEET_NOTES[id]].filter(Boolean).join(" "),
+    profileKind,
+    annualGeneration: FLEET_OUTPUT[id],
+  }));
+}
+
+const FLEETS: readonly TsoGridMarker[] = [
+  ...fleets(HYDRO_FLEETS, "hydro", "hydro-seasonal"),
+  ...fleets(GEOTHERMAL_FLEETS, "geothermal", "flat"),
+  ...fleets(WIND_FLEETS, "wind", "wind"),
+  ...fleets(SOLAR_FLEETS, "solar", "solar"),
+];
+
+export const TSO_GRID_MARKERS: readonly TsoGridMarker[] = [...GRIDS, ...FLEETS];
+
 /** Region ids served as unpublished grid markers. */
 export const TSO_GRID_MARKER_IDS: ReadonlySet<string> = new Set(TSO_GRID_MARKERS.map((m) => m.id));
+
+/** The markers that each stand for a country's whole fleet of one fuel. */
+export const FLEET_MARKER_IDS: ReadonlySet<string> = new Set(FLEETS.map((m) => m.id));

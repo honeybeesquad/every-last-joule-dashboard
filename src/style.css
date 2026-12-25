@@ -3062,6 +3062,7 @@ main > h1:first-child {
 .ql-measured { background: var(--ink); }
 .ql-anchored { background: var(--ink); box-shadow: 0 0 0 2px var(--surface-bg-2), 0 0 0 3px var(--ink); }
 .ql-estimated { background: transparent; border: 1.5px solid var(--ink); }
+.ql-none { background: transparent; border: 1.5px dotted var(--ink); }
 .ql-degraded { background: transparent; border: 1.5px dashed var(--quality-warning); }
 
 /* =========================================================================
@@ -3196,7 +3197,7 @@ main > h1:first-child {
   padding: 0;
 }
 .region-legend .ql-dot { position: relative; top: 2px; }
-.region-legend strong { color: var(--ink); font-weight: 600; }
+.region-legend strong { flex: none; color: var(--ink); font-weight: 600; }
 .region-legend-count {
   margin-left: auto;
   padding-left: 14px;

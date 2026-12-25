@@ -16,22 +16,31 @@
  * Framework's client bundler do.
  */
 
-import type { RegionTier, RegionKind, SourceProvenance } from "./types.js";
-import type { QualityBucket } from "./region-quality.js";
+import type { Region, RegionTier, RegionKind, SourceProvenance } from "./types.js";
+import { qualityBucket, type QualityBucket } from "./region-quality.ts";
+import { TSO_GRID_MARKER_IDS } from "./tso-grid-markers.ts";
 import { deriveTier, TIER_DEFAULT_FRACTION } from "./uncertainty.ts";
 
-/** Short label for the coarse three-way quality bucket used by the globe legend. */
-export const QUALITY_LABEL: Record<QualityBucket, string> = {
+/** What the pages show as a region's data quality: the globe's bucket, or that there is no figure to judge. */
+export type PageQuality = QualityBucket | "none";
+
+export function pageQuality(region: Region): PageQuality {
+  return TSO_GRID_MARKER_IDS.has(region.id) ? "none" : qualityBucket(region);
+}
+
+export const QUALITY_LABEL: Record<PageQuality, string> = {
   measured: "Measured",
   anchored: "Anchored",
   estimated: "Estimated",
+  none: "No waste figure",
 };
 
-/** One-line definition of each quality bucket, for the directory legend. */
-export const QUALITY_GLOSS: Record<QualityBucket, string> = {
+/** One-line definition of each, for the directory legend. */
+export const QUALITY_GLOSS: Record<PageQuality, string> = {
   measured: "A grid operator publishes the underlying series, by the hour or by the day.",
   anchored: "No live feed. Scaled to a published annual or monthly total.",
   estimated: "Modelled profile scaled to a capacity or literature anchor.",
+  none: "The grid is known, and how much it wastes is not published or not collected.",
 };
 
 /** Plain-English gloss of each canonical `Region.tier`, from types.ts. */

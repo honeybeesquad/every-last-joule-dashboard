@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import type { TsoGridMarker } from "./tso-grid-markers.js";
+import type { AnnualGeneration, Region, RegionKind } from "./types.js";
+
+/** The table's name for a region's fuel. Its "other renewables" are geothermal, tide and wave. */
+const COLUMN = { solar: "solar", wind: "wind", hydro: "hydro", geo: "otherRenewables" } as const;
+
+type Column = (typeof COLUMN)[keyof typeof COLUMN];
+
+const { countries } = JSON.parse(
+  readFileSync(new URL("../../data/national-generation.json", import.meta.url), "utf-8"),
+) as { countries: Record<string, Partial<Record<Column, AnnualGeneration | null>>> };
+
+/**
+ * A country's output of one fuel in the latest year on record, up to 2024 (Our
+ * World in Data, from Ember and the Energy Institute). Undefined when there is
+ * none: a recorded zero often means "not reported", so it does not count either.
+ */
+export function nationalOutput(country: string, kind: RegionKind): AnnualGeneration | undefined {
+  const output = kind === "mixed" ? undefined : countries[country]?.[COLUMN[kind]];
+  return output && output.twh > 0 ? { twh: output.twh, year: output.year } : undefined;
+}
+
+/** The yearly output that a grid marker shows. A marker for a part of a country's fleet shows none. */
+export function markerOutput(marker: TsoGridMarker, region: Region): AnnualGeneration | undefined {
+  if (marker.partOfCountry) return undefined;
+  return marker.annualGeneration ?? nationalOutput(region.country, region.kind);
+}

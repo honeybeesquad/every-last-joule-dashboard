@@ -24,6 +24,7 @@ import {
 } from "../src/lib/region-filter";
 import {
   MARKER_TIER_GLOSS,
+  QUALITY_LABEL,
   TIER_GLOSS,
   uncertaintyBandCaveat,
   uncertaintyBandPercent,
@@ -177,6 +178,18 @@ describe("grid marker pages", () => {
     expect(modelled).toContain(escapeHtml(TIER_GLOSS.estimated));
     expect(modelled).toContain("of peak GW");
   });
+
+  it("show their quality as having no waste figure, not as estimated", () => {
+    expect(renderRegionPage("us-hydro")).toContain('class="ql-dot ql-none"');
+    expect(renderRegionPage("panama")).toContain('class="ql-dot ql-estimated"');
+  });
+
+  it("give the country's yearly output for a whole fleet, and none for a part of one", () => {
+    const fleet = renderRegionPage("us-hydro");
+    expect(fleet).toMatch(/National hydro output in 2024[\s\S]*?237\.04 TWh/);
+    expect(renderRegionPage("us-geo")).toContain("National geothermal output in 2024");
+    expect(renderRegionPage("kauai")).not.toContain("output in 20");
+  });
 });
 
 describe("uncertainty band labels", () => {
@@ -293,7 +306,18 @@ describe("the rendered region directory", () => {
   });
 
   it("carries a quality dot on every row", () => {
-    expect(page.match(/class="ql-dot ql-/g)?.length).toBe(REGIONS.length + 3);
+    const legend = Object.keys(QUALITY_LABEL).length;
+    expect(page.match(/class="ql-dot ql-/g)?.length).toBe(REGIONS.length + legend);
+  });
+
+  it("sets the grids without a waste figure apart from the estimated ones", () => {
+    const rowOf = (id: string) => page.split("<li").find((li) => li.includes(`data-id="${id}"`))!;
+    expect(rowOf("us-hydro")).toContain('data-quality="none"');
+    expect(rowOf("us-hydro")).toContain("no waste figure");
+    expect(rowOf("us-hydro")).not.toContain("±");
+    expect(rowOf("uruguay-hydro")).toContain('data-quality="estimated"');
+    expect(rowOf("uruguay-hydro")).toContain("±40%");
+    expect(page.match(/data-quality="none"/g)?.length).toBe(TSO_GRID_MARKER_IDS.size);
   });
 });
 

@@ -18,12 +18,12 @@
  */
 
 import { REGIONS } from "./lib/regions.ts";
-import { qualityBucket } from "./lib/region-quality.ts";
 import { escapeHtml } from "./lib/region-docs.ts";
 import {
   KIND_LABEL,
   QUALITY_GLOSS,
   QUALITY_LABEL,
+  pageQuality,
   uncertaintyBandPercent,
 } from "./lib/region-labels.ts";
 
@@ -32,11 +32,7 @@ const CHIP_GROUPS = [
   {
     facet: "quality",
     legend: "Data quality",
-    options: [
-      { value: "measured", label: QUALITY_LABEL.measured },
-      { value: "anchored", label: QUALITY_LABEL.anchored },
-      { value: "estimated", label: QUALITY_LABEL.estimated },
-    ],
+    options: Object.entries(QUALITY_LABEL).map(([value, label]) => ({ value, label })),
   },
   {
     facet: "tier",
@@ -73,7 +69,7 @@ const CHIP_GROUPS = [
 
 const rows = REGIONS.map((region) => ({
   region,
-  quality: qualityBucket(region),
+  quality: pageQuality(region),
   provenance: region.sourceProvenance ?? "modelled-fallback",
 })).sort((a, b) =>
   a.region.country.localeCompare(b.region.country, "en") ||
@@ -84,7 +80,7 @@ const countries = [...new Set(REGIONS.map((r) => r.country))].sort((a, b) =>
   a.localeCompare(b, "en"),
 );
 
-const qualityCounts = { measured: 0, anchored: 0, estimated: 0 };
+const qualityCounts = Object.fromEntries(Object.keys(QUALITY_LABEL).map((quality) => [quality, 0]));
 for (const row of rows) qualityCounts[row.quality]++;
 
 function chipGroup(group) {
@@ -106,7 +102,8 @@ function row({ region, quality, provenance }) {
   const meta = [
     region.country,
     KIND_LABEL[region.kind] ?? region.kind,
-    `±${uncertaintyBandPercent(region.tier)}`,
+    // Without a waste figure there is nothing for the envelope to apply to.
+    quality === "none" ? "no waste figure" : `±${uncertaintyBandPercent(region.tier)}`,
   ]
     .map(escapeHtml)
     .join(" · ");
@@ -139,7 +136,7 @@ function row({ region, quality, provenance }) {
   );
 }
 
-const legendItems = ["measured", "anchored", "estimated"]
+const legendItems = Object.keys(QUALITY_LABEL)
   .map(
     (bucket) =>
       `  <li><span class="ql-dot ql-${bucket}" aria-hidden="true"></span>` +

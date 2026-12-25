@@ -81,6 +81,13 @@ const MIXED_SPLITS: Record<string, Partial<Record<Fuel, number>>> = {
   // Sri Lanka: "~450 MW solar + ~300 MW wind operational".
   "sri-lanka":    { solar: 0.60, wind: 0.40 },
   peru:           { hydro: 0.70, solar: 0.20, wind: 0.10 },
+  // Their sources name the fuels but give no split, so these four go by the
+  // country's output in 2024 (data/national-generation.json, 0.01 TWh steps).
+  // Until 2026-12-25 they had none, and the globe and the lists left them out.
+  burundi:        { hydro: 0.97, solar: 0.03 },
+  cuba:           { solar: 0.56, wind: 0.16, hydro: 0.28 },
+  "equatorial-guinea": { hydro: 1 },
+  rwanda:         { hydro: 0.93, solar: 0.07 },
   // South Africa: the residual 10% (CSP + biomass) is folded into solar
   // now that 'other' no longer has a column of its own.
   "south-africa": { wind:  0.55, solar: 0.45 },

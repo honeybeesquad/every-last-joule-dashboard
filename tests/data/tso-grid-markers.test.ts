@@ -16,6 +16,18 @@ describe("TSO grid markers", () => {
     }
   });
 
+  it("puts the country's yearly output on the markers of whole fleets, and on no other figure", () => {
+    const data = buildTsoGridMarkers();
+    expect(data["us-hydro"].annualGeneration).toEqual({ twh: 237.04, year: 2024 });
+    // The table's last figure for this fleet is of 1999, so the marker brings its own.
+    expect(data["japan-geo"].annualGeneration).toEqual({ twh: 3.9, year: 2024 });
+    // Part of its country's fleet, so the country's output would overstate it.
+    expect(data["kauai"].annualGeneration).toBeUndefined();
+    // The trailing 30 days stay empty: a year's output divided by twelve is no observation.
+    expect(data["us-hydro"].generationTotalTWh).toBe(0);
+    expect(data["us-hydro"].generationProfile).toEqual(Array(24).fill(0));
+  });
+
   it("includes Kauai, Railbelt, Maritimes, HK/Macau — PREPA and Grid-India are loaders now", () => {
     const ids = new Set(TSO_GRID_MARKERS.map((m) => m.id));
     for (const id of ["kauai", "alaska-railbelt", "new-brunswick", "hong-kong-clp", "macau"]) {

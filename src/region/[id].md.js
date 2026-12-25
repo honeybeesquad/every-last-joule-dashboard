@@ -28,8 +28,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { markerOutput } from "../lib/national-generation.ts";
 import { REGIONS } from "../lib/regions.ts";
-import { qualityBucket } from "../lib/region-quality.ts";
 import { deriveTier, TIER_LABEL } from "../lib/uncertainty.ts";
 import {
   GITHUB_BLOB_BASE,
@@ -48,10 +48,11 @@ import {
   PROVENANCE_LABEL,
   QUALITY_LABEL,
   TIER_GLOSS,
+  pageQuality,
   uncertaintyBandCaveat,
   uncertaintyBandPercent,
 } from "../lib/region-labels.ts";
-import { TSO_GRID_MARKER_IDS } from "../lib/tso-grid-markers.ts";
+import { TSO_GRID_MARKERS } from "../lib/tso-grid-markers.ts";
 
 // Resolve the docs directory from this module's own location rather than the
 // process cwd, so the loader is indifferent to where Framework is invoked.
@@ -82,14 +83,16 @@ const { body } = parseValidationDoc(readFileSync(docPath, "utf8"));
 // The doc's own sections nest under this page's "Validation record" H2.
 const docBody = demoteHeadings(rewriteDocLinks(body));
 
-const bucket = qualityBucket(region);
+const bucket = pageQuality(region);
 const confidenceTier = deriveTier({ regionTier: region.tier });
 const provenance = region.sourceProvenance ?? "modelled-fallback";
 const band = uncertaintyBandPercent(region.tier);
 const bandCaveat = uncertaintyBandCaveat(region.tier);
 // A grid marker serves no waste figure, so the tier's modelling gloss and
 // envelope would describe something that does not exist.
-const isMarker = TSO_GRID_MARKER_IDS.has(region.id);
+const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
+const isMarker = marker !== undefined;
+const output = marker && markerOutput(marker, region);
 
 const lat = `${Math.abs(region.lat).toFixed(2)}° ${region.lat >= 0 ? "N" : "S"}`;
 const lon = `${Math.abs(region.lon).toFixed(2)}° ${region.lon >= 0 ? "E" : "W"}`;
@@ -104,6 +107,7 @@ const facts = [
   fact("Country", escapeHtml(region.country)),
   fact("Waste modality", escapeHtml(KIND_LABEL[region.kind] ?? region.kind)),
   fact("Coordinates", `${escapeHtml(lat)}, ${escapeHtml(lon)}`),
+  ...(output ? [fact(`National ${KIND_LABEL[region.kind].toLowerCase()} output in ${output.year}`, escapeHtml(`${output.twh} TWh`))] : []),
 ].join("\n  ");
 
 const out = `---
