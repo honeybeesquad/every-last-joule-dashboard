@@ -304,7 +304,7 @@ const regionData = {
   ...feeds.brazilNE,
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   ...feeds.norway,
-  ...feeds.ontario,
+  ...feeds.ontarioCurtailment,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
@@ -312,7 +312,7 @@ const regionData = {
   "new-zealand-wind":  feeds.newZealand.wind,
   "new-zealand-solar": feeds.newZealand.solar,
   "new-zealand-geo":   feeds.newZealand.geo,
-  "new-zealand-hydro": feeds.newZealandHydro,
+  "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,

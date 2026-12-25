@@ -376,6 +376,58 @@ days to 24 December 2026, without one negative hour in them.
 
 ---
 
+## New Zealand's hydro spill — Energy Link's Hydro Watch (used)
+
+**Used for:** `new-zealand-hydro`, by `src/data/new-zealand-hydro-spill.json.ts`.
+
+**Feed:** `https://energylink-nz.s3.ap-southeast-2.amazonaws.com/public/Uploads/HydroWatch/YYYY-MM-DD_HydroWatch_Weekly.pdf`, one PDF for every Thursday
+([17 December 2026](https://energylink-nz.s3.ap-southeast-2.amazonaws.com/public/Uploads/HydroWatch/2026-12-17_HydroWatch_Weekly.pdf)). The bucket answers 403 for a date
+that it does not have. Energy Link is a consultancy, and the report needs no account.
+
+- **What it has:** the average of the seven days before its date. Spill in cumecs at Lake Takapō, Lake Pūkaki, on the Clutha (an estimate) and at the Māraroa Weir
+  below Lake Manapōuri, and output in MW of the stations on each. It has the Waikato's output too, but no spill there.
+- **Delay:** the reports of November and December 2026 came out up to five days after their date. The ones of 25 December 2025 and 1 January 2026 came out on 12 January.
+- **Energy:** MW for every cumec, and capacity, from tables 6 and 7 of the [EMBER 2.0 Online Companion](https://www.epoc.org.nz/papers/EMBEROnlineCompanion.pdf)
+  (Guan and Philpott, University of Auckland, 2018).
+
+| River | The spill misses | MW per cumec | Capacity, MW |
+|---|---|---:|---:|
+| Takapō | Tekapo A and B | 1.5169 | 187 |
+| Pūkaki | Ōhau A, B and C; the water is back in the river at Lake Benmore | 1.3338 | 1,553, all six stations below the lake |
+| Clutha | Clyde and Roxburgh | 0.9197 | 752 |
+| Manapōuri | the power station | 1.5314 | 800 |
+
+- **What is counted:** the spill's energy up to the stations' capacity less their output in the week. The rest is more water than the turbines can take. ONS leaves it
+  out in Brazil too. At Manapōuri 16 cumecs come off first: the lower Waiau must have 12 to 16, by season
+  ([Meridian's compliance report for 2023](https://meridianenergy.co.nz/public/about-us/consent-documents/Manapouri-Hydrometric-Compliance-Report.pdf)).
+
+| Period | All the spill, GWh | Counted | Output |
+|---|---:|---:|---:|
+| 52 weeks to 1 October 2026 | 4,052 | 2,124 | 18,114 |
+| of which Manapōuri | 2,096 | 451 | |
+| of which the Clutha | 1,391 | 1,158 | |
+| of which Pūkaki | 522 | 509 | |
+| of which Takapō | 43 | 6 | |
+| 4 weeks to 17 December 2026 | 788 | 304 | 1,509 |
+
+- **Checks**, on the 64 reports from 2 October 2025 to 17 December 2026. None is missing, and all have the four rivers.
+  - Meridian has 521 GWh for "the most recent spill event", in a passage about Lake Pūkaki
+    ([interim results of February 2026, slide 19](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Interim-results-and-reports/2026/Transcript-of-interim-results-announcement-25-Feb-2026.pdf)).
+    The reports give 522 for that lake from December 2025 to February 2026.
+  - The output on the Waitaki and at Manapōuri comes to 9,624 GWh for October 2025 to June 2026, and 3,619 for July to September. Meridian, which owns those stations, has 9,589
+    and 3,644 ([yearly results](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Investor-Presentation.pdf),
+    [September 2026](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Monthly-operating-reports/FY27/September-2026-monthly-operating-report.pdf)). So
+    the Waitaki's figure is without Takapō's two stations.
+  - The reports also have the inflow and storage of the lakes in GWh. At Manapōuri, the inflow less what was stored and what the station made leaves 2,828 GWh. The spill × the
+    factor, less the 16 cumecs, gives 2,918.
+- **An average year is lower.** Meridian puts it at about 600 GWh at Manapōuri and 800 with the Waitaki, all water counted
+  ([August 2026, slide 11](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Transcript-Annual-Results-2026.pdf)). Its
+  inflows in the year to June 2026 were the highest [since 1998](https://www.meridianenergy.co.nz/news-and-events/meridian-energy-monthly-operating-report-for-june-2026).
+- **Replaces** the output at nodes with a price of $0 or less, from the Electricity Authority's `DispatchNodalPricesAndVolumes`. That is power sold for nothing, not spill. From
+  August 2026 it read zero, or 0.02 GWh at most, while Manapōuri and the Clutha spilled.
+
+---
+
 ## Norway NO-4 via ENTSO-E (used)
 
 **Feed used:** ENTSO-E Transparency API `A75` actual generation per type for NO-4.

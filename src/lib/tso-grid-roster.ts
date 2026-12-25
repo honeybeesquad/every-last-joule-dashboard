@@ -94,7 +94,7 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   ...EDF_SEI_IDS,
 ]);
 
-/** Waste that the operator itself measures and publishes. */
+/** Waste from the operator's own measurements. */
 const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes">> = {
   "spain-wind": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
   "spain-solar": { loaderKey: "spain-esios", notes: "REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token." },
@@ -103,6 +103,8 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   "gb-england-wales-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
+  "ontario-wind": { loaderKey: "ontario-curtailment", notes: "IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts." },
+  "ontario-solar": { loaderKey: "ontario-curtailment", notes: "IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts." },
 };
 
 /** Cuts that plants make themselves at negative prices, with the loader that has them. */
@@ -228,6 +230,9 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };
+  }
+  if (id === "new-zealand-hydro") {
+    return { collectStatus: "not-collecting", loaderKey: "new-zealand-hydro-spill", wasteStatus: "measured", notes: "Energy Link's weekly report: average spill and output on four rivers. A consultancy's figures, not the operator's." };
   }
   const reportedIn = REPORTED_VOLUMES[id];
   if (reportedIn) {

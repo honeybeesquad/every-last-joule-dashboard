@@ -171,8 +171,8 @@ Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,,legacy-unspecified,norway-no4-hyd
 Norway NO4 Wind (Tromsø),NOR,wind,live-tso,,legacy-unspecified,norway-no4-wind,Existing live waste or Path-B generation×rate.
 Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Country/T3 stub — Ember/IRENA is not TSO collection.
 Switzerland,CHE,solar,live-tso,,legacy-unspecified,switzerland,Existing live waste or Path-B generation×rate.
-Ontario Wind,CAN,wind,live-tso,,legacy-unspecified,ontario-wind,Existing live waste or Path-B generation×rate.
-Ontario Solar,CAN,solar,live-tso,,legacy-unspecified,ontario-solar,Existing live waste or Path-B generation×rate.
+Ontario Wind,CAN,wind,live-tso,ontario-curtailment,measured,ontario-wind,"IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts."
+Ontario Solar,CAN,solar,live-tso,ontario-curtailment,measured,ontario-solar,"IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts."
 Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
 Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
@@ -185,7 +185,7 @@ Peru Solar,PER,solar,live-tso,,legacy-unspecified,peru-solar,Existing live waste
 Peru Wind,PER,wind,live-tso,,legacy-unspecified,peru-wind,Existing live waste or Path-B generation×rate.
 South Africa Solar,ZAF,solar,live-tso,,legacy-unspecified,south-africa-solar,Existing live waste or Path-B generation×rate.
 South Africa Wind,ZAF,wind,live-tso,,legacy-unspecified,south-africa-wind,Existing live waste or Path-B generation×rate.
-New Zealand Hydro,NZL,hydro,live-tso,,legacy-unspecified,new-zealand-hydro,Existing live waste or Path-B generation×rate.
+New Zealand Hydro,NZL,hydro,not-collecting,new-zealand-hydro-spill,measured,new-zealand-hydro,"Energy Link's weekly report: average spill and output on four rivers. A consultancy's figures, not the operator's."
 New Zealand Wind,NZL,wind,live-tso,,legacy-unspecified,new-zealand-wind,Existing live waste or Path-B generation×rate.
 New Zealand Solar,NZL,solar,live-tso,,legacy-unspecified,new-zealand-solar,Existing live waste or Path-B generation×rate.
 New Zealand Geo,NZL,geo,live-tso,,legacy-unspecified,new-zealand-geo,Existing live waste or Path-B generation×rate.

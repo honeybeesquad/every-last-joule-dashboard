@@ -406,7 +406,7 @@ const regionData = {
   // Norway split (2026-04-24): 5 ENTSO-E bidding zones NO1-NO5. The
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
-  ...feeds.ontario,
+  ...feeds.ontarioCurtailment,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
@@ -414,7 +414,7 @@ const regionData = {
   "new-zealand-wind":  feeds.newZealand.wind,
   "new-zealand-solar": feeds.newZealand.solar,
   "new-zealand-geo":   feeds.newZealand.geo,
-  "new-zealand-hydro": feeds.newZealandHydro,
+  "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,

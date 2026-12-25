@@ -1,52 +1,76 @@
 # Validation — New Zealand Hydro (`new-zealand-hydro`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: every figure has a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `new-zealand-hydro`
 - **Country:** NZL
-- **Tier:** live
+- **Tier:** anchored
 - **Kind:** hydro
-- **Source:** EMI DispatchNodalPricesAndVolumes ≤$0/MWh nodal price signal (Waitaki corridor, Manapouri, Waikato) — ≤$0 events are rare in NZ, so this reads a genuine zero most of the time (floor, not a measure of total spill)
-- **Source URL:** [https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/NodalPricesAndVolumes](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/NodalPricesAndVolumes)
-- **Loader:** [`new-zealand-hydro.json.ts`](../../src/data/new-zealand-hydro.json.ts)
+- **Source:** Energy Link, Hydro Watch (weekly report): water spilled past the stations on the Waitaki, the Clutha and at Takapō and Manapōuri, as far as their turbines had room for it
+- **Source URL:** [https://energylink-nz.s3.ap-southeast-2.amazonaws.com/public/Uploads/HydroWatch/2026-12-17_HydroWatch_Weekly.pdf](https://energylink-nz.s3.ap-southeast-2.amazonaws.com/public/Uploads/HydroWatch/2026-12-17_HydroWatch_Weekly.pdf)
+- **Loader:** [`new-zealand-hydro-spill.json.ts`](../../src/data/new-zealand-hydro-spill.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Spill:** the week's average in cumecs (cubic metres a second) at Lake Takapō, Lake Pūkaki, on the Clutha and at the Māraroa Weir below Lake Manapōuri.
+- **Energy:** the spill × the MW that a cumec makes in the stations it misses, from a [University of Auckland paper](https://www.epoc.org.nz/papers/EMBEROnlineCompanion.pdf) (tables 6 and 7).
+- **What is counted:** the spill up to the stations' capacity less their average output in the week, which is in the same report. The rest is water that the turbines could not have used. The record's note has the sum with it.
+- **Window:** the 30 days up to the newest report, from five reports. Each week's average holds for all of its hours.
+- **Why T2:** the reports are current, but they are a consultancy's weekly averages and not the operators' own record, and the energy comes from a paper's factors.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — a published volume of water, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "New Zealand's hydro spill"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
 - **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** Meridian puts the average spill of a year at about 800 GWh on the Waitaki and at Manapōuri together, all water counted ([August 2026, slide 11](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Transcript-Annual-Results-2026.pdf))
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | The report has spill as its own figure |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy comes from the water. Capacity only sets the most that is counted |
+| 3 | Instruction percentage without a generation denominator | no | No percentage is used. The output of the same stations is in the same report |
+| 4 | Blank or dash treated as zero | no | The report says in words when a river did not spill. A river without its sentence stops the loader |
+| 5 | Modelled fallback labelled as verified measurement | no | There is no modelled fallback |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-The ≤$0 threshold is conservative: it will miss curtailment that clears at small positive prices due to bilateral contracts or inter-island constraints not reflected in the spot price. This is the same conservatism that the AEMO loader exhibits for soft-SEMIDISPATCHCAP cases. The dataset documents this as a lower bound on actual curtailment.
+All 64 reports from 2 October 2025 to 17 December 2026 were read. In the 52 weeks to 1 October 2026 the water spilled would have made 4,052 GWh, and the turbines had room for 2,124. It was a wet year: Meridian had its highest inflows [since 1998](https://www.meridianenergy.co.nz/news-and-events/meridian-energy-monthly-operating-report-for-june-2026).
 
-Only nodes in the static POC fuel map contribute. Well-known but less common hydro nodes (e.g., Clyde CLY2201, Roxburgh ROX0111, Livingstone LIV0332) are not included in v1.4.0 to preserve correctness. Their contribution would increase the hydro total if added.
+- Pūkaki's spill from December 2025 to February 2026 comes to 522 GWh. [Meridian's results](https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Interim-results-and-reports/2026/Transcript-of-interim-results-announcement-25-Feb-2026.pdf) have 521 GWh for "the most recent spill event", in a passage about that lake (slide 19).
+- The stations' output in the reports is within 1% of what Meridian publishes for its own.
+- The reports also have the inflow and the storage of the lakes in GWh. At Manapōuri those leave 2,828 GWh for the spill over the 64 weeks. The row's factor gives 2,918.
+
+Until 2026-12-25 the row was the output at nodes with a price of $0 or less. That is power sold for nothing and not spill, and it read zero while the lakes were spilling.
 
 ## Known limitations
 
-1. **Static POC map is conservative.** Only 13 hydro POC codes are mapped. Nodes outside the map are silently skipped. This means the dataset captures the Waitaki corridor and Manapouri reliably but may miss smaller South Island or North Island hydro nodes.
-2. **UTC+12 constant.** NZ transitions between NZST (UTC+12) and NZDT (UTC+13). The loader uses UTC+12 constantly, consistent with the existing NZ codebase. This introduces a 1-hour timestamp shift for ~6 months per year. Curtailment totals are unaffected; the time-of-day profile is slightly misaligned during DST.
-3. **Recent days unpublished.** EMI typically publishes DispatchNodalPricesAndVolumes files 1–2 days after the trading day. The loader fetches 35 days back, stopping when 30 loaded days are accumulated. The data window is therefore usually 2–32 days ago, not 0–30.
-4. **Solar coverage is minimal.** NZ has few grid-scale solar POCs with known codes; `new-zealand-solar` will typically show near-zero curtailment from this loader. This is expected and correct — NZ's solar market is small and embedded generation (rooftop) does not appear in dispatch data.
+- **It is the most that could have been used.** Turbines that stood still for repairs count as room, and so does room in hours without spill.
+- The Clutha's spill and the flow at the Māraroa Weir are Energy Link's estimates.
+- Some of the water at the Māraroa Weir comes from the Mararoa River, which is not let into the lake when it is muddy.
+- Water let out of Lake Takapō also misses the three Ōhau stations. Only Takapō's own two are counted.
+- The North Island is missing. The report has the Waikato's output but no spill there.
+- The hours are flat within a week.
 
 ## Links
 
-- Loader source: [`new-zealand-hydro.json.ts`](../../src/data/new-zealand-hydro.json.ts)
+- Loader source: [`new-zealand-hydro-spill.json.ts`](../../src/data/new-zealand-hydro-spill.json.ts)
 - Backfill archive: `data/historical/backfill/*_new-zealand-hydro_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
