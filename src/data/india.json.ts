@@ -254,7 +254,6 @@ function otherCuts(counts: readonly Day[][], sheets: readonly Volume[], now: Dat
     sourceNote:
       `${region.sourceNote} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
       `${amount(country.wind + country.solar)} in the 30 days to ${oldest}.`,
-    annualWasteTWh: Object.values(gwh).reduce((total, part) => total + part, 0) / 1000,
     fuelShare: { solar: 1 - WIND_SHARE, wind: WIND_SHARE },
     fuelProfiles: cuts(region.totalTWh * (365 / WINDOW_DAYS)),
     ...output(country),
