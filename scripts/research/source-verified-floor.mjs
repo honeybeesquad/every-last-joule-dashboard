@@ -244,16 +244,24 @@ function operatorRows() {
   });
 }
 
+/** The loader's limit too: a basin whose missing hours may hide more of its spill than this is not complete. */
+const MOST_SPILL_MISSED = 0.05;
+
 /** Spill that idle turbines could have used, by river basin. Itaipu belongs to Brazil and Paraguay in equal halves. */
 function brazilHydroRows() {
   if (BRAZIL_HYDRO_STAMP <= `${YEAR}-12-31`) throw new Error(`The table of spill is from ${BRAZIL_HYDRO_STAMP}, before the end of ${YEAR}: make it again`);
   const mwh = new Map();
-  const months = new Map();
+  const basins = new Map();
   const add = (region, value) => mwh.set(region, (mwh.get(region) ?? 0) + value);
   for (const row of readInput(BRAZIL_HYDRO_CSV)) {
     if (!row.month.startsWith(`${YEAR}-`)) continue;
-    months.set(row.region, (months.get(row.region) ?? 0) + 1);
     const spill = num(row.usable_spill_twh) * 1_000_000;
+    const basin = basins.get(row.region) ?? { months: 0, spill: 0, hoursMissing: 0, missed: 0 };
+    basin.months += 1;
+    basin.spill += spill;
+    basin.hoursMissing += num(row.plant_hours_missing);
+    basin.missed += num(row.missed_spill_twh) * 1_000_000;
+    basins.set(row.region, basin);
     if (row.region === "itaipu") {
       add("brazil-itaipu-hydro", spill / 2);
       add("paraguay", spill / 2);
@@ -261,9 +269,15 @@ function brazilHydroRows() {
       add(row.region, spill);
     }
   }
-  for (const [region, count] of months) {
-    if (count !== 12) throw new Error(`${region}: ${count} months of spill`);
+  for (const [region, { months, spill, missed }] of basins) {
+    if (months !== 12) throw new Error(`${region}: ${months} months of spill`);
+    if (missed > MOST_SPILL_MISSED * spill) throw new Error(`${region}: the hours that the file lacks may hide ${Math.round((100 * missed) / spill)}% of the spill`);
   }
+  const coverage = (region) => {
+    const { hoursMissing = 0, missed = 0 } = basins.get(region) ?? {};
+    const gap = `, without ${hoursMissing} plant hours that the file lacks (${fmt(missed / 1_000_000, 4)} TWh at the plants' own average)`;
+    return `every day of ${YEAR}, Brasília time${hoursMissing > 0 ? gap : ""}`;
+  };
   return [...mwh].map(([region_id, value]) => ({
     year: YEAR,
     region_id,
@@ -280,7 +294,7 @@ function brazilHydroRows() {
       ? "sum(val_energiavertidaturbinavel * 1h) * 50%"
       : "sum(val_energiavertidaturbinavel * 1h)",
     interval_hours: 1,
-    calendar_coverage: `every day of ${YEAR}, Brasília time`,
+    calendar_coverage: coverage(/itaipu|paraguay/.test(region_id) ? "itaipu" : region_id),
     definition_status: "source_fields_locked",
     validation_doc: FLOOR_VALIDATION_DOC,
     research_artifact: "docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md",

@@ -111,4 +111,6 @@ Month to month, the national figure has run from 0.1 TWh per 30 days (August 202
 
 ## Reproduce it
 
-`npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026` reads the files with the loader's own parser. It writes `2026-12-24-brazil-ons-usable-hydro-spill.csv` (region, month, usable spill and generation) and prints the tables above. It downloads about 1.7 GB and takes about a minute.
+`npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026` reads the files with the loader's own parser. It writes `2026-12-24-brazil-ons-usable-hydro-spill.csv` and prints the tables above. It downloads about 1.7 GB and takes about a minute. The CSV has usable spill and generation by region and month, the plant hours behind them, and the plant hours that the files lack with the spill they may hide.
+
+The CSV was made again on 26 December 2026 with `ONS_UNTIL=2026-12-22`, to add the last three columns. ONS had revised seven values of December 2026 by up to 0.002 TWh; the tables above stay the same.

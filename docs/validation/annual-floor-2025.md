@@ -19,7 +19,7 @@ Last updated: 2026-12-26
 | Cyprus, solar | 0.31 | EAC, [daily reports](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx) | The curtailed energy of each day's report | Rooftop systems, plants on the transmission grid | 306 GWh ([Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix)). The reports give 307 |
 
 - **Great Britain, Spain, Poland and Australia:** [`scripts/research/operator-calendar-year.ts`](../../scripts/research/operator-calendar-year.ts) reads the files and writes a [table by region and month](../research/2026-12-26-operator-calendar-year-2025.csv). It covers all 365 days of each. The year is in the operator's own time.
-- **Brazil's hydro:** [`scripts/research/brazil-ons-hydro-spill.ts`](../../scripts/research/brazil-ons-hydro-spill.ts), with [its own note](../research/2026-12-24-brazil-ons-usable-hydro-spill.md).
+- **Brazil's hydro:** [`scripts/research/brazil-ons-hydro-spill.ts`](../../scripts/research/brazil-ons-hydro-spill.ts), with [its own note](../research/2026-12-24-brazil-ons-usable-hydro-spill.md). ONS's file lacks two plants on the lower Amazon from 23 to 29 October 2025, and three plants elsewhere that hardly spill for much of the year. At their own average that hides about 0.01 TWh. The script stops if it could be over 5% of a basin's spill.
 - **Cyprus:** 356 daily reports, typed into [a table](../research/2026-12-26-cyprus-curtailment-days-2025.csv). Each report gives the lost energy and its share of what the plants could have made. From these two follows a likely output for every day, so no digit was misread by much. There is no report for 22 and 23 January, 17, 22 and 25 July, and 6, 9, 10 and 15 December. These days count as zero.
 
 ## Totals that an official body printed
@@ -57,7 +57,7 @@ The five in the [tier guide](../methodology/tier-classification-guide.md#bad-con
 | 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled |
 | 2 | Capacity at risk used as energy | no | Every volume is energy |
 | 3 | A percentage without the output | no | No row is a percentage, not even one with the output known |
-| 4 | Blank treated as zero | no | Every operator's file covers all days of the year, and the scripts stop at a missing one. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
+| 4 | Blank treated as zero | no | The scripts stop at a missing day or month. ONS's gaps are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
 | 5 | A modelled fallback called a measurement | no | No row is an estimate of ours. Where the official count is itself an estimate, the table above says so |
 
 ## The size, checked against the IEA
