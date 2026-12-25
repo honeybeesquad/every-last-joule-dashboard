@@ -29,7 +29,7 @@ export const QUALITY_LABEL: Record<QualityBucket, string> = {
 
 /** One-line definition of each quality bucket, for the directory legend. */
 export const QUALITY_GLOSS: Record<QualityBucket, string> = {
-  measured: "A grid operator publishes the underlying hourly series.",
+  measured: "A grid operator publishes the underlying series, by the hour or by the day.",
   anchored: "No live feed. Scaled to a published annual or monthly total.",
   estimated: "Modelled profile scaled to a capacity or literature anchor.",
 };
@@ -37,7 +37,7 @@ export const QUALITY_GLOSS: Record<QualityBucket, string> = {
 /** Plain-English gloss of each canonical `Region.tier`, from types.ts. */
 export const TIER_GLOSS: Record<RegionTier, string> = {
   live:
-    "The transmission system operator publishes an hourly series, and the calibration rate comes from the same jurisdiction.",
+    "A grid operator publishes a series by the hour or by the day, and any rate applied to it comes from the same jurisdiction.",
   "live-domestic-anchored":
     "The operator publishes an hourly series, but the calibration rate comes from a domestic statistical agency or a modelled share-split of a national anchor.",
   "live-neighbour-anchored":

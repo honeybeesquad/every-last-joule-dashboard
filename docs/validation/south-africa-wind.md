@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper
 - **Kind:** wind
 - **Source:** Eskom Data Portal, hourly wind output × 18.7%: the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036)
 - **Source URL:** [https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/)
-- **Loader:** [`south-africa.json.ts`](../../src/data/south-africa.json.ts)
+- **Loader:** [`eskom.json.ts`](../../src/data/eskom.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
@@ -61,7 +61,7 @@ Until 2026-12-25 the rate was 12%. It cited 4,363 GWh of curtailment in 2024 fro
 
 ## Links
 
-- Loader source: [`south-africa.json.ts`](../../src/data/south-africa.json.ts)
+- Loader source: [`eskom.json.ts`](../../src/data/eskom.json.ts)
 - Backfill archive: `data/historical/backfill/*_south-africa-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

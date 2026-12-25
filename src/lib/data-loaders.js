@@ -109,7 +109,7 @@ export const DATA_LOADERS = [
   { key: "ireland",             file: FileAttachment("../data/ireland.json"),              label: "Ireland" },
   { key: "peru",                file: FileAttachment("../data/peru.json"),                 label: "Peru" },
   { key: "peruPerPlant",        file: FileAttachment("../data/peru-per-plant.json"),       label: "Peru Per-Plant" },
-  { key: "southAfrica",         file: FileAttachment("../data/south-africa.json"),         label: "South Africa" },
+  { key: "eskom",               file: FileAttachment("../data/eskom.json"),                label: "South Africa" },
   { key: "argentina",           file: FileAttachment("../data/argentina.json"),            label: "Argentina" },
   { key: "uruguay",             file: FileAttachment("../data/uruguay.json"),              label: "Uruguay" },
   { key: "mexico",              file: FileAttachment("../data/mexico.json"),               label: "Mexico" },

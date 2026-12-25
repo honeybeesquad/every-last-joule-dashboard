@@ -8,7 +8,7 @@ import {
   buildEskomCsvCandidates,
   resolveEskomCsv,
   scrapeEskomCsvUrl,
-} from "../../src/data/south-africa.json";
+} from "../../src/data/eskom.json";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = readFileSync(join(__dirname, "../fixtures/south-africa-sample.html"), "utf8");

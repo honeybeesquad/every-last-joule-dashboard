@@ -307,7 +307,7 @@ const regionData = {
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
-  ...feeds.southAfrica,
+  ...feeds.eskom,
   "new-zealand-wind":  feeds.newZealand.wind,
   "new-zealand-solar": feeds.newZealand.solar,
   "new-zealand-geo":   feeds.newZealand.geo,

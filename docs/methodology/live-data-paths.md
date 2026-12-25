@@ -42,7 +42,7 @@ The calibration rate is a per-loader constant. It is documented in the loader's 
 
 Reference loaders:
 - `src/data/peru.json.ts` — COES SINAC `GraficoTipoCombustible` POST endpoint for hydro + wind, and COES daily company generation totals for solar. Peru Solar uses COES RER Energía Dejada de Inyectar reports as the direct southern-solar curtailment evidence, then distributes daily solar generation × **2%** over a daylight-only southern Peru solar profile. The public EDI reports include `C.S. REPARTICION` 71.63 MWh approved in February 2026 and `C.S. MAJES SOLAR` 3.904 MWh approved in November 2025. Because the EDI source is monthly-PDF anchored rather than an hourly dispatch-down feed, `peru-solar` is classified as `live-domestic-anchored`; `peru-hydro` and `peru-wind` retain the prior generation-by-fuel path.
-- `src/data/south-africa.json.ts` — Eskom Data Portal `Total_Hourly_Generation.csv`. Live wind + PV + CSP + other-RE × **18.7%** rate: the 2,580 GWh of excess energy that the grid company (NTCSA) counted from January to September 2026, over the output. Until 2026-12-25 it was 12%, from a figure of 4,363 GWh that the report it cited does not contain.
+- `src/data/eskom.json.ts` — Eskom Data Portal `Total_Hourly_Generation.csv`. Live wind + PV + CSP + other-RE × **18.7%** rate: the 2,580 GWh of excess energy that the grid company (NTCSA) counted from January to September 2026, over the output. Until 2026-12-25 it was 12%, from a figure of 4,363 GWh that the report it cited does not contain.
 
 ## When is Path B acceptable as T1a?
 
@@ -114,8 +114,8 @@ The cleanup was discovered while drafting the Phase 2.6 wave-2 dispatch brief (`
 
 ## Sources
 
-- `src/data/ireland.json.ts`, `src/data/peru.json.ts`, `src/data/south-africa.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (Peru, South Africa).
-- `data/snapshots/last-good/{ireland,peru,south-africa}.json` — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
+- `src/data/ireland.json.ts`, `src/data/peru.json.ts`, `src/data/eskom.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (Peru, South Africa).
+- `data/snapshots/last-good/{ireland,peru,south-africa}.json` (South Africa's is `eskom.json` since 2026-12-25) — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
 - `scripts/lib/tier-resolution.ts` — STATIC_PROFILE_KIND now annotated to reflect current live status; entries retained as fallback profileKind.
 - `docs/methodology/anchors.md` — anchor source taxonomy (TSO direct / agency synthesis / satellite / ad-hoc).
 - `docs/methodology/uncertainty.md` — how `applyUncertainty` derives the ±15% / 2σ band for live-tso regions.
