@@ -1,71 +1,75 @@
 import { describe, expect, it } from "vitest";
-import { buildTurkeyOutput, newestDay, parseEpiasDashboard } from "../../src/data/turkey-output.json.js";
+import { buildTurkeyOutput, completeHours, wholeDay } from "../../src/data/turkey-output.json.js";
 
-/** `hours` hours of 24 December from midnight in Istanbul, 21:00 UTC the day before. The most it shows is 23. */
-function dashboard(hours: number, windMW = (hour: number) => 5_000 + hour) {
-  return {
-    items: Array.from({ length: hours }, (_, hour) => ({
-      date: `2026-12-24T${String(hour).padStart(2, "0")}:00:00+03:00`,
-      hour: `${String(hour).padStart(2, "0")}:00`,
-      wind: windMW(hour),
-      sun: hour >= 7 && hour <= 16 ? 3_000 : 0,
-    })),
-  };
+/** The dashboard on 24 December with `hours` hours, from midnight in Istanbul: 21:00 UTC the day before. */
+function dashboard(hours: number) {
+  return Array.from({ length: hours }, (_, hour) => ({
+    date: `2026-12-24T${String(hour).padStart(2, "0")}:00:00+03:00`,
+    wind: 5_000 + hour,
+    sun: hour >= 7 && hour <= 16 ? 3_000 : 0,
+  }));
 }
+const changed = (hours: number, hour: number, values: object) =>
+  dashboard(hours).map((item, i) => (i === hour ? { ...item, ...values } : item));
 
-describe("the EPIAS dashboard", () => {
-  it("has its hours in Istanbul time", () => {
-    expect(parseEpiasDashboard(dashboard(2), "wind")).toEqual([
-      { utcTimestamp: "2026-12-23T21:00:00.000Z", mw: 5_000 },
-      { utcTimestamp: "2026-12-23T22:00:00.000Z", mw: 5_001 },
-    ]);
-    expect(parseEpiasDashboard({}, "wind")).toEqual([]);
+describe("the hours that all plants have reported", () => {
+  it("are all but the newest with wind, whatever order they come in", () => {
+    expect(completeHours(dashboard(22).reverse()).map(({ wind }) => wind)).toEqual(Array.from({ length: 21 }, (_, hour) => 5_000 + hour));
+    // One build in five finds the newest hour on the list before any plant has reported.
+    expect(completeHours(changed(22, 21, { wind: 0 }))).toHaveLength(20);
+    expect(completeHours(changed(22, 21, { wind: null }))).toHaveLength(20);
   });
 
-  it("leaves out an hour without a reading, and does not read a renamed field as zero", () => {
-    const item = { date: "2026-12-24T12:00:00+03:00", wind: 5_000 };
-    expect(parseEpiasDashboard({ items: [{ ...item, sun: null }] }, "solar")).toEqual([]);
-    expect(() => parseEpiasDashboard({ items: [item] }, "solar")).toThrow('no "sun" output');
-  });
-
-  it("does not believe a zero for wind, or for solar at midday", () => {
-    const at = (hour: string, wind: number, sun: number) => ({ items: [{ date: `2026-12-24T${hour}:00:00+03:00`, wind, sun }] });
-    expect(() => parseEpiasDashboard(at("12", 5_000, 0), "solar")).toThrow('no "sun" output at 2026-12-24T12');
-    expect(() => parseEpiasDashboard(at("03", 0, 0), "wind")).toThrow('no "wind" output');
-    expect(parseEpiasDashboard(at("03", 5_000, 0), "solar")).toMatchObject([{ mw: 0 }]);
+  it("end at a gap", () => {
+    expect(completeHours(changed(22, 18, { wind: 0 }))).toHaveLength(17);
+    expect(completeHours(dashboard(22).filter((_, hour) => hour !== 18))).toHaveLength(17);
+    expect(completeHours(dashboard(22).slice(1))).toEqual([]);
+    expect(completeHours([])).toEqual([]);
+    expect(completeHours(undefined)).toEqual([]);
   });
 });
 
 describe("a day of output", () => {
-  const evening = buildTurkeyOutput(dashboard(23), {});
+  const now = new Date("2026-12-24T18:20:00Z");
+  const evening = buildTurkeyOutput(dashboard(21), {}, now);
 
-  it("is today's at the end of the day, with the hour that is never shown halfway between its neighbours", () => {
+  it("has no sun in the hours to come, and wind on its way back to the level at midnight", () => {
+    expect(wholeDay([4, ...Array(19).fill(6), 9], "wind").slice(20)).toEqual([9, 7.75, 6.5, 5.25]);
+    expect(wholeDay([0, ...Array(19).fill(3), 0.1], "solar").slice(20)).toEqual([0.1, 0, 0, 0]);
+  });
+
+  it("is today's once the dashboard has 20 complete hours", () => {
     const { "turkey-wind": wind, "turkey-solar": solar } = evening;
-    expect(wind.generationProfile?.slice(19, 22)).toEqual([5.022, 5.011, 5].map((gw) => expect.closeTo(gw, 9)));
-    // Ten hours of 3 GW a day, times 30.
+    expect(wind).toMatchObject({
+      wasteStatus: "unpublished", totalTWh: 0, sourceStatus: "cached",
+      sourceNote: expect.stringContaining("wind output of 2026-12-24, times 30"),
+      // The newest complete hour starts at 19:00 in Istanbul. The points of the day go further.
+      lastUpdated: "2026-12-24T16:00:00.000Z", lastSuccessAt: now.toISOString(),
+    });
+    expect(wind.generationProfile?.[21]).toBeCloseTo(5, 9);
+    expect(wind.generationProfile?.[16]).toBeCloseTo(5.019, 9);
+    // Ten hours of 3 GW, times 30.
     expect(solar.generationTotalTWh).toBeCloseTo(0.9, 9);
-    expect(solar.generationProfile?.[20]).toBe(0);
-    expect(solar).toMatchObject({ wasteStatus: "unpublished", totalTWh: 0, lastUpdated: "2026-12-24T19:00:00.000Z" });
   });
 
-  it("takes the hours that are still to come from an earlier build", () => {
-    // Three hours into the next day, with twice the wind.
-    const items = dashboard(3, () => 10_000).items.map((item) => ({ ...item, date: item.date.replace("12-24", "12-25") }));
-    const { "turkey-wind": wind, "turkey-solar": solar } = buildTurkeyOutput({ items }, evening);
-    expect(wind.generationProfile?.slice(18)).toEqual([5.021, 5.022, 7.511, 10, 10, 10].map((gw) => expect.closeTo(gw, 9)));
-    expect(solar.generationTotalTWh).toBeCloseTo(0.9, 9);
-    expect(wind.lastUpdated).toBe("2026-12-24T23:00:00.000Z");
+  it("stays the day before until then", () => {
+    const later = dashboard(12).map((item) => ({ ...item, date: item.date.replace("12-24", "12-25") }));
+    const morning = buildTurkeyOutput(later, evening, new Date("2026-12-25T09:20:00Z"));
+    expect(morning).toEqual(evening);
+    const nextEvening = buildTurkeyOutput(later, evening, new Date("2026-12-25T19:20:00Z"));
+    expect(nextEvening["turkey-wind"]).toMatchObject({ sourceStatus: "degraded", lastUpdated: "2026-12-24T16:00:00.000Z" });
+    expect(() => buildTurkeyOutput(later, {}, now)).toThrow("turkey-wind has 11 complete hours of today, and has no last-good record");
   });
 
-  it("does not take readings that are more than two days old", () => {
-    const later = (day: string) => ({ items: dashboard(9).items.map((item) => ({ ...item, date: item.date.replace("12-24", day) })) });
-    expect(buildTurkeyOutput(later("12-26"), evening)["turkey-solar"].generationTotalTWh).toBeCloseTo(0.9, 9);
-    expect(() => buildTurkeyOutput(later("12-27"), evening)).toThrow("turkey-wind: fewer than 24 generation points");
-  });
-
-  it("is refused while some of its hours were never read", () => {
-    expect(newestDay(parseEpiasDashboard(dashboard(9), "wind"), undefined)).toHaveLength(9);
-    expect(() => buildTurkeyOutput(dashboard(9), {})).toThrow("turkey-wind: fewer than 24 generation points");
-    expect(() => buildTurkeyOutput({}, evening)).toThrow("no hours");
+  it("keeps its solar row, and renews wind, when the solar field is renamed or dead", () => {
+    const old = { ...evening, "turkey-solar": { ...evening["turkey-solar"], generationTotalTWh: 0.7 } };
+    for (const sun of [undefined, 0, null]) {
+      const { "turkey-wind": wind, "turkey-solar": solar } = buildTurkeyOutput(changed(21, 12, { sun }), old, new Date("2026-12-24T18:30:00Z"));
+      expect(solar.generationTotalTWh).toBe(0.7);
+      expect(wind.lastSuccessAt).toBe("2026-12-24T18:30:00.000Z");
+    }
+    // A single dark hour in the evening does no harm.
+    const { "turkey-solar": solar } = buildTurkeyOutput(changed(21, 16, { sun: undefined }), old, now);
+    expect(solar.generationTotalTWh).toBeCloseTo(0.81, 9);
   });
 });

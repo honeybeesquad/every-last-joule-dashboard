@@ -15,7 +15,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 - **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
 <!-- BEGIN MANUAL -->
-- **Output:** the wind output on the public dashboard of the market operator EPIAS, which has the current day only. The row takes the newest reading of each hour, today's or an earlier build's, and multiplies that day by 30: 4,512 GWh on 25 December 2026.
+- **Output:** the wind output on the public dashboard of the market operator EPIAS, which has the current day only. The row has the newest day that a build has seen to 8 p.m. at least, times 30: 3,633 GWh for 24 December 2026.
 <!-- END MANUAL -->
 ## Calibration
 
@@ -40,7 +40,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 Nobody publishes how much is cut in Türkiye, as far as we could find. We looked in December 2026. So the row carries its output and no waste. Do not read its zero `profile` as a finding.
 
-In November 2026 the dashboard had 3.9 of the 4.5 TWh of wind that Ember counts for the country.
+In November 2026 the dashboard had 4.1 of the 4.5 TWh of wind that Ember counts for the country.
 
 Until 2026-12-25 the row was the output × 0.8%, a rate made from an assumed 0.5 TWh for 2024. It gave one day, and part of one at that, as the total of 30.
 <!-- END MANUAL -->
@@ -49,8 +49,8 @@ Until 2026-12-25 the row was the output × 0.8%, a rate made from an assumed 0.5
 
 <!-- BEGIN MANUAL -->
 - One day stands for 30, so the output jumps from day to day.
-- The dashboard starts the next day before it has the hour from 23:00 in Istanbul: none of the site's builds has ever found it. The row puts that hour halfway between its neighbours.
-- An hour fills up while the plants report it. Its first reading can be a third too low, and the next build corrects it.
+- The last hours of a day are never complete on the dashboard. They are drawn between the last complete hour and midnight.
+- Without a build in the evening the row stays at an earlier day, and is marked as degraded after 24 hours.
 - A capture every night, or a free account at EPIAS, would give whole days and the past.
 <!-- END MANUAL -->
 

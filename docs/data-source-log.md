@@ -490,11 +490,11 @@ solar and Greece. The first three go by the price since 2026-12-25 and Greece by
 **Loader (since 2026-12-25):** `src/data/turkey-output.json.ts` shows the output of wind and solar, and no waste. Until then the rows were output × 0.8%, a rate made from an assumed 0.5 TWh for 2024. No count
 of cuts was found. They also gave one day as the total of 30.
 
-- The dashboard has the current day only, from midnight in Istanbul. Each hour of the day keeps its newest reading, today's or an earlier build's, and the 30-day output is that day times 30.
-  After more than two days without a build, the old readings are not mixed with today's: the last good record stays until a build has seen a whole new day.
-- The dashboard starts the next day before it has the hour from 23:00: none of the site's builds has ever found it. The row puts that hour halfway between its neighbours.
-- An hour fills up while the plants report it. Its first reading can be a third too low, and the next build corrects it.
-- In November 2026 the dashboard had 3.9 of the 4.5 TWh of wind that Ember counts for the country, and 0.46 of the 2.18 TWh of solar.
+- The dashboard has the current day only, from midnight in Istanbul. The 30-day output is the newest day that a build has seen to 8 p.m. at least, times 30. Builds earlier in the day keep the record
+  of the day before.
+- An hour fills up while the plants report it. It can read zero at first, and a third too low for the hour after that. So the newest hour with wind does not count yet.
+- The hours that a day still lacks have no sun. For wind they are drawn between the last complete hour and midnight. The dashboard starts the next day before it has the hour from 23:00, so at least two hours are drawn.
+- **Check, on the site's own builds:** 26 days of November 2026 come to 4.1 TWh of wind and 0.46 of solar for 30 days, where Ember counts 4.5 and 2.18 for the country. 77 of the 85 days since 1 October have such a day.
 - A capture every night, or a free account at EPIAS, would give whole days and the past.
 
 ---

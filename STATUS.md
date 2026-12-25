@@ -18,7 +18,7 @@
 - **Italy: the regulator's volumes for 2025.** 640 GWh of wind and 162 of solar, with the Centre-South and the South named. Our own split had 346 and 793 on that year's output.
 - **23 rows without a published figure** show their output and no waste: wind and solar in Bulgaria, Czechia, Denmark, Estonia, Luxembourg, Moldova, Slovakia, Slovenia and Türkiye, and wind in Hungary, North Macedonia and Serbia. 270 rows now have no waste figure.
 - **Denmark lost up to 1 TWh a year until 2023,** when the grid operator changed how it trades with Germany. The old 4% went on counting that. No later figure was found.
-- **Türkiye's output is a whole day now.** The dashboard has the current day only, so each hour keeps its newest reading, today's or an earlier build's.
+- **Türkiye's output is a whole day now.** The dashboard has the current day only, so the rows show the newest day that a build has seen to 8 p.m. at least, times 30.
 - **T1c is empty.** Switzerland was its only row, with a Czech rate that had no source either.
 - **A gap in one feed stays one row's problem.** When ENTSO-E answers that it has no data, the 17 rows keep the output of an earlier build. When Ember lacks days for a country, that country's low-price row stays as it was and the others are renewed.
 - **The card of a T2 row says when its feed has failed.** Until now it only gave the year. 27 of the 31 rows have a live feed under their published figure.
