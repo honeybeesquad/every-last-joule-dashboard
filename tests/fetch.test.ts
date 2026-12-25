@@ -119,6 +119,18 @@ describe("a call's own timeoutMs", () => {
   });
 });
 
+describe("a call's retryTimeouts: false", () => {
+  it("tries again after an error, and not after a timeout", async () => {
+    const calls = vi.spyOn(globalThis, "fetch");
+    const opts = { retries: 2, backoffBaseMs: 1, retryTimeouts: false };
+    await expect(fetchText(`${baseUrl}/status/503`, opts)).rejects.toThrow(/HTTP 503/);
+    expect(calls).toHaveBeenCalledTimes(3);
+    await expect(fetchText(slowUrl, { ...opts, timeoutMs: 20 })).rejects.toThrow(/abort/i);
+    expect(calls).toHaveBeenCalledTimes(4);
+    calls.mockRestore();
+  });
+});
+
 describe("redactUrl", () => {
   const url = (param: string) =>
     `https://api.test/v2/data?frequency=hourly&${param}&facets%5Brespondent%5D%5B%5D=ERCO`;

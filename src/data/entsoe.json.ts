@@ -579,21 +579,23 @@ export async function collectEntsoeZones(
 
   const fetchZone = async (zone: (typeof ZONES)[number]): Promise<RegionData> => {
     const askedAt = Date.now();
-    const data = await fetchEntsoeZone(zone, { retries: 0 }); // the second pass below is the retry
+    const data = await fetchEntsoeZone(zone);
     answeredInMs.push(Date.now() - askedAt);
     return data;
   };
 
   // Zones are fetched a few at a time. Serially, a stalled ENTSO-E API costs
   // (timeout × attempts) per zone — 126 s × 52 zones on 2026-09-10, past
-  // Vercel's 45-minute build limit. With 12 at a time the budget reaches the whole
-  // list when an answer takes up to about 25 s. ENTSO-E allows 400 requests a minute.
-  const zoneConcurrency = Number(process.env.ENTSOE_ZONE_CONCURRENCY) || 12;
+  // Vercel's 45-minute build limit. With 20 at a time the budget reaches the whole list
+  // when an answer takes up to 40 s. ENTSO-E allows 400 requests a minute, and a build
+  // makes about 80.
+  const zoneConcurrency = Number(process.env.ENTSOE_ZONE_CONCURRENCY) || 20;
 
   // The zone whose last fetch is longest ago goes first. A slow ENTSO-E costs the zones
   // at the end their turn, and in the order of the table those were the same ones every
   // time: on 25 December 2026 the last 11 still had their data of 20 December. A zone
-  // without a record, or with the marker of a failed fetch, was never fetched.
+  // without a record, or with the marker of a failed fetch, was never fetched. Zones that
+  // never answer stay in front, but it takes 60 of them to keep the others waiting.
   const fetchedAt = ({ id }: (typeof ZONES)[number]): number => {
     const prev = previous[id];
     const isMarker = prev?.sourceStatus === "degraded" && !prev.generationTotalTWh;

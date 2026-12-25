@@ -206,11 +206,7 @@ function causeText(cause: Error): string | undefined {
   return (cause as { code?: string }).code;
 }
 
-/** `retries` is per request, and 0 for a caller that asks for a failed zone again itself. */
-export async function fetchEntsoeZone(
-  zone: EntsoeZoneSpec,
-  { retries = 1 }: { retries?: number } = {},
-): Promise<RegionData> {
+export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData> {
   const token = process.env.ENTSOE_API_TOKEN;
   if (!token) throw new Error("ENTSOE_API_TOKEN not set");
 
@@ -232,7 +228,11 @@ export async function fetchEntsoeZone(
     });
 
     try {
-      const xml = await fetchText(`${API}?${params.toString()}`, { timeoutMs: ENTSOE_TIMEOUT_MS, retries });
+      const xml = await fetchText(`${API}?${params.toString()}`, {
+        timeoutMs: ENTSOE_TIMEOUT_MS,
+        retries: 1,
+        retryTimeouts: false, // a minute without an answer is enough; the loader's second pass may ask again
+      });
       const points = parseEntsoeXml(xml);
       if (points.length === 0) {
         console.warn(`ENTSO-E ${zone.id} ${technology.psrType} returned zero data; continuing`);

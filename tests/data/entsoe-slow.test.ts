@@ -119,7 +119,8 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     vi.stubEnv("LOADER_DEADLINE_MS", "180000");
     vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
     vi.stubEnv("LOADER_FETCH_RETRIES", "1");
-    vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", ""); // the loader's own: 12 at a time
+    // Fewer at a time than in a build, so that the stop falls before the end of the list.
+    vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", "12");
     resetFetchDeadlineForTests();
 
     behaviours = new Map();
@@ -331,6 +332,24 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(said(errored)).not.toMatch(/stopped at/);
     });
 
+    it("asks again at once after an error, whether or not another zone has answered", async () => {
+      writeSnapshot(junesSnapshot());
+      const answer = globalThis.fetch;
+      const failed = new Set<string>();
+      vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+        if (failed.has(input)) return answer(input, init);
+        failed.add(input); // the first request for each zone
+        return Promise.resolve(new Response("busy", { status: 503 }));
+      });
+
+      const run = await runFor(20_000);
+      const result = await run.done;
+
+      expect(run.elapsed()).toBe(6_000); // six rounds of 12 zones, with a pause of 1 s in each
+      expect(result["portugal-wind"].sourceStatus).toBe("live");
+      expect(said(warned)).not.toMatch(/ failed: /);
+    });
+
     it("waits for an answer that takes longer than a build gives a request, and logs how long it took", async () => {
       writeSnapshot(junesSnapshot());
       setBehaviour("slow:50000", byId("portugal-wind"));
@@ -378,6 +397,22 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
         z.domain === r.domain && z.technologies.some((t) => t.psrType === r.psrType))!.id))];
       const oldestFirst = zones.map((z) => z.id).filter((id) => id !== "finland-solar" && id !== "malta").reverse();
       expect(asked).toEqual(["finland-solar", "malta", ...oldestFirst]);
+    });
+
+    it("gets to the zones that answer when 36 others never do", async () => {
+      vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", ""); // as in a build
+      const zones = ZONES.filter(withTechnologies);
+      const silent = zones.slice(0, 36);
+      writeSnapshot(Object.fromEntries(zones.map((z) => [z.id, lastGood(z.id, silent.includes(z) ? hoursAgo(100) : hoursAgo(1))])));
+      setBehaviour("slow:10000", () => true);
+      setBehaviour("hang", byId(...silent.map((z) => z.id)));
+
+      const result = await (await runFor(181_000)).done;
+
+      for (const zone of zones) {
+        const fetched = result[zone.id].lastSuccessAt! >= INCIDENT.toISOString();
+        expect(fetched, zone.id).toBe(!silent.includes(zone));
+      }
     });
 
     it("gets to every zone in two builds", async () => {
