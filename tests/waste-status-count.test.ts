@@ -49,6 +49,10 @@ describe("countByQuality", () => {
     expect(countByQuality(data, regions)).toEqual({ measured: 2, anchored: 1, estimated: 1, none: 1 });
   });
 
+  it("does not take a region whose data file did not load for one without a figure", () => {
+    expect(countByQuality({ ...data, live: undefined }, regions)).toEqual({ measured: 1, anchored: 1, estimated: 1, none: 1 });
+  });
+
   it("agrees with the number of regions that the lead copy gives", () => {
     // Also when a data file did not arrive.
     for (const served of [data, { ...data, live: undefined }]) {

@@ -8,6 +8,7 @@
 
 import { dirname, join } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
+import { relayFreshness } from "../lib/freshness.js";
 import { withFallback } from "../lib/resilient.js";
 import { solarProfile } from "../lib/typical-profiles.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
@@ -16,6 +17,8 @@ import { readStateCsvTotal } from "../lib/india-gen-re.js";
 
 const REGION_ID = "india-grid-india";
 const IST_NOON_UTC = 6.5;
+/** The sheets reach the repo a day or two late. A week without a new one means that they have stopped. */
+const STALE_AFTER_DAYS = 7;
 const CSV_FILES = [
   "india-gujarat-gen-daily.csv",
   "india-rajasthan-gen-daily.csv",
@@ -41,27 +44,30 @@ const CSV_FILES = [
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const HIST = join(__dirname, "../../data/historical");
 
-export function buildIndiaGridIndiaFromCsvs(csvDir = HIST): RegionData {
+export function buildIndiaGridIndiaFromCsvs(csvDir = HIST, now = new Date()): RegionData {
   let solarTWh = 0;
   let windTWh = 0;
-  let nFiles = 0;
+  const lastDates: string[] = [];
   for (const file of CSV_FILES) {
     const tot = readStateCsvTotal(join(csvDir, file), 30);
     if (!tot) continue;
     solarTWh += tot.solarTWh;
     windTWh += tot.windTWh;
-    nFiles += 1;
+    lastDates.push(tot.lastDate);
   }
+  const nFiles = lastDates.length;
   if (nFiles < 3 || !(solarTWh > 0)) {
     throw new Error(`Grid-India CEA CSVs missing or empty (files=${nFiles}, solarTWh=${solarTWh})`);
   }
   const vreTWh30d = solarTWh + windTWh;
   const annualTWh = (vreTWh30d * 365) / 30;
   const generationProfile = solarProfile(IST_NOON_UTC, annualTWh);
-  const lastUpdated = new Date().toISOString();
+  // The day that every sheet reaches: the sum is as old as its oldest part.
+  const lastDate = lastDates.sort()[0];
+  const lastUpdated = `${lastDate}T00:00:00.000Z`;
   const note =
     `CEA gen-re daily Excel (in-repo state sheets: ${nFiles} of ${CSV_FILES.length}; ` +
-    `trailing-30-day solar ${solarTWh.toFixed(3)} TWh + wind ${windTWh.toFixed(3)} TWh). ` +
+    `solar ${solarTWh.toFixed(3)} TWh + wind ${windTWh.toFixed(3)} TWh in the 30 days to ${lastDate}). ` +
     `Generation collected; waste unpublished until hourly instruction energy exists. ` +
     `Partial national coverage — not a substitute for SLDC subgrids. Not T1a.`;
   const base: RegionData = {
@@ -73,7 +79,7 @@ export function buildIndiaGridIndiaFromCsvs(csvDir = HIST): RegionData {
     lastUpdated,
     lastSuccessAt: lastUpdated,
     sourceNote: note,
-    sourceStatus: "cached",
+    sourceStatus: relayFreshness(lastUpdated, now, STALE_AFTER_DAYS) === "live" ? "cached" : "degraded",
     sourceProvenance: "official-lead",
     wasteStatus: "unpublished",
     generationProfile,
