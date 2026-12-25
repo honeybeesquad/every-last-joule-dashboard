@@ -57,7 +57,7 @@ The five in the [tier guide](../methodology/tier-classification-guide.md#bad-con
 | 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled |
 | 2 | Capacity at risk used as energy | no | Every volume is energy |
 | 3 | A percentage without the output | no | No row is a percentage, not even one with the output known |
-| 4 | Blank treated as zero | no | The scripts stop at a missing day or month. The plants that ONS's files lack are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
+| 4 | Blank treated as zero | no | The scripts stop at a missing day or month. For ONS's spill they allow two days in a year for a basin, and 2025 lacks none. The plants that ONS's files lack are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
 | 5 | A modelled fallback called a measurement | no | No row is an estimate of ours. Where the official count is itself an estimate, the table above says so |
 
 ## The size, checked against the IEA

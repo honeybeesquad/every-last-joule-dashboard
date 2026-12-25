@@ -11,7 +11,8 @@
  * Writes one CSV row per region and month, and prints yearly tables in
  * Markdown for the note beside it. `hours` counts the hours of the month for
  * which the file has any row of the region. A plant can still be missing from
- * them: the last table names the plants that lack rows, by year.
+ * them: a table names the plants that lack a day or more, by year. A plant with
+ * no row in a year is in it if it has rows in an earlier one.
  *
  * Usage: npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026
  * Env:   ONS_OUT_DIR overrides the output directory (default docs/research).
@@ -149,7 +150,8 @@ async function main(): Promise<void> {
     const end = Math.min(Date.UTC(year + 1, 0, 1), Date.parse(`${UNTIL}T00:00:00Z`) + 24 * HOUR_MS);
     for (const { region, name, rows } of plants.values()) {
       const days = ((end - Date.UTC(year, 0, 1)) / HOUR_MS - (rows.get(year) ?? 0)) / 24;
-      if (rows.has(year) && days >= 1) console.log(`| ${year} | \`${region}\` | ${name} | ${Math.round(days)} |`);
+      const known = [...rows.keys()].some((y) => y <= year);
+      if (known && days >= 1) console.log(`| ${year} | \`${region}\` | ${name} | ${Math.round(days)} |`);
     }
   }
   console.log("\n| Region | Months at zero | Highest month |\n|---|---:|---|");

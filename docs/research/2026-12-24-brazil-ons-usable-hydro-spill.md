@@ -121,7 +121,9 @@ Month to month, the national figure has run from 0.1 TWh per 30 days (August 202
 | 2025 | `brazil-lower-amazon-hydro` | Santo Antônio do Jari | 7 (23 to 29 October) |
 | 2025 | `brazil-teles-pires-hydro` | Juruena | 245 (its first row is of 3 September) |
 | 2025 | `brazil-east-hydro` | Nilo Peçanha | 161 |
+| 2025 | `brazil-east-hydro` | Fontes | 365 |
+| 2025 | `brazil-upper-parana-hydro` | Henry Borden | 365 |
 
-Fontes (`brazil-east-hydro`) and Henry Borden (`brazil-upper-parana-hydro`) have no row in 2025. They and Nilo Peçanha hardly spill.
+The last three hardly spill.
 
 The CSV was made again on 26 December 2026 with `ONS_UNTIL=2026-12-22`, to add the hours. ONS had revised seven values of December 2026 by up to 0.002 TWh. The tables above stay the same.
