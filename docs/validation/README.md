@@ -227,6 +227,8 @@ Last generated: 2026-08-20
 | Germany Distribution Grids Solar | live-domestic-anchored | solar | 0 | [germany-distribution-solar](./germany-distribution-solar.md) |
 | Germany Distribution Grids Wind | live-domestic-anchored | wind | 0 | [germany-distribution-wind](./germany-distribution-wind.md) |
 | Germany Hydro | estimated | hydro | 0 | [germany-hydro](./germany-hydro.md) |
+| Germany Negative Prices Solar | anchored | solar | 0 | [germany-negative-prices-solar](./germany-negative-prices-solar.md) |
+| Germany Negative Prices Wind | anchored | wind | 0 | [germany-negative-prices-wind](./germany-negative-prices-wind.md) |
 | Djibouti | estimated | solar | 0 | [djibouti](./djibouti.md) |
 | Dominica | estimated | solar | 0 | [dominica](./dominica.md) |
 | Denmark DK2 Solar | live | solar | 0 | [denmark-east-solar](./denmark-east-solar.md) |
@@ -253,8 +255,8 @@ Last generated: 2026-08-20
 | Finland Wind | live | wind | 0 | [finland-wind](./finland-wind.md) |
 | Fiji | estimated | hydro | 0 | [fiji](./fiji.md) |
 | France Hydro | estimated | hydro | 0 | [france-hydro](./france-hydro.md) |
-| France Solar | live | solar | 0 | [france-solar](./france-solar.md) |
-| France Wind | live | wind | 0 | [france-wind](./france-wind.md) |
+| France Solar | live-domestic-anchored | solar | 0 | [france-solar](./france-solar.md) |
+| France Wind | live-domestic-anchored | wind | 0 | [france-wind](./france-wind.md) |
 | Micronesia | estimated | solar | 0 | [micronesia](./micronesia.md) |
 | Gabon | estimated | hydro | 0 | [gabon](./gabon.md) |
 | GB England+Wales Solar | estimated | solar | 0 | [gb-england-wales-solar](./gb-england-wales-solar.md) |

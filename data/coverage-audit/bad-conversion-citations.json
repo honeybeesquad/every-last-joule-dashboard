@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 682,
-  "docsCitingBadConversionCheck": 24,
-  "docsNotCiting": 658,
-  "pctCited": 3.52,
+  "totalValidationDocs": 684,
+  "docsCitingBadConversionCheck": 28,
+  "docsNotCiting": 656,
+  "pctCited": 4.09,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -1262,13 +1262,17 @@
     },
     {
       "file": "france-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "france-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "french-guiana.md",
@@ -1368,6 +1372,20 @@
       "file": "germany-hydro.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "germany-negative-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "germany-negative-prices-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "germany-tennet-de-solar.md",

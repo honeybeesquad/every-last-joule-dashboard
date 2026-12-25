@@ -32,7 +32,7 @@ Bitcoin operator and researcher in New Zealand. Runs Stackr. Writes for the Digi
 
 Source is on GitHub: [honeybeesquad/every-last-joule-dashboard](https://github.com/honeybeesquad/every-last-joule-dashboard). [Methodology](./methodology) is on this site. Assumptions live in the loaders. Corrections welcome.
 
-Treat the totals as a **lower bound**. Operators do not publish self-curtailment, and we do not invent it.
+Treat the totals as a **lower bound**. Few operators publish self-curtailment, and we do not invent it.
 
 Each region's loader, calibration rate, seasonal multiplier, and fallback are in source. Rates are anchored to a 2024 figure from the relevant operator or regulator, cited on the methodology page. If a live upstream fails, a committed last-good snapshot is served and the tooltip badge switches from `live` to `cached`.
 

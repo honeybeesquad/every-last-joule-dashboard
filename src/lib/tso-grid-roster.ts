@@ -105,6 +105,14 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
 };
 
+/** Cuts that plants make themselves at negative prices, with the loader that has them. */
+const NEGATIVE_PRICES: Readonly<Record<string, string>> = {
+  "france-wind": "france-negative-prices",
+  "france-solar": "france-negative-prices",
+  "germany-negative-prices-wind": "germany-negative-prices",
+  "germany-negative-prices-solar": "germany-negative-prices",
+};
+
 /** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
 const SPAIN_ISLANDS = new Set([
   "canary-islands-wind",
@@ -213,6 +221,10 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   const measured = MEASURED_WASTE[id];
   if (measured) {
     return { collectStatus: "live-tso", wasteStatus: "measured", ...measured };
+  }
+  const negativePrices = NEGATIVE_PRICES[id];
+  if (negativePrices) {
+    return { collectStatus: "live-tso", loaderKey: negativePrices, wasteStatus: "legacy-unspecified", notes: "Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price." };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };

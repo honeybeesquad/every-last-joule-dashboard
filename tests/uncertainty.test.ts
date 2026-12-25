@@ -150,6 +150,14 @@ describe("uncertainty.applyUncertainty", () => {
     expect(base.confidenceTier).toBeUndefined();
   });
 
+  it("gives a row with a band of its own that band, not its tier's", () => {
+    for (const regionId of ["germany-negative-prices-wind", "germany-negative-prices-solar"]) {
+      const out = applyUncertainty({ ...base, regionId }, { regionTier: "anchored" });
+      expect(out.confidenceTier).toBe("T2-annual-calibrated");
+      expect([out.uncertaintyLowGW, out.uncertaintyHighGW]).toEqual([1, 3]); // 2 ± 50%
+    }
+  });
+
   it("preserves all original fields", () => {
     const out = applyUncertainty(base, { regionTier: "anchored" });
     expect(out.regionId).toBe("test-region");

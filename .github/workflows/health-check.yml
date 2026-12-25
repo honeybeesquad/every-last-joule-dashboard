@@ -180,20 +180,23 @@ jobs:
           }
 
           def is_quiet_reading(record):
-              # The operator publishes this waste series, and the generation the same
-              # feed gives for the window is above zero, so the feed is alive and the
-              # reading is low. An exact zero follows isPublishedZero in
-              # scripts/lib/zero-allowlist.ts. A trickle under the 1 MW floor below
-              # counts too: Itaipu gave 1 MWh in April 2025.
+              # The generation the feed gives for the window is above zero, so it is
+              # alive and the reading is low. The waste is either a series that the
+              # operator publishes, or a published volume spread over that generation.
+              # An exact zero follows isPublishedZero in scripts/lib/zero-allowlist.ts.
+              # A trickle under the 1 MW floor below counts too: Itaipu gave 1 MWh in
+              # April 2025.
               generation = record.get("generationTotalTWh")
+              generates = isinstance(generation, (int, float)) and generation > 0
               status = record.get("wasteStatus")
+              if record.get("generationBasis") == "anchor-implied":
+                  return generates
               if record["regionId"] in LOADER_CHECKED_ZERO and record.get("sourceStatus") != "degraded":
                   return status == "measured-zero" or max_positive_value(record) > 0
               return (
                   (status == "measured-zero" or (status == "measured" and max_positive_value(record) > 0))
                   and record.get("generationBasis") == "measured-independent"
-                  and isinstance(generation, (int, float))
-                  and generation > 0
+                  and generates
               )
 
           def write_output(name, value):

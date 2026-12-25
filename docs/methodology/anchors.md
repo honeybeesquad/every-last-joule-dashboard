@@ -178,14 +178,14 @@ The following are well-known sources we already cite across the codebase. Gemini
       "notes": "Hourly by BA; per-region calibration rate derived from observed-vs-expected wind/solar."
     },
     "rte-2024-bilan": {
-      "title": "RTE Bilan électrique 2024",
+      "title": "RTE Bilan électrique 2024, full report",
       "publisher": "Réseau de Transport d'Électricité",
-      "publication_date": "2025-02-28",
-      "source_url": "https://www.rte-france.com/analyses-tendances-et-prospectives/bilan-electrique-2024",
+      "publication_date": "2025-09-04",
+      "source_url": "https://assets.rte-france.com/prod/public/2025-09/04092025-Bilan-electrique-2024-rapport-complet.pdf",
       "release_id": "RTE-bilan-2024",
-      "retrieved_at": "2026-04-24",
+      "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "Wind+solar écrêtement section ~1.2 TWh."
+      "notes": "P. 36: 1.7 TWh given up at negative prices, 0.9 of it wind and 0.8 solar."
     },
     "neso-2024-markets-roadmap": {
       "title": "NESO Markets Roadmap 2024",

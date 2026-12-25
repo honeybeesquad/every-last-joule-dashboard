@@ -61,10 +61,12 @@ TransnetBW Wind,DEU,wind,live-tso,,legacy-unspecified,germany-transnetbw-wind,Ex
 TransnetBW Solar,DEU,solar,live-tso,,legacy-unspecified,germany-transnetbw-solar,Existing live waste or Path-B generation×rate.
 Germany Distribution Grids Wind,DEU,wind,live-tso,,legacy-unspecified,germany-distribution-wind,Existing live waste or Path-B generation×rate.
 Germany Distribution Grids Solar,DEU,solar,live-tso,,legacy-unspecified,germany-distribution-solar,Existing live waste or Path-B generation×rate.
+Germany Negative Prices Wind,DEU,wind,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-wind,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
+Germany Negative Prices Solar,DEU,solar,live-tso,germany-negative-prices,legacy-unspecified,germany-negative-prices-solar,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
 Finland Wind,FIN,wind,live-tso,,legacy-unspecified,finland-wind,Existing live waste or Path-B generation×rate.
 Finland Solar,FIN,solar,live-tso,,legacy-unspecified,finland-solar,Existing live waste or Path-B generation×rate.
-France Wind,FRA,wind,live-tso,,legacy-unspecified,france-wind,Existing live waste or Path-B generation×rate.
-France Solar,FRA,solar,live-tso,,legacy-unspecified,france-solar,Existing live waste or Path-B generation×rate.
+France Wind,FRA,wind,live-tso,france-negative-prices,legacy-unspecified,france-wind,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
+France Solar,FRA,solar,live-tso,france-negative-prices,legacy-unspecified,france-solar,"Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price."
 Netherlands Wind,NLD,wind,live-tso,,legacy-unspecified,netherlands-wind,Existing live waste or Path-B generation×rate.
 Netherlands Solar,NLD,solar,live-tso,,legacy-unspecified,netherlands-solar,Existing live waste or Path-B generation×rate.
 Denmark DK1 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-west-wind,Existing live waste or Path-B generation×rate.

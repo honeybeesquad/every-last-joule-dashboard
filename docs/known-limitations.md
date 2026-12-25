@@ -2,9 +2,9 @@
 
 Every dashboard of this kind is bounded by the quality of its upstream data and the honesty of its author. v1.3.1 carries these specific limitations, listed so they are not hidden:
 
-### 1. Self-curtailment is invisible
+### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Two countries are exceptions since 25 December 2026. For France the grid operator counts what plants give up at negative prices, 2.5 TWh in the first half of 2026, and for Germany a study does, 4.3 TWh from January to October. Those rows spread the published volume over the hours with a negative price, so the volume is sourced and the hours are an estimate. See "France" and "Germany" in `docs/data-source-log.md`. Everywhere else such cuts are missing. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 

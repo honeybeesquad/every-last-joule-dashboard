@@ -86,8 +86,8 @@ const docBody = demoteHeadings(rewriteDocLinks(body));
 const bucket = pageQuality(region);
 const confidenceTier = deriveTier({ regionTier: region.tier });
 const provenance = region.sourceProvenance ?? "modelled-fallback";
-const band = uncertaintyBandPercent(region.tier);
-const bandCaveat = uncertaintyBandCaveat(region.tier);
+const band = uncertaintyBandPercent(region.tier, region.id);
+const bandCaveat = uncertaintyBandCaveat(region.tier, region.id);
 // Without a waste figure, the tier's modelling gloss and envelope would
 // describe something that does not exist.
 const unpublished = bucket === "none";
@@ -148,7 +148,7 @@ pager: false
   </div>
   <div class="region-provenance-row">
     <dt>Uncertainty</dt>
-    <dd>${unpublished ? `<strong>None</strong><p>${escapeHtml(UNPUBLISHED_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>Published envelope for this tier. See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
+    <dd>${unpublished ? `<strong>None</strong><p>${escapeHtml(UNPUBLISHED_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>${band === uncertaintyBandPercent(region.tier) ? "Published envelope for this tier. " : ""}See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
   </div>
   <div class="region-provenance-row">
     <dt>Source provenance</dt>

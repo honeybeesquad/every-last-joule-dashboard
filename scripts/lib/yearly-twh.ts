@@ -18,8 +18,9 @@ const CHINA_YEARS = new Map<string, number>(
  *
  * Two kinds of total carry their season. China's wind and solar have nearly three
  * times as much in February as in July, so their year is read from the anchor
- * store. An estimate of spill in a wet season states its year itself. Any other
- * total is multiplied up, as if the whole year were like its 30 days.
+ * store. An estimate of spill in a wet season, or of cuts at negative prices,
+ * states its year itself. Any other total is multiplied up, as if the whole year
+ * were like its 30 days.
  */
 export function yearlyTWh(
   region: Pick<Region, "id" | "kind">,
