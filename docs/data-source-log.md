@@ -903,18 +903,55 @@ takes at most two requests a second from one address; past that it blocks the ad
 **Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
 would each have lost in that hour at last year's rates: output in the control area from
 [SMARD](https://www.smard.de/en) (Bundesnetzagentur | SMARD.de, CC BY 4.0; no key, one to two hours old) times 12.8% for
-offshore wind, 1.4% for onshore wind and 1.7% for solar. SMARD gets a minute; without its answer the split follows the
+offshore wind, 1.5% for onshore wind and 1.4% for solar. SMARD gets a minute; without its answer the split follows the
 output of 2025, and the volumes stay as measured. The rates are the regulator's
 [volumes for 2025](https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole)
-(3,351, 3,225 and 2,704 GWh), cut down to the transmission grid's part, over the
+(3,351, 3,225 and 2,704 GWh) less the distribution grids' part (none, 1,623 and 1,661 GWh; next section), over the
 [output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
 (26.1, 106.5 and 74.1 TWh). The volumes are measured; the split is an estimate, which is why these rows are T1b.
 
-**What the feed leaves out.** The cuts that the distribution operators order for their own grids. The regulator counts
-them: 35% of 9,379 GWh in 2025, and 52% of 2,102 GWh in the
-[second quarter of 2026](https://www.smard.de/page/home/topic-article/444/221652/volumen-gesunken-kosten-leicht-gestiegen).
+**What the feed leaves out.** The cuts for limits in the distribution grids. In 2023 the operators' platform listed 6,062 GWh of
+renewable cuts, by the count in a [study of redispatch power](https://arxiv.org/pdf/2508.06500) (its supplement), where the
+regulator counted 10,479 GWh for all grids, 38 to 44% of it for the distribution grids. They have rows of their own; see
+the next section.
 
 **Changed on 2026-12-25.** Until then the loader served the last whole calendar month as the last 30 days,
 averaged each hour over the measures instead of the days, and divided all hours by one wind share, which put solar
 curtailment at night. It also asked ENTSO-E for the shares, and when ENTSO-E was slow it ran out of time and
 the measured volumes were thrown away with them: 28 of the 49 builds from 20 to 24 December served an old copy.
+
+---
+
+## Germany — cuts for limits in the distribution grids (estimated)
+
+**Used for:** `germany-distribution-wind` and `germany-distribution-solar`, by `src/data/germany-distribution.json.ts`.
+
+The regulator (Bundesnetzagentur) counts all renewable output that was turned down, and the share of it that was for limits in the
+distribution grids, once a quarter and about three months late. No finer figures of the energy were found. So the rows
+are Germany's output in each hour
+([SMARD](https://www.smard.de/en), series 4067 for onshore wind and 4068 for solar) times what each fuel lost to the
+distribution grids, per unit of output, in the same quarter of the latest year with figures.
+
+| Quarter | Cut, all renewables, GWh | For the distribution grids | Onshore wind cut, GWh | Solar cut, GWh | Onshore wind output, TWh | Solar output, TWh | Source |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Q3 2025 | 2,411 | 41% | 747 | 1,157 | 21.3 | 25.7 | [cuts](https://www.smard.de/page/home/topic-article/444/219200/volumen-und-kosten-gestiegen), [output](https://www.smard.de/page/en/topic-article/5892/218336/renewables-hit-quarterly-high) |
+| Q4 2025 | 2,552 | 29% | 1,194* | 145* | 35.9* | 7.6 | [cuts](https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole), [output](https://www.smard.de/page/en/topic-article/5892/219570/records-for-solar-and-wind-offshore) |
+| Q1 2026 | 2,215 | 34% | 1,054 | 288 | 33.1 | 11.5 | [cuts](https://www.smard.de/page/en/topic-article/5892/221272/lower-volume-of-measures-and-costs), [output](https://www.smard.de/page/en/topic-article/5892/220422/net-export-of-electricity-in-the-first-quarter) |
+| Q2 2026 | 2,102 | 52% | 527 | 1,124 | 19.7 | 31.8 | [cuts](https://www.smard.de/page/home/topic-article/444/221652/volumen-gesunken-kosten-leicht-gestiegen), [output](https://www.smard.de/page/en/topic-article/5892/221078/slight-increase-in-generation-and-consumption) |
+
+*What the year 2025 leaves after its first three quarters. Onshore wind: 3,225 GWh less 758, 526 and 747, and 106.5 TWh
+less 26.9, 22.4 and 21.3. Solar: 2,704 GWh less 234, 1,168 and 1,157.
+
+- **Wind or solar.** The regulator divided the distribution grids' part by fuel once, for the
+  [second quarter of 2025](https://www.smard.de/page/en/topic-article/5892/218754/increase-in-measures-due-to-causes-in-the-distribution-system):
+  301 of 526 GWh of onshore wind and 802 of 1,168 GWh of solar. The other quarters take the same proportions, scaled
+  to their own volume. That gives 1.7, 1.6, 1.6 and 1.8% of onshore wind output for the first to the fourth quarter,
+  and 1.6, 2.5, 2.5 and 1.2% of solar output. The volume includes 1 to 2% of other renewables.
+- **Likely too low while the volume grows.** The same quarters a year earlier had 671, 508, 452 and 1,121 GWh, so three of the
+  four grew by 46 to 67% and the last fell by 3%.
+- **To update:** when the regulator's article for a new quarter is out, replace the same quarter in `QUARTERS`.
+- **Where the cuts fall.** Bavaria had 614 of the 1,121 GWh in the second quarter of 2025 and Brandenburg 167, so the solar
+  marker stands in Bavaria and the wind marker in Brandenburg. Both rows cover all of Germany.
+- **Better, if it comes:** the energy of each cut. E.ON's grid companies list theirs on
+  [redispatchdaten.de](https://redispatchdaten.de/) with start, end and step, but
+  [without the energy](https://www.enlapa.de/en/project-developers/grid-methodology).

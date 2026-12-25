@@ -39,7 +39,7 @@ _Source upgraded 2026-06-25 from ENTSO-E A75 generation × national BNetzA/SMARD
 
 - Wind/solar split is estimated, because the netztransparenz feed does not break down `Erneuerbar` further into wind vs solar: each hour's volume is divided by that hour's wind and solar output in the operator's area (SMARD) and the rates at which the transmission operators cut each in 2025. Hence T1b, not T1a.
 - 30-day window that ends the day before yesterday. Seasonal variation applies.
-- Covers the measures of the transmission system operators only. Cuts for limits in the distribution grids, 35% of the German total in 2025 by the regulator's count, are not in the feed.
+- Covers cuts for limits in the transmission grid only. Those for the distribution grids, 35% of the German total in 2025 by the regulator's count, are in [`germany-distribution-wind`](./germany-distribution-wind.md) and [`germany-distribution-solar`](./germany-distribution-solar.md).
 - On API outage, loader falls back to last-good snapshot via `withFallback`.
 
 ## Links

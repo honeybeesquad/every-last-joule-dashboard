@@ -16,8 +16,8 @@ const BASE = "https://www.smard.de/app/chart_data";
 /** SMARD's numbers for the series of realised generation used here. */
 export const SMARD_SERIES = { offshoreWind: 1225, onshoreWind: 4067, solar: 4068 } as const;
 
-/** The four German control areas. SMARD has no offshore series for Amprion and TransnetBW. */
-export type SmardArea = "50Hertz" | "Amprion" | "TenneT" | "TransnetBW";
+/** Germany, and its four control areas. SMARD has no offshore series for Amprion and TransnetBW. */
+export type SmardArea = "DE" | "50Hertz" | "Amprion" | "TenneT" | "TransnetBW";
 
 const WEEK_MS = 7 * 86_400_000;
 const HOUR_MS = 3_600_000;

@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 572,
-  "docsCitingBadConversionCheck": 19,
+  "totalValidationDocs": 574,
+  "docsCitingBadConversionCheck": 21,
   "docsNotCiting": 553,
-  "pctCited": 3.32,
+  "pctCited": 3.66,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -1167,6 +1167,20 @@
       "file": "germany-amprion-wind.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "germany-distribution-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "germany-distribution-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "germany-tennet-de-solar.md",

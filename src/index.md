@@ -332,6 +332,7 @@ const regionData = {
   "germany-tennet-de-solar": feeds.germanyCurtailment["germany-tennet-de-solar"],
   "germany-transnetbw-wind": feeds.germanyCurtailment["germany-transnetbw-wind"],
   "germany-transnetbw-solar": feeds.germanyCurtailment["germany-transnetbw-solar"],
+  ...feeds.germanyDistribution,
   "portugal-wind": feeds.entsoe["portugal-wind"],
   "portugal-solar": feeds.entsoe["portugal-solar"],
   "finland-wind": feeds.entsoe["finland-wind"],
