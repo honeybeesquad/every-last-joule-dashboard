@@ -5,7 +5,7 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 ## [Unreleased]
 
 ### Added
-- **The counted total for 2025 covers 16 countries**, 2026-12-26 ([#XXXX](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/XXXX)). `data/source-verified-floor/2025.csv` goes from 18 rows and 43.2 TWh to 71 rows and 121.3 TWh, 99.1 of it wind and solar. No region, tier or snapshot changes.
+- **The counted total for 2025 covers 16 countries**, 2026-12-26 ([#2115](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2115)). `data/source-verified-floor/2025.csv` goes from 18 rows and 43.2 TWh to 71 rows and 121.3 TWh, 99.1 of it wind and solar. No region, tier or snapshot changes.
   - Added up from the operators' files: Brazil's hydro (with Paraguay's half of Itaipu), Spain, Great Britain, Australia's eastern market, Poland and Cyprus.
   - Yearly totals that an official body printed: Germany, California, New York, New England, France, Ireland and Northern Ireland, Alberta, Ontario's hydro, the Netherlands, Italy and Kenya.
   - `kind` can be `hydro`, `geo` or `mixed`. `source_type` can be `operator_interval_files` or `official_published_total`, and `interval_hours` is empty for the second. New file: `2025-outside.csv`, what is known but not counted. See `SCHEMA.md`.
