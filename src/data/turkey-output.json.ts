@@ -23,10 +23,21 @@ const API = "https://seffaflik.epias.com.tr/electricity-service/v1/dashboard/rea
 const HOUR_MS = 3_600_000;
 /** 23:00 in Istanbul. No build has found that hour on the dashboard, which starts the next day first. */
 const NEVER_SHOWN_UTC = 20;
+/**
+ * After a longer gap between builds, the hours that today still lacks are not taken from
+ * the earlier record. The last good record is then served until a build has seen a whole day.
+ */
+const KEEP_READINGS_MS = 48 * HOUR_MS;
 
 /** The dashboard's name for each fuel. */
 const FIELDS = { wind: "wind", solar: "sun" } as const;
 type Fuel = keyof typeof FIELDS;
+
+/** Hours in which the country's output is never zero. For solar, 10:00 to 16:00 in Istanbul. */
+const NEVER_ZERO_UTC: Readonly<Record<Fuel, (hour: number) => boolean>> = {
+  wind: () => true,
+  solar: (hour) => hour >= 7 && hour < 13,
+};
 
 /** How much of the fuel's output the dashboard has. */
 const COVERS: Readonly<Record<Fuel, string>> = {
@@ -44,8 +55,10 @@ export function parseEpiasDashboard({ items = [] }: EpiasDashboardResponse, fuel
     .flatMap(({ date, [FIELDS[fuel]]: mw }) => {
       const startMs = Date.parse(date ?? "");
       if (Number.isNaN(startMs) || mw === null) return [];
-      // A renamed field must not read as a zero.
-      if (mw === undefined) throw new Error(`EPIAS dashboard: no "${FIELDS[fuel]}" output at ${date}`);
+      // Neither a renamed field nor a dead one may read as a zero.
+      if (mw === undefined || (mw <= 0 && NEVER_ZERO_UTC[fuel](new Date(startMs).getUTCHours()))) {
+        throw new Error(`EPIAS dashboard: no "${FIELDS[fuel]}" output at ${date}`);
+      }
       return [{ utcTimestamp: new Date(startMs).toISOString(), mw: Math.max(0, mw) }];
     })
     .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
@@ -53,12 +66,13 @@ export function parseEpiasDashboard({ items = [] }: EpiasDashboardResponse, fuel
 
 /** The 24 hours up to the newest one of `today`. Those that `today` lacks come from the `earlier` record. */
 export function newestDay(today: CurtailmentPoint[], earlier: RegionData | undefined): CurtailmentPoint[] {
-  const byHourUtc = (earlier?.generationProfile ?? []).map((gw) => gw * 1000);
+  const newestMs = Date.parse(today.at(-1)!.utcTimestamp);
+  const isRecent = earlier !== undefined && newestMs - Date.parse(earlier.lastUpdated) <= KEEP_READINGS_MS;
+  const byHourUtc = ((isRecent && earlier.generationProfile) || []).map((gw) => gw * 1000);
   for (const { utcTimestamp, mw } of today) byHourUtc[new Date(utcTimestamp).getUTCHours()] = mw;
   // Halfway between its neighbours.
   byHourUtc[NEVER_SHOWN_UTC] = (byHourUtc[NEVER_SHOWN_UTC - 1] + byHourUtc[NEVER_SHOWN_UTC + 1]) / 2;
 
-  const newestMs = Date.parse(today.at(-1)!.utcTimestamp);
   return Array.from({ length: 24 }, (_, i) => new Date(newestMs - (23 - i) * HOUR_MS))
     .map((start) => ({ utcTimestamp: start.toISOString(), mw: byHourUtc[start.getUTCHours()] }))
     .filter(({ mw }) => Number.isFinite(mw));

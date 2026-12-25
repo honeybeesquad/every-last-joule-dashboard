@@ -27,6 +27,13 @@ describe("the EPIAS dashboard", () => {
     expect(parseEpiasDashboard({ items: [{ ...item, sun: null }] }, "solar")).toEqual([]);
     expect(() => parseEpiasDashboard({ items: [item] }, "solar")).toThrow('no "sun" output');
   });
+
+  it("does not believe a zero for wind, or for solar at midday", () => {
+    const at = (hour: string, wind: number, sun: number) => ({ items: [{ date: `2026-12-24T${hour}:00:00+03:00`, wind, sun }] });
+    expect(() => parseEpiasDashboard(at("12", 5_000, 0), "solar")).toThrow('no "sun" output at 2026-12-24T12');
+    expect(() => parseEpiasDashboard(at("03", 0, 0), "wind")).toThrow('no "wind" output');
+    expect(parseEpiasDashboard(at("03", 5_000, 0), "solar")).toMatchObject([{ mw: 0 }]);
+  });
 });
 
 describe("a day of output", () => {
@@ -48,6 +55,12 @@ describe("a day of output", () => {
     expect(wind.generationProfile?.slice(18)).toEqual([5.021, 5.022, 7.511, 10, 10, 10].map((gw) => expect.closeTo(gw, 9)));
     expect(solar.generationTotalTWh).toBeCloseTo(0.9, 9);
     expect(wind.lastUpdated).toBe("2026-12-24T23:00:00.000Z");
+  });
+
+  it("does not take readings that are more than two days old", () => {
+    const later = (day: string) => ({ items: dashboard(9).items.map((item) => ({ ...item, date: item.date.replace("12-24", day) })) });
+    expect(buildTurkeyOutput(later("12-26"), evening)["turkey-solar"].generationTotalTWh).toBeCloseTo(0.9, 9);
+    expect(() => buildTurkeyOutput(later("12-27"), evening)).toThrow("turkey-wind: fewer than 24 generation points");
   });
 
   it("is refused while some of its hours were never read", () => {

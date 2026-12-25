@@ -81,7 +81,8 @@ export function buildDenmarkOutput(series: Record<string, CurtailmentPoint[]>, n
           points,
           `Energinet: hourly ${fuel} output in the price area ${priceArea}. Waste unpublished: no count of cuts since 2023 was found.`,
         ),
-        ...(stopped && { sourceStatus: "degraded" as const }),
+        // The newest hour is ten days old even when the fetch worked, so it does not say how old the record is.
+        ...(stopped ? { sourceStatus: "degraded" as const } : { lastSuccessAt: now.toISOString() }),
       };
     }
   }

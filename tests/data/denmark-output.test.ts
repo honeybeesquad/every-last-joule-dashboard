@@ -57,6 +57,8 @@ describe("buildDenmarkOutput", () => {
     for (const region of Object.values(regions)) {
       expect(region).toMatchObject({
         wasteStatus: "unpublished", totalTWh: 0, peakGW: 0, lastUpdated: "2026-12-14T23:00:00.000Z", sourceStatus: "cached",
+        // The time of the fetch. A failed one three hours later must not call this record ten days old.
+        lastSuccessAt: now.toISOString(),
       });
     }
     expect(regions["denmark-west-solar"].generationProfile?.findIndex((gw) => gw > 0)).toBe(12);
@@ -70,6 +72,6 @@ describe("buildDenmarkOutput", () => {
 
   it("does not call the figures current once Energinet is three weeks behind", () => {
     const regions = buildDenmarkOutput(parseEnerginetPayload(response(50)), new Date("2027-01-05T00:00:00Z"));
-    expect(regions["denmark-west-wind"].sourceStatus).toBe("degraded");
+    expect(regions["denmark-west-wind"]).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: "2026-12-14T23:00:00.000Z" });
   });
 });
