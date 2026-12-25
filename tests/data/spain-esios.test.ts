@@ -116,6 +116,24 @@ describe("one day of REE's redispatch file", () => {
     expect(grid.wind[49]).toBe(0);
   });
 
+  it("leaves out what solar panels sold for hours after dark, and says how much of it was cut", () => {
+    const { grid, balance, programme: output, afterDarkMWh } = day(
+      [
+        // Quarter hour 74 starts at 18:15, when the sun has just set in Galicia, and 77 at 19:00.
+        ["ECO", "Bajar", "Solar fotovoltaica", { 50: "-30,000", 74: "-9,000", 77: "-20,000" }],
+        ["ECO", "Bajar", "Solar térmica", { 77: "-5,000" }],
+        ["ECO", "Bajar", "Híbrida renovable", { 77: "-4,000" }],
+        ["NUEVO", "Bajar", "Solar fotovoltaica", { 77: "-1,000" }],
+      ],
+      [["UPLTROR", "Bajar", "Solar fotovoltaica", { 1: "-2,000" }]],
+      [["Solar fotovoltaica", { 50: "900,000", 77: "3,000" }], ["Solar térmica", { 77: "60,000" }]],
+    );
+    expect([balance.solar[49], balance.solar[73], balance.solar[76], balance.wind[76]]).toEqual([30, 9, 5, 4]);
+    expect(sum(grid.solar)).toBe(0);
+    expect([output.solar[49], output.solar[76]]).toEqual([900, 60]);
+    expect(afterDarkMWh).toBeCloseTo(22, 9);
+  });
+
   it("reads the output of wind and solar from the final programme, not from the cuts", () => {
     const { programme: output, grid } = day([["UPLPVPV", "Bajar", "Eólica", { 1: "-100,000" }]], [], [
       ["Hidráulica", { 1: "293,850" }],
@@ -216,6 +234,7 @@ describe("30 days of Spanish cuts", () => {
         balance: { wind: first(30_000), solar: first(0) },
         unknown: { wind: first(0), solar: first(0) },
         programme: { wind: first(100_000), solar: first(50_000) },
+        afterDarkMWh: 400,
         ...change(date),
       };
       return [date, day];
@@ -231,6 +250,8 @@ describe("30 days of Spanish cuts", () => {
     expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. 300 GWh for grid limits and 900 GWh to make room");
     expect(wind).toMatchObject({ sourceStatus: "live", wasteStatus: "measured", lastUpdated: "2026-12-20T22:45:00.000Z" });
     expect(solar.totalTWh).toBeCloseTo((30 * 2) / 1e3, 12);
+    expect(solar.sourceNote).toContain("are not counted, nor are 12 GWh cut from solar panels after dark. Generation is");
+    expect(wind.sourceNote).toContain("are not counted. Generation is");
   });
 
   it("gives the output of the same days, so that the share lost can be shown", () => {

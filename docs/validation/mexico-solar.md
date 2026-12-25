@@ -1,6 +1,6 @@
 # Validation — Mexico Solar (`mexico-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Output at the right hours · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,14 +8,15 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** MEX
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** SENER PRODESEN 2024-2038 + CRE + NREL — modelled T3 ~0.8 TWh/yr solar share of the ~1.2 TWh national VRE-curtailment anchor (Sonora/Chihuahua/Coahuila northern-grid transmission saturation). No measured CENACE feed; no fabricated hourly data. Excludes hydro vertimientos.
-- **Source URL:** [https://www.gob.mx/sener/documentos/programa-de-desarrollo-del-sistema-electrico-nacional-2024-2038](https://www.gob.mx/sener/documentos/programa-de-desarrollo-del-sistema-electrico-nacional-2024-2038)
+- **Source:** CENACE, Generación Liquidada: the hourly output of the national system, through the relay file `data/historical/mexico-generacion.csv`. Waste unpublished.
+- **Source URL:** [https://www.cenace.gob.mx/](https://www.cenace.gob.mx/)
 - **Loader:** [`mexico.json.ts`](../../src/data/mexico.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Live generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -33,11 +34,15 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Per-fuel split of the former single `mexico` region (2026-06-17). The ~1.2 TWh anchor covered both northern-grid solar and Oaxaca wind, but was emitted as one "solar" region — splitting corrects the fuel attribution. Modelled T3; promote if CENACE ever exposes a measured feed._
+**Output, checked:** the solar output for November 2026 is 1,112 GWh, where [Ember](https://ember-energy.org/data/monthly-electricity-data/) has 1,898. The gap is probably the small systems that CENACE does not settle. The wind of the same file, 1,684 GWh, is Ember's to the GWh.
+
+Until 20 September 2026 the row had a modelled loss of 0.8 TWh a year, its part of an estimate of 1.2 for wind and solar. CENACE publishes no volume that could be set against it, so it was taken out ([#1053](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/1053)).
 
 ## Known limitations
 
-- Magnitude is a modelled estimate (typical solar shape × an annual anchor), not a measured series. ±40% T3 envelope. Mexican curtailment is real (transmission-constrained Sonora/Chihuahua/Coahuila northern-grid) but low and unquantified at the hourly level.
+- What is lost is not published. CENACE's file has no column for it.
+- The hours in the file are central time. Until 25 December 2026 the loader read them as UTC, and the site showed the output six hours early. No total was affected.
+- CENACE's files come out weeks after the month. The row shows the newest 30 days there are, up to 30 November 2026 when this was written.
 
 ## Links
 

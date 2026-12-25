@@ -1,6 +1,6 @@
 # Validation — Philippines Wind (`philippines-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -38,7 +38,7 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- **Only plants with WIND in their name are counted.** The operator's file has no column for the fuel. The row had 56 GWh of output for 30 days on 25 December 2026, where [Ember](https://ember-energy.org/data/monthly-electricity-data/) has 185 for the country in November. Plants with other names are missing. No waste figure depends on this.
 
 ## Links
 

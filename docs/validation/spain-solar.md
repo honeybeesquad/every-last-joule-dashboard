@@ -1,6 +1,6 @@
 # Validation — Spain Solar (`spain-solar`)
 
-Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: operators' own cut volumes · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -27,7 +27,7 @@ Last updated: 2026-12-24 · Sprint: operators' own cut volumes · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** REE I3DIA files: 7.80 TWh in 2025 (this feed)
+- **TSO annual curtailment (latest published):** REE I3DIA files: 7.71 TWh in 2025 (this feed)
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
@@ -39,23 +39,25 @@ REE, the system operator, publishes every change it orders to the day-ahead and 
 
 | Year | For the grid | For balance | Total |
 |---|---|---|---|
-| 2025 (363 of 365 days) | 3.50 | 4.30 | 7.80 |
-| 2026, to 20 December | 6.78 | 4.96 | 11.74 |
+| 2025 (363 of 365 days) | 3.50 | 4.22 | 7.71 |
+| 2026, to 20 December | 6.77 | 4.84 | 11.61 |
+
+**Solar panels after dark are left out.** Panels sell some output for hours when the sun is down, and REE cuts most of it for balance: 0.08 TWh in 2025 and 0.06 in 2026 to 20 December, most of it from October to March. They could not have made that energy, so nothing was lost. The loader counts panels as zero, in the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar thermal plants do run after dark, from stored heat, and stay in.
 
 **Cuts for balance are waste too.** REE turns gas plants up for voltage and other grid limits, and wind and solar down by the same amount to make room (codes `ECO*`). Plants offer a price for this. The energy is lost all the same: in every month of 2026 the final programme (P48) for wind and for solar ended below the level these cuts had left it at, so it was not sold again later in the day.
 
 **Against other counts.** For all renewables, hydro included, both kinds come to 18.6 TWh in 2025 and 27.3 in 2026 to 20 December. The trade body APPA counts [19.7 TWh in 2025 and about 29 in 2026](https://www.democrata.es/en/economy/appa-warns-that-spills-slow-down-renewables-in-2026-and-leave-40-twh-unused/) as technical curtailment. The operator's own figure leaves out the cuts for balance: 4.9 TWh in 2025 ([APPA's 2025 report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf)), where the cuts for the grid come to 4.7 here.
 
-**Generation** is the final programme (P48) in the same files, the schedule after every cut: 3.51 TWh in the 30 days to 20 December 2026, so the site shows 13.6% lost. It runs a little above output. The programme had 22.8 TWh of solar from January to May 2026, where REE metered 21.4 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
+**Generation** is the final programme (P48) in the same files, the schedule after every cut: 3.44 TWh in the 30 days to 20 December 2026, so the site shows 13.4% lost. It runs a little above output. The programme had 22.5 TWh of solar from January to May 2026, where REE metered 21.4 ([bulletin for May 2026](https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf)). REE counts hybrid plants under their main fuel; with both fuels together the programme was 4.8% higher.
 
-**Not counted:** cheap offers that the day-ahead market did not buy, [nearly 9 TWh from January to November 2025](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment). No file lists them, and nobody told those plants to stop. Until 24 December 2026 the region served that count's rate for 2024 (3.9% of solar) on ENTSO-E generation: 0.13 TWh for the 30 days to 23 December 2026. REE's cuts for the newest 30 days come to 0.48.
+**Not counted:** cheap offers that the day-ahead market did not buy, [nearly 9 TWh from January to November 2025](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment). No file lists them, and nobody told those plants to stop. Until 24 December 2026 the region served that count's rate for 2024 (3.9% of solar) on ENTSO-E generation: 0.13 TWh for the 30 days to 23 December 2026. REE's cuts for the newest 30 days come to 0.46.
 <!-- END MANUAL -->
 
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
 - Files arrive four or five days late, so the window ends that long ago. The archive lacks two days of 2025; the loader works with 28 of 30.
-- Solar thermal is included. Hybrid plants are 1% of the volume. They count as solar while solar is being cut, and as wind otherwise.
+- Solar thermal is included. Hybrid plants are 1% of the volume. They count as solar while solar panels are being cut, and as wind otherwise.
 - ESIOS's firewall refuses about a third of requests at random. The loader asks again up to six times. A build that is still refused serves the last-good snapshot.
 - Mainland Spain only. The Canary and Balearic Islands are separate systems with their own regions.
 <!-- END MANUAL -->

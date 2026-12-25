@@ -9,7 +9,8 @@
  * Ember/IRENA 2% invented rates are not IEMOP collection — they are dropped.
  *
  * Fuel split: RESOURCE_NAME contains SOL (solar) or WIND (wind); RESOURCE_TYPE G.
- * Battery suffixes (_BAT) are skipped. Not T1a.
+ * Battery suffixes (_BAT) are skipped. Not T1a. The file has no fuel column, so plants
+ * with other names are missing: half of the solar and two thirds of the wind.
  *
  * Some solar resources are solar-plus-storage plants dispatched as one unit
  * (01TERRASOL_G01, MTerra Solar, ran at 600-770 MW for hours after sunset on
@@ -212,14 +213,14 @@ export function buildPhilippinesFromRtdCsvs(csvs: string[]): Record<string, Regi
       SOLAR_REGION_ID,
       "solar",
       solar,
-      `${NOTE} — solar resources (SOL in RESOURCE_NAME). Output after dark is battery discharge from solar-plus-storage plants and is not counted.`,
+      `${NOTE} — solar resources (SOL in RESOURCE_NAME). Output after dark is battery discharge from solar-plus-storage plants and is not counted. Plants with other names are missing: for November 2026 Ember counts 1,652 GWh of solar in the country.`,
       { minPoints: 12 },
     ),
     [WIND_REGION_ID]: unpublishedGenerationRegion(
       WIND_REGION_ID,
       "wind",
       wind,
-      `${NOTE} — wind resources (WIND in RESOURCE_NAME).`,
+      `${NOTE} — wind resources (WIND in RESOURCE_NAME). Plants with other names are missing: for November 2026 Ember counts 185 GWh of wind in the country.`,
       { minPoints: 12 },
     ),
   };

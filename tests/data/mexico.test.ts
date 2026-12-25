@@ -10,7 +10,7 @@ const CSV_PATH = join(process.cwd(), "data/historical/mexico-generacion.csv");
 // last row instead of pinning the 2026-05-31 snapshot's "degraded".
 function csvLastTimestamp(): string {
   const [date, hour] = readFileSync(CSV_PATH, "utf8").trim().split("\n").at(-1)!.split(",");
-  return `${date}T${String(Number(hour)).padStart(2, "0")}:00:00Z`;
+  return new Date(`${date}T${hour.padStart(2, "0")}:00:00-06:00`).toISOString(); // central time, without daylight saving
 }
 
 describe("mexico loader", () => {
@@ -35,6 +35,12 @@ describe("mexico loader", () => {
       expect(r.sourceProvenance).toBe("official-lead");
     }
     expect(data.solar.generationTotalTWh).toBeGreaterThan(0);
+  });
+
+  it("puts the output in UTC, so that solar peaks around noon in Mexico", async () => {
+    const output = (await buildMexicoData()).solar.generationProfile!;
+    expect([17, 18, 19]).toContain(output.indexOf(Math.max(...output))); // 11:00 to 14:00 there
+    expect(output.slice(4, 12).every((gw) => gw < 0.1)).toBe(true); // 22:00 to 06:00
   });
 
   it("throws (does not silently zero the region) on a degenerate zero-area shape", async () => {
