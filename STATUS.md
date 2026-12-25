@@ -13,6 +13,8 @@
 - **How sure the search was.** `docs/data-source-log.md`, "Rows whose figure had no source" and "US grids without a published volume", names every report that was read, the rows with web searches only, and those that nobody looked up one by one.
 - **Tiers.** Seven rows leave T1a (PJM, BPA and New Zealand's three) and 17 leave T2 (sixteen rows of smaller US grids and Murmansk's wind). T2 is down to three Indian states and Germany's two rows for cuts at negative prices.
 - **Loaders.** `src/data/new-zealand-output.json.ts` and `src/data/malaysia-output.json.ts` replace the two that multiplied by a rate, under new names, so that an old copy cannot bring the rate back. The US areas move into `src/data/eia-vre-bas.json.ts`. 31 loaders are gone. Nothing reads `DATA_GO_KR_SERVICE_KEY` any more.
+- **Fallback copies.** The refresh takes production's copy of a snapshot over the committed one when it is newer. That would have thrown away the committed rows of the ten US areas before their first build, so `scripts/ci/pull-last-good.ts` now adds rows that only the committed copy has, for 30 days after their fetch.
+- **Page texts.** The T3 text on the region pages no longer says that there is no published total, because many of these rows rest on one. The head of the methodology page no longer says that every figure comes from an operator or a regulator, and names the rates that have no source.
 - **Rates that still have no document** (`docs/known-limitations.md`, 15): Ontario, Denmark, Belgium, Türkiye, Peru, Indian states without a count, several ENTSO-E zones and Norway's hydro. The history page still has PJM and BPA at the dropped rates, and says so.
 
 ## Cuts at negative prices in France and Germany (2026-12-25)

@@ -33,11 +33,12 @@ export interface GsoReading {
   Solar: number | null;
 }
 
+/** A reading below zero is a time without output, not a gap in the feed. */
 export function gsoSolarPoints(readings: GsoReading[]): CurtailmentPoint[] {
   return readings.flatMap(({ DT, Solar }) => {
     const start = Date.parse(`${DT}+08:00`);
-    if (!Number.isFinite(start) || Solar === null || !(Solar >= 0)) return [];
-    return [{ utcTimestamp: new Date(start).toISOString(), mw: Solar, intervalHours: GSO_INTERVAL_HOURS }];
+    if (!Number.isFinite(start) || typeof Solar !== "number" || !Number.isFinite(Solar)) return [];
+    return [{ utcTimestamp: new Date(start).toISOString(), mw: Math.max(0, Solar), intervalHours: GSO_INTERVAL_HOURS }];
   });
 }
 

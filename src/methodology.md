@@ -8,7 +8,7 @@
 
 # How the numbers are built
 
-<p class="methodology-deck">Every figure traces to a public publication from a grid operator or regulator. Sources, tiers, calibration, and limits.</p>
+<p class="methodology-deck">Where the figures come from, how far to trust each kind, and which rates still have no published source.</p>
 
 </header>
 
@@ -96,7 +96,7 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 
 2. **Geographic completeness.** Coverage is 670 regions. Every national hydro, wind, solar or geothermal fleet that makes 1 TWh a year or more has at least one, but for many only the output is known, not the loss. That holds for all of Russia, Central Asia and Central Africa. Remaining gaps are listed, not invented. See [`docs/known-limitations.md`](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/known-limitations.md).
 
-3. **Rate-proxy drift.** Calibrated rates use a single published year. A weird 2024 (drought, unusual wind) will not match 2025 volumes. Envelopes (±15% / ±50% / ±35.5% of peakGW) cover that; they do not remove it.
+3. **Rate-proxy drift.** Calibrated rates use a single published year. A weird 2024 (drought, unusual wind) will not match 2025 volumes. Envelopes (±15% / ±50% / ±35.5% of peakGW) cover that; they do not remove it. Some rates have no published source at all: Ontario, Denmark, Belgium, Türkiye, Peru, the hydro of Norway’s zones, several other European zones, and Indian states without a published count. [`docs/known-limitations.md`](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/docs/known-limitations.md), section 15, lists them.
 
 4. **T3 shape.** Typical-shape profiles match annual magnitude, not local transmission events. Filter on `confidenceTier` if the analysis needs measured hours only. Some modelled annuals are far from later official floors — Rajasthan was the example until 2026-10-19, when CEA×Ember ~4.6 TWh/yr was replaced by the 0.052 TWh Jan–May 2026 RRVPNL PDF floor (T2, not annualised).
 

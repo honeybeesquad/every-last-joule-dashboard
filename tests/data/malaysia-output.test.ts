@@ -21,6 +21,10 @@ describe("gsoSolarPoints", () => {
   it("leaves out readings without a time or a value", () => {
     expect(gsoSolarPoints([{ DT: "", Solar: 5 }, { DT: "2026-06-18T00:10:00", Solar: null }])).toEqual([]);
   });
+
+  it("counts a reading below zero as a time without output", () => {
+    expect(gsoSolarPoints([{ DT: "2026-06-18T00:10:00", Solar: -0.4 }])).toMatchObject([{ mw: 0 }]);
+  });
 });
 
 describe("buildMalaysiaOutput", () => {
