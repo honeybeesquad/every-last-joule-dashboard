@@ -78,6 +78,14 @@ describe("the operator's reports", () => {
       [`https://www.eac.com.cy${report("10_2026")}`, "2026-10"],
     ]);
   });
+
+  it("are found under the name of a second upload, and a name without a month is logged", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const links = [report("11_2026-1"), report("10_2026 (2)"), report("2025"), report("ΝΟΕ_2026")];
+    expect(reportsOn(pageOf(links), "2026-12-25").map(({ month }) => month)).toEqual(["2026-11", "2026-10"]);
+    expect(warn.mock.calls).toEqual([["EAC Cyprus: no month in the name of the report ΠΕΡΙΚΟΠΕΣ_ΝΟΕ_2026.pdf"]]);
+    warn.mockRestore();
+  });
 });
 
 describe("Cyprus", () => {
@@ -107,6 +115,14 @@ describe("Cyprus", () => {
   it("counts the days after the last cut, which the report covers too", () => {
     const quiet = buildCyprusRegion([{ day: "2026-10-31", mwh: 100, from: 600, to: 720 }], "2026-11-30", NOW);
     expect(quiet).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+  });
+
+  it("counts both cuts of a day, and a block that is printed twice once", () => {
+    const morning = { day: "2026-11-08", mwh: 400, from: 450, to: 605 };
+    const afternoon = { day: "2026-11-08", mwh: 900, from: 600, to: 930 };
+    const cyprus = buildCyprusRegion([morning, afternoon, { ...morning }], "2026-11-30", NOW);
+    expect(cyprus.totalTWh).toBeCloseTo(1300 / 1e6, 12);
+    expect(cyprus.sourceNote).toContain("1 day with a cut");
   });
 
   it("leaves out what is older than 30 days, and says so when the reports have stopped", () => {

@@ -49,13 +49,17 @@ export interface Report {
 /**
  * The monthly reports, newest first. One whose month is not over is left out,
  * because the days that it does not have yet would read as days without a cut.
- * So are the yearly ones, which repeat the months of earlier years.
+ * So are the yearly ones, which repeat the months of earlier years. A file that
+ * was uploaded again can have a suffix after the year.
  */
 export function reportsOn(html: string, today: string): Report[] {
   return [...html.matchAll(/href="([^"]+\.pdf)"/gi)]
     .flatMap(([, href]) => {
-      const period = /ΠΕΡ\S*ΚΟΠΕΣ_(\d{2})_(\d{4})\.pdf$/.exec(decodeURI(href));
-      return period ? [{ url: new URL(href, LIST_URL).href, month: `${period[2]}-${period[1]}` }] : [];
+      const name = decodeURI(href).split("/").at(-1)!;
+      const period = /ΠΕΡ\S*ΚΟΠΕΣ[_\s-]+(\d{2})[_\s-]+(\d{4})(?!\d)/.exec(name);
+      if (period) return [{ url: new URL(href, LIST_URL).href, month: `${period[2]}-${period[1]}` }];
+      if (/ΠΕΡ\S*ΚΟΠΕΣ(?![_\s-]+\d{4}(?!\d))/.test(name)) console.warn(`EAC Cyprus: no month in the name of the report ${name}`);
+      return [];
     })
     .filter(({ month }) => month < today.slice(0, 7))
     .sort((a, b) => b.month.localeCompare(a.month));
@@ -87,11 +91,16 @@ export function parseCutDays(text: string): CutDay[] {
   });
 }
 
-/** The 30 days up to `last`, the last day that the newest report covers. A day without a block had no cut. */
+/**
+ * The 30 days up to `last`, the last day that the newest report covers. A day
+ * without a block had no cut. A day can have two, one for each cut; the same start
+ * twice is the same cut.
+ */
 export function buildCyprusRegion(cutDays: CutDay[], last: string, now: Date): RegionData {
   const first = addDays(last, 1 - WINDOW_DAYS);
-  const byDay = new Map(cutDays.map((d) => [d.day, d]));
-  const window = [...byDay.values()].filter(({ day }) => day >= first && day <= last);
+  const byStart = new Map(cutDays.map((d) => [`${d.day} ${d.from}`, d]));
+  const window = [...byStart.values()].filter(({ day }) => day >= first && day <= last);
+  const daysWithCut = new Set(window.map(({ day }) => day)).size;
 
   const mwByStart = new Map<number, number>();
   for (const { day, mwh, from, to } of window) {
@@ -100,13 +109,14 @@ export function buildCyprusRegion(cutDays: CutDay[], last: string, now: Date): R
     // Counted back from the next midnight, which is right on the days the clocks change too: they change at 3 am.
     const nextMidnight = zonedDayStartMs(addDays(day, 1), CYPRUS);
     for (let quarter = start; quarter < end; quarter++) {
-      mwByStart.set(nextMidnight - (96 - quarter) * QUARTER_MS, (mwh * 4) / (end - start));
+      const at = nextMidnight - (96 - quarter) * QUARTER_MS;
+      mwByStart.set(at, (mwByStart.get(at) ?? 0) + (mwh * 4) / (end - start));
     }
   }
   return measuredWasteRegion(
     "cyprus",
     zeroFilledPoints(mwByStart, zonedDayStartMs(first, CYPRUS), zonedDayStartMs(addDays(last, 1), CYPRUS), 0.25),
-    `EAC, the distribution system operator: energy cut each day from ${first} to ${last}, ${window.length} days with a cut. ` +
+    `EAC, the distribution system operator: energy cut each day from ${first} to ${last}, ${daysWithCut} ${daysWithCut === 1 ? "day" : "days"} with a cut. ` +
       "Each day's energy is spread evenly from the start to the end of its cut. " +
       "It covers the plants on the distribution grid, mostly solar.",
     { now, staleAfterDays: STALE_AFTER_DAYS },
