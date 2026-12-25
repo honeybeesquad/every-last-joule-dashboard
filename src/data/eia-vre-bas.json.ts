@@ -27,25 +27,29 @@ import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
  * none is usable, without a generation series (`failedRecord`). Either way it
  * is `degraded`. When withFallback serves the whole snapshot instead of a run,
  * `loadEiaVreBas` gives every record the same treatment.
+ *
+ * A month without any output counts as a failure too: it is a gap in the EIA's
+ * feed, not a fleet that stood still. The exception is a fuel that the EIA never
+ * shows for the BA, its `lacks` (checked on 30 September and 25 December 2026).
  */
-export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: string }> = [
-  { regionId: "tva", respondent: "TVA", displayName: "Tennessee Valley Authority", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "fpl", respondent: "FPL", displayName: "Florida Power & Light", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "fpc", respondent: "FPC", displayName: "Duke Energy Florida", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "tec", respondent: "TEC", displayName: "Tampa Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: string; lacks?: Fuel }> = [
+  { regionId: "tva", respondent: "TVA", displayName: "Tennessee Valley Authority", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "fpl", respondent: "FPL", displayName: "Florida Power & Light", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "fpc", respondent: "FPC", displayName: "Duke Energy Florida", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "tec", respondent: "TEC", displayName: "Tampa Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "nevp", respondent: "NEVP", displayName: "NV Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "walc", respondent: "WALC", displayName: "WAPA Desert Southwest", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "duk", respondent: "DUK", displayName: "Duke Energy Carolinas", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "cple", respondent: "CPLE", displayName: "Duke Energy Progress East", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "cplw", respondent: "CPLW", displayName: "Duke Energy Progress West", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "lgee", respondent: "LGEE", displayName: "LG&E / KU", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "iid", respondent: "IID", displayName: "Imperial Irrigation District", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "banc", respondent: "BANC", displayName: "Balancing Authority of Northern California", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "duk", respondent: "DUK", displayName: "Duke Energy Carolinas", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "cple", respondent: "CPLE", displayName: "Duke Energy Progress East", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "cplw", respondent: "CPLW", displayName: "Duke Energy Progress West", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "lgee", respondent: "LGEE", displayName: "LG&E / KU", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "iid", respondent: "IID", displayName: "Imperial Irrigation District", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "banc", respondent: "BANC", displayName: "Balancing Authority of Northern California", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "ldwp", respondent: "LDWP", displayName: "Los Angeles DWP", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "pnm", respondent: "PNM", displayName: "Public Service New Mexico", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "epe", respondent: "EPE", displayName: "El Paso Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "aeci", respondent: "AECI", displayName: "Associated Electric Cooperative", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "sceg", respondent: "SCEG", displayName: "Dominion Energy South Carolina", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "epe", respondent: "EPE", displayName: "El Paso Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "aeci", respondent: "AECI", displayName: "Associated Electric Cooperative", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "solar" },
+  { regionId: "sceg", respondent: "SCEG", displayName: "Dominion Energy South Carolina", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "pjm", respondent: "PJM", displayName: "PJM", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "bpa", respondent: "BPAT", displayName: "BPA", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "pace", respondent: "PACE", displayName: "PacifiCorp East", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
@@ -55,7 +59,7 @@ export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: str
   { regionId: "srp", respondent: "SRP", displayName: "Salt River Project", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "ipco", respondent: "IPCO", displayName: "Idaho Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "tepc", respondent: "TEPC", displayName: "Tucson Electric Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "soco", respondent: "SOCO", displayName: "Southern Company", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "soco", respondent: "SOCO", displayName: "Southern Company", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
 ];
 
 type Pair = { wind: RegionData; solar: RegionData };
@@ -212,7 +216,14 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
     try {
       const pair = await fetchPair(config);
       succeeded++;
-      return { wind: estimated(pair.wind, "wind"), solar: estimated(pair.solar, "solar") };
+      const orLastGood = (fuel: Fuel): RegionData => {
+        if (fuel === config.lacks || (pair[fuel].generationTotalTWh ?? 0) > 0) return estimated(pair[fuel], fuel);
+        const id = `${config.regionId}-${fuel}`;
+        const reason = `EIA-930 has no ${fuel} output for ${config.respondent} in the last 30 days`;
+        console.warn(`[${CACHE_NAME}] ${id}: ${reason}; its record is marked degraded.`);
+        return estimated(failedRecord(id, config.respondent, reason, lastGood, now()), fuel);
+      };
+      return { wind: orLastGood("wind"), solar: orLastGood("solar") };
     } catch (err) {
       const reason = describeFetchFailure(err);
       // Once withFallback's deadline has passed, every queued fetch is skipped and nobody reads the result.

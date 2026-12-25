@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildMalaysiaOutput, gsoSolarPoints } from "../../src/data/malaysia-output.json";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildMalaysiaOutput, collectDays, gsoSolarPoints } from "../../src/data/malaysia-output.json";
 
 /** 30 days of readings every ten minutes, 600 MW from 08:00 to 18:00 local time, up to 23:50 on `lastDay`. */
 function readings(lastDay: string) {
@@ -24,6 +24,35 @@ describe("gsoSolarPoints", () => {
 
   it("counts a reading below zero as a time without output", () => {
     expect(gsoSolarPoints([{ DT: "2026-06-18T00:10:00", Solar: -0.4 }])).toMatchObject([{ mw: 0 }]);
+  });
+});
+
+describe("collectDays", () => {
+  // 01:00 on 25 December in Kuala Lumpur.
+  const now = new Date("2026-12-24T17:00:00Z");
+  const point = (day: string) => ({ utcTimestamp: `${day}T00:00:00.000Z`, mw: 1 });
+  const without = (...failed: string[]) => vi.fn(async (day: string) => {
+    if (failed.includes(day)) throw new Error("HTTP 500");
+    return [point(day)];
+  });
+
+  beforeEach(() => void vi.spyOn(console, "warn").mockImplementation(() => {}));
+  afterEach(() => void vi.restoreAllMocks());
+
+  it("reads today and the 30 days before it, the oldest first", async () => {
+    const days = (await collectDays(now, without())).map((p) => p.utcTimestamp.slice(0, 10));
+    expect([days.length, days[0], days.at(-1)]).toEqual([31, "2026-11-25", "2026-12-25"]);
+  });
+
+  it("goes on without a day that fails, today included", async () => {
+    const days = await collectDays(now, without("2026-12-25", "2026-12-10"));
+    expect(days).toHaveLength(29);
+  });
+
+  it("gives up when the two latest days fail", async () => {
+    const fetchOne = without("2026-12-25", "2026-12-24");
+    await expect(collectDays(now, fetchOne)).rejects.toThrow("HTTP 500");
+    expect(fetchOne).toHaveBeenCalledTimes(2);
   });
 });
 

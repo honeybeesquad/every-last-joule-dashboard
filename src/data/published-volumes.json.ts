@@ -116,10 +116,22 @@ function latestPeriod(gwh: Volumes, dayMs: number): string {
   return period;
 }
 
+/** An even share of a period's volume for one of its days. */
+function dailyGWh(gwh: Volumes, period: string): number {
+  const { firstMs, endMs } = span(period);
+  return (gwh[period] * DAY_MS) / (endMs - firstMs);
+}
+
+/** A whole year at the latest volumes, summed over a year of 365 days. */
+function yearGWh(gwh: Volumes): number {
+  return Array.from({ length: 365 }, (_, day) => Date.UTC(2025, 0, 1 + day))
+    .reduce((sum, dayMs) => sum + dailyGWh(gwh, latestPeriod(gwh, dayMs)), 0);
+}
+
 export function buildPublishedRegion(id: string, { gwh, shape = hydroProfile, note }: PublishedWaste, now: Date): RegionData {
   const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
   const periods = Array.from({ length: WINDOW_DAYS }, (_, i) => latestPeriod(gwh, today - (WINDOW_DAYS - i) * DAY_MS));
-  const totalGWh = periods.reduce((sum, p) => sum + (gwh[p] * DAY_MS) / (span(p).endMs - span(p).firstMs), 0);
+  const totalGWh = periods.reduce((sum, p) => sum + dailyGWh(gwh, p), 0);
   const profile = shape((totalGWh / 1000) * (365 / WINDOW_DAYS));
   const lastUpdated = new Date(Math.max(...periods.map((p) => span(p).endMs)) - DAY_MS).toISOString();
   return {
@@ -127,6 +139,7 @@ export function buildPublishedRegion(id: string, { gwh, shape = hydroProfile, no
     profile,
     latestProfile: null,
     totalTWh: totalGWh / 1000,
+    annualWasteTWh: yearGWh(gwh) / 1000,
     peakGW: Math.max(...profile),
     lastUpdated,
     lastSuccessAt: lastUpdated,

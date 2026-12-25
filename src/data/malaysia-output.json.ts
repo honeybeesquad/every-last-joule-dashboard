@@ -64,27 +64,37 @@ async function fetchDay(day: string): Promise<CurtailmentPoint[]> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Fromdate: date, Todate: date }),
     timeoutMs: 15000,
-    retries: 2,
+    retries: 1,
   });
   // JSON inside JSON: {"d": "[{…}, …]"}
   return gsoSolarPoints(JSON.parse(response.d) as GsoReading[]);
 }
 
-const run = async (): Promise<RegionData> => {
-  const now = new Date();
+/**
+ * Today and the 30 days before it, without the days that fail. If the two latest
+ * both fail, the feed is down, and 29 more requests would only hold up the build.
+ */
+export async function collectDays(
+  now: Date,
+  fetchOne: (day: string) => Promise<CurtailmentPoint[]> = fetchDay,
+): Promise<CurtailmentPoint[]> {
   const today = zonedDay(now.getTime(), KUALA_LUMPUR);
-  // The current day goes first and is not caught: if it fails, the feed is down,
-  // and 30 more requests would only hold up the build.
-  const days = [await fetchDay(today)];
-  for (let back = 1; back <= 30; back++) {
+  const days: CurtailmentPoint[][] = [];
+  for (let back = 0; back <= 30; back++) {
     const day = addDays(today, -back);
     try {
-      days.unshift(await fetchDay(day));
+      days.unshift(await fetchOne(day));
     } catch (err) {
       console.warn(`[malaysia-output] ${day}: ${(err as Error).message}`);
+      if (back === 1 && days.length === 0) throw err;
     }
   }
-  return buildMalaysiaOutput(days.flat(), now);
+  return days.flat();
+}
+
+const run = async (): Promise<RegionData> => {
+  const now = new Date();
+  return buildMalaysiaOutput(await collectDays(now), now);
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

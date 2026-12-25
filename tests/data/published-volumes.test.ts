@@ -21,12 +21,13 @@ describe("waste reported by the month or quarter", () => {
   });
 
   it("moves to a newer volume as soon as there is one", () => {
-    const gwh = { "2025-11": 60, "2025-12": 31, "2026-11": 120 };
+    const gwh = { "2025-H1": 0, "2025-Q3": 0, "2025-10": 31, "2025-11": 60, "2025-12": 31, "2026-11": 120 };
     const region = buildPublishedRegion("x", { gwh, note: "" }, CHRISTMAS);
     // Six days of November at 4 GWh a day, and 24 of December at 1.
     expect(region.totalTWh).toBeCloseTo((6 * 4 + 24) / 1000, 12);
     expect(region.sourceNote).toContain("at the rate of 2026-11 and 2025-12.");
     expect(region.lastUpdated).toBe("2026-11-30T00:00:00.000Z");
+    expect(region.annualWasteTWh).toBeCloseTo((31 + 120 + 31) / 1000, 12);
   });
 
   it("may be a half year's", () => {
@@ -51,6 +52,16 @@ describe("every region in the table", () => {
         expect(fromProfile, region.regionId).toBeCloseTo(region.totalTWh, 12);
       }
     }
+  });
+
+  it("states its year, the same on any day", () => {
+    const years = (now: Date) =>
+      Object.fromEntries(Object.values(buildPublishedVolumes(now)).map((r) => [r.regionId, Math.round(r.annualWasteTWh! * 1e5) / 100]));
+    expect(years(CHRISTMAS)).toEqual({
+      "alberta-wind": 2112.5, "alberta-solar": 63.5, kenya: 392.32, "ontario-hydro": 698,
+      "south-korea-solar": 78.66, "south-korea-wind": 8.41, jeju: 0, "pakistan-wind": 519,
+    });
+    expect(years(new Date("2027-05-15T00:00:00Z"))).toEqual(years(CHRISTMAS));
   });
 
   it("loses Kenya's steam at night and Alberta's solar output by day", () => {

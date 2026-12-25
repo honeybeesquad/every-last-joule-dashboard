@@ -29,6 +29,11 @@ describe("regions without a waste figure", () => {
     expect([...UNPUBLISHED_WASTE_IDS].sort()).toEqual([...new Set([...served, ...zones])].sort());
   });
 
+  it("have no figure in any committed copy, left-over ones included", () => {
+    const withFigure = snapshotRecords().filter((record) => UNPUBLISHED_WASTE_IDS.has(record.regionId) && record.totalTWh > 0);
+    expect(withFigure.map((record) => record.regionId)).toEqual([]);
+  });
+
   it("are all in the estimated tier, so none of them counts as measured", () => {
     const rows = REGIONS.filter((region) => UNPUBLISHED_WASTE_IDS.has(region.id));
     expect(rows).toHaveLength(UNPUBLISHED_WASTE_IDS.size);
