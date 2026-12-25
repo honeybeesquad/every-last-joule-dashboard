@@ -136,7 +136,8 @@ describe("regions", () => {
     // there was nothing to collect. 549 − 2 = 547.
     // 2026-12-24: Brazil hydro added on ONS usable spill: ten river-basin
     // regions and Brazil's half of Itaipu. 547 + 11 = 558.
-    expect(REGIONS.length).toBe(558);
+    // 2026-12-25: Germany's distribution grids, wind and solar. 558 + 2 = 560.
+    expect(REGIONS.length).toBe(560);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -221,10 +222,12 @@ describe("regions", () => {
     // measured plant total by treaty. T1b: 26→28; total live: 189→201.
     // The same day: GB solar live → estimated, because nobody publishes how much
     // of it is cut. T1a: 172→170; total live: 201→199.
+    // 2026-12-25: Germany's distribution grids, wind and solar: SMARD output
+    // times the regulator's share. T1b: 28→30; total live: 199→201.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(28);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(199);
+    expect(liveTotal).toBe(201);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -262,10 +265,12 @@ describe("regions", () => {
     // measured plant total by treaty. T1b: 26→28; total live: 189→201.
     // The same day: GB solar live → estimated, because nobody publishes how much
     // of it is cut. T1a: 172→170; total live: 201→199.
+    // 2026-12-25: Germany's distribution grids, wind and solar: SMARD output
+    // times the regulator's share. T1b: 28→30; total live: 199→201.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(28);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(199);
+    expect(liveTotal).toBe(201);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {

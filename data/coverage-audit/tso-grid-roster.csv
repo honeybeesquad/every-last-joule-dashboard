@@ -59,6 +59,8 @@ TenneT DE Wind,DEU,wind,live-tso,,legacy-unspecified,germany-tennet-de-wind,Exis
 TenneT DE Solar,DEU,solar,live-tso,,legacy-unspecified,germany-tennet-de-solar,Existing live waste or Path-B generation×rate.
 TransnetBW Wind,DEU,wind,live-tso,,legacy-unspecified,germany-transnetbw-wind,Existing live waste or Path-B generation×rate.
 TransnetBW Solar,DEU,solar,live-tso,,legacy-unspecified,germany-transnetbw-solar,Existing live waste or Path-B generation×rate.
+Germany Distribution Grids Wind,DEU,wind,live-tso,,legacy-unspecified,germany-distribution-wind,Existing live waste or Path-B generation×rate.
+Germany Distribution Grids Solar,DEU,solar,live-tso,,legacy-unspecified,germany-distribution-solar,Existing live waste or Path-B generation×rate.
 Finland Wind,FIN,wind,live-tso,,legacy-unspecified,finland-wind,Existing live waste or Path-B generation×rate.
 Finland Solar,FIN,solar,live-tso,,legacy-unspecified,finland-solar,Existing live waste or Path-B generation×rate.
 France Wind,FRA,wind,live-tso,,legacy-unspecified,france-wind,Existing live waste or Path-B generation×rate.

@@ -188,6 +188,8 @@ Last generated: 2026-08-20
 | TenneT DE Wind | live-domestic-anchored | wind | 0 | [germany-tennet-de-wind](./germany-tennet-de-wind.md) |
 | TransnetBW Solar | live-domestic-anchored | solar | 0 | [germany-transnetbw-solar](./germany-transnetbw-solar.md) |
 | TransnetBW Wind | live-domestic-anchored | wind | 0 | [germany-transnetbw-wind](./germany-transnetbw-wind.md) |
+| Germany Distribution Grids Solar | live-domestic-anchored | solar | 0 | [germany-distribution-solar](./germany-distribution-solar.md) |
+| Germany Distribution Grids Wind | live-domestic-anchored | wind | 0 | [germany-distribution-wind](./germany-distribution-wind.md) |
 | Djibouti | estimated | solar | 0 | [djibouti](./djibouti.md) |
 | Dominica | estimated | solar | 0 | [dominica](./dominica.md) |
 | Denmark DK2 Solar | live | solar | 0 | [denmark-east-solar](./denmark-east-solar.md) |

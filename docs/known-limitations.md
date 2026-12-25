@@ -68,9 +68,9 @@ Brazil NE wind and solar constrained-off rows are grouped by the ONS `id_estado`
 
 Brazil's ten hydro basins and the two halves of Itaipu use ONS's hourly *energia vertida turbinável*: the smaller of the energy in the usable spilled water and the capacity the plant had spare. Flood water beyond the turbines' reach is not counted. ONS does not give the reason a turbine stood idle, so low demand, transmission limits and capacity held in reserve all count. Itaipu is measured whole and split equally by treaty. Paraguay's half of Yacyretá and its Acaray plant are not in the file, so Paraguay's row is a floor. The figures are strongly seasonal: about 81% of the 2018 to 2025 total fell between January and May. See `docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md`.
 
-### 11c. Germany leaves out the cuts for its distribution grids
+### 11c. Germany's cuts for its distribution grids are an estimate
 
-The eight German regions hold the redispatch measures that the four transmission operators publish. Cuts that the distribution operators order for limits in their own grids are not in that feed. By the regulator's count they were 35% of the 9,379 GWh of renewable output turned down in 2025, and 52% in the second quarter of 2026. The feed does not say whether wind or solar was cut either, so that division is an estimate. See "Germany" in `docs/data-source-log.md`.
+The eight regions of the four transmission operators hold measured volumes, but only of cuts for limits in the transmission grid. The operators' file has none for the distribution grids, which were 35% of the 9,379 GWh of renewable output turned down in 2025, and 52% in the second quarter of 2026, by the regulator's count. Those are in `germany-distribution-wind` and `germany-distribution-solar`: Germany's output in each hour times the share lost in the same quarter of the latest year with figures. The regulator's volumes come about three months after the quarter, so growth since then is missing. From July 2025 to March 2026 each quarter's volume was 46 to 67% above the year before. Neither source says by the hour whether wind or solar was cut, so that division is an estimate in all ten rows. See "Germany" in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
