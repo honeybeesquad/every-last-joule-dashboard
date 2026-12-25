@@ -63,7 +63,7 @@ Where a loader sees more than one technology, `fuelShare = { solar, wind, hydro 
 
 ### 2.3 Seasonal corrections
 
-**Hydro spill** for Sichuan, Iceland, Ethiopia, and European Russia uses monthly-share vectors that sum to 1.0, so a full-year integral recovers the published annual total. Sichuan peaks June–August (~52%). Brazil and Itaipu need no such shape, because ONS measures their spill hour by hour.
+**Hydro spill** for Sichuan, Iceland, Ethiopia, and European Russia uses monthly-share vectors that sum to 1.0, so a full-year integral recovers the published annual total. Sichuan’s puts 69% of the year in July to September, in line with the energy regulator’s spill volumes for 2020 and 2021. Brazil and Itaipu need no such shape, because ONS measures their spill hour by hour.
 
 **Kenya geothermal venting** is a raised-cosine bump centred on UTC 23:30 (EPRA’s 0000–0500 local window, UTC+3), scaled by EPRA’s monthly totals.
 
