@@ -43,17 +43,19 @@ Last generated: 2026-08-20
 | Western Australia Wind (SWIS) | live | wind | 0 | [wa-swis-wind](./wa-swis-wind.md) |
 | Austria | anchored | mixed | 0 | [austria](./austria.md) |
 | Austria Hydro | estimated | hydro | 0 | [austria-hydro](./austria-hydro.md) |
+| Austria Solar | live-domestic-anchored | solar | 0 | [austria-solar](./austria-solar.md) |
+| Austria Wind | live-domestic-anchored | wind | 0 | [austria-wind](./austria-wind.md) |
 | Azerbaijan | estimated | mixed | 0 | [azerbaijan](./azerbaijan.md) |
 | Azerbaijan Hydro | estimated | hydro | 0 | [azerbaijan-hydro](./azerbaijan-hydro.md) |
 | Burundi | estimated | mixed | 0 | [burundi](./burundi.md) |
-| Belgium Solar | live | solar | 0 | [belgium-solar](./belgium-solar.md) |
-| Belgium Wind | live | wind | 0 | [belgium-wind](./belgium-wind.md) |
+| Belgium Solar | anchored | solar | 0 | [belgium-solar](./belgium-solar.md) |
+| Belgium Wind | anchored | wind | 0 | [belgium-wind](./belgium-wind.md) |
 | Benin | estimated | solar | 0 | [benin](./benin.md) |
 | Burkina Faso | estimated | solar | 0 | [burkina-faso](./burkina-faso.md) |
 | Bangladesh | estimated | solar | 0 | [bangladesh](./bangladesh.md) |
 | Bulgaria Hydro | estimated | hydro | 0 | [bulgaria-hydro](./bulgaria-hydro.md) |
-| Bulgaria Solar | live | solar | 0 | [bulgaria-solar](./bulgaria-solar.md) |
-| Bulgaria Wind | live | wind | 0 | [bulgaria-wind](./bulgaria-wind.md) |
+| Bulgaria Solar | estimated | solar | 0 | [bulgaria-solar](./bulgaria-solar.md) |
+| Bulgaria Wind | estimated | wind | 0 | [bulgaria-wind](./bulgaria-wind.md) |
 | Bahrain | estimated | solar | 0 | [bahrain](./bahrain.md) |
 | Bahamas | estimated | solar | 0 | [bahamas](./bahamas.md) |
 | Bosnia & Herzegovina | live | hydro | 0 | [bosnia-and-herzegovina](./bosnia-and-herzegovina.md) |
@@ -116,7 +118,7 @@ Last generated: 2026-08-20
 | Quebec | estimated | hydro | 0 | [quebec](./quebec.md) |
 | Quebec Wind | estimated | wind | 0 | [quebec-wind](./quebec-wind.md) |
 | Saskatchewan | estimated | wind | 0 | [saskatchewan](./saskatchewan.md) |
-| Switzerland | live-neighbour-anchored | solar | 7 | [switzerland](./switzerland.md) |
+| Switzerland | anchored | solar | 7 | [switzerland](./switzerland.md) |
 | Switzerland Hydro | estimated | hydro | 0 | [switzerland-hydro](./switzerland-hydro.md) |
 | Atacama | live | solar | 0 | [atacama](./atacama.md) |
 | Chile Hydro | estimated | hydro | 0 | [atacama-hydro](./atacama-hydro.md) |
@@ -214,8 +216,8 @@ Last generated: 2026-08-20
 | Cuba | estimated | mixed | 0 | [cuba](./cuba.md) |
 | Cyprus | live | solar | 0 | [cyprus](./cyprus.md) |
 | Czech Republic Hydro | estimated | hydro | 0 | [czech-republic-hydro](./czech-republic-hydro.md) |
-| Czech Republic Solar | live | solar | 0 | [czech-republic-solar](./czech-republic-solar.md) |
-| Czech Republic Wind | live | wind | 0 | [czech-republic-wind](./czech-republic-wind.md) |
+| Czech Republic Solar | estimated | solar | 0 | [czech-republic-solar](./czech-republic-solar.md) |
+| Czech Republic Wind | estimated | wind | 0 | [czech-republic-wind](./czech-republic-wind.md) |
 | 50Hertz Solar | live-domestic-anchored | solar | 0 | [germany-50hertz-solar](./germany-50hertz-solar.md) |
 | 50Hertz Wind | live-domestic-anchored | wind | 0 | [germany-50hertz-wind](./germany-50hertz-wind.md) |
 | Amprion Solar | live-domestic-anchored | solar | 0 | [germany-amprion-solar](./germany-amprion-solar.md) |
@@ -245,14 +247,17 @@ Last generated: 2026-08-20
 | Egypt Wind | estimated | wind | 0 | [egypt-wind](./egypt-wind.md) |
 | Eritrea | estimated | solar | 0 | [eritrea](./eritrea.md) |
 | Spain Hydro | estimated | hydro | 0 | [spain-hydro](./spain-hydro.md) |
+| Spain Low Prices Solar | anchored | solar | 0 | [spain-low-prices-solar](./spain-low-prices-solar.md) |
+| Spain Low Prices Wind | anchored | wind | 0 | [spain-low-prices-wind](./spain-low-prices-wind.md) |
 | Spain Solar | live | solar | 0 | [spain-solar](./spain-solar.md) |
 | Spain Wind | live | wind | 0 | [spain-wind](./spain-wind.md) |
-| Estonia Solar | live | solar | 0 | [estonia-solar](./estonia-solar.md) |
-| Estonia Wind | live | wind | 0 | [estonia-wind](./estonia-wind.md) |
+| Estonia Solar | estimated | solar | 0 | [estonia-solar](./estonia-solar.md) |
+| Estonia Wind | estimated | wind | 0 | [estonia-wind](./estonia-wind.md) |
 | Ethiopia | estimated | hydro | 0 | [ethiopia](./ethiopia.md) |
 | Finland Hydro | estimated | hydro | 0 | [finland-hydro](./finland-hydro.md) |
-| Finland Solar | live | solar | 0 | [finland-solar](./finland-solar.md) |
-| Finland Wind | live | wind | 0 | [finland-wind](./finland-wind.md) |
+| Finland Low Prices Wind | anchored | wind | 0 | [finland-low-prices-wind](./finland-low-prices-wind.md) |
+| Finland Solar | live-domestic-anchored | solar | 0 | [finland-solar](./finland-solar.md) |
+| Finland Wind | live-domestic-anchored | wind | 0 | [finland-wind](./finland-wind.md) |
 | Fiji | estimated | hydro | 0 | [fiji](./fiji.md) |
 | France Hydro | estimated | hydro | 0 | [france-hydro](./france-hydro.md) |
 | France Solar | live-domestic-anchored | solar | 0 | [france-solar](./france-solar.md) |
@@ -284,11 +289,11 @@ Last generated: 2026-08-20
 | Honduras | estimated | solar | 0 | [honduras](./honduras.md) |
 | Honduras Hydro | estimated | hydro | 0 | [honduras-hydro](./honduras-hydro.md) |
 | Croatia Hydro | estimated | hydro | 0 | [croatia-hydro](./croatia-hydro.md) |
-| Croatia Solar | live | solar | 0 | [croatia-solar](./croatia-solar.md) |
-| Croatia Wind | live | wind | 0 | [croatia-wind](./croatia-wind.md) |
+| Croatia Solar | live-domestic-anchored | solar | 0 | [croatia-solar](./croatia-solar.md) |
+| Croatia Wind | live-domestic-anchored | wind | 0 | [croatia-wind](./croatia-wind.md) |
 | Haiti | estimated | solar | 0 | [haiti](./haiti.md) |
-| Hungary Solar | live | solar | 0 | [hungary-solar](./hungary-solar.md) |
-| Hungary Wind | live | wind | 0 | [hungary-wind](./hungary-wind.md) |
+| Hungary Solar | anchored | solar | 0 | [hungary-solar](./hungary-solar.md) |
+| Hungary Wind | estimated | wind | 0 | [hungary-wind](./hungary-wind.md) |
 | Indonesia | estimated | solar | 0 | [indonesia](./indonesia.md) |
 | Indonesia Geothermal | estimated | geo | 0 | [indonesia-geo](./indonesia-geo.md) |
 | Indonesia Hydro | estimated | hydro | 0 | [indonesia-hydro](./indonesia-hydro.md) |
@@ -382,14 +387,14 @@ Last generated: 2026-08-20
 | Sri Lanka Hydro | estimated | hydro | 0 | [sri-lanka-hydro](./sri-lanka-hydro.md) |
 | Lesotho | estimated | hydro | 0 | [lesotho](./lesotho.md) |
 | Lithuania | estimated | wind | 0 | [lithuania](./lithuania.md) |
-| Luxembourg Solar | live | solar | 0 | [luxembourg-solar](./luxembourg-solar.md) |
-| Luxembourg Wind | live | wind | 0 | [luxembourg-wind](./luxembourg-wind.md) |
+| Luxembourg Solar | estimated | solar | 0 | [luxembourg-solar](./luxembourg-solar.md) |
+| Luxembourg Wind | estimated | wind | 0 | [luxembourg-wind](./luxembourg-wind.md) |
 | Latvia | estimated | wind | 0 | [latvia](./latvia.md) |
 | Latvia Hydro | estimated | hydro | 0 | [latvia-hydro](./latvia-hydro.md) |
 | Morocco | estimated | mixed | 0 | [morocco](./morocco.md) |
 | Monaco | estimated | solar | 0 | [monaco](./monaco.md) |
-| Moldova Solar | live | solar | 0 | [moldova-solar](./moldova-solar.md) |
-| Moldova Wind | live | wind | 0 | [moldova-wind](./moldova-wind.md) |
+| Moldova Solar | estimated | solar | 0 | [moldova-solar](./moldova-solar.md) |
+| Moldova Wind | estimated | wind | 0 | [moldova-wind](./moldova-wind.md) |
 | Madagascar | estimated | hydro | 0 | [madagascar](./madagascar.md) |
 | Maldives | estimated | solar | 0 | [maldives](./maldives.md) |
 | Mexico Geothermal | estimated | geo | 0 | [mexico-geo](./mexico-geo.md) |
@@ -399,7 +404,7 @@ Last generated: 2026-08-20
 | Marshall Islands | estimated | solar | 0 | [marshall-islands](./marshall-islands.md) |
 | North Macedonia Hydro | estimated | hydro | 0 | [north-macedonia-hydro](./north-macedonia-hydro.md) |
 | North Macedonia Solar | estimated | solar | 0 | [north-macedonia-solar](./north-macedonia-solar.md) |
-| North Macedonia Wind | live | wind | 0 | [north-macedonia-wind](./north-macedonia-wind.md) |
+| North Macedonia Wind | estimated | wind | 0 | [north-macedonia-wind](./north-macedonia-wind.md) |
 | Mali | estimated | solar | 0 | [mali](./mali.md) |
 | Malta | estimated | solar | 0 | [malta](./malta.md) |
 | Myanmar | estimated | solar | 0 | [myanmar](./myanmar.md) |
@@ -420,13 +425,13 @@ Last generated: 2026-08-20
 | Netherlands Solar | live-domestic-anchored | solar | 0 | [netherlands-solar](./netherlands-solar.md) |
 | Netherlands Wind | live-domestic-anchored | wind | 0 | [netherlands-wind](./netherlands-wind.md) |
 | Norway NO1 Hydro (Oslo) | live | hydro | 0 | [norway-no1-hydro](./norway-no1-hydro.md) |
-| Norway NO1 Wind (Oslo) | live | wind | 0 | [norway-no1-wind](./norway-no1-wind.md) |
+| Norway NO1 Wind (Oslo) | live-domestic-anchored | wind | 0 | [norway-no1-wind](./norway-no1-wind.md) |
 | Norway NO2 Hydro (Kristiansand) | live | hydro | 0 | [norway-no2-hydro](./norway-no2-hydro.md) |
-| Norway NO2 Wind (Kristiansand) | live | wind | 0 | [norway-no2-wind](./norway-no2-wind.md) |
+| Norway NO2 Wind (Kristiansand) | live-domestic-anchored | wind | 0 | [norway-no2-wind](./norway-no2-wind.md) |
 | Norway NO3 Hydro (Trondheim) | live | hydro | 0 | [norway-no3-hydro](./norway-no3-hydro.md) |
-| Norway NO3 Wind (Trondheim) | live | wind | 0 | [norway-no3-wind](./norway-no3-wind.md) |
+| Norway NO3 Wind (Trondheim) | live-domestic-anchored | wind | 0 | [norway-no3-wind](./norway-no3-wind.md) |
 | Norway NO4 Hydro (Tromsø) | live | hydro | 0 | [norway-no4-hydro](./norway-no4-hydro.md) |
-| Norway NO4 Wind (Tromsø) | live | wind | 0 | [norway-no4-wind](./norway-no4-wind.md) |
+| Norway NO4 Wind (Tromsø) | live-domestic-anchored | wind | 0 | [norway-no4-wind](./norway-no4-wind.md) |
 | Norway NO5 (Bergen) | estimated | hydro | 0 | [norway-no5](./norway-no5.md) |
 | Nepal | estimated | hydro | 0 | [nepal](./nepal.md) |
 | Nauru | estimated | solar | 0 | [nauru](./nauru.md) |
@@ -467,13 +472,13 @@ Last generated: 2026-08-20
 | North Korea | estimated | solar | 0 | [north-korea](./north-korea.md) |
 | North Korea Hydro | estimated | hydro | 0 | [north-korea-hydro](./north-korea-hydro.md) |
 | Portugal Hydro | estimated | hydro | 0 | [portugal-hydro](./portugal-hydro.md) |
-| Portugal Solar | live | solar | 0 | [portugal-solar](./portugal-solar.md) |
-| Portugal Wind | live | wind | 0 | [portugal-wind](./portugal-wind.md) |
+| Portugal Solar | anchored | solar | 0 | [portugal-solar](./portugal-solar.md) |
+| Portugal Wind | anchored | wind | 0 | [portugal-wind](./portugal-wind.md) |
 | Paraguay | live-domestic-anchored | hydro | 0 | [paraguay](./paraguay.md) |
 | Palestine | estimated | solar | 0 | [palestine](./palestine.md) |
 | Romania Hydro | estimated | hydro | 0 | [romania-hydro](./romania-hydro.md) |
-| Romania Solar | live | solar | 0 | [romania-solar](./romania-solar.md) |
-| Romania Wind | live | wind | 0 | [romania-wind](./romania-wind.md) |
+| Romania Solar | live-domestic-anchored | solar | 0 | [romania-solar](./romania-solar.md) |
+| Romania Wind | live-domestic-anchored | wind | 0 | [romania-wind](./romania-wind.md) |
 | Russia (European grid) | estimated | hydro | 0 | [russia-mainland](./russia-mainland.md) |
 | Russia (Murmansk) | anchored | wind | 0 | [russia-murmansk-wind](./russia-murmansk-wind.md) |
 | Russia Solar | estimated | solar | 0 | [russia-solar](./russia-solar.md) |
@@ -493,17 +498,17 @@ Last generated: 2026-08-20
 | Somalia | estimated | solar | 0 | [somalia](./somalia.md) |
 | Serbia Hydro | estimated | hydro | 0 | [serbia-hydro](./serbia-hydro.md) |
 | Serbia Solar | estimated | solar | 0 | [serbia-solar](./serbia-solar.md) |
-| Serbia Wind | live | wind | 0 | [serbia-wind](./serbia-wind.md) |
+| Serbia Wind | estimated | wind | 0 | [serbia-wind](./serbia-wind.md) |
 | South Sudan | estimated | solar | 0 | [south-sudan](./south-sudan.md) |
 | São Tomé & Príncipe | estimated | solar | 0 | [sao-tome](./sao-tome.md) |
 | Slovakia Hydro | estimated | hydro | 0 | [slovakia-hydro](./slovakia-hydro.md) |
-| Slovakia Solar | live | solar | 0 | [slovakia-solar](./slovakia-solar.md) |
-| Slovakia Wind | live | wind | 0 | [slovakia-wind](./slovakia-wind.md) |
+| Slovakia Solar | estimated | solar | 0 | [slovakia-solar](./slovakia-solar.md) |
+| Slovakia Wind | estimated | wind | 0 | [slovakia-wind](./slovakia-wind.md) |
 | Slovenia Hydro | estimated | hydro | 0 | [slovenia-hydro](./slovenia-hydro.md) |
-| Slovenia Solar | live | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
-| Slovenia Wind | live | wind | 0 | [slovenia-wind](./slovenia-wind.md) |
+| Slovenia Solar | estimated | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
+| Slovenia Wind | estimated | wind | 0 | [slovenia-wind](./slovenia-wind.md) |
 | Sweden Hydro | estimated | hydro | 0 | [sweden-hydro](./sweden-hydro.md) |
-| Sweden North | live | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden SE3 Wind | live | wind | 7 | [sweden-north](./sweden-north.md) |
 | Sweden South Solar | live | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
 | Sweden South Wind | live | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |

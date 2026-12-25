@@ -30,8 +30,23 @@ const EIA_VRE_IDS = new Set(
 const ENTSO_UNPUBLISHED = new Set([
   "malta",
   "albania",
-  "austria-wind",
-  "austria-solar",
+  "bulgaria-wind",
+  "bulgaria-solar",
+  "czech-republic-wind",
+  "czech-republic-solar",
+  "estonia-wind",
+  "estonia-solar",
+  "hungary-wind",
+  "luxembourg-wind",
+  "luxembourg-solar",
+  "moldova-wind",
+  "moldova-solar",
+  "north-macedonia-wind",
+  "serbia-wind",
+  "slovakia-wind",
+  "slovakia-solar",
+  "slovenia-wind",
+  "slovenia-solar",
   "latvia-wind",
   "latvia-solar",
   "lithuania-wind",
@@ -105,12 +120,21 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
 };
 
-/** Cuts that plants make themselves at negative prices, with the loader that has them. */
-const NEGATIVE_PRICES: Readonly<Record<string, string>> = {
+/** Cuts that plants make themselves at low prices, with the loader that has them. */
+const PRICE_CUTS: Readonly<Record<string, string>> = {
+  "belgium-wind": "belgium-low-prices",
+  "belgium-solar": "belgium-low-prices",
+  "finland-low-prices-wind": "europe-low-prices",
   "france-wind": "france-negative-prices",
   "france-solar": "france-negative-prices",
   "germany-negative-prices-wind": "germany-negative-prices",
   "germany-negative-prices-solar": "germany-negative-prices",
+  "hungary-solar": "europe-low-prices",
+  "netherlands-wind": "europe-low-prices",
+  "netherlands-solar": "europe-low-prices",
+  "spain-low-prices-wind": "europe-low-prices",
+  "spain-low-prices-solar": "europe-low-prices",
+  switzerland: "europe-low-prices",
 };
 
 /** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
@@ -222,9 +246,9 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   if (measured) {
     return { collectStatus: "live-tso", wasteStatus: "measured", ...measured };
   }
-  const negativePrices = NEGATIVE_PRICES[id];
-  if (negativePrices) {
-    return { collectStatus: "live-tso", loaderKey: negativePrices, wasteStatus: "legacy-unspecified", notes: "Output and day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a negative price." };
+  const priceCuts = PRICE_CUTS[id];
+  if (priceCuts) {
+    return { collectStatus: "live-tso", loaderKey: priceCuts, wasteStatus: "legacy-unspecified", notes: "Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price." };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };

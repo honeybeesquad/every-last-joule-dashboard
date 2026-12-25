@@ -3,10 +3,12 @@
   "exceptions": {
     "finland-solar": {
       "in": [
+        "snapshot",
         "payload"
       ],
       "planItem": "1.6",
       "daysSeen": {
+        "snapshot": 23.39,
         "payload": 25.8
       },
       "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
@@ -110,7 +112,7 @@
       ],
       "planItem": "1.6",
       "daysSeen": {
-        "snapshot": 23.51,
+        "snapshot": 22.26,
         "payload": 22.13
       },
       "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
@@ -122,7 +124,7 @@
       ],
       "planItem": "1.6",
       "daysSeen": {
-        "snapshot": 21.54,
+        "snapshot": 24.62,
         "payload": 24.27
       },
       "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
@@ -166,66 +168,6 @@
         "snapshot": 53.81
       },
       "reason": "Only the committed snapshot fails (lastUpdated 2026-06-30); production passed on 2026-12-16. Refresh the snapshot."
-    },
-    "moldova-solar": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.6",
-      "daysSeen": {
-        "snapshot": 2.82,
-        "payload": 2.82
-      },
-      "reason": "ENTSO-E: a stale record from May (sourceStatus degraded) served from the snapshot. Why its total covers under 3 days is not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
-    },
-    "moldova-wind": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.6",
-      "daysSeen": {
-        "snapshot": 2.41,
-        "payload": 2.41
-      },
-      "reason": "ENTSO-E: a stale record from May (sourceStatus degraded) served from the snapshot. Why its total covers under 3 days is not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
-    },
-    "north-macedonia-wind": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.6",
-      "daysSeen": {
-        "snapshot": 26.1,
-        "payload": 26.1
-      },
-      "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
-    },
-    "slovakia-wind": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.6",
-      "daysSeen": {
-        "snapshot": 13.3,
-        "payload": 13.3
-      },
-      "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
-    },
-    "slovenia-wind": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.6",
-      "daysSeen": {
-        "snapshot": 26.73,
-        "payload": 26.73
-      },
-      "reason": "ENTSO-E zone whose total covers fewer days than its profile. Cause not traced; the ENTSO-E parser fixes in 1.6 are the first suspect."
     },
     "turkey-solar": {
       "in": [

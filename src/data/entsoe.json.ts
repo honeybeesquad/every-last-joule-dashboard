@@ -7,7 +7,10 @@ import { DEFAULT_STALENESS_THRESHOLD_HOURS, withFallback, type LoaderBudget } fr
 import type { RegionData } from "../lib/types.js";
 import { unpublishedEmptyRegion } from "../lib/waste-status.js";
 import {
+  acerNote,
+  atTodaysRate,
   fetchEntsoeZone,
+  noteWithRate,
   parseEntsoeXml as parseEntsoeXmlImpl,
   buildZoneData as buildZoneDataImpl,
 } from "../lib/entsoe.js";
@@ -15,18 +18,20 @@ import { pathToFileURL } from "url";
 
 export const ZONES = [
   // Spain and Poland are not here: their operators publish the volumes cut
-  // (spain-esios.json.ts, poland-curtailment.json.ts).
+  // (spain-esios.json.ts, poland-curtailment.json.ts). Nor are the Netherlands,
+  // Switzerland and Hungary's solar: what they lose goes by the price, not by the
+  // output (europe-low-prices.json.ts).
   {
     id: "portugal-wind",
     domain: "10YPT-REN------W",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.005 }],
-    sourceNote: "Portugal wind curtailment is near-zero: REN 'Dados Técnicos 2024' reports no curtailment; combined wind+solar ~0.4% (213 GWh) in 2023 (Synertics/REN). 0.5% rate is a conservative per-technology placeholder. Prior 3% rate corrected down.",
+    sourceNote: "The renewables association APREN counts 108 GWh of lost wind and solar from April to September 2026, 1.2% of output, and next to nothing in winter. Over a year that is about 0.5%.",
   },
   {
     id: "portugal-solar",
     domain: "10YPT-REN------W",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.005 }],
-    sourceNote: "Portugal solar curtailment is near-zero: REN 'Dados Técnicos 2024' reports no curtailment; combined wind+solar ~0.4% (213 GWh) in 2023 (Synertics/REN). 0.5% rate is a conservative per-technology placeholder. Prior 10% rate (~25× too high) corrected down.",
+    sourceNote: "The renewables association APREN counts 108 GWh of lost wind and solar from April to September 2026, 1.2% of output, and next to nothing in winter. Over a year that is about 0.5%.",
   },
   // German TSO zones (germany-50hertz-*, germany-amprion-*, germany-tennet-de-*, germany-transnetbw-*)
   // removed 2026-06-25: replaced by germany-curtailment.json.ts (netztransparenz.de measured
@@ -34,29 +39,14 @@ export const ZONES = [
   {
     id: "finland-wind",
     domain: "10YFI-1--------U",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.05 }],
-    sourceNote: "Finland 2024 wind: ENTSO-E A75 FI bidding zone B19.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.0087 }],
+    sourceNote: acerNote("Finland"),
   },
   {
     id: "finland-solar",
     domain: "10YFI-1--------U",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.01 }],
-    sourceNote: "Finland 2024 solar: ENTSO-E A75 FI bidding zone B16; very small at high latitude.",
-  },
-  {
-    id: "netherlands-wind",
-    domain: "10YNL----------L",
-    technologies: [
-      { psrType: "B18", fuel: "wind", rate: 0.049 },
-      { psrType: "B19", fuel: "wind", rate: 0.045 },
-    ],
-    sourceNote: "Netherlands 2024 IEEFA: 3.0 TWh wind+solar curtailment, wind-dominant share.",
-  },
-  {
-    id: "netherlands-solar",
-    domain: "10YNL----------L",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.045 }],
-    sourceNote: "Netherlands 2024 IEEFA solar share of 3.0 TWh total.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0087 }],
+    sourceNote: acerNote("Finland"),
   },
   {
     id: "greece-wind",
@@ -73,50 +63,50 @@ export const ZONES = [
   {
     id: "romania-wind",
     domain: "10YRO-TEL------P",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "Romania 2024 Transelectrica wind: regional default ~2%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.0001 }],
+    sourceNote: acerNote("Romania"),
   },
   {
     id: "romania-solar",
     domain: "10YRO-TEL------P",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.015 }],
-    sourceNote: "Romania 2024 Transelectrica solar: regional default ~1.5%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0001 }],
+    sourceNote: acerNote("Romania"),
   },
   {
     id: "italy-north-zone-wind",
     domain: "10Y1001A1001A73I",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.003 }],
-    sourceNote: "ENTSO-E North Italy: ~35% of Terna 2024 national curtailment, wind share.",
+    sourceNote: "North Italy: ~35% of Terna 2024 national curtailment, wind share.",
   },
   {
     id: "italy-north-zone-solar",
     domain: "10Y1001A1001A73I",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.006 }],
-    sourceNote: "ENTSO-E North Italy: ~35% of Terna 2024 national curtailment, solar share.",
+    sourceNote: "North Italy: ~35% of Terna 2024 national curtailment, solar share.",
   },
   {
     id: "italy-sicily-wind",
     domain: "10Y1001A1001A75E",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.035 }],
-    sourceNote: "ENTSO-E Sicily: island HVDC constraint; wind-dominant.",
+    sourceNote: "Sicily: island HVDC constraint; wind-dominant.",
   },
   {
     id: "italy-sicily-solar",
     domain: "10Y1001A1001A75E",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.040 }],
-    sourceNote: "ENTSO-E Sicily: island HVDC constraint; significant solar.",
+    sourceNote: "Sicily: island HVDC constraint; significant solar.",
   },
   {
     id: "italy-sardinia-wind",
     domain: "10Y1001A1001A74G",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.020 }],
-    sourceNote: "ENTSO-E Sardinia: island HVDC constraint; wind share.",
+    sourceNote: "Sardinia: island HVDC constraint; wind share.",
   },
   {
     id: "italy-sardinia-solar",
     domain: "10Y1001A1001A74G",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.047 }],
-    sourceNote: "ENTSO-E Sardinia: island HVDC constraint; solar-dominant share.",
+    sourceNote: "Sardinia: island HVDC constraint; solar-dominant share.",
   },
   // Italy bidding zones CNOR/CSUD/SUD/CALA — the 4 of 7 missing from the dashboard (granularity survey 2026-06-10).
   // ENTSO-E A75 confirmed live for both B16 (solar) and B19 (wind) on 2026-06-17. T1b: national Terna anchor split by zone.
@@ -124,115 +114,115 @@ export const ZONES = [
     id: "italy-cnord-wind",
     domain: "10Y1001A1001A70O",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.004 }],
-    sourceNote: "ENTSO-E Italy Centre-North (CNOR) wind share of the Terna 2024 national curtailment anchor.",
+    sourceNote: "Italy Centre-North (CNOR) wind share of the Terna 2024 national curtailment anchor.",
   },
   {
     id: "italy-cnord-solar",
     domain: "10Y1001A1001A70O",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.008 }],
-    sourceNote: "ENTSO-E Italy Centre-North (CNOR) solar share of the Terna 2024 national curtailment anchor.",
+    sourceNote: "Italy Centre-North (CNOR) solar share of the Terna 2024 national curtailment anchor.",
   },
   {
     id: "italy-csud-wind",
     domain: "10Y1001A1001A71M",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.006 }],
-    sourceNote: "ENTSO-E Italy Centre-South (CSUD) wind share of the Terna 2024 national curtailment anchor.",
+    sourceNote: "Italy Centre-South (CSUD) wind share of the Terna 2024 national curtailment anchor.",
   },
   {
     id: "italy-csud-solar",
     domain: "10Y1001A1001A71M",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.025 }],
-    sourceNote: "ENTSO-E Italy Centre-South (CSUD) solar share — high-solar zone — of the Terna 2024 national anchor.",
+    sourceNote: "Italy Centre-South (CSUD) solar share — high-solar zone — of the Terna 2024 national anchor.",
   },
   {
     id: "italy-sud-wind",
     domain: "10Y1001A1001A788",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.012 }],
-    sourceNote: "ENTSO-E Italy South (SUD) wind share — Puglia/Basilicata wind — of the Terna 2024 national anchor.",
+    sourceNote: "Italy South (SUD) wind share — Puglia/Basilicata wind — of the Terna 2024 national anchor.",
   },
   {
     id: "italy-sud-solar",
     domain: "10Y1001A1001A788",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.030 }],
-    sourceNote: "ENTSO-E Italy South (SUD) solar share — highest Italian solar curtailment — of the Terna 2024 anchor.",
+    sourceNote: "Italy South (SUD) solar share — highest Italian solar curtailment — of the Terna 2024 anchor.",
   },
   {
     id: "italy-calabria-wind",
     domain: "10Y1001C--00096J",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.030 }],
-    sourceNote: "ENTSO-E Italy Calabria (CALA) wind share — wind-dominant peninsula tip — of the Terna 2024 anchor.",
+    sourceNote: "Italy Calabria (CALA) wind share — wind-dominant peninsula tip — of the Terna 2024 anchor.",
   },
   {
     id: "italy-calabria-solar",
     domain: "10Y1001C--00096J",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.008 }],
-    sourceNote: "ENTSO-E Italy Calabria (CALA) solar share of the Terna 2024 national curtailment anchor.",
+    sourceNote: "Italy Calabria (CALA) solar share of the Terna 2024 national curtailment anchor.",
   },
   {
     id: "sweden-north",
     domain: "10Y1001A1001A46L",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.01 }],
-    sourceNote: "ENTSO-E SE2 wind-only calibration; solar negligible in SE2.",
+    sourceNote: "Wind of the price area SE3, in the middle of Sweden. The rate is a regional default without a source.",
   },
   {
     id: "sweden-south-wind",
     domain: "10Y1001A1001A47J",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "ENTSO-E SE4 wind: regional default ~2%.",
+    sourceNote: "SE4 wind: regional default ~2%.",
   },
   {
     id: "sweden-south-solar",
     domain: "10Y1001A1001A47J",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.07 }],
-    sourceNote: "ENTSO-E SE4 solar: PV-heavy per SE4 grid characteristics.",
+    sourceNote: "SE4 solar: PV-heavy per SE4 grid characteristics.",
   },
   {
     id: "hungary-wind",
     domain: "10YHU-MAVIR----U",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.01 }],
-    sourceNote: "MAVIR 2024: wind secondary, regional default ~1%.",
-  },
-  {
-    id: "hungary-solar",
-    domain: "10YHU-MAVIR----U",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.03 }],
-    sourceNote: "MAVIR 2024: solar dominant.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Hungary loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "czech-republic-wind",
     domain: "10YCZ-CEPS-----N",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.01 }],
-    sourceNote: "CEPS 2024: wind secondary, regional default ~1%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Czechia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "czech-republic-solar",
     domain: "10YCZ-CEPS-----N",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "CEPS 2024: solar dominant.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Czechia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "bulgaria-wind",
     domain: "10YCA-BULGARIA-R",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
-    sourceNote: "ESO Bulgaria 2024: wind share.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Bulgaria loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "bulgaria-solar",
     domain: "10YCA-BULGARIA-R",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "ESO Bulgaria 2024: solar share.",
-  },
-  {
-    id: "switzerland",
-    domain: "10YCH-SWISSGRIDZ",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.015 }],
-    sourceNote: "Swissgrid PV-only ENTSO-E feed; wind negligible and hydro spill not in A75. Models summer-midday PV oversupply only; understates total Swiss curtailment.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Bulgaria loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "serbia-wind",
     domain: "10YCS-SERBIATSOV",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.03 }],
-    sourceNote: "EMS Serbia ENTSO-E A75 wind: regional default ~3%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Serbia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   // serbia-solar removed 2026-06-06: ENTSO-E A75 B16 feed ceased ~2026-05-13.
   // EMS Serbia is a non-EU Energy Community TSO; EU Reg 543/2013 does not bind
@@ -247,16 +237,10 @@ export const ZONES = [
   {
     id: "north-macedonia-wind",
     domain: "10YMK-MEPSO----8",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.03 }],
-    sourceNote: "MEPSO North Macedonia: regional default ~3% wind.",
-    // WATCH (2026-08-19): MEPSO's voluntary A75 B19 reporting ceased
-    // 2026-08-04T22:00Z (probed: full data through July, Acknowledgement
-    // "No matching data" for 2026-08-12→19). Same Energy Community
-    // non-reporting pattern that killed MK/RS B16 in May. While the 30d
-    // window still holds pre-Aug-4 points the zone reads "live" with a
-    // decaying profile; once it empties (~2026-09-04) fetchEntsoeZone
-    // throws and the zone degrades to cached. If B19 never resumes,
-    // revert to an estimated anchor in statics.json.ts like serbia-solar.
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that North Macedonia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   // north-macedonia-solar removed 2026-06-06: ENTSO-E A75 B16 feed ceased ~2026-05-13.
   // MEPSO is a non-EU Energy Community TSO; EnC Secretariat 2023 report found
@@ -276,38 +260,46 @@ export const ZONES = [
   {
     id: "croatia-wind",
     domain: "10YHR-HEP------M",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.025 }],
-    sourceNote: "HOPS Croatia ENTSO-E A75 wind: regional default ~2.5%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.0033 }],
+    sourceNote: acerNote("Croatia"),
   },
   {
     id: "croatia-solar",
     domain: "10YHR-HEP------M",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "HOPS Croatia ENTSO-E A75 solar: regional default ~2%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0033 }],
+    sourceNote: acerNote("Croatia"),
   },
   {
     id: "slovenia-wind",
     domain: "10YSI-ELES-----O",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "ELES Slovenia ENTSO-E A75 wind: regional default ~2%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Slovenia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "slovenia-solar",
     domain: "10YSI-ELES-----O",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "ELES Slovenia ENTSO-E A75 solar: regional default ~2%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Slovenia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "slovakia-wind",
     domain: "10YSK-SEPS-----K",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "SEPS Slovakia ENTSO-E A75 wind: regional default ~2%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Slovakia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "slovakia-solar",
     domain: "10YSK-SEPS-----K",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.025 }],
-    sourceNote: "SEPS Slovakia ENTSO-E A75 solar: regional default ~2.5%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Slovakia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   // Lithuania + Latvia were here until 2026-05-11. Removed because Litgrid/AST
   // publish no verifiable A75 curtailment rate; the loader was producing values
@@ -317,38 +309,50 @@ export const ZONES = [
   {
     id: "estonia-wind",
     domain: "10Y1001A1001A39I",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.025 }],
-    sourceNote: "Elering Estonia ENTSO-E A75 wind: 2.5% regional default.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Estonia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "estonia-solar",
     domain: "10Y1001A1001A39I",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "Elering Estonia ENTSO-E A75 solar: 2% regional default.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Estonia loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "luxembourg-wind",
     domain: "10YLU-CEGEDEL-NQ",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "Cegedel Luxembourg ENTSO-E A75 wind: regional default ~2%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Luxembourg loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "luxembourg-solar",
     domain: "10YLU-CEGEDEL-NQ",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "Cegedel Luxembourg ENTSO-E A75 solar: regional default ~2%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Luxembourg loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "moldova-wind",
     domain: "10Y1001A1001A990",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.03 }],
-    sourceNote: "Moldelectrica ENTSO-E A75 wind: regional default ~3%.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
+    sourceNote: "We found no published figure for the wind output that Moldova loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   {
     id: "moldova-solar",
     domain: "10Y1001A1001A990",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "Moldelectrica ENTSO-E A75 solar: regional default ~2%.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "We found no published figure for the solar output that Moldova loses.",
+    wasteStatus: "unpublished",
+    allowEmpty: true,
   },
   // Malta was here until 2026-05-11. Enemalta's A75 feed returns zero curtailment
   // (the loader produced peakGW=0); reverted to estimated and flowing from statics.
@@ -365,18 +369,14 @@ export const ZONES = [
   {
     id: "austria-wind",
     domain: "10YAT-APG------L",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "APG Austria ENTSO-E A75 wind generation. Waste unpublished — Strombilanz annual is not a measured curtailment series.",
-    wasteStatus: "unpublished",
-    allowEmpty: true,
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.0002 }],
+    sourceNote: acerNote("Austria"),
   },
   {
     id: "austria-solar",
     domain: "10YAT-APG------L",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "APG Austria ENTSO-E A75 solar generation. Waste unpublished.",
-    wasteStatus: "unpublished",
-    allowEmpty: true,
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0002 }],
+    sourceNote: acerNote("Austria"),
   },
   {
     id: "latvia-wind",
@@ -500,8 +500,21 @@ export const ZONES = [
   },
 ] as const;
 
+type Zone = (typeof ZONES)[number];
+
 export const parseEntsoeXml = parseEntsoeXmlImpl;
 export const buildZoneData = buildZoneDataImpl;
+
+/** A zone's record of an earlier build, with the rate and the note that ZONES has today. */
+function withZonesRate(record: RegionData, zone: Zone): RegionData {
+  const [technology] = zone.technologies;
+  if (!technology) return record;
+  return atTodaysRate(record, {
+    rate: technology.rate,
+    sourceNote: noteWithRate(zone),
+    wasteStatus: "wasteStatus" in zone ? zone.wasteStatus : undefined,
+  });
+}
 
 const FAILED_NOTE = "ENTSO-E fetch failed with no last-good cache; waste unpublished.";
 const NOT_REACHED_NOTE =
@@ -539,8 +552,8 @@ export async function collectEntsoeZones(
   let keptLastGood = 0; // zones that kept their last-good record
   let markers = 0; // allowEmpty zones with none, made unpublished markers
 
-  const fallback = (zone: (typeof ZONES)[number], note: string): RegionData => {
-    const prev = previous[zone.id];
+  const fallback = (zone: Zone, note: string): RegionData => {
+    const prev = previous[zone.id] && withZonesRate(previous[zone.id], zone);
     if (!prev) {
       if ("allowEmpty" in zone && zone.allowEmpty) {
         markers++;
@@ -686,10 +699,12 @@ function tagZonesLive(r: Record<string, RegionData>): Record<string, RegionData>
   return tagged;
 }
 
+/** The last-good snapshot. It can still hold a zone that has moved to another loader: only today's are served. */
 function tagZonesCached(c: Record<string, RegionData>): Record<string, RegionData> {
-  const tagged: Record<string, RegionData> = {};
-  for (const [k, v] of Object.entries(c)) tagged[k] = { ...v, sourceStatus: "cached" };
-  return tagged;
+  return Object.fromEntries(
+    ZONES.filter((zone) => c[zone.id])
+      .map((zone) => [zone.id, { ...withZonesRate(c[zone.id], zone), sourceStatus: "cached" }]),
+  );
 }
 
 export function loadEntsoe(): Promise<Record<string, RegionData>> {

@@ -319,7 +319,8 @@ const regionData = {
   "tepc-solar": feeds.tepc.solar,
   ...feeds.aemo,
   ...feeds.aemoPerPlant,
-  ...feeds.belgium,
+  ...feeds.belgiumLowPrices,
+  ...feeds.europeLowPrices,
   "germany-50hertz-wind": feeds.germanyCurtailment["germany-50hertz-wind"],
   "germany-50hertz-solar": feeds.germanyCurtailment["germany-50hertz-solar"],
   "germany-amprion-wind": feeds.germanyCurtailment["germany-amprion-wind"],
@@ -335,8 +336,6 @@ const regionData = {
   "finland-wind": feeds.entsoe["finland-wind"],
   "finland-solar": feeds.entsoe["finland-solar"],
   ...feeds.franceNegativePrices,
-  "netherlands-wind": feeds.entsoe["netherlands-wind"],
-  "netherlands-solar": feeds.entsoe["netherlands-solar"],
   // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.
   ...feeds.denmark,
   "greece-wind": feeds.entsoe["greece-wind"],
@@ -367,7 +366,6 @@ const regionData = {
   "sweden-south-solar": feeds.entsoe["sweden-south-solar"],
   // ukraine moved to statics (ENTSO-E Ukrenergo returns empty post-war)
   "hungary-wind": feeds.entsoe["hungary-wind"],
-  "hungary-solar": feeds.entsoe["hungary-solar"],
   "czech-republic-wind": feeds.entsoe["czech-republic-wind"],
   "czech-republic-solar": feeds.entsoe["czech-republic-solar"],
   "bulgaria-wind": feeds.entsoe["bulgaria-wind"],
@@ -393,9 +391,6 @@ const regionData = {
   "slovakia-solar": feeds.entsoe["slovakia-solar"],
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
-  // Switzerland — PV-only ENTSO-E feed; understates hydro spill but
-  // captures summer-midday PV oversupply on Swissgrid's corridor.
-  switzerland: feeds.entsoe.switzerland,
   ...feeds.entsoe,
   ...feeds.spainEsios,
   ...feeds.polandCurtailment,

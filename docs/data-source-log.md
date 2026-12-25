@@ -298,7 +298,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 ---
 
-## Belgium Elia wind+solar CSV (used)
+## Belgium — Elia's wind and solar output (used)
 
 **Feed used:** Elia Open Data, Opendatasoft CSV exports: quarter hours, semicolons, UTF-8 with a BOM, no key.
 
@@ -307,7 +307,9 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 Both are Elia's historical sets and gain a day the next day.
 
-**Curtailment method:** calibrated proxy, output × 2%. The rate is assumed, not measured, and has no source on file.
+**What it is for:** the output shown beside the two rows, and how they share the loss in each hour. The loss itself is Montel's count of
+plants that stop at low prices: see "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" below. Until 2026-12-25 the rows
+were the output × 2%, a rate without a source.
 
 **Changed on 2026-12-25.** The loader used to read the real-time sets, which start today and run on for a week. It served a week of mostly forecast wind as a 30-day total, and solar stood at zero from 26 October 2026, when Elia moved its solar output from `ods032` and `ods087` to `ods209` and `ods210`.
 
@@ -374,18 +376,15 @@ days to 24 December 2026, without one negative hour in them.
 
 ---
 
-## Norway NO-4 via ENTSO-E (used)
+## Norway — four price areas via ENTSO-E (used)
 
-**Feed used:** ENTSO-E Transparency API `A75` actual generation per type for NO-4.
+**Feed used:** ENTSO-E Transparency API `A75` actual generation per type, for the price areas NO1 (`10YNO-1--------2`), NO2
+(`10YNO-2--------T`), NO3 (`10YNO-3--------J`) and NO4 (`10YNO-4--------9`), a hydro row (`B12`) and a wind row (`B19`) for each. NO5 has no data there
+and is an estimate in `src/data/statics.json.ts`.
 
-- Domain: `10YNO-4--------9`
-- PSR types summed: `B12` hydro + `B19` wind
-- Window: trailing 30 days
-- Cadence: quarter-hourly, as published by ENTSO-E
-
-**Method:** NO-4 is used as the live replacement for `n-norway`. The dashboard still labels this as "N. Norway", but the methodology note makes clear that much of the economic waste here is export-constrained hydro rather than classical renewable curtailment.
-
-**Calibration:** 6% of observed hydro+wind generation.
+- **Wind** counts 0.12% of the output, ACER's share for Norway in 2024: see "Europe — ACER's yearly shares of curtailed output" below. Until
+  2026-12-25 it had the hydro's rates.
+- **Hydro** counts 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4. These rates have no source.
 
 ---
 
@@ -447,21 +446,20 @@ This remains a direct curtailment feed, not a calibrated proxy. See `docs/method
 
 ## ENTSO-E regional expansion (used)
 
-The ENTSO-E loader remains for zones where direct TSO CSV access is not yet viable:
+What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENTSO-E has (2026-12-25):
 
-- Germany: wind onshore, 2%
-- Iberia: solar, 2%
-- Portugal: solar, 10% calibrated to ~0.4 TWh/yr
-- Finland: wind onshore, 5%
-- Netherlands: offshore wind, 4% (v1f fix: B16 solar was below visibility; B18 gives a non-zero ENTSO-E signal)
-- Poland: wind onshore, 2% (until 2026-12-24, when PSE's own volumes took over)
-- Greece: solar, 2.5%
-- Romania: solar, 4% (v1f fix: B19 wind was below visibility; B16 solar gives a non-zero ENTSO-E signal)
-- Italy North: solar, 2%
-- Sweden North (SE2): wind onshore, 1%
-- Sweden South (SE4): solar, 7% calibrated to ~0.3 TWh/yr
+| Zones | Share | Where it is from |
+|---|---|---|
+| Finland, Croatia, Romania, Austria | 0.01% to 0.87% | ACER's figure for 2024: see "Europe — ACER's yearly shares of curtailed output" below |
+| Portugal | 0.5% | APREN's bulletins: see "Portugal" there |
+| Italy, 14 rows | 0.3% to 4.7% | A split of the national volume by zone, without a published split: [`entsoe-rates.md`](methodology/entsoe-rates.md) |
+| Greece | 3% of wind, 2% of solar | No source, and too low: the volume published for 2024 gives 3.6% ([`entsoe-rates.md`](methodology/entsoe-rates.md)) |
+| Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source |
+| Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia | none | No published figure: output only |
+| Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; Sweden's SE1 and SE2 | none | Output only |
 
-France and Denmark-West were removed in v1b after direct RTE and Energinet loaders were added.
+Not here any more: Denmark and France since v1b, Germany, Spain and Poland, which publish what is cut, and the Netherlands, Switzerland and Hungary's
+solar, which go by the price since 2026-12-25 and only take their output from ENTSO-E.
 
 **Held values (2026-12-25).** The platform answers with curve type A03, which lists a position only where the value changes: a value holds until the next position listed, and the last one until the end of the period ([ENTSO-E, version 1.4](https://eepublicdownloads.entsoe.eu/clean-documents/EDI/Library/cim_based/Introduction_of_different_Timeseries_possibilities__curvetypes__with_ENTSO-E_electronic_document_v1.4.pdf)). The parser used to read the listed positions as if they were all there were. Zones with small fleets, reported in whole MW, lost up to 18 of their 30 days (Slovakia's wind), and solar lost most of its night hours. Since most of what was lost held a low or zero output, the totals hardly change; the averages by hour do, at dawn and dusk.
 
@@ -752,7 +750,11 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Greece wind and solar rates were recalculated from HAEE/IPTO's official 2024 RES curtailment total and Ember's 2024 wind+solar generation denominator.
 - No public 2023/2024 curtailed-energy totals were found for Portugal, Finland, Romania, Italy's ENTSO-E bidding-zone split, Sweden, Hungary, Bulgaria, or Lithuania/Baltics. Spain has IEA/REE evidence but no exact open annual value extracted in this pass.
 
-**Upgrade path:** ENTSO-E documents the A77 `Curtailed Renewable Energy` API product with `businessType=A53`. A future loader should test A77 for every domain currently in the A75 rate proxy, reconcile annual sums to operator/regulator reports, and replace generation-times-rate modelling wherever A77 coverage is complete.
+**Upgrade path:** none through ENTSO-E. The A77 product that was named here holds outages of plants, not curtailed output (checked on 2026-06-24, see
+`docs/methodology/entsoe-rates.md`).
+
+**Since then:** Germany and Poland use their operators' volumes, and since 2026-12-25 most of the other rates are replaced by a published figure or gone:
+see "ENTSO-E regional expansion" above.
 
 ---
 
@@ -887,14 +889,18 @@ someone else before they were wired in.
 | 2025, solar | not published | 7,799 GWh (3,495 grid, 4,304 balance) | 982 GWh |
 | 2026 so far, wind | 12,552 GWh, to 24 December | 11,130 GWh, to 20 December | 547 GWh, to 23 December |
 | 2026 so far, solar | not published | 11,740 GWh, to 20 December | 1,264 GWh, to 23 December |
-| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 19.69 TWh for all renewables with hydro ([APPA](https://www.energias-renovables.com/panorama/espa-a-desperdicia-una-cuarta-parte-de-20261222)); the same files give 18.6 | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.52, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
-local networks. Spain: offers that were too dear for the day-ahead market (one count has
-[nearly 9 TWh](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) from January to
-November 2025), the islands, and two days of 2025 that are missing from the archive. Poland: cuts ordered by the
+local networks. Spain: offers that found no buyer in the day-ahead
+market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
+Finland, Switzerland and Hungary" below), the islands, and two days of 2025 that are missing from the archive. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
+
+**Corrected on 2026-12-25.** This page set Spain's files, with hydro 18.6 TWh, against APPA's 19.69 TWh for 2025, as if both were cuts by the
+operator. APPA's figure is 12.50 TWh of those and 7.19 without a buyer, for wind and solar panels. The near match was a coincidence.
+The rows were right.
 
 **Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
 Each loader takes the feed for stopped once a spell is longer than its limit. In Great Britain the longest since
@@ -1049,6 +1055,192 @@ a fixed loss per MWh. Output (series 1225, 4067 and 4068) and prices (4169) are 
 - **Not in the rows:** the loss in hours in which only the price within the day was negative. The paper finds some.
 - **To renew,** when a later period is published: put its volumes and the output from
   `scripts/calibration/negative-price-output.ts` into `JANUARY_TO_OCTOBER_2026`, and a new whole year into `YEAR_2025`.
+
+---
+
+## Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary — plants that stop at low prices (estimated)
+
+**Used for:** `spain-low-prices-wind`, `spain-low-prices-solar`, `netherlands-wind`, `netherlands-solar`,
+`finland-low-prices-wind`, `switzerland` and `hungary-solar`, by `src/data/europe-low-prices.json.ts`, and `belgium-wind` and
+`belgium-solar`, by `src/data/belgium-low-prices.json.ts`.
+
+When the day-ahead price is zero or below, part of the wind and solar on offer finds no buyer, and plants stop. Nobody
+publishes these cuts by the hour. What is published is a volume for a half-year or a year. So the rows find the hours with such
+a price, and give each of them the loss that adds up to the published volume. Wind loses the same in every such hour. Solar
+goes by the height of the sun, so its hours are weighted by it.
+
+| Row | Volume, GWh | Period | Hours | Lost per hour, GWh | Where the volume is from |
+|---|---:|---|---:|---:|---|
+| Spain, wind | 2,270 | 2025 | 800 | 2.84 | [AEE](https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415): 9.2 TWh of lost wind, less the 6.93 that the grid operator cut |
+| Spain, solar | 4,920 | 2025 | 578.1 | up to 8.5 | [APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3: 7.19 TWh that found no buyer, less the wind |
+| Netherlands, wind | 626 | First half of 2026 | 259 | 2.4 | Energieopwek.nl: about 1 PJ [in the first quarter](https://solarmagazine.nl/nieuws-zonne-energie/i43384/nederland-produceert-in-eerste-kwartaal-11-procent-meer-duurzame-energie) and 4.5 [in the second](https://solarmagazine.nl/nieuws-zonne-energie/i44195/opwek-duurzame-energie-vertraagt-door-afname-nieuw-vermogen), 41% of it wind |
+| Netherlands, solar | 901 | First half of 2026 | 202.4 | up to 4.5 | The other 59% |
+| Finland, wind | 23 | First half of 2026 | 49 | 0.47 | [Montel, first half of 2026](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5) |
+| Switzerland, solar | 50 | First half of 2026 | 146.5 | up to 0.34 | The same |
+| Belgium, both | 17 | First half of 2026 | 228 | 0.075, shared by output | The same |
+| Hungary, solar | 54 | 2025 | 273.7 | up to 0.20 | [Montel, 2025](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf) |
+
+- **Prices:** [Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip)
+  of hourly day-ahead prices, taken from ENTSO-E, CC BY 4.0. It is renewed every morning at about 09:15 UTC with the prices of
+  that day. Hours that are missing from it stay missing: a whole day for the Netherlands and Hungary on 19 December 2026. A
+  row still works with 660 of its 720 hours, and its note says how many it had. The prices of Germany, Luxembourg and
+  Austria in it have been wrong since October 2025: they no longer equal a neighbour's in any hour, as every other coupled
+  country's do in some. Belgium's prices are from [SMARD](https://www.smard.de/en), series 4996.
+- **Why zero counts too.** Spain had 537 hours at exactly zero in 2024 and 244 in 2025. APPA counts 6.10 TWh without a buyer
+  for 2024 and 7.19 for 2025. Per hour at zero or below that is 7.8 and 9.0 GWh. Per hour below zero it would be 25 and 13.
+
+How steady the loss per hour is (hours with a price of zero or below, volume, and GWh lost per hour):
+
+| | 2024 | 2025 | First half of 2026 | Third quarter of 2026 |
+|---|---|---|---|---|
+| Spain | 784 h, 6.10 TWh: 7.8 | 800 h, 7.19 TWh: 9.0 | 782 h, no count yet | 168 h, no count yet |
+| Netherlands | 542 h, 3.3 TWh: 6.2 | 650 h, 4.7 TWh: 7.2 | 259 h, 1.53 TWh: 5.9 | 146 h, about 0.6 TWh: 4.1 |
+| Finland | – | 611 h, 297 GWh: 0.49 | 49 h, 23 GWh: 0.47 | – |
+| Switzerland | – | 309 h, 173 GWh: 0.56 | 188 h, 50 GWh: 0.27 | – |
+| Belgium | – | 575 h, 58 GWh: 0.10 | 228 h, 17 GWh: 0.075 | – |
+
+- **The band is ±50%** for these reasons: the loss per hour changes from one period to the next, and the hours of a month are an
+  estimate. A renewed volume can move a row by a third or more.
+
+**Spain.**
+
+- **Not counted twice.** APPA's study, made by Deloitte, has 19.69 TWh of lost renewable output in 2025: 11.41 TWh of technical
+  cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files, which `spain-wind` and `spain-solar`
+  use, have 12.52 TWh for wind, solar panels and hybrids. That is the first two parts together (12.50), so the third is
+  not in those rows.
+- **The split between wind and solar is uncertain.** AEE, the wind association, and APPA give 32% wind. A
+  [count of the offers in the auction](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) has nearly 9 TWh
+  for January to November 2025, 42% of it solar.
+- **2026 may be too low.** On 22 December 2026 APPA put the market's part at
+  [about 8% of what could have been produced](https://www.merca2.es/2026/12/22/vertidos-renovables-espana-2586597/). By our arithmetic that is some
+  13 TWh. The rows have 8.9 TWh from January to November.
+
+**The Netherlands.**
+
+- **There are two counts for 2025.** The state's [Monitor Zon-PV 2026](https://www.solar365.nl/365-nl/_sitefiles/file/zon-pv-2026-monitoring-rvo.pdf) (p. 18) gives both and calls
+  the subject very uncertain: about 1 TWh by TenneT, from the bids in the auction, and about 4.7 TWh by Entrance, which makes
+  Energieopwek.nl: what the plants could have made less what they made. The rows use the second. It is the same kind of
+  count as Germany's and RTE's, and bids only show part of what stops. If the first is right, the rows are over four times too high.
+- **It has every kind of cut in it,** those by the grid operators too, so the country has no other row. ACER has 62 GWh of those
+  for 2023.
+- **The split** is Martien Visser's [for 2024](https://energiepodium.nl/artikel/afschakelen-doet-pijn): 59% solar and 41% wind.
+- **The third quarter came out too high:** 0.90 TWh in the rows, about 0.6 at
+  [Energieopwek.nl](https://solarmagazine.nl/nieuws-zonne-energie/i44958/minder-wind-en-zonne-energie-in-derde-kwartaal-biomassabijstook-enige-motor-achter-hernieuwbare-groei).
+
+**Finland, Switzerland, Belgium and Hungary.**
+
+- **Montel counts** what was offered in the day-ahead auction at a price between the plants' technical minimum and zero, and did
+  not sell. It calls this a simplification. It does not see plants that stop later in the day or do not bid, so it is a
+  low count.
+- **It does not say which plants.** Finland's volume goes to wind, because the country has little solar. Switzerland's and
+  Hungary's go to solar, because no hour with such a price was at night, in 2025 or in 2026. Some of Switzerland's may be
+  water. Belgium's is shared by wind and solar in line with Elia's output in each hour.
+- **Cuts by the grid operators** are not in it. Finland has them in `finland-wind`. For Belgium ACER has 0.02% of output in 2024.
+  Montel says that most cuts in Hungary happen at prices above zero, which it does not count.
+- **Counted by Montel, without a row yet:** Great Britain (93 GWh in 2025), Poland (71) and Austria (35).
+
+**Output beside the cuts** is from ENTSO-E for `netherlands-wind`, `switzerland` and `hungary-solar`, and from Elia for Belgium. It
+does not enter the loss (except Belgium's split). ENTSO-E leaves many builds without an answer. Then a row keeps the output of
+an earlier build, and its note says up to which day. ENTSO-E lacks most Dutch solar, so that row has no output.
+
+**A year.** The 30 days say little about a year, so `annualWasteTWh` has the volume of 2025, the latest whole year. The Dutch 4.7
+TWh and Montel's volumes for 2025 are in the tables above; Belgium's 58 GWh is a quarter wind, from the months' output and the
+height of the sun.
+
+**2026 by these rows,** GWh in the 30 days up to the end of each month:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Spain, wind | 57 | 621 | 377 | 477 | 372 | 318 | 199 | 173 | 94 | 85 | 54 |
+| Spain, solar | 79 | 932 | 846 | 1,112 | 883 | 712 | 443 | 417 | 237 | 224 | 117 |
+| Netherlands, wind | 0 | 5 | 39 | 261 | 167 | 123 | 150 | 131 | 70 | 39 | 0 |
+| Netherlands, solar | 0 | 8 | 52 | 366 | 260 | 171 | 229 | 212 | 107 | 36 | 0 |
+
+Finland, Switzerland and Hungary stay under 25 GWh in each of these windows.
+
+**To renew,** when a newer volume is published: `npx tsx scripts/calibration/low-price-hours.ts Spain 2025-01-01 2026-01-01` gives the
+hours of a period. Put both into `counted` in the loader, and a new whole year into `annualWasteTWh`.
+
+**Changed on 2026-12-25.** Until then the Dutch rows were ENTSO-E's output × 4.5% to 4.9%, Belgium's Elia's output × 2%,
+Switzerland × 1.5% and Hungary's solar × 3%, whatever the price. The Dutch rate was IEEFA's for 2024 and missed most solar. The
+others had no source. In the 30 days to 24 December 2026 these countries had no hour with a price of zero or below, and the old
+rates still gave 127 GWh. Spain and Finland had no row for these cuts.
+
+---
+
+## Europe — ACER's yearly shares of curtailed output (used)
+
+**Used for:** wind and solar in Finland, Romania, Croatia and Austria (`src/data/entsoe.json.ts`) and the wind of Norway's zones
+NO1 to NO4 (`src/data/norway.json.ts`).
+
+ACER, the agency of the EU's energy regulators, publishes for each country the share of renewable output that was curtailed in a
+year, worked out from the national regulators' and ENTSO-E's data. The rows are ENTSO-E's output of the last 30 days × the share
+for 2024, for wind and solar alike.
+
+| | [2022](https://aegis.acer.europa.eu/chest/dataitems/409/view) | [2023](https://aegis.acer.europa.eu/chest/dataitems/567/view) | [2024](https://aegis.acer.europa.eu/chest/dataitems/823/view), used | Rate until 2026-12-25, wind / solar |
+|---|---:|---:|---:|---|
+| Finland | – | 0.46% (93 GWh) | 0.87% | 5% / 1% |
+| Croatia | 0.02% | 1.27% (45 GWh) | 0.33% | 2.5% / 2% |
+| Norway | – | 0.21% (30 GWh) | 0.12% | 1.5% in NO1, 8% in NO2, 4% in NO3, 6% in NO4 (wind) |
+| Austria | – | 0 | 0.02% | none: output only |
+| Romania | 0.01% | 0 | 0.01% | 2% / 1.5% |
+
+- **What is counted.** The tables have no definition. They belong to ACER's reports on congestion, and its
+  [page on the first of them](https://acer.europa.eu/monitoring/MMR/crosszonal_electricity_trade_capacities_2024) puts the 12 TWh of 2023 down to
+  congestion. So this is output that was turned down for the grid. Finland fits: Fingrid
+  [limited plants on the west coast](https://www.fingrid.fi/contentassets/abc55e11878044a98ee3c67cab3140d4/siirtojenhallinta-2024.pdf) during outages from May to
+  October 2024. France does not: 1.11% is about the 1.7 TWh that plants gave up at negative prices, and RTE turned down only 18
+  GWh. So the regulators may not all report the same thing. If Finland's share has such stops in it, they are also in
+  `finland-low-prices-wind`, which is small.
+- **What 100% is.** The table for 2023 also has the output, and there it is without hydro. The one for 2024 says renewable output
+  in its title and electricity demand in a column. France's share fits only with hydro, Spain's better without. If hydro is
+  in it, Norway's 0.12% stands for some 180 GWh, not the 17 that the rows come to in a year. That would be 1.3% of Norway's
+  wind, where the site had 1.5% to 8%. Croatia's rows could be up to three times too low, and the others' less, in GWh.
+- **The share jumps** from one year to the next, as in Croatia. The rows have the ±50% band of their tier.
+- **Stops because of the price** are missing outside Finland. In 2025 the day-ahead price was zero or below in 318 hours in Croatia
+  and in 295 in Romania. Montel has 35 GWh for Austria.
+- **To renew,** when ACER has 2025: put the new shares into `entsoe.json.ts` and `norway.json.ts`.
+
+### Portugal, by an association's counts
+
+**Used for:** `portugal-wind` and `portugal-solar` (`src/data/entsoe.json.ts`), ENTSO-E's output × 0.5%.
+
+APREN, the renewables association, gives the wind and solar that was cut in its monthly bulletins, without a split and without saying
+who ordered it:
+
+| 2026 | Hours with cuts | Cut, GWh | Wind and solar output, GWh |
+|---|---:|---:|---:|
+| [January](https://www.apren.pt/wp-content/uploads/2026/02/Jan2026_Boletim_pt.pdf) | 3 | 1.2 | – |
+| [April](https://www.apren.pt/wp-content/uploads/2026/05/Abr2026_Boletim.pdf) | 18 | 9.0 | 1,362 |
+| [May](https://www.apren.pt/wp-content/uploads/2026/06/Mai2026_Boletim.pdf) | 46 | 19.0 | 1,556 |
+| [June](https://www.apren.pt/wp-content/uploads/2026/07/Jun2026_Boletim.pdf) | 40 | 17.1 | 1,693 |
+| [July](https://www.apren.pt/wp-content/uploads/2026/08/Jul2026_Boletim-PT.pdf) | 31 | 16.8 | 1,572 |
+| [August](https://www.apren.pt/wp-content/uploads/2026/09/Ago2026_Boletim.pdf) | 72 | 30.4 | 1,561 |
+| [September](https://www.apren.pt/wp-content/uploads/2026/10/Set2026_Boletim.pdf) | 21 | 15.4 | 1,395 |
+
+April to September come to 108 GWh, 1.2% of 9,139 GWh. In winter there is little: one hour with 250 MW less in
+[December 2025](https://www.apren.pt/wp-content/uploads/2026/01/Dez2025_Boletim_pt.pdf), three hours in January, and no volume in the bulletins for February and
+March. So a year comes to about 0.5%. That is also the placeholder that the rows had before. A flat rate is too low in summer and
+too high in winter, so the rows are T2 with a band of ±50%.
+
+Two other figures are not used. A [column in the press](https://executivedigest.sapo.pt/em-2024-portugal-desperdicou-eletricidade-suficiente-para-abastecer-60-mil-casas-como-inverter-este-caminho/) has over 200 GWh for
+2024 and gives no source. [Synertics](https://www.synertics.io/blog/100/curtailments-in-spain-and-portugal) has 213 GWh for 2023, but for all technical restrictions, and calls the
+cuts of wind and solar practically zero.
+
+### Rows without a published figure
+
+For 17 rows no volume and no share was found: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and
+Slovenia, and wind in Hungary, North Macedonia and Serbia. They keep their output from ENTSO-E, and their waste is unpublished.
+Until 2026-12-25 they had rates of 1% to 3% without a source, 26 GWh in the 30 days to 24 December 2026. For Moldova
+[a study of July 2026](https://watchdog.md/wp-content/uploads/2026/07/Studiu-energia-regenerabila.pdf) (section 6.3) says that no statistics exist.
+
+### Sweden
+
+`sweden-north` is the price area SE3, in the middle of the country (`10Y1001A1001A46L`), not the north. It is called "Sweden SE3 Wind" since
+2026-12-25. Its rate of 1%, and the 2% and 7% of SE4, still have no source. For 2025 there is one:
+[a degree project with the grid operator](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf)
+has 2.90 TWh of wind that was cut, 65% of it in SE2, 23% in SE1 and 12% in SE3 and SE4 together, and 87% in hours with a price
+under 3 EUR/MWh. Using it needs the prices of each area.
 
 ---
 

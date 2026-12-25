@@ -166,7 +166,7 @@ describe("escapeHtml", () => {
 describe("pages of regions without a waste figure", () => {
   it("say so instead of describing a modelled anchor and envelope", () => {
     // Three grid markers, and two rows whose loaders collect output only.
-    for (const id of ["ghana", "algeria", "kauai", "quebec", "austria-wind"]) {
+    for (const id of ["ghana", "algeria", "kauai", "quebec", "slovenia-wind"]) {
       expect(UNPUBLISHED_WASTE_IDS.has(id)).toBe(true);
       const html = renderRegionPage(id);
       expect(html).toContain(escapeHtml(UNPUBLISHED_TIER_GLOSS));

@@ -60,7 +60,7 @@ One file per region. Overwritten on each scheduled build. Historical values acce
 | `generationTotalTWh` | `number` | 30-day trailing generation in TWh. | Yes |
 | `generationBasis` | `string` | How generation relates to waste for share publication. See `src/lib/generation-share.ts`. | Yes |
 | `annualGeneration` | `{ twh: number, year: number }` | The country's output of the region's fuel in one calendar year, for a grid whose output is not collected as a series. `generationProfile` and `generationTotalTWh` are zeros there and are not a finding. Since 2026-12-25. | Yes |
-| `annualWasteTWh` | `number` | The year's waste in TWh, on an estimate whose waste falls in a part of the year: hydro spill in a wet season, or cuts at negative prices. `totalTWh` is only what fell in the 30 days, so do not multiply it up to a year. Since 2026-12-25. | Yes |
+| `annualWasteTWh` | `number` | The year's waste in TWh, on an estimate whose waste falls in a part of the year: hydro spill in a wet season, or cuts at low prices. `totalTWh` is only what fell in the 30 days, so do not multiply it up to a year. Since 2026-12-25. | Yes |
 | `wasteStatus` | `"measured" \| "measured-zero" \| "unpublished"` | Whether `profile` is TSO-published waste. `unpublished` means the operator does not publish curtailment/spill — zeros on `profile` are not a finding. Required on TSO-collected grids whose waste is not a published series; those records must also emit `generationProfile`. The one exception is a record standing in for a fetch that failed with no usable earlier copy (`sourceStatus: "degraded"`, no `generationProfile`): it is published, but does not belong in a committed snapshot, and `scripts/validate-snapshots.ts` rejects it there. Absent on legacy snapshots. | Yes |
 
 ### Example
@@ -127,7 +127,7 @@ Every row is tagged by the nullable `capture_source` column with which capture r
 
 The three confidence-tier columns were added by the S2 uncertainty sprint (2026-04-24). Rows written before that date carry null values in those columns; `pyarrow.concat_tables(promote_options="default")` fills them on the next append, so the committed Parquet may contain a mix of pre-S2 and post-S2 rows depending on when it was last refreshed.
 
-The confidence tier is derived deterministically from `Region.tier` by `src/lib/uncertainty.ts::deriveTier`. The envelope half-width δ is per-tier (2σ from backfill where available for T1a, otherwise ±15% / ±50% / ±35.5% / ±20% / ±40% of `peak_gw` for T1a/T1b/T1c/T2/T3). Two T2 rows, `germany-negative-prices-wind` and `germany-negative-prices-solar`, have ±50%. Full methodology in `docs/methodology/uncertainty.md`.
+The confidence tier is derived deterministically from `Region.tier` by `src/lib/uncertainty.ts::deriveTier`. The envelope half-width δ is per-tier (2σ from backfill where available for T1a, otherwise ±15% / ±50% / ±35.5% / ±20% / ±40% of `peak_gw` for T1a/T1b/T1c/T2/T3). Eleven T2 rows have ±50%: `germany-negative-prices-*`, `spain-low-prices-*`, `belgium-*`, `portugal-wind`, `portugal-solar`, `finland-low-prices-wind`, `switzerland` and `hungary-solar`. Full methodology in `docs/methodology/uncertainty.md`.
 
 ### Example query
 

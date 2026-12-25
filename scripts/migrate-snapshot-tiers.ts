@@ -184,7 +184,6 @@ const LIVE_TIER_OVERRIDES: Record<string, "live-domestic-anchored" | "live-neigh
   "italy-north-zone": "live-domestic-anchored",
   "netherlands": "live-domestic-anchored",
   "baltics": "live-domestic-anchored",
-  "switzerland": "live-neighbour-anchored",
 };
 
 function tierInputsFor(loaderId: string, regionId: string): TierInputs | null {

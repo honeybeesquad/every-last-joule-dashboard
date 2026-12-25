@@ -22,6 +22,14 @@ NYISO moved to rates from the market monitors' and NYISO's own reports for
 September 2025 to August 2026, where 8% and 4% gave 8.4 TWh for 2024. The
 archive and the figures below keep the old rates.
 
+On 2026-12-25 the rows of Portugal, Czechia, the Netherlands, Switzerland,
+Bulgaria and Hungary moved to published volumes or lost their waste figure.
+The anchors that this audit has for them were taken out of
+`scripts/validation/external-anchors.json`: no document was found behind five
+of them, and the Dutch one is for a narrower count than the row has now. The
+tables below and Figure 2 still show the six pairs. A new run of
+`scripts/validation/figure2_data.py` leaves them out.
+
 ## Headline numbers (from Figure 2)
 
 | Count | Classification | Region-year pairs |

@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 684,
-  "docsCitingBadConversionCheck": 28,
-  "docsNotCiting": 656,
-  "pctCited": 4.09,
+  "totalValidationDocs": 687,
+  "docsCitingBadConversionCheck": 37,
+  "docsNotCiting": 650,
+  "pctCited": 5.39,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -303,13 +303,17 @@
     },
     {
       "file": "belgium-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "belgium-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "belize.md",
@@ -1221,6 +1225,13 @@
       "matchedPatterns": []
     },
     {
+      "file": "finland-low-prices-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "finland-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1534,8 +1545,10 @@
     },
     {
       "file": "hungary-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "hungary-wind.md",
@@ -2321,13 +2334,17 @@
     },
     {
       "file": "netherlands-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "netherlands-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "nevp-solar.md",
@@ -3021,6 +3038,20 @@
       "matchedPatterns": []
     },
     {
+      "file": "spain-low-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
+      "file": "spain-low-prices-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "spain-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -3132,8 +3163,10 @@
     },
     {
       "file": "switzerland.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "swpw-solar.md",

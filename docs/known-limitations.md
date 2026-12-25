@@ -4,7 +4,13 @@ Every dashboard of this kind is bounded by the quality of its upstream data and 
 
 ### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Two countries are exceptions since 25 December 2026. For France the grid operator counts what plants give up at negative prices, 2.5 TWh in the first half of 2026, and for Germany a study does, 4.3 TWh from January to October. Those rows spread the published volume over the hours with a negative price, so the volume is sourced and the hours are an estimate. See "France" and "Germany" in `docs/data-source-log.md`. Everywhere else such cuts are missing. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Eight European countries are exceptions since 25 December 2026, because someone counts what their plants give up:
+
+- **France and Germany,** at negative prices. The grid operator has 2.5 TWh for France in the first half of 2026, and a study has 4.3 for Germany from January to October.
+- **Spain and the Netherlands,** at prices of zero or below. The associations have 7.2 TWh for Spain in 2025. For the Netherlands there are two counts for 2025, 1 and 4.7 TWh, and the rows use the second.
+- **Belgium, Finland, Switzerland and Hungary,** by Montel's count of offers that did not sell: 0.6 TWh together in 2025. It is a low count.
+
+Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany" and "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 
@@ -94,9 +100,19 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 ### 15. Several ENTSO-E rates remain placeholders after the 2026-04-24 audit
 
-The ENTSO-E loader now has cited 2024 anchors for Germany, the Netherlands, Poland, and Greece, documented in `docs/methodology/entsoe-rates.md`. The same audit did not find public 2023/2024 curtailed-energy totals for Portugal, Finland, Romania, Italy's north/south/Sardinia bidding-zone split, Sweden, Hungary, Bulgaria, or Lithuania/Baltics. Spain has public REE and IEA integration evidence but no exact annual curtailed-energy value extracted from an open source in this pass. Those constants remain illustrative rate proxies, not measured curtailment series.
+Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 17 rows no figure was found: they show their output and no waste.
 
-ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining ENTSO-E estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
+Rates without a source, or with one that does not fit, are left in these rows:
+
+- **Greece:** 3% of wind and 2% of solar. The volume published for 2024 gives 3.6%, and the losses have grown since: [2.3 TWh from January to October 2026](https://www.ienergeia.gr/ilektrismos/44853/greentank-taseis-stin-ilektroparagogi-oktovrios-2026).
+- **Sweden:** 1% of the wind in SE3, and 2% of the wind and 7% of the solar in SE4. SE1 and SE2 have no waste figure, although a study with the grid operator puts 88% of the wind that Sweden lost in 2025 there.
+- **Italy:** the national volume is published, and its split between the zones is ours.
+- **Norway's hydro:** 1.5% to 8% by zone.
+- **Denmark:** 4% of all output.
+
+These are rough stand-ins, not measured series. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
+
+ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 

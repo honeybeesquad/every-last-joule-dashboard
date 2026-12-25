@@ -414,11 +414,12 @@ else at 365/30 times its 30 days, whatever the season._
 The following limitations are material to any claim of comprehensiveness.
 They are reproduced from \`docs/known-limitations.md\`.
 
-### 7.1 Self-curtailment is invisible (limitation #1)
+### 7.1 Self-curtailment is invisible in most countries (limitation #1)
 
 Market-data curtailment captures system-operator dispatch-down instructions,
 but it does not capture asset owners privately throttling output in response
-to negative prices or local economics. Observed curtailment is commonly only
+to negative prices or local economics. Such cuts are counted for eight European
+countries, as estimates from published volumes. Observed curtailment is commonly only
 about **50–70% of true curtailment** once self-curtailment behaviour in
 ERCOT and European markets is considered. The AEMO SEMIDISPATCHCAP feed is
 an exception — it measures operator-directed dispatch limits, which captures

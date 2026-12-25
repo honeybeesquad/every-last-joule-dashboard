@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { collectEntsoeZones, loadEntsoe, ZONES } from "../../src/data/entsoe.json";
+import { noteWithRate } from "../../src/lib/entsoe";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch";
 import type { RegionData } from "../../src/lib/types";
 
@@ -52,7 +53,10 @@ type Zone = (typeof ZONES)[number];
 const key = (domain: string, psrType: string) => `${domain}|${psrType}`;
 const isAllowEmpty = (z: Zone) => "allowEmpty" in z && z.allowEmpty;
 const withTechnologies = (z: Zone) => z.technologies.length > 0;
+/** The unpublished zones that came after June, at the end of the list: the snapshot has no record for them. */
+const isNew = (z: Zone) => isAllowEmpty(z) && ZONES.indexOf(z) > ZONES.findIndex((other) => other.id === "moldova-solar");
 
+/** A record that an earlier build made with the rate and the note that the zone has today. */
 function lastGood(id: string, lastSuccessAt = JUNE): RegionData {
   return {
     regionId: id,
@@ -62,7 +66,7 @@ function lastGood(id: string, lastSuccessAt = JUNE): RegionData {
     peakGW: 0.2,
     lastUpdated: lastSuccessAt,
     lastSuccessAt,
-    sourceNote: `last-good ${id}`,
+    sourceNote: noteWithRate(ZONES.find((z) => z.id === id)!),
     sourceStatus: "live",
     generationProfile: Array(24).fill(1),
     generationTotalTWh: 10,
@@ -91,9 +95,9 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "entsoe.json"), JSON.stringify(records));
   };
-  /** The committed snapshot's shape: every zone that is not allowEmpty, June. */
-  const junesSnapshot = () =>
-    Object.fromEntries(ZONES.filter((z) => !isAllowEmpty(z)).map((z) => [z.id, lastGood(z.id)]));
+  /** June's snapshot, without the zones that came later. */
+  const junesSnapshot = (lastSuccessAt = JUNE) =>
+    Object.fromEntries(ZONES.filter((z) => !isNew(z)).map((z) => [z.id, lastGood(z.id, lastSuccessAt)]));
 
   /** Starts the loader at INCIDENT and lets `ms` of fake time pass. */
   async function runFor(ms: number, load: () => Promise<Record<string, RegionData>> = loadEntsoe) {
@@ -166,8 +170,9 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  describe("the 29 Sep incident: ENTSO-E stops answering after the first ten zones", () => {
-    const FRESH = 10;
+  describe("the 29 Sep incident: ENTSO-E stops answering after the first zones", () => {
+    // Few enough that the loader stops before it gets to the zones that isNew selects.
+    const FRESH = 8;
     const isFresh = (z: Zone) => ZONES.indexOf(z) < FRESH;
 
     it("returns at 90% of its budget, before the deadline, with a record for every zone", async () => {
@@ -182,7 +187,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(said(errored)).toMatch(/ENTSO-E stopped at 162s of its 180s budget/);
       expect(said(errored)).not.toMatch(/live fetch failed/);
 
-      // One record per zone: the 18 the snapshot lacks are not dropped.
+      // One record per zone: those the snapshot lacks are not dropped.
       expect(Object.keys(result).sort()).toEqual(ZONES.map((z) => z.id).sort());
     });
 
@@ -206,7 +211,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       const result = await (await runFor(181_000)).done;
 
-      const stale = ZONES.filter((z) => !isFresh(z) && !isAllowEmpty(z) && withTechnologies(z));
+      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z) && withTechnologies(z));
       expect(stale.length).toBeGreaterThan(20);
       for (const zone of stale) {
         const r = result[zone.id];
@@ -219,26 +224,26 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
     it("labels a last-good record under 24 h old cached, not degraded", async () => {
       const yesterdayEvening = "2026-09-29T02:00:00.000Z"; // 11 h before the run
-      writeSnapshot(Object.fromEntries(ZONES.filter((z) => !isAllowEmpty(z)).map((z) => [z.id, lastGood(z.id, yesterdayEvening)])));
+      writeSnapshot(junesSnapshot(yesterdayEvening));
       setBehaviour("hang", (_z, i) => i >= FRESH);
 
       const result = await (await runFor(181_000)).done;
 
-      const stale = ZONES.filter((z) => !isFresh(z) && !isAllowEmpty(z) && withTechnologies(z));
+      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z) && withTechnologies(z));
       for (const zone of stale) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("cached");
         expect(result[zone.id].lastSuccessAt, zone.id).toBe(yesterdayEvening);
       }
     });
 
-    it("keeps the 18 zones the snapshot lacks as unpublished markers that say they were not fetched", async () => {
+    it("keeps the zones the snapshot lacks as unpublished markers that say they were not fetched", async () => {
       writeSnapshot(junesSnapshot());
       setBehaviour("hang", (_z, i) => i >= FRESH);
 
       const result = await (await runFor(181_000)).done;
 
-      const markers = ZONES.filter(isAllowEmpty);
-      expect(markers).toHaveLength(18);
+      const markers = ZONES.filter(isNew);
+      expect(markers).toHaveLength(16);
       for (const zone of markers) {
         const r = result[zone.id];
         expect(r, zone.id).toBeDefined();
@@ -264,7 +269,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(requests.filter((r) => r.at > stopAt)).toEqual([]);
       // The zones at the end of the list were never reached.
       const reached = new Set(requests.map((r) => key(r.domain, r.psrType)));
-      for (const zone of ZONES.filter(isAllowEmpty)) {
+      for (const zone of ZONES.filter(isNew)) {
         for (const t of zone.technologies) expect(reached.has(key(zone.domain, t.psrType)), zone.id).toBe(false);
       }
       // Nothing left waiting on the fake clock: no timer keeps the loader's process alive.
@@ -299,7 +304,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
     it("does not stop a slow run that finishes inside its budget", async () => {
       writeSnapshot(junesSnapshot());
-      // Every answer takes 8 s: 70 zones, six at a time, 12 rounds, about 96 s.
+      // Every answer takes 8 s: 62 zones, six at a time, 11 rounds, about 88 s.
       setBehaviour("slow:8000", () => true);
 
       const run = await runFor(181_000);
@@ -307,7 +312,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       expect(run.elapsed()).toBeGreaterThan(60_000);
       expect(run.elapsed()).toBeLessThan(162_000);
-      // The 18 allowEmpty zones are estimated-tier, which withFallback stamps cached, never live.
+      // The allowEmpty zones are estimated-tier, which withFallback stamps cached, never live.
       for (const zone of ZONES.filter((z) => withTechnologies(z) && !isAllowEmpty(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("live");
       }
@@ -376,42 +381,28 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
   });
 
   describe("a failed request is not an empty answer", () => {
-    it("falls a two-technology zone back on its last-good record when one technology's request fails", async () => {
-      // 29 Sep 13:04:55: netherlands-wind's B18 timed out while its B19 answered,
-      // and the zone went out live from B19 alone.
-      writeSnapshot(junesSnapshot());
-      behaviours.set(key("10YNL----------L", "B18"), "hang");
-
-      // Two passes of a 15 s request and one retry each: 60 s, plus backoff.
-      const result = await (await runFor(90_000)).done;
-
-      expect(result["netherlands-wind"].sourceStatus).toBe("degraded");
-      expect(result["netherlands-wind"].totalTWh).toBe(LAST_GOOD_TWH);
-      expect(result["netherlands-solar"].sourceStatus).toBe("live"); // its neighbour is unaffected
-    });
-
     it("retries a zone that failed in the first pass, and serves it live when the retry answers", async () => {
       // Nov 2026: about six zones a build lost a request to a timeout and went out on June's
       // last-good record, though ENTSO-E answered them a minute later.
       writeSnapshot(junesSnapshot());
-      const nlB18 = key("10YNL----------L", "B18");
-      behaviours.set(nlB18, "hang");
+      const romaniaWind = key("10YRO-TEL------P", "B19");
+      behaviours.set(romaniaWind, "hang");
       // The hang lasts the first pass only (a request and the one retry LOADER_FETCH_RETRIES=1
       // allows, so two attempts); the second pass answers.
       const realFetch = globalThis.fetch;
-      let nlAttempts = 0;
+      let attempts = 0;
       vi.stubGlobal("fetch", (input: string | URL | Request, init?: RequestInit) => {
         const params = new URL(String(input)).searchParams;
-        if (key(params.get("in_Domain") ?? "", params.get("psrType") ?? "") === nlB18 && ++nlAttempts > 2) {
-          behaviours.set(nlB18, "fast");
+        if (key(params.get("in_Domain") ?? "", params.get("psrType") ?? "") === romaniaWind && ++attempts > 2) {
+          behaviours.set(romaniaWind, "fast");
         }
         return realFetch(input, init);
       });
 
       const result = await (await runFor(90_000)).done;
 
-      expect(result["netherlands-wind"].sourceStatus).toBe("live");
-      expect(result["netherlands-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
+      expect(result["romania-wind"].sourceStatus).toBe("live");
+      expect(result["romania-wind"].totalTWh).not.toBe(LAST_GOOD_TWH);
       expect(said(warned)).toMatch(/second pass recovered 1 of 1 zones/);
     });
 
@@ -428,14 +419,14 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     });
 
     it("keeps an allowEmpty zone's last-good record when its requests fail, not an empty one", async () => {
-      writeSnapshot({ ...junesSnapshot(), "austria-wind": lastGood("austria-wind") });
-      setBehaviour("http500", byId("austria-wind"));
+      writeSnapshot({ ...junesSnapshot(), "latvia-wind": lastGood("latvia-wind") });
+      setBehaviour("http500", byId("latvia-wind"));
 
       const result = await (await runFor(60_000)).done;
 
-      expect(result["austria-wind"].totalTWh).toBe(LAST_GOOD_TWH);
-      expect(result["austria-wind"].generationTotalTWh).toBe(10);
-      expect(result["austria-wind"].sourceStatus).toBe("degraded");
+      expect(result["latvia-wind"].totalTWh).toBe(LAST_GOOD_TWH);
+      expect(result["latvia-wind"].generationTotalTWh).toBe(10);
+      expect(result["latvia-wind"].sourceStatus).toBe("degraded");
     });
 
     it("makes an allowEmpty zone with no last-good record a marker that says the fetch failed", async () => {
@@ -504,6 +495,80 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     });
   });
 
+  describe("a last-good record from before its zone's rate changed", () => {
+    /** `rate` of an output of 1 GW for 10 TWh, with a peak of 2 GW. */
+    const atRate = (id: string, rate: number, extra: Partial<RegionData> = {}): RegionData => ({
+      ...lastGood(id),
+      profile: Array(24).fill(rate),
+      latestProfile: Array(24).fill(1.5 * rate),
+      totalTWh: 10 * rate,
+      peakGW: 2 * rate,
+      sourceNote: "The note of that time.",
+      generationBasis: "derived-from-generation",
+      confidenceTier: "T1a-live-tso",
+      uncertaintyLowGW: 2 * rate * 0.85,
+      uncertaintyHighGW: 2 * rate * 1.15,
+      sourceProvenance: "verified",
+      ...extra,
+    });
+    const earlier = {
+      "finland-wind": atRate("finland-wind", 0.05),
+      "bulgaria-solar": atRate("bulgaria-solar", 0.02),
+      "austria-wind": atRate("austria-wind", 0, {
+        wasteStatus: "unpublished", generationBasis: undefined, confidenceTier: "T3-modelled", sourceProvenance: "official-lead",
+      }),
+    };
+    const failing = byId("finland-wind", "bulgaria-solar", "austria-wind");
+
+    it.each([
+      ["the zone's request fails", async () => {
+        setBehaviour("http500", failing);
+        return (await runFor(90_000)).done;
+      }],
+      ["the snapshot is served whole", async () => {
+        vi.stubEnv("ENTSOE_API_TOKEN", "");
+        return (await runFor(1_000)).done;
+      }],
+    ])("gets today's rate, note and tier when %s", async (_when, load) => {
+      writeSnapshot({ ...junesSnapshot(), ...earlier });
+      const result = await load();
+
+      const finland = result["finland-wind"];
+      expect(finland.totalTWh).toBeCloseTo(0.087, 12);
+      expect(finland.profile[0]).toBeCloseTo(0.0087, 12);
+      expect(finland.latestProfile![0]).toBeCloseTo(1.5 * 0.0087, 12);
+      expect(finland.peakGW).toBeCloseTo(2 * 0.0087, 12);
+      expect(finland.uncertaintyHighGW).toBeCloseTo(2 * 0.0087 * 1.5, 12);
+      expect(finland.sourceNote).toMatch(/^ENTSO-E wind output × 0\.87%\. ACER, /);
+      expect(finland.confidenceTier).toBe("T1b-live-domestic-anchored");
+      expect([finland.generationTotalTWh, finland.lastSuccessAt, finland.sourceStatus]).toEqual([10, JUNE, "degraded"]);
+
+      const bulgaria = result["bulgaria-solar"];
+      expect(bulgaria).toMatchObject({
+        totalTWh: 0, peakGW: 0, generationTotalTWh: 10,
+        wasteStatus: "unpublished", confidenceTier: "T3-modelled", sourceProvenance: "official-lead",
+      });
+      expect(bulgaria.generationBasis).toBeUndefined();
+      expect(bulgaria.profile).toEqual(Array(24).fill(0));
+
+      // There was no rate to scale a peak from: the average day's highest hour stands in for it.
+      const austria = result["austria-wind"];
+      expect(austria.totalTWh).toBeCloseTo(0.002, 12);
+      expect(austria.peakGW).toBeCloseTo(0.0002, 12);
+      expect(austria).toMatchObject({
+        latestProfile: null, generationBasis: "derived-from-generation", confidenceTier: "T1b-live-domestic-anchored",
+      });
+      expect(austria.wasteStatus).toBeUndefined();
+    });
+
+    it("is not served for a zone that another loader has now", async () => {
+      vi.stubEnv("ENTSOE_API_TOKEN", "");
+      writeSnapshot({ ...junesSnapshot(), "netherlands-wind": { ...earlier["finland-wind"], regionId: "netherlands-wind" } });
+
+      expect(await (await runFor(1_000)).done).not.toHaveProperty("netherlands-wind");
+    });
+  });
+
   describe("when nothing answers, or nothing can be served", () => {
     it("serves every last-good record and marker when no zone answers, and says so", async () => {
       writeSnapshot(junesSnapshot());
@@ -512,10 +577,10 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await (await runFor(120_000)).done;
 
       expect(Object.keys(result)).toHaveLength(ZONES.length);
-      for (const zone of ZONES.filter((z) => !isAllowEmpty(z) && withTechnologies(z))) {
+      for (const zone of ZONES.filter((z) => !isNew(z) && withTechnologies(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("degraded");
       }
-      for (const zone of ZONES.filter(isAllowEmpty)) {
+      for (const zone of ZONES.filter(isNew)) {
         expect(result[zone.id].wasteStatus, zone.id).toBe("unpublished");
         expect(result[zone.id].sourceStatus, zone.id).toBe("degraded");
       }

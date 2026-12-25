@@ -1,22 +1,30 @@
 # Validation — Switzerland (`switzerland`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `switzerland`
 - **Country:** CHE
-- **Tier:** live-neighbour-anchored
+- **Tier:** anchored
 - **Kind:** solar
-- **Source:** ENTSO-E Swissgrid PV-only (hydro spill not in A75)
-- **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** Hours with a day-ahead price of zero or below × the loss per hour that gives Montel's volume for the first half of 2026; the hours are an estimate
+- **Source URL:** [https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5)
+- **Loader:** [`europe-low-prices.json.ts`](../../src/data/europe-low-prices.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **What it counts:** solar power that was offered in the day-ahead auction at a price below zero and did not sell.
+- **Volume:** [50 GWh](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5) in the first half of 2026, by Montel.
+- **Loss:** up to 0.34 GWh in an hour with a day-ahead price of zero or below, by the height of the sun, and nothing in any other hour. It is that volume over the 188 such hours of the half-year, which count as 147 hours of full sun.
+- **A zero:** means that no hour of the 30 days had such a price. The record's note says so.
+- **Output:** the solar output that Swissgrid reports to ENTSO-E (B16). ENTSO-E leaves some builds without an answer. Then the row keeps the output of an earlier build, and the note says up to which day.
+- **Why T2:** the prices are live, but the volume is one firm's count of a half-year.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
-- **Uniform across backfill years:** yes (per HB methodology §"Rate application over time")
+- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary"
+- **Uniform across backfill years:** yes, at the old rate (see below)
 
 ## Multi-year backfill annual totals
 
@@ -26,30 +34,49 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 | 2021 | 4,891 | 0.038 | — | — | entsoe |
 | 2022 | 4,708 | 0.046 | — | — | entsoe |
 | 2023 | 4,897 | 0.053 | — | — | entsoe |
-| 2024 | 4,896 | 0.065 | 0.100 | -35.5% | entsoe |
+| 2024 | 4,896 | 0.065 | — | — | entsoe |
 | 2025 | 7,580 | 0.077 | — | — | entsoe |
 | 2026 | 1,876 | 0.014 | — | — | entsoe |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Swissgrid 2024 PV curtailment ~0.1 TWh; hydro spill not in A75 (excluded from our figure)
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** Montel: 50 GWh in the first half of 2026, after 173 in 2025
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | Montel counts offers that did not sell, not deviations from a plan |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volume is energy, in GWh |
+| 3 | Instruction percentage without a generation denominator | no | No percentage is used: the loss per hour is a volume over a number of hours |
+| 4 | Blank or dash treated as zero | no | An hour without a price is left out, and a window with under 660 hours is refused |
+| 5 | Modelled fallback labelled as verified measurement | no | If a feed fails, the last good copy is served as cached or degraded; there is no modelled fallback |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-The 2024 backfill annual total for Switzerland of 0.065 TWh significantly underreports against the published Swissgrid 2024 PV curtailment anchor of ~0.1 TWh, showing a discrepancy of -35.5%. As both our figure and the TSO's published figure are noted to exclude hydro spill, this discrepancy is not definitional concerning that aspect. Instead, it suggests an under-calibration of the applied curtailment rate for PV in Switzerland. The ENTSO-E rate audit did not identify a citable 2023/2024 curtailed-energy total for this region, implying the current rate is an illustrative value that requires further grounding.
+<!-- BEGIN MANUAL -->
+At the same loss per hour, the 309 such hours of 2025 give 88 GWh. Montel [counts 173](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf), so less was given up per hour in 2026.
+
+The years in the table above are ENTSO-E's output × 1.5%, the rate that the row had until 2026-12-25. It had no source. The 0.1 TWh for 2024 that this page used to give as Swissgrid's figure had no document behind it, and is gone.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-*   The curtailment rate applied for Switzerland PV is an illustrative estimate, as no citable 2023/2024 annual curtailed-energy total was identified and audited for this region.
-*   The current loader derives curtailment from ENTSO-E A75 generation data multiplied by a rate. A future implementation should investigate the availability of ENTSO-E A77 "Curtailed Renewable Energy" data for Switzerland to potentially replace this rate-based estimation with directly measured curtailment.
-*   ENTSO-E sources, including Swissgrid, may exhibit reporting-latency holes, where data publication can lag by 1–3 months, potentially leading to incomplete hourly profiles for certain periods. The backfill process tolerates gaps up to 10% per year for ENTSO-E regions.
+<!-- BEGIN MANUAL -->
+- Montel counts what was offered in the day-ahead auction at a price between the plants' technical minimum and zero and did not sell. It does not see plants that stop later or do not bid, so this is a low count.
+- Montel does not name the plants. The volume goes to solar, because no such hour was at night in 2025 or 2026. Some of it may be water.
+- Every such hour counts the same, whatever the price and the weather. So the row has a band of ±50%, not the ±20% of its tier.
+- Water spilled at dams is not in the row. [`switzerland-hydro`](switzerland-hydro.md) has the output of hydro.
+<!-- END MANUAL -->
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`europe-low-prices.json.ts`](../../src/data/europe-low-prices.json.ts)
+- Method: [`negative-prices.ts`](../../src/lib/negative-prices.ts)
 - Backfill archive: `data/historical/backfill/*_switzerland_*.parquet` (7 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

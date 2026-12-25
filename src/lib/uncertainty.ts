@@ -28,7 +28,8 @@
  *                                neighbouring zone (no domestic rate
  *                                published)
  *                                — bounds: ±35.5 % of peakGW (empirical
- *                                  Switzerland residual against Czech rate)
+ *                                  Switzerland residual against Czech rate).
+ *                                  No region since 2026-12-25
  *   T1-live-TSO                  legacy alias retained on pre-2026-04-25
  *                                snapshots; equivalent to T1a-live-tso for
  *                                envelope sizing
@@ -75,14 +76,24 @@ export const TIER_DEFAULT_FRACTION: Record<ConfidenceTier, number> = {
 };
 
 /**
- * Rows that can be further off than their tier allows for. The volume of a year
- * is published, and the row spreads it over the hours with a negative price at
- * one rate. Set against a study's rates by price, a month of these rows came out
- * at 0.7 to 1.6 times its size (docs/data-source-log.md).
+ * Rows that can be further off than their tier allows for. What is published is the
+ * loss of a year or a half-year. Most of these rows spread it over the hours with a
+ * low price at one rate. Set against a study's rates by price, a month of the German
+ * ones came out at 0.7 to 1.6 times its size. Portugal's have the average of a year,
+ * though nearly all of the loss is from April to September (docs/data-source-log.md).
  */
 const REGION_FRACTION: Readonly<Record<string, number>> = {
-  "germany-negative-prices-wind": 0.5,
+  "belgium-solar": 0.5,
+  "belgium-wind": 0.5,
+  "finland-low-prices-wind": 0.5,
   "germany-negative-prices-solar": 0.5,
+  "germany-negative-prices-wind": 0.5,
+  "hungary-solar": 0.5,
+  "portugal-solar": 0.5,
+  "portugal-wind": 0.5,
+  "spain-low-prices-solar": 0.5,
+  "spain-low-prices-wind": 0.5,
+  switzerland: 0.5,
 };
 
 /** A region's fractional ± envelope: its own if it has one, or else its tier's. */

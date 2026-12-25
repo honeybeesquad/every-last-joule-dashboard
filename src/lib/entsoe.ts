@@ -162,17 +162,50 @@ function normalizeTechnologies(zone: EntsoeZoneSpec): readonly EntsoeTechnologyS
   return [{ psrType: zone.psrType, fuel: inferFromPsrType(zone.psrType), rate: zone.rate }];
 }
 
-function fuelSplitNote(fuelShare: RegionData["fuelShare"]): string {
-  const parts = (["wind", "solar", "hydro"] as const)
-    .filter((fuel) => (fuelShare?.[fuel] ?? 0) > 0)
-    .map((fuel) => `${fuel} ${((fuelShare?.[fuel] ?? 0) * 100).toFixed(0)}%`);
-  return parts.join(" / ");
+/** For a rate from ACER's figure for 2024, https://aegis.acer.europa.eu/chest/dataitems/823/view */
+export const acerNote = (country: string): string =>
+  `ACER, the agency of the EU's energy regulators, counts this share of ${country}'s renewable output as curtailed in 2024.`;
+
+/** A zone's note, after the output it reads and the share of it that counts as lost. */
+export function noteWithRate(zone: EntsoeZoneSpec): string {
+  if (zone.wasteStatus === "unpublished") return zone.sourceNote;
+  const shares = normalizeTechnologies(zone)
+    .map(({ fuel, rate }) => `${fuel} output × ${Number((rate * 100).toPrecision(3))}%`);
+  return `ENTSO-E ${shares.join(" + ")}. ${zone.sourceNote}`;
 }
 
-function technologyNote(technologies: readonly EntsoeTechnologySpec[]): string {
-  return technologies
-    .map((tech) => `${tech.fuel} ${tech.psrType} × ${(tech.rate * 100).toFixed(tech.rate < 0.01 ? 2 : 1).replace(/\.0$/, "")}%`)
-    .join(" + ");
+/**
+ * A record of an earlier build, at today's rate. A zone keeps its last record for as
+ * long as ENTSO-E does not answer, which can be days, and its rate may have changed
+ * since. The record's output is what was read, so the waste follows from it. Only the
+ * peak of a record that had no rate is unknown: the highest hour of the average day
+ * stands in for it.
+ *
+ * `sourceNote` is today's note, which names the rate. A record that starts with it is
+ * returned as it is.
+ */
+export function atTodaysRate(
+  record: RegionData,
+  { rate, sourceNote, wasteStatus }: { rate: number; sourceNote: string; wasteStatus?: "unpublished" },
+): RegionData {
+  const { generationProfile, generationTotalTWh } = record;
+  if (!generationProfile || generationTotalTWh === undefined || record.sourceNote?.startsWith(sourceNote)) return record;
+  // Without its tier and bounds, withFallback works them out again.
+  const {
+    confidenceTier: _tier, uncertaintyLowGW: _low, uncertaintyHighGW: _high, sourceProvenance: _provenance,
+    generationBasis: _basis, wasteStatus: _status, ...kept
+  } = record;
+  const profile = generationProfile.map((gw) => gw * rate);
+  const earlierRate = generationTotalTWh > 0 ? record.totalTWh / generationTotalTWh : 0;
+  return {
+    ...kept,
+    profile,
+    latestProfile: earlierRate > 0 ? record.latestProfile?.map((gw) => (gw * rate) / earlierRate) ?? null : null,
+    totalTWh: generationTotalTWh * rate,
+    peakGW: earlierRate > 0 ? (record.peakGW * rate) / earlierRate : Math.max(...profile),
+    sourceNote,
+    ...(wasteStatus ? { wasteStatus } : { generationBasis: "derived-from-generation" }),
+  };
 }
 
 /**
@@ -327,10 +360,6 @@ export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData>
           .map(([fuel, value]) => [fuel, (value ?? 0) / denom]),
       ) as RegionData["fuelShare"]
     : undefined;
-  const split = fuelSplitNote(fuelShare);
-  const sourceNote = split
-    ? `ENTSO-E ${technologyNote(technologies)} calibrated (observed 30d split: ${split}). ${zone.sourceNote}`
-    : zone.sourceNote;
 
   return {
     regionId: zone.id,
@@ -340,7 +369,7 @@ export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData>
     peakGW: peakGW(points),
     lastUpdated: lastUpdated ?? new Date().toISOString(),
     lastSuccessAt: lastUpdated ?? new Date().toISOString(),
-    sourceNote,
+    sourceNote: noteWithRate(zone),
     ...(fuelShare ? { fuelShare } : {}),
     generationProfile: timeOfDayAverageGW(genPoints),
     generationTotalTWh: totalTWh30d(genPoints),

@@ -115,10 +115,18 @@ describe("buildZoneData", () => {
     expect(finland.totalTWh / romaniaWind.totalTWh).toBeCloseTo(2.5, 1);
   });
 
-  it("keeps ENTSO-E only for zones without direct TSO CSV replacements", () => {
+  it("leaves the zones that have a loader of their own to it", () => {
     const ids = ZONES.map((z: any) => z.id);
-    expect(ids).toEqual(expect.arrayContaining(["netherlands-wind", "netherlands-solar"]));
-    expect(ids).not.toEqual(expect.arrayContaining(["france-wind", "france-solar", "denmark-west-wind"]));
+    for (const id of ["france-wind", "denmark-west-wind", "belgium-wind", "netherlands-wind", "netherlands-solar", "switzerland", "hungary-solar"]) {
+      expect(ids).not.toContain(id);
+    }
+    expect(ids).toContain("hungary-wind");
+  });
+
+  it("has no rate for a zone without a published figure", () => {
+    for (const zone of ZONES.filter((z: any) => z.wasteStatus === "unpublished")) {
+      expect(zone.technologies.map((t: any) => t.rate), zone.id).toEqual([0]);
+    }
   });
 
   it("includes the v1a ENTSO-E expansion zones", () => {
