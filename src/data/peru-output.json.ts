@@ -64,9 +64,6 @@ export const PLANTS: Record<string, Plant> = {
  */
 const SOLAR_DAY = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0013, 0.0453, 0.102, 0.1098, 0.1106, 0.1111, 0.1119, 0.1127, 0.1115, 0.1064, 0.0695, 0.0079, 0];
 
-/** `thirtyDayWindow` needs 27.5 days. */
-const MIN_DAYS = 28;
-
 interface CoesSeries {
   Name: string;
   Data: { Nombre: string; Valor: number | null }[] | null;
@@ -136,8 +133,10 @@ function pointsOfDay(fuel: PlantFuel, output: number, { day, wind }: PeruDay): C
  * COES leaves out a company that made nothing, so a day without it counts as zero. That is
  * not certain for the newest days: the company may have a new name, and its output would
  * then count as the rest of the country's. So a plant's row and the country's row of that
- * fuel end with the last day that has the company. Once that leaves too few days, which is
- * after three days without it at the latest, they keep their last good record.
+ * fuel end with the last day that has the company.
+ *
+ * A row with less than 27.5 days of data keeps its last good record. That is so after three
+ * days without its company.
  */
 export function buildPeruOutput(
   days: readonly PeruDay[],
@@ -145,15 +144,16 @@ export function buildPeruOutput(
   now: Date,
   plants: Readonly<Record<string, Plant>> = PLANTS,
 ): Record<string, RegionData> {
-  const region = (id: string, kind: "hydro-seasonal" | PlantFuel, points: CurtailmentPoint[], what: string): RegionData => ({
-    ...unpublishedGenerationRegion(
-      id,
-      kind,
-      thirtyDayWindow(points, id),
-      `COES: ${what}. Waste unpublished: the operator only decides on claims for single events.`,
-    ),
-    lastSuccessAt: now.toISOString(),
-  });
+  const region = (id: string, kind: "hydro-seasonal" | PlantFuel, points: CurtailmentPoint[], what: string): RegionData => {
+    let window: CurtailmentPoint[];
+    try {
+      window = thirtyDayWindow(points, what);
+    } catch (err) {
+      return keepLastGood(CACHE_NAME, id, lastGood, `is short of data (${(err as Error).message})`, now);
+    }
+    const note = `COES: ${what}. Waste unpublished: the operator only decides on claims for single events.`;
+    return { ...unpublishedGenerationRegion(id, kind, window, note), lastSuccessAt: now.toISOString() };
+  };
   /** A row that rests on the companies of `basis`. `mwhOf` is its output on one day. */
   const companyRegion = (
     id: string,
@@ -165,10 +165,6 @@ export function buildPeruOutput(
     const listed = days.filter(({ mwh }) => mwh[fuel].size > 0);
     const daysWith = ({ names }: Plant) => 1 + listed.map(({ mwh }) => names.some((name) => mwh[fuel].has(name))).lastIndexOf(true);
     const counted = listed.slice(0, Math.min(...basis.map(daysWith)));
-    if (counted.length < MIN_DAYS) {
-      const names = [...new Set(basis.filter((plant) => daysWith(plant) === counted.length).map((plant) => plant.names.at(-1)))].join(", ");
-      return keepLastGood(CACHE_NAME, id, lastGood, `has only ${counted.length} days with the output of ${names}`, now);
-    }
     return region(id, fuel, counted.flatMap((day) => pointsOfDay(fuel, mwhOf(day.mwh[fuel]), day)), what);
   };
   /** What the plants with a row of their own leave of the country. */
@@ -208,6 +204,7 @@ async function fetchDay(day: string): Promise<PeruDay | null> {
 const run = async (): Promise<Record<string, RegionData>> => {
   const now = new Date();
   const days = (await mapWithConcurrency(completeLocalDays(now, UTC_OFFSET_HOURS, 30), 3, fetchDay)).filter((day) => day !== null);
+  if (days.length < 28) throw new Error(`COES answered for ${days.length} of 30 days`);
   for (const fuel of ["solar", "wind"] as const) {
     const gwh = new Map<string, number>();
     for (const { mwh } of days) for (const [company, output] of mwh[fuel]) gwh.set(company, (gwh.get(company) ?? 0) + output / 1000);

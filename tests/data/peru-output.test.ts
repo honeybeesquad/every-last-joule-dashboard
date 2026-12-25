@@ -85,41 +85,47 @@ describe("Peru's rows", () => {
     expect(stopped["solar-san-martin"].generationTotalTWh).toBeCloseTo((rows["solar-san-martin"].generationTotalTWh! * 29) / 30, 9);
     const gap = buildPeruOutput(month((raw, i) => (i === 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now);
     expect(gap["solar-san-martin"].generationProfile![17]).toBeCloseTo(rows["solar-san-martin"].generationProfile![17], 9);
-    expect(() => buildPeruOutput(month((raw, i) => (i < 3 ? { ...raw, GraficoPorEmpresa: {} } : raw)), {}, now)).toThrow("peru-solar has only 27 days");
   });
 
-  describe("when a company is missing from the newest days, as after a change of name", () => {
-    const orygenRows = ["peru-solar", "peru-wind", "solar-clemesi", "solar-rubi", "wind-wayra"];
-    const missingFrom = (first: number) => month((raw, i) => (i >= first ? without("ORYGEN PERU S.A.A.")(raw) : raw));
+  const orygenRows = ["peru-solar", "peru-wind", "solar-clemesi", "solar-rubi", "wind-wayra"];
+  /** COES leaves Orygen out from this day on, as it would after a change of name. */
+  const noOrygenFrom = (first: number) => month((raw, i) => (i >= first ? without("ORYGEN PERU S.A.A.")(raw) : raw));
 
-    it("end with the last day that has it", () => {
-      const built = buildPeruOutput(missingFrom(28), {}, now);
-      for (const [id, row] of Object.entries(built)) {
-        // The rest of the country has the hours it had, without the output of the missing company.
-        row.generationProfile!.forEach((gw, hour) => expect(gw, id).toBeCloseTo(rows[id].generationProfile![hour], 9));
-        const daysBack = Date.parse(rows[id].lastUpdated) - Date.parse(row.lastUpdated);
-        expect(daysBack / 86_400_000, id).toBe(orygenRows.includes(id) ? 2 : 0);
-      }
-    });
+  it("end with the last day that has their company", () => {
+    for (const [id, row] of Object.entries(buildPeruOutput(noOrygenFrom(28), {}, now))) {
+      // The rest of the country does not take in the output of the company that is missing.
+      row.generationProfile!.forEach((gw, hour) => expect(gw, id).toBeCloseTo(rows[id].generationProfile![hour], 9));
+      const daysBack = (Date.parse(rows[id].lastUpdated) - Date.parse(row.lastUpdated)) / 86_400_000;
+      expect(daysBack, id).toBe(orygenRows.includes(id) ? 2 : 0);
+    }
+  });
 
-    it("keep their last good record once fewer than 28 days are left, and leave the other rows alone", () => {
-      const old: Record<string, RegionData> = Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { ...row, generationTotalTWh: 7 }]));
-      // Three days without the company, never there, and two days without it where a third day was not read.
-      for (const days of [missingFrom(27), missingFrom(0), missingFrom(28).filter((_, i) => i !== 3)]) {
-        const built = buildPeruOutput(days, old, now);
-        expect(Object.keys(built).filter((id) => built[id].generationTotalTWh === 7).sort()).toEqual(orygenRows);
-      }
-      expect(() => buildPeruOutput(missingFrom(27), {}, now)).toThrow("peru-solar has only 27 days with the output of ORYGEN PERU S.A.A.");
-    });
+  it("are whole again once their company's new name stands beside the old one", () => {
+    const renamed = month((raw, i) => (i < 20 ? raw : JSON.parse(JSON.stringify(raw).replaceAll("ORYGEN PERU S.A.A.", "NEW NAME S.A."))));
+    const plants = Object.fromEntries(Object.entries(PLANTS).map(([id, plant]) => [
+      id,
+      plant.names[0] === "ORYGEN PERU S.A.A." ? { ...plant, names: [...plant.names, "NEW NAME S.A."] } : plant,
+    ]));
+    const built = buildPeruOutput(renamed, {}, now, plants);
+    for (const [id, row] of Object.entries(built)) expect(row.generationTotalTWh, id).toBeCloseTo(rows[id].generationTotalTWh!, 9);
+  });
 
-    it("are whole again once the new name stands beside the old one", () => {
-      const renamed = month((raw, i) => (i < 20 ? raw : JSON.parse(JSON.stringify(raw).replaceAll("ORYGEN PERU S.A.A.", "NEW NAME S.A."))));
-      const plants = Object.fromEntries(Object.entries(PLANTS).map(([id, plant]) => [
-        id,
-        plant.names[0] === "ORYGEN PERU S.A.A." ? { ...plant, names: [...plant.names, "NEW NAME S.A."] } : plant,
-      ]));
-      const built = buildPeruOutput(renamed, {}, now, plants);
-      for (const [id, row] of Object.entries(built)) expect(row.generationTotalTWh, id).toBeCloseTo(rows[id].generationTotalTWh!, 9);
-    });
+  it("keep their last good record one by one when less than 27.5 days are left", () => {
+    const old: Record<string, RegionData> = Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { ...row, generationTotalTWh: 7 }]));
+    const kept = (days: PeruDay[]) => {
+      const built = buildPeruOutput(days, old, now);
+      return Object.keys(built).filter((id) => built[id].generationTotalTWh === 7).sort();
+    };
+    expect(kept(noOrygenFrom(27))).toEqual(orygenRows);
+    expect(kept(noOrygenFrom(0))).toEqual(orygenRows);
+    // Two days without the company, and a third that was not read.
+    expect(kept(noOrygenFrom(28).filter((_, i) => i !== 3))).toEqual(orygenRows);
+
+    const noHalfHours = (fuel: string) => month((raw, i) => (i < 3
+      ? { ...raw, GraficoTipoCombustible: { Series: raw.GraficoTipoCombustible!.Series!.filter(({ Name }) => Name !== fuel) } }
+      : raw));
+    expect(kept(noHalfHours("HÍDRICO"))).toEqual(["peru-hydro"]);
+    expect(kept(noHalfHours("EÓLICA"))).toEqual(["peru-wind", ...Object.keys(PLANTS).filter((id) => PLANTS[id].fuel === "wind")].sort());
+    expect(() => buildPeruOutput(noOrygenFrom(0), {}, now)).toThrow("peru-solar is short of data");
   });
 });
