@@ -53,7 +53,7 @@ export function buildMalaysiaOutput(points: CurtailmentPoint[], now: Date): Regi
       "Grid System Operator (GSO): solar output in Peninsular Malaysia, every ten minutes. " +
         "Waste unpublished: no count of what solar plants are told to turn down was found.",
     ),
-    ...(stopped && { sourceStatus: "degraded" as const }),
+    ...(stopped ? { sourceStatus: "degraded" as const } : { lastSuccessAt: now.toISOString() }),
   };
 }
 

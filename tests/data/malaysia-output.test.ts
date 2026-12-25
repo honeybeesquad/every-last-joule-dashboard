@@ -63,7 +63,8 @@ describe("buildMalaysiaOutput", () => {
     const data = buildMalaysiaOutput(points, new Date("2026-11-24T00:00:00Z"));
     expect(data).toMatchObject({
       regionId: "malaysia", wasteStatus: "unpublished", totalTWh: 0, peakGW: 0,
-      confidenceTier: "T3-modelled", sourceStatus: "cached", lastUpdated: "2026-11-23T15:50:00.000Z",
+      confidenceTier: "T3-modelled", sourceStatus: "cached",
+      lastUpdated: "2026-11-23T15:50:00.000Z", lastSuccessAt: "2026-11-24T00:00:00.000Z",
     });
     // 600 MW × 10 h × 30 days, not six times that.
     expect(data.generationTotalTWh).toBeCloseTo(0.18, 9);

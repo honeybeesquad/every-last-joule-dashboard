@@ -115,7 +115,8 @@ export function buildNewZealandOutput(output: NzOutput, now: Date): Record<Fuel,
         `Electricity Authority (EMI) Generation_MD: half-hourly output of New Zealand's ${plants}. ` +
           `Waste unpublished: no count of what they are told to turn down was found.`,
       ),
-      ...(stopped && { sourceStatus: "degraded" as const }),
+      // The newest hour is weeks old even when the fetch worked, so it does not say how old the record is.
+      ...(stopped ? { sourceStatus: "degraded" as const } : { lastSuccessAt: now.toISOString() }),
     };
   };
   return { wind: region("wind"), solar: region("solar"), geo: region("geo") };

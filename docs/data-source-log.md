@@ -664,17 +664,19 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 
 ---
 
-## Peru COES generation dashboard (used)
+## Peru COES generation (used)
 
-**Feed used:** `https://www.coes.org.pe/Portal/portalinformacion/Generacion`
+**Feed used:** `https://www.coes.org.pe/Portal/portalinformacion/Generacion`, by `src/data/peru-output.json.ts`
 
-- Auth: none; public POST endpoint used by the dashboard JS
-- Cadence: half-hourly SCADA series
-- Window: requested as a trailing 30-day POST range
-- Method: sum `SOLAR` + `EÓLICA/EOLICA`, aggregate half-hours to hourly values, then apply a 2% calibrated curtailment proxy
-- Calibration rationale: Peru renewable curtailment is still modest at a system scale, but southern transmission constraints justify a small non-zero proxy
-- Quirk: timestamps are local Peru time and converted to UTC in-loader
-- Double count, removed 2026-12-25: twelve solar and wind plants have regions of their own (`src/data/peru-per-plant.json.ts`), and the national figures include them. The national rows now leave them out. The same answers list each company's daily output by fuel (`GraficoPorEmpresa`), so the companies that own those plants come off, day for day (`OWN_REGION_COMPANIES`). Two of them also run a plant without a region and are divided by capacity. Energía Eólica S.A. has Cupisnique (83.2 MW) and [Talara (30.9)](https://www.contourglobal.com/location/peru/). Orygen has [Rubí and Clemesí (260 MW)](https://energiminas.com/2024/10/01/minem-y-orygen-inauguran-central-solar-clemesi-que-evitara-emision-de-135000-toneladas-de-co2-al-ano) and [Wayra Solar (94.2)](https://energiminas.com/2026/12/01/orygen-pone-en-marcha-primer-complejo-hibrido-de-energia-eolica-y-solar-a-gran-escala-del-peru/), which has fed in since August 2026. To find such a plant, compare the GWh by company in the build log with what its plants can make: in December 2026 Orygen's solar stood out at 50% of 260 MW, where [San Martín (252.4 MW)](https://elperuano.pe/noticia/275380-generacion-solar-en-peru-alcanza-748-mw-con-17-centrales-en-operacion) ran at 38%. When COES lists no output for one of the companies, that row keeps its last good record
+- Auth: none. One POST for each of the 30 days, with `fechaInicial` and `fechaFinal` as dd/mm/yyyy.
+- Each answer has every company's output of the day by fuel, in MWh (`GraficoPorEmpresa`), and the country's output by fuel and half hour, in MW (`GraficoTipoCombustible`). A half hour is named by its end, in Lima's time (UTC-5).
+- **Waste: unpublished.** COES decides on claims for energy that a plant could not feed in (*energía dejada de inyectar*). Two were found: 71.63 MWh at Repartición, granted in February 2026, and 3.904 at Majes, in November 2025. No total was found. In April 2026 the president of COES said that cuts can happen in single places, for lack of lines, and are not a problem of the whole system ([Energiminas](https://energiminas.com/2026/04/17/peru-enfrentara-vertimiento-localizado-si-no-se-acelera-inversion-en-transmision/)). A survey of Latin America from 24 December 2026 has volumes for Brazil, Chile, the Dominican Republic and Argentina, and none for Peru ([Energía Estratégica](https://www.energiaestrategica.com/es/notes/el-mapa-del-curtailment-en-latam-brasil-22-dominicana-14-y-chile-preve-77-menos-en-diciembre)).
+- Until 2026-12-25 the rows were output × 2%, worked out from "about 0.8 TWh a year" without a document. That gave 65 GWh in the 30 days to 24 December 2026, 55 of them hydro.
+- **15 rows from one feed:** the country's hydro, wind and solar, and twelve wind and solar plants. A plant is the output of its company, and the country's wind and solar rows are what the companies of those plants leave.
+- Two companies also run a plant without a row, and are divided by capacity. Energía Eólica S.A. has Cupisnique (83.2 MW) and [Talara (30.9)](https://www.contourglobal.com/location/peru/). Orygen has [Rubí and Clemesí (260 MW)](https://energiminas.com/2024/10/01/minem-y-orygen-inauguran-central-solar-clemesi-que-evitara-emision-de-135000-toneladas-de-co2-al-ano) and [Wayra Solar (94.2)](https://energiminas.com/2026/12/01/orygen-pone-en-marcha-primer-complejo-hibrido-de-energia-eolica-y-solar-a-gran-escala-del-peru/), which has fed in since August 2026. Rubí and Clemesí share theirs 57 to 43, as in June and July 2026.
+- To find the next such plant, compare the GWh by company in the build log with what its plants can make: in December 2026 Orygen's solar stood out at 50% of 260 MW, where [San Martín (252.4 MW)](https://elperuano.pe/noticia/275380-generacion-solar-en-peru-alcanza-748-mw-con-17-centrales-en-operacion) ran at 38%. When COES lists no output at all for one of the companies, its rows keep their last good record.
+- **Hours.** Wind plants follow the country's wind. Solar follows the metered hours of the seven plants from 24 June to 31 July 2026 (`data/historical/peru-coes-per-plant.csv`). The series named `SOLAR` cannot be used for that: on 23 March 2026 it came to 1,824 MWh, and `BAGAZO` to 7,243, which is what the solar companies add up to.
+- **The twelve plants read that file until 2026-12-25.** A server at home fetched it from COES's metering page, which refuses cloud networks, and stopped on 1 August 2026 ([#692](https://github.com/honeybeesquad/every-last-joule-dashboard/issues/692)). Its hours are averages over a plant's units, so six of the plants showed a half or a quarter of what they made in an hour. `scripts/relay/peru-coes-fetch.py` and the daily pull are still there, but no row reads the file now.
 
 ---
 
@@ -1357,8 +1359,8 @@ What was looked for in December 2026:
 
 In December 2026 the rows with a typical shape or an assumed rate were checked for the document behind their figure. For 85 rows, 17.4 TWh a year together, there is none that names a volume or a rate of lost output, so
 their waste is unpublished since 2026-12-25. Most cited a country's capacity or output, chiefly from IRENA. The rest were typical shapes without any source for their level. Each marker in `src/lib/tso-grid-markers.ts` says what its row served and
-why that went. The largest were Ethiopia (5 TWh a year), British Columbia (1.5), European Russia (1) and Saudi Arabia (0.8). New Zealand's wind, solar and geothermal and Malaysia's solar keep their output
-and lost a flat rate, 1.3% and 1%.
+why that went. The largest were Ethiopia (5 TWh a year), British Columbia (1.5), European Russia (1) and Saudi Arabia (0.8). New Zealand's wind, solar and geothermal, Peru's 15 rows and Malaysia's solar keep their output
+and lost a flat rate, 1.3%, 2% and 1%.
 
 **Reports read, without a volume of lost output**
 

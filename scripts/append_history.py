@@ -160,7 +160,7 @@ def region_records(payload: object) -> list[dict]:
     A payload is either a single region record, or a dict mapping ids to
     region records (the six multi-region loaders: aemo, brazil-ne, entsoe,
     ercot, ercot-native, norway — plus per-plant payloads such as
-    aemo-per-plant / peru-per-plant). Mirrors
+    aemo-per-plant). Mirrors
     .github/workflows/health-check.yml::region_records.
     """
     if is_region_record(payload):

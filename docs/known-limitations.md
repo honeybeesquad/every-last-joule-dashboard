@@ -8,7 +8,7 @@ Market-data curtailment captures system-operator dispatch-down instructions, but
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 358 of the 670 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 373 of the 670 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -109,7 +109,7 @@ The ENTSO-E loader now has cited 2024 anchors for Germany, the Netherlands, Pola
 
 ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining ENTSO-E estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
-Outside that loader these rates have no named document behind them either (state of 25 December 2026): Ontario (4% wind, 2% solar), Denmark (4%), Belgium (2%), Türkiye (0.8%), Peru (2%), the hydro of Norway's zones, and the Indian states without a published count (1% to 5%).
+Outside that loader these rates have no named document behind them either (state of 25 December 2026): Ontario (4% wind, 2% solar), Denmark (4%), Belgium (2%), Türkiye (0.8%), the hydro of Norway's zones, and the Indian states without a published count (1% to 5%).
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 
@@ -123,7 +123,7 @@ Outside that loader these rates have no named document behind them either (state
 
 **2026-12-25: Zambia and Zimbabwe.** Their hydro anchors, 0.5 and 0.3 TWh a year, cited no spill figure. The Zambezi River Authority's daily table has no spill at Lake Kariba, so Zimbabwe's row is now zero. Zambia also has dams for which no figure was found, so its waste is unpublished.
 
-**2026-12-25: 109 rows whose figure had no document behind it.** They lost it: 85 countries and grids (17.4 TWh a year; Ethiopia, British Columbia, European Russia and Saudi Arabia were the largest), ten US grid areas with wind and solar each, New Zealand's wind, solar and geothermal, and Malaysia. They stay on the globe and show their output where it is known. Of the two batches above, only the Dominican Republic and Zimbabwe still have a waste figure, each from a named count. `docs/data-source-log.md`, "Rows whose figure had no source", lists the reports that were read and the rows that were not looked up one by one. A published volume for any of them is welcome.
+**2026-12-25: 124 rows whose figure had no document behind it.** They lost it: 85 countries and grids (17.4 TWh a year; Ethiopia, British Columbia, European Russia and Saudi Arabia were the largest), ten US grid areas with wind and solar each, Peru's 15 rows, New Zealand's wind, solar and geothermal, and Malaysia. They stay on the globe and show their output where it is known. Of the two batches above, only the Dominican Republic and Zimbabwe still have a waste figure, each from a named count. `docs/data-source-log.md`, "Rows whose figure had no source", lists the reports that were read and the rows that were not looked up one by one. A published volume for any of them is welcome.
 
 Upgrade path for both batches: a region gets a waste figure again once its operator or regulator publishes a volume, and a live loader (Pattern-A) once hourly dispatch-down data are public. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
 

@@ -180,9 +180,9 @@ Ireland (Republic) Wind,IRL,wind,live-tso,,legacy-unspecified,ireland-republic-w
 Ireland (Republic) Solar,IRL,solar,live-tso,,legacy-unspecified,ireland-republic-solar,Existing live waste or Path-B generation×rate.
 Northern Ireland Wind,GBR,wind,live-tso,,legacy-unspecified,northern-ireland-wind,Existing live waste or Path-B generation×rate.
 Northern Ireland Solar,GBR,solar,live-tso,,legacy-unspecified,northern-ireland-solar,Existing live waste or Path-B generation×rate.
-Peru Hydro,PER,hydro,live-tso,,legacy-unspecified,peru-hydro,Existing live waste or Path-B generation×rate.
-Peru Solar,PER,solar,live-tso,,legacy-unspecified,peru-solar,Existing live waste or Path-B generation×rate.
-Peru Wind,PER,wind,live-tso,,legacy-unspecified,peru-wind,Existing live waste or Path-B generation×rate.
+Peru Hydro,PER,hydro,live-tso,peru-output,unpublished,peru-hydro,TSO generation collected; waste unpublished.
+Peru Solar,PER,solar,live-tso,peru-output,unpublished,peru-solar,TSO generation collected; waste unpublished.
+Peru Wind,PER,wind,live-tso,peru-output,unpublished,peru-wind,TSO generation collected; waste unpublished.
 South Africa Solar,ZAF,solar,live-tso,,legacy-unspecified,south-africa-solar,Existing live waste or Path-B generation×rate.
 South Africa Wind,ZAF,wind,live-tso,,legacy-unspecified,south-africa-wind,Existing live waste or Path-B generation×rate.
 New Zealand Hydro,NZL,hydro,live-tso,,legacy-unspecified,new-zealand-hydro,Existing live waste or Path-B generation×rate.
@@ -499,18 +499,18 @@ Limondale Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-limosf11-solar,Exist
 Sapphire Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-saphwf1-wind,Existing live waste or Path-B generation×rate.
 Avonlie Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-avlsf1-solar,Existing live waste or Path-B generation×rate.
 Bango Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-bangowf1-wind,Existing live waste or Path-B generation×rate.
-Sunny Solar,PER,solar,not-collecting,statics,unpublished,solar-sunny,Country/T3 stub — Ember/IRENA is not TSO collection.
-San Martín Solar,PER,solar,not-collecting,statics,unpublished,solar-san-martin,Country/T3 stub — Ember/IRENA is not TSO collection.
-Rubí Solar,PER,solar,not-collecting,statics,unpublished,solar-rubi,Country/T3 stub — Ember/IRENA is not TSO collection.
-Clemesí Solar,PER,solar,not-collecting,statics,unpublished,solar-clemesi,Country/T3 stub — Ember/IRENA is not TSO collection.
-Intipampa Solar,PER,solar,not-collecting,statics,unpublished,solar-intipampa,Country/T3 stub — Ember/IRENA is not TSO collection.
-Matarani Solar,PER,solar,not-collecting,statics,unpublished,solar-matarani,Country/T3 stub — Ember/IRENA is not TSO collection.
-Majes Solar,PER,solar,not-collecting,statics,unpublished,solar-majes,Country/T3 stub — Ember/IRENA is not TSO collection.
-Punta Lomitas Wind,PER,wind,not-collecting,statics,unpublished,wind-punta-lomitas,Country/T3 stub — Ember/IRENA is not TSO collection.
-Wayra Wind,PER,wind,not-collecting,statics,unpublished,wind-wayra,Country/T3 stub — Ember/IRENA is not TSO collection.
-San Juan Wind,PER,wind,not-collecting,statics,unpublished,wind-san-juan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Tres Hermanas Wind,PER,wind,not-collecting,statics,unpublished,wind-tres-hermanas,Country/T3 stub — Ember/IRENA is not TSO collection.
-Cupisnique Wind,PER,wind,not-collecting,statics,unpublished,wind-cupisnique,Country/T3 stub — Ember/IRENA is not TSO collection.
+Sunny Solar,PER,solar,live-tso,peru-output,unpublished,solar-sunny,TSO generation collected; waste unpublished.
+San Martín Solar,PER,solar,live-tso,peru-output,unpublished,solar-san-martin,TSO generation collected; waste unpublished.
+Rubí Solar,PER,solar,live-tso,peru-output,unpublished,solar-rubi,TSO generation collected; waste unpublished.
+Clemesí Solar,PER,solar,live-tso,peru-output,unpublished,solar-clemesi,TSO generation collected; waste unpublished.
+Intipampa Solar,PER,solar,live-tso,peru-output,unpublished,solar-intipampa,TSO generation collected; waste unpublished.
+Matarani Solar,PER,solar,live-tso,peru-output,unpublished,solar-matarani,TSO generation collected; waste unpublished.
+Majes Solar,PER,solar,live-tso,peru-output,unpublished,solar-majes,TSO generation collected; waste unpublished.
+Punta Lomitas Wind,PER,wind,live-tso,peru-output,unpublished,wind-punta-lomitas,TSO generation collected; waste unpublished.
+Wayra Wind,PER,wind,live-tso,peru-output,unpublished,wind-wayra,TSO generation collected; waste unpublished.
+San Juan Wind,PER,wind,live-tso,peru-output,unpublished,wind-san-juan,TSO generation collected; waste unpublished.
+Tres Hermanas Wind,PER,wind,live-tso,peru-output,unpublished,wind-tres-hermanas,TSO generation collected; waste unpublished.
+Cupisnique Wind,PER,wind,live-tso,peru-output,unpublished,wind-cupisnique,TSO generation collected; waste unpublished.
 NV Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,nevp-wind,EIA-930 generation; BA publishes no curtailment rate.
 NV Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,nevp-solar,EIA-930 generation; BA publishes no curtailment rate.
 WAPA Desert Southwest Wind,USA,wind,live-tso,eia-vre-bas,unpublished,walc-wind,EIA-930 generation; BA publishes no curtailment rate.

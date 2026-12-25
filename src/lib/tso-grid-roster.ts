@@ -80,6 +80,9 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   zimbabwe: "statics",
 };
 
+/** Three rows for the country and twelve for single plants, all from COES. */
+const PERU_IDS = new Set(REGIONS.filter((r) => r.country === "PER").map((r) => r.id));
+
 const LIVE_UNPUBLISHED_GEN = new Set([
   "bangladesh",
   "guatemala",
@@ -99,6 +102,7 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   "new-zealand-solar",
   "new-zealand-geo",
   "malaysia",
+  ...PERU_IDS,
   ...EDF_SEI_IDS,
 ]);
 
@@ -222,9 +226,11 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
               ? "new-zealand-output"
               : id === "malaysia"
                 ? "malaysia-output"
-                : EDF_SEI_IDS.has(id)
-                  ? "edf-sei"
-                  : id;
+                : PERU_IDS.has(id)
+                  ? "peru-output"
+                  : EDF_SEI_IDS.has(id)
+                    ? "edf-sei"
+                    : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
   if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {

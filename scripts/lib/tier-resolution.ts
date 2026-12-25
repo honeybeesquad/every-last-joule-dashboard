@@ -190,9 +190,10 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "norway-no5": "hydro-seasonal",
   albania: "solar",
   georgia: "hydro-seasonal",
-  // Peru per-plant (2026-06-20): COES SINAC per-plant generation × 2% national
-  // curtailment calibration (T3-modelled). Real generation shape from a
-  // residential-relay committed CSV; profileKind registered for tier coherence.
+  // Peru: COES's output of the country and of twelve plants, waste unpublished.
+  "peru-hydro": "hydro-seasonal",
+  "peru-solar": "solar",
+  "peru-wind": "wind",
   "solar-sunny": "solar",
   "solar-san-martin": "solar",
   "solar-rubi": "solar",

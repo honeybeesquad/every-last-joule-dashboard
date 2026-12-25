@@ -440,9 +440,9 @@ Last generated: 2026-08-20
 | Pakistan Wind | estimated | wind | 0 | [pakistan-wind](./pakistan-wind.md) |
 | Panama | estimated | solar | 0 | [panama](./panama.md) |
 | Panama Hydro | estimated | hydro | 0 | [panama-hydro](./panama-hydro.md) |
-| Peru Hydro | live | hydro | 0 | [peru-hydro](./peru-hydro.md) |
-| Peru Solar | live-domestic-anchored | solar | 0 | [peru-solar](./peru-solar.md) |
-| Peru Wind | live | wind | 0 | [peru-wind](./peru-wind.md) |
+| Peru Hydro | estimated | hydro | 0 | [peru-hydro](./peru-hydro.md) |
+| Peru Solar | estimated | solar | 0 | [peru-solar](./peru-solar.md) |
+| Peru Wind | estimated | wind | 0 | [peru-wind](./peru-wind.md) |
 | Clemesí Solar | estimated | solar | 0 | [solar-clemesi](./solar-clemesi.md) |
 | Intipampa Solar | estimated | solar | 0 | [solar-intipampa](./solar-intipampa.md) |
 | Majes Solar | estimated | solar | 0 | [solar-majes](./solar-majes.md) |

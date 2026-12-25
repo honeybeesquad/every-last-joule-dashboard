@@ -34,6 +34,10 @@ const WITH_A_LOADER: readonly string[] = [
   "quebec", "quebec-wind",
   // new-zealand-output.json.ts, malaysia-output.json.ts
   ...windAndSolar(["new-zealand"]), "new-zealand-geo", "malaysia",
+  // peru-output.json.ts
+  "peru-hydro", ...windAndSolar(["peru"]),
+  "solar-sunny", "solar-san-martin", "solar-rubi", "solar-clemesi", "solar-intipampa", "solar-matarani", "solar-majes",
+  "wind-punta-lomitas", "wind-wayra", "wind-san-juan", "wind-tres-hermanas", "wind-cupisnique",
   // spanish-islands.json.ts, dominican-republic.json.ts
   "balearic-islands-solar", "dominican-republic-wind",
   // china-hydro.json.ts: the provinces without a river of the regulator's table

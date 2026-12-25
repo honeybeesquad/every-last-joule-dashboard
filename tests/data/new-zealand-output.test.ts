@@ -60,6 +60,8 @@ describe("newestThirtyDays", () => {
     expect(solar.generationTotalTWh).toBeCloseTo(0.144, 9);
     expect(geo.generationTotalTWh).toBeCloseTo(0.576, 9);
     expect(geo.lastUpdated).toBe("2026-11-30T10:00:00.000Z");
+    // Read just now, although the newest hour is weeks old.
+    expect(geo.lastSuccessAt).toBe(now.toISOString());
   });
 
   it("serves no waste", () => {
@@ -69,9 +71,9 @@ describe("newestThirtyDays", () => {
   });
 
   it("is out of date once a month's file is overdue", () => {
-    const status = (at: string) => buildNewZealandOutput(newestThirtyDays([october, november]), new Date(at)).wind.sourceStatus;
-    expect(status("2027-02-20T00:00:00Z")).toBe("cached");
-    expect(status("2027-02-25T00:00:00Z")).toBe("degraded");
+    const wind = (at: string) => buildNewZealandOutput(newestThirtyDays([october, november]), new Date(at)).wind;
+    expect(wind("2027-02-20T00:00:00Z").sourceStatus).toBe("cached");
+    expect(wind("2027-02-25T00:00:00Z")).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: "2026-11-30T10:00:00.000Z" });
   });
 
   it("stops, so the last good snapshot is served, when the files hold too few days", () => {
