@@ -96,11 +96,10 @@ jobs:
               "japan-tepco",
               "japan-tohoku-solar",
               "japan-tohoku-wind",
-              # NZ ≤$0 nodal-price regions: nine months of EMI final pricing
+              # NZ hydro reads a ≤$0 nodal price: nine months of EMI final pricing
               # (2025-10 → 2026-06) hit ≤$0 at these nodes on one day only, so a
               # zero here is the true reading of a live feed, not a breakage.
               "new-zealand-hydro",
-              "new-zealand-solar",
               # Small-fleet ENTSO-E wind zones whose calibrated curtailment
               # proxy sits structurally below the 1 MW (0.001 GW) zero-peak
               # floor. All three feeds live-probed via A75 on 2026-08-19:

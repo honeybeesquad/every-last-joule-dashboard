@@ -56,30 +56,20 @@ export const HYDRO_SEASONAL_SHARES = {
   sichuan:  [0.005, 0.005, 0.005, 0.01, 0.025, 0.09, 0.23, 0.23, 0.23, 0.14, 0.025, 0.005],
   // Glacial melt + snowmelt NH summer peak May-Aug (Iceland, narrower window)
   iceland:  [0.02, 0.02, 0.03, 0.05, 0.15, 0.20, 0.20, 0.15, 0.10, 0.05, 0.02, 0.01],
-  // Blue Nile / Kiremt monsoon NH summer peak Jul-Aug (Ethiopia / GERD)
-  ethiopia: [0.02, 0.02, 0.03, 0.04, 0.06, 0.12, 0.20, 0.22, 0.15, 0.09, 0.03, 0.02],
   // Himalayan summer monsoon, peak Jul-Sep (Nepal NEA spillage during wet
   // season + India-export congestion). Wikipedia & ICIMOD docs put Nepal
   // monsoon contribution at ~75% of annual hydrology Jun-Sep. Sums to 1.0.
   nepal: [0.02, 0.02, 0.03, 0.04, 0.06, 0.16, 0.22, 0.20, 0.14, 0.07, 0.03, 0.01],
-  // Volga / western Russia snowmelt and wet-season hydro spill, NH summer peak
-  "russia-mainland": [0.03, 0.03, 0.05, 0.10, 0.16, 0.18, 0.16, 0.12, 0.07, 0.04, 0.03, 0.03],
   // Lancang River / southwest China monsoon hydro spill, NH summer peak Jul-Sep
   yunnan: [0.01, 0.02, 0.03, 0.05, 0.10, 0.17, 0.20, 0.18, 0.14, 0.07, 0.02, 0.01],
   // Yarlung-Tsangpo high-altitude melt/monsoon spill, narrow Jun-Aug peak
   tibet:  [0.01, 0.01, 0.02, 0.03, 0.08, 0.18, 0.25, 0.22, 0.12, 0.05, 0.02, 0.01],
-  // BC Hydro spring snowmelt oversupply, peak May-Jul
-  "british-columbia": [0.02, 0.02, 0.03, 0.08, 0.18, 0.22, 0.18, 0.12, 0.07, 0.04, 0.02, 0.02],
-  // Hydro-Quebec spring/summer surplus, export-absorbed and milder than BC
   // Peru Andean hydro + summer-peak Sierra rainfall; Peru's south Atacama-
   // adjacent region is solar-dominant, central Andes is hydro. Bimodal-ish,
   // with Jan-Apr rainy season being the bigger hydro-spill window.
   peru: [0.15, 0.15, 0.13, 0.10, 0.06, 0.04, 0.04, 0.04, 0.05, 0.06, 0.08, 0.10],
-  // Chile central/south hydro spill — Andean snowmelt + winter rainfall
-  // concentrated in Jun-Sep. CEN 2024 report: ~0.8 TWh/yr hydraulic
-  // reducciones. Northern Atacama is solar-dominant; hydro spill comes from
-  // central/south reservoir systems (Maule, Biobío, Los Lagos).
-  "atacama-hydro": [0.02, 0.02, 0.03, 0.05, 0.08, 0.15, 0.20, 0.20, 0.15, 0.06, 0.02, 0.02],
+  // Georgia. Galt & Taggart gives one volume for May to July 2026, in the snowmelt.
+  georgia: [0, 0, 0, 0, 1 / 3, 1 / 3, 1 / 3, 0, 0, 0, 0, 0],
 } as const satisfies Record<string, MonthlyShares>;
 
 /**
@@ -110,32 +100,6 @@ export function hydroSeasonalProfile(
   const factor = seasonalScaleFactor(monthlyShares, now);
   const flatGW = (annualTWh * 1000) / 8760;
   return Array(24).fill(flatGW * factor);
-}
-
-export function buildTypicalHydroSeasonalRegion(
-  regionId: string,
-  annualTWh: number,
-  monthlyShares: readonly number[],
-  sourceNote: string,
-  lastUpdated = "2024",
-  now: Date = new Date(),
-): RegionData {
-  const factor = seasonalScaleFactor(monthlyShares, now);
-  const profile = hydroSeasonalProfile(annualTWh, monthlyShares, now);
-  const base: RegionData = {
-    regionId,
-    profile,
-    latestProfile: null,
-    // 30-day TWh scales with seasonal factor too — dry-season regions
-    // correctly show tiny TWh totals instead of annual-average smearing.
-    totalTWh: ((annualTWh * 30) / 365) * factor,
-    annualWasteTWh: annualTWh,
-    peakGW: Math.max(...profile),
-    lastUpdated,
-    lastSuccessAt: coerceLastSuccessAt(lastUpdated),
-    sourceNote: `${sourceNote} — current 30-day seasonal factor ${factor.toFixed(2)}×`,
-  };
-  return applyUncertainty(base, { regionTier: "estimated", profileKind: "hydro-seasonal" });
 }
 
 export function buildTypicalSolarRegion(

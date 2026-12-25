@@ -1,6 +1,6 @@
 # Validation — Nepal (`nepal`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,44 +8,47 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** NPL
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** World Bank Nepal Development Update 2024 — estimated >0.5 TWh/yr renewable energy spillage from monsoon-season run-of-river overgeneration vs transmission bottlenecks and limited India-export capacity. NEA confirms during FY2023/24. Same modelling treatment as Ethiopia/Iceland/Colombia hydro spillage. Himalayan summer-monsoon shape (peak Jul-Sep). Gemini-3.1 research wave 4 (2026-04-30, reliability 5/5).
-- **Source URL:** [https://www.worldbank.org/en/country/nepal/publication/nepal-development-update](https://www.worldbank.org/en/country/nepal/publication/nepal-development-update)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** Nepal's Auditor General: 95.61 GWh from 18 private hydro plants not delivered in the fiscal year 2018-19, for want of power lines. The only official count found, and low for today
+- **Source URL:** [https://kathmandupost.com/money/2020/07/22/electricity-going-to-waste-for-lack-of-power-lines-auditor-general-says](https://kathmandupost.com/money/2020/07/22/electricity-going-to-waste-for-lack-of-power-lines-auditor-general-says)
+- **Loader:** [`statics.json.ts`](../../src/data/statics.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Volume:** 95.61 GWh from 18 private hydro companies in the fiscal year 2018-19, which their plants could have made and the grid could not carry for want of power lines. The count is the Auditor General's ([Kathmandu Post, 22 July 2020](https://kathmandupost.com/money/2020/07/22/electricity-going-to-waste-for-lack-of-power-lines-auditor-general-says)). The utility's head said at the time that it happens in the monsoon only.
+- **Season:** the volume follows a typical monsoon season, with its peak in July and August.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Nepal: hydro"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
 - **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** Auditor General of Nepal: 0.096 TWh of hydro in the fiscal year 2018-19
 
 ## Discrepancy analysis
 
-The 0.5 TWh anchor is a conservative baseline reflecting FY2023/24 Nepal hydrology + grid + export reality. Year-on-year variance is significant (monsoon-driven). Wet years could push this to 0.8–1.0 TWh; dry years closer to 0.2–0.3 TWh. T3 ±40% envelope (0.3–0.7 TWh) covers the typical year reasonably well.
+Until 2026-12-25 the row served 0.5 TWh a year, 6.6 GWh in the last 30 days before the change, credited to the World Bank's Nepal Development Update of 2024. Neither of the two editions of that year has the figure ([first](https://documents1.worldbank.org/curated/en/099040124010511219/pdf/P500910-408e8a6c-9fda-439d-aa2d-d52cd32db742.pdf), [second](https://documents1.worldbank.org/curated/en/099439009302442870/pdf/IDU1bade747310f41144991a576183a9a3eb57d4.pdf)). The claim came from a language model's research in April 2026 and had not been checked.
+
+Today's loss is probably larger than the count of 2018-19. Hydro capacity has more than tripled since then, to [about 4,300 MW](https://transparentgov.ai/wiki/seasonal-mismatch/), and the producers' association speaks of [about 900 MW](https://kathmandupost.com/national/2026/07/01/nea-directs-hydropower-projects-to-cut-output-amid-monsoon-surplus-and-transmission-constraints) that could not be used at times in the monsoon of 2026. That is power, not energy, and the utility publishes no volume.
 
 ## Known limitations
 
-Nepal's grid is hydro-dominant (~95% of generation) with rapid solar+small-hydro IPP buildout post-2020. Spillage is concentrated in monsoon season (Jun-Sep) when run-of-river plants generate near rated capacity simultaneously, while domestic demand and India-export capacity (NEA-PGCIL cross-border lines) saturate. The phenomenon is methodologically identical to the spillage already modelled for Ethiopia (Blue Nile / Kiremt monsoon), Iceland (glacial melt), Sichuan (Yangtze monsoon), and Colombia (bimodal Andean precipitation).
-
-A future T2-annual-calibrated promotion is straightforward: NEA publishes annual reports with monthly hydrology and dispatch data. Quarterly refresh against the latest NEA Annual Report would suffice. T1a-live would require either an NEA-published hourly feed (none currently exists) or modelling spillage from the published monthly hydrology.
-
-T3-modelled, ±40% envelope. Himalayan summer-monsoon hydro-seasonal shape (`HYDRO_SEASONAL_SHARES.nepal`) — peak Jul-Sep, dry trough Dec-Feb.
+- The count is seven years old and covers private plants with contracts only, so it is low for today.
+- The months and hours follow a typical shape, not a record of when the cuts happened.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`statics.json.ts`](../../src/data/statics.json.ts)
 - Backfill archive: `data/historical/backfill/*_nepal_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

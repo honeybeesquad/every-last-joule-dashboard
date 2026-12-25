@@ -16,6 +16,9 @@ import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
  * left this list on 2026-11-22: SPP's VER Curtailments report measures its
  * curtailment, so it has its own loader, swpw.json.ts.
  *
+ * The last ten, from PJM to Southern Company, joined it in December 2026. Until
+ * then their output was multiplied by rates of 0.2% to 6% that had no source.
+ *
  * SPA (Southwestern Power Administration) is not listed: EIA-930 has only ever
  * carried hydro for it (checked 30 Sep 2026), so there is no wind or solar to
  * collect.
@@ -43,6 +46,16 @@ export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: str
   { regionId: "epe", respondent: "EPE", displayName: "El Paso Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "aeci", respondent: "AECI", displayName: "Associated Electric Cooperative", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "sceg", respondent: "SCEG", displayName: "Dominion Energy South Carolina", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "pjm", respondent: "PJM", displayName: "PJM", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "bpa", respondent: "BPAT", displayName: "BPA", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "pace", respondent: "PACE", displayName: "PacifiCorp East", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "pacw", respondent: "PACW", displayName: "PacifiCorp West", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "psco", respondent: "PSCO", displayName: "Public Service Colorado", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "azps", respondent: "AZPS", displayName: "Arizona Public Service", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "srp", respondent: "SRP", displayName: "Salt River Project", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "ipco", respondent: "IPCO", displayName: "Idaho Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "tepc", respondent: "TEPC", displayName: "Tucson Electric Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "soco", respondent: "SOCO", displayName: "Southern Company", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
 ];
 
 type Pair = { wind: RegionData; solar: RegionData };

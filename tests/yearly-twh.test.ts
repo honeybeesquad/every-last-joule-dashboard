@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { yearlyTWh } from "../scripts/lib/yearly-twh.js";
 import { buildStaticRegion, STATIC_REGIONS } from "../src/data/statics.json.js";
 import { REGIONS } from "../src/lib/regions.js";
-import { buildTypicalHydroSeasonalRegion, HYDRO_SEASONAL_SHARES } from "../src/lib/typical-profiles.js";
 
 const anchors: Array<{ regionId: string; annualTWh: number }> = JSON.parse(readFileSync("data/china-anchors.json", "utf8")).anchors;
 const anchor = (id: string) => anchors.find((a) => a.regionId === id)!.annualTWh;
@@ -35,8 +34,6 @@ describe("yearlyTWh", () => {
       for (const [id, spec] of seasonal) {
         expect(yearlyTWh(region(id), buildStaticRegion(id, spec, now)), id).toBe(spec.annualTWh);
       }
-      const spill = buildTypicalHydroSeasonalRegion("ethiopia", 2.56, HYDRO_SEASONAL_SHARES.ethiopia, "test", "2024", now);
-      expect(yearlyTWh(region("ethiopia"), spill)).toBe(2.56);
     }
   });
 });

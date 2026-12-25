@@ -7,8 +7,8 @@ ERCOT East Wind,USA,wind,live-tso,,legacy-unspecified,ercot-east-wind,Existing l
 ERCOT East Solar,USA,solar,live-tso,,legacy-unspecified,ercot-east-solar,Existing live waste or Path-B generation×rate.
 MISO (Midwest) Wind,USA,wind,live-tso,,legacy-unspecified,miso-wind,Existing live waste or Path-B generation×rate.
 MISO (Midwest) Solar,USA,solar,live-tso,,legacy-unspecified,miso-solar,Existing live waste or Path-B generation×rate.
-PJM Wind,USA,wind,live-tso,,legacy-unspecified,pjm-wind,Existing live waste or Path-B generation×rate.
-PJM Solar,USA,solar,live-tso,,legacy-unspecified,pjm-solar,Existing live waste or Path-B generation×rate.
+PJM Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pjm-wind,EIA-930 generation; BA publishes no curtailment rate.
+PJM Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pjm-solar,EIA-930 generation; BA publishes no curtailment rate.
 SPP Wind,USA,wind,live-tso,,legacy-unspecified,spp-wind,Existing live waste or Path-B generation×rate.
 SPP Solar,USA,solar,live-tso,,legacy-unspecified,spp-solar,Existing live waste or Path-B generation×rate.
 NYISO Zones D+E,USA,wind,live-tso,,legacy-unspecified,nyiso-zones-d-e,Existing live waste or Path-B generation×rate.
@@ -17,24 +17,24 @@ NYISO (rest) Solar,USA,solar,live-tso,,legacy-unspecified,nyiso-rest-solar,Exist
 ISO-NE Maine/Vermont,USA,wind,live-tso,,legacy-unspecified,iso-ne-maine-vermont,Existing live waste or Path-B generation×rate.
 ISO-NE (rest) Wind,USA,wind,live-tso,,legacy-unspecified,iso-ne-rest-wind,Existing live waste or Path-B generation×rate.
 ISO-NE (rest) Solar,USA,solar,live-tso,,legacy-unspecified,iso-ne-rest-solar,Existing live waste or Path-B generation×rate.
-BPA Wind,USA,wind,live-tso,,legacy-unspecified,bpa-wind,Existing live waste or Path-B generation×rate.
-BPA Solar,USA,solar,live-tso,,legacy-unspecified,bpa-solar,Existing live waste or Path-B generation×rate.
-Southern Company Wind,USA,wind,not-collecting,statics,legacy-unspecified,soco-wind,T2 annual waste anchor. Not hourly TSO collection.
-Southern Company Solar,USA,solar,not-collecting,statics,legacy-unspecified,soco-solar,T2 annual waste anchor. Not hourly TSO collection.
-PacifiCorp West Wind,USA,wind,not-collecting,statics,legacy-unspecified,pacw-wind,T2 annual waste anchor. Not hourly TSO collection.
-PacifiCorp West Solar,USA,solar,not-collecting,statics,legacy-unspecified,pacw-solar,T2 annual waste anchor. Not hourly TSO collection.
-PacifiCorp East Wind,USA,wind,not-collecting,statics,legacy-unspecified,pace-wind,T2 annual waste anchor. Not hourly TSO collection.
-PacifiCorp East Solar,USA,solar,not-collecting,statics,legacy-unspecified,pace-solar,T2 annual waste anchor. Not hourly TSO collection.
-Public Service Colorado Wind,USA,wind,not-collecting,statics,legacy-unspecified,psco-wind,T2 annual waste anchor. Not hourly TSO collection.
-Public Service Colorado Solar,USA,solar,not-collecting,statics,legacy-unspecified,psco-solar,T2 annual waste anchor. Not hourly TSO collection.
-Arizona Public Service Wind,USA,wind,not-collecting,statics,legacy-unspecified,azps-wind,T2 annual waste anchor. Not hourly TSO collection.
-Arizona Public Service Solar,USA,solar,not-collecting,statics,legacy-unspecified,azps-solar,T2 annual waste anchor. Not hourly TSO collection.
-Salt River Project Wind,USA,wind,not-collecting,statics,legacy-unspecified,srp-wind,T2 annual waste anchor. Not hourly TSO collection.
-Salt River Project Solar,USA,solar,not-collecting,statics,legacy-unspecified,srp-solar,T2 annual waste anchor. Not hourly TSO collection.
-Idaho Power Wind,USA,wind,not-collecting,statics,legacy-unspecified,ipco-wind,T2 annual waste anchor. Not hourly TSO collection.
-Idaho Power Solar,USA,solar,not-collecting,statics,legacy-unspecified,ipco-solar,T2 annual waste anchor. Not hourly TSO collection.
-Tucson Electric Power Wind,USA,wind,not-collecting,statics,legacy-unspecified,tepc-wind,T2 annual waste anchor. Not hourly TSO collection.
-Tucson Electric Power Solar,USA,solar,not-collecting,statics,legacy-unspecified,tepc-solar,T2 annual waste anchor. Not hourly TSO collection.
+BPA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,bpa-wind,EIA-930 generation; BA publishes no curtailment rate.
+BPA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,bpa-solar,EIA-930 generation; BA publishes no curtailment rate.
+Southern Company Wind,USA,wind,live-tso,eia-vre-bas,unpublished,soco-wind,EIA-930 generation; BA publishes no curtailment rate.
+Southern Company Solar,USA,solar,live-tso,eia-vre-bas,unpublished,soco-solar,EIA-930 generation; BA publishes no curtailment rate.
+PacifiCorp West Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pacw-wind,EIA-930 generation; BA publishes no curtailment rate.
+PacifiCorp West Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pacw-solar,EIA-930 generation; BA publishes no curtailment rate.
+PacifiCorp East Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pace-wind,EIA-930 generation; BA publishes no curtailment rate.
+PacifiCorp East Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pace-solar,EIA-930 generation; BA publishes no curtailment rate.
+Public Service Colorado Wind,USA,wind,live-tso,eia-vre-bas,unpublished,psco-wind,EIA-930 generation; BA publishes no curtailment rate.
+Public Service Colorado Solar,USA,solar,live-tso,eia-vre-bas,unpublished,psco-solar,EIA-930 generation; BA publishes no curtailment rate.
+Arizona Public Service Wind,USA,wind,live-tso,eia-vre-bas,unpublished,azps-wind,EIA-930 generation; BA publishes no curtailment rate.
+Arizona Public Service Solar,USA,solar,live-tso,eia-vre-bas,unpublished,azps-solar,EIA-930 generation; BA publishes no curtailment rate.
+Salt River Project Wind,USA,wind,live-tso,eia-vre-bas,unpublished,srp-wind,EIA-930 generation; BA publishes no curtailment rate.
+Salt River Project Solar,USA,solar,live-tso,eia-vre-bas,unpublished,srp-solar,EIA-930 generation; BA publishes no curtailment rate.
+Idaho Power Wind,USA,wind,live-tso,eia-vre-bas,unpublished,ipco-wind,EIA-930 generation; BA publishes no curtailment rate.
+Idaho Power Solar,USA,solar,live-tso,eia-vre-bas,unpublished,ipco-solar,EIA-930 generation; BA publishes no curtailment rate.
+Tucson Electric Power Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tepc-wind,EIA-930 generation; BA publishes no curtailment rate.
+Tucson Electric Power Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tepc-solar,EIA-930 generation; BA publishes no curtailment rate.
 New South Wales Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-nsw-wind,Existing live waste or Path-B generation×rate.
 New South Wales Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-nsw-solar,Existing live waste or Path-B generation×rate.
 Victoria Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-vic-wind,Existing live waste or Path-B generation×rate.
@@ -83,7 +83,7 @@ Turkey (wind),TUR,wind,live-tso,,legacy-unspecified,turkey-wind,Existing live wa
 Turkey (solar),TUR,solar,live-tso,,legacy-unspecified,turkey-solar,Existing live waste or Path-B generation×rate.
 Italy North Wind,ITA,wind,live-tso,,legacy-unspecified,italy-north-zone-wind,Existing live waste or Path-B generation×rate.
 Italy North Solar,ITA,solar,live-tso,,legacy-unspecified,italy-north-zone-solar,Existing live waste or Path-B generation×rate.
-Italy Hydro,ITA,hydro,not-collecting,statics,legacy-unspecified,italy-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Italy Hydro,ITA,hydro,not-collecting,statics,legacy-unspecified,italy-hydro,A named report has the volume; it is typed in. No feed.
 Sicily Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sicily-wind,Existing live waste or Path-B generation×rate.
 Sicily Solar,ITA,solar,live-tso,,legacy-unspecified,italy-sicily-solar,Existing live waste or Path-B generation×rate.
 Sardinia Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sardinia-wind,Existing live waste or Path-B generation×rate.
@@ -99,7 +99,7 @@ Italy Calabria Solar,ITA,solar,live-tso,,legacy-unspecified,italy-calabria-solar
 Sweden North,SWE,wind,live-tso,,legacy-unspecified,sweden-north,Existing live waste or Path-B generation×rate.
 Sweden South Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-south-wind,Existing live waste or Path-B generation×rate.
 Sweden South Solar,SWE,solar,live-tso,,legacy-unspecified,sweden-south-solar,Existing live waste or Path-B generation×rate.
-Ukraine,UKR,solar,not-collecting,statics,unpublished,ukraine,Country/T3 stub — Ember/IRENA is not TSO collection.
+Ukraine,UKR,solar,no-public-series,tso-grid-markers,unpublished,ukraine,Grid present; no public ops series wired.
 Ukraine Wind,UKR,wind,no-public-series,tso-grid-markers,unpublished,ukraine-wind,Grid present; no public ops series wired.
 Hungary Wind,HUN,wind,live-tso,,legacy-unspecified,hungary-wind,Existing live waste or Path-B generation×rate.
 Hungary Solar,HUN,solar,live-tso,,legacy-unspecified,hungary-solar,Existing live waste or Path-B generation×rate.
@@ -108,10 +108,10 @@ Czech Republic Solar,CZE,solar,live-tso,,legacy-unspecified,czech-republic-solar
 Bulgaria Wind,BGR,wind,live-tso,,legacy-unspecified,bulgaria-wind,Existing live waste or Path-B generation×rate.
 Bulgaria Solar,BGR,solar,live-tso,,legacy-unspecified,bulgaria-solar,Existing live waste or Path-B generation×rate.
 Serbia Wind,SRB,wind,live-tso,,legacy-unspecified,serbia-wind,Existing live waste or Path-B generation×rate.
-Serbia Solar,SRB,solar,not-collecting,statics,unpublished,serbia-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
+Serbia Solar,SRB,solar,no-public-series,tso-grid-markers,unpublished,serbia-solar,Grid present; no public ops series wired.
 Bosnia & Herzegovina,BIH,hydro,live-tso,entsoe,unpublished,bosnia-and-herzegovina,ENTSO-E A75 generation; waste unpublished.
 North Macedonia Wind,MKD,wind,live-tso,,legacy-unspecified,north-macedonia-wind,Existing live waste or Path-B generation×rate.
-North Macedonia Solar,MKD,solar,not-collecting,statics,unpublished,north-macedonia-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
+North Macedonia Solar,MKD,solar,no-public-series,tso-grid-markers,unpublished,north-macedonia-solar,Grid present; no public ops series wired.
 Montenegro,MNE,hydro,live-tso,entsoe,unpublished,montenegro,ENTSO-E A75 generation; waste unpublished.
 Croatia Wind,HRV,wind,live-tso,,legacy-unspecified,croatia-wind,Existing live waste or Path-B generation×rate.
 Croatia Solar,HRV,solar,live-tso,,legacy-unspecified,croatia-solar,Existing live waste or Path-B generation×rate.
@@ -173,9 +173,9 @@ Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Coun
 Switzerland,CHE,solar,live-tso,,legacy-unspecified,switzerland,Existing live waste or Path-B generation×rate.
 Ontario Wind,CAN,wind,live-tso,,legacy-unspecified,ontario-wind,Existing live waste or Path-B generation×rate.
 Ontario Solar,CAN,solar,live-tso,,legacy-unspecified,ontario-solar,Existing live waste or Path-B generation×rate.
-Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,A named report has the volume; it is typed in. No feed.
+Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,A named report has the volume; it is typed in. No feed.
+Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,A named report has the volume; it is typed in. No feed.
 Ireland (Republic) Wind,IRL,wind,live-tso,,legacy-unspecified,ireland-republic-wind,Existing live waste or Path-B generation×rate.
 Ireland (Republic) Solar,IRL,solar,live-tso,,legacy-unspecified,ireland-republic-solar,Existing live waste or Path-B generation×rate.
 Northern Ireland Wind,GBR,wind,live-tso,,legacy-unspecified,northern-ireland-wind,Existing live waste or Path-B generation×rate.
@@ -186,12 +186,12 @@ Peru Wind,PER,wind,live-tso,,legacy-unspecified,peru-wind,Existing live waste or
 South Africa Solar,ZAF,solar,live-tso,,legacy-unspecified,south-africa-solar,Existing live waste or Path-B generation×rate.
 South Africa Wind,ZAF,wind,live-tso,,legacy-unspecified,south-africa-wind,Existing live waste or Path-B generation×rate.
 New Zealand Hydro,NZL,hydro,live-tso,,legacy-unspecified,new-zealand-hydro,Existing live waste or Path-B generation×rate.
-New Zealand Wind,NZL,wind,live-tso,,legacy-unspecified,new-zealand-wind,Existing live waste or Path-B generation×rate.
-New Zealand Solar,NZL,solar,live-tso,,legacy-unspecified,new-zealand-solar,Existing live waste or Path-B generation×rate.
-New Zealand Geo,NZL,geo,live-tso,,legacy-unspecified,new-zealand-geo,Existing live waste or Path-B generation×rate.
+New Zealand Wind,NZL,wind,live-tso,new-zealand-output,unpublished,new-zealand-wind,TSO generation collected; waste unpublished.
+New Zealand Solar,NZL,solar,live-tso,new-zealand-output,unpublished,new-zealand-solar,TSO generation collected; waste unpublished.
+New Zealand Geo,NZL,geo,live-tso,new-zealand-output,unpublished,new-zealand-geo,TSO generation collected; waste unpublished.
 Atacama,CHL,solar,live-tso,,legacy-unspecified,atacama,Existing live waste or Path-B generation×rate.
 Chile Wind,CHL,wind,live-tso,,legacy-unspecified,chile-wind,Existing live waste or Path-B generation×rate.
-Chile Hydro,CHL,hydro,not-collecting,statics,unpublished,atacama-hydro,Country/T3 stub — Ember/IRENA is not TSO collection.
+Chile Hydro,CHL,hydro,not-collecting,statics,legacy-unspecified,atacama-hydro,A named report has the volume; it is typed in. No feed.
 Sichuan,CHN,hydro,not-collecting,statics,unpublished,sichuan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sichuan Wind,CHN,wind,not-collecting,statics,unpublished,sichuan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sichuan Solar,CHN,solar,not-collecting,statics,unpublished,sichuan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -290,7 +290,7 @@ TEPCO (Japan),JPN,solar,live-tso,,legacy-unspecified,japan-tepco,Existing live w
 Tohoku Solar (Japan),JPN,solar,live-tso,,legacy-unspecified,japan-tohoku-solar,Existing live waste or Path-B generation×rate.
 Tohoku Wind (Japan),JPN,wind,live-tso,,legacy-unspecified,japan-tohoku-wind,Existing live waste or Path-B generation×rate.
 Vietnam,VNM,solar,not-collecting,statics,unpublished,vietnam,Country/T3 stub — Ember/IRENA is not TSO collection.
-Thailand,THA,solar,not-collecting,statics,unpublished,thailand,Country/T3 stub — Ember/IRENA is not TSO collection.
+Thailand,THA,solar,no-public-series,tso-grid-markers,unpublished,thailand,Grid present; no public ops series wired.
 Rajasthan,IND,solar,not-collecting,statics,legacy-unspecified,india-rajasthan,T2 annual waste anchor. Not hourly TSO collection.
 Gujarat,IND,solar,not-collecting,statics,legacy-unspecified,india-gujarat,T2 annual waste anchor. Not hourly TSO collection.
 Tamil Nadu,IND,wind,not-collecting,,unpublished,india-tamil-nadu,Authoritative operator exists; live path not producing usable waste.
@@ -311,112 +311,112 @@ Himachal Pradesh,IND,solar,not-collecting,,unpublished,india-himachal-pradesh,Au
 Uttarakhand,IND,solar,not-collecting,,unpublished,india-uttarakhand,Authoritative operator exists; live path not producing usable waste.
 India rest,IND,solar,not-collecting,,unpublished,india-rest,Authoritative operator exists; live path not producing usable waste.
 Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
-Ethiopia,ETH,hydro,not-collecting,statics,unpublished,ethiopia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Kenya Wind,KEN,wind,not-collecting,statics,legacy-unspecified,kenya-wind,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Egypt,EGY,solar,not-collecting,statics,unpublished,egypt,Country/T3 stub — Ember/IRENA is not TSO collection.
-Morocco,MAR,mixed,not-collecting,statics,unpublished,morocco,Country/T3 stub — Ember/IRENA is not TSO collection.
-Namibia,NAM,solar,not-collecting,statics,unpublished,namibia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kazakhstan,KAZ,wind,not-collecting,statics,unpublished,kazakhstan,Country/T3 stub — Ember/IRENA is not TSO collection.
+Ethiopia,ETH,hydro,no-public-series,tso-grid-markers,unpublished,ethiopia,Grid present; no public ops series wired.
+Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,A named report has the volume; it is typed in. No feed.
+Kenya Wind,KEN,wind,not-collecting,statics,legacy-unspecified,kenya-wind,A named report has the volume; it is typed in. No feed.
+Egypt,EGY,solar,no-public-series,tso-grid-markers,unpublished,egypt,Grid present; no public ops series wired.
+Morocco,MAR,mixed,no-public-series,tso-grid-markers,unpublished,morocco,Grid present; no public ops series wired.
+Namibia,NAM,solar,no-public-series,tso-grid-markers,unpublished,namibia,Grid present; no public ops series wired.
+Kazakhstan,KAZ,wind,no-public-series,tso-grid-markers,unpublished,kazakhstan,Grid present; no public ops series wired.
 Mongolia,MNG,wind,no-public-series,tso-grid-markers,unpublished,mongolia,Grid present; no public ops series wired.
 Albania,ALB,solar,live-tso,entsoe,unpublished,albania,ENTSO-E A75 generation; waste unpublished.
-Georgia,GEO,mixed,not-collecting,statics,unpublished,georgia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Armenia,ARM,solar,not-collecting,statics,unpublished,armenia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Azerbaijan,AZE,mixed,not-collecting,statics,unpublished,azerbaijan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Uzbekistan,UZB,solar,not-collecting,statics,unpublished,uzbekistan,Country/T3 stub — Ember/IRENA is not TSO collection.
+Georgia,GEO,hydro,not-collecting,statics,legacy-unspecified,georgia,A named report has the volume; it is typed in. No feed.
+Armenia,ARM,solar,no-public-series,tso-grid-markers,unpublished,armenia,Grid present; no public ops series wired.
+Azerbaijan,AZE,mixed,no-public-series,tso-grid-markers,unpublished,azerbaijan,Grid present; no public ops series wired.
+Uzbekistan,UZB,solar,no-public-series,tso-grid-markers,unpublished,uzbekistan,Grid present; no public ops series wired.
 Afghanistan,AFG,solar,no-public-series,tso-grid-markers,unpublished,afghanistan,Grid present; no public ops series wired.
 Bahrain,BHR,solar,no-public-series,tso-grid-markers,unpublished,bahrain,Grid present; no public ops series wired.
 Belarus Wind,BLR,wind,no-public-series,tso-grid-markers,unpublished,belarus-wind,Grid present; no public ops series wired.
-Belarus Solar,BLR,solar,not-collecting,statics,unpublished,belarus-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
+Belarus Solar,BLR,solar,no-public-series,tso-grid-markers,unpublished,belarus-solar,Grid present; no public ops series wired.
 Brunei,BRN,solar,no-public-series,tso-grid-markers,unpublished,brunei,Grid present; no public ops series wired.
-Haiti,HTI,solar,not-collecting,statics,unpublished,haiti,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kyrgyzstan,KGZ,hydro,not-collecting,statics,unpublished,kyrgyzstan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Lebanon,LBN,solar,not-collecting,statics,unpublished,lebanon,Country/T3 stub — Ember/IRENA is not TSO collection.
+Haiti,HTI,solar,no-public-series,tso-grid-markers,unpublished,haiti,Grid present; no public ops series wired.
+Kyrgyzstan,KGZ,hydro,no-public-series,tso-grid-markers,unpublished,kyrgyzstan,Grid present; no public ops series wired.
+Lebanon,LBN,solar,no-public-series,tso-grid-markers,unpublished,lebanon,Grid present; no public ops series wired.
 Libya,LBY,solar,no-public-series,tso-grid-markers,unpublished,libya,Grid present; no public ops series wired.
 Mali,MLI,solar,no-public-series,tso-grid-markers,unpublished,mali,Grid present; no public ops series wired.
 Niger,NER,solar,no-public-series,tso-grid-markers,unpublished,niger,Grid present; no public ops series wired.
 North Korea,PRK,solar,no-public-series,tso-grid-markers,unpublished,north-korea,Grid present; no public ops series wired.
-Singapore,SGP,solar,not-collecting,statics,unpublished,singapore,Country/T3 stub — Ember/IRENA is not TSO collection.
+Singapore,SGP,solar,no-public-series,tso-grid-markers,unpublished,singapore,Grid present; no public ops series wired.
 Syria,SYR,solar,no-public-series,tso-grid-markers,unpublished,syria,Grid present; no public ops series wired.
-Tajikistan,TJK,hydro,not-collecting,statics,unpublished,tajikistan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Turkmenistan,TKM,solar,not-collecting,statics,unpublished,turkmenistan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Yemen,YEM,solar,not-collecting,statics,unpublished,yemen,Country/T3 stub — Ember/IRENA is not TSO collection.
-Burundi,BDI,mixed,not-collecting,statics,unpublished,burundi,Country/T3 stub — Ember/IRENA is not TSO collection.
-Bhutan,BTN,hydro,not-collecting,statics,unpublished,bhutan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Central African Republic,CAF,hydro,not-collecting,statics,unpublished,central-african-republic,Country/T3 stub — Ember/IRENA is not TSO collection.
-Republic of Congo,COG,hydro,not-collecting,statics,unpublished,congo-republic,Country/T3 stub — Ember/IRENA is not TSO collection.
-Comoros,COM,solar,not-collecting,statics,unpublished,comoros,Country/T3 stub — Ember/IRENA is not TSO collection.
-Djibouti,DJI,solar,not-collecting,statics,unpublished,djibouti,Country/T3 stub — Ember/IRENA is not TSO collection.
-Eritrea,ERI,solar,not-collecting,statics,unpublished,eritrea,Country/T3 stub — Ember/IRENA is not TSO collection.
-Fiji,FJI,hydro,not-collecting,statics,unpublished,fiji,Country/T3 stub — Ember/IRENA is not TSO collection.
-Gambia,GMB,solar,not-collecting,statics,unpublished,gambia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Guinea,GIN,hydro,not-collecting,statics,unpublished,guinea,Country/T3 stub — Ember/IRENA is not TSO collection.
-Guinea-Bissau,GNB,solar,not-collecting,statics,unpublished,guinea-bissau,Country/T3 stub — Ember/IRENA is not TSO collection.
-Equatorial Guinea,GNQ,mixed,not-collecting,statics,unpublished,equatorial-guinea,Country/T3 stub — Ember/IRENA is not TSO collection.
-Lesotho,LSO,hydro,not-collecting,statics,unpublished,lesotho,Country/T3 stub — Ember/IRENA is not TSO collection.
-Liberia,LBR,hydro,not-collecting,statics,unpublished,liberia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Maldives,MDV,solar,not-collecting,statics,unpublished,maldives,Country/T3 stub — Ember/IRENA is not TSO collection.
-Papua New Guinea,PNG,hydro,not-collecting,statics,unpublished,papua-new-guinea,Country/T3 stub — Ember/IRENA is not TSO collection.
+Tajikistan,TJK,hydro,no-public-series,tso-grid-markers,unpublished,tajikistan,Grid present; no public ops series wired.
+Turkmenistan,TKM,solar,no-public-series,tso-grid-markers,unpublished,turkmenistan,Grid present; no public ops series wired.
+Yemen,YEM,solar,no-public-series,tso-grid-markers,unpublished,yemen,Grid present; no public ops series wired.
+Burundi,BDI,hydro,no-public-series,tso-grid-markers,unpublished,burundi,Grid present; no public ops series wired.
+Bhutan,BTN,hydro,no-public-series,tso-grid-markers,unpublished,bhutan,Grid present; no public ops series wired.
+Central African Republic,CAF,hydro,no-public-series,tso-grid-markers,unpublished,central-african-republic,Grid present; no public ops series wired.
+Republic of Congo,COG,hydro,no-public-series,tso-grid-markers,unpublished,congo-republic,Grid present; no public ops series wired.
+Comoros,COM,solar,no-public-series,tso-grid-markers,unpublished,comoros,Grid present; no public ops series wired.
+Djibouti,DJI,solar,no-public-series,tso-grid-markers,unpublished,djibouti,Grid present; no public ops series wired.
+Eritrea,ERI,solar,no-public-series,tso-grid-markers,unpublished,eritrea,Grid present; no public ops series wired.
+Fiji,FJI,hydro,no-public-series,tso-grid-markers,unpublished,fiji,Grid present; no public ops series wired.
+Gambia,GMB,solar,no-public-series,tso-grid-markers,unpublished,gambia,Grid present; no public ops series wired.
+Guinea,GIN,hydro,no-public-series,tso-grid-markers,unpublished,guinea,Grid present; no public ops series wired.
+Guinea-Bissau,GNB,solar,no-public-series,tso-grid-markers,unpublished,guinea-bissau,Grid present; no public ops series wired.
+Equatorial Guinea,GNQ,hydro,no-public-series,tso-grid-markers,unpublished,equatorial-guinea,Grid present; no public ops series wired.
+Lesotho,LSO,hydro,no-public-series,tso-grid-markers,unpublished,lesotho,Grid present; no public ops series wired.
+Liberia,LBR,hydro,no-public-series,tso-grid-markers,unpublished,liberia,Grid present; no public ops series wired.
+Maldives,MDV,solar,no-public-series,tso-grid-markers,unpublished,maldives,Grid present; no public ops series wired.
+Papua New Guinea,PNG,hydro,no-public-series,tso-grid-markers,unpublished,papua-new-guinea,Grid present; no public ops series wired.
 Solomon Islands,SLB,solar,no-public-series,tso-grid-markers,unpublished,solomon-islands,Grid present; no public ops series wired.
-Sierra Leone,SLE,hydro,not-collecting,statics,unpublished,sierra-leone,Country/T3 stub — Ember/IRENA is not TSO collection.
+Sierra Leone,SLE,hydro,no-public-series,tso-grid-markers,unpublished,sierra-leone,Grid present; no public ops series wired.
 Somalia,SOM,solar,no-public-series,tso-grid-markers,unpublished,somalia,Grid present; no public ops series wired.
 South Sudan,SSD,solar,no-public-series,tso-grid-markers,unpublished,south-sudan,Grid present; no public ops series wired.
-São Tomé & Príncipe,STP,solar,not-collecting,statics,unpublished,sao-tome,Country/T3 stub — Ember/IRENA is not TSO collection.
-Seychelles,SYC,solar,not-collecting,statics,unpublished,seychelles,Country/T3 stub — Ember/IRENA is not TSO collection.
-Chad,TCD,solar,not-collecting,statics,unpublished,chad,Country/T3 stub — Ember/IRENA is not TSO collection.
-Timor-Leste,TLS,solar,not-collecting,statics,unpublished,east-timor,Country/T3 stub — Ember/IRENA is not TSO collection.
+São Tomé & Príncipe,STP,solar,no-public-series,tso-grid-markers,unpublished,sao-tome,Grid present; no public ops series wired.
+Seychelles,SYC,solar,no-public-series,tso-grid-markers,unpublished,seychelles,Grid present; no public ops series wired.
+Chad,TCD,solar,no-public-series,tso-grid-markers,unpublished,chad,Grid present; no public ops series wired.
+Timor-Leste,TLS,solar,no-public-series,tso-grid-markers,unpublished,east-timor,Grid present; no public ops series wired.
 Vanuatu,VUT,solar,no-public-series,tso-grid-markers,unpublished,vanuatu,Grid present; no public ops series wired.
 Samoa,WSM,solar,no-public-series,tso-grid-markers,unpublished,samoa,Grid present; no public ops series wired.
-Andorra,AND,hydro,not-collecting,statics,unpublished,andorra,Country/T3 stub — Ember/IRENA is not TSO collection.
-Liechtenstein,LIE,hydro,not-collecting,statics,unpublished,liechtenstein,Country/T3 stub — Ember/IRENA is not TSO collection.
-Monaco,MCO,solar,not-collecting,statics,unpublished,monaco,Country/T3 stub — Ember/IRENA is not TSO collection.
-San Marino,SMR,solar,not-collecting,statics,unpublished,san-marino,Country/T3 stub — Ember/IRENA is not TSO collection.
-Antigua & Barbuda,ATG,solar,not-collecting,statics,unpublished,antigua-and-barbuda,Country/T3 stub — Ember/IRENA is not TSO collection.
+Andorra,AND,hydro,no-public-series,tso-grid-markers,unpublished,andorra,Grid present; no public ops series wired.
+Liechtenstein,LIE,hydro,no-public-series,tso-grid-markers,unpublished,liechtenstein,Grid present; no public ops series wired.
+Monaco,MCO,solar,no-public-series,tso-grid-markers,unpublished,monaco,Grid present; no public ops series wired.
+San Marino,SMR,solar,no-public-series,tso-grid-markers,unpublished,san-marino,Grid present; no public ops series wired.
+Antigua & Barbuda,ATG,solar,no-public-series,tso-grid-markers,unpublished,antigua-and-barbuda,Grid present; no public ops series wired.
 Bahamas,BHS,solar,no-public-series,tso-grid-markers,unpublished,bahamas,Grid present; no public ops series wired.
-Belize,BLZ,hydro,not-collecting,statics,unpublished,belize,Country/T3 stub — Ember/IRENA is not TSO collection.
-Dominica,DMA,solar,not-collecting,statics,unpublished,dominica,Country/T3 stub — Ember/IRENA is not TSO collection.
-Grenada,GRD,solar,not-collecting,statics,unpublished,grenada,Country/T3 stub — Ember/IRENA is not TSO collection.
+Belize,BLZ,hydro,no-public-series,tso-grid-markers,unpublished,belize,Grid present; no public ops series wired.
+Dominica,DMA,solar,no-public-series,tso-grid-markers,unpublished,dominica,Grid present; no public ops series wired.
+Grenada,GRD,solar,no-public-series,tso-grid-markers,unpublished,grenada,Grid present; no public ops series wired.
 St Kitts & Nevis,KNA,solar,no-public-series,tso-grid-markers,unpublished,st-kitts-and-nevis,Grid present; no public ops series wired.
 St Lucia,LCA,solar,no-public-series,tso-grid-markers,unpublished,st-lucia,Grid present; no public ops series wired.
-St Vincent,VCT,solar,not-collecting,statics,unpublished,st-vincent,Country/T3 stub — Ember/IRENA is not TSO collection.
+St Vincent,VCT,solar,no-public-series,tso-grid-markers,unpublished,st-vincent,Grid present; no public ops series wired.
 Kiribati,KIR,solar,no-public-series,tso-grid-markers,unpublished,kiribati,Grid present; no public ops series wired.
-Marshall Islands,MHL,solar,not-collecting,statics,unpublished,marshall-islands,Country/T3 stub — Ember/IRENA is not TSO collection.
-Micronesia,FSM,solar,not-collecting,statics,unpublished,micronesia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Nauru,NRU,solar,not-collecting,statics,unpublished,nauru,Country/T3 stub — Ember/IRENA is not TSO collection.
-Palau,PLW,solar,not-collecting,statics,unpublished,palau,Country/T3 stub — Ember/IRENA is not TSO collection.
+Marshall Islands,MHL,solar,no-public-series,tso-grid-markers,unpublished,marshall-islands,Grid present; no public ops series wired.
+Micronesia,FSM,solar,no-public-series,tso-grid-markers,unpublished,micronesia,Grid present; no public ops series wired.
+Nauru,NRU,solar,no-public-series,tso-grid-markers,unpublished,nauru,Grid present; no public ops series wired.
+Palau,PLW,solar,no-public-series,tso-grid-markers,unpublished,palau,Grid present; no public ops series wired.
 Tonga,TON,solar,no-public-series,tso-grid-markers,unpublished,tonga,Grid present; no public ops series wired.
-Tuvalu,TUV,solar,not-collecting,statics,unpublished,tuvalu,Country/T3 stub — Ember/IRENA is not TSO collection.
-Sri Lanka,LKA,mixed,not-collecting,statics,unpublished,sri-lanka,Country/T3 stub — Ember/IRENA is not TSO collection.
+Tuvalu,TUV,solar,no-public-series,tso-grid-markers,unpublished,tuvalu,Grid present; no public ops series wired.
+Sri Lanka,LKA,mixed,no-public-series,tso-grid-markers,unpublished,sri-lanka,Grid present; no public ops series wired.
 Sudan,SDN,solar,no-public-series,tso-grid-markers,unpublished,sudan,Grid present; no public ops series wired.
 Venezuela,VEN,wind,no-public-series,tso-grid-markers,unpublished,venezuela,Grid present; no public ops series wired.
 Laos,LAO,solar,no-public-series,tso-grid-markers,unpublished,laos,Grid present; no public ops series wired.
-Cambodia,KHM,solar,not-collecting,statics,unpublished,cambodia,Country/T3 stub — Ember/IRENA is not TSO collection.
+Cambodia,KHM,solar,no-public-series,tso-grid-markers,unpublished,cambodia,Grid present; no public ops series wired.
 Myanmar,MMR,solar,no-public-series,tso-grid-markers,unpublished,myanmar,Grid present; no public ops series wired.
-Honduras,HND,solar,not-collecting,statics,unpublished,honduras,Country/T3 stub — Ember/IRENA is not TSO collection.
-Jeju (S. Korea),KOR,wind,not-collecting,statics,unpublished,jeju,Country/T3 stub — Ember/IRENA is not TSO collection.
+Honduras,HND,solar,not-collecting,statics,legacy-unspecified,honduras,A named report has the volume; it is typed in. No feed.
+Jeju (S. Korea),KOR,wind,not-collecting,published-volumes,legacy-unspecified,jeju,A named report has the volume; it is typed in. No feed.
 Western Australia Solar (SWIS),AUS,solar,live-tso,,legacy-unspecified,wa-swis-solar,Existing live waste or Path-B generation×rate.
 Western Australia Wind (SWIS),AUS,wind,live-tso,,legacy-unspecified,wa-swis-wind,Existing live waste or Path-B generation×rate.
-NT & Pilbara,AUS,solar,not-collecting,statics,unpublished,nt-pilbara,Country/T3 stub — Ember/IRENA is not TSO collection.
-Indonesia,IDN,solar,not-collecting,statics,unpublished,indonesia,Country/T3 stub — Ember/IRENA is not TSO collection.
-Malaysia,MYS,solar,not-collecting,statics,unpublished,malaysia,Country/T3 stub — Ember/IRENA is not TSO collection.
+NT & Pilbara,AUS,solar,no-public-series,tso-grid-markers,unpublished,nt-pilbara,Grid present; no public ops series wired.
+Indonesia,IDN,solar,no-public-series,tso-grid-markers,unpublished,indonesia,Grid present; no public ops series wired.
+Malaysia,MYS,solar,live-tso,malaysia-output,unpublished,malaysia,TSO generation collected; waste unpublished.
 Philippines Solar,PHL,solar,live-tso,philippines,unpublished,philippines-solar,TSO generation collected; waste unpublished.
 Philippines Wind,PHL,wind,live-tso,philippines,unpublished,philippines-wind,TSO generation collected; waste unpublished.
-South Korea Solar,KOR,solar,not-collecting,statics,unpublished,south-korea-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-South Korea Wind,KOR,wind,not-collecting,statics,unpublished,south-korea-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
-Russia (European grid),RUS,hydro,not-collecting,statics,unpublished,russia-mainland,Country/T3 stub — Ember/IRENA is not TSO collection.
-Taiwan,TWN,mixed,not-collecting,,unpublished,taiwan,Authoritative operator exists; live path not producing usable waste.
-Palestine,PSE,solar,not-collecting,statics,unpublished,palestine,Country/T3 stub — Ember/IRENA is not TSO collection.
+South Korea Solar,KOR,solar,not-collecting,published-volumes,legacy-unspecified,south-korea-solar,A named report has the volume; it is typed in. No feed.
+South Korea Wind,KOR,wind,not-collecting,published-volumes,legacy-unspecified,south-korea-wind,A named report has the volume; it is typed in. No feed.
+Russia Hydro,RUS,hydro,not-collecting,tso-grid-markers,unpublished,russia-mainland,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
+Taiwan,TWN,mixed,no-public-series,tso-grid-markers,unpublished,taiwan,Grid present; no public ops series wired.
+Palestine,PSE,solar,no-public-series,tso-grid-markers,unpublished,palestine,Grid present; no public ops series wired.
 Jordan,JOR,solar,not-collecting,statics,unpublished,jordan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Saudi Arabia (solar),SAU,solar,not-collecting,statics,unpublished,saudi-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-UAE,ARE,solar,not-collecting,statics,unpublished,uae,Country/T3 stub — Ember/IRENA is not TSO collection.
-Oman,OMN,solar,not-collecting,statics,unpublished,oman,Country/T3 stub — Ember/IRENA is not TSO collection.
+Saudi Arabia (solar),SAU,solar,no-public-series,tso-grid-markers,unpublished,saudi-solar,Grid present; no public ops series wired.
+UAE,ARE,solar,no-public-series,tso-grid-markers,unpublished,uae,Grid present; no public ops series wired.
+Oman,OMN,solar,no-public-series,tso-grid-markers,unpublished,oman,Grid present; no public ops series wired.
 Israel,ISR,solar,not-collecting,statics,unpublished,israel,Country/T3 stub — Ember/IRENA is not TSO collection.
-Pakistan Wind,PAK,wind,not-collecting,statics,unpublished,pakistan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
-Pakistan Solar,PAK,solar,not-collecting,statics,unpublished,pakistan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Nepal,NPL,hydro,not-collecting,statics,unpublished,nepal,Country/T3 stub — Ember/IRENA is not TSO collection.
+Pakistan Wind,PAK,wind,not-collecting,published-volumes,legacy-unspecified,pakistan-wind,A named report has the volume; it is typed in. No feed.
+Pakistan Solar,PAK,solar,no-public-series,tso-grid-markers,unpublished,pakistan-solar,Grid present; no public ops series wired.
+Nepal,NPL,hydro,not-collecting,statics,legacy-unspecified,nepal,A named report has the volume; it is typed in. No feed.
 Iran,IRN,solar,no-public-series,tso-grid-markers,unpublished,iran,Grid present; no public ops series wired.
-Iraq,IRQ,solar,not-collecting,statics,unpublished,iraq-mainland,Country/T3 stub — Ember/IRENA is not TSO collection.
-Kurdistan (KRG),IRQ,solar,not-collecting,statics,unpublished,kurdistan,Country/T3 stub — Ember/IRENA is not TSO collection.
+Iraq,IRQ,solar,no-public-series,tso-grid-markers,unpublished,iraq-mainland,Grid present; no public ops series wired.
+Kurdistan (KRG),IRQ,solar,no-public-series,tso-grid-markers,unpublished,kurdistan,Grid present; no public ops series wired.
 Bangladesh,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,TSO generation collected; waste unpublished.
 Minas Gerais Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-mg-wind,Existing live waste or Path-B generation×rate.
 Minas Gerais Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-mg-solar,Existing live waste or Path-B generation×rate.
@@ -430,14 +430,14 @@ Parana Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-pr-wind,Existing live w
 Parana Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-pr-solar,Existing live waste or Path-B generation×rate.
 Rio Grande do Sul Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-rs-wind,Existing live waste or Path-B generation×rate.
 Rio Grande do Sul Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-rs-solar,Existing live waste or Path-B generation×rate.
-British Columbia,CAN,hydro,not-collecting,statics,unpublished,british-columbia,Country/T3 stub — Ember/IRENA is not TSO collection.
+British Columbia,CAN,hydro,no-public-series,tso-grid-markers,unpublished,british-columbia,Grid present; no public ops series wired.
 Quebec,CAN,hydro,live-tso,quebec,unpublished,quebec,TSO generation collected; waste unpublished.
 Quebec Wind,CAN,wind,live-tso,quebec,unpublished,quebec-wind,TSO generation collected; waste unpublished.
-Manitoba,CAN,mixed,not-collecting,statics,unpublished,manitoba,Country/T3 stub — Ember/IRENA is not TSO collection.
+Manitoba,CAN,mixed,no-public-series,tso-grid-markers,unpublished,manitoba,Grid present; no public ops series wired.
 Saskatchewan,CAN,wind,no-public-series,tso-grid-markers,unpublished,saskatchewan,"SaskPower dashboard JSON is one by-fuel MW snapshot per day, no history; no series. Unpublished grid marker since 2026-11-18: the former ~0.15 TWh/yr shape came from a loader that never read SaskPower."
-Hawaii (Oahu),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-oahu,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Hawaii (Maui),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-maui,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Hawaii (Big Island),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-island,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Hawaii (Oahu),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-oahu,A named report has the volume; it is typed in. No feed.
+Hawaii (Maui),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-maui,A named report has the volume; it is typed in. No feed.
+Hawaii (Big Island),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-island,A named report has the volume; it is typed in. No feed.
 Florida Power & Light Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpl-wind,EIA-930 generation; BA publishes no curtailment rate.
 Florida Power & Light Solar,USA,solar,live-tso,eia-vre-bas,unpublished,fpl-solar,EIA-930 generation; BA publishes no curtailment rate.
 Duke Energy Florida Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpc-wind,EIA-930 generation; BA publishes no curtailment rate.
@@ -446,22 +446,22 @@ Tampa Electric Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tec-wind,EIA-930 g
 Tampa Electric Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tec-solar,EIA-930 generation; BA publishes no curtailment rate.
 Austria Wind,AUT,wind,live-tso,entsoe,unpublished,austria-wind,ENTSO-E A75 generation; waste unpublished.
 Austria Solar,AUT,solar,live-tso,entsoe,unpublished,austria-solar,ENTSO-E A75 generation; waste unpublished.
-Russia (Murmansk),RUS,wind,not-collecting,statics,legacy-unspecified,russia-murmansk-wind,T2 annual waste anchor. Not hourly TSO collection.
+Russia (Murmansk),RUS,wind,no-public-series,tso-grid-markers,unpublished,russia-murmansk-wind,Grid present; no public ops series wired.
 TVA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tva-wind,EIA-930 generation; BA publishes no curtailment rate.
 TVA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tva-solar,EIA-930 generation; BA publishes no curtailment rate.
 Guatemala,GTM,solar,live-tso,guatemala,unpublished,guatemala,TSO generation collected; waste unpublished.
 El Salvador,SLV,solar,live-tso,el-salvador,unpublished,el-salvador,TSO generation collected; waste unpublished.
 Nicaragua,NIC,solar,live-tso,nicaragua,unpublished,nicaragua,TSO generation collected; waste unpublished.
-Costa Rica,CRI,hydro,not-collecting,statics,unpublished,costa-rica,ICE/CENCE EnergiaHorariaFuentePlanta answers 403 to a datacentre IP. The served 0.3 TWh/yr is an IRENA-derived modelled static; ICE publishes no waste series we have seen. Retry from a home IP.
-Panama,PAN,solar,not-collecting,statics,unpublished,panama,Country/T3 stub — Ember/IRENA is not TSO collection.
+Costa Rica,CRI,hydro,not-collecting,tso-grid-markers,unpublished,costa-rica,ICE/CENCE EnergiaHorariaFuentePlanta answers 403 to a datacentre IP. ICE publishes no waste series we have seen. Retry from a home IP.
+Panama,PAN,solar,no-public-series,tso-grid-markers,unpublished,panama,Grid present; no public ops series wired.
 Central America (SIEPAC),GTM,solar,no-public-series,tso-grid-markers,unpublished,guatemala-siepac,Grid present; no public ops series wired.
-Cuba,CUB,mixed,not-collecting,statics,unpublished,cuba,Country/T3 stub — Ember/IRENA is not TSO collection.
+Cuba,CUB,mixed,no-public-series,tso-grid-markers,unpublished,cuba,Grid present; no public ops series wired.
 Dominican Republic,DOM,mixed,live-tso,dominicanRepublic,unpublished,dominican-republic,TSO generation collected; waste unpublished.
 Dominican Republic Wind,DOM,wind,live-tso,dominicanRepublic,unpublished,dominican-republic-wind,TSO generation collected; waste unpublished.
-Jamaica,JAM,solar,not-collecting,statics,unpublished,jamaica,Country/T3 stub — Ember/IRENA is not TSO collection.
+Jamaica,JAM,solar,no-public-series,tso-grid-markers,unpublished,jamaica,Grid present; no public ops series wired.
 Barbados,BRB,solar,no-public-series,tso-grid-markers,unpublished,barbados,Grid present; no public ops series wired.
 Bolivia,BOL,solar,live-tso,bolivia,unpublished,bolivia,TSO generation collected; waste unpublished.
-Ecuador,ECU,hydro,not-collecting,statics,unpublished,ecuador,Country/T3 stub — Ember/IRENA is not TSO collection.
+Ecuador,ECU,hydro,no-public-series,tso-grid-markers,unpublished,ecuador,Grid present; no public ops series wired.
 French Guiana,GUF,mixed,live-tso,edf-sei,unpublished,french-guiana,TSO generation collected; waste unpublished.
 Algeria,DZA,solar,no-public-series,tso-grid-markers,unpublished,algeria,Grid present; no public ops series wired.
 Angola,AGO,solar,no-public-series,tso-grid-markers,unpublished,angola,Grid present; no public ops series wired.
@@ -469,26 +469,26 @@ Benin,BEN,solar,no-public-series,tso-grid-markers,unpublished,benin,Grid present
 Botswana,BWA,solar,no-public-series,tso-grid-markers,unpublished,botswana,Grid present; no public ops series wired.
 Burkina Faso,BFA,solar,no-public-series,tso-grid-markers,unpublished,burkina-faso,Grid present; no public ops series wired.
 Cabo Verde,CPV,solar,no-public-series,tso-grid-markers,unpublished,cabo-verde,Grid present; no public ops series wired.
-Cameroon,CMR,hydro,not-collecting,statics,unpublished,cameroon,Country/T3 stub — Ember/IRENA is not TSO collection.
-DR Congo,COD,hydro,not-collecting,statics,unpublished,congo-drc,Country/T3 stub — Ember/IRENA is not TSO collection.
+Cameroon,CMR,hydro,no-public-series,tso-grid-markers,unpublished,cameroon,Grid present; no public ops series wired.
+DR Congo,COD,hydro,no-public-series,tso-grid-markers,unpublished,congo-drc,Grid present; no public ops series wired.
 Cote d'Ivoire,CIV,solar,no-public-series,tso-grid-markers,unpublished,cote-divoire,Grid present; no public ops series wired.
 Eswatini,SWZ,solar,no-public-series,tso-grid-markers,unpublished,eswatini,Grid present; no public ops series wired.
-Gabon,GAB,hydro,not-collecting,statics,unpublished,gabon,Country/T3 stub — Ember/IRENA is not TSO collection.
+Gabon,GAB,hydro,no-public-series,tso-grid-markers,unpublished,gabon,Grid present; no public ops series wired.
 Ghana,GHA,solar,no-public-series,tso-grid-markers,unpublished,ghana,Grid present; no public ops series wired.
-Madagascar,MDG,hydro,not-collecting,statics,unpublished,madagascar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Malawi,MWI,hydro,not-collecting,statics,unpublished,malawi,Country/T3 stub — Ember/IRENA is not TSO collection.
+Madagascar,MDG,hydro,no-public-series,tso-grid-markers,unpublished,madagascar,Grid present; no public ops series wired.
+Malawi,MWI,hydro,no-public-series,tso-grid-markers,unpublished,malawi,Grid present; no public ops series wired.
 Mauritania,MRT,wind,no-public-series,tso-grid-markers,unpublished,mauritania,Grid present; no public ops series wired.
 Mauritius,MUS,solar,no-public-series,tso-grid-markers,unpublished,mauritius,Grid present; no public ops series wired.
-Mozambique,MOZ,hydro,not-collecting,statics,unpublished,mozambique,Country/T3 stub — Ember/IRENA is not TSO collection.
+Mozambique,MOZ,hydro,no-public-series,tso-grid-markers,unpublished,mozambique,Grid present; no public ops series wired.
 Nigeria,NGA,solar,no-public-series,tso-grid-markers,unpublished,nigeria,Grid present; no public ops series wired.
-Rwanda,RWA,mixed,not-collecting,statics,unpublished,rwanda,Country/T3 stub — Ember/IRENA is not TSO collection.
+Rwanda,RWA,mixed,no-public-series,tso-grid-markers,unpublished,rwanda,Grid present; no public ops series wired.
 Senegal,SEN,solar,no-public-series,tso-grid-markers,unpublished,senegal,Grid present; no public ops series wired.
-Tanzania,TZA,hydro,not-collecting,statics,unpublished,tanzania,Country/T3 stub — Ember/IRENA is not TSO collection.
+Tanzania,TZA,hydro,no-public-series,tso-grid-markers,unpublished,tanzania,Grid present; no public ops series wired.
 Togo,TGO,solar,no-public-series,tso-grid-markers,unpublished,togo,Grid present; no public ops series wired.
 Tunisia,TUN,solar,no-public-series,tso-grid-markers,unpublished,tunisia,Grid present; no public ops series wired.
-Uganda,UGA,hydro,not-collecting,statics,unpublished,uganda,Country/T3 stub — Ember/IRENA is not TSO collection.
+Uganda,UGA,hydro,no-public-series,tso-grid-markers,unpublished,uganda,Grid present; no public ops series wired.
 Zambia,ZMB,hydro,no-public-series,tso-grid-markers,unpublished,zambia,Grid present; no public ops series wired.
-Zimbabwe,ZWE,hydro,not-collecting,statics,legacy-unspecified,zimbabwe,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
+Zimbabwe,ZWE,hydro,not-collecting,statics,legacy-unspecified,zimbabwe,A named report has the volume; it is typed in. No feed.
 Western Downs Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-wdgph1-solar,Existing live waste or Path-B generation×rate.
 Stockyard Hill Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-stockyd1-wind,Existing live waste or Path-B generation×rate.
 Coopers Gap Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-coopgwf1-wind,Existing live waste or Path-B generation×rate.
@@ -667,17 +667,17 @@ Argentina Solar,ARG,solar,not-collecting,tso-grid-markers,unpublished,argentina-
 Russia Solar,RUS,solar,not-collecting,tso-grid-markers,unpublished,russia-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 DR Congo Solar,COD,solar,not-collecting,tso-grid-markers,unpublished,congo-drc-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Kazakhstan Solar,KAZ,solar,not-collecting,tso-grid-markers,unpublished,kazakhstan-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
-Uruguay Hydro,URY,hydro,not-collecting,statics,legacy-unspecified,uruguay-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-Argentina Hydro,ARG,hydro,not-collecting,statics,legacy-unspecified,argentina-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."
-KPX,KOR,"wind,solar",not-collecting,southKorea,unpublished,south-korea-wind;south-korea-solar,PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists.
+Uruguay Hydro,URY,hydro,not-collecting,statics,legacy-unspecified,uruguay-hydro,A named report has the volume; it is typed in. No feed.
+Argentina Hydro,ARG,hydro,not-collecting,statics,legacy-unspecified,argentina-hydro,A named report has the volume; it is typed in. No feed.
+KPX,KOR,"wind,solar",not-collecting,published-volumes,legacy-unspecified,south-korea-wind;south-korea-solar;jeju,KPX counts the cuts; they become public when the National Assembly asks. Its hourly solar output (PvAmountByLocHr) needs a key tied to a Korean identity.
 OC SENI,DOM,mixed,live-tso,dominicanRepublic,unpublished,dominican-republic;dominican-republic-wind,"GetGeneracionReprogramadaJSon has the hourly output of the whole system. The wind and solar output that is lost is only in OC's monthly reports, so the served volume is typed in from the press."
-Noga / IEC,ISR,solar,not-collecting,israel,unpublished,israel,noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists.
+Noga / IEC,ISR,solar,not-collecting,israel,unpublished,israel,noga-iso.co.il 403 from this IP. Waste unpublished since October 2026.
 NEPCO,JOR,"solar,wind",not-collecting,jordan,unpublished,jordan,No hourly dashboard. PDF commentary is not a TSO series.
-Taipower,TWN,mixed,not-collecting,taiwan,unpublished,taiwan,genary.txt geo-blocked from this IP. Relay from in-region IP required.
+Taipower,TWN,mixed,not-collecting,tso-grid-markers,unpublished,taiwan,genary.txt geo-blocked from this IP. Relay from in-region IP required.
 EMA / SP PowerGrid,SGP,solar,not-collecting,,unpublished,singapore,EMA TES / wholesale half-hourly not a public JSON from this IP.
 IEMOP / NGCP,PHL,"solar,wind",live-tso,philippines,unpublished,philippines-solar;philippines-wind,WESM RTD SCHED_MW ZIP is public. No available-capacity column. Waste unpublished.
-EVN / NSMO / NLDC,VNM,solar,not-collecting,vietnam,unpublished,vietnam,nldc.evn.vn timed out from this IP. 4 TWh literature kept until a PDF relay writes CSV. 365 GWh 2020 is not T2.
-NTDC / NPCC,PAK,"wind,solar",not-collecting,pakistan,unpublished,pakistan-wind;pakistan-solar,NEPRA NPMV 1.34 TWh is published missed volume — keep until NTDC series exists.
+EVN / NSMO / NLDC,VNM,solar,not-collecting,vietnam,unpublished,vietnam,nldc.evn.vn timed out from this IP. Waste unpublished since October 2026. 365 GWh 2020 is not T2.
+NTDC / NPCC,PAK,"wind,solar",not-collecting,published-volumes,legacy-unspecified,pakistan-wind,The regulator (NEPRA) publishes the wind farms' missed volume by quarter. No figure for solar.
 PGCB / BPDB,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped.
 PREPA / LUMA / Genera,PRI,"wind,solar",relay-tso,puerto-rico,unpublished,puerto-rico-wind;puerto-rico-solar,operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted.
 Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists.
@@ -688,17 +688,17 @@ SGCC East,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-reada
 SGCC Northeast,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.
 CSG,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.
 Mengxi,CHN,"wind,solar",no-public-series,,unpublished,,No machine-readable dispatch.
-SEC,SAU,solar,no-public-series,saudiSolar,unpublished,saudi-solar,"Structural dark. 5.2% June audit figure is irradiance, not curtailment. Partnership email."
-EWEC/TRANSCO,ARE,solar,no-public-series,uae,unpublished,uae,Structural dark. Partnership email.
+SEC,SAU,solar,no-public-series,tso-grid-markers,unpublished,saudi-solar,"Structural dark. 5.2% June audit figure is irradiance, not curtailment. Partnership email."
+EWEC/TRANSCO,ARE,solar,no-public-series,tso-grid-markers,unpublished,uae,Structural dark. Partnership email.
 DEWA,ARE,solar,no-public-series,,unpublished,,Structural dark.
-OETC,OMN,solar,no-public-series,oman,unpublished,oman,Structural dark.
+OETC,OMN,solar,no-public-series,tso-grid-markers,unpublished,oman,Structural dark.
 Kahramaa,QAT,solar,no-public-series,tso-grid-markers,unpublished,qatar,Structural dark.
 MEW Kuwait,KWT,solar,no-public-series,tso-grid-markers,unpublished,kuwait,Structural dark.
-EETC,EGY,"solar,wind",no-public-series,egypt,unpublished,egypt,Structural dark.
-ONEE,MAR,"solar,wind",no-public-series,morocco,unpublished,morocco,Structural dark.
+EETC,EGY,"solar,wind",no-public-series,tso-grid-markers,unpublished,egypt,Structural dark.
+ONEE,MAR,"solar,wind",no-public-series,tso-grid-markers,unpublished,morocco,Structural dark.
 STEG,TUN,"solar,wind",no-public-series,,unpublished,tunisia,Structural dark.
 GRTE/Sonelgaz,DZA,solar,no-public-series,,unpublished,,Structural dark.
-SO UPS Siberia/Far East/Kaliningrad,RUS,"hydro,wind",no-public-series,,unpublished,,Post-2022 opacity. Murmansk stays T2; European UES modelled.
+SO UPS Siberia/Far East/Kaliningrad,RUS,"hydro,wind",no-public-series,,unpublished,,Post-2022 opacity. The former figures for Murmansk and European Russia had no source and were dropped on 2026-12-25.
 Ukrenergo,UKR,"wind,solar",conflict-blocked,,unpublished,ukraine;ukraine-wind,ENTSO absent post-war. Ember is not Ukrenergo.
 SEV,FRO,"wind,hydro",not-collecting,,unpublished,,No dashboard region. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP.
 DPRK,PRK,hydro,no-public-series,,unpublished,north-korea,Dark. Roster row so every grid is honest about darkness.

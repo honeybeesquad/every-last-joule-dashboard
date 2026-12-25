@@ -29,6 +29,14 @@ describe("waste reported by the month or quarter", () => {
     expect(region.lastUpdated).toBe("2026-11-30T00:00:00.000Z");
   });
 
+  it("may be a half year's", () => {
+    // 16 May to 14 June, in a half year of 181 days.
+    const { "south-korea-solar": korea } = buildPublishedVolumes(new Date("2026-06-15T12:00:00Z"));
+    expect(korea.totalTWh).toBeCloseTo(((77.664 / 181) * 30) / 1000, 12);
+    expect(korea.sourceNote).toContain("at the rate of 2026-H1.");
+    expect(korea.lastUpdated).toBe("2026-06-30T00:00:00.000Z");
+  });
+
   it("is refused for a time of year without a volume", () => {
     expect(() => buildPublishedRegion("x", { gwh: { "2026-Q3": 1 }, note: "" }, CHRISTMAS)).toThrow("month 11");
   });

@@ -1,6 +1,6 @@
 # Validation — Egypt (`egypt`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,44 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** EGY
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** NREA/EETC assessed 2026-05-09: Egypt's grid operator (EETC) does not publish public dispatch or curtailment data. NREA (nrea.gov.eg) publishes capacity statistics only — no curtailment MWh. Benban 1,650 MW solar complex has documented transmission-constrained curtailment (World Bank 2022–2024 reports cite significant curtailment due to grid constraints), but no machine-readable source found. T1 blocked: no public dispatch API.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Until December 2026 the site showed a typical solar shape here at about 0.3 TWh/yr. It was scaled up from about 200 hours of disconnections at the Benban park in 2024, so it was dropped.
 - **Source URL:** [https://nrea.gov.eg/](https://nrea.gov.eg/)
-- **Loader:** [`egypt.json.ts`](../../src/data/egypt.json.ts)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** EETC 2024 RES curtailment ~0.2 TWh
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.3 TWh a year, 25 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
+
+The country's solar output was 6.07 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 5% of it.
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 
-- Loader source: [`egypt.json.ts`](../../src/data/egypt.json.ts)
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_egypt_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

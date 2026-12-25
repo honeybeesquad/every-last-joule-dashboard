@@ -1,6 +1,6 @@
 # Validation — UAE (`uae`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,46 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** ARE
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** DEWA/EWEC fallback
-- **Source URL:** [https://www.dewa.gov.ae/](https://www.dewa.gov.ae/)
-- **Loader:** [`uae.json.ts`](../../src/data/uae.json.ts)
+- **Source:** No curtailment series collected; grid present, waste unpublished. Until December 2026 the site showed a typical solar shape here at about 0.3 TWh/yr. It named the statistical report of EWEC, the state's power buyer. The edition for 2025 gives the solar output but no curtailment, so the figure was dropped.
+- **Source URL:** [https://ewec.ae/uploads/mediakit/0.20050600%201790682381/Statistical%20Report%202025.pdf](https://ewec.ae/uploads/mediakit/0.20050600%201790682381/Statistical%20Report%202025.pdf)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** DEWA/EWEC 2024 PV curtailment low
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.3 TWh a year, 25 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
+
+The country's solar output was 15.21 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 2% of it.
+
+The utilities DEWA and EWEC publish capacity and output each year, but no curtailment.
 
 ## Known limitations
 
-No public hourly archive. DEWA (`dewa.gov.ae`) and EWEC (Emirates Water and Electricity Company) publish annual capacity and generation figures but no hourly PV curtailment — UAE's vertically integrated single-buyer model does not produce a public dispatch-down series comparable to ENTSO-E or AEMO. The loader emits a typical solar shape (peak UTC 8, reflecting the late-morning Gulf Standard Time peak) scaled to a 0.2 TWh/yr anchor reflecting Mohammed bin Rashid Solar Park and Al Dhafra clipping during midday over-supply windows. T3-modelled, ±40% envelope; cross-listed in `docs/known-limitations.md` Item 14 as part of the Middle-East coverage-first fallback group (Jordan, Saudi solar, UAE, Oman, Israel) where private-grid data restrictions preclude live integration. Anchor revision welcome if EWEC publishes 2025 PV dispatch series.
+- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 
-- Loader source: [`uae.json.ts`](../../src/data/uae.json.ts)
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_uae_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -93,6 +93,9 @@ const bandCaveat = uncertaintyBandCaveat(region.tier, region.id);
 const unpublished = bucket === "none";
 const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
 const output = marker && markerOutput(marker, region);
+const outputFuels = new Intl.ListFormat("en-GB").format(
+  (marker?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),
+);
 
 const lat = `${Math.abs(region.lat).toFixed(2)}° ${region.lat >= 0 ? "N" : "S"}`;
 const lon = `${Math.abs(region.lon).toFixed(2)}° ${region.lon >= 0 ? "E" : "W"}`;
@@ -107,7 +110,7 @@ const facts = [
   fact("Country", escapeHtml(region.country)),
   fact("Waste modality", escapeHtml(KIND_LABEL[region.kind] ?? region.kind)),
   fact("Coordinates", `${escapeHtml(lat)}, ${escapeHtml(lon)}`),
-  ...(output ? [fact(`National ${KIND_LABEL[region.kind].toLowerCase()} output in ${output.year}`, escapeHtml(`${output.twh} TWh`))] : []),
+  ...(output ? [fact(`National ${outputFuels} output in ${output.year}`, escapeHtml(`${output.twh} TWh`))] : []),
 ].join("\n  ");
 
 const out = `---
