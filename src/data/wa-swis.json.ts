@@ -177,9 +177,13 @@ function buildWaSwisRegionData(
     peakGW: peakGW(hourly),
     lastUpdated,
     lastSuccessAt: new Date().toISOString(),
-    sourceNote: `AEMO, WEM Facility SCADA: ${fuel} output of the south-western grid (SWIS) × 8%. The share is assumed: no published figure was found for what is cut there.`,
+    sourceNote: noteFor(fuel),
     fuelShare: { [fuel]: 1 },
   };
+}
+
+function noteFor(fuel: "solar" | "wind"): string {
+  return `AEMO, WEM Facility SCADA: ${fuel} output of the south-western grid (SWIS) × 8%. The share is assumed: no published figure was found for what is cut there.`;
 }
 
 function isRegionData(value: unknown): value is RegionData {
@@ -192,16 +196,19 @@ function forceFuel(data: RegionData, fuel: "solar" | "wind"): RegionData {
   return { ...data, fuelShare: { [fuel]: 1 } };
 }
 
-function normalizeCachedWaSwis(cached: unknown): Record<string, RegionData> {
+/** The copy of an earlier build, with today's notes: until December 2026 they credited the rate to a figure of AEMO's. */
+export function normalizeCachedWaSwis(cached: unknown): Record<string, RegionData> {
   if (isRegionData(cached)) {
     const solar = cached.fuelShare?.solar ?? 0.7;
     const wind = cached.fuelShare?.wind ?? 0.3;
     return {
-      "wa-swis-solar": forceFuel(splitRegion(cached, "wa-swis-solar", solar, "Legacy WA-SWIS aggregate cache split by prior solar share"), "solar"),
-      "wa-swis-wind": forceFuel(splitRegion(cached, "wa-swis-wind", wind, "Legacy WA-SWIS aggregate cache split by prior wind share"), "wind"),
+      "wa-swis-solar": forceFuel(splitRegion(cached, "wa-swis-solar", solar, noteFor("solar")), "solar"),
+      "wa-swis-wind": forceFuel(splitRegion(cached, "wa-swis-wind", wind, noteFor("wind")), "wind"),
     };
   }
-  return cached as Record<string, RegionData>;
+  const records = cached as Record<string, RegionData>;
+  return Object.fromEntries(Object.entries(records).map(([id, record]) =>
+    [id, { ...record, sourceNote: noteFor(id === "wa-swis-solar" ? "solar" : "wind") }]));
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {

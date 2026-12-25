@@ -118,8 +118,14 @@ function formatDate(date: Date): string {
 
 type OntarioRegions = Record<"ontario-wind" | "ontario-solar", RegionData>;
 
-function splitLegacyOntarioCache(data: RegionData | OntarioRegions): OntarioRegions {
-  if ("ontario-wind" in data && "ontario-solar" in data) return data;
+/** Both rows with today's notes, also from the copy of an earlier build or from one with both fuels in a row. */
+export function splitLegacyOntarioCache(data: RegionData | OntarioRegions): OntarioRegions {
+  if ("ontario-wind" in data && "ontario-solar" in data) {
+    return {
+      "ontario-wind": { ...data["ontario-wind"], sourceNote: WIND_NOTE },
+      "ontario-solar": { ...data["ontario-solar"], sourceNote: SOLAR_NOTE },
+    };
+  }
 
   const windShare = data.fuelShare?.wind ?? 1;
   const solarShare = data.fuelShare?.solar ?? 0;

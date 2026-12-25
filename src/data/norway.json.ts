@@ -52,13 +52,15 @@ function hydroNote(spec: ZoneSpec): string {
   return `ENTSO-E hydro output of ${spec.label}, × ${Number((spec.rate * 100).toPrecision(3))}%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.`;
 }
 
-/** Records of an earlier build, with today's rate on the wind rows. */
-function withWindRate(records: Record<string, RegionData>): Record<string, RegionData> {
-  const wind = ZONES.filter((spec) => records[`${spec.id}-wind`]).map((spec) => {
-    const id = `${spec.id}-wind`;
-    return [id, atTodaysRate(records[id], { rate: WIND_RATE, sourceNote: windNote(spec) })];
-  });
-  return { ...records, ...Object.fromEntries(wind) };
+/** Records of an earlier build, with today's rate on the wind rows and today's notes. */
+function asOfToday(records: Record<string, RegionData>): Record<string, RegionData> {
+  const out = { ...records };
+  for (const spec of ZONES) {
+    const [hydro, wind] = [`${spec.id}-hydro`, `${spec.id}-wind`];
+    if (out[hydro]) out[hydro] = { ...out[hydro], sourceNote: hydroNote(spec) };
+    if (out[wind]) out[wind] = atTodaysRate(out[wind], { rate: WIND_RATE, sourceNote: windNote(spec) });
+  }
+  return out;
 }
 
 async function fetchSeries(domain: string, psrType: string) {
@@ -154,7 +156,7 @@ export async function buildNorwayData(): Promise<Record<string, RegionData>> {
   const cachePath = join(process.cwd(), "data", "snapshots", "last-good", "norway.json");
   let previous: Record<string, RegionData> = {};
   try {
-    previous = withWindRate(JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>);
+    previous = asOfToday(JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>);
   } catch { /* no previous cache */ }
 
   const out: Record<string, RegionData> = {};
@@ -267,7 +269,7 @@ export function loadNorway(): Promise<Record<string, RegionData> | RegionData> {
   return withFallback<Record<string, RegionData> | RegionData>("norway", buildNorwayData, {
     regionTier: "live" as const,
     tagLive: (r) => tagMulti(r as Record<string, RegionData>, "live"),
-    tagCached: (c) => tagMulti(withWindRate(migrateCached(c)), "cached"),
+    tagCached: (c) => tagMulti(asOfToday(migrateCached(c)), "cached"),
   });
 }
 

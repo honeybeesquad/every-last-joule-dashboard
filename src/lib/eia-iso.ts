@@ -403,13 +403,13 @@ function synthesizeSolarFromWind(
   };
 }
 
-/** The output of the same balancing authority beside a measured loss, each fuel by itself. */
+/** The output of the same balancing authority beside a measured loss, each fuel by itself. A month of zeros is a gap in the feed. */
 export function attachEiaGeneration(
   measured: { wind: RegionData; solar: RegionData },
   eia: { wind: RegionData; solar: RegionData } | null,
 ): { wind: RegionData; solar: RegionData } {
   const attach = (m: RegionData, e: RegionData | undefined): RegionData =>
-    e && Array.isArray(e.generationProfile) && typeof e.generationTotalTWh === "number"
+    e?.generationProfile && e.generationTotalTWh
       ? {
           ...m,
           generationProfile: e.generationProfile,

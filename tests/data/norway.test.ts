@@ -127,8 +127,9 @@ describe("the Norway loader", () => {
     expect(wind.totalTWh).toBeCloseTo(0.72 * 0.0012, 12);
     expect(wind.peakGW).toBeCloseTo(2 * 0.0012, 12);
     expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored", sourceStatus: "degraded" });
-    // The earlier record said T1a.
+    // The earlier record said T1a, and did not say that the rate is assumed.
     expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T3-modelled", sourceStatus: "degraded" });
+    expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .* × 8%\. The share is assumed\./);
   });
 
   it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {

@@ -41,6 +41,12 @@ describe("measuredWithOutput", () => {
     expect(warned).toEqual([]);
   });
 
+  it("takes a month without any output for a gap in the feed, not for an output of zero", async () => {
+    const gap = { ...output, solar: record("grid-solar", { generationProfile: Array(24).fill(0), generationTotalTWh: 0 }) };
+    const { solar } = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve(gap));
+    expect(solar).toEqual(count.solar);
+  });
+
   it("serves the count alone when the output is out of reach, and says so", async () => {
     const served = await measuredWithOutput("Grid", Promise.resolve(count), Promise.reject(new Error("no key")));
     expect(served).toEqual(count);

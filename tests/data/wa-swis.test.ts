@@ -2,6 +2,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { normalizeCachedWaSwis } from "../../src/data/wa-swis.json";
+import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const json = readFileSync(join(__dirname, "../fixtures/wem-scada-sample.json"), "utf8");
@@ -57,5 +59,20 @@ describe("wa-swis wem parser", () => {
     expect(windMwhTotal).toBeCloseTo(0.036, 5);
     expect(solarMwhTotal).toBeCloseTo(0.28, 5);
     expect(points.length).toBe(2);
+  });
+});
+
+describe("a stored copy of Western Australia", () => {
+  it("says that the rate is assumed, whatever the build that made it said", () => {
+    const earlier = (regionId: string): RegionData => ({
+      regionId, profile: Array(24).fill(0.1), latestProfile: null, totalTWh: 0.03, peakGW: 0.2,
+      lastUpdated: "2026-12-20T00:00:00Z", lastSuccessAt: "2026-12-20T00:00:00Z",
+      sourceNote: "AEMO WEM Facility SCADA hourly RE × 8% calibrated curtailment (WA-SWIS 2024 anchor: 0.4 TWh/yr)",
+    });
+    const { "wa-swis-wind": wind, "wa-swis-solar": solar } =
+      normalizeCachedWaSwis({ "wa-swis-solar": earlier("wa-swis-solar"), "wa-swis-wind": earlier("wa-swis-wind") });
+    expect(wind.sourceNote).toMatch(/^AEMO, WEM Facility SCADA: wind output .* × 8%\. The share is assumed/);
+    expect(solar.sourceNote).toMatch(/^AEMO, WEM Facility SCADA: solar output .* × 8%\. The share is assumed/);
+    expect({ ...wind, sourceNote: earlier("").sourceNote }).toEqual(earlier("wa-swis-wind"));
   });
 });
