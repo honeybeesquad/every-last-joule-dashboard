@@ -43,11 +43,14 @@ describe("the loader", () => {
   const XML = readFileSync(join(__dirname, "../fixtures/entsoe-germany-7d.xml"), "utf8");
   let root: string;
 
-  /** Prices of 60, and zero at noon on 20 May. `entsoe` answers a request for one of ENTSO-E's codes. */
-  const serve = (entsoe: (psrType: string) => Response) => {
-    const zip = makeZip(COUNTRIES.map((country) => ({
+  /**
+   * Prices of 60, and zero at noon on 20 May. `entsoe` answers a request for one of ENTSO-E's codes.
+   * `days` is how many days of prices a country has, from 29 April on: none means that it has no file.
+   */
+  const serve = (entsoe: (psrType: string) => Response, days: Record<string, number> = {}) => {
+    const zip = makeZip(COUNTRIES.filter((country) => days[country] !== 0).map((country) => ({
       name: `${country}.csv`,
-      data: ["Datetime (UTC),Price (EUR/MWhe)", ...Array.from({ length: 33 * 24 }, (_, i) => {
+      data: ["Datetime (UTC),Price (EUR/MWhe)", ...Array.from({ length: (days[country] ?? 33) * 24 }, (_, i) => {
         const hour = new Date(START - 2 * 24 * HOUR + i * HOUR).toISOString().slice(0, 19).replace("T", " ");
         return `${hour},${hour === "2026-05-20 12:00:00" ? 0 : 60}`;
       })].join("\n"),
@@ -58,17 +61,10 @@ describe("the loader", () => {
     });
   };
 
-  const saveEarlier = () => {
+  const saveEarlier = (records: Record<string, object>) => {
     const dir = join(root, "data", "snapshots", "last-good");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "europe-low-prices.json"), JSON.stringify({
-      "netherlands-wind": {
-        regionId: "netherlands-wind",
-        generationProfile: Array(24).fill(3),
-        generationTotalTWh: 2.16,
-        sourceNote: "No hour. Prices from Ember. Output from ENTSO-E, up to 2026-05-27.",
-      },
-    }));
+    writeFileSync(join(dir, "europe-low-prices.json"), JSON.stringify(records));
   };
 
   beforeEach(() => {
@@ -105,12 +101,40 @@ describe("the loader", () => {
   it("keeps the output of an earlier build, with its day, when one of a row's requests fails", async () => {
     // 29 September 2026: the request for wind at sea timed out while the one for wind on
     // land answered, and the row's output was that of the second alone.
-    saveEarlier();
+    saveEarlier({
+      "netherlands-wind": {
+        regionId: "netherlands-wind",
+        generationProfile: Array(24).fill(3),
+        generationTotalTWh: 2.16,
+        sourceNote: "No hour. Prices from Ember. Output from ENTSO-E, up to 2026-05-27.",
+      },
+    });
     serve((psrType) => (psrType === "B18" ? new Response("", { status: 503 }) : new Response(XML)));
     const { "netherlands-wind": dutch } = await loadEuropeLowPrices(NOW);
     expect(dutch.generationTotalTWh).toBe(2.16);
     expect(dutch.sourceNote).toMatch(/up to 2026-05-27\.$/);
     expect(dutch.totalTWh).toBeCloseTo(0.626 / 259, 12);
+  });
+
+  it.each([{ why: "too few prices", days: 20 }, { why: "no file at all", days: 0 }])(
+    "keeps one country's row of an earlier build and renews the others: $why",
+    async ({ days }) => {
+      const earlier = {
+        "hungary-solar": { regionId: "hungary-solar", totalTWh: 0.001, sourceStatus: "live", lastSuccessAt: "2026-05-20T09:00:00Z" },
+      };
+      saveEarlier(earlier);
+      serve(() => new Response(XML), { Hungary: days });
+      const { "hungary-solar": hungary, "spain-low-prices-wind": spain } = await loadEuropeLowPrices(NOW);
+      expect(hungary).toEqual({ ...earlier["hungary-solar"], sourceStatus: "degraded" });
+      expect(spain.lastUpdated).toBe("2026-05-30T23:00:00.000Z");
+    },
+  );
+
+  it("fails as a whole when a country without prices has no earlier row, or the file has none of them", async () => {
+    serve(() => new Response(XML), { Hungary: 0 });
+    await expect(loadEuropeLowPrices(NOW)).rejects.toThrow(/hungary-solar failed .*has no last-good record/);
+    serve(() => new Response(XML), Object.fromEntries(COUNTRIES.map((country) => [country, 0])));
+    await expect(loadEuropeLowPrices(NOW)).rejects.toThrow(/Ember's price file has none of/);
   });
 
   it("does without an output when there is none, and still counts the cuts", async () => {

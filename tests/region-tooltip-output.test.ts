@@ -15,10 +15,10 @@ const none: Row = { profile: FLAT(0), peakGW: 0, totalTWh: 0, wasteStatus: "unpu
 const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
 const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
 
-function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind") {
+function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind", tier = "live") {
   const regions = rows.map((_, i) => ({
     id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
-    tier: "live", source: "A source", sourceUrl: "https://example.test/",
+    tier, source: "A source", sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
   const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
@@ -75,6 +75,15 @@ describe("the figures on a region's card", () => {
     // A marker has neither a feed nor a model, so there is nothing to date.
     expect(badge({ ...none, ...noOutput, sourceStatus: "cached" })).toBeUndefined();
     expect(badge(waste)).toMatch(/^● live · /);
+  });
+
+  it("warns when the feed under a yearly figure fails", () => {
+    const badge = (row: Row) => {
+      document.body.innerHTML = "";
+      return setup([row], undefined, "wind", "anchored").querySelector("[class^=region-tooltip-freshness]")?.textContent;
+    };
+    expect(badge({ ...waste, sourceStatus: "live" })).toBe("◆ anchored · 2026");
+    expect(badge({ ...waste, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
   });
 
   it("has the country's yearly output where only that is known", () => {

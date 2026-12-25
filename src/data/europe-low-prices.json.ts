@@ -23,7 +23,7 @@
 import { pathToFileURL } from "node:url";
 import { fetchEmberPrices } from "../lib/ember-prices.js";
 import { fetchEntsoeZone, inferFromPsrType } from "../lib/entsoe.js";
-import { readLastGood } from "../lib/last-good.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { lowPriceRegion } from "../lib/negative-prices.js";
 import { withFallback } from "../lib/resilient.js";
 import { sunShare } from "../lib/typical-profiles.js";
@@ -174,7 +174,10 @@ async function fetchOutput({ id, entsoe }: LowPriceRow, earlier: Output | undefi
   }
 }
 
-/** The 30 days up to yesterday's last price. */
+/**
+ * The 30 days up to yesterday's last price. Ember lacks days now and then: a row
+ * with too few prices keeps its last good record, and the other countries are fresh.
+ */
 export async function loadEuropeLowPrices(now = new Date()): Promise<Record<string, RegionData>> {
   const endMs = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
   const lastGood = readLastGood(CACHE_NAME);
@@ -183,9 +186,13 @@ export async function loadEuropeLowPrices(now = new Date()): Promise<Record<stri
     fetchEmberPrices([...new Set(ROWS.map((row) => row.country))], endMs - 31 * DAY_MS, endMs),
     Promise.all(ROWS.map((row) => fetchOutput(row, outputOf(lastGood[row.id])))),
   ]);
-  return Object.fromEntries(
-    ROWS.map((row, i) => [row.id, buildLowPriceRow(row, prices.get(row.country)!, outputs[i], now)]),
-  );
+  return Object.fromEntries(ROWS.map((row, i) => {
+    try {
+      return [row.id, buildLowPriceRow(row, prices.get(row.country)!, outputs[i], now)];
+    } catch (err) {
+      return [row.id, keepLastGood(CACHE_NAME, row.id, lastGood, `failed (${(err as Error).message})`, now)];
+    }
+  }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

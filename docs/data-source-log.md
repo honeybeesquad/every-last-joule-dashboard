@@ -1085,7 +1085,8 @@ goes by the height of the sun, so its hours are weighted by it.
 - **Prices:** [Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip)
   of hourly day-ahead prices, taken from ENTSO-E, CC BY 4.0. It is renewed every morning at about 09:15 UTC with the prices of
   that day. Hours that are missing from it stay missing: a whole day for the Netherlands and Hungary on 19 December 2026. A
-  row still works with 660 of its 720 hours, and its note says how many it had. The prices of Germany, Luxembourg and
+  row still works with 660 of its 720 hours, and its note says how many it had. With fewer it keeps its last good copy, and
+  the other countries' rows are renewed. The prices of Germany, Luxembourg and
   Austria in it have been wrong since October 2025: they no longer equal a neighbour's in any hour, as every other coupled
   country's do in some. Belgium's prices are from [SMARD](https://www.smard.de/en), series 4996.
 - **Why zero counts too.** Spain had 537 hours at exactly zero in 2024 and 244 in 2025. APPA counts 6.10 TWh without a buyer

@@ -14,6 +14,7 @@ const spain = (hour: string, price: string) => `Spain,ESP,${hour},2026-05-01 02:
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("fetchEmberPrices", () => {
@@ -38,8 +39,16 @@ describe("fetchEmberPrices", () => {
     expect([...(await fetchEmberPrices(["Spain"], START, END)).get("Spain")!.values()]).toEqual([8]);
   });
 
-  it("stops when a country is not in the file", async () => {
-    serve({ "Spain.csv": [] });
-    await expect(fetchEmberPrices(["Spain", "Finland"], START, END)).rejects.toThrow("Ember's price file has no Finland.csv");
+  it("gives a country that is not in the file no prices, and says so", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    serve({ "Spain.csv": [spain("2026-05-01 01:00:00", "8")] });
+    const prices = await fetchEmberPrices(["Spain", "Finland"], START, END);
+    expect([prices.get("Spain")!.size, prices.get("Finland")!.size]).toEqual([1, 0]);
+    expect(warn).toHaveBeenCalledWith("Ember's price file has no Finland.csv");
+  });
+
+  it("stops when the file has none of the countries", async () => {
+    serve({ "Norway.csv": [] });
+    await expect(fetchEmberPrices(["Spain", "Finland"], START, END)).rejects.toThrow("Ember's price file has none of Spain, Finland");
   });
 });

@@ -16,7 +16,9 @@
 - **Portugal keeps its 0.5%,** which now rests on its renewables association's monthly counts.
 - **17 rows without a published figure** show their output and no waste: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and Slovenia, and wind in Hungary, North Macedonia and Serbia. 264 rows now have no waste figure.
 - **T1c is empty.** Switzerland was its only row, with a Czech rate that had no source either.
-- **An empty answer cannot wipe a row.** ENTSO-E sometimes answers that it has no data. The 17 rows then keep the output of an earlier build.
+- **A gap in one feed stays one row's problem.** When ENTSO-E answers that it has no data, the 17 rows keep the output of an earlier build. When Ember lacks days for a country, that country's low-price row stays as it was and the others are renewed.
+- **The card of a T2 row says when its feed has failed.** Until now it only gave the year. 27 of the 31 rows have a live feed under their published figure.
+- **The dataset's scripts use the same bands as the site.** `scripts/lib/region_bands.py` reads the rows that have a band of their own from `src/lib/uncertainty.ts`.
 - **An old copy cannot bring an old rate back.** The `entsoe` and `norway` loaders convert a cached copy to today's rate when they read it. The low-price rows have new file names.
 - **Spain's check was wrong, its rows were right.** This file, the source log and two pages set the operator's 18.6 TWh, with hydro, against 19.7 from the trade body APPA. The two do not count the same things. For wind and solar panels the operator has 12.52 TWh and APPA 12.50.
 - **Reference figures without a document** are gone from `scripts/validation/external-anchors.json`: Belgium, Bulgaria, Czechia, Finland, Hungary, Portugal, Romania, Switzerland and Sweden's SE3.
