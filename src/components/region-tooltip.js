@@ -1,6 +1,6 @@
 import { regionGWAtHour, generationGWAtHour } from "../lib/calc.js";
 import { showsWastePillar, wasteStatusOf } from "../lib/waste-status.js";
-import { vintageYear } from "../lib/freshness.js";
+import { UNKNOWN_TIME, vintageYear } from "../lib/freshness.js";
 import { getFuelColor, dominantFuel, fuelName, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
 import { dockCard, hides, placeCard } from "../lib/card-position.js";
@@ -371,10 +371,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       : data.sourceStatus === "cached"
         ? "cached"
         : "live";
-    const age = formatAge(data.lastSuccessAt ?? data.lastUpdated);
+    const newest = data.lastSuccessAt ?? data.lastUpdated;
     const klass = `region-tooltip-freshness-${status}`;
     const icon = status === "live" ? "●" : "⚠";
-    const label = status === "live" ? `live · ${age}` : `${status} · ${age}`;
+    // A record that no fetch ever filled has no age to state.
+    const label = newest === UNKNOWN_TIME ? status : `${status} · ${formatAge(newest)}`;
     const titleAttr = `sourceStatus=${status}; lastSuccessAt=${data.lastSuccessAt ?? "?"}; lastUpdated=${data.lastUpdated ?? "?"}`;
     return `<span class="${klass}" title="${text(titleAttr)}">${icon} ${text(label)}</span>`;
   }
