@@ -410,11 +410,10 @@ const regionData = {
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
   ...feeds.ontario,
-  ...feeds.alberta,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
-  ...feeds.southAfrica,
+  ...feeds.eskom,
   "new-zealand-wind":  feeds.newZealand.wind,
   "new-zealand-solar": feeds.newZealand.solar,
   "new-zealand-geo":   feeds.newZealand.geo,
@@ -442,12 +441,11 @@ const regionData = {
   vietnam: feeds.vietnam,
   thailand: feeds.thailand,
   "india-rajasthan": feeds.indiaRajasthan,
-  cyprus: feeds.cyprus,
+  cyprus: feeds.cyprusCurtailment,
   ethiopia: feeds.ethiopia,
   kazakhstan: feeds.kazakhstan,
   honduras: feeds.honduras,
   jeju: feeds.jeju,
-  kenya: feeds.kenya,
   egypt: feeds.egypt,
   morocco: feeds.morocco,
   namibia: feeds.namibia,
@@ -561,14 +559,15 @@ const regionData = {
   "guangxi-wind":  feeds.guangxi.wind,
   "guangxi-solar": feeds.guangxi.solar,
   ...feeds.statics,
+  ...feeds.publishedVolumes,
   // Philippines: IEMOP RTD SCHED_MW. Supersedes the statics entry (removed 2026-04-30).
   ...feeds.philippines,
   // OC SENI total generation; supersedes IRENA invented waste in statics.
-  ...feeds.dominican,
+  ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
   // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
-  ...feeds.spainIslands,
+  ...feeds.spanishIslands,
   "india-grid-india": feeds.indiaGridIndia,
 };
 

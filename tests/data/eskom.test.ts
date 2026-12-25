@@ -8,7 +8,7 @@ import {
   buildEskomCsvCandidates,
   resolveEskomCsv,
   scrapeEskomCsvUrl,
-} from "../../src/data/south-africa.json";
+} from "../../src/data/eskom.json";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = readFileSync(join(__dirname, "../fixtures/south-africa-sample.html"), "utf8");
@@ -248,6 +248,12 @@ describe("parseEskomTotalHourlyGeneration", () => {
     const result = parseEskomTotalHourlyGeneration(ALL_ZERO_CSV);
     expect(result.windPoints).toHaveLength(0);
     expect(result.solarPoints).toHaveLength(0);
+  });
+
+  it("counts 18.7% of the output as lost: 2,580 GWh over nine twelfths of 18,405 GWh", () => {
+    const { windPoints, solarPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
+    expect(windPoints[0].mw).toBeCloseTo(120 * 0.1869, 1);
+    expect(solarPoints[1].mw).toBeCloseTo(5 * 0.1869, 2);
   });
 
   it("emits points for rows with non-zero generation", () => {

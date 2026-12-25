@@ -1,6 +1,6 @@
 # Validation — South Africa Wind (`south-africa-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,40 +8,60 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** ZAF
 - **Tier:** live
 - **Kind:** wind
-- **Source:** Eskom Data Portal total hourly renewable generation (Wind column × 12% curtailment)
+- **Source:** Eskom Data Portal, hourly wind output × 18.7%: the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036)
 - **Source URL:** [https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** [`eskom.json.ts`](../../src/data/eskom.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Output:** Eskom's hourly wind output for the last 30 days.
+- **Rate:** 18.7%. The grid company (NTCSA) counted 2,580 GWh of "excess energy" from January to September 2026, renewable energy that the system could not absorb ([Medium-Term System Adequacy Outlook 2027-2036](https://www.ntcsa.co.za/wp-content/uploads/2026/10/Medium-Term-System-Adequacy-Outlook-2027-2036.pdf), pp. 18 and 66). That is divided by nine twelfths of the 18,405 GWh of wind and solar output in Eskom's year to March 2026 ([performance report](https://www.eskom.co.za/wp-content/uploads/2026/09/Eskom-performance-report-2026.pdf), p. 8).
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "South Africa"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** NTCSA: 2.58 TWh from January to September 2026 and 0.31 TWh in 2024, wind and solar together
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | The company counts energy that the system could not absorb |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volume is energy, in GWh |
+| 3 | Instruction percentage without a generation denominator | no | The rate is GWh lost over GWh of output, both from Eskom's group |
+| 4 | Blank or dash treated as zero | no | The file is filled with zeros up to the end of the month. An hour without any wind or solar output is left out |
+| 5 | Modelled fallback labelled as verified measurement | no | If the file cannot be read, the last good copy is served as cached or degraded; there is no modelled fallback |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-_No backfill and no wind-only TSO anchor. Region relies on Eskom hourly wind generation and the aggregate 12% renewable-curtailment calibration._
+The record of what this site served has about 13.4 TWh of wind and solar output from January to September 2026, which would make the rate 19%.
+
+Until 2026-12-25 the rate was 12%. It cited 4,363 GWh of curtailment in 2024 from the outlook of October 2025, which does not contain that figure. The company [counted 307 GWh](https://www.ntcsa.co.za/wp-content/uploads/2025/10/Medium-Term-System-Adequacy-Outlook-2026-2030.pdf) for that year (p. 41).
 
 ## Known limitations
 
-The Eskom CSV provides hourly renewable generation, not a direct curtailed-energy time series. The wind child isolates the Wind column before applying the 12% aggregate curtailment rate, which improves fuel coherence but does not remove the annual-rate assumption.
+- The company gives one volume for all plants, so wind and solar get the same rate.
+- The rate is the same in every hour. The outlook expects the excess in daylight hours, when solar output is highest (p. 50), so the row has too much at night and too little around noon.
+- The volume is growing fast: 307 GWh in all of 2024, 403 GWh from January to September 2025, and 2,580 in the same months of 2026. The rate needs a new look with every outlook, once a year in October.
+- Eskom's file sometimes disappears for hours. It answered 404 from the afternoon of 24 December 2026 (UTC) into the next day. The site then serves the last good copy.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`eskom.json.ts`](../../src/data/eskom.json.ts)
 - Backfill archive: `data/historical/backfill/*_south-africa-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

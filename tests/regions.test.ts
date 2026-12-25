@@ -137,7 +137,9 @@ describe("regions", () => {
     // 2026-12-24: Brazil hydro added on ONS usable spill: ten river-basin
     // regions and Brazil's half of Itaipu. 547 + 11 = 558.
     // 2026-12-25: Germany's distribution grids, wind and solar. 558 + 2 = 560.
-    expect(REGIONS.length).toBe(560);
+    // The same day: ontario-hydro, kenya-wind and italy-hydro, on published
+    // volumes. 560 + 3 = 563.
+    expect(REGIONS.length).toBe(563);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -224,10 +226,12 @@ describe("regions", () => {
     // of it is cut. T1a: 172→170; total live: 201→199.
     // 2026-12-25: Germany's distribution grids, wind and solar: SMARD output
     // times the regulator's share. T1b: 28→30; total live: 199→201.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
+    // The same day: alberta-wind and alberta-solar live → estimated (quarterly
+    // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(169);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(201);
+    expect(liveTotal).toBe(200);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -267,10 +271,12 @@ describe("regions", () => {
     // of it is cut. T1a: 172→170; total live: 201→199.
     // 2026-12-25: Germany's distribution grids, wind and solar: SMARD output
     // times the regulator's share. T1b: 28→30; total live: 199→201.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(170);
+    // The same day: alberta-wind and alberta-solar live → estimated (quarterly
+    // volumes), cyprus estimated → live (daily cuts). T1a: 170→169; total live: 201→200.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(169);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(30);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(1);
-    expect(liveTotal).toBe(201);
+    expect(liveTotal).toBe(200);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -376,7 +382,9 @@ describe("regions", () => {
     // 2026-12-24: paraguay estimated → live-domestic-anchored (half of Itaipu's
     // ONS usable spill). 334 − 1 = 333.
     // The same day: GB solar live → estimated, waste unpublished. 333 + 2 = 335.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(335);
+    // 2026-12-25: ontario-hydro, kenya-wind and italy-hydro added, Alberta's two rows
+    // live → estimated, cyprus estimated → live. 335 + 3 + 2 − 1 = 339.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(339);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {
@@ -576,8 +584,8 @@ describe("regions", () => {
     for (const id of ["kenya", "egypt", "morocco", "namibia"]) {
       expect(REGIONS.find(r => r.id === id)).toBeDefined();
     }
-    // Kenya is geothermal-as-hydro with overnight-vented curtailment.
-    expect(REGIONS.find(r => r.id === "kenya")?.kind).toBe("hydro");
+    // Geothermal steam vented at night. It was filed under hydro until 2026-12-25.
+    expect(REGIONS.find(r => r.id === "kenya")?.kind).toBe("geo");
   });
 
   it("includes the v1o US ISO expansion", () => {

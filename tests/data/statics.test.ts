@@ -72,7 +72,9 @@ describe("static regions", () => {
     // 2026-12-24: 27 anchors at a quarter or more of national generation, with
     // no curtailment figure cited, and colombia-solar (a share of the spill the
     // Colombia loader serves) moved to tso-grid-markers. 106 − 28 = 78.
-    expect(Object.keys(data).length).toBe(78);
+    // 2026-12-25: zambia moved to tso-grid-markers, kenya-wind and italy-hydro
+    // added on published volumes. 78 − 1 + 2 = 79.
+    expect(Object.keys(data).length).toBe(79);
   });
 
   it("keeps the 65 non-canonical bulk-coverage candidates out of dashboard output", () => {
@@ -121,7 +123,8 @@ describe("static regions", () => {
     // 2026-11-18: el-salvador moved to the UT loader. 112 − 1 = 111.
     // 2026-11-18: bolivia moved to the CNDC loader. 111 − 1 = 110.
     // 2026-12-24: 28 anchors moved to tso-grid-markers. 110 − 28 = 82.
-    expect(Object.keys(researchData).length).toBe(82);
+    // 2026-12-25: zambia followed, kenya-wind and italy-hydro added. 82 − 1 + 2 = 83.
+    expect(Object.keys(researchData).length).toBe(83);
     expect(Object.keys(researchData).filter((id) => !canonicalIds.has(id)).length).toBe(4);
   });
 
@@ -167,7 +170,7 @@ describe("static regions", () => {
       "rwanda",
       "tanzania",
       "uganda",
-      "zambia",
+      // zambia → tso-grid-markers (2026-12-25: no spill figure published)
       "zimbabwe",
       // philippines moved to standalone src/data/philippines.json.ts (2026-04-30)
       // Phase-4-A completionist Tier A (2026-05-05)

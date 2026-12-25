@@ -1,31 +1,45 @@
 /**
- * Dominican Republic — OC SENI GetGeneracionReprogramadaJSon.
+ * Dominican Republic: the wind and solar output that the grid did not take, and
+ * the whole system's output by the hour (OC SENI GetGeneracionReprogramadaJSon:
+ * PROGRAMADO / GENERACION / DESVIACION).
  *
- * Hourly PROGRAMADO / GENERACION / DESVIACION for the whole system. Not a
- * VRE fuel split and not curtailment. Generation is collected; waste unpublished.
- * The previous IRENA 0.5 / 0.3 TWh invented waste anchors are dropped.
+ * The system's coordinator (OC) counts the lost energy in its monthly reports but
+ * has no feed of it, so the volume is typed in here as the press quotes it. A
+ * window of 30 days has an even share, in the shape of a typical solar day: the
+ * cuts come when wind and solar output is highest, and most of the plants are
+ * solar.
  *
- * dominican-republic carries total SENI generation. dominican-republic-wind
- * stays a grid marker (OC does not fuel-split) with unpublished empty generation.
+ * OC splits neither figure by fuel. Both are on dominican-republic, where the
+ * lost energy is divided by capacity, and dominican-republic-wind stays a grid
+ * marker.
  */
 
 import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchJSON } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
+import { solarProfile } from "../lib/typical-profiles.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
-import { unpublishedEmptyRegion, unpublishedGenerationRegion } from "../lib/waste-status.js";
+import { unpublishedEmptyRegion, unpublishedGenerationRegion, withEstimatedWaste } from "../lib/waste-status.js";
 
-const SOLAR_ID = "dominican-republic";
+const SYSTEM_ID = "dominican-republic";
 const WIND_ID = "dominican-republic-wind";
 const AST_OFFSET_HOURS = 4;
 const DAYS = 14;
 const OC_URL =
   "https://apps.oc.org.do/wsOCWebsiteChart/Service.asmx/GetGeneracionReprogramadaJSon";
+/** January to September 2026: 319.5 GWh to May, then 58.4, 85, 60.6 and 22.5 a month (docs/data-source-log.md). */
+const LOST_GWH = 546;
+const LOST_DAYS = 273;
+const SOLAR_NOON_UTC = 16.7;
+/** Capacity in June 2026 (docs/data-source-log.md). */
+const SOLAR_MW = 1700;
+const WIND_MW = 482;
 const NOTE =
-  "OC SENI GetGeneracionReprogramadaJSon GENERACION MW (total system, not VRE). " +
-  "Waste unpublished — OC does not publish a curtailment column. Missing ≠ zero. Not T1a.";
+  "OC's monthly reports, as the press quotes them: 546 GWh of wind and solar output lost in January to September 2026. " +
+  "An estimate for the last 30 days, at that rate and in the shape of a typical solar day, divided between wind and solar by capacity. " +
+  "Generation is OC's hourly output of the whole system, not only wind and solar.";
 
 export interface OcGenerationRow {
   FECHA: string;
@@ -68,16 +82,21 @@ export function buildDominicanFromOcJson(
   if (points.length < 24) {
     throw new Error(`OC SENI returned ${points.length} hourly rows, need 24`);
   }
-  const gen = unpublishedGenerationRegion(SOLAR_ID, "mixed", points, NOTE);
+  const system = withEstimatedWaste(
+    unpublishedGenerationRegion(SYSTEM_ID, "mixed", points, NOTE),
+    solarProfile(SOLAR_NOON_UTC, ((LOST_GWH / LOST_DAYS) * 365) / 1000),
+    "anchor-implied",
+  );
   const wind = applyUncertainty(
     unpublishedEmptyRegion(
       WIND_ID,
-      "OC SENI does not fuel-split. Total generation is on dominican-republic. Waste unpublished.",
+      "OC does not split its figures by fuel. The wind output that is lost is counted in dominican-republic.",
       points.at(-1)?.utcTimestamp,
     ),
     { regionTier: "estimated", profileKind: "wind" },
   );
-  return { [SOLAR_ID]: gen, [WIND_ID]: { ...wind, sourceProvenance: "official-lead" } };
+  const fuelShare = { solar: SOLAR_MW / (SOLAR_MW + WIND_MW), wind: WIND_MW / (SOLAR_MW + WIND_MW) };
+  return { [SYSTEM_ID]: { ...system, fuelShare }, [WIND_ID]: { ...wind, sourceProvenance: "official-lead" } };
 }
 
 function mergeHourly(points: CurtailmentPoint[]): CurtailmentPoint[] {
@@ -123,14 +142,15 @@ async function run(): Promise<Record<string, RegionData>> {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<Record<string, RegionData>>("dominican", () => run(), {
+  // Not "dominican": the live site's copy of that name has no lost energy, and a failed fetch would bring it back.
+  withFallback<Record<string, RegionData>>("dominican-republic", () => run(), {
     regionTier: "estimated" as const,
     tagLive: (r) => r,
     tagCached: (c) => c as Record<string, RegionData>,
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
-      console.error("dominican loader failed", err);
+      console.error("dominican-republic loader failed", err);
       process.exit(1);
     });
 }

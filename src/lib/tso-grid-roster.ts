@@ -1,5 +1,6 @@
 import { REGIONS } from "./regions.js";
 import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
+import { PUBLISHED } from "../data/published-volumes.json.js";
 import { TSO_GRID_MARKERS } from "./tso-grid-markers.js";
 
 export type CollectStatus =
@@ -59,6 +60,17 @@ const RELAY_TSO = new Set([
 
 const EDF_SEI_IDS = new Set(["corsica", "reunion", "guadeloupe", "martinique", "french-guiana"]);
 
+/** Rows on a volume that a regulator or a plant owner reports, with the file that has it. */
+const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.keys(PUBLISHED).map((id) => [id, "published-volumes"])),
+  "hawaii-island": "statics",
+  "hawaii-maui": "statics",
+  "hawaii-oahu": "statics",
+  "italy-hydro": "statics",
+  "kenya-wind": "statics",
+  zimbabwe: "statics",
+};
+
 const LIVE_UNPUBLISHED_GEN = new Set([
   "bangladesh",
   "guatemala",
@@ -85,9 +97,10 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   "poland-solar": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
   "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   "gb-england-wales-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
+  cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
 };
 
-/** REE REData daily generation for Spain's island systems (spain-islands.json.ts). */
+/** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
 const SPAIN_ISLANDS = new Set([
   "canary-islands-wind",
   "canary-islands-solar",
@@ -110,7 +123,7 @@ const PROBE_2026_11_18: Record<string, Partial<Pick<TsoGridRosterRow, "collectSt
 /** Operators with no dashboard region, or honesty overlays. */
 const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "KPX", iso3: "KOR", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "southKorea", wasteStatus: "unpublished", regionIds: "south-korea-wind;south-korea-solar", notes: "PvAmountByLocHr parser behind DATA_GO_KR_SERVICE_KEY. Ember×rate until the key is issued. Wind stays Ember until a KPX wind series exists." },
-  { operator: "OC SENI", iso3: "DOM", fuels: "mixed", collectStatus: "live-tso", loaderKey: "dominican", wasteStatus: "unpublished", regionIds: "dominican-republic;dominican-republic-wind", notes: "GetGeneracionReprogramadaJSon GENERACION MW is total system, not VRE waste. Generation collected." },
+  { operator: "OC SENI", iso3: "DOM", fuels: "mixed", collectStatus: "live-tso", loaderKey: "dominicanRepublic", wasteStatus: "unpublished", regionIds: "dominican-republic;dominican-republic-wind", notes: "GetGeneracionReprogramadaJSon has the hourly output of the whole system. The wind and solar output that is lost is only in OC's monthly reports, so the served volume is typed in from the press." },
   { operator: "Noga / IEC", iso3: "ISR", fuels: "solar", collectStatus: "not-collecting", loaderKey: "israel", wasteStatus: "unpublished", regionIds: "israel", notes: "noga-iso.co.il 403 from this IP. PUA literature waste kept until a Noga series exists." },
   { operator: "NEPCO", iso3: "JOR", fuels: "solar,wind", collectStatus: "not-collecting", loaderKey: "jordan", wasteStatus: "unpublished", regionIds: "jordan", notes: "No hourly dashboard. PDF commentary is not a TSO series." },
   { operator: "Taipower", iso3: "TWN", fuels: "mixed", collectStatus: "not-collecting", loaderKey: "taiwan", wasteStatus: "unpublished", regionIds: "taiwan", notes: "genary.txt geo-blocked from this IP. Relay from in-region IP required." },
@@ -167,13 +180,13 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spainIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only — no hourly series, so the 24-hour shape is not measured. Waste unpublished and no mainland rate applied. Measured island curtailment may sit in ESIOS behind a token; the indicator list answers 403 without one, so that is unchecked." };
+    return { collectStatus: "live-tso", loaderKey: "spanishIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
     const loaderKey = id.startsWith("philippines")
       ? "philippines"
       : id.startsWith("dominican")
-        ? "dominican"
+        ? "dominicanRepublic"
         : id.startsWith("quebec")
           ? "quebec"
           : id.startsWith("gb-")
@@ -192,6 +205,10 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };
+  }
+  const reportedIn = REPORTED_VOLUMES[id];
+  if (reportedIn) {
+    return { collectStatus: "not-collecting", loaderKey: reportedIn, wasteStatus: "legacy-unspecified", notes: "The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed." };
   }
   if (tier === "anchored") {
     return { collectStatus: "not-collecting", loaderKey: "statics", wasteStatus: "legacy-unspecified", notes: "T2 annual waste anchor. Not hourly TSO collection." };

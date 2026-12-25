@@ -130,14 +130,6 @@
       "retrieved_by": "gemini",
       "notes": "Constraint actions section; ~11 TWh total 2024."
     },
-    "aeso-2024-csd": {
-      "title": "AESO Current Supply Demand — 2024",
-      "publisher": "AESO (Alberta Electric System Operator)",
-      "publication_date": "2024-12-31",
-      "source_url": "https://www.aeso.ca/market/market-and-system-reporting/current-supply-demand-report-and-historical-data/",
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "ree-2024-annual": {
       "title": "REE Informe del Sistema Eléctrico 2024",
       "publisher": "REE (Red Eléctrica de España)",
@@ -315,17 +307,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "tsoc-2024-annual": {
-      "title": "TSOC Annual Report 2024",
-      "publisher": "TSOC",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "eetc-2024-annual": {
       "title": "EETC Annual Report 2024",
       "publisher": "EETC",
@@ -359,17 +340,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini",
       "notes": "v0.5 backfill reconstructs Greece 2024 curtailment at 0.802 TWh, +129% vs this anchor's 0.350 TWh. Diagnosis: aggregate rate 3.6% grounded against HAEE 860 GWh (2023-era); Ember-2024 VRE denominator may underrepresent 2024 growth. Documented in docs/methodology/validation-discrepancies.md (Greece row); flagged as v1 candidate for Ember denominator refresh."
-    },
-    "hawaiian-2024-annual": {
-      "title": "Hawaiian Annual Report 2024",
-      "publisher": "Hawaiian",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
     },
     "narrow-2024-annual": {
       "title": "Narrow Annual Report 2024",
@@ -634,17 +604,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "eskom-2024-annual": {
-      "title": "ESKOM Annual Report 2024",
-      "publisher": "ESKOM",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "spp-2024-annual": {
       "title": "SPP Annual Report 2024",
       "publisher": "SPP",
@@ -721,6 +680,68 @@
       },
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
+    },
+    "cyprusgrid-2024-curtailment": {
+      "title": "Cyprus curtails as much renewable electricity in first half of 2025 as whole last year",
+      "publisher": "Balkan Green Energy News, citing CyprusGrid",
+      "publication_date": "2025-07-09",
+      "source_url": "https://balkangreenenergynews.com/cyprus-curtails-as-much-renewable-electricity-in-first-half-of-2025-as-whole-last-year/",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "About 167 GWh of renewable output in all of 2024."
+    },
+    "cyprus-mail-2025-curtailment": {
+      "title": "Why Cyprus wastes nearly half its solar energy and what battery storage could fix",
+      "publisher": "Cyprus Mail, guest column",
+      "publication_date": "2026-03-19",
+      "source_url": "https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "306 GWh of distributed solar output in 2025, an industry estimate based on published sources."
+    },
+    "msa-ab-wholesale-market-2025": {
+      "title": "Wholesale Market Report, the four quarters of 2025",
+      "publisher": "Market Surveillance Administrator (Alberta)",
+      "publication_date": null,
+      "source_url": "https://www.albertamsa.ca/assets/Documents/Wholesale-Market-Report-Q4-2025.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Constrained intermittent generation: 161, 310, 269 and 729 GWh of wind and solar."
+    },
+    "opg-eb-2025-0297": {
+      "title": "Rate case EB-2025-0297, Exhibits E1-2-1 and L-E1-ED-011",
+      "publisher": "Ontario Power Generation",
+      "publication_date": null,
+      "source_url": "https://www.rds.oeb.ca/CMWebDrawer/Record/939521/File/document",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Water spilled because of surplus baseload generation, regulated hydro stations only. The charts label GWh as MWh."
+    },
+    "arera-301-2026": {
+      "title": "Report 301/2026/I/efr",
+      "publisher": "ARERA (Autorità di Regolazione per Energia Reti e Ambiente)",
+      "publication_date": null,
+      "source_url": "https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 18: run-of-river output turned down by Terna, 33 GWh in 2024 and 52 in 2025."
+    },
+    "heco-curtailment-workbook": {
+      "title": "Historical curtailment workbook",
+      "publisher": "Hawaiian Electric",
+      "publication_date": null,
+      "source_url": "https://www.hawaiianelectric.com/documents/about_us/key_performance_metrics/historical/historical_03_curtailment.xlsx",
+      "retrieved_at": "2026-05-09",
+      "notes": "Read on 2026-05-09."
+    },
+    "ntcsa-mtsao-2026": {
+      "title": "Medium-Term System Adequacy Outlook 2026-2030",
+      "publisher": "National Transmission Company South Africa (NTCSA)",
+      "publication_date": null,
+      "source_url": "https://www.ntcsa.co.za/wp-content/uploads/2025/10/Medium-Term-System-Adequacy-Outlook-2026-2030.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 41: 307 GWh of excess energy in 2024."
     }
   },
   "_schema_version": 2,
@@ -799,20 +820,25 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "alberta": {
-    "tso_annual_latest": "AESO 2024 wind curtailment ~0.4 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.4,
-        "unit": "TWh",
-        "provenance_id": "aeso-2024-csd",
-        "method": "inferred"
+  "alberta-solar": {
+    "tso_annual_latest": "Market Surveillance Administrator, October 2025 to September 2026: 0.06 TWh of solar",
+    "other_anchor": "Wind and solar together in the calendar year 2025: 1.47 TWh.",
+    "other_anchors": [
+      {
+        "label": "Wind and solar together in the calendar year 2025: 1.47 TWh.",
+        "provenance_id": "msa-ab-wholesale-market-2025"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "alberta-wind": {
+    "tso_annual_latest": "Market Surveillance Administrator, October 2025 to September 2026: 2.11 TWh of wind",
+    "other_anchor": "Wind and solar together in the calendar year 2025: 1.47 TWh.",
+    "other_anchors": [
+      {
+        "label": "Wind and solar together in the calendar year 2025: 1.47 TWh.",
+        "provenance_id": "msa-ab-wholesale-market-2025"
+      }
+    ]
   },
   "argentina": {
     "tso_annual_latest": "CAMMESA 2024 wind+solar curtailment ~0.3 TWh",
@@ -877,6 +903,15 @@
   },
   "brazil-xingu-hydro": {
     "tso_annual_latest": "ONS, 2025: 4.69 TWh of usable spill"
+  },
+  "canary-islands-solar": {
+    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+  },
+  "canary-islands-wind": {
+    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+  },
+  "dominican-republic": {
+    "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"
   },
   "nt-pilbara": {
     "tso_annual_latest": "PSM 2024 Pilbara grid curtailment ~0.1 TWh (mining-dominated demand)",
@@ -1107,18 +1142,20 @@
     }
   },
   "cyprus": {
-    "tso_annual_latest": "TSOC 2024 PV curtailment ~0.15 TWh",
+    "tso_annual_latest": "167 GWh in 2024 (CyprusGrid) and 306 GWh in 2025 (an industry estimate from published figures)",
     "tso_annual_anchors": {
       "2024": {
-        "value": 0.15,
+        "value": 0.167,
         "unit": "TWh",
-        "provenance_id": "tsoc-2024-annual",
-        "method": "inferred"
+        "provenance_id": "cyprusgrid-2024-curtailment",
+        "method": "reported"
+      },
+      "2025": {
+        "value": 0.306,
+        "unit": "TWh",
+        "provenance_id": "cyprus-mail-2025-curtailment",
+        "method": "reported"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
     }
   },
   "czech-republic": {
@@ -1431,48 +1468,36 @@
     }
   },
   "hawaii-island": {
-    "tso_annual_latest": "Hawaiian Electric 2024 Big Island curtailment ~0.1 TWh",
+    "tso_annual_latest": "Hawaiian Electric: 1.9 GWh in 2024",
     "tso_annual_anchors": {
       "2024": {
-        "value": 0.1,
+        "value": 0.0019,
         "unit": "TWh",
-        "provenance_id": "hawaiian-2024-annual",
-        "method": "inferred"
+        "provenance_id": "heco-curtailment-workbook",
+        "method": "reported"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
     }
   },
   "hawaii-maui": {
-    "tso_annual_latest": "Hawaiian Electric 2024 Maui curtailment ~0.05 TWh",
+    "tso_annual_latest": "Hawaiian Electric: 36.4 GWh in 2024",
     "tso_annual_anchors": {
       "2024": {
-        "value": 0.05,
+        "value": 0.0364,
         "unit": "TWh",
-        "provenance_id": "hawaiian-2024-annual",
-        "method": "inferred"
+        "provenance_id": "heco-curtailment-workbook",
+        "method": "reported"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
     }
   },
   "hawaii-oahu": {
-    "tso_annual_latest": "Hawaiian Electric 2024 Oahu curtailment ~0.2 TWh",
+    "tso_annual_latest": "Hawaiian Electric: 25.2 GWh in 2024",
     "tso_annual_anchors": {
       "2024": {
-        "value": 0.2,
+        "value": 0.0252,
         "unit": "TWh",
-        "provenance_id": "hawaiian-2024-annual",
-        "method": "inferred"
+        "provenance_id": "heco-curtailment-workbook",
+        "method": "reported"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
     }
   },
   "honduras": {
@@ -1761,6 +1786,23 @@
       "migrated_at": "2026-04-26"
     }
   },
+  "italy-hydro": {
+    "tso_annual_latest": "ARERA: 0.052 TWh of run-of-river output in 2025 and 0.033 TWh in 2024",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.033,
+        "unit": "TWh",
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
+      },
+      "2025": {
+        "value": 0.052,
+        "unit": "TWh",
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
+      }
+    }
+  },
   "italy-north-zone": {
     "tso_annual_latest": "MODELLED: 35% of Terna 2024 national 0.31 TWh RES curtailment anchor = ~0.108 TWh. The 35/45/20 zonal split (north/south/sardinia) is a modelling assumption based on bidding-zone congestion patterns in Terna 2023 RES Integration Report, NOT a directly-published Terna per-zone figure. Used for src/data/entsoe.json.ts rate calibration. Follow-up: hunt Terna Rapporto Adeguatezza Annuale for actual per-zone published figures and replace this modelled split if found.",
     "tso_annual_twh": {
@@ -1880,7 +1922,10 @@
     }
   },
   "kenya": {
-    "tso_annual_latest": "KenGen 2024 wind/geothermal curtailment low"
+    "tso_annual_latest": "EPRA, July 2025 to June 2026: 0.39 TWh of geothermal output not used"
+  },
+  "kenya-wind": {
+    "tso_annual_latest": "EPRA, July 2025 to June 2026: 0.012 TWh of wind output not used"
   },
   "kurdistan": {
     "tso_annual_latest": "KRG no public data; structural gap",
@@ -2129,6 +2174,23 @@
     "_anchor_meta": {
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
+    }
+  },
+  "ontario-hydro": {
+    "tso_annual_latest": "Ontario Power Generation: 0.75 TWh in 2025 and 0.35 TWh in 2024",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.35,
+        "unit": "TWh",
+        "provenance_id": "opg-eb-2025-0297",
+        "method": "reported"
+      },
+      "2025": {
+        "value": 0.751,
+        "unit": "TWh",
+        "provenance_id": "opg-eb-2025-0297",
+        "method": "reported"
+      }
     }
   },
   "pakistan": {
@@ -2380,19 +2442,29 @@
       "migrated_at": "2026-04-26"
     }
   },
-  "south-africa": {
-    "tso_annual_latest": "ESKOM 2024 RES curtailment modest; overshadowed by load-shedding mechanics",
-    "other_anchor": "ESKOM Data Portal",
-    "other_anchors": [
-      {
-        "label": "ESKOM Data Portal",
-        "provenance_id": "eskom-2024-annual"
+  "south-africa-solar": {
+    "tso_annual_latest": "NTCSA: 2.58 TWh from January to September 2026 and 0.31 TWh in 2024, wind and solar together",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.307,
+        "unit": "TWh",
+        "provenance_id": "ntcsa-mtsao-2026",
+        "method": "reported"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    },
+    "limitations": "One volume for wind and solar together."
+  },
+  "south-africa-wind": {
+    "tso_annual_latest": "NTCSA: 2.58 TWh from January to September 2026 and 0.31 TWh in 2024, wind and solar together",
+    "tso_annual_anchors": {
+      "2024": {
+        "value": 0.307,
+        "unit": "TWh",
+        "provenance_id": "ntcsa-mtsao-2026",
+        "method": "reported"
+      }
+    },
+    "limitations": "One volume for wind and solar together."
   },
   "south-korea": {
     "tso_annual_latest": "KPX 2024 RES curtailment ~0.8 TWh",
@@ -2633,5 +2705,8 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "zimbabwe": {
+    "tso_annual_latest": "Zambezi River Authority, daily table: no spill at Lake Kariba"
   }
 }

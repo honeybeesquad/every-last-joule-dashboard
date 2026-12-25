@@ -96,10 +96,11 @@ Last generated: 2026-08-20
 | Bhutan | estimated | hydro | 0 | [bhutan](./bhutan.md) |
 | Botswana | estimated | solar | 0 | [botswana](./botswana.md) |
 | Central African Republic | estimated | hydro | 0 | [central-african-republic](./central-african-republic.md) |
-| Alberta Solar | live | solar | 0 | [alberta-solar](./alberta-solar.md) |
-| Alberta Wind | live | wind | 0 | [alberta-wind](./alberta-wind.md) |
+| Alberta Solar | estimated | solar | 0 | [alberta-solar](./alberta-solar.md) |
+| Alberta Wind | estimated | wind | 0 | [alberta-wind](./alberta-wind.md) |
 | British Columbia | estimated | hydro | 0 | [british-columbia](./british-columbia.md) |
 | Manitoba | estimated | mixed | 0 | [manitoba](./manitoba.md) |
+| Ontario Hydro | estimated | hydro | 0 | [ontario-hydro](./ontario-hydro.md) |
 | Ontario Solar | live | solar | 0 | [ontario-solar](./ontario-solar.md) |
 | Ontario Wind | live | wind | 0 | [ontario-wind](./ontario-wind.md) |
 | Quebec | estimated | hydro | 0 | [quebec](./quebec.md) |
@@ -177,7 +178,7 @@ Last generated: 2026-08-20
 | Cabo Verde | estimated | solar | 0 | [cabo-verde](./cabo-verde.md) |
 | Costa Rica | estimated | hydro | 0 | [costa-rica](./costa-rica.md) |
 | Cuba | estimated | mixed | 0 | [cuba](./cuba.md) |
-| Cyprus | estimated | solar | 0 | [cyprus](./cyprus.md) |
+| Cyprus | live | solar | 0 | [cyprus](./cyprus.md) |
 | Czech Republic Solar | live | solar | 0 | [czech-republic-solar](./czech-republic-solar.md) |
 | Czech Republic Wind | live | wind | 0 | [czech-republic-wind](./czech-republic-wind.md) |
 | 50Hertz Solar | live-domestic-anchored | solar | 0 | [germany-50hertz-solar](./germany-50hertz-solar.md) |
@@ -271,6 +272,7 @@ Last generated: 2026-08-20
 | Italy Centre-North Wind | live-domestic-anchored | wind | 0 | [italy-cnord-wind](./italy-cnord-wind.md) |
 | Italy Centre-South Solar | live-domestic-anchored | solar | 0 | [italy-csud-solar](./italy-csud-solar.md) |
 | Italy Centre-South Wind | live-domestic-anchored | wind | 0 | [italy-csud-wind](./italy-csud-wind.md) |
+| Italy Hydro | estimated | hydro | 0 | [italy-hydro](./italy-hydro.md) |
 | Italy North Solar | live-domestic-anchored | solar | 0 | [italy-north-zone-solar](./italy-north-zone-solar.md) |
 | Italy North Wind | live-domestic-anchored | wind | 0 | [italy-north-zone-wind](./italy-north-zone-wind.md) |
 | Sardinia Solar | live-domestic-anchored | solar | 0 | [italy-sardinia-solar](./italy-sardinia-solar.md) |
@@ -294,7 +296,8 @@ Last generated: 2026-08-20
 | Tohoku Solar (Japan) | live | solar | 0 | [japan-tohoku-solar](./japan-tohoku-solar.md) |
 | Tohoku Wind (Japan) | live | wind | 0 | [japan-tohoku-wind](./japan-tohoku-wind.md) |
 | Kazakhstan | estimated | wind | 0 | [kazakhstan](./kazakhstan.md) |
-| Kenya | estimated | hydro | 0 | [kenya](./kenya.md) |
+| Kenya | estimated | geo | 0 | [kenya](./kenya.md) |
+| Kenya Wind | estimated | wind | 0 | [kenya-wind](./kenya-wind.md) |
 | Kyrgyzstan | estimated | hydro | 0 | [kyrgyzstan](./kyrgyzstan.md) |
 | Cambodia | estimated | solar | 0 | [cambodia](./cambodia.md) |
 | Kiribati | estimated | solar | 0 | [kiribati](./kiribati.md) |

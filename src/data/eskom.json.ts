@@ -7,7 +7,6 @@ import {
   totalTWh30d,
 } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { splitRegion } from "../lib/split-region.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { pathToFileURL } from "url";
@@ -18,24 +17,32 @@ import { pathToFileURL } from "url";
  * Source: Eskom Data Portal — Total Hourly Renewable Generation CSV.
  * Columns: Wind, PV (utility solar), CSP (concentrated solar thermal),
  * Other_RE. Each is hourly MW of generation; the split output emits wind
- * and PV+CSP children and applies a 12% calibrated curtailment rate to each
- * emitted fuel independently.
+ * and PV+CSP children and applies one curtailment rate to each emitted fuel
+ * independently.
  *
- * The 12% rate derives from SAREM 2025 / Eskom MTSAO Oct 2025: 4,363 GWh
- * renewable curtailment in 2024 against ~36 TWh total renewable generation
- * (≈12.1%).
+ * The rate is what the grid company (NTCSA) counted as excess energy, over the
+ * output: 2,580 GWh from January to September 2026 (Medium-Term System Adequacy
+ * Outlook 2027-2036, p. 66), against nine twelfths of the 18,405 GWh of wind and
+ * solar in Eskom's year to March 2026 (performance report, p. 8). "Renewable
+ * energy that cannot be absorbed is recorded as excess energy" (outlook, p. 18).
+ * It has no split by fuel. In all of 2024 it was 307 GWh, so the rate needs a
+ * new look with every outlook.
+ *
+ * The 12% used until 2026-12-25 cited 4,363 GWh of curtailment in 2024, which the
+ * outlook it named does not contain.
  *
  * Per-fuel split (Pattern-PF, PR #19): the CSV has separate Wind and
  * PV+CSP columns. These are tracked independently so south-africa-solar
  * (PV + CSP) and south-africa-wind (Wind) appear at distinct centroids
  * and in the correct hotspot columns. CSP is grouped with PV as solar
- * (both are solar thermal technologies). The 12% rate is applied to each
+ * (both are solar thermal technologies). The rate is applied to each
  * fuel's generation before summing into the curtailment proxy, preserving
  * the correct proportional split between solar and wind curtailment.
  */
 
 const ESKOM_PAGE_URL = "https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/";
-const CURTAILMENT_RATE = 0.12;
+/** 18.7% of the output. */
+const CURTAILMENT_RATE = 2580 / (0.75 * 18_405);
 
 export interface EskomPageMeta {
   title: string;
@@ -217,7 +224,7 @@ export async function resolveEskomCsv(
     const ageMs = now.getTime() - new Date(newestTimestamp).getTime();
     if (ageMs <= FRESHNESS_SHORT_CIRCUIT_DAYS * 24 * 60 * 60 * 1000) {
       console.warn(
-        `south-africa loader: candidate ${url} is current (newest point ${newestTimestamp}, within ${FRESHNESS_SHORT_CIRCUIT_DAYS}d) — accepting without trying remaining candidates`,
+        `eskom loader: candidate ${url} is current (newest point ${newestTimestamp}, within ${FRESHNESS_SHORT_CIRCUIT_DAYS}d) — accepting without trying remaining candidates`,
       );
       return best;
     }
@@ -225,7 +232,7 @@ export async function resolveEskomCsv(
 
   if (best) {
     console.warn(
-      `south-africa loader: no candidate within the ${FRESHNESS_SHORT_CIRCUIT_DAYS}d freshness short-circuit; used freshest of ${candidates.length} candidate(s): ${best.url} (newest point ${best.newestTimestamp})`,
+      `eskom loader: no candidate within the ${FRESHNESS_SHORT_CIRCUIT_DAYS}d freshness short-circuit; used freshest of ${candidates.length} candidate(s): ${best.url} (newest point ${best.newestTimestamp})`,
     );
     return best;
   }
@@ -254,7 +261,7 @@ export async function scrapeEskomCsvUrl(
     return parseEskomDataPortal(html).csvUrl;
   } catch (err) {
     console.warn(
-      `south-africa loader: portal page fetch/parse failed, falling back to computed candidates only: ${err instanceof Error ? err.message : String(err)}`,
+      `eskom loader: portal page fetch/parse failed, falling back to computed candidates only: ${err instanceof Error ? err.message : String(err)}`,
     );
     return "";
   }
@@ -282,39 +289,19 @@ function buildRegion(
     peakGW: peakGW(points),
     lastUpdated,
     lastSuccessAt: lastUpdated,
-    sourceNote: `Eskom Data Portal ${fuel === "solar" ? "PV+CSP" : "Wind"} × 12% calibrated curtailment (SAREM 2025 / Eskom MTSAO Oct 2025 4,363 GWh renewable-curtailment anchor; fuel type: ${fuel})`,
+    sourceNote:
+      `Eskom Data Portal: hourly ${fuel === "solar" ? "PV and CSP" : "wind"} output × ${(CURTAILMENT_RATE * 100).toFixed(1)}%, ` +
+      "the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036: 2,580 GWh of wind and solar together)",
     fuelShare: { [fuel]: 1 },
   };
   return applyUncertainty(base, { regionTier: "live" });
-}
-
-function isRegionData(value: unknown): value is RegionData {
-  return typeof value === "object" && value !== null
-    && typeof (value as RegionData).regionId === "string"
-    && Array.isArray((value as RegionData).profile);
-}
-
-function forceFuel(data: RegionData, fuel: "solar" | "wind"): RegionData {
-  return { ...data, fuelShare: { [fuel]: 1 } };
-}
-
-function normalizeCachedSouthAfrica(cached: unknown): Record<string, RegionData> {
-  if (isRegionData(cached)) {
-    const solar = cached.fuelShare?.solar ?? 0.45;
-    const wind = cached.fuelShare?.wind ?? 0.55;
-    return {
-      "south-africa-solar": forceFuel(splitRegion(cached, "south-africa-solar", solar, "Legacy South Africa aggregate cache split by prior solar share"), "solar"),
-      "south-africa-wind": forceFuel(splitRegion(cached, "south-africa-wind", wind, "Legacy South Africa aggregate cache split by prior wind share"), "wind"),
-    };
-  }
-  return cached as Record<string, RegionData>;
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
   const scrapedUrl = await scrapeEskomCsvUrl();
   const candidates = buildEskomCsvCandidates(scrapedUrl);
   const { url: resolvedUrl, parsed, newestTimestamp } = await resolveEskomCsv(candidates);
-  console.warn(`south-africa loader: resolved CSV at ${resolvedUrl} (newest point ${newestTimestamp}; ${candidates.length} candidate(s) considered)`);
+  console.warn(`eskom loader: resolved CSV at ${resolvedUrl} (newest point ${newestTimestamp}; ${candidates.length} candidate(s) considered)`);
   const { windPoints, solarPoints } = parsed;
 
   const wind30d = trailingPoints(windPoints);
@@ -339,7 +326,8 @@ const run = async (): Promise<Record<string, RegionData>> => {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData>>("south-africa", run, {
+  // Not "south-africa": the live site's copy of that name has the old rate, and a failed fetch would bring it back.
+  withFallback<Record<string, RegionData>>("eskom", run, {
     tagLive: (r) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };
@@ -347,13 +335,13 @@ if (isMain) {
     },
     tagCached: (c) => {
       const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(normalizeCachedSouthAfrica(c))) tagged[k] = { ...v, sourceStatus: "cached" as const };
+      for (const [k, v] of Object.entries(c)) tagged[k] = { ...v, sourceStatus: "cached" as const };
       return tagged;
     },
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
-      console.error("south-africa loader failed", err);
+      console.error("eskom loader failed", err);
       process.exit(1);
     });
 }

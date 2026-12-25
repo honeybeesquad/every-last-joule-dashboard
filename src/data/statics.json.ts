@@ -100,14 +100,11 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // Anchor sourced from Ember Ukraine 2024 report (pre-war capacity adjusted for
   // infrastructure damage, 1.1-1.4 TWh/yr curtailment plausible).
   ukraine: { annualTWh: 0.7, kind: "solar", localSolarPeakUTC: 9, source: "Ember Ukraine 2024 (ENTSO-E Ukrenergo data absent post-war; solar 60% of ~1.2 TWh/yr total curtailment → 0.7 TWh/yr; wind is the ukraine-wind region, waste unpublished)", reportDate: "2024" },
-  // v0.6 — Codex global-coverage-audit 2026-04-24. Hawaiian Electric's
-  // RSWG metric separates curtailment by island; totals not yet extracted
-  // from the public workbook, so TWh anchors here are conservative
-  // provisional values tuned to island size + 2024 renewable share.
-  // Hawaii sun noon is ~22:30-23:00 UTC (HST = UTC-10, local noon 12:00).
-  "hawaii-oahu":   { annualTWh: 0.08, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric RSWG 2024 (Oahu ~30% renewables; provisional annual anchor pending workbook extraction)", reportDate: "2024" },
-  "hawaii-maui":   { annualTWh: 0.04, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric RSWG 2024 (Maui island system; provisional annual anchor)", reportDate: "2024" },
-  "hawaii-island": { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric RSWG 2024 (Hawaii Island 58.7% renewable share, highest in HECO system)", reportDate: "2024" },
+  // Hawaiian Electric's curtailment workbook has one figure per island and year,
+  // read on 2026-05-09. It replaced 0.08, 0.04 and 0.05 TWh, which were guesses.
+  "hawaii-oahu":   { annualTWh: 0.0252, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 25.2 GWh of curtailable renewables not used on Oahu in 2024", reportDate: "2024" },
+  "hawaii-maui":   { annualTWh: 0.0364, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 36.4 GWh of curtailable renewables not used on Maui in 2024", reportDate: "2024" },
+  "hawaii-island": { annualTWh: 0.0019, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 1.9 GWh of curtailable renewables not used on Hawaii Island in 2024", reportDate: "2024" },
   // Austria — APG acknowledges renewable curtailment in 2024 but no public
   // annual TWh. Provisional 0.5 TWh/yr tuned to APG's redispatch narrative;
   // upgrade path is an ENTSO-E A75 extraction pass.
@@ -169,8 +166,11 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // togo → tso-grid-markers.json.ts (2026-12-24: anchor at 38% of national solar generation with no curtailment figure cited; waste unpublished)
   // tunisia → tso-grid-markers.json.ts (2026-12-24: anchor at 71% of national solar generation with no curtailment figure cited; waste unpublished)
   uganda: { annualTWh: 0.2, kind: "hydro", source: "ERA Annual Performance 2024 (UETCL TSO + UEDCL distribution; Karuma+Isimba hydro)", reportDate: "2024" },
-  zambia: { annualTWh: 0.5, kind: "hydro", source: "Ember Zambia 2024 + Kariba drought (ZESCO; hydro-dependent Kariba+Kafue; severe 2024-25 drought load-shedding; SAPP member)", reportDate: "2024" },
-  zimbabwe: { annualTWh: 0.3, kind: "hydro", source: "Ember Zimbabwe 2024 + Kariba South (ZPC generation, ZETDC T+D; Kariba South hydro+coal; SAPP member)", reportDate: "2024" },
+  // zambia → tso-grid-markers.json.ts (2026-12-25: no spill at Lake Kariba, and none published for the dams on the Kafue; waste unpublished)
+  // Kariba South is Zimbabwe's only large hydro station. The 0.3 TWh/yr served until
+  // 2026-12-25 had no source, and the lake is far too low to spill.
+  zimbabwe: { annualTWh: 0, kind: "hydro", source: "Zambezi River Authority, daily table: no water spilled at Lake Kariba, which was 27% full on 6 December 2026", reportDate: "2026-12-06" },
+  "kenya-wind": { annualTWh: 0.01158, kind: "flat", source: "EPRA, Energy and Petroleum Statistics Report 2026: 11.58 GWh of wind curtailed in the year to June 2026, when plants reached the yearly energy in their contracts. No months are given, so it is spread evenly", reportDate: "2026-06" },
   // PR #bulk-coverage (2026-04-28): 68 countries added to close global gap.
   // --- AMERICAS (8 new) ---
   // TVA: Tennessee Valley Authority, SE United States. CST/EST straddle →
@@ -191,6 +191,7 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   "st-vincent": { annualTWh: 0.005, kind: "solar", localSolarPeakUTC: 16.1, source: "IRENA RCS 2025 / VINLEC (~3 MW PV + hydro + diesel)", reportDate: "2024" },
   haiti: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 16.8, source: "IRENA Haiti 2024 (EDH); severe load-shed; solar+hydro; small grid)", reportDate: "2024" },
   // venezuela → tso-grid-markers.json.ts (2026-09-29: anchor at or above national wind generation; waste unpublished)
+  "italy-hydro": { annualTWh: 0.052, kind: "hydro", source: "ARERA, report 301/2026: 52 GWh of run-of-river output turned down by Terna in 2025, 48 of them because the grid had too much power. No months are given, so it is spread evenly", reportDate: "2025" },
   // --- EUROPE (9 new) ---
   andorra: { annualTWh: 0.01, kind: "hydro", source: "IRENA Andorra 2024 (FEDA); hydro+pumped storage; small high-altitude grid)", reportDate: "2024" },
   liechtenstein: { annualTWh: 0.01, kind: "hydro", source: "IRENA Liechtenstein 2024 (LFV); Alpine hydro+pumped storage; import-dependent)", reportDate: "2024" },

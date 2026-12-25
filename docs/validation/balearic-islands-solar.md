@@ -10,7 +10,7 @@ Last updated: 2026-11-18 · Sprint: Spain island systems (REE REData) · Paper s
 - **Kind:** solar
 - **Source:** REE REData daily solar PV generation, Balearic Islands electric system (token-free). Daily totals only; the 24-hour shape is a typical solar curve, not measured. Waste unpublished — REData has no curtailment series and no mainland Spain rate is applied. Measured island curtailment may sit in ESIOS behind a token. Not T1a.
 - **Source URL:** [https://apidatos.ree.es/en/datos/generacion/estructura-generacion](https://apidatos.ree.es/en/datos/generacion/estructura-generacion)
-- **Loader:** [`spain-islands.json.ts`](../../src/data/spain-islands.json.ts)
+- **Loader:** [`spanish-islands.json.ts`](../../src/data/spanish-islands.json.ts)
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
@@ -52,7 +52,7 @@ Asked for a range ending on the fetch date, REData returns a full-day figure for
 
 ## Links
 
-- Loader source: [`spain-islands.json.ts`](../../src/data/spain-islands.json.ts)
+- Loader source: [`spanish-islands.json.ts`](../../src/data/spanish-islands.json.ts)
 - Backfill archive: `data/historical/backfill/*_balearic-islands-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

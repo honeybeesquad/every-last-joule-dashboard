@@ -25,7 +25,8 @@ The strongest anchor. The transmission-system operator publishes their own annua
 | RTE (France) | Bilan électrique | Annual | `https://www.rte-france.com/analyses-tendances-et-prospectives/bilan-electrique-2024` |
 | Energinet (Denmark) | Energi Data Service | Continuous | `https://api.energidataservice.dk/...` |
 | AEMO (Australia) | Quarterly Energy Dynamics | Quarterly | `https://aemo.com.au/...` |
-| AESO (Alberta) | Annual Market Statistics | Annual | `https://www.aeso.ca/market/market-and-system-reporting/...` |
+| Market Surveillance Administrator (Alberta) | Wholesale Market Report | Quarterly | `https://www.albertamsa.ca/assets/Documents/Wholesale-Market-Report-...` |
+| EAC (Cyprus) | Curtailment reports | Monthly, by day | `https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx` |
 | ERCOT / Potomac Economics | State of the Market Report | Annual (May–June release for prior year) | `https://www.potomaceconomics.com/wp-content/uploads/...` |
 | ONS (Brazil) | Restrição Coff dataset | Continuous + annual rollup | `https://www.ons.org.br/...` |
 
@@ -59,7 +60,8 @@ GGFR `_provenance` entries:
 
 Where none of the above three classes yield a defensible number, we cite a regulator filing, a news report, or a single academic paper. These are the weakest anchors and are flagged with `method: "estimated"` in the v2 schema. Examples:
 
-- Cyprus PV curtailment: TSOC press release (2024).
+- Dominican Republic: the coordinator's monthly volumes, as the press quotes them (2026).
+- Canary Islands: a statement by the islands' government (October 2026).
 - Saudi Arabia solar: SEC/ECRA capacity-additions reports (2024).
 - Iceland: Landsvirkjun's utilisation of runoff (84% at 13 TWh/yr), from a [2010 conference talk](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf).
 

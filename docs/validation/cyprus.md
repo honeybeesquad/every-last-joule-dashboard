@@ -1,65 +1,69 @@
 # Validation — Cyprus (`cyprus`)
 
-Last updated: 2026-09-06 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Published volumes for smaller grids · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `cyprus`
 - **Country:** CYP
-- **Tier:** estimated
+- **Tier:** live
 - **Kind:** solar
-- **Source:** ENTSO-E A75 solar-generation shape (CY bidding zone) × TSOC ~0.15 TWh/yr PV-curtailment anchor
-- **Source URL:** [ENTSO-E transparency, CY actual generation per production type](https://transparency.entsoe.eu/generation/r2/actualGenerationPerProductionType/show?areaType=BZN&area.values=10YCY-1001A0003J)
-- **Loader:** [`cyprus.json.ts`](../../src/data/cyprus.json.ts)
+- **Source:** EAC, distribution system operator: energy cut each day at the plants on its grid, mostly solar (monthly reports)
+- **Source URL:** [https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx)
+- **Loader:** [`cyprus-curtailment.json.ts`](../../src/data/cyprus-curtailment.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Energy:** the report for a month has a block for every day with a cut, with the energy that the plants lost: the output expected of them less what their meters showed, in 15-minute steps ([method](https://www.eac.com.cy/app/uploads/2026/05/Annex_A_Curtailment_Calculation_Methodology.pdf)).
+- **Hours:** a day's energy is spread evenly from the start to the end of its cut. The hours are in the title of the day's chart.
+- **Window:** the last 30 days of the month that the newest report covers. A day without a block had no cut and counts as zero. The report for a month comes out in the first two weeks of the next, so the newest day is one to seven weeks old.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Cyprus"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** TSOC 2024 PV curtailment ~0.15 TWh
+- **TSO annual curtailment (latest published):** 167 GWh in 2024 (CyprusGrid) and 306 GWh in 2025 (an industry estimate from published figures)
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
+<!-- BEGIN MANUAL -->
+## Bad-conversions check
+
+| # | Item | Verdict | Reason |
+|---|------|---------|--------|
+| 1 | DSM / deviation values used as curtailment | no | The operator counts the output that plants lost on its orders |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volume is energy, in MWh |
+| 3 | Instruction percentage without a generation denominator | no | No rate is used. The percentage that a report prints only serves to find the lost energy among the day's amounts |
+| 4 | Blank or dash treated as zero | no | A day without a block had no cut. A block that cannot be read stops the loader, and the last good copy is served |
+| 5 | Modelled fallback labelled as verified measurement | no | There is no modelled fallback |
+<!-- END MANUAL -->
 ## Discrepancy analysis
 
-No backfill. The hourly **shape** is now measured — ENTSO-E A75 actual solar generation for the Cyprus
-bidding zone (`10YCY-1001A0003J`, psrType B16), trailing 30 days — but the **magnitude** is still the
-inferred TSOC annual anchor, so there is nothing independent to triangulate the total against. Over the
-window ending 2026-09-06 the measured PV generation was 0.151 TWh/30d, which puts the anchor at an implied
-~8% curtailment rate.
+The eleven reports for January to November 2026 add up to 345 GWh. The ones for January to May have 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162 GWh for the same months. June's says that its figures can be incomplete, because the operator was changing its system. The yearly figures above are from [Balkan Green Energy News](https://balkangreenenergynews.com/cyprus-curtails-as-much-renewable-electricity-in-first-half-of-2025-as-whole-last-year/) and the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix).
+
+Until 2026-12-25 the row was ENTSO-E's solar output, scaled to an assumed 0.15 TWh a year. That gave 12.3 GWh per 30 days in December 2026, where the operator has 26.9 GWh for November.
 
 ## Known limitations
 
-- **The magnitude is not measured.** TSOC publishes no hourly (or annual machine-readable) curtailment
-  series. The 0.15 TWh/yr figure is `method: "inferred"` in `scripts/validation/external-anchors.json`.
-  The region is therefore T3-modelled with `sourceProvenance: modelled-fallback`, and its `sourceStatus`
-  is stamped `cached`, never `live`, even on a successful ENTSO-E fetch.
-- **The ENTSO-E CY solar feed is intermittently broken.** Over the 12 months to 2026-09-05 the peak
-  hour-of-day mean was 634 MW (2026-08) and 218 MW (2025-12), but collapsed to 20.5 MW (2026-02),
-  11.3 MW (2026-07) and 8.9 MW (2026-04) — months where ~95% of intervals report near-zero against a
-  fleet observed at 761 MW. The loader rejects such a window (coverage, magnitude and peak-hour guards)
-  and throws, so `withFallback` serves the last-good snapshot instead of a flattened shape.
-- **`tsoc.org.cy` is not machine-reachable.** It returns HTTP 403 to any non-browser client, including
-  from a second, unrelated egress host, so the block is browser-fingerprint based rather than
-  geographic. Its wind/solar page also carries only the current day, so it could not supply a 30-day
-  window from a single fetch even if reachable. See `docs/data-source-log.md`.
-
-See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- Cuts at plants on the transmission grid are not in the reports.
+- The energy is the operator's estimate of what each plant would have produced, less what its meter showed.
+- The hours within a day are an estimate, because a report gives one amount for the whole cut.
+- The reports also estimate what small rooftop systems lost when they were switched off remotely (RIPPLE and IoT). The row does not add it: without it, the reports agree with CyprusGrid's count.
+- **`tsoc.org.cy`, the transmission operator's site, is not machine-reachable.** It answers 403 to any client that is not a browser, and its wind and solar page has only the current day. See the source log.
 
 ## Links
 
-- Loader source: [`cyprus.json.ts`](../../src/data/cyprus.json.ts)
+- Loader source: [`cyprus-curtailment.json.ts`](../../src/data/cyprus-curtailment.json.ts)
 - Backfill archive: `data/historical/backfill/*_cyprus_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
