@@ -57,7 +57,7 @@ Until 2026-12-25 the rate was 12%. It cited 4,363 GWh of curtailment in 2024 fro
 - The company gives one volume for all plants, so wind and solar get the same rate.
 - The rate is the same in every hour. The outlook expects the excess in daylight hours, when solar output is highest (p. 50), so the row has too much at night and too little around noon.
 - The volume is growing fast: 307 GWh in all of 2024, 403 GWh from January to September 2025, and 2,580 in the same months of 2026. The rate needs a new look with every outlook, once a year in October.
-- Eskom's file sometimes disappears for hours. It answered 404 for most of 24 December 2026. The site then serves the last good copy.
+- Eskom's file sometimes disappears for hours. It answered 404 from the afternoon of 24 December 2026 (UTC) into the next day. The site then serves the last good copy.
 
 ## Links
 

@@ -652,7 +652,8 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - **Output:** the file `Total_Hourly_Generation.csv` behind Eskom's
   [renewables page](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/): hourly MW of wind, PV and CSP. Its path
   has the month in it, so the loader reads the link from the page and also tries the last months' paths. It is filled with zeros up to the end
-  of the month. It disappears for hours now and then: it answered 404 on 22 December 2026 and for most of 24 December.
+  of the month. It disappears for hours now and then: it answered 404 on 22 December 2026, and again from the afternoon
+  of 24 December (UTC) into the next day.
 - **Rate, 18.7%:** the grid company (NTCSA) counts "excess energy", renewable energy that the system could not absorb: 2,580 GWh from January to
   September 2026 ([Medium-Term System Adequacy Outlook 2027-2036](https://www.ntcsa.co.za/wp-content/uploads/2026/10/Medium-Term-System-Adequacy-Outlook-2027-2036.pdf), pp. 18 and 66).
   The loader divides it by nine twelfths of the 18,405 GWh that wind (11,624) and solar (6,781) produced in Eskom's year to March 2026
