@@ -148,7 +148,7 @@ pager: false
   </div>
   <div class="region-provenance-row">
     <dt>Uncertainty</dt>
-    <dd>${unpublished ? `<strong>None</strong><p>${escapeHtml(UNPUBLISHED_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>Published envelope for this tier. See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
+    <dd>${unpublished ? `<strong>None</strong><p>${escapeHtml(UNPUBLISHED_UNCERTAINTY_GLOSS)}</p>` : `<strong>±${escapeHtml(band)}</strong> of peak GW${bandCaveat ? `<p class="region-provenance-note">${escapeHtml(bandCaveat)}</p>` : ""}<p>${band === uncertaintyBandPercent(region.tier) ? "Published envelope for this tier. " : ""}See <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">the uncertainty model</a>.</p>`}</dd>
   </div>
   <div class="region-provenance-row">
     <dt>Source provenance</dt>
