@@ -80,6 +80,10 @@ Alberta, Kenya and Ontario's hydro have no feed of what they lose. A regulator o
 
 Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 84 of them, 1,560 TWh a year in all and 1,440 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
 
+### 11f. New Zealand's hydro is the most that the turbines could have used
+
+`new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, so the true figure is at or below it. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.12 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
+
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`.

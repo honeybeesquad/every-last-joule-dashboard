@@ -106,7 +106,7 @@ export const DATA_LOADERS = [
   { key: "gbSolar",             file: FileAttachment("../data/gb-solar.json"),             label: "Great Britain Solar" },
   { key: "brazilNE",            file: FileAttachment("../data/brazil-ne.json"),            label: "Brazil" },
   { key: "brazilHydro",         file: FileAttachment("../data/brazil-hydro.json"),         label: "Brazil hydro and Itaipu" },
-  { key: "ontarioCurtailment",  file: FileAttachment("../data/ontario-curtailment.json"),  label: "Ontario" },
+  { key: "ontario",             file: FileAttachment("../data/ontario.json"),              label: "Ontario" },
   { key: "ireland",             file: FileAttachment("../data/ireland.json"),              label: "Ireland" },
   { key: "peru",                file: FileAttachment("../data/peru.json"),                 label: "Peru" },
   { key: "peruPerPlant",        file: FileAttachment("../data/peru-per-plant.json"),       label: "Peru Per-Plant" },

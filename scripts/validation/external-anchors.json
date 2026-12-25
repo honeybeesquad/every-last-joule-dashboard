@@ -814,6 +814,15 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "The rates of 2025. The NEA's own bulletin for 2025 was not found in December 2026. The report's 2020 to 2024 agree with the NEA's bulletins to 0.1 point. All years: data/china-river-utilisation.csv."
+    },
+    "meridian-annual-results-2026": {
+      "title": "Annual results 2026, transcript of the presentation",
+      "publisher": "Meridian Energy",
+      "publication_date": "2026-08-26",
+      "source_url": "https://www.meridianenergy.co.nz/public/Investors/Reports-and-presentations/Annual-results-and-reports/2026/Transcript-Annual-Results-2026.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Slide 11. Average spill of a year: about 600 GWh in the Waiau (Manapouri) and about 800 GWh with the Waitaki. All water counted, also what the turbines could not have used."
     }
   },
   "_schema_version": 2,
@@ -2163,6 +2172,17 @@
   },
   "new-zealand": {
     "tso_annual_latest": "Transpower 2024 RES curtailment low"
+  },
+  "new-zealand-hydro": {
+    "tso_annual_latest": "Meridian: about 0.8 TWh of spill in an average year on the Waitaki and at Manapouri together, all water counted",
+    "other_anchor": "Meridian's average for the Waitaki and Manapouri, without the Clutha.",
+    "other_anchors": [
+      {
+        "label": "Meridian's average for the Waitaki and Manapouri, without the Clutha.",
+        "provenance_id": "meridian-annual-results-2026"
+      }
+    ],
+    "limitations": "An average over many years, and all the water. The row has only the part that the turbines had room for, and the Clutha too."
   },
   "ningxia": {
     "tso_annual_latest": "Ember China 2024 Ningxia ~2.5 TWh",

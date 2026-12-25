@@ -103,8 +103,6 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   "gb-england-wales-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
-  "ontario-wind": { loaderKey: "ontario-curtailment", notes: "IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts." },
-  "ontario-solar": { loaderKey: "ontario-curtailment", notes: "IESO's forecast for each plant less its output, per hour. IESO publishes no count of the cuts." },
 };
 
 /** Cuts that plants make themselves at negative prices, with the loader that has them. */

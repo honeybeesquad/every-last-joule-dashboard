@@ -24,7 +24,7 @@ Loader pattern:
 
 The validation question — "is the dataset's monthly rollup close to the publisher's annual figure?" — reduces to "did we sum the publisher's own data correctly?" The Δ% in Figure 2 of the paper is bounded by aggregation/timezone arithmetic, not by methodology.
 
-Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/ontario.json.ts` (IESO XML), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
+Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
 
 ### Path B — live renewable-generation shape × external calibration rate
 
@@ -70,12 +70,12 @@ The current Path-B loaders (Peru, South Africa) passed all three tests on 2026-0
 
 ## Catalogue — currently-live T1a regions by path
 
-The 167 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) split as follows:
+The 166 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) split as follows:
 
 | Path | Count | Examples | Anchor type |
 |---|---|---|---|
-| **Path A — measured DD** | ~63 | Germany, Spain, Poland, wind in Great Britain, Ontario, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
-| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, Belgium, Denmark, New Zealand, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
+| **Path A — measured DD** | ~63 | Germany, Spain, Poland, wind in Great Britain, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
+| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, Belgium, Denmark, Ontario, New Zealand (wind, solar and geothermal), (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
 
 (The ~3 vs ~63 split is approximate because some loaders are hybrid — e.g. an ENTSO-E zone whose waste is generation (A75) × a rate, which is Path B, and which falls back zone by zone during transparency-platform outages. The full enumeration lives in each loader's `sourceNote`.)
 

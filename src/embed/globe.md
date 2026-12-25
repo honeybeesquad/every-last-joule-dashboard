@@ -304,7 +304,7 @@ const regionData = {
   ...feeds.brazilNE,
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   ...feeds.norway,
-  ...feeds.ontarioCurtailment,
+  ...feeds.ontario,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,

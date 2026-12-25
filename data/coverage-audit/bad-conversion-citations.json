@@ -1,8 +1,8 @@
 {
   "totalValidationDocs": 684,
-  "docsCitingBadConversionCheck": 28,
-  "docsNotCiting": 656,
-  "pctCited": 4.09,
+  "docsCitingBadConversionCheck": 29,
+  "docsNotCiting": 655,
+  "pctCited": 4.24,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -2356,8 +2356,10 @@
     },
     {
       "file": "new-zealand-hydro.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "new-zealand-solar.md",

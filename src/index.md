@@ -256,7 +256,7 @@ document.getElementById("app-root").innerHTML = `
         </div>
         <p class="caption" id="caption-copy">
           <strong>Network hashrate</strong> from mempool.space (24-hour rolling).
-          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI (NZ), IESO (ON), AESO (AB), and more.
+          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI and Energy Link (NZ), IESO (ON), AESO (AB), and more.
           <strong>Annual baselines</strong> from Ember, IEA, GGFR, and regional regulator reports (see <a href="./methodology">Methodology</a>).
         </p>
       </div>
@@ -406,7 +406,7 @@ const regionData = {
   // Norway split (2026-04-24): 5 ENTSO-E bidding zones NO1-NO5. The
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
-  ...feeds.ontarioCurtailment,
+  ...feeds.ontario,
   ...feeds.ireland,
   ...feeds.peru,
   ...feeds.peruPerPlant,
