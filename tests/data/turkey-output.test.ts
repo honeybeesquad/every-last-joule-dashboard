@@ -12,25 +12,31 @@ function dashboard(hours: number) {
 const changed = (hours: number, hour: number, values: object) =>
   dashboard(hours).map((item, i) => (i === hour ? { ...item, ...values } : item));
 
+const now = new Date("2026-12-24T18:20:00Z");
+
 describe("the hours that all plants have reported", () => {
   it("are all but the newest with wind, whatever order they come in", () => {
-    expect(completeHours(dashboard(22).reverse()).map(({ wind }) => wind)).toEqual(Array.from({ length: 21 }, (_, hour) => 5_000 + hour));
+    expect(completeHours(dashboard(22).reverse(), now).map(({ wind }) => wind)).toEqual(Array.from({ length: 21 }, (_, hour) => 5_000 + hour));
     // One build in five finds the newest hour on the list before any plant has reported.
-    expect(completeHours(changed(22, 21, { wind: 0 }))).toHaveLength(20);
-    expect(completeHours(changed(22, 21, { wind: null }))).toHaveLength(20);
+    expect(completeHours(changed(22, 21, { wind: 0 }), now)).toHaveLength(20);
+    expect(completeHours(changed(22, 21, { wind: null }), now)).toHaveLength(20);
   });
 
   it("end at a gap", () => {
-    expect(completeHours(changed(22, 18, { wind: 0 }))).toHaveLength(17);
-    expect(completeHours(dashboard(22).filter((_, hour) => hour !== 18))).toHaveLength(17);
-    expect(completeHours(dashboard(22).slice(1))).toEqual([]);
-    expect(completeHours([])).toEqual([]);
-    expect(completeHours(undefined)).toEqual([]);
+    expect(completeHours(changed(22, 18, { wind: 0 }), now)).toHaveLength(17);
+    expect(completeHours(dashboard(22).filter((_, hour) => hour !== 18), now)).toHaveLength(17);
+    expect(completeHours(dashboard(22).slice(1), now)).toEqual([]);
+    expect(completeHours([], now)).toEqual([]);
+    expect(completeHours(undefined, now)).toEqual([]);
+  });
+
+  it("are today's, which the dashboard shows until 01:25 of the next day", () => {
+    expect(completeHours(dashboard(23), new Date("2026-12-24T22:24:00Z"))).toHaveLength(22);
+    expect(completeHours(dashboard(23), new Date("2026-12-25T18:20:00Z"))).toEqual([]);
   });
 });
 
 describe("a day of output", () => {
-  const now = new Date("2026-12-24T18:20:00Z");
   const evening = buildTurkeyOutput(dashboard(21), {}, now);
 
   it("has no sun in the hours to come, and wind on its way back to the level at midnight", () => {
@@ -59,17 +65,20 @@ describe("a day of output", () => {
     const nextEvening = buildTurkeyOutput(later, evening, new Date("2026-12-25T19:20:00Z"));
     expect(nextEvening["turkey-wind"]).toMatchObject({ sourceStatus: "degraded", lastUpdated: "2026-12-24T16:00:00.000Z" });
     expect(() => buildTurkeyOutput(later, {}, now)).toThrow("turkey-wind has 11 complete hours of today, and has no last-good record");
+    // A dashboard that stands still is no news either.
+    const frozen = buildTurkeyOutput(dashboard(21), evening, new Date("2026-12-25T19:20:00Z"));
+    expect(frozen["turkey-wind"]).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: now.toISOString() });
   });
 
-  it("keeps its solar row, and renews wind, when the solar field is renamed or dead", () => {
+  it("keeps its solar row, and renews wind, when a solar reading is missing", () => {
     const old = { ...evening, "turkey-solar": { ...evening["turkey-solar"], generationTotalTWh: 0.7 } };
-    for (const sun of [undefined, 0, null]) {
-      const { "turkey-wind": wind, "turkey-solar": solar } = buildTurkeyOutput(changed(21, 12, { sun }), old, new Date("2026-12-24T18:30:00Z"));
+    const later = new Date("2026-12-24T18:30:00Z");
+    for (const [hour, sun] of [[12, undefined], [12, null], [12, 0], [7, 0], [16, 0], [18, null]] as const) {
+      const { "turkey-wind": wind, "turkey-solar": solar } = buildTurkeyOutput(changed(21, hour, { sun }), old, later);
       expect(solar.generationTotalTWh).toBe(0.7);
-      expect(wind.lastSuccessAt).toBe("2026-12-24T18:30:00.000Z");
+      expect(wind.lastSuccessAt).toBe(later.toISOString());
     }
-    // A single dark hour in the evening does no harm.
-    const { "turkey-solar": solar } = buildTurkeyOutput(changed(21, 16, { sun: undefined }), old, now);
-    expect(solar.generationTotalTWh).toBeCloseTo(0.81, 9);
+    // A zero after dark is a reading.
+    expect(buildTurkeyOutput(dashboard(21), old, later)["turkey-solar"].generationTotalTWh).toBeCloseTo(0.9, 9);
   });
 });

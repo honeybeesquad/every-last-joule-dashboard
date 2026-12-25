@@ -40,7 +40,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 Nobody publishes how much is cut in Türkiye, as far as we could find. We looked in December 2026. So the row carries its output and no waste. Do not read its zero `profile` as a finding.
 
-In November 2026 the dashboard had 0.46 of the 2.18 TWh of solar that Ember counts for the country. Most small solar plants are missing from it.
+In November 2026 the dashboard had 0.47 of the 2.18 TWh of solar that Ember counts for the country. Most small solar plants are missing from it.
 
 Until 2026-12-25 the row was the output × 0.8%, a rate made from an assumed 0.5 TWh for 2024. It gave one day, and part of one at that, as the total of 30.
 <!-- END MANUAL -->

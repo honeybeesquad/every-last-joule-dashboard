@@ -494,7 +494,7 @@ of cuts was found. They also gave one day as the total of 30.
   of the day before.
 - An hour fills up while the plants report it. It can read zero at first, and a third too low for the hour after that. So the newest hour with wind does not count yet.
 - The hours that a day still lacks have no sun. For wind they are drawn between the last complete hour and midnight. The dashboard starts the next day before it has the hour from 23:00, so at least two hours are drawn.
-- **Check, on the site's own builds:** 26 days of November 2026 come to 4.1 TWh of wind and 0.46 of solar for 30 days, where Ember counts 4.5 and 2.18 for the country. 77 of the 85 days since 1 October have such a day.
+- **Check, on the site's own builds:** 28 days of November 2026 come to 4.2 TWh of wind and 0.47 of solar for 30 days, where Ember counts 4.5 and 2.18 for the country. The builds saw 83 of the 85 days from 1 October to 24 December to 8 p.m.
 - A capture every night, or a free account at EPIAS, would give whole days and the past.
 
 ---

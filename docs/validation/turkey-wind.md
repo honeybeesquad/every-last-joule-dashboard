@@ -40,7 +40,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 Nobody publishes how much is cut in Türkiye, as far as we could find. We looked in December 2026. So the row carries its output and no waste. Do not read its zero `profile` as a finding.
 
-In November 2026 the dashboard had 4.1 of the 4.5 TWh of wind that Ember counts for the country.
+In November 2026 the dashboard had 4.2 of the 4.5 TWh of wind that Ember counts for the country.
 
 Until 2026-12-25 the row was the output × 0.8%, a rate made from an assumed 0.5 TWh for 2024. It gave one day, and part of one at that, as the total of 30.
 <!-- END MANUAL -->

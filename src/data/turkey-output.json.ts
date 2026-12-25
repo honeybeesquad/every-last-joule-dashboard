@@ -8,8 +8,8 @@
  * has the output of the newest day that a build has seen to 8 p.m. at least, times 30.
  * Builds earlier in the day keep the record of the day before.
  *
- * In November 2026 the dashboard had 4.1 of the 4.5 TWh of wind that Ember counts for the
- * country, and 0.46 of the 2.18 TWh of solar.
+ * In November 2026 the dashboard had 4.2 of the 4.5 TWh of wind that Ember counts for the
+ * country, and 0.47 of the 2.18 TWh of solar.
  */
 import { pathToFileURL } from "node:url";
 import { fetchJSON } from "../lib/fetch.js";
@@ -23,6 +23,8 @@ const API = "https://seffaflik.epias.com.tr/electricity-service/v1/dashboard/rea
 const HOUR_MS = 3_600_000;
 const ISTANBUL_MS = 3 * HOUR_MS;
 const HOURS_NEEDED = 20;
+/** The dashboard turns to the next day about an hour and a half after midnight. */
+const OLDEST_MIDNIGHT_MS = 30 * HOUR_MS;
 
 /** The dashboard's name for each fuel, and how much of the fuel's output it has. */
 const FUELS = {
@@ -42,10 +44,11 @@ interface Hour {
  * country always has wind, so an hour without any is still to come, and the newest one
  * with some is still filling up.
  */
-export function completeHours(items: readonly Hour[] = []): Hour[] {
-  const hours = [...items].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+export function completeHours(items: readonly Hour[] | undefined, now: Date): Hour[] {
+  const hours = [...(items ?? [])].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   const midnight = Date.parse(hours[0]?.date);
-  if ((midnight + ISTANBUL_MS) % (24 * HOUR_MS) !== 0) return [];
+  const isToday = (midnight + ISTANBUL_MS) % (24 * HOUR_MS) === 0 && now.getTime() - midnight < OLDEST_MIDNIGHT_MS;
+  if (!isToday) return [];
   const end = hours.findIndex(({ date, wind }, i) => !(Number(wind) > 0) || Date.parse(date) !== midnight + i * HOUR_MS);
   return hours.slice(0, end < 0 ? undefined : end).slice(0, -1);
 }
@@ -63,16 +66,18 @@ export function buildTurkeyOutput(
   lastGood: Readonly<Record<string, RegionData>>,
   now: Date,
 ): Record<string, RegionData> {
-  const hours = completeHours(items);
+  const hours = completeHours(items, now);
   return Object.fromEntries((Object.keys(FUELS) as Fuel[]).map((fuel) => {
     const id = `turkey-${fuel}`;
     const { field, covers } = FUELS[fuel];
     if (hours.length < HOURS_NEEDED) {
       return [id, keepLastGood(CACHE_NAME, id, lastGood, `has ${hours.length} complete hours of today`, now)];
     }
-    const mw = hours.map((hour) => Number(hour[field] ?? 0));
-    if (!mw.slice(10, 16).every((atMidday) => atMidday > 0)) {
-      return [id, keepLastGood(CACHE_NAME, id, lastGood, "reads no output at midday", now)];
+    const mw = hours.map((hour) => Math.max(0, hour[field] ?? NaN));
+    // From 7:00 to 17:00 the sun is up in every season, so a zero is a gap there too.
+    const gap = mw.findIndex((value, hour) => Number.isNaN(value) || (value === 0 && hour >= 7 && hour < 17));
+    if (gap >= 0) {
+      return [id, keepLastGood(CACHE_NAME, id, lastGood, `has no reading for ${gap}:00`, now)];
     }
     const midnight = Date.parse(hours[0].date);
     const points = wholeDay(mw, fuel).map((value, i) => ({ utcTimestamp: new Date(midnight + i * HOUR_MS).toISOString(), mw: value }));
