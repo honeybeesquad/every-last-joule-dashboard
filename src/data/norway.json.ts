@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { buildZoneData, parseEntsoeXml } from "../lib/entsoe.js";
+import { ENTSOE_TIMEOUT_MS, buildZoneData, parseEntsoeXml } from "../lib/entsoe.js";
 import { fetchText } from "../lib/fetch.js";
 import { pathToFileURL } from "url";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
@@ -57,7 +57,7 @@ async function fetchSeries(domain: string, psrType: string) {
     periodEnd: fmt(now),
   });
 
-  return parseEntsoeXml(await fetchText(`${API}?${params.toString()}`));
+  return parseEntsoeXml(await fetchText(`${API}?${params.toString()}`, { timeoutMs: ENTSOE_TIMEOUT_MS, retries: 1 }));
 }
 
 // Query both B11 (Water Reservoir) and B12 (Run-of-river) and merge. ENTSO-E
@@ -143,13 +143,16 @@ export async function buildNorwayData(): Promise<Record<string, RegionData>> {
   const out: Record<string, RegionData> = {};
   let anySuccess = false;
 
-  for (const spec of ZONES) {
-    try {
-      const zoneResult = await buildZone(spec);
-      Object.assign(out, zoneResult);
+  // All zones at once. A request that ENTSO-E does not answer costs two minutes with
+  // its retry, and the loader has three.
+  const fetched = await Promise.allSettled(ZONES.map((spec) => buildZone(spec)));
+  for (const [i, spec] of ZONES.entries()) {
+    const zone = fetched[i];
+    if (zone.status === "fulfilled") {
+      Object.assign(out, zone.value);
       anySuccess = true;
-    } catch (err) {
-      console.warn(`Norway zone ${spec.id} failed: ${(err as Error).message}`);
+    } else {
+      console.warn(`Norway zone ${spec.id} failed: ${(zone.reason as Error).message}`);
       const keys = spec.hydroOnly ? [spec.id] : [`${spec.id}-hydro`, `${spec.id}-wind`];
       for (const key of keys) {
         if (previous[key]) {

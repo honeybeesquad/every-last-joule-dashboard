@@ -508,7 +508,7 @@ const NOT_REACHED_NOTE =
   "ENTSO-E was not fetched before the loader's time budget ran out, and there is no last-good cache; waste unpublished.";
 
 /**
- * One record per zone, fetched a few at a time.
+ * One record per zone, fetched a few at a time, longest since its last fetch first.
  *
  * A zone whose requests did not all answer keeps its last-good record (cached,
  * or degraded past 24 h); an allowEmpty zone with none becomes an unpublished
@@ -535,7 +535,7 @@ export async function collectEntsoeZones(
     previous = JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>;
   } catch { /* no previous cache */ }
 
-  let fetched = 0; // zones whose requests all answered
+  const answeredInMs: number[] = []; // how long each zone took whose requests all answered
   let keptLastGood = 0; // zones that kept their last-good record
   let markers = 0; // allowEmpty zones with none, made unpublished markers
 
@@ -577,15 +577,36 @@ export async function collectEntsoeZones(
       }, Math.max(0, budget.startedAt + stopAfterMs - Date.now()))
     : undefined;
 
+  const fetchZone = async (zone: (typeof ZONES)[number]): Promise<RegionData> => {
+    const askedAt = Date.now();
+    const data = await fetchEntsoeZone(zone, { retries: 0 }); // the second pass below is the retry
+    answeredInMs.push(Date.now() - askedAt);
+    return data;
+  };
+
   // Zones are fetched a few at a time. Serially, a stalled ENTSO-E API costs
   // (timeout × attempts) per zone — 126 s × 52 zones on 2026-09-10, past
-  // Vercel's 45-minute build limit.
-  const zoneConcurrency = Number(process.env.ENTSOE_ZONE_CONCURRENCY) || 6;
+  // Vercel's 45-minute build limit. With 12 at a time the budget reaches the whole
+  // list when an answer takes up to about 25 s. ENTSO-E allows 400 requests a minute.
+  const zoneConcurrency = Number(process.env.ENTSOE_ZONE_CONCURRENCY) || 12;
+
+  // The zone whose last fetch is longest ago goes first. A slow ENTSO-E costs the zones
+  // at the end their turn, and in the order of the table those were the same ones every
+  // time: on 25 December 2026 the last 11 still had their data of 20 December. A zone
+  // without a record, or with the marker of a failed fetch, was never fetched.
+  const fetchedAt = ({ id }: (typeof ZONES)[number]): number => {
+    const prev = previous[id];
+    const isMarker = prev?.sourceStatus === "degraded" && !prev.generationTotalTWh;
+    return isMarker ? 0 : Date.parse(prev?.lastSuccessAt ?? "") || 0;
+  };
+  const oldestFirst = ZONES.map((_, i) => i).sort((a, b) => fetchedAt(ZONES[a]) - fetchedAt(ZONES[b]));
+
   const failedOnce: number[] = []; // ZONES indexes whose first attempt failed
   let retriedOk = 0;
-  let perZone: (RegionData | undefined)[];
+  const perZone: (RegionData | undefined)[] = [];
   try {
-    perZone = await mapWithConcurrency(ZONES, zoneConcurrency, async (zone, zoneIndex): Promise<RegionData | undefined> => {
+    const firstPass = await mapWithConcurrency(oldestFirst, zoneConcurrency, async (zoneIndex): Promise<RegionData | undefined> => {
+      const zone = ZONES[zoneIndex];
       if (zone.technologies.length === 0) {
         // Zones where structural spill is excluded per methodology.
         // Preserve previous cache if available; otherwise emit honest zero.
@@ -605,15 +626,14 @@ export async function collectEntsoeZones(
       }
       if (stopped) return fallback(zone, NOT_REACHED_NOTE);
       try {
-        const data = await fetchEntsoeZone(zone);
-        fetched++;
-        return data;
+        return await fetchZone(zone);
       } catch (err) {
         console.warn(`ENTSO-E zone ${zone.id} failed: ${(err as Error).message}`);
         failedOnce.push(zoneIndex);
         return undefined; // settled in the second pass below
       }
     });
+    oldestFirst.forEach((zoneIndex, j) => { perZone[zoneIndex] = firstPass[j]; });
 
     // Second pass: a zone that failed in the first pass gets one more try while
     // the budget lasts. Most failures are single requests timing out in a busy
@@ -622,15 +642,14 @@ export async function collectEntsoeZones(
     // Skipped when no zone answered at all (an outage, or a bad token: retrying
     // would only double the load on ENTSO-E) and when there is no budget to
     // bound it.
-    const retry = failedOnce.length > 0 && fetched > 0 && stopAfterMs > 0;
+    const retry = failedOnce.length > 0 && answeredInMs.length > 0 && stopAfterMs > 0;
     if (failedOnce.length > 0) {
       const retried = await mapWithConcurrency(failedOnce, zoneConcurrency, async (i): Promise<RegionData> => {
         const zone = ZONES[i];
         // These zones made a request that failed, so FAILED_NOTE, even when the stop fell first.
         if (!retry || stopped) return fallback(zone, FAILED_NOTE);
         try {
-          const data = await fetchEntsoeZone(zone);
-          fetched++;
+          const data = await fetchZone(zone);
           retriedOk++;
           return data;
         } catch (err) {
@@ -645,12 +664,16 @@ export async function collectEntsoeZones(
     clearTimeout(stopTimer);
   }
 
+  if (answeredInMs.length > 0) {
+    const s = answeredInMs.sort((a, b) => a - b).map((ms) => (ms / 1000).toFixed(1));
+    console.warn(`ENTSO-E answered in ${s[0]} to ${s.at(-1)} s per zone, half of them within ${s[Math.floor(s.length / 2)]} s`);
+  }
   if (stopped) {
     console.error(
-      `ENTSO-E stopped at ${stopAfterMs / 1000}s of its ${budget.deadlineMs / 1000}s budget: ${fetched} zones fetched, ` +
+      `ENTSO-E stopped at ${stopAfterMs / 1000}s of its ${budget.deadlineMs / 1000}s budget: ${answeredInMs.length} zones fetched, ` +
         `${keptLastGood} kept from the last-good snapshot, ${markers} unpublished markers`,
     );
-  } else if (fetched === 0) {
+  } else if (answeredInMs.length === 0) {
     // Zones that fall back are still served, and this line is where the outage
     // shows. A throw stood here ("All ENTSO-E zones failed") until the allowEmpty
     // zones began counting a failed request as an answer on 20 Sep, which left it
