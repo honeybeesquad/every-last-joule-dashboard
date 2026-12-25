@@ -9,10 +9,9 @@
  * dashboard gives half to `brazil-itaipu-hydro` and half to `paraguay`.
  *
  * Writes one CSV row per region and month, and prints yearly tables in
- * Markdown for the note beside it. `plant_hours` counts the rows behind the
- * sums, one for each plant and hour. `plant_hours_missing` counts the hours
- * without a row, of plants that have rows before and after, and
- * `missed_spill_twh` is what they would hold at each plant's own average.
+ * Markdown for the note beside it. `hours` counts the hours of the month for
+ * which the file has any row of the region. A plant can still be missing from
+ * them: the last table names the plants that lack rows, by year.
  *
  * Usage: npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026
  * Env:   ONS_OUT_DIR overrides the output directory (default docs/research).
@@ -37,23 +36,24 @@ const HOUR_MS = 3_600_000;
 interface MonthTotal {
   spillMwh: number;
   generationMwh: number;
-  plantHours: number;
-}
-
-interface PlantHours {
-  region: string;
-  first: number;
-  last: number;
-  hours: number;
-  spillMwh: number;
-  /** "YYYY-MM" → hours with a row. */
-  months: Map<string, number>;
+  hours: Set<number>;
 }
 
 /** region → "YYYY-MM" → total. */
 const totals = new Map<string, Map<string, MonthTotal>>();
-/** By ONS's code. */
-const plants = new Map<string, PlantHours>();
+/** ONS's code → the plant, and its rows by year. */
+const plants = new Map<string, { region: string; name: string; rows: Map<number, number> }>();
+
+/** The hour and the day on Brasília's clock, by ISO hour. */
+const clock = new Map<string, { hour: number; day: string }>();
+function brasilia(utcTimestamp: string): { hour: number; day: string } {
+  let at = clock.get(utcTimestamp);
+  if (!at) {
+    const local = Date.parse(utcTimestamp) - 3 * HOUR_MS;
+    clock.set(utcTimestamp, (at = { hour: local / HOUR_MS, day: new Date(local).toISOString().slice(0, 10) }));
+  }
+  return at;
+}
 
 function addLines(header: string, lines: string[]): void {
   if (!lines.length) return;
@@ -61,24 +61,19 @@ function addLines(header: string, lines: string[]): void {
     let months = totals.get(region);
     if (!months) totals.set(region, (months = new Map()));
     for (const row of rows) {
-      // Brasília's clock, as if it were UTC.
-      const local = Date.parse(row.utcTimestamp) - 3 * HOUR_MS;
-      const day = new Date(local).toISOString().slice(0, 10);
+      const { hour, day } = brasilia(row.utcTimestamp);
       if (day > UNTIL) continue;
       const month = day.slice(0, 7);
       let total = months.get(month);
-      if (!total) months.set(month, (total = { spillMwh: 0, generationMwh: 0, plantHours: 0 }));
+      if (!total) months.set(month, (total = { spillMwh: 0, generationMwh: 0, hours: new Set() }));
       total.spillMwh += row.spillMw;
       total.generationMwh += row.generationMw;
-      total.plantHours += 1;
+      total.hours.add(hour);
 
       let plant = plants.get(row.code);
-      if (!plant) plants.set(row.code, (plant = { region, first: local, last: local, hours: 0, spillMwh: 0, months: new Map() }));
-      plant.first = Math.min(plant.first, local);
-      plant.last = Math.max(plant.last, local);
-      plant.hours += 1;
-      plant.spillMwh += row.spillMw;
-      plant.months.set(month, (plant.months.get(month) ?? 0) + 1);
+      if (!plant) plants.set(row.code, (plant = { region, name: row.plant, rows: new Map() }));
+      const year = Number(month.slice(0, 4));
+      plant.rows.set(year, (plant.rows.get(year) ?? 0) + 1);
     }
   }
 }
@@ -106,21 +101,6 @@ async function readFile(name: string): Promise<boolean> {
   return true;
 }
 
-/** The hours of a month without a row, between each plant's first row and its last, and the spill they may hide. */
-function missingIn(region: string, month: string): { hours: number; spillMwh: number } {
-  const start = Date.parse(`${month}-01T00:00:00Z`);
-  const end = Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1);
-  const missing = { hours: 0, spillMwh: 0 };
-  for (const plant of plants.values()) {
-    if (plant.region !== region) continue;
-    const inMonth = (Math.min(end, plant.last + HOUR_MS) - Math.max(start, plant.first)) / HOUR_MS;
-    const hours = Math.max(0, inMonth - (plant.months.get(month) ?? 0));
-    missing.hours += hours;
-    missing.spillMwh += (hours * plant.spillMwh) / plant.hours;
-  }
-  return missing;
-}
-
 /** The yearly file, or the monthly ones where ONS has not published it. */
 async function readYear(year: number): Promise<void> {
   if (await readFile(String(year))) return;
@@ -132,22 +112,26 @@ async function readYear(year: number): Promise<void> {
 async function main(): Promise<void> {
   const [from, to] = [Number(process.argv[2] ?? 2018), Number(process.argv[3] ?? 2026)];
   const years = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  await Promise.all(years.map(readYear));
+  // Three at a time. With more, a download waits so long for the parser that the server closes it.
+  const queue = [...years];
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      for (let year = queue.shift(); year !== undefined; year = queue.shift()) await readYear(year);
+    }),
+  );
 
   const regions = [...totals.keys()];
   const sum = (region: string, year: number, of: (t: MonthTotal) => number): number =>
     [...(totals.get(region) ?? [])].reduce((s, [month, t]) => s + (month.startsWith(`${year}-`) ? of(t) : 0), 0) / 1e6;
 
-  const twh = (mwh: number) => (mwh / 1e6).toFixed(6);
   const rows = regions.flatMap((region) =>
-    [...totals.get(region)!].sort(([a], [b]) => a.localeCompare(b)).map(([month, t]) => {
-      const missing = missingIn(region, month);
-      return [region, month, twh(t.spillMwh), twh(t.generationMwh), t.plantHours, missing.hours, twh(missing.spillMwh)].join(",");
-    }),
+    [...totals.get(region)!].sort(([a], [b]) => a.localeCompare(b)).map(([month, t]) =>
+      [region, month, (t.spillMwh / 1e6).toFixed(6), (t.generationMwh / 1e6).toFixed(6), t.hours.size].join(","),
+    ),
   );
   mkdirSync(OUT_DIR, { recursive: true });
   const path = join(OUT_DIR, `${STAMP}-brazil-ons-usable-hydro-spill.csv`);
-  writeFileSync(path, ["region,month,usable_spill_twh,generation_twh,plant_hours,plant_hours_missing,missed_spill_twh", ...rows].join("\n") + "\n");
+  writeFileSync(path, ["region,month,usable_spill_twh,generation_twh,hours", ...rows].join("\n") + "\n");
   console.error(`wrote ${rows.length} rows to ${path}`);
 
   for (const [title, of] of [
@@ -159,6 +143,14 @@ async function main(): Promise<void> {
       console.log(`| \`${region}\` | ${years.map((y) => sum(region, y, of).toFixed(2)).join(" | ")} |`);
     }
     console.log(`| **Total** | ${years.map((y) => regions.reduce((s, r) => s + sum(r, y, of), 0).toFixed(2)).join(" | ")} |`);
+  }
+  console.log("\n| Year | Region | Plant | Days without a row |\n|---|---|---|---:|");
+  for (const year of years) {
+    const end = Math.min(Date.UTC(year + 1, 0, 1), Date.parse(`${UNTIL}T00:00:00Z`) + 24 * HOUR_MS);
+    for (const { region, name, rows } of plants.values()) {
+      const days = ((end - Date.UTC(year, 0, 1)) / HOUR_MS - (rows.get(year) ?? 0)) / 24;
+      if (rows.has(year) && days >= 1) console.log(`| ${year} | \`${region}\` | ${name} | ${Math.round(days)} |`);
+    }
   }
   console.log("\n| Region | Months at zero | Highest month |\n|---|---:|---|");
   for (const region of regions) {

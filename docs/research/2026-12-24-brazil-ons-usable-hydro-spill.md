@@ -111,6 +111,17 @@ Month to month, the national figure has run from 0.1 TWh per 30 days (August 202
 
 ## Reproduce it
 
-`npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026` reads the files with the loader's own parser. It writes `2026-12-24-brazil-ons-usable-hydro-spill.csv` and prints the tables above. It downloads about 1.7 GB and takes about a minute. The CSV has usable spill and generation by region and month, the plant hours behind them, and the plant hours that the files lack with the spill they may hide.
+`npx tsx scripts/research/brazil-ons-hydro-spill.ts 2018 2026` reads the files with the loader's own parser. It writes `2026-12-24-brazil-ons-usable-hydro-spill.csv` (region, month, usable spill, generation, and the hours with a row) and prints the tables above. It downloads about 1.7 GB and takes about a minute.
 
-The CSV was made again on 26 December 2026 with `ONS_UNTIL=2026-12-22`, to add the last three columns. ONS had revised seven values of December 2026 by up to 0.002 TWh; the tables above stay the same.
+**Plants without rows.** Every hour of 2025 has rows for every region, but not for every plant. The script lists the plants that lack a day or more:
+
+| Year | Region | Plant | Days without a row |
+|---|---|---|---:|
+| 2025 | `brazil-lower-amazon-hydro` | Cachoeira Caldeirão | 7 (23 to 29 October) |
+| 2025 | `brazil-lower-amazon-hydro` | Santo Antônio do Jari | 7 (23 to 29 October) |
+| 2025 | `brazil-teles-pires-hydro` | Juruena | 245 (its first row is of 3 September) |
+| 2025 | `brazil-east-hydro` | Nilo Peçanha | 161 |
+
+Fontes (`brazil-east-hydro`) and Henry Borden (`brazil-upper-parana-hydro`) have no row in 2025. They and Nilo Peçanha hardly spill.
+
+The CSV was made again on 26 December 2026 with `ONS_UNTIL=2026-12-22`, to add the hours. ONS had revised seven values of December 2026 by up to 0.002 TWh. The tables above stay the same.

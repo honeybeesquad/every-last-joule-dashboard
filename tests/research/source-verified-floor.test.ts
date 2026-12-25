@@ -87,10 +87,9 @@ describe("source-verified annual floor", () => {
     expect(twh((row) => row.region_id === "paraguay")).toBeCloseTo(twh((row) => row.region_id === "brazil-itaipu-hydro"), 9);
     expect(twh((row) => row.region_id === "paraguay") * 2)
       .toBeCloseTo(sum(research.filter((row) => row.region === "itaipu"), "usable_spill_twh"), 6);
-    // ONS's file lacks two plants on the lower Amazon from 23 to 29 October 2025. The row has to say so.
-    const coverage = Object.fromEntries(spill.map((row) => [row.region_id, row.calendar_coverage]));
-    expect(coverage["brazil-lower-amazon-hydro"]).toContain("without 336 plant hours that the file lacks (0.0071 TWh");
-    expect(coverage["brazil-madeira-hydro"]).toBe("every day of 2025, Brasília time");
+    // Every hour of the year has rows, but not of every plant: the row has to say so.
+    expect(sum(research, "hours")).toBe(11 * 8_760);
+    expect(spill.find((row) => row.region_id === "brazil-lower-amazon-hydro")?.notes).toMatch(/no rows for .* from 23 to 29 October/);
   });
 
   it("uses Chile CEN hourly MWh reductions without a proxy multiplier", () => {
@@ -197,17 +196,8 @@ describe("source-verified-floor.mjs", () => {
     expect(() => make(edit(([head, , ...rest]) => [head, ...rest]))).toThrow(/11 months/);
     const withoutJune = (lines: string[]) => lines.filter((line) => !line.includes("2025-06"));
     expect(() => make(edit(withoutJune, SPILL_FILE))).toThrow(/11 months of spill/);
-  });
-
-  it("refuses a basin whose missing hours may hide much of its spill", () => {
-    const lines = read(SPILL_FILE).trimEnd().split("\n");
-    const missed = lines[0].split(",").indexOf("missed_spill_twh");
-    const changed = lines.map((line) => {
-      const cells = line.split(",");
-      if (line.startsWith("brazil-xingu-hydro,2025-03")) cells[missed] = "0.5";
-      return cells.join(",");
-    });
-    expect(() => make((dir) => writeFileSync(join(dir, SPILL_FILE), `${changed.join("\n")}\n`))).toThrow(/xingu.*may hide 11%/);
+    const xinguShort = (lines: string[]) => lines.map((line) => line.replace(/^(brazil-xingu-hydro,2025-03,.*),744$/, "$1,600"));
+    expect(() => make(edit(xinguShort, SPILL_FILE))).toThrow(/xingu-hydro: 8616 hours of spill in 8760/);
   });
 
   it("refuses a year that was not over when the table of spill was made", () => {

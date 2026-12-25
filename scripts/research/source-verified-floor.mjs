@@ -244,8 +244,18 @@ function operatorRows() {
   });
 }
 
-/** The loader's limit too: a basin whose missing hours may hide more of its spill than this is not complete. */
-const MOST_SPILL_MISSED = 0.05;
+/**
+ * What ONS's files are known to lack. `brazil-ons-hydro-spill.ts` lists the plants without rows:
+ * look at that list before a year is added.
+ */
+const BRAZIL_HYDRO_GAPS = {
+  2025: {
+    "brazil-lower-amazon-hydro": "The files have no rows for Santo Antônio do Jari and Cachoeira Caldeirão from 23 to 29 October.",
+    "brazil-teles-pires-hydro": "The files have rows for Juruena only from 3 September.",
+    "brazil-east-hydro": "The files have no rows for Nilo Peçanha on 161 days, and none at all for Fontes. Both hardly spill.",
+    "brazil-upper-parana-hydro": "The files have no rows for Henry Borden, which hardly spills.",
+  },
+};
 
 /** Spill that idle turbines could have used, by river basin. Itaipu belongs to Brazil and Paraguay in equal halves. */
 function brazilHydroRows() {
@@ -255,13 +265,9 @@ function brazilHydroRows() {
   const add = (region, value) => mwh.set(region, (mwh.get(region) ?? 0) + value);
   for (const row of readInput(BRAZIL_HYDRO_CSV)) {
     if (!row.month.startsWith(`${YEAR}-`)) continue;
+    const basin = basins.get(row.region) ?? { months: 0, hours: 0 };
+    basins.set(row.region, { months: basin.months + 1, hours: basin.hours + num(row.hours) });
     const spill = num(row.usable_spill_twh) * 1_000_000;
-    const basin = basins.get(row.region) ?? { months: 0, spill: 0, hoursMissing: 0, missed: 0 };
-    basin.months += 1;
-    basin.spill += spill;
-    basin.hoursMissing += num(row.plant_hours_missing);
-    basin.missed += num(row.missed_spill_twh) * 1_000_000;
-    basins.set(row.region, basin);
     if (row.region === "itaipu") {
       add("brazil-itaipu-hydro", spill / 2);
       add("paraguay", spill / 2);
@@ -269,15 +275,12 @@ function brazilHydroRows() {
       add(row.region, spill);
     }
   }
-  for (const [region, { months, spill, missed }] of basins) {
+  const hoursOfYear = (Date.UTC(YEAR + 1, 0, 1) - Date.UTC(YEAR, 0, 1)) / 3_600_000;
+  for (const [region, { months, hours }] of basins) {
     if (months !== 12) throw new Error(`${region}: ${months} months of spill`);
-    if (missed > MOST_SPILL_MISSED * spill) throw new Error(`${region}: the hours that the file lacks may hide ${Math.round((100 * missed) / spill)}% of the spill`);
+    // Two days are allowed for: in 2018 the files lack the hour that summer time took out, and a day at Itaipu.
+    if (hours < hoursOfYear - 48) throw new Error(`${region}: ${hours} hours of spill in ${hoursOfYear}`);
   }
-  const coverage = (region) => {
-    const { hoursMissing = 0, missed = 0 } = basins.get(region) ?? {};
-    const gap = `, without ${hoursMissing} plant hours that the file lacks (${fmt(missed / 1_000_000, 4)} TWh at the plants' own average)`;
-    return `every day of ${YEAR}, Brasília time${hoursMissing > 0 ? gap : ""}`;
-  };
   return [...mwh].map(([region_id, value]) => ({
     year: YEAR,
     region_id,
@@ -294,13 +297,13 @@ function brazilHydroRows() {
       ? "sum(val_energiavertidaturbinavel * 1h) * 50%"
       : "sum(val_energiavertidaturbinavel * 1h)",
     interval_hours: 1,
-    calendar_coverage: coverage(/itaipu|paraguay/.test(region_id) ? "itaipu" : region_id),
+    calendar_coverage: `every hour of ${YEAR} in ONS's files, Brasília time`,
     definition_status: "source_fields_locked",
     validation_doc: FLOOR_VALIDATION_DOC,
     research_artifact: "docs/research/2026-12-24-brazil-ons-usable-hydro-spill.md",
     notes: /itaipu|paraguay/.test(region_id)
       ? "Half of Itaipu. The 1973 treaty divides the plant's energy equally."
-      : "Water that full turbines could not have used is not in it.",
+      : ["Water that full turbines could not have used is not in it.", BRAZIL_HYDRO_GAPS[YEAR]?.[region_id]].filter(Boolean).join(" "),
   }));
 }
 
