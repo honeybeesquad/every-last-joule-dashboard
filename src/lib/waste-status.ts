@@ -51,7 +51,8 @@ export function countPublishedWasteRegions(
 
 /**
  * How many regions have each data quality. The three with a figure add up to
- * countPublishedWasteRegions(), so one page never gives two totals.
+ * countPublishedWasteRegions(), so one page never gives two totals. A region
+ * whose data file did not load is left out: it is not one without a figure.
  */
 export function countByQuality(
   regionData: Record<string, RegionData | null | undefined>,
@@ -59,7 +60,8 @@ export function countByQuality(
 ): Record<PageQuality, number> {
   const counts = { measured: 0, anchored: 0, estimated: 0, none: 0 };
   for (const region of regions) {
-    counts[showsWastePillar(regionData[region.id]) ? qualityBucket(region) : "none"] += 1;
+    const data = regionData[region.id];
+    if (data) counts[showsWastePillar(data) ? qualityBucket(region) : "none"] += 1;
   }
   return counts;
 }

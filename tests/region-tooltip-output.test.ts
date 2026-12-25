@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountRegionTooltip } from "../src/components/region-tooltip.js";
+import { UNKNOWN_TIME } from "../src/lib/freshness.js";
 
 // A card shows what a grid loses, what it makes, or both. Until December 2026
 // the card of a grid without a waste figure read "Gen now 0.00 GW", because the
@@ -69,6 +70,8 @@ describe("the figures on a region's card", () => {
     };
     expect(badge({ ...none, ...output })).toBe("◆ output to 2026-12-24");
     expect(badge({ ...none, ...output, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
+    // Its feed failed and there is no earlier copy: not "20812d ago".
+    expect(badge({ ...none, ...noOutput, sourceStatus: "degraded", lastUpdated: UNKNOWN_TIME, lastSuccessAt: UNKNOWN_TIME })).toBe("⚠ degraded");
     // A marker has neither a feed nor a model, so there is nothing to date.
     expect(badge({ ...none, ...noOutput, sourceStatus: "cached" })).toBeUndefined();
     expect(badge(waste)).toMatch(/^● live · /);
