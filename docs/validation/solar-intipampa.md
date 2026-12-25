@@ -43,7 +43,7 @@ The operator COES decides on claims for energy that a plant could not feed in (*
 ## Known limitations
 
 - No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
-- COES gives output by company, not by plant. We know of no other solar plant of ENGIE ENERGIA PERU S.A.A. If it opens one, the row counts that too until `PLANTS` in the loader is changed.
+- COES gives output by company, not by plant. Engie has no other solar plant yet, but is [building one, Hanaqpampa](https://energiminas.com/2026/06/23/engie-energia-peru-inicio-construccion-de-central-solar-hanaqpampa/) (140.8 MW, due in early 2028). Then `part` in the loader has to go down.
 - COES gives solar output by the day. The hours follow the metered output of seven plants from 24 June to 31 July 2026, so a day in December is a little too short.
 - When COES lists no output under the company's name for three days, the row keeps its last good record, and is marked as degraded after another 24 hours. The name may have changed, or the plant stands still.
 

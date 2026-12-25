@@ -47,6 +47,7 @@ export const PLANTS: Record<string, Plant> = {
   // Rubí made 39,513 MWh and Clemesí 29,718 from 24 June to 31 July 2026.
   "solar-rubi": { fuel: "solar", names: ["ORYGEN PERU S.A.A."], part: RUBI_AND_CLEMESI * 0.571 },
   "solar-clemesi": { fuel: "solar", names: ["ORYGEN PERU S.A.A."], part: RUBI_AND_CLEMESI * 0.429 },
+  // 91.7 MW. Engie is building Hanaqpampa, 140.8 MW, for early 2028 (energiminas.com/2026/06/23).
   "solar-intipampa": { fuel: "solar", names: ["ENGIE ENERGIA PERU S.A.A."], part: 1 },
   "solar-matarani": { fuel: "solar", names: ["GR CORTARRAMA SOCIEDAD ANONIMA CERRADA"], part: 1 },
   "solar-majes": { fuel: "solar", names: ["MAJES ARCUS S.A.C."], part: 1 },
