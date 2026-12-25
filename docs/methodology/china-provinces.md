@@ -2,7 +2,7 @@
 
 Retrieval date for all web sources: 2026-04-24, except in "Bulletin rates, month by month".
 
-> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 187.5 TWh a year over 31 provinces. The estimates before that section are history, and serve only as loader fallbacks.
+> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 187.5 TWh a year over 31 provinces. The estimates before that section are history, and serve only as loader fallbacks. Sichuan's hydro spill went from 30 to 10 TWh a year on the same day: see "Sichuan" under "Per-province notes".
 
 ## Executive summary
 
@@ -31,7 +31,7 @@ Province-level estimates are derived independently for each province from per-pr
 
 | Province | Kind | Annual TWh before | Annual TWh after | Source chain | Confidence | Uncertainty range |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Sichuan | hydro | 30.0 | 30.0 | NEA 2024 river-basin hydro utilisation; Huaon/NBS Sichuan 2024 generation; July 2024 public spill reports | LOW | Upper bound ~30 TWh (basin-rate ceiling ~29.5; see "Sichuan" below). Was "20-36 TWh, central 30.0" until 2026-11-19 |
+| Sichuan | hydro | 30.0 | 10.0 (since 2026-12-24; 30.0 before) | NEA's 2020 spill volume for Sichuan's main rivers, scaled by NEA's river rates to 2025 | LOW | 7-13 TWh, central 10.0 |
 | Xinjiang | solar | 15.0 | 8.2 | NEA 2024 wind/PV utilisation; Huaon/NBS Xinjiang generation by fuel | MEDIUM | 6.8-10.0 TWh, central 8.2 |
 | Inner Mongolia | wind | 4.0 | 12.6 | NEA 2024 Monxi/Mongdong wind/PV utilisation; Huaon/NBS Inner Mongolia generation by fuel | MEDIUM | 10.5-15.0 TWh, central 12.6 |
 | Gansu | mixed | 3.0 | 6.1 | NEA 2024 wind/PV utilisation; Gansu MIIT 2024 generation by fuel | MEDIUM | 5.0-7.5 TWh, central 6.1 |
@@ -58,7 +58,25 @@ For hydro, NEA publishes major river-basin effective water-energy utilisation ra
 
 ## Per-province notes
 
-**Sichuan (relabelled 2026-11-19: upper bound).** The 30.0 TWh/yr figure is now presented as an upper bound, not a central estimate. NEA 2024 basin effective utilisation (国能发新能〔2025〕92号, table 5) is Dadu 93.21%, Yalong 98.36%, Jinsha middle-lower 99.86% and upper Yangtze main stem 100%. Applying the lowest (Dadu) rate to all of Sichuan's 2024 hydro output (404.5 TWh, NBS via a secondary aggregator) gives about 29.5 TWh, so 30 is about the ceiling those rates allow. A central estimate needs Dadu and Yalong basin generation, which has not been found published; the value is unchanged. The dashboard's uncertainty band for this row is the generic T3 band on hourly peak GW, not a range on the annual total. The original reasoning: The mechanism is wet-season hydro spill plus occasional local transmission/export limits. NEA's 2024 river-basin table shows the Dadu River as the prominent low-utilisation southwest hydro basin, while Yalong and Jinsha were much closer to full utilisation. A July 2024 public report cited 3.37 TWh of Sichuan dispatch-controlled hydro spill for that month. Because annualising one monsoon month is uncertain, the dashboard retains 30 TWh as a low-confidence central estimate with a 20-36 TWh range.
+**Sichuan (re-estimated 2026-12-24: about 10 TWh a year, likely 7 to 13).** Until then the row carried 30 TWh, an upper bound: the worst river's rate on all of the province's hydro output. NEA has published better figures.
+
+- **Base.** 20.2 TWh was spilled on Sichuan's main rivers in 2020, 53% of it on the Dadu ([NEA, January 2021](https://www.nea.gov.cn/2021-01/30/c_139708580.htm)). That is the last full-year volume found. For 2021 NEA gave nine months (10.2 TWh), and since then only rates.
+- **Scaling.** Spill moves with (1 − u) / u, where u is NEA's utilisation of a river. The Dadu's part follows the Dadu. The rest follows the Yalong, the next-worst river in Sichuan.
+
+  | | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Dadu, utilisation | 86.81% | 92.83% | 94.94% | 95.11% | 93.21% | 92.58% |
+  | Yalong, utilisation | 93.54% | 96.96% | 98.15% | 97.50% | 98.36% | 96.90% |
+  | Sichuan's spill, TWh | 20.2 | 9.8 | 6.3 | 7.1 | 7.4 | **10.0** |
+
+  The rates are from NEA's bulletins for [2022](https://newenergy.in-en.com/html/newenergy-2429676.shtml) and [2024](https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html). Those for 2025 are from a broker's report that quotes NEA ([Sinolink Securities, June 2026, figure 37](https://pdf.dfcfw.com/pdf/H3_AP202606051823272787_1.pdf)); its 2020 to 2024 agree with the bulletins to 0.1 point. NEA's own bulletin for 2025 was not found on 2026-12-24.
+- **Checks.** They put the method out by a quarter or so, either way:
+  - 2021: it gives 9.8 TWh. NEA's figures leave 10.2 to 12.3: [10.2 in Sichuan to September](https://hbj.nea.gov.cn/dtyw/gjnyjdt/202309/t20230917_107029.html), and at most the 2.1 that the whole country added [by December](http://www.nea.gov.cn/2022-01/28/c_1310445390.htm).
+  - 2023: it gives 7.1 TWh. NEA's national rate of 99.4% leaves only 5 to 6 for all of China's main rivers, which made about 860 TWh in 2020 (NEA's volume over its rate).
+  - 2025, by output: Yalong Hydro made 87.2 TWh (same broker's report), and the Dadu's stations about 70 in 2020 (NEA's volume over its rate). At the 2025 rates that is 8.4 TWh, before the smaller rivers.
+- **Other counts.** A trade report of January 2025 puts Sichuan's spill at about 10 TWh a year since 2016, and at 3.37 TWh in July 2024 alone, at the stations the province dispatches ([Solarbe](https://cn.solarbe.com/news/20250103/92213.html)); that month is 45% of what the method gives for the year. State Grid Sichuan had 14.1 TWh in 2016, 12.2 in 2018 and 9.2 in 2019 ([Xinhua](https://www.scjg.gov.cn/news/4462.html)), where NEA's own figures come to 27.9 for 2019: it counts less. A [broker's series](https://finance.sina.com.cn/roll/2024-08-15/doc-incisrns3673292.shtml) has 16.6 TWh for 2022, more than NEA's rate leaves for all of China's main rivers that year (about 11).
+- **Season.** NEA's volumes put 18% of 2020 in the first half, 63% in the third quarter and 19% in the fourth ([to June](https://www.nea.gov.cn/2021-07/28/c_1310091258.htm), [to September](https://www.nea.gov.cn/2020-10/30/c_139478872.htm)). For 2021 it is about 10, 76 and 14%. The row uses 14, 69 and 17%. How each part splits into months is assumed, on a wet season from June to October. Before, 31% fell in the first half.
+- **What it does not hold.** Spill at small stations off the main rivers. NEA counts water that could have made power but for a lack of demand or lines, not floods above the turbines' capacity.
 
 **Xinjiang.** Curtailment is mainly wind and solar export congestion in large desert bases, but the dashboard keeps a solar-shaped profile because the region's visual timing is currently represented by a typical PV day. NEA's 2024 rates imply about 5.0 TWh wind curtailment and 3.2 TWh PV curtailment from Huaon/NBS generation data, for 8.2 TWh central.
 
@@ -80,7 +98,7 @@ The recalibrated profile peaks remain physically plausible against provincial in
 
 | Province | Annual TWh after | Implied peak after | Plausibility note |
 | --- | ---: | ---: | --- |
-| Sichuan | 30.0 | 1.64 GW seasonal April value | Below hydro fleet scale; seasonal summer peak is higher but still below installed hydro capacity. |
+| Sichuan | 10.0 | 3.15 GW from July to September, 0.07 GW from December to March | A small part of the hydro fleet, which passed [100 GW in 2025](https://www.news.cn/local/20251220/833f15f024144bdcbdc03b583b40d7dc/c.html). |
 | Xinjiang | 8.2 | 3.59 GW | Below wind+solar installed capacity; solar shape remains a display simplification. |
 | Inner Mongolia | 12.6 | 1.74 GW | Below wind fleet capacity; wind profile shape retained. |
 | Gansu | 6.1 | 1.40 GW | Below 64.05 GW wind+solar installed capacity. |
@@ -120,7 +138,7 @@ Nineteen additional provinces anchored to NEA 2024 provincial RE monitoring bull
 | Shanghai | `china-shanghai` | solar | 0.01 | `buildTypicalSolarRegion(4)` |
 | **W2 total** | | | **23.53** | |
 
-**National ceiling reconciliation.** Bottom-up 27-province total: 65.4 + 23.5 = ~88.9 TWh. NEA top-down national implied total: ~84.7 TWh. Difference: ~4.2 TWh (~5%), which falls within the Sichuan hydro uncertainty range alone (central 30 TWh, range 20–36 TWh). A Sichuan estimate of ~26 TWh reconciles the bottom-up and top-down totals exactly; the 30 TWh figure is retained as the published central estimate pending more detailed river-basin data. The slight excess does not indicate double-counting — it reflects the inherent imprecision of the lowest-confidence estimate in the block.
+**National ceiling reconciliation (2026-05).** Bottom-up 27-province total: 65.4 + 23.5 = ~88.9 TWh. NEA top-down national implied total: ~84.7 TWh. Difference: ~4.2 TWh (~5%), which falls within the Sichuan hydro uncertainty range alone (central 30 TWh, range 20–36 TWh). A Sichuan estimate of ~26 TWh reconciles the bottom-up and top-down totals exactly; the 30 TWh figure is retained as the published central estimate pending more detailed river-basin data. The slight excess does not indicate double-counting — it reflects the inherent imprecision of the lowest-confidence estimate in the block. (Superseded on 2026-12-24: Sichuan is now 10 TWh, and fits under NEA's national figure for spill. See "Sichuan" above.)
 
 ## Limitations
 
@@ -157,7 +175,7 @@ The 62 Ember-anchored rows in `data/china-anchors.json` (wind and solar in all 3
 - **Coverage.** Since 2026-11-19 the bulletin rates also drive Beijing, Tianjin, Shanghai, Hainan, Chongqing (solar), Guizhou (solar), Sichuan (wind, solar) and Guangxi (wind, solar). Their old static values were NEA-2024 annual estimates; only Hainan (99.8% PV utilisation) and Shanghai (100%) recorded a utilisation.
   - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.19 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
   - **Tibet (added 2026-12-24).** It was left out because Ember calls it "Tibet (Xizang)", and the notes said that Ember had no row for it. It has the worst utilisation in China ([64.9% solar and 68.6% wind in 2025](https://finance.ifeng.com/c/8qXg8afNDrx)). The anchors are 3.35 TWh a year of solar and 0.45 of wind, on 5.5 and 0.8 TWh generated. They replace 0.4 and 0.2, which rested on 1.11 TWh of solar generation in 2024; Ember has 3.2.
-  - **Hydro.** The Chongqing, Guizhou and Sichuan hydro rows are unchanged.
+  - **Hydro.** The bulletins do not cover hydro, so the Chongqing, Guizhou and Sichuan hydro rows do not use them.
 - **Placeholder floor.** Where the tables show 100.0% utilisation, the computed rate is 0. A 0.05% placeholder floor is used so the profile is not zero-area; that is also the most that the tables' rounding can hide. It is not a published rate, and the source strings say so.
   - Fujian, Shanghai and Chongqing, wind and solar, are at the floor all year (as of 2026-11-19).
   - Sixteen other rows are at it in single months, mostly July to September (since 2026-12-24, when the rows began to serve single months). `floorMonths` in the store lists them, and the source note names them. This adds 0.06 TWh a year, which the quoted yearly rates leave out.
