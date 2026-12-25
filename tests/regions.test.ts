@@ -237,13 +237,13 @@ describe("regions", () => {
     // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
     // The same day, Europe's flat rates: 10 rows T1a→T1b (Finland, Croatia, Romania and
     // Norway's wind on ACER's shares), austria-wind and austria-solar estimated→T1b,
-    // 17 rows without a published figure T1a→estimated, and Belgium's and Portugal's
-    // rows, hungary-solar (T1a) and switzerland (T1c) to T2.
-    // T1a: 167→135; T1b: 32→44; T1c: 1→0; total live: 200→179.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(135);
+    // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
+    // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
+    // T1a: 167→127; T1b: 32→44; T1c: 1→0; total live: 200→171.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(127);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(44);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(179);
+    expect(liveTotal).toBe(171);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -288,13 +288,13 @@ describe("regions", () => {
     // The same day: france-wind and france-solar T1a→T1b (RTE's volume at negative prices, spread over the hours).
     // The same day, Europe's flat rates: 10 rows T1a→T1b (Finland, Croatia, Romania and
     // Norway's wind on ACER's shares), austria-wind and austria-solar estimated→T1b,
-    // 17 rows without a published figure T1a→estimated, and Belgium's and Portugal's
-    // rows, hungary-solar (T1a) and switzerland (T1c) to T2.
-    // T1a: 167→135; T1b: 32→44; T1c: 1→0; total live: 200→179.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(135);
+    // 23 rows without a published figure and Greece's two T1a→estimated, and Belgium's and
+    // Portugal's rows, hungary-solar (T1a) and switzerland (T1c) to T2.
+    // T1a: 167→127; T1b: 32→44; T1c: 1→0; total live: 200→171.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(127);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(44);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(179);
+    expect(liveTotal).toBe(171);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -406,7 +406,8 @@ describe("regions", () => {
     // The same day: the 86 rows for national fleets without one. 339 + 86 = 425.
     // The same day: China's hydro, 19 new rows and four that leave T2. 425 + 23 = 448.
     // The same day: 17 ENTSO-E rows without a published figure come in, Austria's two leave. 448 + 15 = 463.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(463);
+    // The same day: so do Denmark's four and Türkiye's two, and Greece's two on monthly volumes. 463 + 8 = 471.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(471);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {

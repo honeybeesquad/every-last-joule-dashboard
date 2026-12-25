@@ -97,26 +97,13 @@ jobs:
               # zero here is the true reading of a live feed, not a breakage.
               "new-zealand-hydro",
               "new-zealand-solar",
-              # Small-fleet ENTSO-E wind zones whose calibrated curtailment
-              # proxy sits structurally below the 1 MW (0.001 GW) zero-peak
-              # floor. The feed was live-probed via A75 on 2026-08-19:
-              # - italy-cnord-wind: CNOR B19 live (probe 2026-08-12→19: 496
-              #   pts, max 55 MW) × 0.4% Terna zone share = 0.22 MW peak.
-              #   Clearing the floor needs 250 MW of CNOR wind generation —
-              #   ~5× the highest output the zone has ever shown. Same class
-              #   as italy-north-zone-wind above (0.3%).
+              # Italian price zones with a small fleet. The share of their
+              # output that counts as cut is under the 1 MW (0.001 GW) floor
+              # of this check: 1.5% of the Centre-North's wind (55 MW at most
+              # in a week of August 2026), as in the North above, and 0.26%
+              # of Calabria's solar (some 210 MW at noon in December).
               "italy-cnord-wind",
-              # turkey-solar: the public EPIAS dashboard endpoint carries the
-              # CURRENT DAY only (probed 2026-08-19: 13 hourly items, `sun`
-              # 3.4 GW at Turkish noon; the date-ranged endpoint returns
-              # HTTP 406 "TGT gerekmektedir" — needs registered credentials
-              # the repo doesn't have). Any data refresh before Turkish
-              # sunrise therefore emits an all-zero solar profile: a true
-              # overnight reading of a live feed, recurring nightly, not a
-              # break. A real schema break (renamed `sun` field) now throws
-              # in the loader (midday silent-zero guard, same PR as this
-              # entry) and lands in the freshness count instead.
-              "turkey-solar",
+              "italy-calabria-solar",
           }
 
           def is_region_record(value):

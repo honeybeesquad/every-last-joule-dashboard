@@ -362,7 +362,14 @@ days to 24 December 2026, without one negative hour in them.
 
 **Regions:** the loader emits the four rows of the region list, DK1 (west) and DK2 (east), wind and solar, each from its own hours. Until 2026-12-25 it emitted one national record, `denmark`, which the pages divided 75/25 between the areas; that record is still in older snapshots and history files.
 
-**Curtailment method:** calibrated proxy, hourly output × 4%. The rate is assumed, not measured.
+**Waste:** unpublished. Since 2026-12-25 the rows show their output only (`src/data/denmark-output.json.ts`). Until then they were output × 4%, a rate without a source: 85 GWh in 30 days of
+December 2026, and 1.1 TWh in the twelve months to November.
+
+- That is about what Denmark used to lose. Energinet stopped wind turbines to spare the German grid, [up to about 1,000 GWh a year](https://via.ritzau.dk/pressemeddelelse/13771855/slut-med-stoppede-vindmoller-i-blaesevejr?publisherId=10304728&lang=da), and 7.3% of the wind output in 2021.
+- It is not what Denmark loses now. In 2023 Energinet moved this trade to the intraday market, where others can take up the power. For the second half of that year it put the cuts at 0 to 10 GWh.
+- No later figure was found in December 2026, and no count of what owners stop because of the price, which was below zero in 441 hours of 2025 in DK1 and in 265 in DK2
+  ([Energinet's market report](https://www.energinet.dk/media/c4jc0xn5/250226-elmarkedsrapport-2025.pdf)).
+- **Idea:** the same service has hourly forecasts. The forecast less the output, in hours with a price below zero, would show what stops then.
 
 ---
 
@@ -454,14 +461,13 @@ What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENT
 |---|---|---|
 | Finland, Croatia, Romania, Austria | 0.01% to 0.87% | ACER's figure for 2024: see "Europe — ACER's yearly shares of curtailed output" below |
 | Portugal | 0.5% | APREN's bulletins: see "Portugal" there |
-| Italy, 14 rows | 0.3% to 4.7% | A split of the national volume by zone, without a published split: [`entsoe-rates.md`](methodology/entsoe-rates.md) |
-| Greece | 3% of wind, 2% of solar | No source, and too low: the volume published for 2024 gives 3.6% ([`entsoe-rates.md`](methodology/entsoe-rates.md)) |
+| Italy, 14 rows | 0.26% to 6.3% | The regulator's volumes for 2025: see "Italy's wind and solar" below |
 | Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source |
 | Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia | none | No published figure: output only |
 | Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; Sweden's SE1 and SE2 | none | Output only |
 
-Not here any more: Denmark and France since v1b, Germany, Spain and Poland, which publish what is cut, and the Netherlands, Switzerland and Hungary's
-solar, which go by the price since 2026-12-25 and only take their output from ENTSO-E.
+Not here any more: Denmark and France since v1b, Germany, Spain and Poland, which publish what is cut, and the Netherlands, Switzerland, Hungary's
+solar and Greece. The first three go by the price since 2026-12-25 and Greece by monthly volumes, and they only take their output from ENTSO-E.
 
 **Held values (2026-12-25).** The platform answers with curve type A03, which lists a position only where the value changes: a value holds until the next position listed, and the last one until the end of the period ([ENTSO-E, version 1.4](https://eepublicdownloads.entsoe.eu/clean-documents/EDI/Library/cim_based/Introduction_of_different_Timeseries_possibilities__curvetypes__with_ENTSO-E_electronic_document_v1.4.pdf)). The parser used to read the listed positions as if they were all there were. Zones with small fleets, reported in whole MW, lost up to 18 of their 30 days (Slovakia's wind), and solar lost most of its night hours. Since most of what was lost held a low or zero output, the totals hardly change; the averages by hour do, at dawn and dusk.
 
@@ -481,7 +487,14 @@ solar, which go by the price since 2026-12-25 and only take their output from EN
 - EXIST/EPIAS corporate/publication pages: HTTP 200, but no unauthenticated curtailment or hourly historical wind+solar feed was found beyond the EPIAS dashboard service.
 - IEA Türkiye renewables page: HTTP 403 from this environment, so it was not used as a machine-readable source.
 
-Turkey loader: `src/data/turkey.json.ts` applies a conservative 0.8% rate to observed EPIAS dashboard wind+solar generation. The rate is anchored to roughly 0.5 TWh/yr in 2024 (`~0.8% × wind+solar generation`), using Ember's 2024 Turkey wind+solar generation share as the generation denominator and SHURA's low-curtailment integration work as a conservative benchmark. Because the unauthenticated EPIAS endpoint is dashboard/current-day only, `latestProfile` is intentionally `null` until a complete 24-hour day is returned.
+**Loader (since 2026-12-25):** `src/data/turkey-output.json.ts` shows the output of wind and solar, and no waste. Until then the rows were output × 0.8%, a rate made from an assumed 0.5 TWh for 2024. No count
+of cuts was found. They also gave one day as the total of 30.
+
+- The dashboard has the current day only, from midnight in Istanbul. Each hour of the day keeps its newest reading, today's or an earlier build's, and the 30-day output is that day times 30.
+- The dashboard starts the next day before it has the hour from 23:00: none of the site's builds has ever found it. The row puts that hour halfway between its neighbours.
+- An hour fills up while the plants report it. Its first reading can be a third too low, and the next build corrects it.
+- In November 2026 the dashboard had 3.9 of the 4.5 TWh of wind that Ember counts for the country, and 0.46 of the 2.18 TWh of solar.
+- A capture every night, or a free account at EPIAS, would give whole days and the past.
 
 ---
 
@@ -1247,6 +1260,76 @@ under 3 EUR/MWh. Using it needs the prices of each area.
 
 ---
 
+## Greece — the Green Tank's monthly volumes (used)
+
+**Used for:** `greece-wind` and `greece-solar`, in `src/data/greece.json.ts`.
+
+The Green Tank, a think tank in Athens, publishes a [bulletin on Greek electricity](https://thegreentank.gr/en/trends_electricity_en/) every month, about a month after its end. It adds up
+the wind and solar output that plants were told to cut, from the schedules of the grid operator IPTO (ADMIE), in the way that the regulator does
+([its method](https://thegreentank.gr/wp-content/uploads/2026/11/Methodology_Jan2026update_EN.pdf)). In GWh:
+
+| Month | Cut | Month | Cut |
+|---|---|---|---|
+| November 2025 | [25.5](https://thegreentank.gr/en/2026/01/08/admie-nov25-en/) | May 2026 | [418.3](https://thegreentank.gr/en/2026/08/03/admie-june26-en/) |
+| December 2025 | [4.2](https://thegreentank.gr/en/2026/02/02/admie-dec25-en/) | June 2026 | [298.3](https://thegreentank.gr/en/2026/08/03/admie-june26-en/) |
+| January 2026 | [5.9](https://thegreentank.gr/en/2026/03/03/admie-jan26-en/) | July 2026 | [144.9](https://thegreentank.gr/en/2026/08/31/admie-july26-en/) |
+| February 2026 | [208](https://thegreentank.gr/en/2026/03/31/admie-feb26-en/) | August 2026 | [158.6](https://thegreentank.gr/en/2026/09/30/admie-aug26-en/) |
+| March 2026 | [195.8](https://thegreentank.gr/en/2026/04/29/admie-mar26-en/) | September 2026 | [158.2](https://thegreentank.gr/en/2026/11/02/admie-sep26-en/) |
+| April 2026 | [475](https://thegreentank.gr/en/2026/06/03/admie-april26-en/) | October 2026 | [250.4](https://thegreentank.gr/en/2026/11/30/admie-oct26-en/) |
+
+Those twelve months come to 2,343 GWh. It was 899 in 2024 and 1,867 in 2025.
+
+- **The last 30 days are an estimate.** Each day has an even share of the latest volume for its month, as for Alberta, Kenya and Ontario's hydro.
+  This December reads as the last one did until its own volume is out. Greece keeps adding solar, so a volume of a year ago is probably too low.
+- **Wind or solar.** The bulletins do not say. The consultancy [Ricardo](https://www.ricardo.com/en/news-and-insights/industry-insights/renewable-curtailments-at-7-in-2025-mounting-pressure-on-greek-renewables-and-the-case-for-storage)
+  puts the loss of 2025 at about 4% of what an average wind farm could have made, and 10% for a solar plant. On Ember's output for that year, 10.5 TWh
+  of wind and 11.5 of solar, that is 0.44 and 1.28 TWh. So a quarter of each month's volume goes to wind and three quarters to solar.
+- **Hours.** The bulletins put most of the cuts between 9 a.m. and 3 p.m. in summer, and between 10 a.m. and noon or 1 p.m. in winter. Both rows follow the
+  height of the sun around noon in Athens (09:00 UTC in summer).
+- **Output** is ENTSO-E's (B19 and B16), and the volume does not depend on it. ENTSO-E leaves some builds without an answer. The rows then keep the output of an
+  earlier build, and the note says up to which day.
+- **The files behind the bulletins** are at `www.admie.gr`: the operator's schedules for every day (ISP2 for the first twelve hours, ISP3 for the last twelve). No
+  loader reads them yet. They would give every hour.
+- **To renew,** every month: put the new month into `LOST_GWH`, and take out the same month a year older.
+
+**Changed on 2026-12-25.** Until then the rows were 3% of the wind and 2% of the solar output, rates without a source. They came to 0.64 TWh in the twelve months to
+November 2026, about a quarter of the volume, and spread it over the whole year: 57 GWh in 30 days of December, a month in which 4.2 GWh was cut the year before.
+
+---
+
+## Italy's wind and solar — the regulator's yearly volumes (used)
+
+**Used for:** the 14 rows `italy-*-wind` and `italy-*-solar`, in `src/data/entsoe.json.ts`.
+
+ARERA's [report 301/2026](https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf), pp. 17 to 19, has the output that the grid operator Terna cut in 2025 on the high-voltage grids. It names two price zones for wind and one for
+solar. The other zones share the rest in line with their output, which is our assumption.
+
+| Price zones | Cut in 2025, GWh | Output in 2025, GWh | Share |
+|---|---|---|---|
+| Wind, Centre-South | 272 | 4,317 | 6.3% |
+| Wind, South | 257 | 9,464 | 2.7% |
+| Wind, the other five | 111 | 7,582 | 1.5% |
+| Solar, Centre-South | 101 | 6,989 | 1.4% |
+| Solar, the other six | 61 | 23,897 | 0.26% |
+
+- **Output of wind:** [Terna's figures by region for 2023](https://www.regione.vda.it/statistica/pubblicazioni/annuari/annuario2025/SITE/12/13.PDF), scaled to the 21.4 TWh of 2025
+  ([Terna's monthly report](https://anie.it/wp-content/uploads/2026/09/Terna-Rapporto_mensile_giugno-2026.pdf)). The Centre-South is Abruzzo, Campania, Lazio and Umbria, and the South is Basilicata,
+  Molise and Apulia. ENTSO-E has nearly all of the wind. **Check:** the [sales on the day-ahead market in 2025](https://www.mercatoelettrico.org/Portals/0/Documents/Newsletter/20260116Newsletter.pdf)
+  give the Centre-South 19% of the wind and the South 43%, and the table 20% and 44%.
+- **Output of solar:** the same, scaled to 44.3 TWh, and then to the part that ENTSO-E has. That is 96% in the Centre-South and 65% in the other zones (August to November 2026), because
+  many small plants are missing. The share multiplies ENTSO-E's output, so that is what it has to be a share of.
+- **Causes.** Of the wind, 223 GWh was cut for congestion, 188 because there was more power than the country could take up, and 148 for planned works. Of the solar it was 58, 64 and 38.
+- **No months.** The report has the year only, so the share is the same all year. For the spring of 2026 it has 224 GWh of wind and 182 of solar that was cut on holidays and weekends because there
+  was too much power, more than in all of 2025. So 2026 will be higher, above all for solar.
+- **Not in the rows:** small plants on the medium-voltage grids lost 52 GWh in 2025 and about 107 in the spring of 2026. The report gives neither their fuel nor their zone.
+- **Earlier years:** 347.5 GWh of wind and 7.5 of solar in 2024, and 300.7 of wind in 2023 ([report 344/2025](https://www.arera.it/fileadmin/allegati/docs/25/344-2025-I-efr.pdf)).
+- **To renew:** a new report each summer.
+
+**Changed on 2026-12-25.** The rates before, 0.3% to 4.7%, split a national volume between the zones and the fuels by guesswork. On the output of 2025 they give 346 GWh of wind and 793 of
+solar, where the regulator has 640 and 162.
+
+---
+
 ## Kenya — the energy regulator's yearly statistics (used)
 
 **Used for:** `kenya` (geothermal), from `PUBLISHED` in `src/data/published-volumes.json.ts`, and `kenya-wind`, in `src/data/statics.json.ts`.
@@ -1348,8 +1431,8 @@ produced less what the grid took, and that the workbook is updated every quarter
 **Used for:** `italy-hydro`, in `src/data/statics.json.ts`.
 
 ARERA's [report 301/2026](https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf), p. 18, has the run-of-river output that the grid operator (Terna) turned down: 52 GWh in 2025 and 33 in 2024. Of
-the 52, 48 were for more generation than the grid could absorb, and 50 were in the North zone. It gives no months. The same page has about 640 GWh of
-wind and 162 GWh of solar for 2025, against 347.5 and 7.5 in 2024. The 14 wind and solar rows for Italy, 74.8 GWh per 30 days, fit the 802 GWh of 2025.
+the 52, 48 were for more generation than the grid could absorb, and 50 were in the North zone. It gives no months. Its wind and solar are in "Italy's wind
+and solar" above.
 
 ---
 

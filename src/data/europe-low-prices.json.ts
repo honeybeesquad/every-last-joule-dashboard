@@ -22,7 +22,7 @@
 
 import { pathToFileURL } from "node:url";
 import { fetchEmberPrices } from "../lib/ember-prices.js";
-import { fetchEntsoeZone, inferFromPsrType } from "../lib/entsoe.js";
+import { fetchOutput, outputOf, withOutput, type EntsoeOutputSource, type Output } from "../lib/entsoe-output.js";
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { lowPriceRegion } from "../lib/negative-prices.js";
 import { withFallback } from "../lib/resilient.js";
@@ -51,7 +51,7 @@ interface LowPriceRow {
   /** What the count is, to follow "which gives" in the note. */
   source: string;
   /** Where ENTSO-E has the output. Most Dutch solar is missing there, so that row has none. */
-  entsoe?: { domain: string; psrTypes: readonly string[] };
+  entsoe?: EntsoeOutputSource;
 }
 
 export const ROWS: readonly LowPriceRow[] = [
@@ -113,13 +113,6 @@ export const ROWS: readonly LowPriceRow[] = [
   },
 ];
 
-/** Output over 30 days, up to the day `upTo`: the average day in GW, and TWh in all. */
-interface Output {
-  profile: number[];
-  totalTWh: number;
-  upTo: string;
-}
-
 export function buildLowPriceRow(
   row: LowPriceRow,
   price: ReadonlyMap<number, number>,
@@ -136,42 +129,7 @@ export function buildLowPriceRow(
     : `up to ${amount} of solar lost in such an hour, by the height of the sun`;
   const note = `The row counts ${rule}, which gives ${source} An estimate: no source gives the hours. Prices from Ember.`;
   const record = lowPriceRegion(id, { price, lostMWh, annualWasteTWh }, note, { now, staleAfterDays: STALE_AFTER_DAYS });
-  if (!output) return record;
-  return {
-    ...record,
-    sourceNote: `${record.sourceNote} Output from ENTSO-E, up to ${output.upTo}.`,
-    generationProfile: output.profile,
-    generationTotalTWh: output.totalTWh,
-    generationBasis: "anchor-implied",
-  };
-}
-
-/** The output that a record of an earlier build has, with the day from its note. */
-function outputOf(record: RegionData | undefined): Output | undefined {
-  const upTo = /Output from ENTSO-E, up to (\S+)\./.exec(record?.sourceNote ?? "")?.[1];
-  if (!record?.generationProfile || record.generationTotalTWh === undefined || !upTo) return undefined;
-  return { profile: record.generationProfile, totalTWh: record.generationTotalTWh, upTo };
-}
-
-/**
- * The output of the 30 days up to now. ENTSO-E leaves many builds without an
- * answer. The cuts do not depend on it, so such a build keeps the `earlier` output.
- */
-async function fetchOutput({ id, entsoe }: LowPriceRow, earlier: Output | undefined): Promise<Output | undefined> {
-  if (!entsoe) return undefined;
-  try {
-    const { generationProfile, generationTotalTWh, lastUpdated } = await fetchEntsoeZone({
-      id,
-      domain: entsoe.domain,
-      technologies: entsoe.psrTypes.map((psrType) => ({ psrType, fuel: inferFromPsrType(psrType), rate: 0 })),
-      sourceNote: "",
-      wasteStatus: "unpublished",
-    });
-    return { profile: generationProfile!, totalTWh: generationTotalTWh!, upTo: lastUpdated.slice(0, 10) };
-  } catch (err) {
-    console.warn(`[${CACHE_NAME}] ${(err as Error).message}; keeping the output of an earlier build`);
-    return earlier;
-  }
+  return withOutput(record, output);
 }
 
 /**
@@ -184,7 +142,7 @@ export async function loadEuropeLowPrices(now = new Date()): Promise<Record<stri
   const [prices, outputs] = await Promise.all([
     // A day more than the window: the file ends with the local day, an hour or two before midnight UTC.
     fetchEmberPrices([...new Set(ROWS.map((row) => row.country))], endMs - 31 * DAY_MS, endMs),
-    Promise.all(ROWS.map((row) => fetchOutput(row, outputOf(lastGood[row.id])))),
+    Promise.all(ROWS.map((row) => fetchOutput(row.id, row.entsoe, outputOf(lastGood[row.id])))),
   ]);
   return Object.fromEntries(ROWS.map((row, i) => {
     try {

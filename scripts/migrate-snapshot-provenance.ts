@@ -9,7 +9,6 @@ const NON_REGION_FILES = new Set(["cbeci.json"]);
 const LEGACY_REGION_SOURCE_PROVENANCE: ReadonlyMap<string, SourceProvenance> = new Map([
   ["bpa", "verified"],
   ["caiso", "verified"],
-  ["denmark", "verified"],
   ["ercot-east", "verified"],
   ["ercot-native-east", "official-lead"],
   ["ercot-native-west", "official-lead"],
@@ -22,7 +21,6 @@ const LEGACY_REGION_SOURCE_PROVENANCE: ReadonlyMap<string, SourceProvenance> = n
   ["nyiso", "verified"],
   ["pjm", "verified"],
   ["spp", "verified"],
-  ["turkey", "verified"],
 ]);
 
 function stableJson(value: unknown, previousText: string): string {

@@ -173,7 +173,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
   describe("the 29 Sep incident: ENTSO-E stops answering after the first zones", () => {
     // Few enough that the loader stops before it gets to the zones that isNew selects.
-    const FRESH = 8;
+    const FRESH = 6;
     const isFresh = (z: Zone) => ZONES.indexOf(z) < FRESH;
 
     it("returns at 90% of its budget, before the deadline, with a record for every zone", async () => {
@@ -305,7 +305,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
     it("does not stop a slow run that finishes inside its budget", async () => {
       writeSnapshot(junesSnapshot());
-      // Every answer takes 8 s: 62 zones, six at a time, 11 rounds, about 88 s.
+      // Every answer takes 8 s: 60 zones, six at a time, 10 rounds, about 80 s.
       setBehaviour("slow:8000", () => true);
 
       const run = await runFor(181_000);
@@ -483,7 +483,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       ["reset", "portugal-wind", "fetch failed (read ECONNRESET)"],
       ["refused", "portugal-wind", "fetch failed (connect ECONNREFUSED ::1:443; connect ECONNREFUSED 192.0.2.1:443)"],
       ["codeOnly", "finland-wind", "fetch failed (ENOTFOUND)"],
-      ["noMessage", "greece-wind", "Error"], // still a failure, though its own description is empty
+      ["noMessage", "romania-wind", "Error"], // still a failure, though its own description is empty
     ] as const)("says why a network request failed (%s), not just that it did", async (how, zone, expected) => {
       writeSnapshot(junesSnapshot());
       setBehaviour(how, byId(zone));

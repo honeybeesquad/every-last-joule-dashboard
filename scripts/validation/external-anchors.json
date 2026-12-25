@@ -168,17 +168,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "energinet-2024-annual": {
-      "title": "Energinet Energi Data Service 2024",
-      "publisher": "Energinet",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "nyiso-2024-annual": {
       "title": "NYISO Power Trends 2024",
       "publisher": "NYISO",
@@ -193,17 +182,6 @@
     "ieso-2024-annual": {
       "title": "IESO Annual Planning Outlook 2024",
       "publisher": "IESO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "terna-2024-annual": {
-      "title": "Terna RES Integration Report 2024",
-      "publisher": "Terna",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -299,18 +277,6 @@
       },
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
-    },
-    "haee-ipto-2024-annual": {
-      "title": "HAEE/IPTO Annual Report 2024",
-      "publisher": "HAEE/IPTO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini",
-      "notes": "v0.5 backfill reconstructs Greece 2024 curtailment at 0.802 TWh, +129% vs this anchor's 0.350 TWh. Diagnosis: aggregate rate 3.6% grounded against HAEE 860 GWh (2023-era); Ember-2024 VRE denominator may underrepresent 2024 growth. Documented in docs/methodology/validation-discrepancies.md (Greece row); flagged as v1 candidate for Ember denominator refresh."
     },
     "narrow-2024-annual": {
       "title": "Narrow Annual Report 2024",
@@ -424,28 +390,6 @@
     "noga-2024-annual": {
       "title": "NOGA Annual Report 2024",
       "publisher": "NOGA",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "broader-2024-annual": {
-      "title": "Broader Annual Report 2024",
-      "publisher": "Broader",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "modelled-2024-annual": {
-      "title": "MODELLED: Annual Report 2024",
-      "publisher": "MODELLED:",
       "publication_date": "2024-12-31",
       "source_url": null,
       "_provenance_meta": {
@@ -597,28 +541,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "teiaş-epiaş-2024-annual": {
-      "title": "TEİAŞ/EPİAŞ Annual Report 2024",
-      "publisher": "TEİAŞ/EPİAŞ",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "epias-2024-annual": {
-      "title": "EPIAS Annual Report 2024",
-      "publisher": "EPIAS",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "adme-2024-annual": {
       "title": "ADME control-panel Restricciones Operativas workbook, Jan-Dec 2024",
       "publisher": "ADME",
@@ -684,7 +606,7 @@
       "source_url": "https://www.arera.it/fileadmin/allegati/docs/26/301-2026-I-efr.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "P. 18: run-of-river output turned down by Terna, 33 GWh in 2024 and 52 in 2025."
+      "notes": "Pp. 17 to 19: wind that Terna cut on the high-voltage grids in 2025, about 640 GWh (Centre-South 272, South 257), and solar, about 162 (Centre-South 101). P. 18: run-of-river output turned down by Terna, 33 GWh in 2024 and 52 in 2025."
     },
     "heco-curtailment-workbook": {
       "title": "Historical curtailment workbook",
@@ -801,6 +723,15 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%."
+    },
+    "green-tank-2026-bulletins": {
+      "title": "Trends in electricity production, monthly bulletins, November 2025 to October 2026",
+      "publisher": "The Green Tank",
+      "publication_date": "2026-11-30",
+      "source_url": "https://thegreentank.gr/en/trends_electricity_en/",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Wind and solar output that plants were told to cut, from the schedules of the grid operator IPTO: 899 GWh in 2024, 1,867 in 2025 and 2,313.5 from January to October 2026. docs/data-source-log.md has every month with its link, and Ricardo's estimate of the part that is wind."
     }
   },
   "_schema_version": 2,
@@ -1231,42 +1162,6 @@
       }
     }
   },
-  "denmark-east": {
-    "tso_annual_latest": "Energinet 2024 DK2 ~0.2 TWh",
-    "tso_annual_twh": {
-      "2024": 0.2
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "energinet-2024-annual",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
-  "denmark-west": {
-    "tso_annual_latest": "Energinet 2024 DK1 wind+solar afkobling ~0.8 TWh",
-    "tso_annual_twh": {
-      "2024": 0.8
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.8,
-        "unit": "TWh",
-        "provenance_id": "energinet-2024-annual",
-        "method": "reported"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
   "e-saudi": {
     "tso_annual_latest": "GGFR 2024 East Saudi flaring ~5 Bcm ≈ 15 TWh equivalent",
     "limitations": "Base-load flare region — see permian for flat-shape rationale.",
@@ -1559,30 +1454,23 @@
       }
     ]
   },
-  "greece": {
-    "tso_annual_latest": "HAEE/IPTO 2024 RES curtailment officially published (see docs/data-source-log.md)",
-    "tso_annual_twh": {
-      "2024": 0.35
-    },
-    "other_anchor": "Ember 2024 Greece report",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.35,
-        "unit": "TWh",
-        "provenance_id": "haee-ipto-2024-annual",
-        "method": "reported"
-      }
-    },
+  "greece-wind": {
+    "other_anchor": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
     "other_anchors": [
       {
-        "label": "Ember 2024 Greece report",
-        "provenance_id": "ember-2024-greece"
+        "label": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+        "provenance_id": "green-tank-2026-bulletins"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
+  },
+  "greece-solar": {
+    "other_anchor": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+    "other_anchors": [
+      {
+        "label": "Green Tank: 899 GWh of wind and solar in 2024, 1,867 in 2025, 2,313.5 from January to October 2026",
+        "provenance_id": "green-tank-2026-bulletins"
+      }
+    ]
   },
   "hawaii-island": {
     "tso_annual_latest": "Hawaiian Electric: 1.9 GWh in 2024",
@@ -1929,63 +1817,169 @@
       }
     }
   },
-  "italy-north-zone": {
-    "tso_annual_latest": "MODELLED: 35% of Terna 2024 national 0.31 TWh RES curtailment anchor = ~0.108 TWh. The 35/45/20 zonal split (north/south/sardinia) is a modelling assumption based on bidding-zone congestion patterns in Terna 2023 RES Integration Report, NOT a directly-published Terna per-zone figure. Used for src/data/entsoe.json.ts rate calibration. Follow-up: hunt Terna Rapporto Adeguatezza Annuale for actual per-zone published figures and replace this modelled split if found.",
-    "tso_annual_twh": {
-      "2024": 0.108
-    },
-    "other_anchor": "Broader Terna 'zonal overflow redispatch' ~1.1 TWh is a different metric (redispatch, not RES curtailment).",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.108,
-        "unit": "TWh",
-        "provenance_id": "entsoe-2024-a75",
-        "method": "reported"
-      }
-    },
+  "italy-north-zone-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
     "other_anchors": [
       {
-        "label": "Broader Terna 'zonal overflow redispatch' ~1.1 TWh is a different metric (redispatch, not RES curtailment).",
-        "provenance_id": "broader-2024-annual"
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
-  "italy-sardinia": {
-    "tso_annual_latest": "MODELLED: 20% of Terna 2024 national 0.31 TWh RES curtailment anchor = ~0.062 TWh. Modelled split (see italy-north-zone note). The Sardinia share assumption reflects island isolation (HVDC Sapei link capacity-limited) producing higher per-GWh curtailment rate; not a directly-published Terna Sardinia-specific figure.",
-    "tso_annual_twh": {
-      "2024": 0.062
-    },
+  "italy-north-zone-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-cnord-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-cnord-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-csud-wind": {
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.062,
+      "2025": {
+        "value": 0.272,
         "unit": "TWh",
-        "provenance_id": "modelled-2024-annual",
+        "provenance_id": "arera-301-2026",
         "method": "reported"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "ARERA, 2025: 272 GWh in this zone",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
   },
-  "italy-south": {
-    "tso_annual_latest": "Terna 2024 Italy South zonal ~2.3 TWh (PV-heavy congestion)",
+  "italy-csud-solar": {
     "tso_annual_anchors": {
-      "2024": {
-        "value": 2.3,
+      "2025": {
+        "value": 0.101,
         "unit": "TWh",
-        "provenance_id": "terna-2024-annual",
-        "method": "inferred"
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "ARERA, 2025: 101 GWh in this zone",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sud-wind": {
+    "tso_annual_anchors": {
+      "2025": {
+        "value": 0.257,
+        "unit": "TWh",
+        "provenance_id": "arera-301-2026",
+        "method": "reported"
+      }
+    },
+    "tso_annual_latest": "ARERA, 2025: 257 GWh in this zone",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sud-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-calabria-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-calabria-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sicily-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sicily-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sardinia-wind": {
+    "tso_annual_latest": "ARERA, 2025: 111 GWh in five zones together, this one among them",
+    "other_anchor": "Italy as a whole: 640 GWh of wind cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 640 GWh of wind cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
+  },
+  "italy-sardinia-solar": {
+    "tso_annual_latest": "ARERA, 2025: 61 GWh in six zones together, this one among them",
+    "other_anchor": "Italy as a whole: 162 GWh of solar cut in 2025",
+    "other_anchors": [
+      {
+        "label": "Italy as a whole: 162 GWh of solar cut in 2025",
+        "provenance_id": "arera-301-2026"
+      }
+    ]
   },
   "japan": {
     "tso_annual_latest": "METI/OCCTO 2024 wind+solar curtailment ~2.5 TWh (Kyushu dominant)",
@@ -2693,28 +2687,6 @@
         "method": "inferred"
       }
     },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
-  },
-  "turkey": {
-    "tso_annual_latest": "TEİAŞ/EPİAŞ 2024 RES curtailment ~0.5 TWh (estimate)",
-    "other_anchor": "EPIAS Transparency Dashboard",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.5,
-        "unit": "TWh",
-        "provenance_id": "teiaş-epiaş-2024-annual",
-        "method": "inferred"
-      }
-    },
-    "other_anchors": [
-      {
-        "label": "EPIAS Transparency Dashboard",
-        "provenance_id": "epias-2024-annual"
-      }
-    ],
     "_anchor_meta": {
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"

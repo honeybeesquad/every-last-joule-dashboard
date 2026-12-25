@@ -16,9 +16,25 @@ import {
 } from "../lib/entsoe.js";
 import { pathToFileURL } from "url";
 
+/**
+ * What Italy's grid operator Terna cut in 2025: 640 GWh of wind and 162 of solar, by the
+ * regulator ARERA (report 301/2026, pp. 17-19). It gives the wind of the South and the
+ * Centre-South and the solar of the Centre-South. The other zones share the rest by their
+ * output. docs/data-source-log.md has the output that each volume is divided by.
+ */
+const arera = (volume: string) =>
+  `${volume} was cut in 2025, by the regulator ARERA's count. It gives no months, so the share is the same all year.`;
+const ITALY = {
+  centreSouthWind: arera("272 GWh of the Centre-South's wind"),
+  southWind: arera("257 GWh of the South's wind"),
+  otherWind: arera("111 GWh of wind outside the South and the Centre-South"),
+  centreSouthSolar: arera("101 GWh of the Centre-South's solar"),
+  otherSolar: arera("61 GWh of solar outside the Centre-South"),
+};
+
 export const ZONES = [
-  // Spain and Poland are not here: their operators publish the volumes cut
-  // (spain-esios.json.ts, poland-curtailment.json.ts). Nor are the Netherlands,
+  // Spain, Poland and Greece are not here: the volumes cut there are published
+  // (spain-esios.json.ts, poland-curtailment.json.ts, greece.json.ts). Nor are the Netherlands,
   // Switzerland and Hungary's solar: what they lose goes by the price, not by the
   // output (europe-low-prices.json.ts).
   {
@@ -49,18 +65,6 @@ export const ZONES = [
     sourceNote: acerNote("Finland"),
   },
   {
-    id: "greece-wind",
-    domain: "10YGR-HTSO-----Y",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.03 }],
-    sourceNote: "Greece 2024 IPTO wind curtailment: regional default ~3%.",
-  },
-  {
-    id: "greece-solar",
-    domain: "10YGR-HTSO-----Y",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.02 }],
-    sourceNote: "Greece 2024 IPTO solar curtailment: regional default ~2%.",
-  },
-  {
     id: "romania-wind",
     domain: "10YRO-TEL------P",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.0001 }],
@@ -75,88 +79,86 @@ export const ZONES = [
   {
     id: "italy-north-zone-wind",
     domain: "10Y1001A1001A73I",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.003 }],
-    sourceNote: "North Italy: ~35% of Terna 2024 national curtailment, wind share.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
+    sourceNote: ITALY.otherWind,
   },
   {
     id: "italy-north-zone-solar",
     domain: "10Y1001A1001A73I",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.006 }],
-    sourceNote: "North Italy: ~35% of Terna 2024 national curtailment, solar share.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
   {
     id: "italy-sicily-wind",
     domain: "10Y1001A1001A75E",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.035 }],
-    sourceNote: "Sicily: island HVDC constraint; wind-dominant.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
+    sourceNote: ITALY.otherWind,
   },
   {
     id: "italy-sicily-solar",
     domain: "10Y1001A1001A75E",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.040 }],
-    sourceNote: "Sicily: island HVDC constraint; significant solar.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
   {
     id: "italy-sardinia-wind",
     domain: "10Y1001A1001A74G",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.020 }],
-    sourceNote: "Sardinia: island HVDC constraint; wind share.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
+    sourceNote: ITALY.otherWind,
   },
   {
     id: "italy-sardinia-solar",
     domain: "10Y1001A1001A74G",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.047 }],
-    sourceNote: "Sardinia: island HVDC constraint; solar-dominant share.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
-  // Italy bidding zones CNOR/CSUD/SUD/CALA — the 4 of 7 missing from the dashboard (granularity survey 2026-06-10).
-  // ENTSO-E A75 confirmed live for both B16 (solar) and B19 (wind) on 2026-06-17. T1b: national Terna anchor split by zone.
   {
     id: "italy-cnord-wind",
     domain: "10Y1001A1001A70O",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.004 }],
-    sourceNote: "Italy Centre-North (CNOR) wind share of the Terna 2024 national curtailment anchor.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
+    sourceNote: ITALY.otherWind,
   },
   {
     id: "italy-cnord-solar",
     domain: "10Y1001A1001A70O",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.008 }],
-    sourceNote: "Italy Centre-North (CNOR) solar share of the Terna 2024 national curtailment anchor.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
   {
     id: "italy-csud-wind",
     domain: "10Y1001A1001A71M",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.006 }],
-    sourceNote: "Italy Centre-South (CSUD) wind share of the Terna 2024 national curtailment anchor.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.063 }],
+    sourceNote: ITALY.centreSouthWind,
   },
   {
     id: "italy-csud-solar",
     domain: "10Y1001A1001A71M",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.025 }],
-    sourceNote: "Italy Centre-South (CSUD) solar share — high-solar zone — of the Terna 2024 national anchor.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.014 }],
+    sourceNote: ITALY.centreSouthSolar,
   },
   {
     id: "italy-sud-wind",
     domain: "10Y1001A1001A788",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.012 }],
-    sourceNote: "Italy South (SUD) wind share — Puglia/Basilicata wind — of the Terna 2024 national anchor.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.027 }],
+    sourceNote: ITALY.southWind,
   },
   {
     id: "italy-sud-solar",
     domain: "10Y1001A1001A788",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.030 }],
-    sourceNote: "Italy South (SUD) solar share — highest Italian solar curtailment — of the Terna 2024 anchor.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
   {
     id: "italy-calabria-wind",
     domain: "10Y1001C--00096J",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.030 }],
-    sourceNote: "Italy Calabria (CALA) wind share — wind-dominant peninsula tip — of the Terna 2024 anchor.",
+    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.015 }],
+    sourceNote: ITALY.otherWind,
   },
   {
     id: "italy-calabria-solar",
     domain: "10Y1001C--00096J",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.008 }],
-    sourceNote: "Italy Calabria (CALA) solar share of the Terna 2024 national curtailment anchor.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.0026 }],
+    sourceNote: ITALY.otherSolar,
   },
   {
     id: "sweden-north",

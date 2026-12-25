@@ -142,7 +142,7 @@ describe("shareUnavailable — every reason is derived from declared fields", ()
   it("names the missing feed for a live-tier region with no generation", () => {
     const why = shareUnavailable(REGION, record({}));
     expect(why.code).toBe("no-generation");
-    // Denmark's rows get this text and have an assumed rate.
+    // A row can get this text and have an assumed rate.
     expect(why.reason).not.toMatch(/curtailment is measured/i);
   });
 

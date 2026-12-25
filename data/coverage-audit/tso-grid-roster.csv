@@ -72,18 +72,18 @@ France Wind,FRA,wind,live-tso,france-negative-prices,legacy-unspecified,france-w
 France Solar,FRA,solar,live-tso,france-negative-prices,legacy-unspecified,france-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Netherlands Wind,NLD,wind,live-tso,europe-low-prices,legacy-unspecified,netherlands-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Netherlands Solar,NLD,solar,live-tso,europe-low-prices,legacy-unspecified,netherlands-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
-Denmark DK1 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-west-wind,Existing live waste or Path-B generation×rate.
-Denmark DK1 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-west-solar,Existing live waste or Path-B generation×rate.
-Denmark DK2 Wind,DNK,wind,live-tso,,legacy-unspecified,denmark-east-wind,Existing live waste or Path-B generation×rate.
-Denmark DK2 Solar,DNK,solar,live-tso,,legacy-unspecified,denmark-east-solar,Existing live waste or Path-B generation×rate.
+Denmark DK1 Wind,DNK,wind,not-collecting,,unpublished,denmark-west-wind,Authoritative operator exists; live path not producing usable waste.
+Denmark DK1 Solar,DNK,solar,not-collecting,,unpublished,denmark-west-solar,Authoritative operator exists; live path not producing usable waste.
+Denmark DK2 Wind,DNK,wind,not-collecting,,unpublished,denmark-east-wind,Authoritative operator exists; live path not producing usable waste.
+Denmark DK2 Solar,DNK,solar,not-collecting,,unpublished,denmark-east-solar,Authoritative operator exists; live path not producing usable waste.
 Poland Wind,POL,wind,live-tso,poland-curtailment,measured,poland-wind,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Poland Solar,POL,solar,live-tso,poland-curtailment,measured,poland-solar,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
-Greece Wind,GRC,wind,live-tso,,legacy-unspecified,greece-wind,Existing live waste or Path-B generation×rate.
-Greece Solar,GRC,solar,live-tso,,legacy-unspecified,greece-solar,Existing live waste or Path-B generation×rate.
+Greece Wind,GRC,wind,not-collecting,,unpublished,greece-wind,Authoritative operator exists; live path not producing usable waste.
+Greece Solar,GRC,solar,not-collecting,,unpublished,greece-solar,Authoritative operator exists; live path not producing usable waste.
 Romania Wind,ROU,wind,live-tso,,legacy-unspecified,romania-wind,Existing live waste or Path-B generation×rate.
 Romania Solar,ROU,solar,live-tso,,legacy-unspecified,romania-solar,Existing live waste or Path-B generation×rate.
-Turkey (wind),TUR,wind,live-tso,,legacy-unspecified,turkey-wind,Existing live waste or Path-B generation×rate.
-Turkey (solar),TUR,solar,live-tso,,legacy-unspecified,turkey-solar,Existing live waste or Path-B generation×rate.
+Turkey (wind),TUR,wind,not-collecting,,unpublished,turkey-wind,Authoritative operator exists; live path not producing usable waste.
+Turkey (solar),TUR,solar,not-collecting,,unpublished,turkey-solar,Authoritative operator exists; live path not producing usable waste.
 Italy North Wind,ITA,wind,live-tso,,legacy-unspecified,italy-north-zone-wind,Existing live waste or Path-B generation×rate.
 Italy North Solar,ITA,solar,live-tso,,legacy-unspecified,italy-north-zone-solar,Existing live waste or Path-B generation×rate.
 Italy Hydro,ITA,hydro,not-collecting,statics,legacy-unspecified,italy-hydro,"The operator, a regulator or the plants' owner reports the volume; it is typed in. No feed."

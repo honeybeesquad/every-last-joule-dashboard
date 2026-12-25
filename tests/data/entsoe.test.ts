@@ -117,7 +117,7 @@ describe("buildZoneData", () => {
 
   it("leaves the zones that have a loader of their own to it", () => {
     const ids = ZONES.map((z: any) => z.id);
-    for (const id of ["france-wind", "denmark-west-wind", "belgium-wind", "netherlands-wind", "netherlands-solar", "switzerland", "hungary-solar"]) {
+    for (const id of ["france-wind", "denmark-west-wind", "belgium-wind", "greece-wind", "greece-solar", "netherlands-wind", "netherlands-solar", "switzerland", "hungary-solar"]) {
       expect(ids).not.toContain(id);
     }
     expect(ids).toContain("hungary-wind");
@@ -132,15 +132,13 @@ describe("buildZoneData", () => {
   it("includes the v1a ENTSO-E expansion zones", () => {
     const ids = ZONES.map((z: any) => z.id);
     expect(ids).toEqual(expect.arrayContaining([
-      "greece-wind",
-      "greece-solar",
       "romania-wind",
       "romania-solar",
-      "italy-north-zone-wind",  // split from italy-national; 35% of Terna 2024 national total
+      "italy-north-zone-wind",  // split from italy-national
       "italy-north-zone-solar",
       "italy-sicily-wind",      // replaces italy-south (no A75 data); transmission-constrained island
       "italy-sicily-solar",
-      "italy-sardinia-wind",     // 20% of national total; island isolation
+      "italy-sardinia-wind",
       "italy-sardinia-solar"
     ]));
   });

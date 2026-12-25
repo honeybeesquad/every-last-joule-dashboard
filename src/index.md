@@ -337,16 +337,12 @@ const regionData = {
   "finland-solar": feeds.entsoe["finland-solar"],
   ...feeds.franceNegativePrices,
   // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.
-  ...feeds.denmark,
-  "greece-wind": feeds.entsoe["greece-wind"],
-  "greece-solar": feeds.entsoe["greece-solar"],
+  ...feeds.denmarkOutput,
+  ...feeds.greece,
   "romania-wind": feeds.entsoe["romania-wind"],
   "romania-solar": feeds.entsoe["romania-solar"],
-  "turkey-wind": feeds.turkey.wind,
-  "turkey-solar": feeds.turkey.solar,
-  // Italy split into three ENTSO-E bidding zones. IT-South domain
-  // (10Y1001A1001A86H) returns ENTSO-E error 999 from Terna, so Sicily
-  // (10Y1001A1001A75E) is used as the southern-IT signal in its place.
+  ...feeds.turkeyOutput,
+  // Italy by its seven price zones.
   "italy-north-zone-wind": feeds.entsoe["italy-north-zone-wind"],
   "italy-north-zone-solar": feeds.entsoe["italy-north-zone-solar"],
   "italy-sicily-wind": feeds.entsoe["italy-sicily-wind"],

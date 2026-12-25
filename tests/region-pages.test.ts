@@ -269,7 +269,7 @@ describe("the rendered region page", () => {
   const samples = [
     REGIONS.find((r) => r.tier === "live")!,
     REGIONS.find((r) => r.tier === "anchored")!,
-    REGIONS.find((r) => r.tier === "estimated")!,
+    REGIONS.find((r) => r.tier === "estimated" && !UNPUBLISHED_WASTE_IDS.has(r.id))!,
   ];
 
   for (const region of samples) {

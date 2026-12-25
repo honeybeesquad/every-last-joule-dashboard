@@ -1,5 +1,5 @@
 {
-  "$comment": "Known window-ratio failures (scripts/ci/check-window-ratio.ts). Each entry is a published defect, not a tolerance. 'in' says where it fails: the committed snapshot and/or production's payload. 'planItem' is the item of the 2026-12-16 review plan that fixes it (1.2 GB, 1.4 short or long windows, 1.5 profile and total built from different rows, 1.6 ENTSO-E parser, or an ENTSO-E zone whose cause is not traced, 2.1 stale snapshot only). A fix removes its entry in the same PR; the gate fails if a listed region passes. Seeded 2026-12-18 from data/snapshots/last-good and production's payload of 2026-12-16. The entries of Germany (1.5) and four ENTSO-E zones (1.6) went on 2026-12-25, with the snapshots of the first production build that read both feeds with the fixed loaders.",
+  "$comment": "Known window-ratio failures (scripts/ci/check-window-ratio.ts). Each entry is a published defect, not a tolerance. 'in' says where it fails: the committed snapshot and/or production's payload. 'planItem' is the item of the 2026-12-16 review plan that fixes it (1.2 GB, 1.4 short or long windows, 1.5 profile and total built from different rows, 1.6 ENTSO-E parser, or an ENTSO-E zone whose cause is not traced, 2.1 stale snapshot only). A fix removes its entry in the same PR; the gate fails if a listed region passes. Seeded 2026-12-18 from data/snapshots/last-good and production's payload of 2026-12-16. The entries of Germany (1.5) and four ENTSO-E zones (1.6) went on 2026-12-25, with the snapshots of the first production build that read both feeds with the fixed loaders. Türkiye's two (1.4) went the same day: they have no waste figure any more.",
   "exceptions": {
     "japan-hokkaido-solar": {
       "in": [
@@ -30,30 +30,6 @@
         "snapshot": 53.81
       },
       "reason": "Only the committed snapshot fails (lastUpdated 2026-06-30); production passed on 2026-12-16. Refresh the snapshot."
-    },
-    "turkey-solar": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.4",
-      "daysSeen": {
-        "snapshot": 1.0,
-        "payload": 1.0
-      },
-      "reason": "Turkey: one day is published as the 30-day total."
-    },
-    "turkey-wind": {
-      "in": [
-        "snapshot",
-        "payload"
-      ],
-      "planItem": "1.4",
-      "daysSeen": {
-        "snapshot": 1.0,
-        "payload": 1.0
-      },
-      "reason": "Turkey: one day is published as the 30-day total."
     }
   }
 }

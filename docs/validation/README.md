@@ -233,10 +233,10 @@ Last generated: 2026-08-20
 | Germany Negative Prices Wind | anchored | wind | 0 | [germany-negative-prices-wind](./germany-negative-prices-wind.md) |
 | Djibouti | estimated | solar | 0 | [djibouti](./djibouti.md) |
 | Dominica | estimated | solar | 0 | [dominica](./dominica.md) |
-| Denmark DK2 Solar | live | solar | 0 | [denmark-east-solar](./denmark-east-solar.md) |
-| Denmark DK2 Wind | live | wind | 0 | [denmark-east-wind](./denmark-east-wind.md) |
-| Denmark DK1 Solar | live | solar | 0 | [denmark-west-solar](./denmark-west-solar.md) |
-| Denmark DK1 Wind | live | wind | 0 | [denmark-west-wind](./denmark-west-wind.md) |
+| Denmark DK2 Solar | estimated | solar | 0 | [denmark-east-solar](./denmark-east-solar.md) |
+| Denmark DK2 Wind | estimated | wind | 0 | [denmark-east-wind](./denmark-east-wind.md) |
+| Denmark DK1 Solar | estimated | solar | 0 | [denmark-west-solar](./denmark-west-solar.md) |
+| Denmark DK1 Wind | estimated | wind | 0 | [denmark-west-wind](./denmark-west-wind.md) |
 | Dominican Republic | estimated | mixed | 0 | [dominican-republic](./dominican-republic.md) |
 | Dominican Republic Hydro | estimated | hydro | 0 | [dominican-republic-hydro](./dominican-republic-hydro.md) |
 | Dominican Republic Wind | estimated | wind | 0 | [dominican-republic-wind](./dominican-republic-wind.md) |
@@ -279,8 +279,8 @@ Last generated: 2026-08-20
 | Guinea-Bissau | estimated | solar | 0 | [guinea-bissau](./guinea-bissau.md) |
 | Equatorial Guinea | estimated | mixed | 0 | [equatorial-guinea](./equatorial-guinea.md) |
 | Greece Hydro | estimated | hydro | 0 | [greece-hydro](./greece-hydro.md) |
-| Greece Solar | live | solar | 0 | [greece-solar](./greece-solar.md) |
-| Greece Wind | live | wind | 0 | [greece-wind](./greece-wind.md) |
+| Greece Solar | estimated | solar | 0 | [greece-solar](./greece-solar.md) |
+| Greece Wind | estimated | wind | 0 | [greece-wind](./greece-wind.md) |
 | Grenada | estimated | solar | 0 | [grenada](./grenada.md) |
 | Guatemala | estimated | solar | 0 | [guatemala](./guatemala.md) |
 | Central America (SIEPAC) | estimated | solar | 0 | [guatemala-siepac](./guatemala-siepac.md) |
@@ -526,8 +526,8 @@ Last generated: 2026-08-20
 | Tunisia | estimated | solar | 0 | [tunisia](./tunisia.md) |
 | Turkey (geothermal) | estimated | geo | 0 | [turkey-geo](./turkey-geo.md) |
 | Turkey (hydro) | estimated | hydro | 0 | [turkey-hydro](./turkey-hydro.md) |
-| Turkey (solar) | live | solar | 0 | [turkey-solar](./turkey-solar.md) |
-| Turkey (wind) | live | wind | 0 | [turkey-wind](./turkey-wind.md) |
+| Turkey (solar) | estimated | solar | 0 | [turkey-solar](./turkey-solar.md) |
+| Turkey (wind) | estimated | wind | 0 | [turkey-wind](./turkey-wind.md) |
 | Tuvalu | estimated | solar | 0 | [tuvalu](./tuvalu.md) |
 | Taiwan | estimated | mixed | 0 | [taiwan](./taiwan.md) |
 | Taiwan Hydro | estimated | hydro | 0 | [taiwan-hydro](./taiwan-hydro.md) |

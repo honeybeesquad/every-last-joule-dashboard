@@ -80,7 +80,7 @@ The eight regions of the four transmission operators hold measured volumes, but 
 
 ### 11d. Some smaller grids show the volume of the same month or quarter a year ago
 
-Alberta, Kenya and Ontario's hydro have no feed of what they lose. A regulator or the plants' owner reports it by the month or quarter, some months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. The Canary Islands' is 15% of what could have been produced, by one statement of their government. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3. Each grid has a section in `docs/data-source-log.md`.
+Alberta, Greece, Kenya and Ontario's hydro have no feed of what they lose on this site. A regulator, a think tank or the plants' owner reports it by the month or quarter, one to several months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. For Greece, which keeps adding solar, that is probably too low. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. The Canary Islands' is 15% of what could have been produced, by one statement of their government. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3. Each grid has a section in `docs/data-source-log.md`.
 
 ### 11e. Most of the world's hydro is here with its output only
 
@@ -100,15 +100,12 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 ### 15. Several ENTSO-E rates remain placeholders after the 2026-04-24 audit
 
-Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 17 rows no figure was found: they show their output and no waste.
+Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 23 rows, Denmark's and Türkiye's among them, no figure was found: they show their output and no waste.
 
 Rates without a source, or with one that does not fit, are left in these rows:
 
-- **Greece:** 3% of wind and 2% of solar. The volume published for 2024 gives 3.6%, and the losses have grown since: [2.3 TWh from January to October 2026](https://www.ienergeia.gr/ilektrismos/44853/greentank-taseis-stin-ilektroparagogi-oktovrios-2026).
 - **Sweden:** 1% of the wind in SE3, and 2% of the wind and 7% of the solar in SE4. SE1 and SE2 have no waste figure, although a study with the grid operator puts 88% of the wind that Sweden lost in 2025 there.
-- **Italy:** the national volume is published, and its split between the zones is ours.
 - **Norway's hydro:** 1.5% to 8% by zone.
-- **Denmark:** 4% of all output.
 
 These are rough stand-ins, not measured series. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
 
