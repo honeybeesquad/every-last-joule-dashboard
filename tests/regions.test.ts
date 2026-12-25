@@ -142,7 +142,8 @@ describe("regions", () => {
     // The same day: every national fleet of 1 TWh a year or more that had no row,
     // 84 as markers with the yearly output, and Uruguay's and Argentina's hydro
     // on Salto Grande's spill. 563 + 86 = 649.
-    expect(REGIONS.length).toBe(649);
+    // The same day: 19 provinces of China get a hydro row. 649 + 19 = 668.
+    expect(REGIONS.length).toBe(668);
   });
 
   it("has 174 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -388,7 +389,8 @@ describe("regions", () => {
     // 2026-12-25: ontario-hydro, kenya-wind and italy-hydro added, Alberta's two rows
     // live → estimated, cyprus estimated → live. 335 + 3 + 2 − 1 = 339.
     // The same day: the 86 rows for national fleets without one. 339 + 86 = 425.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(425);
+    // The same day: China's hydro, 19 new rows and four that leave T2. 425 + 23 = 448.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(448);
   });
 
   it("has 24 anchored regions (8 flat-profile + 16 EIA-930 US BAs)", () => {
@@ -403,7 +405,9 @@ describe("regions", () => {
     // Grid-India NLDC REMC daily VRE MU (1.291 TWh / 602 days, ~0.78 TWh/yr). 22 -> 23.
     // 2026-10-19: india-rajasthan promoted estimated -> anchored on measured
     // RRVPNL re-curtailment PDFs (0.052 TWh Jan–May 2026, not annualised). 23 -> 24.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(24);
+    // 2026-12-25: hydro in Hunan, Hubei, Guizhou and Chongqing left T2, because the
+    // bulletin that the rows cited does not have their volumes. 24 -> 20.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(20);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {

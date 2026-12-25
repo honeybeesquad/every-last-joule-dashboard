@@ -34,6 +34,10 @@ const WITH_A_LOADER: readonly string[] = [
   "quebec", "quebec-wind",
   // spanish-islands.json.ts, dominican-republic.json.ts
   "balearic-islands-solar", "dominican-republic-wind",
+  // china-hydro.json.ts: the provinces without a river of the regulator's table
+  ...["anhui", "fujian", "guangdong", "heilongjiang", "henan", "hunan", "jiangxi", "jilin", "liaoning", "shaanxi", "shanxi", "zhejiang"]
+    .map((province) => `china-${province}-hydro`),
+  "inner-mongolia-hydro", "tibet-hydro", "xinjiang-hydro",
   // A file of their own each.
   "argentina", "bangladesh", "bolivia", "el-salvador", "guatemala", "india-grid-india", "nicaragua", "yukon",
   // No public feed to collect.

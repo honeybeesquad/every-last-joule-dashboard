@@ -129,6 +129,7 @@ export function buildTypicalHydroSeasonalRegion(
     // 30-day TWh scales with seasonal factor too — dry-season regions
     // correctly show tiny TWh totals instead of annual-average smearing.
     totalTWh: ((annualTWh * 30) / 365) * factor,
+    annualWasteTWh: annualTWh,
     peakGW: Math.max(...profile),
     lastUpdated,
     lastSuccessAt: coerceLastSuccessAt(lastUpdated),

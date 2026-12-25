@@ -121,61 +121,80 @@ Last generated: 2026-08-20
 | Atacama | live | solar | 0 | [atacama](./atacama.md) |
 | Chile Hydro | estimated | hydro | 0 | [atacama-hydro](./atacama-hydro.md) |
 | Chile Wind | live | wind | 0 | [chile-wind](./chile-wind.md) |
+| Anhui Hydro | estimated | hydro | 0 | [china-anhui-hydro](./china-anhui-hydro.md) |
 | Anhui Solar | estimated | solar | 0 | [china-anhui-solar](./china-anhui-solar.md) |
 | Anhui Wind | estimated | wind | 0 | [china-anhui-wind](./china-anhui-wind.md) |
 | Beijing | estimated | solar | 0 | [china-beijing](./china-beijing.md) |
-| Chongqing Hydro | anchored | hydro | 0 | [china-chongqing-hydro](./china-chongqing-hydro.md) |
+| Chongqing Hydro | estimated | hydro | 0 | [china-chongqing-hydro](./china-chongqing-hydro.md) |
 | Chongqing Solar | estimated | solar | 0 | [china-chongqing-solar](./china-chongqing-solar.md) |
 | Fujian | estimated | mixed | 0 | [china-fujian](./china-fujian.md) |
+| Fujian Hydro | estimated | hydro | 0 | [china-fujian-hydro](./china-fujian-hydro.md) |
 | Guangdong | estimated | mixed | 0 | [china-guangdong](./china-guangdong.md) |
-| Guizhou Hydro | anchored | hydro | 0 | [china-guizhou-hydro](./china-guizhou-hydro.md) |
+| Guangdong Hydro | estimated | hydro | 0 | [china-guangdong-hydro](./china-guangdong-hydro.md) |
+| Guizhou Hydro | estimated | hydro | 0 | [china-guizhou-hydro](./china-guizhou-hydro.md) |
 | Guizhou Solar | estimated | solar | 0 | [china-guizhou-solar](./china-guizhou-solar.md) |
 | Hainan | estimated | solar | 0 | [china-hainan](./china-hainan.md) |
 | Hebei Solar | estimated | solar | 0 | [china-hebei-solar](./china-hebei-solar.md) |
 | Hebei Wind | estimated | wind | 0 | [china-hebei-wind](./china-hebei-wind.md) |
+| Heilongjiang Hydro | estimated | hydro | 0 | [china-heilongjiang-hydro](./china-heilongjiang-hydro.md) |
 | Heilongjiang Solar | estimated | solar | 0 | [china-heilongjiang-solar](./china-heilongjiang-solar.md) |
 | Heilongjiang Wind | estimated | wind | 0 | [china-heilongjiang-wind](./china-heilongjiang-wind.md) |
+| Henan Hydro | estimated | hydro | 0 | [china-henan-hydro](./china-henan-hydro.md) |
 | Henan Solar | estimated | solar | 0 | [china-henan-solar](./china-henan-solar.md) |
 | Henan Wind | estimated | wind | 0 | [china-henan-wind](./china-henan-wind.md) |
-| Hubei Hydro | anchored | hydro | 0 | [china-hubei-hydro](./china-hubei-hydro.md) |
+| Hubei Hydro | estimated | hydro | 0 | [china-hubei-hydro](./china-hubei-hydro.md) |
 | Hubei Solar | estimated | solar | 0 | [china-hubei-solar](./china-hubei-solar.md) |
 | Hubei Wind | estimated | wind | 0 | [china-hubei-wind](./china-hubei-wind.md) |
-| Hunan Hydro | anchored | hydro | 0 | [china-hunan-hydro](./china-hunan-hydro.md) |
+| Hunan Hydro | estimated | hydro | 0 | [china-hunan-hydro](./china-hunan-hydro.md) |
 | Hunan Solar | estimated | solar | 0 | [china-hunan-solar](./china-hunan-solar.md) |
 | Hunan Wind | estimated | wind | 0 | [china-hunan-wind](./china-hunan-wind.md) |
 | Jiangsu Solar | estimated | solar | 0 | [china-jiangsu-solar](./china-jiangsu-solar.md) |
 | Jiangsu Wind | estimated | wind | 0 | [china-jiangsu-wind](./china-jiangsu-wind.md) |
 | Jiangxi | estimated | solar | 0 | [china-jiangxi](./china-jiangxi.md) |
+| Jiangxi Hydro | estimated | hydro | 0 | [china-jiangxi-hydro](./china-jiangxi-hydro.md) |
+| Jilin Hydro | estimated | hydro | 0 | [china-jilin-hydro](./china-jilin-hydro.md) |
 | Jilin Solar | estimated | solar | 0 | [china-jilin-solar](./china-jilin-solar.md) |
 | Jilin Wind | estimated | wind | 0 | [china-jilin-wind](./china-jilin-wind.md) |
+| Liaoning Hydro | estimated | hydro | 0 | [china-liaoning-hydro](./china-liaoning-hydro.md) |
 | Liaoning Solar | estimated | solar | 0 | [china-liaoning-solar](./china-liaoning-solar.md) |
 | Liaoning Wind | estimated | wind | 0 | [china-liaoning-wind](./china-liaoning-wind.md) |
+| Shaanxi Hydro | estimated | hydro | 0 | [china-shaanxi-hydro](./china-shaanxi-hydro.md) |
 | Shaanxi Solar | estimated | solar | 0 | [china-shaanxi-solar](./china-shaanxi-solar.md) |
 | Shaanxi Wind | estimated | wind | 0 | [china-shaanxi-wind](./china-shaanxi-wind.md) |
 | Shandong Solar | estimated | solar | 0 | [china-shandong-solar](./china-shandong-solar.md) |
 | Shandong Wind | estimated | wind | 0 | [china-shandong-wind](./china-shandong-wind.md) |
 | Shanghai | estimated | solar | 0 | [china-shanghai](./china-shanghai.md) |
+| Shanxi Hydro | estimated | hydro | 0 | [china-shanxi-hydro](./china-shanxi-hydro.md) |
 | Shanxi Solar | estimated | solar | 0 | [china-shanxi-solar](./china-shanxi-solar.md) |
 | Shanxi Wind | estimated | wind | 0 | [china-shanxi-wind](./china-shanxi-wind.md) |
 | Tianjin | estimated | mixed | 0 | [china-tianjin](./china-tianjin.md) |
 | Zhejiang | estimated | mixed | 0 | [china-zhejiang](./china-zhejiang.md) |
+| Zhejiang Hydro | estimated | hydro | 0 | [china-zhejiang-hydro](./china-zhejiang-hydro.md) |
+| Gansu Hydro | estimated | hydro | 0 | [gansu-hydro](./gansu-hydro.md) |
 | Gansu Solar | estimated | solar | 0 | [gansu-solar](./gansu-solar.md) |
 | Gansu Wind | estimated | wind | 0 | [gansu-wind](./gansu-wind.md) |
+| Guangxi Hydro | estimated | hydro | 0 | [guangxi-hydro](./guangxi-hydro.md) |
 | Guangxi Solar | estimated | solar | 0 | [guangxi-solar](./guangxi-solar.md) |
 | Guangxi Wind | estimated | wind | 0 | [guangxi-wind](./guangxi-wind.md) |
+| Inner Mongolia Hydro | estimated | hydro | 0 | [inner-mongolia-hydro](./inner-mongolia-hydro.md) |
 | Inner Mongolia Solar | estimated | solar | 0 | [inner-mongolia-solar](./inner-mongolia-solar.md) |
 | Inner Mongolia Wind | estimated | wind | 0 | [inner-mongolia-wind](./inner-mongolia-wind.md) |
+| Ningxia Hydro | estimated | hydro | 0 | [ningxia-hydro](./ningxia-hydro.md) |
 | Ningxia Solar | estimated | solar | 0 | [ningxia-solar](./ningxia-solar.md) |
 | Ningxia Wind | estimated | wind | 0 | [ningxia-wind](./ningxia-wind.md) |
+| Qinghai Hydro | estimated | hydro | 0 | [qinghai-hydro](./qinghai-hydro.md) |
 | Qinghai Solar | estimated | solar | 0 | [qinghai-solar](./qinghai-solar.md) |
 | Qinghai Wind | estimated | wind | 0 | [qinghai-wind](./qinghai-wind.md) |
 | Sichuan | estimated | hydro | 0 | [sichuan](./sichuan.md) |
 | Sichuan Solar | estimated | solar | 0 | [sichuan-solar](./sichuan-solar.md) |
 | Sichuan Wind | estimated | wind | 0 | [sichuan-wind](./sichuan-wind.md) |
+| Tibet Hydro | estimated | hydro | 0 | [tibet-hydro](./tibet-hydro.md) |
 | Tibet Solar | estimated | solar | 0 | [tibet-solar](./tibet-solar.md) |
 | Tibet Wind | estimated | wind | 0 | [tibet-wind](./tibet-wind.md) |
+| Xinjiang Hydro | estimated | hydro | 0 | [xinjiang-hydro](./xinjiang-hydro.md) |
 | Xinjiang Solar | estimated | solar | 0 | [xinjiang-solar](./xinjiang-solar.md) |
 | Xinjiang Wind | estimated | wind | 0 | [xinjiang-wind](./xinjiang-wind.md) |
+| Yunnan Hydro | estimated | hydro | 0 | [yunnan-hydro](./yunnan-hydro.md) |
 | Yunnan Solar | estimated | solar | 0 | [yunnan-solar](./yunnan-solar.md) |
 | Yunnan Wind | estimated | wind | 0 | [yunnan-wind](./yunnan-wind.md) |
 | Cote d'Ivoire | estimated | solar | 0 | [cote-divoire](./cote-divoire.md) |

@@ -63,8 +63,8 @@ describe("withFallback", () => {
     // The T3 clause above is not enough on its own. `buildTypicalHydroRegion`
     // lands on T2-annual-calibrated (regionTier "anchored"), so a loader that
     // returns a typical hydro shape and passes regionTier "live" used to slip
-    // past the T3 guard and get stamped "live" — see china-chongqing-hydro and
-    // china-guizhou-hydro. Canonical `sourceProvenance` is the durable signal:
+    // past the T3 guard and get stamped "live", as two Chinese hydro rows once
+    // did. Canonical `sourceProvenance` is the durable signal:
     // a region the REGIONS table declares "modelled-fallback" has no upstream
     // feed to be fresh from, at any tier. The source-provenance coherence gate
     // already calls a live tier paired with modelled-fallback an *impossible*
@@ -74,7 +74,7 @@ describe("withFallback", () => {
       testCacheName,
       async () => ({
         ...cachedRegion(now.toISOString()),
-        regionId: "china-chongqing-hydro",
+        regionId: "russia-murmansk-wind",
         confidenceTier: "T2-annual-calibrated" as const,
       }),
       { now: () => now },

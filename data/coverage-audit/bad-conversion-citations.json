@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 663,
+  "totalValidationDocs": 682,
   "docsCitingBadConversionCheck": 24,
-  "docsNotCiting": 639,
-  "pctCited": 3.62,
+  "docsNotCiting": 658,
+  "pctCited": 3.52,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -684,6 +684,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-anhui-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-anhui-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -709,7 +714,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-fujian-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-fujian.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-guangdong-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -744,12 +759,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-heilongjiang-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-heilongjiang-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
       "file": "china-heilongjiang-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-henan-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -804,7 +829,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-jiangxi-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-jiangxi.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-jilin-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -819,12 +854,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-liaoning-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-liaoning-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
     {
       "file": "china-liaoning-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-shaanxi-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -854,6 +899,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-shanxi-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-shanxi-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -865,6 +915,11 @@
     },
     {
       "file": "china-tianjin.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-zhejiang-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1236,6 +1291,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "gansu-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "gansu-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1371,6 +1431,11 @@
     },
     {
       "file": "guam.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "guangxi-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1623,6 +1688,11 @@
     },
     {
       "file": "indonesia.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "inner-mongolia-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2307,6 +2377,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "ningxia-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "ningxia-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2640,6 +2715,11 @@
     },
     {
       "file": "qatar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "qinghai-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3108,6 +3188,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "tibet-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "tibet-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -3328,6 +3413,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "xinjiang-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "xinjiang-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -3344,6 +3434,11 @@
     },
     {
       "file": "yukon.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "yunnan-hydro.md",
       "cited": false,
       "matchedPatterns": []
     },

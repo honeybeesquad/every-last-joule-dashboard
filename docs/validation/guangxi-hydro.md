@@ -1,0 +1,52 @@
+# Validation — Guangxi Hydro (`guangxi-hydro`)
+
+Last updated: 2026-12-25 · Sprint: China's hydro by province · Paper section: Technical Validation §4.2
+
+## Source
+
+- **Region id:** `guangxi-hydro`
+- **Country:** CHN
+- **Tier:** estimated
+- **Kind:** hydro
+- **Source:** Ember's monthly output by province, pumped storage included, and the spill that the regulator's (NEA) yearly utilisation of the Nanpan and Hongshui implies for it, spread over the wet season
+- **Source URL:** [https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-river-utilisation.csv](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/data/china-river-utilisation.csv)
+- **Loader:** [`china-hydro.json.ts`](../../src/data/china-hydro.json.ts)
+- **Structural gap:** no
+
+## Calibration
+
+- **Rate source documented in:** [`docs/methodology/china-provinces.md`](../methodology/china-provinces.md), "Hydro by province"
+- **Uniform across backfill years:** n/a — no backfill
+
+## Multi-year backfill annual totals
+
+| Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
+|---|---|---|---|---|---|
+| _(no backfill)_ | | | | | |
+
+## Published anchors
+
+- **TSO annual curtailment (latest published):** —
+- **Ember annual:** —
+- **IRENA annual:** —
+- **Other:** NEA, utilisation of the usable water in 2025: 99.63% on the Nanpan and Hongshui. This is the river's rate, not the province's.
+
+## Discrepancy analysis
+
+New on 2026-12-25. The province's hydro made 62.0 TWh in the twelve months to November 2026 and had no row until then.
+
+## Known limitations
+
+- The spill is an estimate, 0.23 TWh a year. It takes the loss of the river in 2025 for all of the province's output, pumped storage and dams on other rivers included.
+- The regulator counts water that could have made power but for a lack of demand or of lines. Floods above the turbines' capacity are not in it.
+- The season comes from the regulator's volumes for all main rivers together, most of them in Sichuan. The spill of the last 30 days is not known.
+- The output is Ember's, by month and about a month behind. It counts pumped storage as hydro and leaves out small plants. No hours are published, so the day is flat.
+- The marker is for the whole province. Its place on the globe: the Longtan dam on the Hongshui.
+
+## Links
+
+- Loader source: [`china-hydro.json.ts`](../../src/data/china-hydro.json.ts)
+- Backfill archive: `data/historical/backfill/*_guangxi-hydro_*.parquet` (0 years)
+- Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
+- Data source log: [`docs/data-source-log.md`](../data-source-log.md)
+- Known limitations index: [`docs/known-limitations.md`](../known-limitations.md)

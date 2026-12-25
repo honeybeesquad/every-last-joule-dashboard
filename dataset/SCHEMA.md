@@ -60,6 +60,7 @@ One file per region. Overwritten on each scheduled build. Historical values acce
 | `generationTotalTWh` | `number` | 30-day trailing generation in TWh. | Yes |
 | `generationBasis` | `string` | How generation relates to waste for share publication. See `src/lib/generation-share.ts`. | Yes |
 | `annualGeneration` | `{ twh: number, year: number }` | The country's output of the region's fuel in one calendar year, for a grid whose output is not collected as a series. `generationProfile` and `generationTotalTWh` are zeros there and are not a finding. Since 2026-12-25. | Yes |
+| `annualWasteTWh` | `number` | The year's waste in TWh, on an estimate whose 30 days follow a wet season (hydro spill). `totalTWh` is only the season's part of it, so do not multiply it up to a year. Since 2026-12-25. | Yes |
 | `wasteStatus` | `"measured" \| "measured-zero" \| "unpublished"` | Whether `profile` is TSO-published waste. `unpublished` means the operator does not publish curtailment/spill — zeros on `profile` are not a finding. Required on TSO-collected grids whose waste is not a published series; those records must also emit `generationProfile`. The one exception is a record standing in for a fetch that failed with no usable earlier copy (`sourceStatus: "degraded"`, no `generationProfile`): it is published, but does not belong in a committed snapshot, and `scripts/validate-snapshots.ts` rejects it there. Absent on legacy snapshots. | Yes |
 
 ### Example

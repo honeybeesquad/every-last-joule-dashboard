@@ -18,6 +18,8 @@
  * the gap is loud, not silent.
  */
 
+import { PROVINCE_RIVERS } from "../../src/data/china-hydro.json.js";
+import { regionIdFor } from "../../src/lib/chinaParse.js";
 import { REGIONS } from "../../src/lib/regions.js";
 import { TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers.js";
 import type { Region } from "../../src/lib/types.js";
@@ -52,12 +54,10 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "china-anhui-solar": "solar",
   "china-hunan-wind": "wind",
   "china-hunan-solar": "solar",
-  "china-hunan-hydro": "flat",
   "china-liaoning-wind": "wind",
   "china-liaoning-solar": "solar",
   "china-hubei-wind": "wind",
   "china-hubei-solar": "solar",
-  "china-hubei-hydro": "flat",
   "china-shanxi-wind": "wind",
   "china-shanxi-solar": "solar",
   "china-shaanxi-wind": "wind",
@@ -69,8 +69,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "china-jiangxi": "solar",
   "china-beijing": "solar",
   "china-guizhou-solar": "solar",
-  "china-guizhou-hydro": "flat",
-  "china-chongqing-hydro": "flat",
   "china-chongqing-solar": "solar",
   "china-tianjin": "mixed",
   "china-hainan": "solar",
@@ -388,6 +386,14 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // Salto Grande's spill, half each (statics.json.ts).
   "uruguay-hydro": "mixed",
   "argentina-hydro": "mixed",
+  // China's hydro by province (china-hydro.json.ts). The rows without a river of the
+  // NEA's table have output only.
+  ...Object.fromEntries(
+    Object.entries(PROVINCE_RIVERS).map(([province, rivers]): [string, ProfileKind] => [
+      regionIdFor(province, "hydro"),
+      rivers.length > 0 ? "hydro-seasonal" : "flat",
+    ]),
+  ),
   // Grids without a waste figure.
   ...Object.fromEntries(TSO_GRID_MARKERS.map((marker) => [marker.id, marker.profileKind])),
 };

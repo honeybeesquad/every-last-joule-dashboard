@@ -6,7 +6,7 @@
  *
  * Data sources:
  *   - Live regions: data/snapshots/last-good/*.json (totalTWh × 365/30, but
- *     China's wind and solar at their year: scripts/lib/yearly-twh.ts)
+ *     a total that carries its season at its year: scripts/lib/yearly-twh.ts)
  *   - Static regions: src/data/statics.json.ts (annualTWh direct)
  *   - Tier mapping:   scripts/lib/tier-resolution.ts (bucket per region)
  *   - Prices:         data/static-prices.csv (USD/MWh, pre-converted)
@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { resolveAll } from "../lib/tier-resolution.js";
 import { yearlyTWh } from "../lib/yearly-twh.js";
 import { buildAllStatics } from "../../src/data/statics.json.js";
+import type { RegionData } from "../../src/lib/types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..", "..");
@@ -31,12 +32,12 @@ const ROOT = join(__dirname, "..", "..");
 
 const { resolved } = resolveAll();
 
-// ── 2. Load all snapshots (30-day totalTWh) ───────────────────────────────────
+// ── 2. Load all snapshots (30-day records) ────────────────────────────────────
 
 const SNAP_DIR = join(ROOT, "data", "snapshots", "last-good");
 
-function loadSnapshotDir(): Map<string, number> {
-  const map = new Map<string, number>();
+function loadSnapshotDir(): Map<string, RegionData> {
+  const map = new Map<string, RegionData>();
   for (const file of readdirSync(SNAP_DIR) as string[]) {
     if (!file.endsWith(".json")) continue;
     try {
@@ -45,18 +46,17 @@ function loadSnapshotDir(): Map<string, number> {
       if (typeof data === "object" && data !== null) {
         if ("totalTWh" in data && "regionId" in data) {
           // Single-region file
-          map.set(data.regionId as string, data.totalTWh as number);
+          map.set(data.regionId, data);
         } else {
           // Multi-region file: each key is a region block
-          for (const [, block] of Object.entries(data)) {
-            const b = block as Record<string, unknown>;
+          for (const b of Object.values(data) as RegionData[]) {
             if (
               b &&
               typeof b === "object" &&
               "regionId" in b &&
               "totalTWh" in b
             ) {
-              map.set(b.regionId as string, b.totalTWh as number);
+              map.set(b.regionId, b);
             }
           }
         }
@@ -70,17 +70,9 @@ function loadSnapshotDir(): Map<string, number> {
 
 const snapshots30d = loadSnapshotDir();
 
-// ── 3. Build statics (totalTWh = annualTWh × 30/365) ─────────────────────────
+// ── 3. Build statics ──────────────────────────────────────────────────────────
 
 const staticsBuilt = buildAllStatics();
-
-// annualTWh from statics: reverse the 30/365 scaling
-function staticAnnualTWh(id: string): number | undefined {
-  const s = staticsBuilt[id];
-  if (!s) return undefined;
-  // totalTWh = annualTWh * (30/365); reverse
-  return (s.totalTWh as number) * (365 / 30);
-}
 
 // ── 4. Compute per-region annualTWh ───────────────────────────────────────────
 
@@ -107,18 +99,12 @@ for (const r of resolved) {
   let annualTWh = 0;
   let source: "snapshot" | "static" = "snapshot";
 
-  // Prefer live snapshot (annualise from 30-day window)
+  // Prefer the live snapshot, then the statics
   const snap = snapshots30d.get(r.id);
-  if (snap !== undefined) {
-    annualTWh = yearlyTWh(r.region, snap);
-    source = "snapshot";
-  } else {
-    // Fall back to statics
-    const sa = staticAnnualTWh(r.id);
-    if (sa !== undefined) {
-      annualTWh = sa;
-      source = "static";
-    }
+  const record = snap ?? staticsBuilt[r.id];
+  if (record) {
+    annualTWh = yearlyTWh(r.region, record);
+    source = snap ? "snapshot" : "static";
   }
 
   bucketTotals[r.bucket] = (bucketTotals[r.bucket] ?? 0) + annualTWh;
@@ -293,7 +279,7 @@ const output = {
   generated: new Date().toISOString(),
   methodology: {
     live_regions_source:
-      "data/snapshots/last-good/*.json — 30-day totalTWh × (365/30) to annualise; China's wind and solar at their year in data/china-anchors.json",
+      "data/snapshots/last-good/*.json — 30-day totalTWh × (365/30) to annualise; a total that carries its season at its year (scripts/lib/yearly-twh.ts)",
     static_regions_source: "src/data/statics.json.ts — annualTWh direct",
     bitcoin_primary_source: "WooCharts ESG tracker — 197.6 TWh/yr, 2024-07-27 data point",
     bitcoin_crosscheck_source: "CBECI cbeci.json snapshot — 133.5 TWh/yr, 2026-05-04",

@@ -1,28 +1,29 @@
 # Validation — Hunan Hydro (`china-hunan-hydro`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: China's hydro by province · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `china-hunan-hydro`
 - **Country:** CHN
-- **Tier:** anchored
+- **Tier:** estimated
 - **Kind:** hydro
-- **Source:** NEA 2024 provincial RE monitoring bulletin — hydro curtailment (hydro 20% of ~1.9 TWh/yr)
-- **Source URL:** [https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html](https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** Ember's monthly output by province, pumped storage included. Waste unpublished: the regulator's (NEA) table of river utilisation does not cover the province's dams
+- **Source URL:** [https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv)
+- **Loader:** [`china-hydro.json.ts`](../../src/data/china-hydro.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,16 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+Until 2026-12-25 this row was in T2 with 0.38 TWh a year: 20% of an assumed 1.9 TWh that the province's hydro, wind and solar were said to lose together. The NEA's bulletin, which the row cited, has a rate for eight rivers and no volume of spill for a province. None of the eight is in Hunan, so the waste is now marked unpublished. The province's hydro made 39.8 TWh in the twelve months to November 2026.
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- No figure for spilled water: the regulator's yearly table has eight rivers, and few of the province's dams are on them, or none. The waste is marked unpublished, not zero.
+- The output is Ember's, by month and about a month behind. It counts pumped storage as hydro and leaves out small plants. No hours are published, so the day is flat.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`china-hydro.json.ts`](../../src/data/china-hydro.json.ts)
 - Backfill archive: `data/historical/backfill/*_china-hunan-hydro_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

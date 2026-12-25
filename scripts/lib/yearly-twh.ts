@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Region } from "../../src/lib/types.js";
+import type { Region, RegionData } from "../../src/lib/types.js";
 import { REGION_ANCHOR_ALIAS } from "../refresh-china.js";
 
 /** China's curtailed TWh a year by anchor id. */
@@ -14,18 +14,22 @@ const CHINA_YEARS = new Map<string, number>(
 );
 
 /**
- * A region's curtailment over a year, from its 30-day total.
+ * A region's curtailment over a year, from its 30-day record.
  *
- * China's wind and solar totals carry their season, nearly three times as much
- * in February as in July, so their year is read from the anchor store. Any other
+ * Two kinds of total carry their season. China's wind and solar have nearly three
+ * times as much in February as in July, so their year is read from the anchor
+ * store. An estimate of spill in a wet season states its year itself. Any other
  * total is multiplied up, as if the whole year were like its 30 days.
  */
-export function yearlyTWh(region: Pick<Region, "id" | "kind">, totalTWh30d: number): number {
+export function yearlyTWh(
+  region: Pick<Region, "id" | "kind">,
+  record: Pick<RegionData, "totalTWh" | "annualWasteTWh">,
+): number {
   const own = CHINA_YEARS.get(REGION_ANCHOR_ALIAS[region.id] ?? region.id);
   if (own !== undefined) return own;
   const wind = CHINA_YEARS.get(`${region.id}-wind`);
   const solar = CHINA_YEARS.get(`${region.id}-solar`);
   // The kind matters: `sichuan` is the hydro row beside `sichuan-wind` and `sichuan-solar`.
   if (region.kind === "mixed" && wind !== undefined && solar !== undefined) return wind + solar;
-  return totalTWh30d * (365 / 30);
+  return record.annualWasteTWh ?? record.totalTWh * (365 / 30);
 }

@@ -208,6 +208,7 @@ export const DATA_LOADERS = [
   { key: "chinaBeijing",        file: FileAttachment("../data/china-beijing.json"),        label: "China Beijing" },
   { key: "chinaGuizhou",        file: FileAttachment("../data/china-guizhou.json"),        label: "China Guizhou" },
   { key: "chinaChongqing",      file: FileAttachment("../data/china-chongqing.json"),      label: "China Chongqing" },
+  { key: "chinaHydro",          file: FileAttachment("../data/china-hydro.json"),          label: "China hydro" },
   { key: "chinaTianjin",        file: FileAttachment("../data/china-tianjin.json"),        label: "China Tianjin" },
   { key: "chinaHainan",         file: FileAttachment("../data/china-hainan.json"),         label: "China Hainan" },
   { key: "chinaShanghai",       file: FileAttachment("../data/china-shanghai.json"),       label: "China Shanghai" },

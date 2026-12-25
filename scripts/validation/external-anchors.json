@@ -769,6 +769,24 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "Usable energy in the water spilled (energía turbinable vertida), for the whole dam: 437 GWh in 2017, 132 in 2019, 7 in 2020, about 230 in 2022 and about 1,200 in 2024. Links for each year: docs/validation/uruguay-hydro.md."
+    },
+    "nea-2020-qinghai-hydro": {
+      "title": "NEA press conference, first quarter of 2021 (国家能源局2021年一季度网上新闻发布会文字实录)",
+      "publisher": "National Energy Administration (China)",
+      "publication_date": "2021-01-30",
+      "source_url": "https://www.nea.gov.cn/2021-01/30/c_139708580.htm",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Energy spilled in 2020: 30.1 TWh on the main rivers of the country, 20.2 of it in Sichuan and about 4.0 in Qinghai (1.85 more than in 2019)."
+    },
+    "nea-2025-river-utilisation": {
+      "title": "Sinolink Securities report, June 2026, figure 37: utilisation of eight rivers, 2020 to 2025, quoting the NEA",
+      "publisher": "Sinolink Securities",
+      "publication_date": "2026-06-05",
+      "source_url": "https://pdf.dfcfw.com/pdf/H3_AP202606051823272787_1.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "The rates of 2025. The NEA's own bulletin for 2025 was not found in December 2026. The report's 2020 to 2024 agree with the NEA's bulletins to 0.1 point. All years: data/china-river-utilisation.csv."
     }
   },
   "_schema_version": 2,
@@ -2820,5 +2838,94 @@
   },
   "zimbabwe": {
     "tso_annual_latest": "Zambezi River Authority, daily table: no spill at Lake Kariba"
+  },
+  "yunnan-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 99.94% on the Lancang and 99.81% on the middle and lower Jinsha. These are the rivers' rates, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 99.94% on the Lancang and 99.81% on the middle and lower Jinsha. These are the rivers' rates, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "guangxi-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 99.63% on the Nanpan and Hongshui. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 99.63% on the Nanpan and Hongshui. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "qinghai-hydro": {
+    "tso_annual_latest": "NEA: about 4.0 TWh spilled in 2020, the last year with a figure for the province",
+    "tso_annual_anchors": {
+      "2020": {
+        "value": 4.0,
+        "unit": "TWh",
+        "provenance_id": "nea-2020-qinghai-hydro",
+        "method": "reported"
+      }
+    },
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "gansu-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "ningxia-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 98.44% on the upper Yellow River. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "china-hubei-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 99.96% on the upper Yangtze. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 99.96% on the upper Yangtze. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "china-guizhou-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 99.43% on the Wu. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 99.43% on the Wu. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
+  },
+  "china-chongqing-hydro": {
+    "other_anchor": "NEA, utilisation of the usable water in 2025: 99.43% on the Wu. This is the river's rate, not the province's.",
+    "other_anchors": [
+      {
+        "label": "NEA, utilisation of the usable water in 2025: 99.43% on the Wu. This is the river's rate, not the province's.",
+        "provenance_id": "nea-2025-river-utilisation"
+      }
+    ],
+    "limitations": "Structural gap: no volume of spill is published for the province. The rate is the river's."
   }
 }
