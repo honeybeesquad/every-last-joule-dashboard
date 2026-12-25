@@ -141,7 +141,7 @@
     },
     "annualWasteTWh": {
       "type": "number",
-      "exclusiveMinimum": 0,
+      "minimum": 0,
       "description": "The year's waste in TWh, on an estimate whose 30 days follow a wet season. totalTWh is only the season's part of it, so do not multiply totalTWh up to a year."
     },
     "wasteStatus": {

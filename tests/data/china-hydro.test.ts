@@ -65,6 +65,14 @@ describe("China's hydro by province", () => {
     expect(data["yunnan-hydro"].totalTWh / data["qinghai-hydro"].totalTWh).toBeCloseTo((lost[0] + lost[1]) / 2 / qinghai, 6);
   });
 
+  it("serves a year without spill where the river used all its water, as in 2023", () => {
+    const rivers = RIVERS.trim().split("\n").filter((line) => !/,(2024|2025),/.test(line)).join("\n");
+    const record = buildChinaHydro(ember(), rivers, NOW)["qinghai-hydro"];
+    expect(record.sourceNote).toContain("100% in 2023");
+    expect([record.totalTWh, record.peakGW, record.annualWasteTWh]).toEqual([0, 0, 0]);
+    expect(record.wasteStatus).toBeUndefined();
+  });
+
   it("claims no waste where the table has no river of the province", () => {
     const without = PROVINCES.filter((province) => PROVINCE_RIVERS[province].length === 0);
     expect(without).toHaveLength(15);

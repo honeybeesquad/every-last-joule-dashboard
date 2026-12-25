@@ -192,8 +192,8 @@ function validate(obj: unknown, ctx: string): string[] {
 
   // annualWasteTWh is optional. It is the year of an estimate, so it needs one.
   if ("annualWasteTWh" in r && r.annualWasteTWh !== undefined) {
-    if (!isNonNegNumber(r.annualWasteTWh) || r.annualWasteTWh === 0) {
-      errs.push(`annualWasteTWh = ${JSON.stringify(r.annualWasteTWh)} is not a number above 0`);
+    if (!isNonNegNumber(r.annualWasteTWh)) {
+      errs.push(`annualWasteTWh = ${JSON.stringify(r.annualWasteTWh)} is not a non-negative number`);
     }
     if (r.confidenceTier !== "T3-modelled" || r.wasteStatus !== undefined) {
       errs.push("annualWasteTWh on a record that is not an estimate of waste");
