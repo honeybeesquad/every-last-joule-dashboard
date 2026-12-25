@@ -1,87 +1,78 @@
 # Validation — Rajasthan (`india-rajasthan`)
 
-Last updated: 2026-10-19 · T2 on RRVPNL PDF event energy (#964)
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `india-rajasthan`
 - **Country:** IND
 - **Tier:** anchored
-- **Kind:** solar
-- **Source:** RRVPNL (Rajasthan SLDC) re-curtailment PDFs — MEASURED Relief-MW × duration event energy. 0.052 TWh in the Jan–May 2026 published reports (75 rows, 52 medium-confidence manual-from-scan). Dashboard 30-day figure spreads that floor across the 151-day report window; not annualised to a TWh/yr. Monthly PDFs, not a live feed, hence T2 not T1. Flat 24/7 profile: events are not an hourly series. Supersedes CEA×Ember ~4.6 TWh/yr, which overstated this floor by ~50× (issue #964).
-- **Source URL:** [https://sldc.rajasthan.gov.in/rrvpnl/re-curtailment](https://sldc.rajasthan.gov.in/rrvpnl/re-curtailment)
-- **Loader:** [`india-rajasthan.json.ts`](../../src/data/india-rajasthan.json.ts)
+- **Kind:** mixed
+- **Source:** Grid-India, daily report on renewables: what plants on the state's grid were told to hold back for the limits of the grid in real time, 366 GWh from December 2025 to November 2026 with the days without a report taken to be like the others. Daily totals without hours. Emergency cuts, and cuts at plants with temporary access to the interstate grid, are not in it (see India, other cuts).
+- **Source URL:** [https://grid-india.in/](https://grid-india.in/)
+- **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
 
-
 <!-- BEGIN MANUAL -->
-- **Methodology note:** T2-annual-calibrated (measured RRVPNL re-curtailment PDF event energy; 30-day figure spreads 0.052 TWh across the 151-day Jan–May 2026 report window). Not T1a — monthly PDFs, not a live feed. Not annualised to a TWh/yr.
-- **Source provenance:** `verified` — event energy is published by RRVPNL; 52 of 75 rows are medium-confidence manual-from-scan of official image-only PDFs.
+- **What is counted:** the row "Rajasthan" in the first table of Grid-India's daily report on renewables, "VRE Curtailment Details due to real time system constraints". It is for plants on the state's own grid. Stations of the interstate grid
+  in Rajasthan have lines of their own, and those cuts are on the row [India, other cuts](./india-grid-india.md).
+- **GWh by month:** 366 in twelve months, 48 of wind and 319 of solar. 333 of the 365 days have a count, 335 GWh together, and the others are taken to be like those of their month.
+
+| Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 2.1 | 0 | 16.3 | 76.7 | 89.5 | 59.1 | 44.9 | 28.7 | 0.2 | 20.4 | 28.2 |
+
+- **Last 30 days:** the count of the 30 days up to the newest report, 0.1 GWh to 21 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
+- **Repeated days:** a report sometimes repeats an earlier day's cuts to the last digit, power and energy alike. Such a day has no count (26 May 2026). When the whole table is that of an earlier day, no state has one: eight days since January 2025.
 <!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no rate. The energy is the operator's count. See [`docs/data-source-log.md`](../data-source-log.md), "India"
 - **Uniform across backfill years:** n/a — no backfill
 
-
-<!-- BEGIN MANUAL -->
-- **Energy source:** RRVPNL `re-curtailment` PDFs, `Relief MW × duration hours`
-- **Committed extraction:** `data/historical/india-rajasthan-rrvpnl-curtailed-events.csv` (75 rows, 0.052327 TWh, 52 `manual_from_scanned_pdf`)
-- **30-day dashboard figure:** `0.052327 × 30 / 151` — report-window rate, not a TWh/yr
-- **Superseded path:** CEA generation × Ember India 2024 6% (~4.6 TWh/yr) is no longer plotted
-<!-- END MANUAL -->
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** Grid-India, daily report: 0.37 TWh from December 2025 to November 2026, for the limits of the grid
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, all states and stations together. The daily table has 473.0 and 111.8
 
-
-<!-- BEGIN MANUAL -->
-- **TSO published floor (plotted):** RRVPNL `re-curtailment` PDFs — **0.052 TWh for Jan–May 2026** (0.050 solar / 0.002 wind; 75 rows, 52 manual-from-scan). Not annualised. Issue [#964](https://github.com/honeybeesquad/every-last-joule-dashboard/issues/964).
-- **Dashboard 30-day:** ≈0.010 TWh (`0.052 × 30 / 151`)
-- **Superseded CEA×Ember modelled annual:** ≈4.6 TWh/yr (~71 TWh solar × 6% / 0.94). The previous ~6.3 TWh/yr included Excel serial 45944 as energy.
-<!-- END MANUAL -->
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
 
+See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-reject`](../methodology/tier-classification-guide.md#bad-conversions-you-must-reject) for the checklist.
+
 | # | Item | Verdict | Reason |
 |---|------|---------|--------|
-| 1 | DSM / deviation values used as curtailment | no | Energy is `Relief MW × duration hours` from RRVPNL event tables, not a DSM/deviation settlement |
-| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | Each row multiplies relief MW by duration hours to get MWh |
-| 3 | Instruction percentage without a generation denominator | no | Source is event energy, not an instruction % |
-| 4 | Blank or dash treated as zero | no | February/Nov/Dec image-only reports are OCR-reviewed as no obvious rows, not audited zeroes; they sit inside the 151-day window without invented daily NIL rows |
-| 5 | Modelled fallback labelled as verified measurement | no | Dashboard plots the RRVPNL PDF floor. CEA×Ember ~4.6 TWh/yr is named as the superseded estimate. 52 of 75 rows remain medium-confidence manual-from-scan |
+| 1 | DSM / deviation values used as curtailment | no | The table is Grid-India's list of cuts for the limits of the grid, not of deviations from a schedule |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it |
+| 3 | Instruction percentage without a generation denominator | no | The report has energy, not percentages |
+| 4 | Blank or dash treated as zero | no | A line with 0 MU is a zero. A day without a line, or with a repeated one, has no figure, and the 30 days are scaled up for it |
+| 5 | Modelled fallback labelled as verified measurement | no | No estimate stands in for the count: with too few days the row keeps its last record, and the site marks it as stale. The even hours are stated in the note |
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+Until December 2026 the row took the event reports of the state's own dispatch centre (RRVPNL): 52.3 GWh for January to May 2026, or 10 GWh for any 30 days. 52 of the 75 events were read by eye from scanned pages. The daily report has 168.3 GWh for the same five months, and it goes on after May. The last cut in it is of 25 November 2026, so the row had 0.1 GWh in the 30 days to 21 December.
 
-
-<!-- BEGIN MANUAL -->
-The dashboard plots the RRVPNL PDF floor (0.052 TWh over Jan–May 2026), not CEA×Ember. That floor is **>50× below** the superseded modelled annual (~4.6 TWh/yr). Caveats: 52 of 75 rows are manual-from-scan; February/Nov/Dec image-only reports were OCR-reviewed as no obvious rows, not audited zeroes; `Relief MW × duration` may undercount if a report layout is not energy; the 30-day figure is the floor × 30/151, not a TWh/yr. The modelled annual had moved 6.3 → 4.6 TWh/yr earlier because a 2025-10-14 Excel serial-date parse error (~46 TWh of fake solar) was repaired.
-<!-- END MANUAL -->
 ## Known limitations
 
-<!-- BEGIN MANUAL -->
-- **The plotted figure is a five-month PDF floor, not a calendar-year total.** 0.052 TWh in published Jan–May 2026 reports; 30-day dashboard energy is that floor × 30/151. Not annualised. 52 of 75 rows are medium-confidence manual-from-scan.
-- Hourly shape is flat 24/7: the source is event energy, not a 24-hour series. A solar typical-shape would have kept this in T3.
-- The RRVPNL listing (`sldc.rajasthan.gov.in/rrvpnl/re-curtailment`) still 403s/times out from non-Indian IPs; later-2026 PDFs are not in this sample. Not T1a.
-- Grid-India NLDC daily VRE reports and third-party aggregators of them are not this region's source.
-<!-- END MANUAL -->
+- Emergency cuts (the report's second table) and cuts at plants with temporary access to the interstate grid are not in the row. They are part of [India, other cuts](./india-grid-india.md).
+- The report has no hours, so the row is even over the day. Most cuts are of solar and must fall in daylight.
+- A report comes out two to four days later, and its files can only be read from India, so a relay there collects them. Not T1.
+- The state's output is not shown. The sheets of the Central Electricity Authority end on 15 October 2026, and they hold all plants in the state, not only those on its own grid.
+- The state's own event reports stay in `data/historical/india-rajasthan-rrvpnl-curtailed-events.csv` as a check. The listing (`sldc.rajasthan.gov.in/rrvpnl/re-curtailment`) refuses or times out from outside India.
+
 ## Links
 
-- Loader source: [`india-rajasthan.json.ts`](../../src/data/india-rajasthan.json.ts)
-<!-- BEGIN MANUAL -->
-- Production CSV: [`india-rajasthan-rrvpnl-curtailed-events.csv`](../../data/historical/india-rajasthan-rrvpnl-curtailed-events.csv). Research extraction: [`rajasthan-curtailment-reconciliation.mjs`](../../scripts/research/rajasthan-curtailment-reconciliation.mjs); status [`2026-05-07-rajasthan-source-elevation-status.md`](../research/2026-05-07-rajasthan-source-elevation-status.md); Jan–May 2026 report [`2026-05-07-rajasthan-curtailment-2026-01-2026-02-2026-03-2026-04-2026-05.md`](../research/2026-05-07-rajasthan-curtailment-2026-01-2026-02-2026-03-2026-04-2026-05.md); listing inventory [`2026-05-07-rajasthan-curtailment-listing-inventory-2025-01-2026-05.md`](../research/2026-05-07-rajasthan-curtailment-listing-inventory-2025-01-2026-05.md); February OCR review [`2026-05-07-rajasthan-february-ocr-review.md`](../research/2026-05-07-rajasthan-february-ocr-review.md).
-<!-- END MANUAL -->
+- Loader source: [`india.json.ts`](../../src/data/india.json.ts)
+- Fetch and parse: [`scripts/fetch-nldc-remc-vre.py`](../../scripts/fetch-nldc-remc-vre.py), [`docs/ops/bangalore-nldc-relay.md`](../ops/bangalore-nldc-relay.md)
+- Daily table: `data/historical/india-nldc-remc-vre-daily.csv`
 - Backfill archive: `data/historical/backfill/*_india-rajasthan_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

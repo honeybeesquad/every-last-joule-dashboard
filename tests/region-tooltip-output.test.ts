@@ -15,10 +15,10 @@ const none: Row = { profile: FLAT(0), peakGW: 0, totalTWh: 0, wasteStatus: "unpu
 const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
 const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
 
-function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind") {
+function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind", tier = "live") {
   const regions = rows.map((_, i) => ({
     id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
-    tier: "live", source: "A source", sourceUrl: "https://example.test/",
+    tier, source: "A source", sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
   const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
@@ -77,10 +77,25 @@ describe("the figures on a region's card", () => {
     expect(badge(waste)).toMatch(/^● live · /);
   });
 
+  it.each([
+    ["anchored", "live", "◆ anchored · 2026"],
+    ["estimated", "cached", "◆ modeled · 2026"],
+  ])("warns when the feed under an %s figure fails", (tier, status, usual) => {
+    const badge = (row: Row) => {
+      document.body.innerHTML = "";
+      return setup([row], undefined, "wind", tier).querySelector("[class^=region-tooltip-freshness]")?.textContent;
+    };
+    expect(badge({ ...waste, sourceStatus: status })).toBe(usual);
+    expect(badge({ ...waste, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
+  });
+
   it("has the country's yearly output where only that is known", () => {
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 237.04, year: 2024 } }]))).toEqual({ "Gen 2024": "237.0 TWh" });
     document.body.innerHTML = "";
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
+    document.body.innerHTML = "";
+    const mixed = setup([{ ...none, ...noOutput, annualGeneration: { twh: 25.23, year: 2024 } }], { hour: 9 }, "mixed");
+    expect(mixed.querySelector(".region-tooltip-stat")!.getAttribute("title")).toBe("The country's output of these fuels in 2024");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {

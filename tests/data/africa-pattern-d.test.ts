@@ -9,10 +9,9 @@ import { TSO_GRID_MARKERS, buildTsoGridMarkers } from "../../src/data/tso-grid-m
  * Asserts that the 26 net-new T3-modelled static regions sourced from
  * `data/coverage-audit/2026-04-26-africa.csv` (the
  * `recommended_action: introduce-as-T3` subset, with 6 sub-0.05 TWh rows
- * skipped per the brief) are present in both the canonical `REGIONS` table
- * and the `STATIC_REGIONS` map exposed by
- * `src/data/statics.json.ts::buildAllStatics`. Uses a rough African bounding
- * box for lat/lon sanity checks.
+ * skipped per the brief) are present in the canonical `REGIONS` table, and
+ * that all but one are grid markers now. Uses a rough African bounding box for
+ * lat/lon sanity checks.
  *
  * See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` §3 for the
  * canonical Pattern-D entry pattern and §4 CODEX-PHASE27-AFR for this
@@ -61,15 +60,11 @@ const NEW_AFRICA_IDS = [
 ] as const;
 
 /**
- * 2026-09-29: six of these anchors were at or above the country's recorded
- * solar generation (scripts/lib/statics-anchor-check.ts), so their waste was
- * dropped and they became tso-grid-markers with waste unpublished. 2026-12-24:
- * nine more, at a quarter or more of it with no curtailment figure cited,
- * followed. 2026-12-25: so did zambia, whose spill nobody publishes. The statics
- * checks below cover the rest.
+ * All but Zimbabwe became tso-grid-markers with waste unpublished between
+ * September and December 2026: their anchors rested on the country's capacity
+ * or output, or cited no document that has them.
  */
 const MARKER_IDS = new Set(TSO_GRID_MARKERS.map((m) => m.id));
-const STATIC_AFRICA_IDS = NEW_AFRICA_IDS.filter((id) => !MARKER_IDS.has(id));
 
 const SKIPPED_AUDIT_IDS = [] as const;
 
@@ -94,15 +89,6 @@ const AFRICA_BBOX = {
   lonMin: -25,
   lonMax: 60,
 } as const;
-
-const ALLOWED_STATIC_KINDS = new Set([
-  "flat",
-  "solar",
-  "wind",
-  "hydro",
-  "mixed",
-  "hydro-seasonal",
-]);
 
 describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
   it("adds 32 new T3-static rows to REGIONS (Phase 2.7: 26 + Phase 4-B: 6 previously-skipped)", () => {
@@ -147,70 +133,6 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     }
   });
 
-  it("each new region still in statics has a matching STATIC_REGIONS entry with a valid kind, and only Zimbabwe's is zero", () => {
-    const statics = buildAllStatics();
-    for (const id of STATIC_AFRICA_IDS) {
-      const built = statics[id];
-      expect(built, `missing STATIC_REGIONS entry ${id}`).toBeDefined();
-      // peakGW > 0 implies annualTWh > 0 (flat 24/7 = annualTWh*1000/8760).
-      // No water is spilled at Lake Kariba, which has Zimbabwe's hydro.
-      expect(built.peakGW > 0, id).toBe(id !== "zimbabwe");
-      expect(built.profile.length).toBe(24);
-      // Every value finite and non-negative.
-      for (const v of built.profile) {
-        expect(Number.isFinite(v)).toBe(true);
-        expect(v).toBeGreaterThanOrEqual(0);
-      }
-      // T3-modelled envelope per the brief.
-      expect(built.confidenceTier).toBe("T3-modelled");
-    }
-  });
-
-  it("solar-kind STATIC_REGIONS rows produce a non-flat diurnal profile peaking inside [0, 24]", () => {
-    const statics = buildAllStatics();
-    const solarIds = STATIC_AFRICA_IDS.filter((id) => {
-      const region = REGIONS.find((r) => r.id === id)!;
-      return region.kind === "solar";
-    });
-    expect(solarIds.length).toBeGreaterThan(0);
-    for (const id of solarIds) {
-      const profile = statics[id].profile;
-      const peakIdx = profile.indexOf(Math.max(...profile));
-      expect(peakIdx).toBeGreaterThanOrEqual(0);
-      expect(peakIdx).toBeLessThanOrEqual(23);
-      // Solar profile must be non-flat (max > 2× min).
-      expect(Math.max(...profile)).toBeGreaterThan(Math.min(...profile) * 2);
-    }
-  });
-
-  it("aggregate annual anchor across the rows still in statics is ~2.0 TWh", () => {
-    // 0.4+0.2+0.05+0.05+0.1+0.05+0.1+0.5+0.1+0.05+0.05+0.2+0.05+0.05+0.1+
-    // 0.05+0.3+0.5+0.05+0.3+0.5+0.05+0.4+0.2+0.5+0.3 = 5.2 TWh.
-    // Nigeria revised 7.0→0.5 TWh in Wave-5 (2026-04-30): the 7 TWh composite
-    // was dominated by Niger Delta gas flaring (flat 24/7 baseload, a separate
-    // signal). The 0.5 TWh anchor now covers solar curtailment only (TCN
-    // frequency-instability daytime solar tripping).
-    // Sum the totalTWh × 365/30 to recover the annual anchor (note: hydro-
-    // seasonal entries carry a seasonal factor so this approximation is
-    // ±20% — none of the Africa batch uses hydro-seasonal, so the sum is
-    // exact except for floating-point error).
-    // 2026-09-29: benin 0.05, botswana 0.05, cote-divoire 0.1, eswatini 0.05,
-    // ghana 0.2 and nigeria 0.5 dropped as at or above national solar
-    // generation. The 32 listed ids summed to ~5.37; the 26 left sum to 4.42.
-    // 2026-12-24: algeria 0.4, angola 0.2, burkina-faso 0.1, cabo-verde 0.05,
-    // mauritania 0.1, mauritius 0.05, senegal 0.3, togo 0.05 and tunisia 0.4
-    // dropped (a quarter or more of national generation, no figure cited). The
-    // 17 left sum to 2.77.
-    // 2026-12-25: zambia 0.5 dropped, zimbabwe 0.3 → 0. The 16 left sum to 1.97.
-    const statics = buildAllStatics();
-    let annualSum = 0;
-    for (const id of STATIC_AFRICA_IDS) {
-      annualSum += statics[id].totalTWh * (365 / 30);
-    }
-    expect(annualSum).toBeGreaterThan(1.9);
-    expect(annualSum).toBeLessThan(2.05);
-  });
-
   it("all new region ids are kebab-case and unique within REGIONS", () => {
     const ids = REGIONS.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -238,17 +160,11 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     expect(nigeria?.source).toMatch(/TCN/);
   });
 
-  it("the sixteen dropped anchors are served as unpublished grid markers", () => {
-    expect(NEW_AFRICA_IDS.filter((id) => MARKER_IDS.has(id)).sort()).toEqual([
-      // 2026-09-29
-      "benin", "botswana", "cote-divoire", "eswatini", "ghana", "nigeria",
-      // 2026-12-24
-      "algeria", "angola", "burkina-faso", "cabo-verde", "mauritania", "mauritius", "senegal", "togo", "tunisia",
-      // 2026-12-25
-      "zambia",
-    ].sort());
+  it("are served as unpublished grid markers, except Zimbabwe, whose dam does not spill", () => {
     const statics = buildAllStatics();
     const markers = buildTsoGridMarkers();
+    expect(NEW_AFRICA_IDS.filter((id) => !MARKER_IDS.has(id))).toEqual(["zimbabwe"]);
+    expect(statics.zimbabwe.totalTWh).toBe(0);
     for (const id of NEW_AFRICA_IDS.filter((id) => MARKER_IDS.has(id))) {
       expect(statics[id], `${id} still in statics`).toBeUndefined();
       expect(markers[id].wasteStatus).toBe("unpublished");
@@ -273,14 +189,5 @@ describe("Phase-2.7 Pattern-D Africa bulk-add", () => {
     expect(wind).toBeDefined();
     expect(solar?.tier).toMatch(/^live/);
     expect(wind?.tier).toMatch(/^live/);
-  });
-
-  it("static spec kind enum supports the values used by the Africa batch", () => {
-    // The current StaticSpec ProfileKind is a superset of these values.
-    // This assertion is a compile-time witness for the documentation; if a
-    // future commit narrows the enum, this test fails loudly.
-    for (const k of ["flat", "solar", "wind", "hydro", "mixed", "hydro-seasonal"]) {
-      expect(ALLOWED_STATIC_KINDS.has(k)).toBe(true);
-    }
   });
 });

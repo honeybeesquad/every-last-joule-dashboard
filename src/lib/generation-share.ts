@@ -36,6 +36,9 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *     each plant could not generate under its limit and what it did generate;
  *   - Poland's wind and solar — PSE reports the cuts it orders (poze-redoze) and
  *     the output it counts (his-wlk-cal) for the same quarter hours;
+ *   - California and the two balancing authorities of the Southwest Power Pool —
+ *     the operator counts the cuts, and the EIA the hourly output of the same
+ *     balancing authority;
  *   - mainland Spain's wind and solar — REE's daily files hold the cuts it orders
  *     and the final programme after them. The programme stands in for output: it
  *     runs about 5% above the metered figure, so the share reads slightly low.
@@ -64,8 +67,8 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
   circular: {
     label: "n/a — derived",
     reason:
-      "This loader computes curtailment as generation x a calibrated rate, so a share would " +
-      "return that assumed rate rather than an observation.",
+      "This loader computes curtailment from generation, by a calibrated rate or as the capacity " +
+      "left idle, so a share would return that assumption rather than an observation.",
   },
   "anchor-implied": {
     label: "n/a — anchored",
@@ -87,9 +90,9 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
   },
   "no-generation": {
     label: "n/a — no generation feed",
-    reason:
-      "Curtailment is measured here, but the source publishes no generation series for the " +
-      "same window, so there is no honest denominator.",
+    // Not "curtailment is measured": rows with an assumed rate get this text too,
+    // when their loader does not say what the output was.
+    reason: "This row has no generation series for the same window, so there is no honest denominator.",
   },
 };
 
@@ -141,7 +144,8 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
   // "measured-independent" that still failed the arithmetic above (zero or
   // missing denominator, e.g. a last-good snapshot predating the generation
   // columns) reads as a missing feed, which is what it is.
-  if (region.tier === "estimated") return describe("modelled");
+  // `annualWasteTWh` marks an estimate that is spread over the window, in any tier.
+  if (region.tier === "estimated" || data?.annualWasteTWh !== undefined) return describe("modelled");
   return describe("no-generation");
 }
 

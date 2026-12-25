@@ -12,7 +12,8 @@
  * (scripts/build/publish-last-good.ts), and `data-refresh.yml` downloads them
  * over the committed ones before the next deploy
  * (scripts/ci/pull-last-good.ts). The files are the ones `withFallback` wrote,
- * byte for byte, so no loader-to-file mapping is needed.
+ * byte for byte, so no loader-to-file mapping is needed. The one exception is a
+ * loader that has just gained rows: `committedOnlyRows` adds them.
  *
  * This module decides, per file, whether production's copy may replace the
  * local one. It never makes a fallback older, never brings back a snapshot
@@ -67,6 +68,37 @@ export function newestStamp(parsed: unknown): number | null {
     if (t !== null && (newest === null || t > newest)) newest = t;
   }
   return newest;
+}
+
+/**
+ * A row's committed copy is added to production's file only this long after its
+ * fetch. Its loader has had its own copy published long before that, and a row
+ * the loader has dropped since must not come back for good.
+ */
+const COMMITTED_ROW_MAX_AGE_MS = 30 * 24 * 3_600_000;
+
+/** Whether a snapshot is a map of region records, as opposed to one record or something else. */
+function isRowMap(v: unknown): v is Record<string, { regionId: string }> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  const rows = Object.values(v) as Array<{ regionId?: unknown } | null>;
+  return rows.length > 0 && rows.every((r) => typeof r?.regionId === "string");
+}
+
+/**
+ * The rows that only the local copy of a snapshot has, by key. A change that
+ * gives a loader new rows commits a copy with them in it. Production's file is
+ * from before that change, so taking it as it is would leave the new rows
+ * without a fallback in the first build that has to fetch them.
+ */
+export function committedOnlyRows(input: { remote: unknown; local: unknown; now: Date }): Record<string, unknown> {
+  const { remote, local, now } = input;
+  if (!isRowMap(remote) || !isRowMap(local)) return {};
+  return Object.fromEntries(
+    Object.entries(local).filter(([key, row]) => {
+      const fetchedAt = newestStamp(row);
+      return !(key in remote) && fetchedAt !== null && now.getTime() - fetchedAt <= COMMITTED_ROW_MAX_AGE_MS;
+    }),
+  );
 }
 
 const shapeOf = (v: unknown): string => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);

@@ -1,28 +1,29 @@
 # Validation — Peru Hydro (`peru-hydro`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `peru-hydro`
 - **Country:** PER
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** hydro
-- **Source:** COES-SINAC live hydro generation × 2% curtailment calibration (vertimiento anchor ~0.8 TWh/yr)
+- **Source:** COES: the country's hydro output by half hour. Waste unpublished: the operator COES only decides on claims for single events. The former rate of 2% had no source
 - **Source URL:** [https://www.coes.org.pe/Portal/portalinformacion/generacion](https://www.coes.org.pe/Portal/portalinformacion/generacion)
-- **Loader:** [`peru.json.ts`](../../src/data/peru.json.ts)
+- **Loader:** [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,19 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_No backfill and no child-level TSO anchor. Region relies on the live COES generation-by-fuel shape and the aggregate vertimiento calibration._
+<!-- BEGIN MANUAL -->
+Until 2026-12-25 the row multiplied the output by an assumed 2% and was labelled live (T1a). That gave 55 GWh in the 30 days to 24 December 2026, from an output of 2,732 GWh. The rate was worked out from "about 0.8 TWh a year", a figure without a document.
+
+The operator COES decides on claims for energy that a plant could not feed in (*energía dejada de inyectar*). Two were found: 71.63 MWh at Repartición, granted in February 2026, and 3.904 at Majes, in November 2025. No total was found. In April 2026 the president of COES said that cuts can happen in single places, for lack of lines, and are not a problem of the whole system ([Energiminas](https://energiminas.com/2026/04/17/peru-enfrentara-vertimiento-localizado-si-no-se-acelera-inversion-en-transmision/)). A survey of Latin America from 24 December 2026 has volumes for Brazil, Chile, the Dominican Republic and Argentina, and none for Peru ([Energía Estratégica](https://www.energiaestrategica.com/es/notes/el-mapa-del-curtailment-en-latam-brasil-22-dominicana-14-y-chile-preve-77-menos-en-diciembre)).
+<!-- END MANUAL -->
 
 ## Known limitations
 
-The COES loader emits a calibrated generation proxy rather than direct dispatch-down telemetry. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent hydro observations; the 2% curtailment multiplier and aggregate annual anchor remain the limiting assumptions.
+- No published volume was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Peru COES generation"), so the waste is marked unpublished, not zero. Do not read its zero `profile` as a finding.
 
 ## Links
 
-- Loader source: [`peru.json.ts`](../../src/data/peru.json.ts)
+- Loader source: [`peru-output.json.ts`](../../src/data/peru-output.json.ts)
 - Backfill archive: `data/historical/backfill/*_peru-hydro_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -196,7 +196,7 @@ function adaptErcotCache(cached: unknown): ErcotPerFuel {
 
 if (isMain) {
   withFallback<ErcotPerFuel>("ercot", run, {
-    regionTier: "live" as const,
+    regionTier: "live-domestic-anchored" as const,
     tagLive: (r) => r,
     tagCached: adaptErcotCache,
   })

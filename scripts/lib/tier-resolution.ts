@@ -81,19 +81,14 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "china-jilin-wind": "wind",
   "china-jilin-solar": "solar",
   iceland: "hydro-seasonal",
-  ukraine: "solar",
   "hawaii-oahu": "solar",
   "hawaii-maui": "solar",
   "hawaii-island": "solar",
-  "russia-murmansk-wind": "flat",
   // typical-shape loaders
   argentina: "wind",
   bangladesh: "solar",
-  "british-columbia": "hydro-seasonal",
-  "atacama-hydro": "hydro-seasonal",
+  "atacama-hydro": "mixed",
   colombia: "hydro-seasonal",
-  egypt: "solar",
-  ethiopia: "hydro-seasonal",
   "gansu-wind": "wind",
   "gansu-solar": "solar",
   // China provincial RE curtailment splits (NEA 2024 provincial RE bulletin),
@@ -111,34 +106,28 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "guangxi-wind": "wind",
   "guangxi-solar": "solar",
   honduras: "solar",
+  // India (india.json.ts). Three states have a daily count without hours; the others have output only.
+  "india-gujarat": "flat",
+  "india-maharashtra": "flat",
+  "india-rajasthan": "flat",
+  "india-andhra-pradesh": "mixed",
+  "india-assam": "solar",
+  "india-chhattisgarh": "solar",
   "india-east": "solar",
-  // India W1/W2/W3 state-SLDC loaders: declared `tier: "live"` from
-  // 2026-05-02 in anticipation of an India-egress relay, but the live
-  // sources are geoblocked / unparsed from the build environment so each
-  // loader currently emits T3-modelled typical-shape data. Reverted to
-  // `tier: "estimated"` on 2026-05-03 to make tier honesty match emitted data
-  // (Sci-Data integrity); flip back to `tier: "live"` plus remove these
-  // entries once each loader's live path is actually wired up.
-  "india-rajasthan": "flat",  // T2 measured RRVPNL PDF event energy; not a 24h series, so not a solar archetype
-  "india-gujarat": "flat",    // T2 measured NLDC REMC daily MU; daily energy only, no intraday shape claimed
-  "india-karnataka": "solar",
-  "india-andhra-pradesh": "solar",
-  "india-tamil-nadu": "wind",
-  "india-maharashtra": "flat",   // T2 measured MSLDC monthly totals; daily energy only, no intraday shape claimed
-  "india-madhya-pradesh": "solar",
+  "india-haryana": "solar",
+  "india-himachal-pradesh": "solar",
+  "india-karnataka": "mixed",
+  "india-kerala": "mixed",
+  "india-madhya-pradesh": "mixed",
+  "india-odisha": "solar",
+  "india-punjab": "solar",
+  "india-rest": "solar",
+  "india-tamil-nadu": "mixed",
   "india-telangana": "mixed",
   "india-uttar-pradesh": "solar",
-  "india-punjab": "solar",
-  "india-odisha": "solar",
-  "india-chhattisgarh": "solar",
-  "india-kerala": "mixed",
-  "india-haryana": "solar",
-  "india-assam": "solar",
-  "india-himachal-pradesh": "solar",
   "india-uttarakhand": "solar",
-  "india-rest": "solar",
-  indonesia: "solar",
-  "iraq-mainland": "solar",
+  "india-grid-india": "mixed",
+  "new-zealand-hydro": "flat",   // T2 weekly averages; no shape within a week claimed
   // ireland-republic / northern-ireland: live as of 82b5496 (Phase 2.6).
   // The entries below are kept as a fallback profileKind in case the
   // EirGrid/SONI DD-HH workbook wind data split ROI 58% / NI 42% per
@@ -150,42 +139,39 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   israel: "solar",
   // All 10 Japan area loaders are live (T1a) reading direct eria_jukyu area
   // CSVs as of Phase 2 (2026-06-07). No STATIC_PROFILE_KIND entries needed.
-  jeju: "wind",
   jordan: "solar",
-  kazakhstan: "wind",
   kenya: "overnight",
   "kenya-wind": "flat",
   "alberta-wind": "flat",
   "alberta-solar": "solar",
   "ontario-hydro": "flat",
+  // Live output × an assumed share. The shape is the output's own.
+  "ontario-wind": "wind",
+  "ontario-solar": "solar",
+  "norway-no1-hydro": "hydro-seasonal",
+  "norway-no2-hydro": "hydro-seasonal",
+  "norway-no3-hydro": "hydro-seasonal",
+  "norway-no4-hydro": "hydro-seasonal",
+  "sweden-north": "wind",
+  "sweden-south-wind": "wind",
+  "sweden-south-solar": "solar",
+  "wa-swis-solar": "solar",
+  "wa-swis-wind": "wind",
+  jeju: "flat",
+  "south-korea-solar": "solar",
+  "south-korea-wind": "flat",
+  "pakistan-wind": "flat",
   "italy-hydro": "mixed",
-  kurdistan: "solar",
-  // Peru per-plant — COES medidoresgeneracion (estimated curtailment)
   malaysia: "solar",
-  manitoba: "mixed",
   "mexico-solar": "solar",
   "mexico-wind": "wind",
-  morocco: "wind",
-  namibia: "solar",
   nepal: "hydro-seasonal",
   "ningxia-wind": "wind",
   "ningxia-solar": "solar",
-  "nt-pilbara": "solar",
-  oman: "solar",
-  palestine: "solar",
-  "pakistan-wind": "wind",
-  "pakistan-solar": "solar",
   "philippines-solar": "solar",
   "philippines-wind": "wind",
   quebec: "hydro-seasonal",
   "quebec-wind": "wind",
-  "russia-mainland": "hydro-seasonal",
-  "saudi-solar": "solar",
-  "south-korea-solar": "solar",
-  "south-korea-wind": "wind",
-  taiwan: "solar",
-  thailand: "solar",
-  uae: "solar",
   vietnam: "solar",
   // Phase-2.7 Pattern-D Latin-America bulk-add (2026-04-27).
   // Sixteen new T3-modelled statics from
@@ -197,34 +183,11 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   guatemala: "solar",
   "el-salvador": "solar",
   nicaragua: "solar",
-  // Costa Rica is hydro-dominated per IRENA 2024 but the StaticSpec emits
-  // a flat 24/7 profile (no seasonal-shares table for CR); routed via
-  // profileKind "mixed" to retain the ±40% T3 envelope honestly.
-  "costa-rica": "mixed",
-  panama: "solar",
-  // Cuba's anchor reflects post-Hurricane-Ian grid stress (mixed-fuel
-  // composite); flat profile, T3 envelope.
-  cuba: "mixed",
   "dominican-republic": "mixed",
   "dominican-republic-wind": "wind",
-  jamaica: "solar",
   bolivia: "solar",
-  ecuador: "mixed",
   "french-guiana": "mixed",
-  // Phase-2.7 Pattern-D — Africa bulk-add (2026-04-27).
-  // 26 net-new T3-modelled statics. Map value mirrors the StaticSpec.kind
-  // collapse done inside `buildStaticRegion` (hydro→mixed for tier
-  // resolution, since both produce a flat profile and route to T3-modelled).
-  // See `src/data/statics.json.ts` for the canonical specs.
-  cameroon: "mixed",
-  "congo-drc": "mixed",
-  gabon: "mixed",
-  madagascar: "mixed",
-  malawi: "mixed",
-  mozambique: "mixed",
-  rwanda: "mixed",
-  tanzania: "mixed",
-  uganda: "mixed",
+  // buildStaticRegion turns "hydro" into "mixed": both give an even day.
   zimbabwe: "mixed",
   // Lithuania/Latvia/Malta reverted live→estimated 2026-05-11: ENTSO-E A75 produces
   // no usable curtailment rate for any of them. Production data flows via the
@@ -233,75 +196,12 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // norway-no5 reverted live→estimated 2026-06-07: Statnett not reporting to
   // ENTSO-E A75 for this bidding zone. Uses hydro-seasonal Iceland-proxy shape.
   "norway-no5": "hydro-seasonal",
-  // serbia/north-macedonia solar reverted live→estimated 2026-06-06 (PR #119):
-  // ENTSO-E A75 B16 feed unreliable (non-EU Energy Community TSOs). Anchored
-  // to IRENA RCS 2025 statics; both emit solar-shaped profiles.
-  "serbia-solar": "solar",
-  "north-macedonia-solar": "solar",
-  // Phase 2 IRENA T3 anchors (2026-05-04): 11 new T3-static regions
-  // sourced from IRENA RE Statistics 2024 capacity anchors.
-  // All emit solar-shaped or mixed profiles; hydro → mixed per T3 routing.
   albania: "solar",
-  georgia: "mixed",
-  armenia: "solar",
-  azerbaijan: "mixed",
-  uzbekistan: "solar",
-  "sri-lanka": "mixed",
-  cambodia: "solar",
-  // Phase 4-A completionist Tier A (2026-05-05): 17 new T3-static countries
-  // sourced from IRENA RCS 2025. hydro → mixed per T3 routing.
-  "belarus-solar": "solar",
-  haiti: "solar",
-  kyrgyzstan: "mixed",
-  lebanon: "solar",
-  singapore: "solar",
-  tajikistan: "mixed",
-  turkmenistan: "solar",
-  yemen: "solar",
-  // Phase 4-B completionist Tier B (2026-05-05): 26 new T3-static countries
-  // sourced from IRENA RCS 2025. hydro → mixed per T3 routing.
-  burundi: "mixed",
-  bhutan: "mixed",
-  "central-african-republic": "mixed",
-  "congo-republic": "mixed",
-  comoros: "solar",
-  djibouti: "solar",
-  eritrea: "solar",
-  fiji: "mixed",
-  gambia: "solar",
-  guinea: "mixed",
-  "guinea-bissau": "solar",
-  "equatorial-guinea": "mixed",
-  lesotho: "mixed",
-  liberia: "mixed",
-  maldives: "solar",
-  "papua-new-guinea": "mixed",
-  "sierra-leone": "mixed",
-  "sao-tome": "solar",
-  seychelles: "solar",
-  chad: "solar",
-  "east-timor": "solar",
-  // Phase 4-C completionist Tier C (2026-05-05): 19 new T3-static
-  // microstates/small-island states from IRENA RCS 2025.
-  // Small hydro grids (andorra, liechtenstein, belize) use "mixed" profileKind
-  // since they emit flat 24/7 profiles, routing to T3-modelled.
-  andorra: "mixed",
-  liechtenstein: "mixed",
-  monaco: "solar",
-  "san-marino": "solar",
-  "antigua-and-barbuda": "solar",
-  belize: "mixed",
-  dominica: "solar",
-  grenada: "solar",
-  "st-vincent": "solar",
-  "marshall-islands": "solar",
-  micronesia: "solar",
-  nauru: "solar",
-  palau: "solar",
-  tuvalu: "solar",
-  // Peru per-plant (2026-06-20): COES SINAC per-plant generation × 2% national
-  // curtailment calibration (T3-modelled). Real generation shape from a
-  // residential-relay committed CSV; profileKind registered for tier coherence.
+  georgia: "hydro-seasonal",
+  // Peru: COES's output of the country and of twelve plants, waste unpublished.
+  "peru-hydro": "hydro-seasonal",
+  "peru-solar": "solar",
+  "peru-wind": "wind",
   "solar-sunny": "solar",
   "solar-san-martin": "solar",
   "solar-rubi": "solar",
@@ -319,8 +219,31 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "lithuania-solar": "solar",
   "latvia-wind": "wind",
   "latvia-solar": "solar",
-  "austria-wind": "wind",
-  "austria-solar": "solar",
+  "greece-wind": "wind",
+  "greece-solar": "solar",
+  "denmark-west-wind": "wind",
+  "denmark-west-solar": "solar",
+  "denmark-east-wind": "wind",
+  "denmark-east-solar": "solar",
+  "turkey-wind": "wind",
+  "turkey-solar": "solar",
+  "bulgaria-wind": "wind",
+  "bulgaria-solar": "solar",
+  "czech-republic-wind": "wind",
+  "czech-republic-solar": "solar",
+  "estonia-wind": "wind",
+  "estonia-solar": "solar",
+  "hungary-wind": "wind",
+  "luxembourg-wind": "wind",
+  "luxembourg-solar": "solar",
+  "moldova-wind": "wind",
+  "moldova-solar": "solar",
+  "north-macedonia-wind": "wind",
+  "serbia-wind": "wind",
+  "slovakia-wind": "wind",
+  "slovakia-solar": "solar",
+  "slovenia-wind": "wind",
+  "slovenia-solar": "solar",
   "tva-wind": "wind",
   "tva-solar": "solar",
   "fpl-wind": "wind",
@@ -357,6 +280,29 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "aeci-solar": "solar",
   "sceg-wind": "wind",
   "sceg-solar": "solar",
+  "pjm-wind": "wind",
+  "pjm-solar": "solar",
+  "bpa-wind": "wind",
+  "bpa-solar": "solar",
+  "pace-wind": "wind",
+  "pace-solar": "solar",
+  "pacw-wind": "wind",
+  "pacw-solar": "solar",
+  "psco-wind": "wind",
+  "psco-solar": "solar",
+  "azps-wind": "wind",
+  "azps-solar": "solar",
+  "srp-wind": "wind",
+  "srp-solar": "solar",
+  "ipco-wind": "wind",
+  "ipco-solar": "solar",
+  "tepc-wind": "wind",
+  "tepc-solar": "solar",
+  "soco-wind": "wind",
+  "soco-solar": "solar",
+  "new-zealand-wind": "wind",
+  "new-zealand-solar": "solar",
+  "new-zealand-geo": "flat",
   "sweden-se1-wind": "wind",
   "sweden-se1-solar": "solar",
   "sweden-se2-wind": "wind",
@@ -382,7 +328,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   martinique: "mixed",
   guadeloupe: "mixed",
   corsica: "mixed",
-  "india-grid-india": "solar",
   // Salto Grande's spill, half each (statics.json.ts).
   "uruguay-hydro": "mixed",
   "argentina-hydro": "mixed",

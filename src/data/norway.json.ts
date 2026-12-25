@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { buildZoneData, parseEntsoeXml } from "../lib/entsoe.js";
+import { ENTSOE_TIMEOUT_MS, acerNote, atTodaysRate, buildZoneData, noteWithRate, parseEntsoeXml } from "../lib/entsoe.js";
 import { fetchText } from "../lib/fetch.js";
 import { pathToFileURL } from "url";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
@@ -23,22 +23,45 @@ const API = "https://web-api.tp.entsoe.eu/api";
 interface ZoneSpec {
   id: string;                 // base region id prefix
   domain: string;             // ENTSO-E EIC code
-  rate: number;               // calibrated waste rate
+  rate: number;               // waste rate of the zone's hydro: assumed, no document has it
   label: string;              // short description for sourceNote
   hydroOnly?: boolean;        // if true, only emit hydro (no wind split)
 }
 
 const ZONES: readonly ZoneSpec[] = [
-  { id: "norway-no1", domain: "10YNO-1--------2", rate: 0.015, label: "NO1 Oslo / South-East hydro (load-centre, low curtailment)" },
-  { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2 Kristiansand / South-West hydro+offshore wind (NorNed/NordLink/North Sea Link cable zone, export-constrained)" },
-  { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3 Trondheim / Central hydro+onshore wind" },
-  { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4 Tromsø / North hydro+wind (export-constrained; unchanged from pre-split calibration)" },
+  { id: "norway-no1", domain: "10YNO-1--------2", rate: 0.015, label: "NO1, Oslo and the south-east" },
+  { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2, Kristiansand and the south-west" },
+  { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3, Trondheim and the middle" },
+  { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4, Tromsø and the north" },
   // NO5 (Bergen/West reservoir hydro) removed 2026-06-07: Statnett does not
   // publish per-zone A75 data for this bidding zone — all psrTypes (B11, B12,
   // B13…B19) return code 999 going back 12+ months. Region downgraded to
   // tier:"estimated" and served from statics.json.ts with a hydro-seasonal
   // Iceland-proxy shape. NO1–NO4 continue to report normally.
 ];
+
+/** The wind of every zone: ACER's figure for the country, the only one published. */
+const WIND_RATE = 0.0012;
+
+function windNote(spec: ZoneSpec): string {
+  const technologies = [{ psrType: "B19", fuel: "wind", rate: WIND_RATE }] as const;
+  return noteWithRate({ ...spec, technologies, sourceNote: acerNote("Norway") });
+}
+
+function hydroNote(spec: ZoneSpec): string {
+  return `ENTSO-E hydro output of ${spec.label}, × ${Number((spec.rate * 100).toPrecision(3))}%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.`;
+}
+
+/** Records of an earlier build, with today's rate on the wind rows and today's notes. */
+function asOfToday(records: Record<string, RegionData>): Record<string, RegionData> {
+  const out = { ...records };
+  for (const spec of ZONES) {
+    const [hydro, wind] = [`${spec.id}-hydro`, `${spec.id}-wind`];
+    if (out[hydro]) out[hydro] = { ...out[hydro], sourceNote: hydroNote(spec) };
+    if (out[wind]) out[wind] = atTodaysRate(out[wind], { rate: WIND_RATE, sourceNote: windNote(spec) });
+  }
+  return out;
+}
 
 async function fetchSeries(domain: string, psrType: string) {
   const token = process.env.ENTSOE_API_TOKEN;
@@ -57,7 +80,7 @@ async function fetchSeries(domain: string, psrType: string) {
     periodEnd: fmt(now),
   });
 
-  return parseEntsoeXml(await fetchText(`${API}?${params.toString()}`));
+  return parseEntsoeXml(await fetchText(`${API}?${params.toString()}`, { timeoutMs: ENTSOE_TIMEOUT_MS, retries: 1 }));
 }
 
 // Query both B11 (Water Reservoir) and B12 (Run-of-river) and merge. ENTSO-E
@@ -120,12 +143,8 @@ async function buildZone(spec: ZoneSpec): Promise<Record<string, RegionData>> {
     ? { hydro: hydroTotalMw / denom, wind: windTotalMw / denom }
     : undefined;
 
-  const noteSuffix = fuelShare
-    ? `× ${(spec.rate * 100).toFixed(1)}% rate (observed 30d split: hydro ${(fuelShare.hydro * 100).toFixed(0)}% / wind ${(fuelShare.wind * 100).toFixed(0)}%)`
-    : `× ${(spec.rate * 100).toFixed(1)}% rate`;
-
-  const hydroData = buildZoneData(`${spec.id}-hydro`, hydro, spec.rate, `${spec.label} ${noteSuffix} — hydro share`);
-  const windData = buildZoneData(`${spec.id}-wind`, wind, spec.rate, `${spec.label} ${noteSuffix} — wind share`);
+  const hydroData = buildZoneData(`${spec.id}-hydro`, hydro, spec.rate, hydroNote(spec));
+  const windData = buildZoneData(`${spec.id}-wind`, wind, WIND_RATE, windNote(spec));
 
   return {
     [`${spec.id}-hydro`]: fuelShare ? { ...hydroData, fuelShare } : hydroData,
@@ -137,19 +156,22 @@ export async function buildNorwayData(): Promise<Record<string, RegionData>> {
   const cachePath = join(process.cwd(), "data", "snapshots", "last-good", "norway.json");
   let previous: Record<string, RegionData> = {};
   try {
-    previous = JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>;
+    previous = asOfToday(JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>);
   } catch { /* no previous cache */ }
 
   const out: Record<string, RegionData> = {};
   let anySuccess = false;
 
-  for (const spec of ZONES) {
-    try {
-      const zoneResult = await buildZone(spec);
-      Object.assign(out, zoneResult);
+  // All zones at once. A request that ENTSO-E does not answer costs two minutes with
+  // its retry, and the loader has three.
+  const fetched = await Promise.allSettled(ZONES.map((spec) => buildZone(spec)));
+  for (const [i, spec] of ZONES.entries()) {
+    const zone = fetched[i];
+    if (zone.status === "fulfilled") {
+      Object.assign(out, zone.value);
       anySuccess = true;
-    } catch (err) {
-      console.warn(`Norway zone ${spec.id} failed: ${(err as Error).message}`);
+    } else {
+      console.warn(`Norway zone ${spec.id} failed: ${(zone.reason as Error).message}`);
       const keys = spec.hydroOnly ? [spec.id] : [`${spec.id}-hydro`, `${spec.id}-wind`];
       for (const key of keys) {
         if (previous[key]) {
@@ -243,14 +265,18 @@ function migrateCached(
   return out;
 }
 
+export function loadNorway(): Promise<Record<string, RegionData> | RegionData> {
+  return withFallback<Record<string, RegionData> | RegionData>("norway", buildNorwayData, {
+    regionTier: "live" as const,
+    tagLive: (r) => tagMulti(r as Record<string, RegionData>, "live"),
+    tagCached: (c) => tagMulti(asOfToday(migrateCached(c)), "cached"),
+  });
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData> | RegionData>("norway", buildNorwayData, {
-    regionTier: "live" as const,
-    tagLive: (r) => tagMulti(r as Record<string, RegionData>, "live"),
-    tagCached: (c) => tagMulti(migrateCached(c), "cached"),
-  })
+  loadNorway()
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("norway loader failed", err);

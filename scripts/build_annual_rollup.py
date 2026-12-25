@@ -14,8 +14,8 @@ This annual rollup is the analysis-ready view:
   - confidence tier per region (T1a/T1b/T1c/T2/T3) derived from the regions.ts
     manifest — see `src/lib/uncertainty.ts::deriveTier`
   - symmetric uncertainty envelope on the peak GW, applied at the tier's
-    default fraction (T1a ±15%, T1b ±50%, T1c ±35.5%, T2 ±20%, T3 ±40%).
-    Once the HB backfill is
+    default fraction (T1a ±15%, T1b ±50%, T1c ±35.5%, T2 ±20%, T3 ±40%), or the
+    row's own where uncertainty.ts gives it one. Once the HB backfill is
     stable across ≥3 years, the T1 envelope should be replaced by 2σ of
     observed annual peakGW (TODO when backfill stabilises).
   - same envelope fraction applied to annual TWh so downstream consumers
@@ -62,6 +62,9 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from region_bands import load_region_fractions  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKFILL_DIR = REPO_ROOT / "data" / "historical" / "backfill"
 DEFAULT_OUT = REPO_ROOT / "data" / "historical" / "per_region_annual.parquet"
@@ -98,12 +101,11 @@ REGION_TIER_TO_CONFIDENCE_TIER: dict[str, str] = {
 # (e.g. `nyiso-zones-d-e` + `nyiso-rest`) because that is the right
 # granularity for the globe; the backfill stays at the EIA feed's
 # natural whole-ISO unit because that matches the published TSO annual
-# anchors used for paper validation. Treat these as T1a-live-tso — the
-# backfill rows come from the same live EIA hourly feed as the split
-# dashboard regions.
+# anchors used for paper validation. They have the tier of the split
+# dashboard regions: the same live EIA hourly feed x a published share.
 BACKFILL_AGGREGATE_TIERS: dict[str, str] = {
-    "nyiso":  "T1a-live-tso",
-    "iso-ne": "T1a-live-tso",
+    "nyiso":  "T1b-live-domestic-anchored",
+    "iso-ne": "T1b-live-domestic-anchored",
 }
 
 
@@ -208,6 +210,7 @@ def aggregate_partitions(parts: list[Path]) -> list[dict]:
 
 
 def apply_uncertainty(rows: list[dict], manifest: dict[str, str]) -> list[dict]:
+    region_fractions = load_region_fractions()
     for row in rows:
         rid = row["region_id"]
         region_tier = manifest.get(rid)
@@ -222,7 +225,7 @@ def apply_uncertainty(rows: list[dict], manifest: dict[str, str]) -> list[dict]:
             row["uncertainty_high_twh"] = None
             row["tier_fraction"] = None
             continue
-        frac = TIER_DEFAULT_FRACTION[tier]
+        frac = region_fractions.get(rid, TIER_DEFAULT_FRACTION[tier])
         peak = row["peak_gw"]
         twh = row["annual_twh"]
         row["confidence_tier"] = tier

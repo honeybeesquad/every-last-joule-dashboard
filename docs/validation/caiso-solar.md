@@ -1,6 +1,6 @@
 # Validation — California Solar (`caiso-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** solar
-- **Source:** CAISO Daily Renewable Report measured curtailment (EIA × rate estimate if unavailable)
+- **Source:** CAISO Daily Renewable Report measured curtailment; EIA-930 CISO generation; last measured snapshot served as cached if the report is unavailable
 - **Source URL:** [https://www.caiso.com/library/daily-wind-solar-real-time-dispatch-curtailment-reports](https://www.caiso.com/library/daily-wind-solar-real-time-dispatch-curtailment-reports)
 - **Loader:** [`caiso.json.ts`](../../src/data/caiso.json.ts)
 - **Structural gap:** no
@@ -37,7 +37,8 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- When the daily reports cannot be read, the site serves the last measured copy as `cached`. Until 2026-12-25 it then served the output that EIA-930 has × an assumed 4.25%, still labelled as measured.
+- `docs/data-source-log.md`, "California — CAISO's Daily Renewable Report", has what the count covers.
 
 ## Links
 

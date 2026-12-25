@@ -256,8 +256,8 @@ document.getElementById("app-root").innerHTML = `
         </div>
         <p class="caption" id="caption-copy">
           <strong>Network hashrate</strong> from mempool.space (24-hour rolling).
-          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI (NZ), IESO (ON), AESO (AB), and more.
-          <strong>Annual baselines</strong> from Ember, IEA, GGFR, and regional regulator reports (see <a href="./methodology">Methodology</a>).
+          <strong>Grid curtailment</strong> from EIA (US), ENTSO-E (Europe), Elia (BE), RTE (FR), Energinet (DK), AEMO NEMWeb (AU), NESO (GB), REE (ES), PSE (PL), ONS (BR), EPRA (KE), Coordinador Nacional (CL), Electricity Authority EMI and Energy Link (NZ), IESO (ON), MSA (AB), and more.
+          <strong>Annual baselines</strong> from the reports of regulators, grid operators and plant owners (see <a href="./methodology">Methodology</a>).
         </p>
       </div>
       <nav class="c2-wrap c2-footer-links" aria-label="More">
@@ -275,15 +275,13 @@ const regionData = {
   "ercot-east-solar":  feeds.ercot["ercot-east-solar"],
   "ercot-west-wind":   feeds.ercot["ercot-west-wind"],
   "ercot-west-solar":  feeds.ercot["ercot-west-solar"],
-  // CAISO/MISO/PJM/SPP/BPA/NYISO/ISO-NE loaders return shape {wind, solar}
+  // CAISO/MISO/SPP/NYISO/ISO-NE loaders return shape {wind, solar}
   // (unlike ERCOT which returns {<zone>-<fuel>} keys). regionId is set inside
   // the loader payload, so we just pass through the per-fuel children.
   "caiso-wind":  feeds.caiso.wind,
   "caiso-solar": feeds.caiso.solar,
   "miso-wind":   feeds.miso.wind,
   "miso-solar":  feeds.miso.solar,
-  "pjm-wind":    feeds.pjm.wind,
-  "pjm-solar":   feeds.pjm.solar,
   "spp-wind":    feeds.spp.wind,
   "spp-solar":   feeds.spp.solar,
   "swpw-wind":   feeds.swpw.wind,
@@ -299,27 +297,10 @@ const regionData = {
   "iso-ne-maine-vermont": splitRegion(feeds.isoNe.wind, "iso-ne-maine-vermont", 0.93, "ME+VT share (93% of NE wind curtailment per ISO-NE IMM)"),
   "iso-ne-rest-wind":     splitRegion(feeds.isoNe.wind, "iso-ne-rest-wind", 0.07, "Remainder of ISO-NE wind"),
   "iso-ne-rest-solar":    feeds.isoNe.solar,
-  "bpa-wind":  feeds.bpa.wind,
-  "bpa-solar": feeds.bpa.solar,
-  "soco-wind":  feeds.soco.wind,
-  "soco-solar": feeds.soco.solar,
-  "pacw-wind":  feeds.pacw.wind,
-  "pacw-solar": feeds.pacw.solar,
-  "pace-wind":  feeds.pace.wind,
-  "pace-solar": feeds.pace.solar,
-  "psco-wind":  feeds.psco.wind,
-  "psco-solar": feeds.psco.solar,
-  "azps-wind":  feeds.azps.wind,
-  "azps-solar": feeds.azps.solar,
-  "srp-wind":   feeds.srp.wind,
-  "srp-solar":  feeds.srp.solar,
-  "ipco-wind":  feeds.ipco.wind,
-  "ipco-solar": feeds.ipco.solar,
-  "tepc-wind":  feeds.tepc.wind,
-  "tepc-solar": feeds.tepc.solar,
   ...feeds.aemo,
   ...feeds.aemoPerPlant,
-  ...feeds.belgium,
+  ...feeds.belgiumLowPrices,
+  ...feeds.europeLowPrices,
   "germany-50hertz-wind": feeds.germanyCurtailment["germany-50hertz-wind"],
   "germany-50hertz-solar": feeds.germanyCurtailment["germany-50hertz-solar"],
   "germany-amprion-wind": feeds.germanyCurtailment["germany-amprion-wind"],
@@ -335,19 +316,13 @@ const regionData = {
   "finland-wind": feeds.entsoe["finland-wind"],
   "finland-solar": feeds.entsoe["finland-solar"],
   ...feeds.franceNegativePrices,
-  "netherlands-wind": feeds.entsoe["netherlands-wind"],
-  "netherlands-solar": feeds.entsoe["netherlands-solar"],
   // Denmark by Energinet PriceArea and fuel: DK1 is Jutland and Funen, DK2 is Zealand.
-  ...feeds.denmark,
-  "greece-wind": feeds.entsoe["greece-wind"],
-  "greece-solar": feeds.entsoe["greece-solar"],
+  ...feeds.denmarkOutput,
+  ...feeds.greece,
   "romania-wind": feeds.entsoe["romania-wind"],
   "romania-solar": feeds.entsoe["romania-solar"],
-  "turkey-wind": feeds.turkey.wind,
-  "turkey-solar": feeds.turkey.solar,
-  // Italy split into three ENTSO-E bidding zones. IT-South domain
-  // (10Y1001A1001A86H) returns ENTSO-E error 999 from Terna, so Sicily
-  // (10Y1001A1001A75E) is used as the southern-IT signal in its place.
+  ...feeds.turkeyOutput,
+  // Italy by its seven price zones.
   "italy-north-zone-wind": feeds.entsoe["italy-north-zone-wind"],
   "italy-north-zone-solar": feeds.entsoe["italy-north-zone-solar"],
   "italy-sicily-wind": feeds.entsoe["italy-sicily-wind"],
@@ -365,9 +340,7 @@ const regionData = {
   "sweden-north": feeds.entsoe["sweden-north"],
   "sweden-south-wind": feeds.entsoe["sweden-south-wind"],
   "sweden-south-solar": feeds.entsoe["sweden-south-solar"],
-  // ukraine moved to statics (ENTSO-E Ukrenergo returns empty post-war)
   "hungary-wind": feeds.entsoe["hungary-wind"],
-  "hungary-solar": feeds.entsoe["hungary-solar"],
   "czech-republic-wind": feeds.entsoe["czech-republic-wind"],
   "czech-republic-solar": feeds.entsoe["czech-republic-solar"],
   "bulgaria-wind": feeds.entsoe["bulgaria-wind"],
@@ -376,7 +349,6 @@ const regionData = {
   "estonia-wind": feeds.entsoe["estonia-wind"],
   "estonia-solar": feeds.entsoe["estonia-solar"],
   // PR #45 leftover Balkan + Baltic regions — wired per Phase 3a-v2 per-fuel split.
-  "bosnia-and-herzegovina": feeds.entsoe["bosnia-and-herzegovina"],
   "croatia-wind": feeds.entsoe["croatia-wind"],
   "croatia-solar": feeds.entsoe["croatia-solar"],
   "luxembourg-wind": feeds.entsoe["luxembourg-wind"],
@@ -384,18 +356,14 @@ const regionData = {
   "moldova-wind": feeds.entsoe["moldova-wind"],
   "moldova-solar": feeds.entsoe["moldova-solar"],
   // malta reverted live→estimated 2026-05-11; flows from `...statics`.
-  montenegro: feeds.entsoe.montenegro,
   "north-macedonia-wind": feeds.entsoe["north-macedonia-wind"],
-  // north-macedonia-solar and serbia-solar are estimated statics. ENTSO-E no
-  // longer emits them; a lookup here was undefined until the statics spread.
+  // north-macedonia-solar and serbia-solar are grid markers. ENTSO-E no longer
+  // emits them; a lookup here was undefined until the markers' spread.
   "serbia-wind": feeds.entsoe["serbia-wind"],
   "slovakia-wind": feeds.entsoe["slovakia-wind"],
   "slovakia-solar": feeds.entsoe["slovakia-solar"],
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
-  // Switzerland — PV-only ENTSO-E feed; understates hydro spill but
-  // captures summer-midday PV oversupply on Swissgrid's corridor.
-  switzerland: feeds.entsoe.switzerland,
   ...feeds.entsoe,
   ...feeds.spainEsios,
   ...feeds.polandCurtailment,
@@ -408,13 +376,12 @@ const regionData = {
   ...feeds.norway,
   ...feeds.ontario,
   ...feeds.ireland,
-  ...feeds.peru,
-  ...feeds.peruPerPlant,
+  ...feeds.peruOutput,
   ...feeds.eskom,
-  "new-zealand-wind":  feeds.newZealand.wind,
-  "new-zealand-solar": feeds.newZealand.solar,
-  "new-zealand-geo":   feeds.newZealand.geo,
-  "new-zealand-hydro": feeds.newZealandHydro,
+  "new-zealand-wind":  feeds.newZealandOutput.wind,
+  "new-zealand-solar": feeds.newZealandOutput.solar,
+  "new-zealand-geo":   feeds.newZealandOutput.geo,
+  "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,
@@ -436,28 +403,11 @@ const regionData = {
   "japan-tohoku-solar": feeds.japanTohoku["japan-tohoku-solar"],
   "japan-tohoku-wind":  feeds.japanTohoku["japan-tohoku-wind"],
   vietnam: feeds.vietnam,
-  thailand: feeds.thailand,
-  "india-rajasthan": feeds.indiaRajasthan,
+  ...feeds.india,
   cyprus: feeds.cyprusCurtailment,
-  ethiopia: feeds.ethiopia,
-  kazakhstan: feeds.kazakhstan,
-  honduras: feeds.honduras,
-  jeju: feeds.jeju,
-  egypt: feeds.egypt,
-  morocco: feeds.morocco,
-  namibia: feeds.namibia,
   ...feeds.waSwis,
-  "nt-pilbara": feeds.ntPilbara,
-  indonesia: feeds.indonesia,
-  malaysia: feeds.malaysia,
-  "south-korea-solar": feeds.southKorea.solar,
-  "south-korea-wind": feeds.southKorea.wind,
-  "russia-mainland": feeds.russiaMainland,
-  taiwan: feeds.taiwan,
+  malaysia: feeds.malaysiaOutput,
   jordan: feeds.jordan,
-  "saudi-solar": feeds.saudiSolar,
-  uae: feeds.uae,
-  oman: feeds.oman,
   israel: feeds.israel,
   "inner-mongolia-wind":  feeds.innerMongolia.wind,
   "inner-mongolia-solar": feeds.innerMongolia.solar,
@@ -471,38 +421,15 @@ const regionData = {
   "yunnan-solar": feeds.yunnan.solar,
   "tibet-wind":  feeds.tibet.wind,
   "tibet-solar": feeds.tibet.solar,
-  "india-gujarat": feeds.indiaGujarat,
-  "india-tamil-nadu": feeds.indiaTamilNadu,
-  "india-karnataka": feeds.indiaKarnataka,
-  "india-andhra-pradesh": feeds.indiaAndhraPradesh,
-  "india-maharashtra": feeds.indiaMaharashtra,
-  "india-east": feeds.indiaEast,
-  "india-madhya-pradesh": feeds.indiaMadhyaPradesh,
-  "india-telangana": feeds.indiaTelangana,
-  "india-uttar-pradesh": feeds.indiaUttarPradesh,
-  "india-punjab": feeds.indiaPunjab,
-  "india-odisha": feeds.indiaOdisha,
-  "india-chhattisgarh": feeds.indiaChhattisgarh,
-  "india-kerala": feeds.indiaKerala,
-  "india-haryana": feeds.indiaHaryana,
-  "india-assam": feeds.indiaAssam,
-  "india-himachal-pradesh": feeds.indiaHimachalPradesh,
-  "india-uttarakhand": feeds.indiaUttarakhand,
-  "india-rest": feeds.indiaRest,
-  "pakistan-wind":  feeds.pakistan.wind,
-  "pakistan-solar": feeds.pakistan.solar,
-  "iraq-mainland": feeds.iraqMainland,
-  kurdistan: feeds.kurdistan,
+
   bangladesh: feeds.bangladesh,
   guatemala: feeds.guatemala,
   yukon: feeds.yukon,
   "el-salvador": feeds.elSalvador,
   bolivia: feeds.bolivia,
   nicaragua: feeds.nicaragua,
-  "british-columbia": feeds.britishColumbia,
   quebec: feeds.quebec.hydro,
   "quebec-wind": feeds.quebec.wind,
-  manitoba: feeds.manitoba,
   // Colombia: T1b-CSV loader reads committed XM API data (Britta daily relay).
   // Supersedes the T3-static entry in buildAllStatics().
   colombia: feeds.colombia,
@@ -562,7 +489,6 @@ const regionData = {
   ...feeds.edfSei,
   // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
   ...feeds.spanishIslands,
-  "india-grid-india": feeds.indiaGridIndia,
 };
 
 // Finalize the assembled region data — non-fatal integrity check (#224),

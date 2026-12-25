@@ -8,7 +8,8 @@ name: Relay pull (Colombia + India + Peru + PREPA)
 #           A relay copy is kept only when scripts/relay/accept_india_gen_daily.py
 #           accepts it (daily GWh inside 0..400, and no committed day dropped).
 #           Britta's copies still carry Excel serial 45944 and a shorter tail.
-#           Gujarat T2 NLDC REMC daily MU: Bangalore droplet fetches at 02:00 UTC
+#           Grid-India's daily counts for Gujarat, Maharashtra and Rajasthan:
+#           Bangalore droplet fetches at 02:00 UTC
 #           (docs/ops/bangalore-nldc-push.sh) into the same relay repo.
 # Peru:     COES per-plant generation (www.coes.org.pe); Britta fetches weekly
 #           (Mondays) — COES publishes monthly with a ~2-3wk lag. Estimated tier.
@@ -102,14 +103,16 @@ jobs:
             fi
           done
 
-          # Gujarat T2 — Grid-India NLDC REMC daily MU (Bangalore droplet)
+          # Grid-India NLDC REMC daily MU (Bangalore droplet). Each run there reads
+          # all reports again, so an old day may change. A day that it lacks stays.
+          if [ -f /tmp/relay/india-nldc-remc-vre-daily.csv ]; then
+            python3 scripts/relay/merge_days.py /tmp/relay/india-nldc-remc-vre-daily.csv \
+              data/historical/india-nldc-remc-vre-daily.csv
+          fi
+          # The same for Gujarat alone. No loader reads it now.
           if [ -f /tmp/relay/india-gujarat-nldc-curtailed-daily.csv ]; then
             cp /tmp/relay/india-gujarat-nldc-curtailed-daily.csv \
                data/historical/india-gujarat-nldc-curtailed-daily.csv
-          fi
-          if [ -f /tmp/relay/india-nldc-remc-vre-daily.csv ]; then
-            cp /tmp/relay/india-nldc-remc-vre-daily.csv \
-               data/historical/india-nldc-remc-vre-daily.csv
           fi
 
       - name: Open / refresh auto-merge PR

@@ -1,28 +1,29 @@
-# Validation — Bosnia & Herzegovina (`bosnia-and-herzegovina`)
+# Validation — Bosnia & Herzegovina Hydro (`bosnia-and-herzegovina`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Labels that say what is behind a figure · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `bosnia-and-herzegovina`
 - **Country:** BIH
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** hydro
-- **Source:** ENTSO-E JPCC (Krajina)
-- **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** Our World in Data (Ember, Energy Institute): the country's yearly output. Waste unpublished.
+- **Source URL:** [https://ourworldindata.org/grapher/electricity-prod-source-stacked](https://ourworldindata.org/grapher/electricity-prod-source-stacked)
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,17 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+Until 2026-12-25 this row was labelled live, on ENTSO-E's feed, and showed a loss of zero. The loader asked ENTSO-E for nothing: hydro spill had been left out of its method. It is now a marker for the country's hydro fleet, which made 5.5 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data).
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- No figure for spilled water is collected, so the waste is marked unpublished, not zero.
+- The marker is for the whole country. Its place on the globe: the Drina at Višegrad.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_bosnia-and-herzegovina_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -1,12 +1,14 @@
 # Live-data path patterns — measured-DD vs live-shape × rate proxy
 
-Last updated: 2026-04-26 · Owner: Claude (BRRRRR mode reconciliation finding) · Paper sections: §2.2 Live-data path; §2.4 Calibration anchors; §4.2 Validation against publisher anchors.
+Last updated: 2026-12-25 · Owner: Claude (BRRRRR mode reconciliation finding) · Paper sections: §2.2 Live-data path; §2.4 Calibration anchors; §4.2 Validation against publisher anchors.
+
+**Changed on 2026-12-25: Path B is T1b, not T1a.** Until then a live output × the grid operator's own rate counted as T1a, like a measured loss, and the site called both "Measured". The one shows what the operator counted. The other is a fixed share of the output, the same in every hour, and in a quiet or a stormy month it can be far off. A reader could not tell them apart. T1a now means that the operator's own figures show the loss (Path A). The three tests below decide between T1b and T3.
 
 ## Why this exists
 
-Phase 2.6 (commit `82b5496`, merged at `7b995b1` on 2026-04-26) promoted Ireland (`ireland-republic`, `northern-ireland`), Peru (`peru`), and South Africa (`south-africa`) from T3 probe-only-static back to T1a-live-tso. All four regions now emit live, measured snapshots from real upstream feeds — but they get there via **two methodologically distinct paths**, and a Scientific Data reviewer is going to ask which one a given region uses and why both count as T1a.
+Phase 2.6 (commit `82b5496`, merged at `7b995b1` on 2026-04-26) promoted Ireland (`ireland-republic`, `northern-ireland`), Peru (`peru`), and South Africa (`south-africa`) from T3 probe-only-static back to T1a-live-tso. All four regions now emit live, measured snapshots from real upstream feeds — but they get there via **two methodologically distinct paths**, and a Scientific Data reviewer is going to ask which one a given region uses and why both counted as T1a then.
 
-This doc names the two paths, lists every currently-live region under each, and documents the rule for when the second path is and is not acceptable as T1a. It also tags the resolution of an inline-comment contradiction in `scripts/lib/tier-resolution.ts` that survived the Phase 2.6 promotion: the table comments still described those regions as "demoted to static, probe-only" until this commit cleaned them up.
+This doc names the two paths, lists every currently-live region under each, and documents the rule for when the second path is and is not good enough for T1b. It also tags the resolution of an inline-comment contradiction in `scripts/lib/tier-resolution.ts` that survived the Phase 2.6 promotion: the table comments still described those regions as "demoted to static, probe-only" until this commit cleaned them up.
 
 ## The two paths
 
@@ -24,7 +26,7 @@ Loader pattern:
 
 The validation question — "is the dataset's monthly rollup close to the publisher's annual figure?" — reduces to "did we sum the publisher's own data correctly?" The Δ% in Figure 2 of the paper is bounded by aggregation/timezone arithmetic, not by methodology.
 
-Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/ontario.json.ts` (IESO XML), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
+Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
 
 ### Path B — live renewable-generation shape × external calibration rate
 
@@ -36,50 +38,55 @@ Loader pattern:
 2. Fetch live renewable generation MW (per-fuel half-hourly or hourly).
 3. Multiply by a hard-coded calibration rate `r ∈ (0, 1)` chosen so that the 30-day rollup × 12 ≈ the published annual curtailment anchor for the region.
 4. Compose `RegionData` from the resulting series.
-5. Wrap in `withFallback({ regionTier: "live", … })` — same `T1a-live-tso` tier as Path A.
+5. Wrap in `withFallback({ regionTier: "live-domestic-anchored", … })`, so the snapshot carries `confidenceTier: "T1b-live-domestic-anchored"` and a band of ±50%.
 
 The calibration rate is a per-loader constant. It is documented in the loader's `sourceNote` and traces to a specific published number in `scripts/validation/external-anchors.json`.
 
 Reference loaders:
-- `src/data/peru.json.ts` — COES SINAC `GraficoTipoCombustible` POST endpoint for hydro + wind, and COES daily company generation totals for solar. Peru Solar uses COES RER Energía Dejada de Inyectar reports as the direct southern-solar curtailment evidence, then distributes daily solar generation × **2%** over a daylight-only southern Peru solar profile. The public EDI reports include `C.S. REPARTICION` 71.63 MWh approved in February 2026 and `C.S. MAJES SOLAR` 3.904 MWh approved in November 2025. Because the EDI source is monthly-PDF anchored rather than an hourly dispatch-down feed, `peru-solar` is classified as `live-domestic-anchored`; `peru-hydro` and `peru-wind` retain the prior generation-by-fuel path.
+- Peru was the first one, at **2%** of the country's hydro, wind and solar. It is no longer a Path-B loader: since 2026-12-25 its rows show their output and no waste figure (`src/data/peru-output.json.ts`), because the anchor of the 2%, "about 0.8 TWh a year", has no document. The claims that the operator grants for energy not fed in (71.63 MWh at Repartición in February 2026, 3.904 at Majes in November 2025) are single events and give no rate.
 - `src/data/eskom.json.ts` — Eskom Data Portal `Total_Hourly_Generation.csv`. Live wind + PV + CSP + other-RE × **18.7%** rate: the 2,580 GWh of excess energy that the grid company (NTCSA) counted from January to September 2026, over the output. Until 2026-12-25 it was 12%, from a figure of 4,363 GWh that the report it cited does not contain.
 
-## When is Path B acceptable as T1a?
+## When is Path B acceptable as T1b?
 
-A reviewer's first instinct is "Path B is just a live-shape × number; how is that not modelled? Why is it T1a?" The answer turns on three tests.
+A reviewer's first instinct is "Path B is just a live-shape × number; how is that not modelled?" The answer turns on three tests.
 
 **Test 1 — the shape is real.** The hourly shape comes from a live, measured generation series, not from a typical-shape Gaussian or a calibrated wind-shape archetype. Curtailment in real grids is approximately proportional to renewable generation (more wind → more wind to curtail), so a generation-shape × constant is the correct first-order model. T3 modelled regions, by contrast, derive the shape from a typical-day archetype with no live element — that's the difference.
 
-**Test 2 — the rate has a TSO-published numerator.** If the rate is back-derived from a number the TSO itself signed (like the excess energy in NTCSA's yearly outlook), the rate is a TSO-provenance proxy. If the rate is back-derived from a third-party Ember/IRENA estimate, that's T2/T3 territory.
+**Test 2 — the rate has a TSO-published numerator.** If the rate is back-derived from a number the TSO itself signed (like the excess energy in NTCSA's yearly outlook), the rate is a TSO-provenance proxy. If the rate is back-derived from a third-party Ember/IRENA estimate, that's T2/T3 territory. If no document has the rate, it is T3.
 
-**Test 3 — Δ% vs anchor is bounded.** Because the rate was *chosen* to match the annual anchor, the validation Δ% is bounded by the noise in the live generation shape × any year-over-year drift in the underlying curtailment rate. When this was written, the bound was < 15% for Peru and South Africa over the trailing 30-day window — within the T1a uncertainty band declared by `applyUncertainty(base, { regionTier: "live" })` (±15% / 2σ). It does not hold for South Africa now; see below.
+**Test 3 — Δ% vs anchor is bounded.** Because the rate was *chosen* to match the annual anchor, the validation Δ% is bounded by the noise in the live generation shape × any year-over-year drift in the underlying curtailment rate. When this was written, the bound was < 15% for Peru and South Africa over the trailing 30-day window — within the band that T1a has (±15% / 2σ). It does not hold for South Africa now; see below. T1b's band of ±50% leaves room for such a drift.
 
-If all three tests pass, Path B counts as T1a. If any one fails, the loader belongs in T2 (calibrated annual) or T3 (modelled).
+If all three tests pass, Path B counts as T1b. If any one fails, the loader belongs in T2 (calibrated annual) or T3 (modelled).
 
-## When is Path B NOT acceptable as T1a?
+## When is Path B NOT acceptable as T1b?
 
-Three failure modes turn Path B into something weaker than T1a:
+Three failure modes turn Path B into something weaker than T1b:
 
-1. **Shape is synthetic, not live.** If the loader falls back to `buildTypicalSolarRegion` or similar because the live endpoint is down, the result is no longer Path B — it's T3-modelled with a sourceNote claiming it was T1a. The `withFallback` cache must be honest about whether the snapshot was live-fetched or replayed from disk; this is enforced by `sourceStatus: "live" | "cached" | "fallback"` in the snapshot envelope.
-2. **Rate has no TSO numerator.** If the only published curtailment number for a region is from Ember or IRENA — both of which derive curtailment econometrically from observed generation vs expected — then a Path-B loader is a **double-counted estimate**: the rate already encodes a generation-shape inference, and we then multiply it by another generation shape. That collapses to T2-calibrated, not T1a.
+1. **Shape is synthetic, not live.** If the loader falls back to `buildTypicalSolarRegion` or similar because the live endpoint is down, the result is no longer Path B — it's T3-modelled with a sourceNote claiming it was live. The `withFallback` cache must be honest about whether the snapshot was live-fetched or replayed from disk; this is enforced by `sourceStatus: "live" | "cached" | "fallback"` in the snapshot envelope.
+2. **Rate has no TSO numerator.** If the only published curtailment number for a region is from Ember or IRENA — both of which derive curtailment econometrically from observed generation vs expected — then a Path-B loader is a **double-counted estimate**: the rate already encodes a generation-shape inference, and we then multiply it by another generation shape. That collapses to T2-calibrated, not T1b.
 3. **Rate drifts year-over-year by > 30%.** If the TSO's published anchor for 2024 is materially different from 2023 (e.g. Eskom load-shedding regimes change the renewable-curtailment fraction), then the rate is not a stable constant and Path B becomes a 12-month-stale model. In that case the loader should publish a `rate_year` field and the validation script should check rate × 12 against the *correct year's* anchor.
 
-The current Path-B loaders (Peru, South Africa) passed all three tests on 2026-04-26. They are flagged for re-validation each time the upstream anchor is refreshed.
+Peru and South Africa were recorded here as passing all three tests on 2026-04-26. A Path-B loader is checked again each time its anchor is refreshed.
 
-**South Africa, 2026-12-25.** It meets the third failure mode: the volume went from 307 GWh in 2024 to 2,580 GWh in nine months of 2026. The rate now comes from those nine months, so it is as current as the published figures allow, and it needs a new look with every outlook. The region keeps its tier for now. A review of all T1a rows whose rate is not measured is open work.
+**Peru, 2026-12-25.** It did not pass Test 2: no document has the anchor of its rate. Its rows say "unpublished" now.
 
-## Catalogue — currently-live T1a regions by path
+**South Africa, 2026-12-25.** It meets the third failure mode: the volume went from 307 GWh in 2024 to 2,580 GWh in nine months of 2026. The rate now comes from those nine months, so it is as current as the published figures allow, and it needs a new look with every outlook. The region is T1b now, with ±50%, like every Path-B loader.
 
-The 167 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) split as follows:
+**Ontario, Western Australia, Norway's hydro and Sweden, 2026-12-25.** Eleven rows do not pass Test 2: no document has their rates (8% for Western Australia, 1.5% to 8% in Norway, 4% and 2% in Ontario, 1% to 7% in Sweden). They are T3.
 
-| Path | Count | Examples | Anchor type |
-|---|---|---|---|
-| **Path A — measured DD** | ~63 | Germany, Spain, Poland, wind in Great Britain, Ontario, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
-| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, Belgium, Denmark, New Zealand, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
+## Catalogue — the live tiers by path
 
-(The ~3 vs ~63 split is approximate because some loaders are hybrid — e.g. an ENTSO-E zone whose waste is generation (A75) × a rate, which is Path B, and which falls back zone by zone during transparency-platform outages. The full enumeration lives in each loader's `sourceNote`.)
+The 90 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) are all on Path A. The 57 <!-- tier-counts:T1b --> in `T1b-live-domestic-anchored` split into four:
 
-**Stale split, corrected headline (2026-09-14).** The headline above read "66 regions" until this revision — the golden T1a tally after Phase 2.6. T1a has since grown to 160 and the headline now tracks `scripts/ci/golden/tier-counts.json` (asserted by `npm run ci:tier-count-docs`). **The Path A / Path B rows still sum to that old 66 and have not been re-derived**, so read them as the 2026-04-26 shape of the catalogue, not as a current split. Two of the named exemplars have also moved: Peru's hydro and wind aggregates and South Africa are T1a on live feeds, and Peru solar is T1b. Re-deriving the split means classifying all 160 T1a loaders by path, which is open work — the per-loader truth is in each `sourceNote` meanwhile.
+| Path | Tier | Count | Regions | Where the volume is from |
+|---|---|---|---|---|
+| **Path A — measured** | T1a | 90 | Brazil, AEMO states and plants, Japan's ten areas, Ireland and Northern Ireland, Spain, Poland, Chile, California, the two SPP balancing authorities, wind in Great Britain, Cyprus, Uruguay | The operator's own count, by the hour or the day |
+| **A measured count, split by an estimate** | T1b | 10 | Germany's four transmission grids (a count without a split by fuel), the two halves of Itaipu | The operator's own count |
+| **A measured count of more than the loss** | T1b | 1 | Colombia (all the water spilled, also what the turbines could not have used) | The operator's own count |
+| **Path B — live output × a rate** | T1b | 42 | Italy's zones, ERCOT, MISO, New York, New England, Germany's distribution grids, Finland, Romania, Croatia, Austria, Norway's wind, South Africa | A regulator's, market monitor's, operator's or ACER's count for a quarter or a year |
+| **A volume spread over the hours with a low price** | T1b | 4 | France, the Netherlands | The operator's count for a half-year, and Energieopwek.nl's for a quarter |
+
+The split was made on 2026-12-25 from each loader's method. T1a had 167 rows on the morning of that day. Most left it because a flat rate stood in for a count: the European rows for T1b, T2 or T3 (#2088), the rows without a document for T3 (#2101), and the last 25 rows of output × a rate with the change at the top of this page.
 
 ## Implications for backfill validation
 
@@ -100,11 +107,11 @@ The cleanup was discovered while drafting the Phase 2.6 wave-2 dispatch brief (`
 
 ## Reviewer Q&A pre-emption
 
-> **Q: Why is South Africa T1a if Eskom doesn't publish a dispatch-down series?**
-> A: The loader fetches Eskom's own live renewable-generation hourly CSV and multiplies by an 18.7% calibration rate derived from the outlook that its grid company (NTCSA) published in October 2026. Both the shape source and the rate's numerator are TSO-provenance. See Path B / Test 2.
+> **Q: Why is South Africa in a live tier if Eskom doesn't publish a dispatch-down series?**
+> A: The loader fetches Eskom's own live renewable-generation hourly CSV and multiplies by an 18.7% calibration rate derived from the outlook that its grid company (NTCSA) published in October 2026. Both the shape source and the rate's numerator are TSO-provenance. The hours are the output's, not the loss's, so the tier is T1b. See Path B / Test 2.
 
 > **Q: How is Path B different from a T2 calibrated region?**
-> A: T2 (`live-domestic-anchored`, `live-neighbour-anchored`) regions either (a) anchor against a domestic non-TSO publication, or (b) anchor against a neighbouring jurisdiction's TSO. Path B-T1a regions anchor against the same TSO that publishes the live shape. The provenance chain is shorter and the validation is tighter.
+> A: A Path-B region has live output and a count or rate from its operator, market monitor or regulator, or from ACER, which collects theirs. In T2 the volume is an association's, a study's or a firm's, or it comes without the hours.
 
 > **Q: Could the rate drift silently?**
 > A: Yes — and the per-anchor refresh runbook (Q1 2027 for SAREM/MTSAO; quarterly for COES) is the mitigation. The CI gate `check-tally-golden` does not detect rate drift; the per-region MD's anchor-Δ% line does. A future CI gate will assert anchor-Δ% < 15% for every Path-B region; not yet implemented.
@@ -114,8 +121,8 @@ The cleanup was discovered while drafting the Phase 2.6 wave-2 dispatch brief (`
 
 ## Sources
 
-- `src/data/ireland.json.ts`, `src/data/peru.json.ts`, `src/data/eskom.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (Peru, South Africa).
-- `data/snapshots/last-good/{ireland,peru,south-africa}.json` (South Africa's is `eskom.json` since 2026-12-25) — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
+- `src/data/ireland.json.ts`, `src/data/eskom.json.ts` — current-tip loaders implementing Path A (Ireland) and Path B (South Africa).
+- `data/snapshots/last-good/{ireland,peru,south-africa}.json` (since 2026-12-25 South Africa's is `eskom.json`, and Peru's is `peru-output.json`) — 2026-04-26 01:56–01:57 UTC live snapshots; all carry `confidenceTier: "T1-live-TSO"` (legacy alias for `T1a-live-tso`; will migrate on next `npm run snapshot`).
 - `scripts/lib/tier-resolution.ts` — STATIC_PROFILE_KIND now annotated to reflect current live status; entries retained as fallback profileKind.
 - `docs/methodology/anchors.md` — anchor source taxonomy (TSO direct / agency synthesis / satellite / ad-hoc).
 - `docs/methodology/uncertainty.md` — how `applyUncertainty` derives the ±15% / 2σ band for live-tso regions.

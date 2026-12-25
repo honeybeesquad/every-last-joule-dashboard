@@ -293,9 +293,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowGW.generation(group).toFixed(2)} GW</span></div>
           <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${genTWh.toFixed(2)} TWh</span></div>`;
     }
-    return group.map((r) => regionData[r.id]?.annualGeneration).filter(Boolean).map(({ twh, year }) => {
+    return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
+      const { twh, year } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      return `<div class="region-tooltip-stat" title="The country's output of this fuel in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
+      const fuels = r.kind === "mixed" ? "these fuels" : "this fuel";
+      return `<div class="region-tooltip-stat" title="The country's output of ${fuels} in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");
   }
 
@@ -336,9 +338,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   //   live / live-*-anchored → live/cached/degraded · Xs/m/h/d ago (real fetch state)
   //   anchored               → "anchored · YYYY" or "anchored baseload"  (T2)
   //   estimated              → "modeled · YYYY" or just "modeled"        (T3)
-  // T2/T3 regions don't run live fetches, so "lastSuccessAt 2024-01-01"
+  // The figure of most T2/T3 regions is typed in, so "lastSuccessAt 2024-01-01"
   // is the data vintage — surfacing "861d ago" misleads the reader into
-  // thinking the live feed is broken. See PR for context.
+  // thinking the live feed is broken. Some have a live feed under it (output or
+  // prices). When that fails, they say "degraded · Xs/m/h/d ago" like a live tier.
   // Without a waste figure nothing on the card is modeled, so the badge dates the
   // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
@@ -353,7 +356,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
     }
 
-    if (!isLiveTier && !outputOnly) {
+    if (!isLiveTier && !outputOnly && data?.sourceStatus !== "degraded") {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;

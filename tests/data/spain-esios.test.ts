@@ -105,15 +105,33 @@ describe("one day of REE's redispatch file", () => {
     expect([grid.wind[0], grid.solar[49]]).toEqual([6, 7]);
   });
 
-  it("puts a hybrid plant with solar while solar is being cut, and with wind otherwise", () => {
+  it("puts a renewable hybrid with solar if it has a battery, and with wind if not, by day and by night", () => {
     const { grid } = day([
       ["UPLPVPV", "Bajar", "Solar fotovoltaica", { 50: "-30,000" }],
       ["UPLPVPV", "Bajar", "Híbrida renovable", { 2: "-4,000", 50: "-6,000" }],
-      ["UPLPVPV", "Bajar", "Híbrida renovable-almacenamiento", { 2: "-1,000" }],
+      ["UPLPVPV", "Bajar", "Híbrida renovable-almacenamiento", { 50: "-2,000", 77: "-1,000" }],
+      ["UPLPVPV", "Bajar", "Híbrida Renovable - Almacenamiento", { 78: "-3,000" }], // the spelling of 2025
     ]);
-    expect(grid.wind[1]).toBeCloseTo(5, 9);
-    expect(grid.solar[49]).toBeCloseTo(36, 9);
-    expect(grid.wind[49]).toBe(0);
+    expect([grid.wind[1], grid.wind[49], sum(grid.wind)]).toEqual([4, 6, 10]);
+    expect([grid.solar[49], grid.solar[76], grid.solar[77], sum(grid.solar)]).toEqual([32, 1, 3, 36]);
+  });
+
+  it("leaves out what solar panels sold for hours after dark, and says how much of it was cut", () => {
+    const { grid, balance, programme: output, afterDarkMWh } = day(
+      [
+        // Quarter hour 74 starts at 18:15, when the sun has just set in Galicia, and 77 at 19:00.
+        ["ECO", "Bajar", "Solar fotovoltaica", { 50: "-30,000", 74: "-9,000", 77: "-20,000" }],
+        ["ECO", "Bajar", "Solar térmica", { 77: "-5,000" }],
+        ["ECO", "Bajar", "Híbrida renovable", { 77: "-4,000" }],
+        ["NUEVO", "Bajar", "Solar fotovoltaica", { 77: "-1,000" }],
+      ],
+      [["UPLTROR", "Bajar", "Solar fotovoltaica", { 1: "-2,000" }]],
+      [["Solar fotovoltaica", { 50: "900,000", 77: "3,000" }], ["Solar térmica", { 77: "60,000" }]],
+    );
+    expect([balance.solar[49], balance.solar[73], balance.solar[76], balance.wind[76]]).toEqual([30, 9, 5, 4]);
+    expect(sum(grid.solar)).toBe(0);
+    expect([output.solar[49], output.solar[76]]).toEqual([900, 60]);
+    expect(afterDarkMWh).toBeCloseTo(22, 9);
   });
 
   it("reads the output of wind and solar from the final programme, not from the cuts", () => {
@@ -126,9 +144,9 @@ describe("one day of REE's redispatch file", () => {
       ["Híbrida renovable-térmica no renovable", { 1: "900,000" }],
       ["Total Generación", { 1: "9.000,000" }],
     ]);
-    // Hybrid plants go with solar while there is solar, as they do for the cuts.
+    // A hybrid without a battery goes with wind, as it does for the cuts.
     expect(output.wind[0]).toBeCloseTo(5_167.767, 9);
-    expect(output.solar[49]).toBeCloseTo(2_036, 9);
+    expect([output.wind[49], output.solar[49]]).toEqual([6, 2_030]);
     expect(sum(output.wind) + sum(output.solar)).toBeCloseTo(5_167.767 + 2_036, 9);
     expect(sum(grid.wind)).toBeCloseTo(100, 9);
   });
@@ -216,6 +234,7 @@ describe("30 days of Spanish cuts", () => {
         balance: { wind: first(30_000), solar: first(0) },
         unknown: { wind: first(0), solar: first(0) },
         programme: { wind: first(100_000), solar: first(50_000) },
+        afterDarkMWh: 400,
         ...change(date),
       };
       return [date, day];
@@ -231,6 +250,8 @@ describe("30 days of Spanish cuts", () => {
     expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. 300 GWh for grid limits and 900 GWh to make room");
     expect(wind).toMatchObject({ sourceStatus: "live", wasteStatus: "measured", lastUpdated: "2026-12-20T22:45:00.000Z" });
     expect(solar.totalTWh).toBeCloseTo((30 * 2) / 1e3, 12);
+    expect(solar.sourceNote).toContain("are not counted, nor are 12 GWh cut from solar panels after dark. Generation is");
+    expect(wind.sourceNote).toContain("are not counted. Generation is");
   });
 
   it("gives the output of the same days, so that the share lost can be shown", () => {
@@ -245,8 +266,8 @@ describe("30 days of Spanish cuts", () => {
   it("throws when a day has hardly any output of one of the two", () => {
     const thin = (mwh: number) => (date: string): Partial<SpanishDay> =>
       date === DAY ? { programme: { wind: [mwh, ...nothing.slice(1)], solar: [50_000, ...nothing.slice(1)] } } : {};
-    expect(() => buildSpain(days(30, thin(29_000)), NOW)).not.toThrow(); // the least on any day of 2025 and 2026
-    expect(() => buildSpain(days(30, thin(3_300)), NOW)).toThrow(/hardly any wind in the final programme of 2026-12-20/); // the most that hybrid plants make at night
+    expect(() => buildSpain(days(30, thin(30_000)), NOW)).not.toThrow(); // the least on any day of 2025 and 2026
+    expect(() => buildSpain(days(30, thin(11_400)), NOW)).toThrow(/hardly any wind in the final programme of 2026-12-20/); // the most that hybrid plants make in a day
   });
 
   it("allows two missing days, not three", () => {

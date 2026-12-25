@@ -6,7 +6,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseCaisoPerFuel } from "../src/data/caiso.json";
 import { parseErcotPerFuel } from "../src/data/ercot.json";
 import { eiaHourStartUtc, parseEiaIsoRegion, parseEiaIsoRegionPerFuel, type EiaIsoConfig } from "../src/lib/eia-iso";
 
@@ -37,12 +36,11 @@ describe("EIA hour stamps", () => {
     expect(hoursOf(perFuel.solar.generationProfile)).toEqual([18]);
     expect(hoursOf(parseEiaIsoRegion(config, row("WND"), row("SUN")).profile)).toEqual([18]);
     expect(hoursOf(parseErcotPerFuel(row("WND"))["ercot-west-wind"].profile)).toEqual([18]);
-    expect(hoursOf(parseCaisoPerFuel(row("SUN")).solar.profile)).toEqual([18]);
   });
 
   it("put a month of Californian solar around solar noon", () => {
     const file = fileURLToPath(new URL("./fixtures/caiso-eia-solar.json", import.meta.url));
-    const { profile } = parseCaisoPerFuel(JSON.parse(readFileSync(file, "utf8"))).solar;
+    const { profile } = parseEiaIsoRegionPerFuel(config, row("WND"), JSON.parse(readFileSync(file, "utf8"))).solar;
     // Output from 13:00 UTC to 02:00 UTC the next day, counted from 08:00 UTC.
     const day = profile.map((_, i) => profile[(i + 8) % 24]);
     const centre = 8 + day.reduce((sum, gw, i) => sum + gw * (i + 0.5), 0) / day.reduce((sum, gw) => sum + gw, 0);

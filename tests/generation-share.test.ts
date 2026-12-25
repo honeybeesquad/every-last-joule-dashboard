@@ -135,8 +135,15 @@ describe("shareUnavailable — every reason is derived from declared fields", ()
     expect(shareUnavailable(ESTIMATED_REGION, record({})).code).toBe("modelled");
   });
 
+  it("names modelling for a year's volume spread over hours, whatever the tier", () => {
+    expect(shareUnavailable({ ...REGION, tier: "anchored" }, record({ annualWasteTWh: 2.27 })).code).toBe("modelled");
+  });
+
   it("names the missing feed for a live-tier region with no generation", () => {
-    expect(shareUnavailable(REGION, record({})).code).toBe("no-generation");
+    const why = shareUnavailable(REGION, record({}));
+    expect(why.code).toBe("no-generation");
+    // A row can get this text and have an assumed rate.
+    expect(why.reason).not.toMatch(/curtailment is measured/i);
   });
 
   it("always returns a non-empty label and reason", () => {

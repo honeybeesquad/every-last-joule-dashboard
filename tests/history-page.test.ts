@@ -152,8 +152,8 @@ describe("the history-trends payload", () => {
   });
 
   it("names a single confidence tier and its published band", () => {
-    expect(backfill.confidenceTier).toBe("T1a-live-tso");
-    expect(backfill.tierFraction).toBeCloseTo(0.15, 6);
+    expect(backfill.confidenceTier).toBe("T1b-live-domestic-anchored");
+    expect(backfill.tierFraction).toBeCloseTo(0.5, 6);
   });
 
   it("marks which archive region ids still resolve to a region record", () => {

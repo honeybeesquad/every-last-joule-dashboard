@@ -19,19 +19,6 @@ const generation: NationalGeneration = JSON.parse(
 const groups = anchorGroups(REGIONS, STATIC_REGIONS, generation);
 
 /**
- * Statics regions the reference cannot test. Review them by hand, and add one
- * here only with a reason.
- */
-const UNTESTABLE = [
-  // No series in the reference.
-  "andorra", "liechtenstein", "marshall-islands", "micronesia", "monaco", "palau", "san-marino", "tuvalu",
-  // Zero solar recorded every year since 2016, while their operators list a
-  // few MW of PV: not reported, rather than none.
-  "chad", "comoros", "djibouti", "dominica", "east-timor", "gambia", "grenada", "guinea-bissau",
-  "haiti", "sao-tome", "st-vincent", "turkmenistan",
-];
-
-/**
  * The seventeen anchors dropped on 2026-09-29; now unpublished grid markers,
  * except those since wired to an operator generation loader (waste still
  * unpublished): guatemala (AMM, 2026-11-18) and nicaragua (CNDC nightly capture, 2026-11-18).
@@ -57,6 +44,25 @@ const DROPPED_2026_12_24 = [
   "samoa", "mauritius", "belarus-wind", "iran", "mongolia", "colombia-solar",
 ];
 
+/**
+ * Dropped on 2026-12-25, with the loaders that always fell back to such an
+ * anchor: they rested on a country's capacity or output, or cited no document
+ * that has them. Russia's hydro went too, and is a fleet marker with a fleet's
+ * label.
+ */
+const DROPPED_2026_12_25 = [
+  "andorra", "antigua-and-barbuda", "armenia", "azerbaijan", "belarus-solar", "belize", "bhutan", "british-columbia",
+  "burundi", "cambodia", "cameroon", "central-african-republic", "chad", "comoros", "congo-drc", "congo-republic",
+  "costa-rica", "cuba", "djibouti", "dominica", "east-timor", "ecuador", "egypt", "equatorial-guinea", "eritrea",
+  "ethiopia", "fiji", "gabon", "gambia", "grenada", "guinea", "guinea-bissau", "haiti", "indonesia", "iraq-mainland",
+  "jamaica", "kazakhstan", "kurdistan", "kyrgyzstan", "lebanon", "lesotho", "liberia", "liechtenstein", "madagascar",
+  "malawi", "maldives", "manitoba", "marshall-islands", "micronesia", "monaco", "morocco", "mozambique", "namibia",
+  "nauru", "north-macedonia-solar", "nt-pilbara", "oman", "pakistan-solar", "palau", "palestine", "panama",
+  "papua-new-guinea", "russia-murmansk-wind", "rwanda", "san-marino", "sao-tome", "saudi-solar",
+  "serbia-solar", "seychelles", "sierra-leone", "singapore", "sri-lanka", "st-vincent", "taiwan", "tajikistan",
+  "tanzania", "thailand", "turkmenistan", "tuvalu", "uae", "uganda", "ukraine", "uzbekistan", "yemen", "zambia",
+];
+
 describe("statics anchors against national generation", () => {
   it("no anchor claims as much curtailment as the country recorded generating from that fuel", () => {
     const contradicted = groups
@@ -78,15 +84,14 @@ describe("statics anchors against national generation", () => {
     expect(large).toEqual([]);
   });
 
-  it("only the listed regions are untestable", () => {
-    const untestable = groups.filter((g) => verdict(g) === "untestable").flatMap((g) => g.regionIds);
-    expect(untestable.sort()).toEqual([...UNTESTABLE].sort());
+  it("has output on record to test every anchor against", () => {
+    expect(groups.filter((g) => verdict(g) === "untestable").flatMap((g) => g.regionIds)).toEqual([]);
   });
 
   it("the dropped anchors are markers whose served note is the page's label", () => {
     const markers = new Map(TSO_GRID_MARKERS.map((m) => [m.id, m]));
     const regions = new Map(REGIONS.map((r) => [r.id, r]));
-    for (const id of [...DROPPED, ...DROPPED_2026_12_24]) {
+    for (const id of [...DROPPED, ...DROPPED_2026_12_24, ...DROPPED_2026_12_25]) {
       expect(STATIC_REGIONS[id], `${id} still has a statics anchor`).toBeUndefined();
       if (NOW_GENERATION_LOADERS.has(id)) {
         expect(markers.has(id), `${id} is both a marker and a loader`).toBe(false);

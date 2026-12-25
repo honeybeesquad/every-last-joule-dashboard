@@ -5,10 +5,13 @@ import { relayFreshness, RELAY_STALENESS_THRESHOLD_DAYS } from "../lib/freshness
 import { withFallback } from "../lib/resilient.js";
 import { timeOfDayAverageGW, totalTWh30d, trailingDays } from "../lib/profile.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
+import { zonedDayStartMs } from "../lib/zoned-days.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_PATH = join(__dirname, "../../data/historical/mexico-generacion.csv");
+/** The file's hours: CENACE's settlement day runs in central time. */
+const CENACE_ZONE = "America/Mexico_City";
 
 interface CsvRow {
   date: string;
@@ -75,7 +78,7 @@ const NOTE =
 function rowsToGenPoints(rows: CsvRow[], fuel: "eolica" | "fotovoltaica"): CurtailmentPoint[] {
   return rows
     .map((row) => ({
-      utcTimestamp: `${row.date}T${String(row.hour).padStart(2, "0")}:00:00Z`,
+      utcTimestamp: new Date(zonedDayStartMs(row.date, CENACE_ZONE) + row.hour * 3_600_000).toISOString(),
       mw: Math.max(0, fuel === "eolica" ? row.eolicaMwh : row.fotovoltaicaMwh),
     }))
     .filter((p) => Number.isFinite(p.mw));

@@ -91,18 +91,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
-    regionId: "bosnia-and-herzegovina",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-03-15",
-    note: "Small Balkan zone; limited renewable installed base; A75 legitimately zero for the window. Re-confirmed 2026-09-05: ENTSO-E feed alive — 52 of 54 zones carry positive signal in the same snapshot.",
-  },
-  {
-    regionId: "montenegro",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-03-15",
-    note: "Small Balkan zone; limited renewable installed base; A75 legitimately zero for the window. Re-confirmed 2026-09-05: ENTSO-E feed alive — 52 of 54 zones carry positive signal in the same snapshot.",
-  },
-  {
     regionId: "nyiso-rest-solar",
     addedDate: "2026-05-12",
     reviewBy: "2027-04-01",
@@ -113,19 +101,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     addedDate: "2026-06-07",
     reviewBy: "2027-04-15",
     note: "Very small island grid (~170 MW solar); curtailment minimal. Confirmed legitimate by 2026-06-07 live fetch (0.0000 GW peak). Re-confirmed 2026-09-05: eria_jukyu feed alive — 11 of 12 Japan areas carry positive signal in the same snapshot.",
-  },
-  // NZ hydro reads zero because the ≤$0/MWh nodal-price proxy almost never
-  // fires, not because the feed is dead: the 2026-08-01 live fetch parsed
-  // 32/33 EMI daily files (~5,700 hydro rows/day) and found no ≤$0 half-hours.
-  // Nine months of EMI FinalEnergyPrices (2025-10 → 2026-06) hit ≤$0 at these
-  // nodes on one day only (2025-11), flooring at $0.010 otherwise. reviewBy is
-  // set past the Oct–Dec high-inflow season — the window the single historical
-  // ≤$0 event fell in — so a spring with genuine spill forces a re-confirm.
-  {
-    regionId: "new-zealand-hydro",
-    addedDate: "2026-08-01",
-    reviewBy: "2027-01-15",
-    note: "EMI ≤$0/MWh proxy is a floor, not a measure: feed verified live (32/33 daily files parsed 2026-08-01) but ≤$0 hydro prices occurred on 1 day in the 9 months 2025-10 → 2026-06. Zero is the true reading, not a dead feed.",
   },
 ];
 
@@ -175,10 +150,12 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
  * months from 2018 to 2026, and an entry would expire in most of them. Poland
  * is another: PSE can go a winter month without cutting any wind or solar.
  *
- * Or the waste is a published volume spread over that generation
- * (`anchor-implied`), and none of it fell in the window. France's plants stop
- * when the price is negative, and most winter months have no such hour
- * (`src/lib/negative-prices.ts`).
+ * Or the waste is a year's published volume that falls in some of its hours
+ * (`annualWasteTWh`), and none of them was in the window. France's and the
+ * Netherlands' plants stop when the price is low, and most winter months have no
+ * such hour (`src/lib/negative-prices.ts`). If the record gives a generation, that
+ * must be above zero. Dutch solar has none: there the loader marks the reading
+ * `degraded` when the prices are old.
  *
  * `.github/workflows/health-check.yml` applies the same rule to production, and
  * widens it to a reading under its 1 MW floor.
@@ -192,9 +169,12 @@ export function isPublishedZero(record: {
   wasteStatus?: unknown;
   generationBasis?: unknown;
   generationTotalTWh?: unknown;
+  annualWasteTWh?: unknown;
 }): boolean {
   const generates = typeof record.generationTotalTWh === "number" && record.generationTotalTWh > 0;
-  if (record.generationBasis === "anchor-implied") return generates;
+  if (record.annualWasteTWh !== undefined) {
+    return generates || (record.generationTotalTWh === undefined && record.sourceStatus !== "degraded");
+  }
   if (record.wasteStatus !== "measured-zero") return false;
   if (LOADER_CHECKED_ZERO.has(record.regionId as string)) return record.sourceStatus !== "degraded";
   return record.generationBasis === "measured-independent" && generates;

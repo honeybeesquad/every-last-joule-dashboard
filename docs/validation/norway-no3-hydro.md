@@ -1,21 +1,21 @@
 # Validation — Norway NO3 Hydro (Trondheim) (`norway-no3-hydro`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `norway-no3-hydro`
 - **Country:** NOR
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** hydro
-- **Source:** ENTSO-E NO3 hydro
+- **Source:** ENTSO-E NO3 hydro output × 4%. The share is assumed, not published.
 - **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
 - **Loader:** [`norway.json.ts`](../../src/data/norway.json.ts)
 - **Structural gap:** no
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** nowhere: the rate is assumed
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -37,7 +37,8 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The rate is assumed: no document has it. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at [about 14 TWh a year](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf) (report 29/2013, p. 21, mean of 1981 to 2010). It gives no split by zone, year or month, and says nothing of how much of it the turbines could have used.
+- The hours follow the output. Water is spilled in floods, mostly from May to October, and not in step with it.
 
 ## Links
 

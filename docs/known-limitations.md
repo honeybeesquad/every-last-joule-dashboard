@@ -4,11 +4,17 @@ Every dashboard of this kind is bounded by the quality of its upstream data and 
 
 ### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Two countries are exceptions since 25 December 2026. For France the grid operator counts what plants give up at negative prices, 2.5 TWh in the first half of 2026, and for Germany a study does, 4.3 TWh from January to October. Those rows spread the published volume over the hours with a negative price, so the volume is sourced and the hours are an estimate. See "France" and "Germany" in `docs/data-source-log.md`. Everywhere else such cuts are missing. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Eight European countries are exceptions since 25 December 2026, because someone counts what their plants give up:
+
+- **France and Germany,** at negative prices. The grid operator has 2.5 TWh for France in the first half of 2026, and a study has 4.3 for Germany from January to October.
+- **Spain and the Netherlands,** at prices of zero or below. The associations have 7.2 TWh for Spain in 2025. For the Netherlands there are two counts for 2025, 1 and 4.7 TWh, and the rows use the second.
+- **Belgium, Finland, Switzerland and Hungary,** by Montel's count of offers that did not sell: 0.6 TWh together in 2025. It is a low count.
+
+Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany" and "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total: low-dispatch-data regions remain estimated unless a renewable-curtailment or spill proxy is documented, and structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 394 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -74,15 +80,34 @@ The eight regions of the four transmission operators hold measured volumes, but 
 
 ### 11d. Some smaller grids show the volume of the same month or quarter a year ago
 
-Alberta, Kenya and Ontario's hydro have no feed of what they lose. A regulator or the plants' owner reports it by the month or quarter, some months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. The Canary Islands' is 15% of what could have been produced, by one statement of their government. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3. Each grid has a section in `docs/data-source-log.md`.
+Alberta, Greece, Kenya and Ontario's hydro have no feed of what they lose on this site. A regulator, a think tank or the plants' owner reports it by the month or quarter, one to several months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. For Greece, which keeps adding solar, that is probably too low. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. The Canary Islands' is 15% of what could have been produced, by one statement of their government. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3. Each grid has a section in `docs/data-source-log.md`.
 
 ### 11e. Most of the world's hydro is here with its output only
 
-Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 84 of them, 1,560 TWh a year in all and 1,440 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 85 of them, 1,771 TWh a year in all and 1,653 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+
+### 11f. Some figures rest on one old, indirect or unchecked report
+
+- **Nepal:** the Auditor General's count for 2018-19. Hydro capacity has more than tripled since, so it is low for today.
+- **Honduras:** a volume for 2023 that was credited to the grid operator's tables. The tables were not found again, so it is unchecked.
+- **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
+- **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
+- **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
+- **Pakistan's wind:** the regulator's count for the year to June 2025, quarter by quarter.
+
+All of them are T3, and each has a section in `docs/data-source-log.md`.
+
+### 11g. New Zealand's hydro spill is worked out from weekly averages
+
+`new-zealand-hydro` takes the water spilled on four South Island rivers from a consultancy's weekly report, and counts it up to the stations' capacity less their output in that week. Turbines under repair count as room, and so does room in the hours without spill, which puts the figure too high. Two things put it too low. Water let out of Lake Takapō misses the Ōhau stations as well as Takapō's own, and only Takapō's are counted. And for Lake Pūkaki the output of the three stations that the water missed is worked out from that of all six on the river, without the rivers that join below. The report has no spill for the North Island, and the hours within a week are flat. All the water spilled would have made about twice as much in the year to October 2026 (4.05 against 2.09 TWh). See "New Zealand's hydro spill" in `docs/data-source-log.md`.
+
+### 11h. India's cuts beyond three states are one national row, and too low
+
+Grid-India's daily report counts what plants were told to hold back in two tables, and this project reads only the first one so far. It has cuts in Gujarat, Maharashtra and Rajasthan, 1.6 TWh from December 2025 to November 2026. The second table, for emergencies, and the cuts at plants with temporary access to the interstate grid are known as national totals of a month or a quarter. They are on one row, "India, other cuts", with 10.7 TWh for the same months, and the other 16 Indian rows show their output and no waste. The sum is a lower bound. From July 2026 on nobody has published the cuts at plants with temporary access by month, and the winter is known only in part. The energy group Prayas estimates 16 TWh for January to August 2026, where these rows have 10.9. The national row takes the volume of the same month a year ago until the new one is out, while solar capacity grows fast. See "India" in `docs/data-source-log.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 
-See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`.
+See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. Phase-2.6 round-1 outcomes (Japan promotion, North India/Vietnam STOP-conditions) are annotated in the round-1 dispatch brief at `docs/proposals/2026-04-26-phase-2-6-static-promotions-dispatch.md`. The fallback shapes had no source for their level. Those that were left on 25 December 2026 lost their figure then (see 16).
 
 ### 13. Alaska is below the inclusion threshold, not omitted for lack of curtailment
 
@@ -90,13 +115,22 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 ### 14. v1k global expansion is coverage-first and fallback-labelled
 
-See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column.
+See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. The figures of that expansion were yearly totals without a document behind them. Those that were left on 25 December 2026 were dropped then (see 16).
 
-### 15. Several ENTSO-E rates remain placeholders after the 2026-04-24 audit
+### 15. Twelve rows still have an assumed figure
 
-The ENTSO-E loader now has cited 2024 anchors for Germany, the Netherlands, Poland, and Greece, documented in `docs/methodology/entsoe-rates.md`. The same audit did not find public 2023/2024 curtailed-energy totals for Portugal, Finland, Romania, Italy's north/south/Sardinia bidding-zone split, Sweden, Hungary, Bulgaria, or Lithuania/Baltics. Spain has public REE and IEA integration evidence but no exact annual curtailed-energy value extracted from an open source in this pass. Those constants remain illustrative rate proxies, not measured curtailment series.
+Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 23 rows, Denmark's and Türkiye's among them, no figure was found: they show their output and no waste.
 
-ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining ENTSO-E estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
+No document has the rates or volumes of these rows. Since 25 December 2026 they are "Estimated" (T3). Until then they were "Measured" (T1a), because their output is read live:
+
+- **Sweden:** 1% of the wind in SE3, and 2% of the wind and 7% of the solar in SE4. SE1 and SE2 have no waste figure, although a study with the grid operator puts 88% of the wind that Sweden lost in 2025 there.
+- **Norway's hydro:** 1.5% to 8% of the output in NO1 to NO4. NO5 has no output data, and a volume of 0.11 TWh a year that is assumed too. It was T3 all along.
+- **Ontario:** 4% of the wind and 2% of the solar. A think tank has 1.3 TWh of wind a year for 2020 to 2023, more than twice what the 4% gives.
+- **Western Australia:** 8% of wind and solar.
+
+These are rough stand-ins, not measured series, and the ±40% of T3 does not cover how far off an assumed share can be. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
+
+ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 
@@ -110,8 +144,8 @@ ENTSO-E A77 is the unavailability document (planned and forced plant outages), n
 
 **2026-12-25: Zambia and Zimbabwe.** Their hydro anchors, 0.5 and 0.3 TWh a year, cited no spill figure. The Zambezi River Authority's daily table has no spill at Lake Kariba, so Zimbabwe's row is now zero. Zambia also has dams for which no figure was found, so its waste is unpublished.
 
-These African regions do not carry hourly upstream feeds — `buildStaticRegion` in `src/data/statics.json.ts` generates a typical solar / wind / flat profile scaled to the published annual anchor. Hydro-dominant grids (Cameroon, DR Congo, Gabon, Ghana, Madagascar, Malawi, Mozambique, Tanzania, Uganda, Zambia, Zimbabwe) use a flat 24/7 profile because no curated `HYDRO_SEASONAL_SHARES` array exists for these basins yet; they still land at T3-modelled because the choice of "flat-as-typical" is itself a modelling assumption. Nigeria is treated as `kind: "mixed"` with a flat profile, citing both Ember 2024 (load-shed component) and GGFR 2024-25 (Niger Delta flare component) — its 7.0 TWh anchor is the largest single contributor to the Africa batch and is a composite phenomenon, not a single-source measurement.
+**2026-12-25: 124 rows whose figure had no document behind it.** They lost it: 85 countries and grids (17.4 TWh a year; Ethiopia, British Columbia, European Russia and Saudi Arabia were the largest), ten US grid areas with wind and solar each, Peru's 15 rows, New Zealand's wind, solar and geothermal, and Malaysia. They stay on the globe and show their output where it is known. Of the two batches above, only the Dominican Republic and Zimbabwe still have a waste figure, each from a named count. `docs/data-source-log.md`, "Rows whose figure had no source", lists the reports that were read and the rows that were not looked up one by one. A published volume for any of them is welcome.
 
-Upgrade path for both batches: any of these 42 regions is eligible for promotion to Pattern-A (live loader) once the operator publishes hourly dispatch-down or generation data publicly. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
+Upgrade path for both batches: a region gets a waste figure again once its operator or regulator publishes a volume, and a live loader (Pattern-A) once hourly dispatch-down data are public. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
 
 Corrections welcome: simon@collins.nu.

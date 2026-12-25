@@ -4,19 +4,20 @@
  * The three live sub-tiers reflect rate-derivation provenance (B4 Option B,
  * locked 2026-04-25 in `docs/proposals/b4-option-b-decision.md`):
  *
- *   "live"                       — TSO publishes hourly + own-jurisdiction
- *                                  calibration rate (T1a, ±15%)
- *   "live-domestic-anchored"     — TSO publishes hourly + domestic stat-
- *                                  agency rate or modelled-share split
- *                                  (T1b, ±50% empirical post-B1 rerun)
- *   "live-neighbour-anchored"    — TSO publishes hourly + rate is
- *                                  extrapolated from a neighbouring zone
- *                                  (T1c, ±35.5% empirical)
+ *   "live"                       — the grid operator's own figures show the
+ *                                  loss, by the hour or the day (T1a, ±15%)
+ *   "live-domestic-anchored"     — live output or prices + a published domestic
+ *                                  volume or rate, or an operator's count that
+ *                                  is split by an estimate or covers more than
+ *                                  the loss (T1b, ±50% empirical post-B1 rerun)
+ *   "live-neighbour-anchored"    — live output + a rate extrapolated from a
+ *                                  neighbouring zone (T1c, ±35.5% empirical)
  *   "anchored"                   — published annual/monthly total from a
  *                                  TSO, regulator, or satellite programme
  *                                  (GGFR); no live feed (T2, ±20%)
  *   "estimated"                  — modelled profile scaled to a capacity-
- *                                  based or literature anchor (T3, ±40%)
+ *                                  based or literature anchor, or live output
+ *                                  × an assumed rate (T3, ±40%)
  *
  * Content type (wind, solar, hydro, etc.) is orthogonal — use `RegionKind`.
  */
@@ -157,18 +158,19 @@ export interface RegionData {
    * See `src/lib/uncertainty.ts` for derivation and
    * `docs/methodology/uncertainty.md` for the methodology writeup.
    *
-   *   T1a-live-tso                     live feed + own-jurisdiction
-   *                                    calibration rate, ±2σ from 5yr
-   *                                    backfill (fallback ±15%)
-   *   T1b-live-domestic-anchored       live feed + domestic stat-agency
-   *                                    rate or modelled-share split
+   *   T1a-live-tso                     the operator's own figures show the
+   *                                    loss, ±2σ from 5yr backfill
+   *                                    (fallback ±15%)
+   *   T1b-live-domestic-anchored       live feed + published domestic
+   *                                    volume or rate, or a count that is
+   *                                    split or wider than the loss
    *                                    (empirical ±50% post-B1 rerun)
    *   T1c-live-neighbour-anchored      live feed + neighbour-extrapolated
    *                                    rate (empirical ±35.5%)
    *   T2-annual-calibrated             static anchored to published annual
    *                                    (±20%)
-   *   T3-modelled                      static with typical-shape profile
-   *                                    (±40%)
+   *   T3-modelled                      typical-shape profile, or live
+   *                                    output × an assumed rate (±40%)
    *   T4-structural-gap                reserved; not emitted in RegionData
    *
    * The pre-2026-04-25 single label "T1-live-TSO" is retained as an alias
@@ -214,7 +216,8 @@ export interface RegionData {
    *                              `generation x rate`. `totalTWh /
    *                              generationTotalTWh` returns `rate` — the
    *                              input, not a finding. Never publish it as a
-   *                              share.
+   *                              share. Also for spill that is counted up to
+   *                              capacity less generation (New Zealand).
    *   "anchor-implied"           generation is measured but the curtailment
    *                              magnitude is a published annual anchor spread
    *                              across the window, not a measurement of it.
@@ -233,10 +236,10 @@ export interface RegionData {
    */
   annualGeneration?: AnnualGeneration;
   /**
-   * The year's waste in TWh, on an estimate whose waste falls in a part of the
-   * year: spill in a wet season, or cuts at negative prices. `totalTWh` is only
-   * what fell in the 30 days, so do not multiply it up to a year: see
-   * `scripts/lib/yearly-twh.ts`.
+   * The year's waste in TWh, on an estimate whose waste changes with the time of
+   * year: spill in a wet season, cuts at low prices, or a volume that is
+   * published by month or quarter. `totalTWh` is only what fell in the 30 days,
+   * so do not multiply it up to a year: see `scripts/lib/yearly-twh.ts`.
    */
   annualWasteTWh?: number;
   /**

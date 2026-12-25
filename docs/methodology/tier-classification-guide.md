@@ -2,7 +2,7 @@
 
 **File purpose:** Definitive reference for tier classification decisions.
 **Authoritative source:** `src/lib/uncertainty.ts::deriveTier` and `docs/methodology/uncertainty.md`
-**Last updated:** 2026-09-11 — T2/T3 conditions corrected against `deriveTier` (see the correction note under "Tier definitions"). Originally written 2026-04-28 on the research/phase1-data-audit branch.
+**Last updated:** 2026-12-25 — T1a is only for a loss that the operator's own figures show (see "T1a-live-tso"). 2026-09-11: T2/T3 conditions corrected against `deriveTier` (see the correction note under "Tier definitions"). Originally written 2026-04-28 on the research/phase1-data-audit branch.
 **Status:** Active working reference — update this file when tier classifications change.
 
 ---
@@ -81,18 +81,21 @@ These are the canonical definitions. Any classification decision must satisfy th
 
 ### T1a-live-tso
 
-**Condition:** `Region.tier === "live"` AND a calibration rate published by the **same jurisdiction's TSO or regulator**.
+**Condition:** `Region.tier === "live"`: **the grid operator's own figures show the lost energy**, by the hour or by the day, and the loader reads them live. The site calls these regions "Measured".
 
 **What this requires (ALL must be satisfied):**
-1. Hourly curtailment data is fetched live from the TSO/ISO/operator
-2. A curtailment rate is published by that same TSO/ISO/operator (or the regulator in the same jurisdiction)
-3. The rate is specific to that jurisdiction — not a neighbour rate, not a modelled share-split
+1. The TSO, ISO or grid operator publishes the lost energy itself: a curtailment, dispatch-down, constrained-off or spill series, or the available and the dispatched output of the same intervals, whose difference is the loss
+2. The series comes by the hour or by the day. A day's total may be spread over its hours with what the same operator publishes about them, as for Chile (the hours of the monthly file) and Cyprus (the start and end of each cut)
+3. It is the region's own, for its fuel or for a mix that the row names
 
 **What this does NOT accept:**
+- Live output × a rate, however well the rate is documented (→ T1b, or T3 if no document has it)
+- An operator's count that this site splits by an estimate, between fuels, areas or countries (→ T1b)
+- An operator's count of more than the loss, such as Colombia's spill, which has the water that the turbines could not have used in it (→ T1b)
+- A volume for a month, a quarter or a year, spread over the hours (→ T1b, T2 or T3)
 - A neighbour zone's published rate used as a proxy (→ T1c)
-- A rate sourced from a domestic statistical agency that is not the TSO (→ T1b)
-- A rate calculated from the data itself without a published anchor (Pattern-PF: generation × rate = curtailment — acceptable if the rate itself is published or independently derived from a named source)
-- An estimated rate invented without a published source
+
+**Changed on 2026-12-25.** Until then the condition was a live feed and a rate from the same jurisdiction's TSO or regulator, so live output × a rate stood next to measured cuts under one label. 25 rows left the tier. ERCOT's four, MISO's two, New York's three, New England's three and South Africa's two have a published rate and went to T1b. Norway's hydro in four zones, Ontario's wind and solar, Western Australia's, and Sweden's SE3 and SE4 have an assumed one and went to T3. `docs/methodology/live-data-paths.md` has the reasons.
 
 **Envelope:** ±15% of peakGW (2σ from 5-year backfill when available; ±15% fallback before backfill completes).
 
@@ -100,19 +103,21 @@ These are the canonical definitions. Any classification decision must satisfy th
 
 ### T1b-live-domestic-anchored
 
-**Condition:** `Region.tier === "live-domestic-anchored"` — live feed plus a rate sourced from a **domestic statistical agency** or a **modelled share-split of a national anchor**.
+**Condition:** `Region.tier === "live-domestic-anchored"` — a live feed, and a **domestic volume, count or rate** whose scope is not the feed's.
 
 **What this requires (ALL must be satisfied):**
-1. Hourly curtailment data is fetched live
-2. The rate comes from a domestic statistical agency (e.g., national statistics office, energy regulator, not the TSO itself) OR is a modelled share-split of a national anchor
-3. The rate scope and feed scope do not coincide (e.g., national anchor applied to a bidding zone, or a national aggregate applied to a sub-national region)
+1. The output, the prices or the count is fetched live
+2. A named document of the operator, its market monitor, the regulator, a statistical agency or an equal has the volume or the rate, OR the operator's own count is split by an estimate or covers more than the loss
+3. The two scopes do not coincide: a quarter's or a year's rate on hourly output, a national figure on one zone, both fuels' count on one of them, or all the water spilled where the loss is what the turbines could have used
 
 **What this does NOT accept:**
-- A rate published by the same TSO that publishes the feed (→ T1a)
+- A loss that the operator's own figures show for this region by the hour or by the day (→ T1a)
 - A neighbour zone's rate used as a proxy (→ T1c)
-- A rate calculated from the data itself without a named published source
+- A rate without a named published source (→ T3)
 
-**A split can also be in time.** Germany's cuts for the distribution grids (regulator, by the quarter) and France's cuts at negative prices (RTE, by the half-year) are published as one volume, and a rule spreads it over the hours. The volume has a source and the hours are a model, so these rows are T1b even where, as in France, the feed and the volume are from the same operator.
+**A split can also be in time.** Germany's cuts for the distribution grids (regulator, by the quarter), France's cuts at negative prices (RTE, by the half-year) and the Netherlands' at prices of zero or below (Energieopwek.nl, by the quarter; the government's solar monitor quotes its count for the year) are published as one volume, and a rule spreads it over the hours. The volume has a source and the hours are a model, so these rows are T1b even where, as in France, the feed and the volume are from the same operator.
+
+**A share from ACER counts as domestic.** ACER, the agency of the EU's energy regulators, publishes the share of each country's renewable output that was curtailed in a year, from what the national regulators and ENTSO-E report. Wind and solar in Finland, Romania, Croatia and Austria and the wind of Norway's zones are ENTSO-E's output × that share. The share is the country's, and the row is one fuel or one zone of it, which is item 3 above.
 
 **Envelope:** ±50% of peakGW.
 
@@ -128,11 +133,12 @@ These are the canonical definitions. Any classification decision must satisfy th
 3. The rate comes from a neighbouring zone with a published rate — and the rationale for the neighbour choice is documented
 
 **What this does NOT accept:**
-- A rate published by the candidate's own TSO (→ T1a)
-- A domestic statistical agency rate (→ T1b)
+- A rate published by the candidate's own TSO or regulator, or by a domestic statistical agency (→ T1b)
 - An invented neighbour rate without justification
 
 **Envelope:** ±35.5% of peakGW.
+
+**No region is in this tier since 2026-12-25.** Switzerland was the only one. It borrowed the Czech rate, which had no source either, and is now T2 on a published volume.
 
 ---
 
@@ -142,7 +148,7 @@ These are the canonical definitions. Any classification decision must satisfy th
 
 **What this requires (ALL must be satisfied):**
 1. An explicit, named, dated document that states an annual curtailment total for a specific region — **or** an externally published curtailment *rate* for that region, applied to a live generation feed
-2. The document is from one of: TSO annual report, Ember country report, IEA WEO, ACER decision, a regulator's or load-despatch centre's periodic curtailment register, a utility IRP or peer-reviewed/agency literature anchor, or equivalent authoritative source
+2. The document is from one of: TSO annual report, Ember country report, IEA WEO, ACER decision, a regulator's or load-despatch centre's periodic curtailment register, a utility IRP or peer-reviewed/agency literature anchor, or equivalent authoritative source. An association's or a firm's count of lost energy is accepted where no operator or agency publishes one, and the row then has a band of ±50%
 3. The annual figure (or rate) is a measured or independently estimated value — not a capacity-based calculation (installed capacity × capacity factor × curtailment rate)
 
 **What this does NOT accept:**
@@ -151,18 +157,19 @@ These are the canonical definitions. Any classification decision must satisfy th
 - An invented figure with no published source
 - A vague citation like "IRENA 2024" without a specific document URL or page reference
 
-**Three mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 22 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
+**Four mechanics sit in this tier — T2 does not mean "flat", and it does not mean "no live feed".** The 15 <!-- tier-counts:T2 --> `anchored` regions as of 2026-12-25 (`npm run tally:tiers`) split as:
 
-- **Annual-anchored flat base — 4 regions.** Russia Murmansk wind, India Maharashtra, India Gujarat, and India Rajasthan. These are the regions carrying `profileKind: "flat"` in `STATIC_PROFILE_KIND`: a published total with no intraday shape claimed (Maharashtra: measured MSLDC monthly totals; Gujarat: measured NLDC REMC daily MU; Rajasthan: RRVPNL PDF event energy over Jan–May 2026, not annualised). Austria APG left this list when generation moved onto unpublished ENTSO A75, and four Chinese provincial hydro regions (Hunan, Hubei, Guizhou, Chongqing) left it on 2026-12-25, because the bulletin that they cited does not have their volumes.
-- **EIA-930 second-tier US balancing authorities — 16 regions.** Southern Company, PacifiCorp West, PacifiCorp East, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power and Tucson Electric Power, wind and solar each, all built on `src/lib/eia-iso.ts`. Their hourly shape is a **live** EIA-930 per-fuel generation feed; only the magnitude is externally anchored. They carry no `STATIC_PROFILE_KIND` entry, because nothing about their shape is modelled.
-- **Germany's cuts at negative prices — 2 regions.** `germany-negative-prices-wind` and `germany-negative-prices-solar`. The volume is a study's estimate for January to October 2026. It is spread over the hours with a negative day-ahead price, by the output in them, and both of these are live. No operator or agency counts these cuts, which is why the rows are not T1b.
+- **Annual-anchored flat base — 3 regions.** India Maharashtra, India Gujarat, and India Rajasthan. They carry `profileKind: "flat"` in `STATIC_PROFILE_KIND`: a published total with no intraday shape claimed. They have Grid-India's daily count of the energy that plants on the state's grid were told to hold back, for the last 30 days. Austria APG left this list when generation moved onto unpublished ENTSO A75, and four Chinese provincial hydro regions (Hunan, Hubei, Guizhou, Chongqing) left it on 2026-12-25, because the bulletin that they cited does not have their volumes. Russia's Murmansk wind left it on the same day: its total was worked out from two limits in MW, which no document gives as energy.
+- **Live output × an external rate — 2 regions.** Portugal's wind and solar: ENTSO-E's output × 0.5%, from the monthly counts of the renewables association APREN.
+- **Plants that stop at low prices — 9 regions.** `germany-negative-prices-wind` and `-solar`, `spain-low-prices-wind` and `-solar`, `belgium-wind` and `-solar`, `finland-low-prices-wind`, `switzerland` and `hungary-solar`. The volume is a study's, an association's or a firm's count for a half-year or a year. It is spread over the hours with a day-ahead price below zero (Germany) or of zero or below (the others), and the prices are live. No count by an operator or an agency was found, which is why the rows are not T1b.
+- **New Zealand's hydro spill — 1 region.** `new-zealand-hydro`. A consultancy's weekly report has the water spilled on four rivers and the output of the stations on them. The energy comes from the MW per cumec in a university's paper. The volumes are current, but no operator publishes them, and the hours within a week are flat.
 
-What puts those sixteen in T2 rather than T1a is the provenance of the *rate*, not the shape: the rate is a literature/IRP anchor rather than a number the balancing authority itself published, which is `docs/methodology/live-data-paths.md` Path B failing Test 2 ("the rate has a TSO-published numerator"). Each region's `docs/validation/<id>.md` states this in its Known limitations section.
+**Sixteen US rows left this tier on 2026-12-25.** Wind and solar of Southern Company, PacifiCorp West, PacifiCorp East, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power and Tucson Electric Power were a live EIA-930 generation feed times a rate that this page called a "literature/IRP anchor". No document with those rates was found, so requirement 1 was never met. The rows show their output now, and their waste is `unpublished` (T3). A live feed times a rate stays a valid T2 mechanic, but only if the document that has the rate is named, with its page.
 
 **Critical distinction — T2 vs T3:**
 Both tiers pair an annual anchor with an hourly series, and neither is decided by `profileKind` — the `tier:` field in `src/lib/regions.ts` decides, and everything below is the review-time test for setting it. T2 requires that the magnitude come from a published curtailment total or rate **and** that the hourly series be either genuinely shapeless (a flat base, where flatness is the claim) or genuinely measured (a live generation feed). If the magnitude is a capacity-based back-calculation, or the hourly series is a typical-shape archetype standing in for data that does not exist, the region is T3.
 
-**Envelope:** ±20% of peakGW. Germany's two rows for cuts at negative prices have ±50%: the study's volume is a year's, and a month of these rows can be further off (`envelopeFraction` in `src/lib/uncertainty.ts`).
+**Envelope:** ±20% of peakGW. The nine rows for plants that stop at low prices and Portugal's two have ±50%: their volume is a half-year's or a year's, and a month can be further off (`envelopeFraction` in `src/lib/uncertainty.ts`).
 
 ---
 
@@ -171,11 +178,11 @@ Both tiers pair an annual anchor with an hourly series, and neither is decided b
 **Condition:** `Region.tier === "estimated"`.
 
 **What this requires (ALL must be satisfied):**
-1. An annual anchor exists (from any source, including IRENA capacity-based estimates)
-2. A typical diurnal/seasonal/fuel-mix profile is applied to represent the hourly shape, and is recorded for that region in `scripts/lib/tier-resolution.ts::STATIC_PROFILE_KIND` — `profileKind ∈ { "solar", "wind", "mixed", "hydro-seasonal", "overnight" }`. (There is no `"hydro"` member; seasonal hydro spill uses `"hydro-seasonal"`. An `estimated` region with no `STATIC_PROFILE_KIND` entry is reported as `unresolved` by `scripts/lib/tier-resolution.ts` rather than silently defaulted.)
+1. An annual anchor exists (from any source, including IRENA capacity-based estimates), or a rate is assumed for a live output feed because no document has one
+2. A typical diurnal/seasonal/fuel-mix profile is applied to represent the hourly shape, and is recorded for that region in `scripts/lib/tier-resolution.ts::STATIC_PROFILE_KIND` — `profileKind ∈ { "solar", "wind", "mixed", "hydro-seasonal", "overnight" }`. (There is no `"hydro"` member; seasonal hydro spill uses `"hydro-seasonal"`. An `estimated` region with no `STATIC_PROFILE_KIND` entry is reported as `unresolved` by `scripts/lib/tier-resolution.ts` rather than silently defaulted.) A row of live output × an assumed rate has the output's own hours, and `STATIC_PROFILE_KIND` names its fuel
 
 **What this does NOT accept:**
-- A live hourly feed — that is T1a/T1b/T1c when the rate is TSO-published, and T2 when the feed is live but the rate is an external anchor (see the T2 section)
+- A live feed of the loss itself (→ T1a), or live output × a rate that a named document has (→ T1b, T1c or T2)
 - A flat profile — but as a prompt to re-check the `tier:` field, not as an automatic disqualifier. Flatness means no shape is being modelled, which is the T2 mechanic, and all 7 `"flat"` entries in `STATIC_PROFILE_KIND` today belong to `anchored` (T2) regions. This is a review-time heuristic rather than a derivation rule: `deriveTier` ignores `profileKind`, so an `estimated` region given a `"flat"` shape would still resolve to T3, and the correction is to its `tier:` field, not to its shape.
 
 **Envelope:** ±40% of peakGW.
@@ -292,7 +299,7 @@ A candidate can only be placed in a tier if ALL minimum thresholds are met:
 
 | Tier | Source authority | Data specificity | Machine-readability | Temporal coverage | Rate provenance |
 |---|---|---|---|---|---|
-| **T1a** | ≥4 | ≥4 | ≥3 | ≥4 | ≥4 (own-jurisdiction) |
+| **T1a** | ≥4 | ≥4 (the loss itself, by the hour or the day) | ≥3 | ≥4 | n/a (no rate) |
 | **T1b** | ≥3 | ≥3 | ≥3 | ≥4 | ≥3 (domestic stat agency or share-split) |
 | **T1c** | ≥3 | ≥3 | ≥3 | ≥4 | ≥3 (neighbour with rationale) |
 | **T2** | ≥3 | ≥3 | ≥1 | ≥2 | ≥3 (published annual total) |
@@ -355,8 +362,8 @@ What is the single most important difference between this candidate's tier and t
 
 Before assigning any tier, explicitly check and document:
 
-- [ ] **For T1a:** Is the rate published by the same TSO/ISO that publishes the feed, or a regulator in the same jurisdiction?
-- [ ] **For T1a:** Is the rate specific to this region, or is it a neighbour rate?
+- [ ] **For T1a:** Do the operator's own figures show the loss, by the hour or the day? If a rate makes it, the row is T1b at best.
+- [ ] **For T1b:** Which named document has the rate or the volume, and is it of the same country or a neighbour's?
 - [ ] **For T1a/T1b/T1c:** Is the hourly data live, or is it a static fallback?
 - [ ] **For T2:** Is the annual figure from a named document with a URL and year? Or is it an IRENA capacity-based calculation?
 - [ ] **For T2:** Does the document explicitly state curtailment, or does it require a calculation to derive it?
@@ -373,7 +380,7 @@ Before assigning any tier, explicitly check and document:
 
 [See `docs/research/phase1-data-audit-2026-04-28.csv` for structured data and `docs/research/2026-04-28-phase1-data-audit.md` for narrative findings.]
 
-The audit was conducted against this guide. Each candidate country was assessed on all five dimensions, with explicit demotion checks and differentiators documented. Results summarised below by tier recommendation.
+The audit was conducted against this guide as it stood in April 2026 and is not kept up. Since 2026-12-25 a published rate leads to T1b, not T1a. Each candidate country was assessed on all five dimensions, with explicit demotion checks and differentiators documented. Results summarised below by tier recommendation.
 
 ### Candidates recommended for T1a investigation
 
@@ -422,7 +429,7 @@ The audit was conducted against this guide. Each candidate country was assessed 
 
 ## Key lessons from Phase 1 audit
 
-1. **Source authority is not the same as data specificity.** A TSO may publish data without publishing a curtailment rate. T1a requires both — the feed and the rate from the same jurisdiction.
+1. **Source authority is not the same as data specificity.** A TSO may publish data without publishing a curtailment rate. T1a needs the loss itself in the feed, and T1b both: the feed, and a published volume or rate.
 
 2. **IRENA estimates are not T2-qualifying.** IRENA publishes installed capacity and generation. Curtailment is derived, not measured. A derived figure requires assumptions. T2 requires a published total or a published rate — Ember's annual country review, a TSO's annual report, a load-despatch centre's curtailment register, a utility IRP. (GGFR satellite data was the third example here until flare gas left the dataset in [#242](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/242), 2026-06-18; it anchors nothing now.)
 

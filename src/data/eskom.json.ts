@@ -7,7 +7,6 @@ import {
   totalTWh30d,
 } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { applyUncertainty } from "../lib/uncertainty.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
@@ -281,7 +280,7 @@ function buildRegion(
   fuel: "solar" | "wind",
   lastUpdated: string,
 ): RegionData {
-  const base: RegionData = {
+  return {
     regionId,
     profile: timeOfDayAverageGW(points),
     latestProfile: latestCompleteUtcDayProfileGW(points),
@@ -294,7 +293,6 @@ function buildRegion(
       "the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036: 2,580 GWh of wind and solar together)",
     fuelShare: { [fuel]: 1 },
   };
-  return applyUncertainty(base, { regionTier: "live" });
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
@@ -328,6 +326,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   // Not "south-africa": the live site's copy of that name has the old rate, and a failed fetch would bring it back.
   withFallback<Record<string, RegionData>>("eskom", run, {
+    regionTier: "live-domestic-anchored",
     tagLive: (r) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };

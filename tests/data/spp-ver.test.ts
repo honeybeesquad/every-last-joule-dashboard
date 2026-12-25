@@ -6,7 +6,6 @@ import {
   parseSppVerCurtailments,
   buildSppMeasuredRegions,
   sppVerCurtailmentsUrl,
-  attachEiaGeneration,
 } from "../../src/data/spp.json";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -141,22 +140,5 @@ describe("SPP VER curtailments", () => {
 
   it("throws on an empty set of days", () => {
     expect(() => buildSppMeasuredRegions([])).toThrow(/no days/);
-  });
-
-  it("attaches EIA-930 generation as an independent basis, and leaves it off when EIA failed", () => {
-    const base = { profile: Array(24).fill(0), latestProfile: null, totalTWh: 0.9, peakGW: 1, lastUpdated: "x", lastSuccessAt: "x", sourceNote: "m" };
-    const measured = { wind: { ...base, regionId: "spp-wind" }, solar: { ...base, regionId: "spp-solar" } };
-    const gen = Array(24).fill(12);
-    const eia = {
-      wind: { ...base, regionId: "spp-wind", totalTWh: 0.36, generationProfile: gen, generationTotalTWh: 9.2, generationBasis: "derived-from-generation" as const },
-      solar: { ...base, regionId: "spp-solar", totalTWh: 0.01 },
-    };
-    const r = attachEiaGeneration(measured, eia);
-    expect(r.wind.totalTWh).toBe(0.9);
-    expect(r.wind.generationTotalTWh).toBe(9.2);
-    expect(r.wind.generationBasis).toBe("measured-independent");
-    expect(r.solar.generationProfile).toBeUndefined();
-    expect(r.solar.generationBasis).toBeUndefined();
-    expect(attachEiaGeneration(measured, null)).toEqual(measured);
   });
 });

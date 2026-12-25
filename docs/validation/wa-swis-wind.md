@@ -1,21 +1,21 @@
 # Validation — Western Australia Wind (SWIS) (`wa-swis-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `wa-swis-wind`
 - **Country:** AUS
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** wind
-- **Source:** AEMO WEM Facility SCADA (wind DUIDs)
+- **Source:** AEMO WEM Facility SCADA, wind output × 8%. The share is assumed, not published.
 - **Source URL:** [https://data.wa.aemo.com.au/](https://data.wa.aemo.com.au/)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** nowhere: the rate is assumed
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -33,11 +33,12 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_No backfill and no wind-only TSO curtailment anchor. Region relies on recent Facility SCADA wind generation and the SWIS aggregate 8% curtailment-rate calibration._
+No backfill is archived, and no published volume of lost wind was found to compare with.
 
 ## Known limitations
 
-AEMO WEM Facility SCADA is a generation feed. The loader applies an 8% calibrated curtailment rate from the WA-SWIS annual anchor, so the hourly shape is live TSO-published but the curtailed magnitude is still rate-calibrated.
+- The rate is assumed. It was credited to a figure of AEMO's for 2024, about 0.4 TWh lost, and no document with that figure was found in December 2026.
+- The hours follow the output. Cuts come at low demand and at limits of the grid, and not in step with it.
 
 ## Links
 

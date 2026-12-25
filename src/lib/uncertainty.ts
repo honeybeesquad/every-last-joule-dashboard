@@ -11,14 +11,15 @@
  * Tier definitions (also surfaced in `docs/methodology/uncertainty.md` and
  * `docs/proposals/b4-option-b-decision.md`):
  *
- *   T1a-live-tso                 live feed + own-jurisdiction calibration
- *                                rate from the same TSO/regulator
+ *   T1a-live-tso                 the grid operator's own figures show the
+ *                                loss, by the hour or the day
  *                                — bounds: 2σ from backfill 5yr observed
  *                                  variance (fallback ±15 % of peakGW when
  *                                  no backfill yet)
- *   T1b-live-domestic-anchored   live feed + calibration rate sourced from
- *                                a domestic statistical agency or modelled
- *                                share-split of a national anchor
+ *   T1b-live-domestic-anchored   live output or prices + a volume or rate
+ *                                published for a longer period or a larger
+ *                                area, or an operator's count that is split
+ *                                by an estimate or covers more than the loss
  *                                — bounds: ±50 % of peakGW (empirical from
  *                                  post-B1 rerun 2026-04-26; covers
  *                                  scope-mismatch cases like
@@ -28,7 +29,8 @@
  *                                neighbouring zone (no domestic rate
  *                                published)
  *                                — bounds: ±35.5 % of peakGW (empirical
- *                                  Switzerland residual against Czech rate)
+ *                                  Switzerland residual against Czech rate).
+ *                                  No region since 2026-12-25
  *   T1-live-TSO                  legacy alias retained on pre-2026-04-25
  *                                snapshots; equivalent to T1a-live-tso for
  *                                envelope sizing
@@ -36,7 +38,8 @@
  *                                (e.g. Ember / IRENA / EIA-930), no shape
  *                                modelling — bounds: ±20 % of peakGW
  *   T3-modelled                  static with typical-shape profile (solar /
- *                                hydro-seasonal) scaled to an annual anchor
+ *                                hydro-seasonal) scaled to an annual anchor,
+ *                                or live output × an assumed rate
  *                                — bounds: ±40 % of peakGW
  *   T4-structural-gap            no hourly claim made (not used in emitted
  *                                data; reserved for regions listed only in
@@ -75,14 +78,24 @@ export const TIER_DEFAULT_FRACTION: Record<ConfidenceTier, number> = {
 };
 
 /**
- * Rows that can be further off than their tier allows for. The volume of a year
- * is published, and the row spreads it over the hours with a negative price at
- * one rate. Set against a study's rates by price, a month of these rows came out
- * at 0.7 to 1.6 times its size (docs/data-source-log.md).
+ * Rows that can be further off than their tier allows for. What is published is the
+ * loss of a year or a half-year. Most of these rows spread it over the hours with a
+ * low price at one rate. Set against a study's rates by price, a month of the German
+ * ones came out at 0.7 to 1.6 times its size. Portugal's have the average of a year,
+ * though nearly all of the loss is from April to September (docs/data-source-log.md).
  */
 const REGION_FRACTION: Readonly<Record<string, number>> = {
-  "germany-negative-prices-wind": 0.5,
+  "belgium-solar": 0.5,
+  "belgium-wind": 0.5,
+  "finland-low-prices-wind": 0.5,
   "germany-negative-prices-solar": 0.5,
+  "germany-negative-prices-wind": 0.5,
+  "hungary-solar": 0.5,
+  "portugal-solar": 0.5,
+  "portugal-wind": 0.5,
+  "spain-low-prices-solar": 0.5,
+  "spain-low-prices-wind": 0.5,
+  switzerland: 0.5,
 };
 
 /** A region's fractional ± envelope: its own if it has one, or else its tier's. */
@@ -241,10 +254,10 @@ export function applyUncertainty(
  */
 export const TIER_LABEL: Record<ConfidenceTier, string> = {
   "T1-live-TSO":                 "Live TSO feed (legacy label; ±2σ from 5-yr backfill)",
-  "T1a-live-tso":                "Live TSO feed, own-jurisdiction rate (±2σ from 5-yr backfill, fallback ±15%)",
-  "T1b-live-domestic-anchored":  "Live feed, domestic stat-agency rate (±50% empirical)",
+  "T1a-live-tso":                "Loss published by the grid operator (±2σ from 5-yr backfill, fallback ±15%)",
+  "T1b-live-domestic-anchored":  "Live feed, domestic volume or rate (±50% empirical)",
   "T1c-live-neighbour-anchored": "Live feed, neighbour-extrapolated rate (±35.5% empirical)",
   "T2-annual-calibrated":        "Published annual anchor (±20%)",
-  "T3-modelled":                 "Modelled profile, scaled to annual (±40%)",
+  "T3-modelled":                 "Modelled profile or assumed rate (±40%)",
   "T4-structural-gap":           "Structural gap — no hourly claim",
 };
