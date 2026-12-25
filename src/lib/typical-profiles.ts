@@ -50,8 +50,10 @@ export type MonthlyShares = readonly [
 ];
 
 export const HYDRO_SEASONAL_SHARES = {
-  // Yangtze basin monsoon, NH summer peak Jun-Sep (Sichuan)
-  sichuan:  [0.01, 0.01, 0.02, 0.04, 0.08, 0.15, 0.22, 0.22, 0.15, 0.07, 0.02, 0.01],
+  // Sichuan. NEA's spill volumes put 18% of the year in the first half, 63% in the third
+  // quarter and 19% in the fourth in 2020, and about 10, 76 and 14% in 2021. These shares
+  // give 14, 69 and 17%. The split inside each period is assumed (wet season June to October).
+  sichuan:  [0.005, 0.005, 0.005, 0.01, 0.025, 0.09, 0.23, 0.23, 0.23, 0.14, 0.025, 0.005],
   // Glacial melt + snowmelt NH summer peak May-Aug (Iceland, narrower window)
   iceland:  [0.02, 0.02, 0.03, 0.05, 0.15, 0.20, 0.20, 0.15, 0.10, 0.05, 0.02, 0.01],
   // Blue Nile / Kiremt monsoon NH summer peak Jul-Aug (Ethiopia / GERD)

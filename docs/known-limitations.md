@@ -50,7 +50,7 @@ China's provincial regions are part of the `T3-modelled` tier (see `docs/methodo
 - **The rates are a floor.** They count only limits caused by the power system.
 - **The season is last year's.** The 30 days get the curtailment of their calendar months in the latest twelve months of data, not this month's weather or demand.
 - **One daily shape.** Provinces with wind and solar rows get a typical day for each. No hourly dispatch-down figure is public.
-- **Hydro is weaker still.** The Sichuan row (30 TWh a year) is an upper bound, not a central estimate. Eight provinces have a spill estimate from the yearly rate of a river, 2.4 TWh together, and the other 15 have their output only.
+- **Hydro is weaker still.** The Sichuan row (10 TWh a year, likely 7 to 13) scales the energy regulator's spill volume for 2020 by its later river rates. Eight other provinces have a spill estimate from the yearly rate of a river, 2.4 TWh together, and the other 15 have their output only.
 
 ### 11. Flare regions were flat because flare is flat — historical, the bucket is now empty
 

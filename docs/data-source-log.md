@@ -35,7 +35,9 @@ Per-source notes on status, API quirks, and access. One section per feed.
 
 **Method:** for wind and PV, `curtailed TWh = generation TWh * (1 / utilisation_rate - 1)`. Hydro is mapped from NEA major-river utilisation to the closest provincial hydro-spill mechanism and given wider uncertainty.
 
-**Regions calibrated:** Inner Mongolia 12.6 TWh, Gansu 6.1 TWh, Qinghai 4.1 TWh, Ningxia 2.0 TWh, Xinjiang 8.2 TWh, Yunnan 1.8 TWh, Tibet/Xizang 0.6 TWh. Sichuan remains 30.0 TWh because public 2024 evidence supports a wide 20-36 TWh monsoon-spill range rather than a tighter replacement.
+**Regions calibrated:** Inner Mongolia 12.6 TWh, Gansu 6.1 TWh, Qinghai 4.1 TWh, Ningxia 2.0 TWh, Xinjiang 8.2 TWh, Yunnan 1.8 TWh, Tibet/Xizang 0.6 TWh. Sichuan stayed at 30.0 TWh until 2026-12-24 and is now 10 (next paragraph).
+
+**Sichuan hydro (since 2026-12-24).** NEA's quarterly press conferences gave the energy spilled on Sichuan's main rivers until [September 2021](https://hbj.nea.gov.cn/dtyw/gjnyjdt/202309/t20230917_107029.html); the last full year is [2020, 20.2 TWh](https://www.nea.gov.cn/2021-01/30/c_139708580.htm). Since then only the yearly bulletin has anything: table 5, the utilisation of eight rivers. The bulletin for a year comes out late in the next one (2024's in November 2025), and 2025's was not found on 2026-12-24. To renew the row, put the new Dadu and Yalong rates into the calculation in `docs/methodology/china-provinces.md`, "Sichuan".
 
 **Implementation note:** the per-province fallback loaders for Inner Mongolia, Gansu, Qinghai, Ningxia, Yunnan, and Tibet are intentionally untouched; the task forbids editing those loader files. Their annual anchors are overridden in `src/lib/typical-profiles.ts` via `CHINA_PROVINCE_CALIBRATIONS`, with source notes appended at build time. Xinjiang lives in `src/data/statics.json.ts` and is updated there directly.
 
