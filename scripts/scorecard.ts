@@ -236,7 +236,7 @@ export function computeScorecard(): ScorecardData {
     const cls = tierToClass(region.tier);
     twhByClass[cls] += rd.totalTWh;
     twhByClass.total += rd.totalTWh;
-    twhPerYear += yearlyTWh(region, rd.totalTWh);
+    twhPerYear += yearlyTWh(region, rd);
   }
 
   // ── Snapshot coverage ────────────────────────────────────────────────────

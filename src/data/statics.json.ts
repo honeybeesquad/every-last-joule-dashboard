@@ -297,6 +297,7 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
 export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new Date()): RegionData {
   let profile: number[];
   let scaledTotalTWh = spec.annualTWh * (30 / 365);
+  let annualWasteTWh: number | undefined;
   let sourceNote = spec.source;
 
   if (spec.kind === "solar" && spec.localSolarPeakUTC != null) {
@@ -314,6 +315,7 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
     profile = hydroSeasonalProfile(spec.annualTWh, shares, now);
     const factor = seasonalScaleFactor(shares, now);
     scaledTotalTWh = spec.annualTWh * (30 / 365) * factor;
+    annualWasteTWh = spec.annualTWh;
     sourceNote = `${spec.source} — current 30-day seasonal factor ${factor.toFixed(2)}×`;
   } else {
     // "flat", "hydro" and "mixed" all emit a flat 24/7 profile here. The tier
@@ -327,6 +329,7 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
     profile,
     latestProfile: null,
     totalTWh: scaledTotalTWh,
+    ...(annualWasteTWh !== undefined && { annualWasteTWh }),
     peakGW: Math.max(...profile),
     lastUpdated: spec.reportDate,
     lastSuccessAt: coerceLastSuccessAt(spec.reportDate),

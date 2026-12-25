@@ -233,6 +233,12 @@ export interface RegionData {
    */
   annualGeneration?: AnnualGeneration;
   /**
+   * The year's waste in TWh, on an estimate whose 30 days follow a wet season.
+   * `totalTWh` is only the season's part of it, so do not multiply it up to a
+   * year: see `scripts/lib/yearly-twh.ts`.
+   */
+  annualWasteTWh?: number;
+  /**
    * Whether `profile` is TSO-published waste. See `WasteStatus`.
    * TSO-collected grids with unpublished waste keep `profile` as zeros and
    * must emit `generationProfile` — never copy generation into `profile`.

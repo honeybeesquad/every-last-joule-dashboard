@@ -187,7 +187,7 @@ Twenty-four provinces have a hydro row. `sichuan` is an estimate of its spill al
   | Ningxia | upper Yellow River | 98.44% | 1.7 | 0.03 | no row |
   | Together | | | 674.9 | 2.38 | |
 
-- **Season.** The spill is spread like Sichuan's (`HYDRO_SEASONAL_SHARES.sichuan`), because the regulator gave volumes by quarter only for all main rivers together, and most of them are Sichuan's. The eight rows add up to about 0.5 TWh per 30 days in July and August, and to hardly anything in winter.
+- **Season.** The spill is spread like Sichuan's (`HYDRO_SEASONAL_SHARES.sichuan`), because the regulator gave volumes by quarter only for all main rivers together, and most of them are Sichuan's. The eight rows add up to about 0.5 TWh per 30 days in July and August, and to hardly anything in winter. A record has the year's spill in `annualWasteTWh`; never multiply its 30 days up.
 - **Checks on 2020,** the last year with volumes. With that year's rates and output the method reads a little high:
   - Qinghai: 4.2 TWh. The NEA has [about 4.0](https://www.nea.gov.cn/2021-01/30/c_139708580.htm).
   - The other seven: 6.5 TWh. The same page leaves 5.9 for every province but Sichuan and Qinghai (30.1 for the country, 20.2 of it in Sichuan).

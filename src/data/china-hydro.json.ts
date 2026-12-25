@@ -137,6 +137,7 @@ export function buildChinaHydro(emberCsv: string, riversCsv: string, now: Date):
     return withEstimatedWaste(
       {
         ...base,
+        annualWasteTWh: spillTWh,
         sourceNote:
           `${outputNote} Spill estimated from the NEA's river utilisation (${table}): ${spillTWh.toFixed(2)} TWh a year, ` +
           "spread over the wet season.",

@@ -99,7 +99,7 @@ function classifySourceType({ record, meta, hasSnapshot }) {
 function annualBasis({ record, meta, confidenceTier, sourceType, hint }) {
   if (!record) return { annual: null, basis: "no emitted snapshot row", low: null, high: null };
   const total30d = Number(record.totalTWh) || 0;
-  const annualized30d = yearlyTWh({ id: record.regionId, kind: meta?.kind }, total30d);
+  const annualized30d = yearlyTWh({ id: record.regionId, kind: meta?.kind }, { ...record, totalTWh: total30d });
   const fraction = FRACTION[confidenceTier] ?? null;
   const low = fraction == null ? null : Math.max(0, annualized30d * (1 - fraction));
   const high = fraction == null ? null : annualized30d * (1 + fraction);

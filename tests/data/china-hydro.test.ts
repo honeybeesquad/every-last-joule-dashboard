@@ -53,6 +53,8 @@ describe("China's hydro by province", () => {
     const august = buildChinaHydro(ember(), RIVERS, new Date("2026-08-31T00:00:00Z"));
     expect(august["qinghai-hydro"].totalTWh).toBeGreaterThan(10 * data["qinghai-hydro"].totalTWh);
     expect(august["qinghai-hydro"].generationTotalTWh).toBe(data["qinghai-hydro"].generationTotalTWh);
+    // The year is the same in both, and the record says so.
+    for (const built of [data, august]) expect(built["qinghai-hydro"].annualWasteTWh).toBeCloseTo(spilled, 10);
   });
 
   it("takes the mean of Yunnan's two rivers", () => {
@@ -71,6 +73,7 @@ describe("China's hydro by province", () => {
       expect(record.wasteStatus, province).toBe("unpublished");
       expect(record.totalTWh, province).toBe(0);
       expect(record.generationBasis, province).toBeUndefined();
+      expect(record.annualWasteTWh, province).toBeUndefined();
     }
     const withRiver = PROVINCES.filter((province) => PROVINCE_RIVERS[province].length > 0);
     for (const province of withRiver) {

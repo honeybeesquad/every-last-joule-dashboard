@@ -101,7 +101,7 @@ function main() {
       if (!rec.confidenceTier) continue;
       const meta = regions.get(rec.regionId);
       const total30d = Number(rec.totalTWh) || 0;
-      const annualized30d = yearlyTWh({ id: rec.regionId, kind: meta?.kind }, total30d);
+      const annualized30d = yearlyTWh({ id: rec.regionId, kind: meta?.kind }, { ...rec, totalTWh: total30d });
       const fraction = FRACTION[rec.confidenceTier] ?? null;
       const annualLow = fraction == null ? null : Math.max(0, annualized30d * (1 - fraction));
       const annualHigh = fraction == null ? null : annualized30d * (1 + fraction);

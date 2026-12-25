@@ -47,6 +47,7 @@ interface PerRegion {
   generationTotalTWh?: unknown;
   generationBasis?: unknown;
   annualGeneration?: unknown;
+  annualWasteTWh?: unknown;
 }
 
 // Required matches dataset/schema/region-snapshot.schema.json which in
@@ -186,6 +187,16 @@ function validate(obj: unknown, ctx: string): string[] {
     }
     if (r.wasteStatus !== "unpublished" || r.generationTotalTWh !== 0) {
       errs.push("annualGeneration on a record that has a waste figure or an output series");
+    }
+  }
+
+  // annualWasteTWh is optional. It is the year of an estimate, so it needs one.
+  if ("annualWasteTWh" in r && r.annualWasteTWh !== undefined) {
+    if (!isNonNegNumber(r.annualWasteTWh) || r.annualWasteTWh === 0) {
+      errs.push(`annualWasteTWh = ${JSON.stringify(r.annualWasteTWh)} is not a number above 0`);
+    }
+    if (r.confidenceTier !== "T3-modelled" || r.wasteStatus !== undefined) {
+      errs.push("annualWasteTWh on a record that is not an estimate of waste");
     }
   }
 
