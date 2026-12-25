@@ -127,7 +127,7 @@ export const DATA_LOADERS = [
   { key: "vietnam",             file: FileAttachment("../data/vietnam.json"),              label: "Vietnam" },
   { key: "thailand",            file: FileAttachment("../data/thailand.json"),             label: "Thailand" },
   { key: "indiaRajasthan",      file: FileAttachment("../data/india-rajasthan.json"),      label: "India Rajasthan" },
-  { key: "cyprus",              file: FileAttachment("../data/cyprus-curtailment.json"),   label: "Cyprus" },
+  { key: "cyprusCurtailment",   file: FileAttachment("../data/cyprus-curtailment.json"),   label: "Cyprus" },
   { key: "ethiopia",            file: FileAttachment("../data/ethiopia.json"),             label: "Ethiopia" },
   { key: "kazakhstan",          file: FileAttachment("../data/kazakhstan.json"),           label: "Kazakhstan" },
   { key: "honduras",            file: FileAttachment("../data/honduras.json"),             label: "Honduras" },

@@ -441,7 +441,7 @@ const regionData = {
   vietnam: feeds.vietnam,
   thailand: feeds.thailand,
   "india-rajasthan": feeds.indiaRajasthan,
-  cyprus: feeds.cyprus,
+  cyprus: feeds.cyprusCurtailment,
   ethiopia: feeds.ethiopia,
   kazakhstan: feeds.kazakhstan,
   honduras: feeds.honduras,
