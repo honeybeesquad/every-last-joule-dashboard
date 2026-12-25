@@ -51,6 +51,15 @@ describe("Germany's distribution grids", () => {
     expect(wind.sourceNote).toContain("1.8% in quarter 4 of 2025");
   });
 
+  it("carry the output they are worked out from, which is no measure of the share lost", () => {
+    const { "germany-distribution-solar": solar } =
+      buildDistributionRegions(steadyOutput("2026-11-25T00:00:00Z", "2026-12-25T00:00:00Z"), NOW);
+    expect(solar.generationBasis).toBe("derived-from-generation");
+    expect(solar.generationTotalTWh).toBeCloseTo((180 * 5_000) / 1e6, 9);
+    expect(solar.generationProfile?.[11]).toBeCloseTo(5, 9);
+    expect(solar.generationProfile?.[3]).toBe(0);
+  });
+
   it("change the rate where a new quarter starts", () => {
     const [first, , , fourth] = QUARTERS.map(lossRates);
     const { "germany-distribution-solar": solar } = buildDistributionRegions(

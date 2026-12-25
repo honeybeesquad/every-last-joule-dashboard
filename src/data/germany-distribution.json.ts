@@ -15,7 +15,7 @@
  */
 
 import { pathToFileURL } from "node:url";
-import { thirtyDayWindow } from "../lib/profile.js";
+import { thirtyDayWindow, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import { fetchSmardHourly, SMARD_SERIES } from "../lib/smard.js";
 import type { RegionData } from "../lib/types.js";
@@ -82,19 +82,26 @@ export function buildDistributionRegions(
 ): Record<string, RegionData> {
   return Object.fromEntries(FUELS.map((fuel) => {
     const id = `germany-distribution-${fuel}`;
-    const points = thirtyDayWindow(
+    const generation = thirtyDayWindow(
       [...output[fuel]]
         .sort(([a], [b]) => a - b)
-        .map(([ms, mwh]) => ({ utcTimestamp: new Date(ms).toISOString(), mw: mwh * lossRates(quarterOf(ms))[fuel] })),
+        .map(([ms, mwh]) => ({ utcTimestamp: new Date(ms).toISOString(), mw: mwh })),
       `SMARD, ${fuel} in Germany`,
     );
-    const quarters = [...new Set(points.map((p) => quarterOf(Date.parse(p.utcTimestamp))))];
+    const quarterAt = (point: { utcTimestamp: string }) => quarterOf(Date.parse(point.utcTimestamp));
+    const cuts = generation.map((point) => ({ ...point, mw: point.mw * lossRates(quarterAt(point))[fuel] }));
+    const quarters = [...new Set(generation.map(quarterAt))];
     const rates = quarters.map((q) => `${percent(lossRates(q)[fuel])} in quarter ${QUARTERS.indexOf(q) + 1} of ${q.year}`);
     const note =
       `Germany's ${fuel === "wind" ? "onshore wind" : "solar"} output (SMARD) times the share of it that was turned down ` +
       `for limits in the distribution grids in the same quarter of the latest year with figures: ${rates.join(", ")} ` +
       "(Bundesnetzagentur). An estimate: the energy of these cuts is only published by the quarter.";
-    return [id, regionFromSeries(id, points, note, { now, staleAfterDays: STALE_AFTER_DAYS })];
+    return [id, {
+      ...regionFromSeries(id, cuts, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
+      generationProfile: timeOfDayAverageGW(generation),
+      generationTotalTWh: totalTWh30d(generation),
+      generationBasis: "derived-from-generation" as const,
+    }];
   }));
 }
 
