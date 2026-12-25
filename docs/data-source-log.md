@@ -536,19 +536,19 @@ This remains a direct curtailment feed, not a calibrated proxy. See `docs/method
 
 ## ENTSO-E regional expansion (used)
 
-What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENTSO-E has (2026-12-25):
+What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENTSO-E has (2026-12-26):
 
 | Zones | Share | Where it is from |
 |---|---|---|
 | Finland, Croatia, Romania, Austria | 0.01% to 0.87% | ACER's figure for 2024: see "Europe — ACER's yearly shares of curtailed output" below |
 | Portugal | 0.5% | APREN's bulletins: see "Portugal" there |
 | Italy, 14 rows | 0.26% to 6.3% | The regulator's volumes for 2025: see "Italy's wind and solar" below |
-| Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source, so T3 |
-| Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia | none | No published figure: output only |
-| Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; Sweden's SE1 and SE2 | none | Output only |
+| Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia; solar in Sweden's SE4 | none | No published figure: output only |
+| Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; solar in Sweden's SE1 and SE2 | none | Output only |
 
 Not here any more: Denmark and France since v1b, Germany, Spain and Poland, which publish what is cut, and the Netherlands, Switzerland, Hungary's
-solar and Greece. The first three go by the price since 2026-12-25 and Greece by monthly volumes, and they only take their output from ENTSO-E.
+solar, Sweden's wind and Greece. The first four go by the price since December 2026 and Greece by monthly volumes, and they only take their output
+from ENTSO-E. Sweden's loader takes the prices from there too.
 
 **Held values (2026-12-25).** The platform answers with curve type A03, which lists a position only where the value changes: a value holds until the next position listed, and the last one until the end of the period ([ENTSO-E, version 1.4](https://eepublicdownloads.entsoe.eu/clean-documents/EDI/Library/cim_based/Introduction_of_different_Timeseries_possibilities__curvetypes__with_ENTSO-E_electronic_document_v1.4.pdf)). The parser used to read the listed positions as if they were all there were. Zones with small fleets, reported in whole MW, lost up to 18 of their 30 days (Slovakia's wind), and solar lost most of its night hours. Since most of what was lost held a low or zero output, the totals hardly change; the averages by hour do, at dawn and dusk.
 
@@ -1310,6 +1310,51 @@ rates still gave 127 GWh. Spain and Finland had no row for these cuts.
 
 ---
 
+## Sweden — wind that stops at prices under 3 EUR/MWh (estimated)
+
+**Used for:** `sweden-se1-wind`, `sweden-se2-wind`, `sweden-north` and `sweden-south-wind`, by `src/data/sweden-low-prices.json.ts`. They are the
+wind of the price areas SE1 to SE4, from north to south. `sweden-north` is SE3, in the middle of the country, whatever its id says.
+
+**The volume** is from [a degree project with the grid operator Svenska kraftnät](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf):
+Olivia Lundbergh, "Estimation of daily wind power potential in Sweden's bidding areas" (UPTEC STS 26031, June 2026). It sets the output of 2025
+against what a model makes of the weather, and finds 2.90 TWh that was not made: 64.77% in SE2, 23.16% in SE1 and the rest in SE3 and SE4.
+2.53 TWh of it, 87%, fell in hours with a day-ahead price under 3 EUR/MWh (table 7). Nobody publishes the loss of a day or a month.
+
+**The rows** work like those of the countries above: every hour with such a price loses the amount that gives the volume of 2025.
+
+| Row | Price area | Volume, GWh | Hours under 3 EUR/MWh in 2025 | Lost per hour, MWh |
+|---|---|---:|---:|---:|
+| `sweden-se1-wind` | SE1 | 586 | 2,148 | 273 |
+| `sweden-se2-wind` | SE2 | 1,639 | 2,626 | 624 |
+| `sweden-north` | SE3 | 202 | 983 | 205 |
+| `sweden-south-wind` | SE4 | 103 | 920 | 112 |
+
+- **Volume by area:** the study's shares are of the 2.90 TWh. The rows apply them to the 2.53. SE3 and SE4 have one share together, divided here
+  by their output (10.78 and 5.51 TWh).
+- **Hours:** 8,760 less the hours that were left when the study took out those under 3 EUR/MWh (table 6).
+- **Check:** the mean of the four losses per hour is 304 MWh. The study has 302 (table 7).
+- **Left out:** the 0.37 TWh at prices of 3 to 10 EUR/MWh, because the study does not say in how many hours they fell. Above 10 it counts no loss.
+- **Likely a little high.** Below 10 EUR/MWh the study takes the larger of the output and the model as what was possible, so an error of the model
+  can only add to the loss. What stopped for another reason in such an hour, for example by order of the grid operator, is in the volume too.
+- **Why 3 EUR/MWh:** it is the limit that the study has a volume for. SE2 had [679 hours with a negative price](https://www.solarplaza.com/resource/13528/article-how-congestion-and-negative-prices-affect-nordic-project-revenues-2026/)
+  in 2025, and 2,626 under 3 EUR/MWh.
+- **Other counts:** the same article has 2.4% of the wind lost in "South Sweden" from January to September 2025, and does not say whose count that is. The
+  study's 0.35 TWh for SE3 and SE4 are 2.1% of their output. ACER has 1 GWh of curtailed output for all of Sweden
+  [in 2023](https://aegis.acer.europa.eu/chest/dataitems/567/view), and does not say what it counts.
+- **Prices:** ENTSO-E's day-ahead prices by area (document type A44). They are set by the quarter-hour since October 2025, and an hour has the mean of its
+  four, as in the study. The output beside the loss is from ENTSO-E too, and does not enter the loss.
+- **Not seen yet:** a real answer with prices. There is no key for ENTSO-E where this was written or in previews, so the reader goes by the documented
+  form, and the first production build is its first test. Until then, and after a failed fetch, the rows keep an earlier copy.
+- **The first copy** has the 30 days to 25 December 2026, with the prices of [elprisetjustnu.se](https://www.elprisetjustnu.se/elpris-api), which takes them from
+  ENTSO-E. SE2 had 41 hours under 3 EUR/MWh and SE1 five, all from 4 to 7 December, and SE3 and SE4 had none.
+- **A year:** `annualWasteTWh` has the volume of 2025.
+- **To renew,** when a newer count is published: put its volumes and hours into `AREAS` in the loader.
+
+**Changed on 2026-12-26.** Until then SE3 counted 1% of its wind as lost, and SE4 2% of its wind and 7% of its solar, 0.24 TWh a year, without a
+source. SE1 and SE2 had no figure. SE4's solar shows its output only now: two searches found no volume for the solar that Sweden loses.
+
+---
+
 ## Europe — ACER's yearly shares of curtailed output (used)
 
 **Used for:** wind and solar in Finland, Romania, Croatia and Austria (`src/data/entsoe.json.ts`) and the wind of Norway's zones
@@ -1371,18 +1416,11 @@ cuts of wind and solar practically zero.
 
 ### Rows without a published figure
 
-For 17 rows no volume and no share was found: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and
-Slovenia, and wind in Hungary, North Macedonia and Serbia. They keep their output from ENTSO-E, and their waste is unpublished.
-Until 2026-12-25 they had rates of 1% to 3% without a source, 26 GWh in the 30 days to 24 December 2026. For Moldova
+For 18 rows no volume and no share was found: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and
+Slovenia, wind in Hungary, North Macedonia and Serbia, and solar in the south of Sweden (SE4). They keep their output from ENTSO-E, and their waste
+is unpublished. Sweden's solar had a rate of 7% without a source until 2026-12-26, 0.3 GWh in the 30 days to the day before. The others had
+1% to 3% until 2026-12-25, without a source too, 26 GWh in the 30 days to 24 December 2026. For Moldova
 [a study of July 2026](https://watchdog.md/wp-content/uploads/2026/07/Studiu-energia-regenerabila.pdf) (section 6.3) says that no statistics exist.
-
-### Sweden
-
-`sweden-north` is the price area SE3, in the middle of the country (`10Y1001A1001A46L`), not the north. It is called "Sweden SE3 Wind" since
-2026-12-25. Its rate of 1%, and the 2% and 7% of SE4, still have no source, so the three rows are T3. For 2025 there is one:
-[a degree project with the grid operator](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf)
-has 2.90 TWh of wind that was cut, 65% of it in SE2, 23% in SE1 and 12% in SE3 and SE4 together, and 87% in hours with a price
-under 3 EUR/MWh. Using it needs the prices of each area.
 
 ---
 

@@ -11,8 +11,8 @@ import { regionFromSeries } from "./waste-status.js";
  *
  * Where we read a country's output by the hour, an hour with a negative price
  * loses a fixed amount for every MWh that was generated in it (negativePriceRegion).
- * Where we do not, an hour with a price of zero or below loses an amount that does
- * not depend on the output (lowPriceRegion).
+ * Elsewhere an hour with a low price loses an amount that does not depend on the
+ * output (lowPriceRegion). Low is zero or below, and in Sweden under 3 EUR/MWh.
  */
 export interface NegativePriceCuts {
   /** MWh generated, by the hour's start. */
@@ -63,7 +63,9 @@ export function negativePriceRegion(
 export interface LowPriceCuts {
   /** The day-ahead price in EUR/MWh, by the hour's start. */
   price: ReadonlyMap<number, number>;
-  /** MWh lost in an hour with a price of zero or below, given the hour's start. */
+  /** A price under this many EUR/MWh is low. Without it, a price of zero or below is. */
+  under?: number;
+  /** MWh lost in an hour with a low price, given the hour's start. */
   lostMWh: (hourMs: number) => number;
   /** TWh lost in the latest whole year that has been published. */
   annualWasteTWh: number;
@@ -76,7 +78,7 @@ export interface LowPriceCuts {
  */
 export function lowPriceRegion(
   regionId: string,
-  { price, lostMWh, annualWasteTWh }: LowPriceCuts,
+  { price, under, lostMWh, annualWasteTWh }: LowPriceCuts,
   note: string,
   { now, staleAfterDays }: { now: Date; staleAfterDays: number },
 ): RegionData {
@@ -84,11 +86,12 @@ export function lowPriceRegion(
     [...price.keys()].sort((a, b) => a - b).map((ms) => ({ utcTimestamp: new Date(ms).toISOString(), ms })),
     regionId,
   );
-  const isLow = (ms: number) => price.get(ms)! <= 0;
+  const isLow = (ms: number) => (under === undefined ? price.get(ms)! <= 0 : price.get(ms)! < under);
+  const lowPrice = under === undefined ? "a price of zero or below" : `a price under ${under} EUR/MWh`;
   const lowHours = hours.filter(({ ms }) => isLow(ms)).length;
   const cuts = hours.map(({ utcTimestamp, ms }) => ({ utcTimestamp, mw: isLow(ms) ? lostMWh(ms) : 0 }));
   const found = lowHours === 0
-    ? "No hour of these 30 days had a price of zero or below, so nothing was cut for that reason."
-    : `${lowHours} of the ${hours.length} hours had a price of zero or below.`;
+    ? `No hour of these 30 days had ${lowPrice}, so nothing was cut for that reason.`
+    : `${lowHours} of the ${hours.length} hours had ${lowPrice}.`;
   return { ...regionFromSeries(regionId, cuts, `${found} ${note}`, { now, staleAfterDays }), annualWasteTWh };
 }

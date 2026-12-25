@@ -83,6 +83,7 @@ export const DATA_LOADERS = [
   { key: "aemoPerPlant",        file: FileAttachment("../data/aemo-per-plant.json"),       label: "AEMO Per-Plant" },
   { key: "belgiumLowPrices",    file: FileAttachment("../data/belgium-low-prices.json"),   label: "Belgium" },
   { key: "europeLowPrices",     file: FileAttachment("../data/europe-low-prices.json"),    label: "Low prices in Europe" },
+  { key: "swedenLowPrices",     file: FileAttachment("../data/sweden-low-prices.json"),    label: "Sweden" },
   { key: "franceNegativePrices", file: FileAttachment("../data/france-negative-prices.json"), label: "France" },
   { key: "denmarkOutput",       file: FileAttachment("../data/denmark-output.json"),       label: "Denmark" },
   { key: "greece",              file: FileAttachment("../data/greece.json"),               label: "Greece" },

@@ -648,7 +648,7 @@
       "source_url": "https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%."
+      "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%. 2.53 TWh of it in hours with a day-ahead price under 3 EUR/MWh (table 7). Table 6 has the hours of each area that are left without those: 6,612 in SE1, 6,134 in SE2, 7,777 in SE3 and 7,840 in SE4."
     },
     "green-tank-2026-bulletins": {
       "title": "Trends in electricity production, monthly bulletins, November 2025 to October 2026",
@@ -2511,7 +2511,25 @@
       }
     ]
   },
-  "sweden-south": {
+  "sweden-se1-wind": {
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.67 TWh of wind curtailed in SE1 in 2025, 10.3% of its output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 0.67 TWh of wind curtailed in SE1 in 2025, 10.3% of its output",
+        "provenance_id": "svk-2026-lost-wind"
+      }
+    ]
+  },
+  "sweden-se2-wind": {
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 1.88 TWh of wind curtailed in SE2 in 2025, 11.6% of its output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 1.88 TWh of wind curtailed in SE2 in 2025, 11.6% of its output",
+        "provenance_id": "svk-2026-lost-wind"
+      }
+    ]
+  },
+  "sweden-south-wind": {
     "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
     "other_anchors": [
       {

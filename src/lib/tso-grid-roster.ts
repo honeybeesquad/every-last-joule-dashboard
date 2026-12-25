@@ -52,10 +52,9 @@ const ENTSO_UNPUBLISHED = new Set([
   "latvia-solar",
   "lithuania-wind",
   "lithuania-solar",
-  "sweden-se1-wind",
   "sweden-se1-solar",
-  "sweden-se2-wind",
   "sweden-se2-solar",
+  "sweden-south-solar",
   "bosnia-wind",
   "bosnia-solar",
   "montenegro-wind",
@@ -156,6 +155,10 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
   "netherlands-solar": "europe-low-prices",
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
+  "sweden-north": "sweden-low-prices",
+  "sweden-se1-wind": "sweden-low-prices",
+  "sweden-se2-wind": "sweden-low-prices",
+  "sweden-south-wind": "sweden-low-prices",
   switzerland: "europe-low-prices",
 };
 
@@ -167,9 +170,6 @@ const ASSUMED_SHARE: Readonly<Record<string, string>> = {
   "norway-no4-hydro": "norway",
   "ontario-solar": "ontario",
   "ontario-wind": "ontario",
-  "sweden-north": "entsoe",
-  "sweden-south-solar": "entsoe",
-  "sweden-south-wind": "entsoe",
   "wa-swis-solar": "wa-swis",
   "wa-swis-wind": "wa-swis",
 };

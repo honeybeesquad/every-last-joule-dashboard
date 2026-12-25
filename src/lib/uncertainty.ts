@@ -95,6 +95,10 @@ const REGION_FRACTION: Readonly<Record<string, number>> = {
   "portugal-wind": 0.5,
   "spain-low-prices-solar": 0.5,
   "spain-low-prices-wind": 0.5,
+  "sweden-north": 0.5,
+  "sweden-se1-wind": 0.5,
+  "sweden-se2-wind": 0.5,
+  "sweden-south-wind": 0.5,
   switzerland: 0.5,
 };
 

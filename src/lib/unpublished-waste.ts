@@ -24,9 +24,10 @@ const WITH_A_LOADER: readonly string[] = [
   // entsoe.json.ts
   ...windAndSolar([
     "bosnia", "bulgaria", "czech-republic", "estonia", "kosovo", "latvia", "lithuania", "luxembourg", "moldova",
-    "montenegro", "slovakia", "slovenia", "sweden-se1", "sweden-se2",
+    "montenegro", "slovakia", "slovenia",
   ]),
   "albania", "hungary-wind", "malta", "north-macedonia-wind", "serbia-wind",
+  "sweden-se1-solar", "sweden-se2-solar", "sweden-south-solar",
   // denmark-output.json.ts, turkey-output.json.ts
   ...windAndSolar(["denmark-east", "denmark-west", "turkey"]),
   // edf-sei.json.ts

@@ -509,9 +509,11 @@ Last generated: 2026-08-20
 | Slovenia Solar | estimated | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
 | Slovenia Wind | estimated | wind | 0 | [slovenia-wind](./slovenia-wind.md) |
 | Sweden Hydro | estimated | hydro | 0 | [sweden-hydro](./sweden-hydro.md) |
-| Sweden SE3 Wind | estimated | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden SE3 Wind | anchored | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden SE1 Wind | anchored | wind | 0 | [sweden-se1-wind](./sweden-se1-wind.md) |
+| Sweden SE2 Wind | anchored | wind | 0 | [sweden-se2-wind](./sweden-se2-wind.md) |
 | Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
-| Sweden South Wind | estimated | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
+| Sweden South Wind | anchored | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |
 | Seychelles | estimated | solar | 0 | [seychelles](./seychelles.md) |
 | Syria | estimated | solar | 0 | [syria](./syria.md) |
