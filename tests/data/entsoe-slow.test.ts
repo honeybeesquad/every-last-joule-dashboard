@@ -52,6 +52,7 @@ type Zone = (typeof ZONES)[number];
 
 const key = (domain: string, psrType: string) => `${domain}|${psrType}`;
 const isAllowEmpty = (z: Zone) => "allowEmpty" in z && z.allowEmpty;
+const isUnpublished = (z: Zone) => "wasteStatus" in z && z.wasteStatus === "unpublished";
 const withTechnologies = (z: Zone) => z.technologies.length > 0;
 /** The unpublished zones that came after June, at the end of the list: the snapshot has no record for them. */
 const isNew = (z: Zone) => isAllowEmpty(z) && ZONES.indexOf(z) > ZONES.findIndex((other) => other.id === "moldova-solar");
@@ -312,11 +313,11 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       expect(run.elapsed()).toBeGreaterThan(60_000);
       expect(run.elapsed()).toBeLessThan(162_000);
-      // The allowEmpty zones are estimated-tier, which withFallback stamps cached, never live.
-      for (const zone of ZONES.filter((z) => withTechnologies(z) && !isAllowEmpty(z))) {
+      // The unpublished zones are estimated-tier, which withFallback stamps cached, never live.
+      for (const zone of ZONES.filter((z) => withTechnologies(z) && !isUnpublished(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("live");
       }
-      for (const zone of ZONES.filter(isAllowEmpty)) {
+      for (const zone of ZONES.filter((z) => withTechnologies(z) && isUnpublished(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("cached");
         expect(result[zone.id].generationTotalTWh, zone.id).toBeGreaterThan(0); // fetched, not a marker
       }
@@ -427,6 +428,17 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(result["latvia-wind"].totalTWh).toBe(LAST_GOOD_TWH);
       expect(result["latvia-wind"].generationTotalTWh).toBe(10);
       expect(result["latvia-wind"].sourceStatus).toBe("degraded");
+    });
+
+    it("keeps the output of an unpublished zone with a working feed when ENTSO-E answers that it has none", async () => {
+      writeSnapshot(junesSnapshot());
+      setBehaviour("empty", byId("bulgaria-solar"));
+
+      const { "bulgaria-solar": row } = await (await runFor(60_000)).done;
+
+      expect(row.generationTotalTWh).toBe(10);
+      expect(row.sourceStatus).toBe("degraded");
+      expect(row.sourceNote).not.toMatch(/empty in-window/);
     });
 
     it("makes an allowEmpty zone with no last-good record a marker that says the fetch failed", async () => {

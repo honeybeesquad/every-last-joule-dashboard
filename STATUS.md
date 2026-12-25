@@ -16,6 +16,7 @@
 - **Portugal keeps its 0.5%,** which now rests on its renewables association's monthly counts.
 - **17 rows without a published figure** show their output and no waste: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and Slovenia, and wind in Hungary, North Macedonia and Serbia. 264 rows now have no waste figure.
 - **T1c is empty.** Switzerland was its only row, with a Czech rate that had no source either.
+- **An empty answer cannot wipe a row.** ENTSO-E sometimes answers that it has no data. The 17 rows then keep the output of an earlier build.
 - **An old copy cannot bring an old rate back.** The `entsoe` and `norway` loaders convert a cached copy to today's rate when they read it. The low-price rows have new file names.
 - **Spain's check was wrong, its rows were right.** This file, the source log and two pages set the operator's 18.6 TWh, with hydro, against 19.7 from the trade body APPA. The two do not count the same things. For wind and solar panels the operator has 12.52 TWh and APPA 12.50.
 - **Reference figures without a document** are gone from `scripts/validation/external-anchors.json`: Belgium, Bulgaria, Czechia, Finland, Hungary, Portugal, Romania, Switzerland and Sweden's SE3.
@@ -113,7 +114,7 @@
 - **ENTSO-E zones: hours in which a value did not change.** The platform lists a value only when it changes (curve type A03), and the parser read the list as if every hour were in it. Slovakia's wind came out as 12 days instead of 30. Values now hold until the next one. This also touches Norway's hydro. The total moves by a few GWh at most.
 - **Guards.** `thirtyDayWindow()` in `src/lib/profile.ts` takes the 30 days up to the newest hour, and throws when they hold less than 27.5 days of data, so the last good snapshot is served instead. A Brazilian state with gaps that long keeps its own last good row. Each loader marks its rows `degraded` when the newest hour is older than the operator's usual delay. The window-ratio exceptions go from 53 to 22. The zero allowlist loses `brazil-mg-wind` and `brazil-other-solar`, which now show their cuts.
 - **Open.**
-  - Previews have no keys for netztransparenz.de and ENTSO-E, so the first production build is the first real read of those two. Their snapshots and their 17 window-ratio exceptions stay until it has been checked.
+  - **Checked in production on 25 December:** previews have no keys for netztransparenz.de and ENTSO-E. The first production build read the one and the third read the other, both over 30 full days. #2088 renews the two snapshots, which ends 12 of the 17 window-ratio exceptions. Three rows in Japan and two in Türkiye keep theirs.
   - **Türkiye** still covers one day, because EPİAŞ shows only the current one without an account. It needs a nightly capture.
   - The rates for Belgium (2%), Denmark (4%) and New Zealand (1.3%) are still assumptions without a source.
 

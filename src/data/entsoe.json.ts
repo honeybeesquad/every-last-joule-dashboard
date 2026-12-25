@@ -182,7 +182,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Hungary loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "czech-republic-wind",
@@ -190,7 +189,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Czechia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "czech-republic-solar",
@@ -198,7 +196,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Czechia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "bulgaria-wind",
@@ -206,7 +203,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Bulgaria loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "bulgaria-solar",
@@ -214,7 +210,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Bulgaria loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "serbia-wind",
@@ -222,7 +217,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Serbia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   // serbia-solar removed 2026-06-06: ENTSO-E A75 B16 feed ceased ~2026-05-13.
   // EMS Serbia is a non-EU Energy Community TSO; EU Reg 543/2013 does not bind
@@ -240,7 +234,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that North Macedonia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   // north-macedonia-solar removed 2026-06-06: ENTSO-E A75 B16 feed ceased ~2026-05-13.
   // MEPSO is a non-EU Energy Community TSO; EnC Secretariat 2023 report found
@@ -275,7 +268,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Slovenia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "slovenia-solar",
@@ -283,7 +275,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Slovenia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "slovakia-wind",
@@ -291,7 +282,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Slovakia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "slovakia-solar",
@@ -299,7 +289,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Slovakia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   // Lithuania + Latvia were here until 2026-05-11. Removed because Litgrid/AST
   // publish no verifiable A75 curtailment rate; the loader was producing values
@@ -312,7 +301,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Estonia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "estonia-solar",
@@ -320,7 +308,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Estonia loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "luxembourg-wind",
@@ -328,7 +315,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Luxembourg loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "luxembourg-solar",
@@ -336,7 +322,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Luxembourg loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "moldova-wind",
@@ -344,7 +329,6 @@ export const ZONES = [
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "We found no published figure for the wind output that Moldova loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   {
     id: "moldova-solar",
@@ -352,7 +336,6 @@ export const ZONES = [
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "We found no published figure for the solar output that Moldova loses.",
     wasteStatus: "unpublished",
-    allowEmpty: true,
   },
   // Malta was here until 2026-05-11. Enemalta's A75 feed returns zero curtailment
   // (the loader produced peakGW=0); reverted to estimated and flowing from statics.
