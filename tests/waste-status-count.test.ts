@@ -4,11 +4,12 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 
 import {
+  countByQuality,
   countPublishedWasteRegions,
   showsWastePillar,
   unpublishedEmptyRegion,
 } from "../src/lib/waste-status.js";
-import type { RegionData } from "../src/lib/types.js";
+import type { Region, RegionData } from "../src/lib/types.js";
 
 // The dashboard's lead copy says curtailed energy was wasted "across N
 // regions". Before the TSO-grid completeness work, N was REGIONS.length and
@@ -24,6 +25,38 @@ const measuredZero = (id: string): RegionData =>
   ({ regionId: id, profile: Array(24).fill(0), totalTWh: 0, peakGW: 0, wasteStatus: "measured-zero" }) as RegionData;
 const legacy = (id: string): RegionData =>
   ({ regionId: id, profile: Array(24).fill(1), totalTWh: 1, peakGW: 1 }) as RegionData;
+
+describe("countByQuality", () => {
+  const region = (id: string, tier: Region["tier"]): Region => ({
+    id, name: id, country: "XXX", lat: 0, lon: 0, tier, kind: "solar", source: "", sourceUrl: "",
+  });
+  const regions = [
+    region("live", "live"),
+    region("zero", "live-domestic-anchored"),
+    region("annual", "anchored"),
+    region("modelled", "estimated"),
+    region("output-only", "estimated"),
+  ];
+  const data = {
+    live: measured("live"),
+    zero: measuredZero("zero"),
+    annual: legacy("annual"),
+    modelled: legacy("modelled"),
+    "output-only": unpublishedEmptyRegion("output-only", "output collected, waste unpublished"),
+  };
+
+  it("sets the regions without a waste figure apart from the estimated ones", () => {
+    expect(countByQuality(data, regions)).toEqual({ measured: 2, anchored: 1, estimated: 1, none: 1 });
+  });
+
+  it("agrees with the number of regions that the lead copy gives", () => {
+    // Also when a data file did not arrive.
+    for (const served of [data, { ...data, live: undefined }]) {
+      const { measured, anchored, estimated } = countByQuality(served, regions);
+      expect(measured + anchored + estimated).toBe(countPublishedWasteRegions(served, regions));
+    }
+  });
+});
 
 describe("countPublishedWasteRegions", () => {
   it("counts measured and measured-zero, not unpublished", () => {

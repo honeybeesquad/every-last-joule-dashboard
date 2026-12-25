@@ -10,7 +10,7 @@
 - **What was missing.** 84 fleets of 1 TWh a year or more had no row: 62 of hydro, 10 of geothermal, 8 of wind and 4 of solar, 1,560 TWh a year in all. The largest are the hydro of the United States (237 TWh), India (157), Vietnam (89), Japan (79), Türkiye (75), Venezuela (73) and France (71). `tests/data/national-fleets.test.ts` goes through every country and fuel, so a new gap fails the tests.
 - **What they show.** "Waste unpublished", and the country's yearly output (`annualGeneration`, a new optional field). It comes from `data/national-generation.json`, with newer figures for the geothermal power of Japan and Mexico. A spill figure was looked for in 20 of the 62 countries with hydro, and none was found ([source log](docs/data-source-log.md)).
 - **Two rows have a figure, `uruguay-hydro` and `argentina-hydro`.** Each has half of the usable water that the Salto Grande dam spills, 401 GWh a year on average. The years go from 7 to 1,200 GWh.
-- **"No waste figure" is a group of its own** on the home page and in the region list, with 154 grids. They were counted as "Estimated ±40%", although nothing is estimated for them.
+- **"No waste figure" is a group of its own** on the home page, in the region list and on the region's page, with 234 rows: the 154 grid markers, and 80 rows whose loader collects output only or found no public feed. They were counted as "Estimated ±40%", although nothing is estimated for them. The home page counts them from the data, and the static pages take them from `src/lib/unpublished-waste.ts`. `tests/unpublished-waste.test.ts` compares that list with the loaders.
 - **A marker gives way to a pillar.** Some markers stand beside the foot of a pillar. A click or a pointer there now goes to the pillar (`pickUnit()` in `src/lib/pillar-layout.ts`), and zooming in brings the two apart.
 - **Fixed: "Gen now 0.00 GW".** The card of a grid without a waste figure always said so, because the live update wrote the waste into the cell for the output. That hid the output of 41 grids.
 - **Fixed: geothermal rows were called "Hydro"** on their card and in the home page's list. They keep hydro's colour.
@@ -19,7 +19,6 @@
 - **Open.**
   - **China.** Only five of its provinces have a hydro row. The others made 655 TWh in 2024, 313 of them in Yunnan.
   - **Hourly output** for the fleets where a loader already reads it: Japan, Guatemala, El Salvador, Great Britain, Türkiye and the countries on ENTSO-E.
-  - **41 rows** of loaders that serve output and no waste still count as "Estimated ±40%" in the region list.
   - About 86 older pages are missing from the index in `docs/validation/README.md`.
 
 ## Smaller grids on the volumes that operators and regulators publish (2026-12-25)

@@ -23,13 +23,13 @@ import {
   searchHaystack,
 } from "../src/lib/region-filter";
 import {
-  MARKER_TIER_GLOSS,
   QUALITY_LABEL,
   TIER_GLOSS,
+  UNPUBLISHED_TIER_GLOSS,
   uncertaintyBandCaveat,
   uncertaintyBandPercent,
 } from "../src/lib/region-labels";
-import { TSO_GRID_MARKER_IDS } from "../src/lib/tso-grid-markers";
+import { UNPUBLISHED_WASTE_IDS } from "../src/lib/unpublished-waste";
 
 const ROOT = join(__dirname, "..");
 const DOCS = join(ROOT, VALIDATION_DOC_DIR);
@@ -163,14 +163,13 @@ describe("escapeHtml", () => {
   });
 });
 
-describe("grid marker pages", () => {
-  it("say there is no waste figure instead of describing a modelled anchor and envelope", () => {
-    // ghana became a marker on 2026-09-29 and algeria on 2026-12-24; kauai has
-    // been one since 2026-09-20.
-    for (const id of ["ghana", "algeria", "kauai"]) {
-      expect(TSO_GRID_MARKER_IDS.has(id)).toBe(true);
+describe("pages of regions without a waste figure", () => {
+  it("say so instead of describing a modelled anchor and envelope", () => {
+    // Three grid markers, and two rows whose loaders collect output only.
+    for (const id of ["ghana", "algeria", "kauai", "quebec", "austria-wind"]) {
+      expect(UNPUBLISHED_WASTE_IDS.has(id)).toBe(true);
       const html = renderRegionPage(id);
-      expect(html).toContain(escapeHtml(MARKER_TIER_GLOSS));
+      expect(html).toContain(escapeHtml(UNPUBLISHED_TIER_GLOSS));
       expect(html).not.toContain(escapeHtml(TIER_GLOSS.estimated));
       expect(html).not.toContain("of peak GW");
     }
@@ -317,7 +316,8 @@ describe("the rendered region directory", () => {
     expect(rowOf("us-hydro")).not.toContain("±");
     expect(rowOf("uruguay-hydro")).toContain('data-quality="estimated"');
     expect(rowOf("uruguay-hydro")).toContain("±40%");
-    expect(page.match(/data-quality="none"/g)?.length).toBe(TSO_GRID_MARKER_IDS.size);
+    expect(rowOf("quebec")).toContain('data-quality="none"');
+    expect(page.match(/data-quality="none"/g)?.length).toBe(UNPUBLISHED_WASTE_IDS.size);
   });
 });
 

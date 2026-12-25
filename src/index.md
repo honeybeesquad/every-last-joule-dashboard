@@ -39,7 +39,7 @@ import { FUEL_ORDER, FUEL_LABEL, dominantFuel, fuelShareAtHour, isRenewable } fr
 import { curtailmentShare, shareUnavailable, formatShare, rankByShare } from "./lib/generation-share.js";
 import { splitRegion } from "./lib/split-region.js";
 import { finalizeRegionData } from "./lib/region-data-finalize.js";
-import { countPublishedWasteRegions } from "./lib/waste-status.js";
+import { countByQuality, countPublishedWasteRegions } from "./lib/waste-status.js";
 import { deployFreshness, formatAge, formatUtcStamp } from "./lib/freshness.js";
 import { mountGlobe, preloadGlobe } from "./globe.js";
 
@@ -95,11 +95,6 @@ if (failedFiles.length > DATA_LOADERS.length / 10) {
 // whole G1 globe. Every figure below is filled by renderPanels() from the same
 // helpers as before; the markup adds none of its own.
 const COUNTRY_COUNT = new Set(REGIONS.map((region) => region.country)).size;
-// The grid markers have no waste figure, so they are not among the estimated.
-const TIER_COUNTS = REGIONS.reduce((counts, region) => {
-  counts[region.id in (feeds.tsoGridMarkers ?? {}) ? "none" : qualityBucket(region, null)] += 1;
-  return counts;
-}, { measured: 0, anchored: 0, estimated: 0, none: 0 });
 const esc = (value) =>
   String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Without its version file the dataset's links go to the concept DOI, which
@@ -231,10 +226,10 @@ document.getElementById("app-root").innerHTML = `
               <a class="c2-btn c2-btn--outline" href="./methodology">How it's built</a>
             </div>
             <dl class="c2-tiers">
-              <div><dt>Measured</dt><dd>${TIER_COUNTS.measured}</dd></div>
-              <div><dt>Anchored</dt><dd>${TIER_COUNTS.anchored}</dd></div>
-              <div><dt>Estimated</dt><dd>${TIER_COUNTS.estimated}</dd></div>
-              <div><dt>No waste figure</dt><dd>${TIER_COUNTS.none}</dd></div>
+              <div><dt>Measured</dt><dd id="count-measured">—</dd></div>
+              <div><dt>Anchored</dt><dd id="count-anchored">—</dd></div>
+              <div><dt>Estimated</dt><dd id="count-estimated">—</dd></div>
+              <div><dt>No waste figure</dt><dd id="count-none">—</dd></div>
               ${DATASET.version ? `<div><dt>Latest release</dt><dd>v${esc(DATASET.version)}</dd></div>` : ""}
             </dl>
           </div>
@@ -589,6 +584,11 @@ finalizeRegionData(regionData, REGIONS);
   const liveRegionCount = countPublishedWasteRegions(regionData, REGIONS);
   const countEl = document.getElementById("region-count");
   if (countEl) countEl.textContent = String(liveRegionCount);
+}
+// The database panel counts the regions by data quality. A region whose waste is
+// unpublished has no figure to judge, so it is not among the estimated.
+for (const [quality, count] of Object.entries(countByQuality(regionData, REGIONS))) {
+  setText(document.getElementById(`count-${quality}`), String(count));
 }
 // When this deployment's data was built. Every region carries its own
 // lastSuccessAt, but a build stamps those once and never revisits them, so a

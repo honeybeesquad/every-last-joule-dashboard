@@ -17,15 +17,12 @@
  */
 
 import type { Region, RegionTier, RegionKind, SourceProvenance } from "./types.js";
-import { qualityBucket, type QualityBucket } from "./region-quality.ts";
-import { TSO_GRID_MARKER_IDS } from "./tso-grid-markers.ts";
+import { qualityBucket, type PageQuality } from "./region-quality.ts";
 import { deriveTier, TIER_DEFAULT_FRACTION } from "./uncertainty.ts";
-
-/** What the pages show as a region's data quality: the globe's bucket, or that there is no figure to judge. */
-export type PageQuality = QualityBucket | "none";
+import { UNPUBLISHED_WASTE_IDS } from "./unpublished-waste.ts";
 
 export function pageQuality(region: Region): PageQuality {
-  return TSO_GRID_MARKER_IDS.has(region.id) ? "none" : qualityBucket(region);
+  return UNPUBLISHED_WASTE_IDS.has(region.id) ? "none" : qualityBucket(region);
 }
 
 export const QUALITY_LABEL: Record<PageQuality, string> = {
@@ -74,15 +71,16 @@ export const PROVENANCE_GLOSS: Record<SourceProvenance, string> = {
 };
 
 /**
- * Grids in src/lib/tso-grid-markers.ts carry no waste figure, so the tier's
+ * Regions in src/lib/unpublished-waste.ts carry no waste figure, so the tier's
  * usual gloss ("a typical-shape profile is scaled to … an anchor"), its ±
- * envelope and the modelled-fallback gloss would describe a figure that
- * does not exist. The region page shows these instead.
+ * envelope and the provenance gloss would describe a figure that does not
+ * exist. The region page shows these instead.
  */
-export const MARKER_TIER_GLOSS =
-  "No waste figure: no curtailment series is collected for this grid and none is modelled, so the globe shows it as a grid marker without a waste pillar. The T3 label only records that nothing here is measured.";
-export const MARKER_UNCERTAINTY_GLOSS = "No waste figure, so there is no envelope to publish.";
-export const MARKER_PROVENANCE_GLOSS = "There is no verified upstream link, and no waste figure is served for this grid.";
+export const UNPUBLISHED_TIER_GLOSS =
+  "No waste figure: no curtailment series is collected for this grid and none is modelled, so the globe shows it as a grid marker without a waste pillar. The T3 label only records that no waste is measured here.";
+export const UNPUBLISHED_UNCERTAINTY_GLOSS = "No waste figure, so there is no envelope to publish.";
+export const UNPUBLISHED_PROVENANCE_GLOSS =
+  "No waste figure is served for this grid. The label only says what is known about its source.";
 
 /** Display label for the waste modality. */
 export const KIND_LABEL: Record<RegionKind, string> = {
