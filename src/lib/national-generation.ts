@@ -21,8 +21,17 @@ export function nationalOutput(country: string, kind: RegionKind): AnnualGenerat
   return output && output.twh > 0 ? { twh: output.twh, year: output.year } : undefined;
 }
 
-/** The yearly output that a grid marker shows. A marker for a part of a country's fleet shows none. */
+/**
+ * The yearly output that a grid marker shows. A marker for a part of a country's
+ * fleet shows none. One for several fuels shows their sum, if all of them are on
+ * record for the same year.
+ */
 export function markerOutput(marker: TsoGridMarker, region: Region): AnnualGeneration | undefined {
   if (marker.partOfCountry) return undefined;
-  return marker.annualGeneration ?? nationalOutput(region.country, region.kind);
+  if (marker.annualGeneration) return marker.annualGeneration;
+  const outputs = (marker.fuels ?? [region.kind]).map((fuel) => nationalOutput(region.country, fuel));
+  const year = outputs[0]?.year;
+  if (year === undefined || outputs.some((output) => output?.year !== year)) return undefined;
+  const twh = outputs.reduce((sum, output) => sum + (output?.twh ?? 0), 0);
+  return { twh: Number(twh.toFixed(2)), year };
 }

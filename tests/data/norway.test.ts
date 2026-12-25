@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { buildNorwayData } from "../../src/data/norway.json";
+import { loadNorway } from "../../src/data/norway.json";
 import { parseEntsoeXml, buildZoneData } from "../../src/lib/entsoe";
+import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const xml = readFileSync(join(__dirname, "../fixtures/norway-sample.xml"), "utf8");
@@ -41,9 +42,26 @@ describe("norway loader helpers", () => {
   });
 });
 
-describe("the Norway loader when ENTSO-E is slow", () => {
-  const IDS = ["norway-no1", "norway-no2", "norway-no3", "norway-no4"].flatMap((zone) => [`${zone}-hydro`, `${zone}-wind`]);
+describe("the Norway loader", () => {
+  const ZONES = ["norway-no1", "norway-no2", "norway-no3", "norway-no4"];
+  const IDS = ZONES.flatMap((zone) => [`${zone}-hydro`, `${zone}-wind`]);
   let root: string;
+
+  /** What a build made until December 2026: 8% of an output of 1 GW, hydro and wind alike. */
+  const earlier = (id: string): RegionData => ({
+    regionId: id,
+    profile: Array(24).fill(0.08),
+    latestProfile: null,
+    totalTWh: 0.0576,
+    peakGW: 0.16,
+    lastUpdated: "2026-12-24T18:00:00.000Z",
+    lastSuccessAt: "2026-12-24T19:00:00.000Z",
+    sourceNote: "NO2 × 8.0% rate — wind share",
+    generationProfile: Array(24).fill(1),
+    generationTotalTWh: 0.72,
+    generationBasis: "derived-from-generation",
+    confidenceTier: "T1a-live-tso",
+  });
 
   /** Answers each request after `ms`, and never one for the bidding zone `silent`. */
   const answerAfter = (ms: number, silent?: string) =>
@@ -52,16 +70,27 @@ describe("the Norway loader when ENTSO-E is slow", () => {
       init.signal!.addEventListener("abort", () => reject(new DOMException("This operation was aborted", "AbortError")));
     }));
 
+  /** The loader's records after `ms` of fake time, on 26 December 2026. */
+  async function loadWithin(ms: number) {
+    const done = loadNorway() as Promise<Record<string, RegionData>>;
+    await vi.advanceTimersByTimeAsync(ms);
+    return done;
+  }
+
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "elj-norway-"));
     vi.spyOn(process, "cwd").mockReturnValue(root);
     vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.setSystemTime(new Date("2026-12-26T12:00:00.000Z"));
     vi.stubEnv("ENTSOE_API_TOKEN", "test-dummy-token");
-    vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000"); // as in a build
+    // The build prefetch's knobs.
+    vi.stubEnv("LOADER_DEADLINE_MS", "180000");
+    vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
     const dir = join(root, "data", "snapshots", "last-good");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(IDS.map((id) => [id, { regionId: id, sourceNote: "an earlier build" }]))));
+    writeFileSync(join(dir, "norway.json"), JSON.stringify(Object.fromEntries(IDS.map((id) => [id, earlier(id)]))));
   });
 
   afterEach(() => {
@@ -72,21 +101,45 @@ describe("the Norway loader when ENTSO-E is slow", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
+  it("counts the regulators' 0.12% of the wind in every zone, and leaves hydro at the zone's own rate", async () => {
+    vi.stubGlobal("fetch", async () => new Response(xml));
+    const regions = await loadWithin(0);
+    for (const zone of ZONES) {
+      const wind = regions[`${zone}-wind`];
+      expect(wind.totalTWh / wind.generationTotalTWh!, zone).toBeCloseTo(0.0012, 12);
+      expect(wind.sourceNote, zone).toMatch(/^ENTSO-E wind output × 0\.12%\. ACER, .* Norway's renewable output as curtailed in 2024\.$/);
+      expect(wind.confidenceTier, zone).toBe("T1b-live-domestic-anchored");
+    }
+    const hydro = regions["norway-no2-hydro"];
+    expect(hydro.totalTWh / hydro.generationTotalTWh!).toBeCloseTo(0.08, 12);
+    expect(hydro.confidenceTier).toBe("T1a-live-tso");
+  });
+
+  it.each([
+    // The other zones answer.
+    ["one zone's requests fail", async (url: unknown) =>
+      (String(url).includes("10YNO-2") ? new Response("", { status: 503 }) : new Response(xml))],
+    ["no zone answers", async () => new Response("", { status: 503 })],
+  ])("gives an earlier record today's rate when %s", async (_when, answer) => {
+    vi.stubGlobal("fetch", answer);
+    const { "norway-no2-wind": wind, "norway-no2-hydro": hydro } = await loadWithin(1_000); // a second try, after 1 s
+    expect(wind.totalTWh).toBeCloseTo(0.72 * 0.0012, 12);
+    expect(wind.peakGW).toBeCloseTo(2 * 0.0012, 12);
+    expect(wind).toMatchObject({ generationTotalTWh: 0.72, confidenceTier: "T1b-live-domestic-anchored", sourceStatus: "degraded" });
+    expect(hydro).toMatchObject({ totalTWh: 0.0576, confidenceTier: "T1a-live-tso", sourceStatus: "degraded" });
+  });
+
   it("asks for all zones at once, and waits for an answer longer than a build gives a request", async () => {
     answerAfter(50_000);
-    const done = buildNorwayData();
-    await vi.advanceTimersByTimeAsync(50_000);
-    const regions = await done;
+    const regions = await loadWithin(50_000);
     expect(Object.keys(regions)).toEqual(IDS);
-    for (const id of IDS) expect(regions[id].generationTotalTWh, id).toBeGreaterThan(0);
+    for (const id of IDS) expect(regions[id].sourceStatus, id).toBe("live");
   });
 
   it("keeps the earlier record of a zone that does not answer, before its three minutes are over", async () => {
     answerAfter(1_000, "10YNO-2");
-    const done = buildNorwayData();
-    await vi.advanceTimersByTimeAsync(121_000); // two requests of 60 s, and a pause of 1 s
-    const regions = await done;
-    expect(IDS.filter((id) => regions[id].sourceNote === "an earlier build")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
-    expect(regions["norway-no2-wind"].sourceStatus).toBe("degraded");
+    const regions = await loadWithin(121_000); // two requests of 60 s, and a pause of 1 s
+    expect(IDS.filter((id) => regions[id].sourceStatus === "degraded")).toEqual(["norway-no2-hydro", "norway-no2-wind"]);
+    expect(regions["norway-no2-hydro"].totalTWh).toBe(0.0576);
   });
 });

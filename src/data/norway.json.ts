@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { ENTSOE_TIMEOUT_MS, buildZoneData, parseEntsoeXml } from "../lib/entsoe.js";
+import { ENTSOE_TIMEOUT_MS, acerNote, atTodaysRate, buildZoneData, noteWithRate, parseEntsoeXml } from "../lib/entsoe.js";
 import { fetchText } from "../lib/fetch.js";
 import { pathToFileURL } from "url";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
@@ -23,7 +23,7 @@ const API = "https://web-api.tp.entsoe.eu/api";
 interface ZoneSpec {
   id: string;                 // base region id prefix
   domain: string;             // ENTSO-E EIC code
-  rate: number;               // calibrated waste rate
+  rate: number;               // waste rate of the zone's hydro
   label: string;              // short description for sourceNote
   hydroOnly?: boolean;        // if true, only emit hydro (no wind split)
 }
@@ -39,6 +39,23 @@ const ZONES: readonly ZoneSpec[] = [
   // tier:"estimated" and served from statics.json.ts with a hydro-seasonal
   // Iceland-proxy shape. NO1–NO4 continue to report normally.
 ];
+
+/** The wind of every zone: ACER's figure for the country, the only one published. */
+const WIND_RATE = 0.0012;
+
+function windNote(spec: ZoneSpec): string {
+  const technologies = [{ psrType: "B19", fuel: "wind", rate: WIND_RATE }] as const;
+  return noteWithRate({ ...spec, technologies, sourceNote: acerNote("Norway") });
+}
+
+/** Records of an earlier build, with today's rate on the wind rows. */
+function withWindRate(records: Record<string, RegionData>): Record<string, RegionData> {
+  const wind = ZONES.filter((spec) => records[`${spec.id}-wind`]).map((spec) => {
+    const id = `${spec.id}-wind`;
+    return [id, atTodaysRate(records[id], { rate: WIND_RATE, sourceNote: windNote(spec) })];
+  });
+  return { ...records, ...Object.fromEntries(wind) };
+}
 
 async function fetchSeries(domain: string, psrType: string) {
   const token = process.env.ENTSOE_API_TOKEN;
@@ -125,7 +142,7 @@ async function buildZone(spec: ZoneSpec): Promise<Record<string, RegionData>> {
     : `× ${(spec.rate * 100).toFixed(1)}% rate`;
 
   const hydroData = buildZoneData(`${spec.id}-hydro`, hydro, spec.rate, `${spec.label} ${noteSuffix} — hydro share`);
-  const windData = buildZoneData(`${spec.id}-wind`, wind, spec.rate, `${spec.label} ${noteSuffix} — wind share`);
+  const windData = buildZoneData(`${spec.id}-wind`, wind, WIND_RATE, windNote(spec));
 
   return {
     [`${spec.id}-hydro`]: fuelShare ? { ...hydroData, fuelShare } : hydroData,
@@ -137,7 +154,7 @@ export async function buildNorwayData(): Promise<Record<string, RegionData>> {
   const cachePath = join(process.cwd(), "data", "snapshots", "last-good", "norway.json");
   let previous: Record<string, RegionData> = {};
   try {
-    previous = JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>;
+    previous = withWindRate(JSON.parse(readFileSync(cachePath, "utf-8")) as Record<string, RegionData>);
   } catch { /* no previous cache */ }
 
   const out: Record<string, RegionData> = {};
@@ -246,14 +263,18 @@ function migrateCached(
   return out;
 }
 
+export function loadNorway(): Promise<Record<string, RegionData> | RegionData> {
+  return withFallback<Record<string, RegionData> | RegionData>("norway", buildNorwayData, {
+    regionTier: "live" as const,
+    tagLive: (r) => tagMulti(r as Record<string, RegionData>, "live"),
+    tagCached: (c) => tagMulti(withWindRate(migrateCached(c)), "cached"),
+  });
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData> | RegionData>("norway", buildNorwayData, {
-    regionTier: "live" as const,
-    tagLive: (r) => tagMulti(r as Record<string, RegionData>, "live"),
-    tagCached: (c) => tagMulti(migrateCached(c), "cached"),
-  })
+  loadNorway()
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("norway loader failed", err);

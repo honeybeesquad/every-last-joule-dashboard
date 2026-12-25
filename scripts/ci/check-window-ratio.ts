@@ -19,7 +19,7 @@
  *                   "payload"): one record, a map of records or an array.
  *                   Entries for regions absent from these files are not
  *                   checked, so a single loader's output can be checked alone:
- *                     npx tsx src/data/turkey.json.ts > /tmp/t.json
+ *                     npx tsx src/data/ireland.json.ts > /tmp/t.json
  *                     npx tsx scripts/ci/check-window-ratio.ts /tmp/t.json
  *
  * Scope is the live tiers, as in check-magnitude-golden.ts: there the total

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { publishLastGood } from "../scripts/build/publish-last-good.js";
 import { pullLastGood } from "../scripts/ci/pull-last-good.js";
-import { decide, newestStamp, parseIndex } from "../scripts/lib/rolling-last-good.js";
+import { committedOnlyRows, decide, newestStamp, parseIndex } from "../scripts/lib/rolling-last-good.js";
 
 const NOW = new Date("2026-12-18T12:00:00Z");
 const rec = (id: string, at: string) => ({ regionId: id, totalTWh: 1, lastSuccessAt: at, lastUpdated: at });
@@ -43,6 +43,31 @@ describe("decide", () => {
     expect(decide({ ...base, remote: { a: 1 }, local: old }).reason).toBe("records no fetch time");
     expect(decide({ ...base, remote: rec("x", "2026-12-18T14:00:00Z"), local: old }).reason).toBe("fetch time in the future");
     expect(decide({ ...base, remote: 5, local: old }).take).toBe(false);
+  });
+});
+
+describe("committedOnlyRows", () => {
+  const recent = "2026-12-15T00:00:00Z";
+  const a = rec("a", recent);
+  const b = rec("b", recent);
+
+  it("returns the rows that production's map lacks, by key", () => {
+    expect(committedOnlyRows({ remote: { a }, local: { a, b }, now: NOW })).toEqual({ b });
+    // Some loaders key their rows by fuel.
+    expect(committedOnlyRows({ remote: { wind: a }, local: { wind: a, solar: b }, now: NOW })).toEqual({ solar: b });
+    expect(committedOnlyRows({ remote: { a, b }, local: { a }, now: NOW })).toEqual({});
+  });
+
+  it("leaves out a row fetched more than 30 days ago, or with no fetch time", () => {
+    const local = { a, old: rec("old", "2026-11-17T00:00:00Z"), undated: { regionId: "undated" } };
+    expect(committedOnlyRows({ remote: { a }, local, now: NOW })).toEqual({});
+  });
+
+  it("finds nothing in a single record, another shape or no local file", () => {
+    expect(committedOnlyRows({ remote: a, local: { ...a, extra: 1 }, now: NOW })).toEqual({});
+    expect(committedOnlyRows({ remote: { price: 1 }, local: { price: 1, b }, now: NOW })).toEqual({});
+    expect(committedOnlyRows({ remote: { a }, local: undefined, now: NOW })).toEqual({});
+    expect(committedOnlyRows({ remote: { a }, local: {}, now: NOW })).toEqual({});
   });
 });
 
@@ -112,6 +137,7 @@ describe("pullLastGood", () => {
     const result = await pullLastGood({ root, base: BASE, now: NOW, get });
 
     expect(result.taken).toEqual(["newloader.json", "stale.json"]);
+    expect(result.completed).toEqual([]);
     expect(readFileSync(snap(root, "stale.json"), "utf-8")).toBe(published["stale.json"]);
     expect(JSON.parse(readFileSync(snap(root, "newer-here.json"), "utf-8")).lastSuccessAt).toBe("2026-12-18T10:00:00Z");
     expect(existsSync(snap(root, "gone.json"))).toBe(false);
@@ -120,6 +146,21 @@ describe("pullLastGood", () => {
       "gone.json": "no committed snapshot or loader of that name",
       "newer-here.json": "older than the local copy",
     });
+  });
+
+  it("adds the rows of a change that production has not built yet", async () => {
+    const root = project();
+    const published = { a: rec("a", "2026-12-18T09:00:00Z") };
+    const added = rec("b", "2026-12-17T09:00:00Z");
+    writeFileSync(snap(root, "map.json"), JSON.stringify({ a: rec("a", "2026-12-17T09:00:00Z"), b: added }));
+    const get = async (url: string) =>
+      JSON.stringify(url.endsWith("index.json") ? { builtAt: "t", files: ["map.json"] } : published);
+
+    const result = await pullLastGood({ root, base: BASE, now: NOW, get });
+
+    expect(result.taken).toEqual(["map.json"]);
+    expect(result.completed).toEqual([{ name: "map.json", rows: 1 }]);
+    expect(JSON.parse(readFileSync(snap(root, "map.json"), "utf-8"))).toEqual({ ...published, b: added });
   });
 
   it("changes nothing when there is no published index", async () => {
