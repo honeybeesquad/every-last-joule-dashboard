@@ -51,7 +51,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   bpa:            { tier: "live" },
   "brazil-ne":    { tier: "live" },
   caiso:          { tier: "live" },
-  denmark:        { tier: "live" },
   entsoe:         { tier: "live" },
   ercot:          { tier: "live" },
   "ercot-native": { tier: "live" },
@@ -69,7 +68,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   pjm:            { tier: "live" },
   "south-africa": { tier: "live" },
   spp:            { tier: "live" },
-  turkey:         { tier: "live" },
   uruguay:        { tier: "live" },
   "wa-swis":      { tier: "live" },
   "chile-wind":   { tier: "live" },
@@ -123,11 +121,6 @@ const LOADER_CLASS: Record<string, LoaderClass> = {
   vietnam:          { tier: "estimated", profileKind: "solar" },
   // wa-swis: promoted live in Phase-2.6 (2026-04-26); see live block above.
   yunnan:           { tier: "estimated", profileKind: "hydro-seasonal" },
-
-  // Orphan snapshot — `ukraine.json` predates the move into statics.json.ts.
-  // Still read by index.md's regionData merge, so must carry tier metadata.
-  // Kind: solar, matching STATIC_REGIONS.ukraine in statics.json.ts.
-  ukraine:          { tier: "estimated", profileKind: "solar" },
 
   // Bitcoin hashrate — not a region, skip.
   cbeci:            { tier: "estimated", profileKind: "flat" }, // unused; isRegionData() guards
@@ -184,7 +177,6 @@ const LIVE_TIER_OVERRIDES: Record<string, "live-domestic-anchored" | "live-neigh
   "italy-north-zone": "live-domestic-anchored",
   "netherlands": "live-domestic-anchored",
   "baltics": "live-domestic-anchored",
-  "switzerland": "live-neighbour-anchored",
 };
 
 function tierInputsFor(loaderId: string, regionId: string): TierInputs | null {

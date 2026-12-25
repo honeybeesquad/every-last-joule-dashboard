@@ -42,6 +42,7 @@ Where a TSO does not publish curtailment directly, we fall back to a second-part
 | IRENA | Renewable Capacity Statistics | Capacity (not curtailment) but feeds rate estimation | `https://www.irena.org/Publications/...` |
 | EIA (USA) | Hourly Electric Grid Monitor | Hourly fuel-type generation by BA | `https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data` |
 | IEA | Electricity Market Reports | Quarterly with multi-country curtailment narrative | `https://www.iea.org/reports/...` |
+| ACER, the agency of the EU's energy regulators | Share of renewable output curtailed, by country | Yearly, from the national regulators' and ENTSO-E's data | `https://aegis.acer.europa.eu/chest/dataitems/823/view` (2024) |
 
 These give an anchor for T3 modelled regions where the upstream TSO is silent. Ember's "wind+solar curtailment fraction" is the most cited; the v2 `_provenance.method` is `"inferred"` because Ember derives it from observed-vs-expected generation, not from a dispatch register.
 
@@ -62,6 +63,8 @@ Where none of the above three classes yield a defensible number, we cite a regul
 
 - Dominican Republic: the coordinator's monthly volumes, as the press quotes them (2026).
 - Canary Islands: a statement by the islands' government (October 2026).
+- Spain and Portugal: the counts of the renewables associations APPA, AEE and APREN (2025 and 2026).
+- Belgium, Finland, Switzerland and Hungary: Montel's count of wind and solar offers that did not sell at prices down to zero (2025 and 2026).
 - Saudi Arabia solar: SEC/ECRA capacity-additions reports (2024).
 - Iceland: Landsvirkjun's utilisation of runoff (84% at 13 TWh/yr), from a [2010 conference talk](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf).
 

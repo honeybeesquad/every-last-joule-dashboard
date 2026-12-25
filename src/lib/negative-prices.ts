@@ -3,12 +3,16 @@ import type { RegionData } from "./types.js";
 import { regionFromSeries } from "./waste-status.js";
 
 /**
- * Wind and solar power that plants give up because the price is negative. Their
- * owners stop them, not a grid operator, so nobody publishes these cuts by the
- * hour. What is published is a volume for a half-year or a year. The rows built
- * here spread it over the hours it fell in: an hour with a negative day-ahead
- * price loses a fixed amount for every MWh that was generated in it, and any
- * other hour loses nothing. docs/data-source-log.md has the checks.
+ * Wind and solar power that plants give up because of the price. Their owners
+ * stop them, not a grid operator, so nobody publishes these cuts by the hour.
+ * What is published is a volume for a half-year or a year. The rows built here
+ * spread it over the hours it fell in, which the day-ahead price tells.
+ * docs/data-source-log.md has the checks.
+ *
+ * Where we read a country's output by the hour, an hour with a negative price
+ * loses a fixed amount for every MWh that was generated in it (negativePriceRegion).
+ * Where we do not, an hour with a price of zero or below loses an amount that does
+ * not depend on the output (lowPriceRegion).
  */
 export interface NegativePriceCuts {
   /** MWh generated, by the hour's start. */
@@ -54,4 +58,37 @@ export function negativePriceRegion(
     generationBasis: "anchor-implied",
     annualWasteTWh,
   };
+}
+
+export interface LowPriceCuts {
+  /** The day-ahead price in EUR/MWh, by the hour's start. */
+  price: ReadonlyMap<number, number>;
+  /** MWh lost in an hour with a price of zero or below, given the hour's start. */
+  lostMWh: (hourMs: number) => number;
+  /** TWh lost in the latest whole year that has been published. */
+  annualWasteTWh: number;
+}
+
+/**
+ * A region's record for the 30 days up to the newest price. `note` says where the
+ * loss per hour comes from. The record has no output: the caller adds it if it
+ * has one.
+ */
+export function lowPriceRegion(
+  regionId: string,
+  { price, lostMWh, annualWasteTWh }: LowPriceCuts,
+  note: string,
+  { now, staleAfterDays }: { now: Date; staleAfterDays: number },
+): RegionData {
+  const hours = thirtyDayWindow(
+    [...price.keys()].sort((a, b) => a - b).map((ms) => ({ utcTimestamp: new Date(ms).toISOString(), ms })),
+    regionId,
+  );
+  const isLow = (ms: number) => price.get(ms)! <= 0;
+  const lowHours = hours.filter(({ ms }) => isLow(ms)).length;
+  const cuts = hours.map(({ utcTimestamp, ms }) => ({ utcTimestamp, mw: isLow(ms) ? lostMWh(ms) : 0 }));
+  const found = lowHours === 0
+    ? "No hour of these 30 days had a price of zero or below, so nothing was cut for that reason."
+    : `${lowHours} of the ${hours.length} hours had a price of zero or below.`;
+  return { ...regionFromSeries(regionId, cuts, `${found} ${note}`, { now, staleAfterDays }), annualWasteTWh };
 }

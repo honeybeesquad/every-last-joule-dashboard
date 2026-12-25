@@ -21,7 +21,6 @@ const { countries } = JSON.parse(
 /** Fleets without a row of their own kind, and the row of several fuels that holds them. */
 const IN_A_MIXED_ROW: Record<string, string> = {
   "DOM/solar": "dominican-republic",
-  "GEO/hydro": "georgia",
   "IND/wind": "india-grid-india",
   "LKA/solar": "sri-lanka",
   "MAR/solar": "morocco",
@@ -92,6 +91,15 @@ describe("markers for a whole fleet", () => {
     const kauai = TSO_GRID_MARKERS.find((m) => m.id === "kauai")!;
     expect(kauai.partOfCountry).toBe(true);
     expect(markerOutput(kauai, regionOf("kauai"))).toBeUndefined();
+  });
+
+  it("add up the output of a row with several fuels, if all of them are on record for the same year", () => {
+    const several = TSO_GRID_MARKERS.filter((m) => m.fuels);
+    expect(several.map((m) => regionOf(m.id).kind)).toEqual(several.map(() => "mixed"));
+    const morocco = several.find((m) => m.id === "morocco")!;
+    const parts = morocco.fuels!.map((fuel) => nationalOutput("MAR", fuel)!.twh);
+    expect(markerOutput(morocco, regionOf("morocco"))!.twh).toBeCloseTo(parts.reduce((sum, twh) => sum + twh), 9);
+    expect(markerOutput({ ...morocco, fuels: ["wind", "geo"] }, regionOf("morocco"))).toBeUndefined();
   });
 });
 

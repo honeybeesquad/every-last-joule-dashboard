@@ -6,7 +6,6 @@ import {
   buildTypicalSolarRegion,
   buildTypicalWindRegion,
   buildTypicalHydroRegion,
-  buildTypicalHydroSeasonalRegion,
   seasonalScaleFactor,
   hydroSeasonalProfile,
   HYDRO_SEASONAL_SHARES,
@@ -114,18 +113,6 @@ describe("typical profiles", () => {
       expect(profile.every((v) => v === profile[0])).toBe(true);
       // July = monsoon peak, should exceed flat annual of 30000/8760 ≈ 3.42 GW.
       expect(profile[0]).toBeGreaterThan(5);
-    });
-
-    it("buildTypicalHydroSeasonalRegion annotates the sourceNote with the seasonal factor", () => {
-      const region = buildTypicalHydroSeasonalRegion(
-        "sichuan",
-        30,
-        HYDRO_SEASONAL_SHARES.sichuan,
-        "base note",
-        "2025",
-        new Date(Date.UTC(2026, 6, 15)),
-      );
-      expect(region.sourceNote).toMatch(/seasonal factor [0-9.]+×/);
     });
   });
 });

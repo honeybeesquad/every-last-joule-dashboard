@@ -293,9 +293,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowGW.generation(group).toFixed(2)} GW</span></div>
           <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${genTWh.toFixed(2)} TWh</span></div>`;
     }
-    return group.map((r) => regionData[r.id]?.annualGeneration).filter(Boolean).map(({ twh, year }) => {
+    return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
+      const { twh, year } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      return `<div class="region-tooltip-stat" title="The country's output of this fuel in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
+      const fuels = r.kind === "mixed" ? "these fuels" : "this fuel";
+      return `<div class="region-tooltip-stat" title="The country's output of ${fuels} in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");
   }
 
@@ -334,7 +336,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
 
   // Tier-aware freshness badge.
   //   live / live-*-anchored → live/cached/degraded · Xs/m/h/d ago (real fetch state)
-  //   anchored               → "anchored · YYYY" or "anchored baseload"  (T2)
+  //   anchored               → "anchored · YYYY" or "anchored baseload"  (T2);
+  //                            degraded · Xs/m/h/d ago when its feed failed
   //   estimated              → "modeled · YYYY" or just "modeled"        (T3)
   // T2/T3 regions don't run live fetches, so "lastSuccessAt 2024-01-01"
   // is the data vintage — surfacing "861d ago" misleads the reader into
@@ -353,7 +356,9 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
     }
 
-    if (!isLiveTier && !outputOnly) {
+    // Some T2 rows have a live feed under their yearly figure (output or prices).
+    const failedFeed = tier === "anchored" && data?.sourceStatus === "degraded";
+    if (!isLiveTier && !outputOnly && !failedFeed) {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;

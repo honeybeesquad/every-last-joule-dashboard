@@ -1,47 +1,51 @@
 # Validation — Russia (Murmansk) (`russia-murmansk-wind`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `russia-murmansk-wind`
 - **Country:** RUS
-- **Tier:** anchored
+- **Tier:** estimated
 - **Kind:** wind
-- **Source:** SO UPS 2024 monthly DPM VIE reports (Kola Peninsula wind dispatch limits)
+- **Source:** No curtailment series collected; grid present, waste unpublished. The system operator (SO UPS) reported limits of 84 MW in September 2024 and 77 MW in November, but not the energy. The former 0.07 TWh/yr was an estimate from those two, so it was dropped in December 2026.
 - **Source URL:** [https://www.so-ups.ru/functioning/markets/surveys/renewable/2024/](https://www.so-ups.ru/functioning/markets/surveys/renewable/2024/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — nothing is estimated
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Structural gap
+- **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+Until 2026-12-25 the row served about 0.07 TWh a year, 5.8 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped. The row was labelled anchored (T2).
+
+The system operator's monthly reports on renewables for 2024 (`so-ups.ru/functioning/markets/surveys/renewable/2024/`) name the limits on the Kola Peninsula in MW. They do not say how long each one lasted, so they give no energy.
 
 ## Known limitations
 
-No public hourly archive. The anchor here is unusual and worth flagging: SO UPS publishes monthly DPM VIE renewable-integration reports for 2024 (`so-ups.ru/functioning/markets/surveys/renewable/2024/`) that document specific Kola Peninsula wind dispatch limit events — 84 MW capped in September, 77 MW capped in November — totalling roughly 0.07 TWh/yr equivalent annualised. The loader emits a flat 24/7 shape (kind: "flat" in `statics.json.ts`) because the underlying constraint is a transmission-export limit, not a diurnal pattern. T3-modelled, ±40% envelope. This is the only Russia-specific renewable curtailment number that survives the post-2022 access restrictions in document form, so it carries through as a small but anchored estimate distinct from `russia-mainland` (hydro spill) and `w-siberia` (flare).
+- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- The row is a part of a country, and the output table has whole countries only, so it shows no output.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_russia-murmansk-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

@@ -63,7 +63,7 @@ async function raceDeadline<T>(work: Promise<T>, deadlineMs: number, cacheName: 
  * `enrichWithTier` so multi-region loaders that pass a single loader-level
  * `regionTier` (e.g. entsoe → "live") still emit per-sub-region tier
  * metadata when the canonical table classifies a sub-region differently
- * (e.g. switzerland → "live-neighbour-anchored", italy-sardinia →
+ * (e.g. portugal-wind → "anchored", italy-sardinia-wind →
  * "live-domestic-anchored"). See `docs/proposals/b4-option-b-decision.md`.
  */
 const REGION_TIER_BY_ID: Record<string, RegionTier> = Object.fromEntries(
@@ -102,8 +102,8 @@ export interface WithFallbackOptions<T> {
    * Multi-region loaders pass the most-common tier here (typically "live"
    * for ENTSO-E etc.); per-sub-region overrides are pulled from the
    * canonical REGIONS table by id, so the entsoe loader still emits the
-   * correct T1b/T1c sub-tiers for italy-sardinia/netherlands/baltics/
-   * italy-north-zone/switzerland.
+   * correct tiers for Italy's zones (T1b), Portugal (T2) and the countries
+   * whose waste is unpublished (T3).
    */
   regionTier?: RegionTier;
   /**
