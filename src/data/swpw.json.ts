@@ -1,7 +1,8 @@
-import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
+import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 import { fetchSppVerCurtailments } from "./spp.json.js";
+import { pathToFileURL } from "url";
 
 /**
  * SPP RTO West (`swpw-wind` / `swpw-solar`). SPP took over the former WACM
@@ -15,18 +16,9 @@ import { fetchSppVerCurtailments } from "./spp.json.js";
  * stamped cached. A generation-only record is never served under the live
  * tier, and a failed fetch never overwrites the measured snapshot.
  */
-const eia = buildEiaIsoRegionPerFuel({
-  regionId: "swpw",
-  respondent: "SWPW",
-  displayName: "SPP West (former WACM)",
-  windRate: 0,
-  solarRate: 0,
-  wasteMode: "unpublished",
-});
+const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), fetchEiaOutput("SWPW"));
 
-const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), eia.run());
-
-if (eia.isMain(import.meta.url)) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   withFallback<{ wind: RegionData; solar: RegionData }>("swpw", run, {
     regionTier: "live" as const,
     tagLive: (r) => r,

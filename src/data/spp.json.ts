@@ -1,19 +1,10 @@
-import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
+import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-
-/** Output only: what is lost is counted in the report below. */
-const eia = buildEiaIsoRegionPerFuel({
-  regionId: "spp",
-  respondent: "SWPP",
-  displayName: "SPP",
-  windRate: 0,
-  solarRate: 0,
-  wasteMode: "unpublished",
-});
+import { pathToFileURL } from "url";
 
 const VER_BASE = "https://portal.spp.org/file-browser-api/download/ver-curtailments";
 
@@ -211,9 +202,9 @@ export async function fetchSppVerCurtailments(
  * respondent SWPP beside it. The EIA's window runs to the latest hour, the
  * report's to the end of yesterday.
  */
-const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), eia.run());
+const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), fetchEiaOutput("SWPP"));
 
-if (eia.isMain(import.meta.url)) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Not "spp": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
   withFallback<{ wind: RegionData; solar: RegionData }>("spp-ver-curtailments", run, {
     regionTier: "live" as const,

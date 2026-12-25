@@ -2,20 +2,11 @@ import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { buildEiaIsoRegionPerFuel, measuredWithOutput } from "../lib/eia-iso.js";
+import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
+import { pathToFileURL } from "url";
 
 const DAILY_REPORT_BASE = "https://www.caiso.com/documents/daily-renewable-report";
-
-/** Output only: what is lost is counted in the daily reports below. */
-const eia = buildEiaIsoRegionPerFuel({
-  regionId: "caiso",
-  respondent: "CISO",
-  displayName: "CAISO",
-  windRate: 0,
-  solarRate: 0,
-  wasteMode: "unpublished",
-});
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 /** Curtailment categories in the report: economic, self-schedule, operator instruction; local and system. */
@@ -178,9 +169,9 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
  * respondent CISO beside it. The EIA's window runs to the latest hour, the
  * reports' to the end of the day before yesterday or so.
  */
-const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), eia.run());
+const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), fetchEiaOutput("CISO"));
 
-if (eia.isMain(import.meta.url)) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Not "caiso": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
   withFallback<{ wind: RegionData; solar: RegionData }>("caiso-daily-reports", run, {
     regionTier: "live" as const,

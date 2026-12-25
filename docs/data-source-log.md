@@ -275,7 +275,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
   for solar it has the MWh cut in each hour in six parts: economic cuts, cuts of self-schedules and operator instructions, each for local limits
   and for the whole system. The rows are the sum of the six.
 - **Window:** the last 30 days with a report. For the 30 days to 23 December 2026 that is 132 GWh of solar and 108 of wind.
-- **Output:** EIA-930, respondent `CISO`, since 2026-12-25.
+- **Output:** EIA-930, respondent `CISO`, since 2026-12-25. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 it served the EIA output × 4.25% (solar)
   and 4.2% (wind) under the label "Measured".
 - **Dead end:** `SLD_REN_CURTAIL` on CAISO's OASIS answers "Invalid Parameters" (tried on 2026-11-21).
@@ -290,7 +290,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
   cut in each five minutes by balancing authority: `SPP`, and since April 2026 `SWPW`, its part of the Western Interconnection. The rows are the redispatch
   cuts and the manual ones. `CurtailedForEnergy` reads as a part of the redispatch cuts and is left out. SPP does not explain the columns.
 - **Window:** the last 30 days with at least 22 hours of values. For the 30 days to 24 December 2026 that is 1,122 GWh of wind and 14 of solar in SPP.
-- **Output:** EIA-930, respondents `SWPP` and `SWPW`.
+- **Output:** EIA-930, respondents `SWPP` and `SWPW`. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 the two `spp-*` rows were then the EIA
   output × 4% (wind) and 3% (solar), under the label "Measured".
 
