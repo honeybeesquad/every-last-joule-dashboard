@@ -46,6 +46,7 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
   - `kenya` uses the energy regulator's figures for the year to June 2026, 392 GWh, not the 669 GWh of the year before.
   - `hawaii-*` use the company's volumes for 2024: 25.2, 36.4 and 1.9 GWh, not 80, 40 and 50.
   - `zimbabwe` is zero, not 0.3 TWh a year, because Lake Kariba does not spill.
+- **`sichuan` is about 10 TWh a year, not 30**, 2026-12-24 ([#2077](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2077)). 30 was an upper bound. The new figure scales the energy regulator's spill volume for 2020 (20.2 TWh) by its river rates for 2025; likely range 7 to 13. More of it falls from July to September (69%, not 59%). `totalTWh` goes from 0.35 to 0.08 for the 30 days to 25 December, and from 6.5 to 2.3 in July and August. v1.4.0 carries the old figure, between 5.2 and 5.5 TWh for the 30 days to mid-September.
 - **Lower, better-sourced figures for five grids**, 2026-12-24 ([#2072](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2072)). No tier change; about 0.97 TWh less per 30 days in December.
   - `colombia` serves XM's measured spill of the trailing 30 days (84 GWh to 22 December 2026), not a twelve-month mean times an assumed season (527 GWh). A month with none is `wasteStatus: "measured-zero"`.
   - `miso-wind` and `miso-solar` use the market monitor's curtailment for the same quarter, September 2025 to August 2026 (2.5% to 5.8% and 1.0% to 2.6%), not 8% and 4%.

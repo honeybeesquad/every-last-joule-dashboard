@@ -66,7 +66,11 @@ export interface StaticSpec {
 //   typical-shape profile centred on local solar noon, scaled to the
 //   published annual total. See docs/known-limitations.md for labelling.
 export const STATIC_REGIONS: Record<string, StaticSpec> = {
-  sichuan: { annualTWh: 30, kind: "hydro-seasonal", seasonalSharesKey: "sichuan", source: "Upper bound, not a central estimate: ~30 TWh/yr Sichuan wet-season hydro spill. NEA 2024 basin effective utilisation (Dadu 93.21%, the lowest southwest basin; Yalong 98.36%; Jinsha middle-lower 99.86%; upper Yangtze main stem 100%) applied at the Dadu rate to all of Sichuan's 2024 hydro output (404.5 TWh, NBS via a secondary aggregator) gives ~29.5 TWh, so 30 is about the ceiling those rates allow. No official provincial spill figure is published. Previously cited as Ember China Electricity Review 2025 (Yangtze basin monsoon hydro spill, peaks Jul-Aug, ~zero Nov-Apr)", reportDate: "2025-Q1" },
+  // NEA: 20.2 TWh spilled on Sichuan's main rivers in 2020, 53% of it on the Dadu. Each part
+  // moves with (1 - u) / u, u being NEA's utilisation of the river. Dadu 86.81% (2020) to
+  // 92.58% (2025): 10.7 to 5.6 TWh. The rest at the Yalong's 93.54% to 96.90%: 9.5 to 4.4.
+  // Checks and range: docs/methodology/china-provinces.md, "Sichuan".
+  sichuan: { annualTWh: 10, kind: "hydro-seasonal", seasonalSharesKey: "sichuan", source: "Estimate: about 10 TWh/yr of hydro spill, likely 7 to 13. The energy regulator (NEA) put the spill on Sichuan's main rivers at 20.2 TWh in 2020, the last full-year volume found. Scaled by its later river rates: in 2025 the Dadu left 7.4% of its usable water power unused and the Yalong 3.1%, against 13.2% and 6.5% in 2020. Spread over a typical wet season (NEA's volumes for 2020 and 2021), not measured.", reportDate: "2025" },
   // xinjiang moved to src/data/xinjiang.json.ts (fuel-split: wind + solar, 2026-06-16)
   // china-hebei moved to src/data/china-hebei.json.ts (fuel-split: wind + solar, 2026-06-16)
   // china-heilongjiang moved to src/data/china-heilongjiang.json.ts (fuel-split: wind + solar, 2026-06-16)
