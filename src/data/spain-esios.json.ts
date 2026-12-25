@@ -12,19 +12,30 @@
  *   the day-ahead market (sheet 03) or in real time (sheet 08). 4.65 TWh of
  *   wind and solar in 2025.
  * - For balance: REE turns other plants up for the grid, and wind and solar
- *   down by the same amount to make room (sheet 03, codes ECO*). 10.1 TWh in
+ *   down by the same amount to make room (sheet 03, codes ECO*). 10.0 TWh in
  *   2025. Plants offer a price for this, but the energy is lost, not sold later
  *   in the day: in all of 2026 the final programme (P48, sheet 02) for wind and
  *   for solar ended each month below the level these cuts had left it at.
  *
- * For wind and solar panels the two come to 12.52 TWh in 2025. APPA, the trade
- * body, has 12.50 (chart 8.3 of its study of that year). Two days of 2025 are
- * missing from the archive.
+ * For wind and solar panels the two come to 12.44 TWh in 2025, or 12.52 with the
+ * cuts after dark that are left out here (see below). APPA, the trade body, has
+ * 12.50 (chart 8.3 of its study of that year). 2 May and 5 August 2025 are not in
+ * these sums, because REE filed them as workbooks without the zip.
  *   https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf
  *
  * Generation is that final programme, the schedule after every cut. From January
  * to May 2026 it had 5% more wind and solar than REE metered:
  *   https://www.ree.es/sites/default/files/publication/2026/06/downloadable/boletin-mensual-mayo-2026.pdf
+ *
+ * Solar panels sell some output for hours after dark, and REE cuts most of it.
+ * They could not have made it, so it is left out: 0.08 TWh of cuts in 2025.
+ * Solar thermal plants and solar plants with a battery do run after dark.
+ *
+ * Renewable hybrids, 1% of the cuts and 2% of the output, are filed by name.
+ * With storage ("almacenamiento") they are solar plants with a battery: their
+ * output follows the panels', with a second peak just after sunset. The others
+ * are mostly wind: 70% of their output of 2026, by least squares on the output
+ * of the wind and the solar fleet.
  *
  * Not here: cheap offers that the day-ahead market did not buy, 7.19 TWh in 2025
  * by the same study. No file lists them, and nobody told those plants to stop.
@@ -38,6 +49,7 @@ import { pathToFileURL } from "node:url";
 import { parseCsvLine } from "../lib/csv.js";
 import { fetchBytes } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
+import { sunIsDown } from "../lib/solar-mask.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { unzipFiles } from "../lib/unzip.js";
 import { measuredWasteRegion } from "../lib/waste-status.js";
@@ -45,7 +57,14 @@ import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 
 const ARCHIVE = "https://api.esios.ree.es/archives/32/download";
 const SPAIN = "Europe/Madrid";
-/** Days of files in the window. One can be missing from the archive, so ask for more. */
+/** Galicia, Catalonia, and both ends of Andalusia: when the sun is down there, it is down on the whole mainland. */
+const MAINLAND_CORNERS = [
+  { lat: 43.1, lon: -9.3 },
+  { lat: 42.3, lon: 3.3 },
+  { lat: 37.2, lon: -7.4 },
+  { lat: 36.8, lon: -1.8 },
+];
+/** Days of files in the window. The archive can lack one, or have it without the zip, so ask for more. */
 const WINDOW_DAYS = 30;
 const MIN_DAYS = 28;
 const REQUEST_DAYS = 40;
@@ -60,10 +79,11 @@ const STALE_AFTER_DAYS = 10;
 const QUIET_DAY_MWH = 1_000;
 const MAX_QUIET_DAYS = 1;
 /**
- * The final programme had at least 29 GWh of wind and 32 GWh of solar on every
- * day of 2025 and 2026. So a day with much less means the same.
+ * The final programme had at least 30 GWh of wind and 34 GWh of solar on every
+ * day of 2025 and 2026, and at most 11 GWh of the hybrids that count as wind.
+ * So a day with much less means the same.
  */
-const MIN_PROGRAMME_MWH = 10_000;
+const MIN_PROGRAMME_MWH = 20_000;
 /** Cuts under codes that are not known yet, as a share of the rest, that can be left out. */
 const MAX_UNKNOWN_SHARE = 0.01;
 /** ESIOS's firewall refuses about a third of requests at random, at once. */
@@ -90,19 +110,27 @@ function kindOf(sheet: string, code: string): CutKind | null {
   return /^(DESCOM\d|INDIS|UPLMER)$/.test(code) ? null : "unknown";
 }
 
-type Fuel = "wind" | "solar" | "hybrid";
+/** "stored" is solar that can run after dark: solar thermal plants, and solar plants with a battery. */
+type Fuel = "wind" | "panels" | "stored";
 type Sheet = "02" | "03" | "08";
 
 /** "Eólica", "Solar fotovoltaica", "Solar térmica", "Híbrida renovable-almacenamiento" and 20 other names. */
 function fuelOf(technology: string): Fuel | null {
   const name = technology.toLowerCase();
-  if (name.startsWith("híbrida")) return name.includes("renovable") && !name.includes("no renovable") ? "hybrid" : null;
+  if (name.startsWith("híbrida")) {
+    if (!name.includes("renovable") || name.includes("no renovable")) return null;
+    return name.includes("almacenamiento") ? "stored" : "wind";
+  }
   if (name.includes("eólica")) return "wind";
-  return /solar|fotovolt/.test(name) ? "solar" : null;
+  if (name.includes("fotovolt")) return "panels";
+  return name.includes("solar") ? "stored" : null;
 }
 
 /** MWh in each quarter hour of the local day (92, 96 or 100 of them). */
-export type SpanishDay = Record<Kind, { wind: number[]; solar: number[] }>;
+export type SpanishDay = Record<Kind, { wind: number[]; solar: number[] }> & {
+  /** Cuts for the grid or for balance to solar panels after dark, which are not in the rest. */
+  afterDarkMWh: number;
+};
 
 interface SheetRow {
   kind: Kind;
@@ -153,7 +181,9 @@ function sheetProgramme(csv: string, quarters: number): SheetRow[] {
 
 /** One day's file, as the CSV text of three of its sheets. */
 export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): SpanishDay {
-  const quarters = (zonedDayStartMs(addDays(day, 1), SPAIN) - zonedDayStartMs(day, SPAIN)) / QUARTER_HOUR_MS;
+  const start = zonedDayStartMs(day, SPAIN);
+  const quarters = (zonedDayStartMs(addDays(day, 1), SPAIN) - start) / QUARTER_HOUR_MS;
+  const dark = Array.from({ length: quarters }, (_, i) => sunIsDown(new Date(start + (i + 0.5) * QUARTER_HOUR_MS), MAINLAND_CORNERS));
   const rows = [
     ...sheetProgramme(sheets["02"], quarters),
     ...sheetCuts(sheets["03"], "03", quarters),
@@ -167,13 +197,13 @@ export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): Spa
       }
       return total;
     };
-    const wind = byFuel("wind");
-    const solar = byFuel("solar");
-    // Hybrid plants are 1% of the cuts and 2% of the output: solar while there is solar, wind otherwise.
-    byFuel("hybrid").forEach((mwh, i) => ((solar[i] > 0 ? solar : wind)[i] += mwh));
-    return { wind, solar };
+    const panels = byFuel("panels");
+    return { wind: byFuel("wind"), solar: byFuel("stored").map((mwh, i) => mwh + (dark[i] ? 0 : panels[i])) };
   };
-  return { programme: sum("programme"), grid: sum("grid"), balance: sum("balance"), unknown: sum("unknown") };
+  const afterDarkMWh = rows
+    .filter((row) => row.fuel === "panels" && (row.kind === "grid" || row.kind === "balance"))
+    .reduce((total, row) => total + row.mwh.reduce((part, mwh, i) => part + (dark[i] ? mwh : 0), 0), 0);
+  return { programme: sum("programme"), grid: sum("grid"), balance: sum("balance"), unknown: sum("unknown"), afterDarkMWh };
 }
 
 /** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
@@ -223,6 +253,7 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
     throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh cut under codes that are not known, against ${Math.round(known)}`);
   }
 
+  const afterDarkGWh = window.reduce((sum, day) => sum + days.get(day)!.afterDarkMWh, 0) / 1000;
   const region = (id: string, fuel: "wind" | "solar") => {
     const cuts: CurtailmentPoint[] = [];
     const generation: CurtailmentPoint[] = [];
@@ -245,7 +276,9 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
       `REE I3DIA (ESIOS archive 32): ${fuel} turned down by the system operator, per quarter hour, ` +
         `${firstDay} to ${lastDay}. ${Math.round(mwhOf.grid / 1000)} GWh for grid limits and ` +
         `${Math.round(mwhOf.balance / 1000)} GWh to make room for plants turned up for the grid. ` +
-        `Offers the market did not buy are not counted. Generation is REE's final programme (P48) for the same days, ` +
+        `Offers the market did not buy are not counted` +
+        (fuel === "solar" ? `, nor are ${Math.round(afterDarkGWh)} GWh cut from solar panels after dark. ` : ". ") +
+        `Generation is REE's final programme (P48) for the same days, ` +
         `about 5% above metered output.`,
       { now, staleAfterDays: STALE_AFTER_DAYS, generation },
     );

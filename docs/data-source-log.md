@@ -601,7 +601,7 @@ These regions intentionally use typical-shape fallback profiles after one-day li
 - Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile.
 - Uruguay: ADME/UTE probed; national wind fallback, 0.4 TWh/yr, wind profile.
 - Paraguay: Itaipu/ANDE probed; Itaipu hydro spill fallback, 10 TWh/yr, near-flat hydro profile. (Superseded 2026-12-24 by half of the spill ONS measures at Itaipu; see "Brazil hydro and Itaipu" above.)
-- Mexico: CENACE public reports and SENER mirror path probed; northern solar fallback, 1.2 TWh/yr, solar profile peaking UTC 19:00.
+- Mexico: CENACE public reports and SENER mirror path probed; northern solar fallback, 1.2 TWh/yr, solar profile peaking UTC 19:00. (Superseded 2026-09-20: the two rows show CENACE's hourly output and say that the waste is unpublished. The hours in the file, `data/historical/mexico-generacion.csv`, are central time; until 2026-12-25 the loader read them as UTC and showed the output six hours early.)
 - Japan: OCCTO/JEPX/METI probed; Kyushu solar fallback, 1.7 TWh/yr, solar profile peaking UTC 03:00.
 - Vietnam: EVN/EVNEPS/NSMO/EAV/MOIT/IEA/VWEM re-probed in the 2026 section above; no accessible hourly feed found, so the existing `vietnam.json.ts` typical solar fallback remains.
 - Thailand: EGAT/ERC probed; central solar fallback, 0.3 TWh/yr, solar profile peaking UTC 05:30. (Dropped 2026-12-25: no source.)
@@ -965,16 +965,16 @@ someone else before they were wired in.
 | Delay | A few hours | 4 to 5 days | 1 day |
 | Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
 | Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
-| 2025, wind | 10,226 GWh | 6,907 GWh (1,157 grid, 5,750 balance) | 395 GWh |
-| 2025, solar | not published | 7,799 GWh (3,495 grid, 4,304 balance) | 982 GWh |
-| 2026 so far, wind | 12,552 GWh, to 24 December | 11,130 GWh, to 20 December | 547 GWh, to 23 December |
-| 2026 so far, solar | not published | 11,740 GWh, to 20 December | 1,264 GWh, to 23 December |
-| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.52, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+| 2025, wind | 10,226 GWh | 6,922 GWh (1,166 grid, 5,757 balance) | 395 GWh |
+| 2025, solar | not published | 7,703 GWh (3,487 grid, 4,216 balance) | 982 GWh |
+| 2026 so far, wind | 12,552 GWh, to 24 December | 11,306 GWh, to 20 December | 547 GWh, to 23 December |
+| 2026 so far, solar | not published | 11,505 GWh, to 20 December | 1,264 GWh, to 23 December |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.44, or 12.52 with the cuts to panels after dark, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
 local networks. Spain: offers that found no buyer in the day-ahead
 market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
-Finland, Switzerland and Hungary" below), the islands, and two days of 2025 that are missing from the archive. Poland: cuts ordered by the
+Finland, Switzerland and Hungary" below), the islands, and 2 May and 5 August 2025, which REE filed as workbooks without the zip. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
 
@@ -1006,6 +1006,19 @@ that about a third of the wind farms it checked had overstated that output by at
 to make room. Plants offer a price for this, so REE's own yearly figure leaves it out. The energy is lost all the
 same: in every month of 2026 the final programme for wind, and for solar, ended below the level that these cuts
 had left it at, so none of it was sold later in the day.
+
+**Spain's solar panels after dark are left out** (since 2026-12-25). Panels sell some output for hours when the sun
+is down, and REE cuts most of it for balance: 81 GWh in 2025, which left 19 in the final programme, and 59 GWh in
+2026 to 20 December. They could not have made that energy, so nothing was lost. The loader counts panels as zero, in
+the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
+thermal plants and solar plants with a battery do run after dark, and stay in.
+
+**Spain's hybrids are filed by name** (since 2026-12-25). `Híbrida renovable-almacenamiento` is solar with a
+battery: 160 to 190 MW by day in the 30 days to 20 December 2026, 230 in the hour after sunset and 20 at night. It
+counts as solar. `Híbrida renovable` has 160 to 190 MW at night and 270 at noon. It counts as wind. By least squares
+on the output of the wind and the solar fleet in 2026, 70% of it is wind. The first kind made 0.74 TWh in 2026 to 20
+December and the second 1.52; the cuts were 107 and 194 GWh. Until then both were solar whenever any solar was
+running, and wind otherwise.
 
 **Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
 quarter hours. PSE counts it. REE's daily files hold the final programme (P48), the schedule after every cut: from

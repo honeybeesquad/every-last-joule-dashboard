@@ -1483,14 +1483,14 @@
     }
   },
   "spain-wind": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.16 TWh) and for balance (5.75 TWh): 6.91 TWh in 2025.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.17 TWh) and for balance (5.76 TWh): 6.92 TWh in 2025.",
     "tso_annual_twh": {
-      "2025": 6.907
+      "2025": 6.922
     },
-    "limitations": "Two days of 2025 are missing from the archive. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 6.907,
+        "value": 6.922,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
@@ -1505,23 +1505,23 @@
     ]
   },
   "spain-solar": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.50 TWh) and for balance (4.30 TWh): 7.80 TWh in 2025.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.49 TWh) and for balance (4.22 TWh): 7.70 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
     "tso_annual_twh": {
-      "2025": 7.799
+      "2025": 7.703
     },
-    "limitations": "Two days of 2025 are missing from the archive. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 7.799,
+        "value": 7.703,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
       }
     },
-    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.52",
+    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
     "other_anchors": [
       {
-        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.52",
+        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
         "provenance_id": "appa-2025-curtailment"
       }
     ]
