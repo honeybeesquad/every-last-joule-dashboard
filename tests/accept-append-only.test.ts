@@ -1,7 +1,7 @@
 /**
  * scripts/relay/accept_append_only.py guards the abed append-only relay copies (PREPA,
- * CAMMESA, CENACE) in
- * colombia-relay-pull.yml. unittest, because CI has no pytest.
+ * CAMMESA, CENACE) and Grid-India's daily table in colombia-relay-pull.yml. unittest,
+ * because CI has no pytest.
  */
 
 import { spawnSync } from "node:child_process";

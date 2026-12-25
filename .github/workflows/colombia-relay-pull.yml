@@ -91,20 +91,25 @@ jobs:
                data/historical/peru-coes-per-plant.csv
           fi
 
-          # Append-only relays. abed: PREPA hourly snapshots, Argentina CAMMESA
-          # 5-minute generation, Mexico CENACE hourly generation. Bangalore:
-          # Grid-India's daily counts of wind and solar cuts. A relay copy
+          # abed append-only relays: PREPA hourly snapshots, Argentina CAMMESA
+          # 5-minute generation, Mexico CENACE hourly generation. A relay copy
           # is taken only when it keeps every committed row
           # (scripts/relay/accept_append_only.py), so a re-seeded or truncated
           # relay file cannot rewind the series; a refusal is logged, not fatal.
-          for f in puerto-rico-genera argentina-cammesa mexico-generacion india-nldc-remc-vre-daily; do
+          for f in puerto-rico-genera argentina-cammesa mexico-generacion; do
             if [ -f "/tmp/relay/$f.csv" ]; then
               python3 scripts/relay/accept_append_only.py \
                 "/tmp/relay/$f.csv" "data/historical/$f.csv"
             fi
           done
 
-          # The same counts for Gujarat alone (Bangalore). No loader reads them now.
+          # Grid-India NLDC REMC daily MU (Bangalore droplet). Each run there reads
+          # all reports again, so an old value may change, but no line may be missing.
+          if [ -f /tmp/relay/india-nldc-remc-vre-daily.csv ]; then
+            python3 scripts/relay/accept_append_only.py --key date,entity_kind,entity_name \
+              /tmp/relay/india-nldc-remc-vre-daily.csv data/historical/india-nldc-remc-vre-daily.csv
+          fi
+          # The same for Gujarat alone. No loader reads it now.
           if [ -f /tmp/relay/india-gujarat-nldc-curtailed-daily.csv ]; then
             cp /tmp/relay/india-gujarat-nldc-curtailed-daily.csv \
                data/historical/india-gujarat-nldc-curtailed-daily.csv

@@ -42,7 +42,8 @@ It is from the time when only that row used them, and no loader reads it now.
 19:15 UTC   colombia-relay-pull.yml takes them into data/historical/
 ```
 
-The pull takes `india-nldc-remc-vre-daily.csv` only when it still has every line
-committed here (`scripts/relay/accept_append_only.py`), because the national row
-needs the counts of a whole year. If the parser ever changes old lines, commit the
-new file in a pull request once, and the pull goes on from there.
+Each run in Bangalore reads all reports again, so a corrected report changes an old
+line. The pull takes `india-nldc-remc-vre-daily.csv` only when it still has a line for
+every day, state and station committed here (`scripts/relay/accept_append_only.py`),
+because the national row needs the counts of a whole year. `relay-freshness.yml` opens
+an issue when the newest day is more than 10 days old.

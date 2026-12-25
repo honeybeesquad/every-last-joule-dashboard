@@ -28,6 +28,16 @@ describe("colombia-relay-pull.yml", () => {
   });
 });
 
+describe("relay-freshness.yml", () => {
+  it("watches the relay tables, each with its own limit", () => {
+    const limits = workflow("relay-freshness.yml").match(/RELAY_CSV_MAX_AGE_DAYS = \{\n([\s\S]*?)\n +\}/)![1];
+    expect([...limits.matchAll(/"data\/historical\/(\S+)": (\d+),/g)].map(([, file, days]) => [file, Number(days)])).toEqual([
+      ["colombia-vertimientos-daily.csv", 4],
+      ["india-nldc-remc-vre-daily.csv", 10],
+    ]);
+  });
+});
+
 describe("stuck automation PRs", () => {
   const pr = (number: number, headRefName: string, createdAt: string, isCrossRepository = false) => ({
     number,

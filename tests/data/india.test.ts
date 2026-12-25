@@ -165,6 +165,12 @@ describe("the national row", () => {
     expect(build(twoADay)[NATIONAL].annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH - counted + 12, 6);
   });
 
+  it("reads as stale with its output, a week after the last sheet", () => {
+    const at = (time: string) => build(noCuts, { now: new Date(time) })[NATIONAL];
+    expect(at("2026-12-28T00:00:00Z").sourceStatus).toBe("live");
+    expect(at("2026-12-28T01:00:00Z")).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: "2026-12-21T00:00:00.000Z" });
+  });
+
   it("is an estimate, beside the output of the whole country", () => {
     const row = build()[NATIONAL];
     expect(row.wasteStatus).toBeUndefined();

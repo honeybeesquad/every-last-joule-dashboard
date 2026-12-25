@@ -225,8 +225,9 @@ function otherCuts(counts: readonly Day[][], sheets: readonly Volume[], now: Dat
 
   const sum = (fuel: Fuel) => sheets.reduce((total, sheet) => total + sheet[fuel], 0);
   const country = { wind: sum("wind"), solar: sum("solar") };
-  // The sum is as old as its oldest part.
+  // The sum is as old as its oldest part, and the record reads as stale with it.
   const oldest = sheets.map(({ day }) => day).sort()[0];
+  const { lastSuccessAt, sourceStatus } = upTo(oldest, SHEET_STALE_AFTER_DAYS, now);
   const note =
     "Wind and solar cut in India beyond the daily counts of Gujarat, Maharashtra and Rajasthan: the government's answer to " +
     "parliament for April to June 2026, and counts of Grid-India's reports by CREA, Ember and JMK Research for the other months. " +
@@ -235,6 +236,8 @@ function otherCuts(counts: readonly Day[][], sheets: readonly Volume[], now: Dat
   const region = buildPublishedRegion(NATIONAL_ID, { gwh, shape: (annualTWh) => together(cuts(annualTWh)), note }, now);
   return {
     ...region,
+    lastSuccessAt,
+    sourceStatus,
     sourceNote:
       `${region.sourceNote} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
       `${amount(country.wind + country.solar)} in the 30 days to ${oldest}.`,

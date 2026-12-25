@@ -1168,7 +1168,7 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 Karnataka in September 2026, but it is quoted by state for two months only. Until December 2026 these rows took 1% to 5% of the output, credited to "Ember India 2024". No document with such rates was found.
 
 **Output** is from the daily sheets of the Central Electricity Authority (CEA), `india-*-gen-daily.csv`. They stand still at 15 October 2026, because
-`scripts/relay/accept_india_gen_daily.py` refuses the relay's copies: those end earlier, and have a date's Excel number in place of an energy. The three states with a count do not show their
+`scripts/relay/accept_india_gen_daily.py` refuses the relay's copies: those end earlier, and have a date's Excel number in place of an energy. So the 16 rows and the national one read as stale. The three states with a count do not show their
 output: it would be for other days than the cuts, and for all plants in the state, not only those on the state's grid.
 
 **To update:** JMK Research's page for a month comes out early in the next one. Its figure replaces the one for the same month a year earlier in `ALL_INDIA_GWH`. CREA has every quarter with the split by table and fuel. When the text of the

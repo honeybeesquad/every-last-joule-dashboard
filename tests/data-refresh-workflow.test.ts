@@ -174,10 +174,17 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     }
   });
 
-  it("copies Bangalore's NLDC table of Gujarat in colombia-relay-pull.yml", () => {
+  it("copies Bangalore's NLDC tables, the one with all states only when it keeps every committed line", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
     expect(text).toContain("bangalore-nldc-push.sh");
     expect(text).toMatch(/cp \/tmp\/relay\/india-gujarat-nldc-curtailed-daily\.csv/);
+
+    const table = "india-nldc-remc-vre-daily.csv";
+    expect(text).not.toContain(`cp /tmp/relay/${table}`);
+    const guarded = text.match(/accept_append_only\.py --key (\S+) \\\n +(\S+) (\S+)\n/)!;
+    expect(guarded.slice(2)).toEqual([`/tmp/relay/${table}`, `data/historical/${table}`]);
+    const [header] = readFileSync(join(__dirname, "../data/historical", table), "utf8").split("\n", 1);
+    expect(header.split(",")).toEqual(expect.arrayContaining(guarded[1].split(",")));
   });
 
   it("copies a CEA gen-daily file only through the overwrite guard", () => {
@@ -186,12 +193,11 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     expect(text).not.toContain('cp "$src" "$dst"');
   });
 
-  it("copies the append-only relay CSVs of abed and Bangalore only through the append-only guard, and stages them", () => {
+  it("copies abed's append-only relay CSVs only through the append-only guard, and stages them", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
-    const files = ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion", "india-nldc-remc-vre-daily"];
-    expect(text).toContain(`for f in ${files.join(" ")}; do`);
+    expect(text).toContain("for f in puerto-rico-genera argentina-cammesa mexico-generacion; do");
     expect(text).toContain('python3 scripts/relay/accept_append_only.py \\\n                "/tmp/relay/$f.csv" "data/historical/$f.csv"');
-    for (const f of files) {
+    for (const f of ["puerto-rico-genera", "argentina-cammesa", "mexico-generacion"]) {
       expect(text).not.toMatch(new RegExp(`cp /tmp/relay/${f}\\.csv`));
     }
     expect(text).toMatch(/\n +git add data\/historical\/\n/);

@@ -74,6 +74,7 @@ The figure is a lower bound. The government's answer has about 6,900 GWh of sola
 ## Known limitations
 
 - From July 2026 on, cuts at plants with temporary access to the interstate grid are missing. No source has them by month.
+- The output sheets end on 15 October 2026, so the site marks the row as stale. The volumes of the cuts are newer.
 - January to March 2026 has the plants on the interstate grid only.
 - The volumes come from four publishers with their own ways of counting. JMK Research has 23 GWh less than the daily table for September 2026, in the part that can be compared.
 - The last 30 days take the newest volume for the same part of the year, up to a year old. For December that is the winter of 2025, before many new solar plants.
