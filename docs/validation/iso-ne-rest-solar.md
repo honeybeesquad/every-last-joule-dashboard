@@ -1,12 +1,12 @@
 # Validation — ISO-NE (rest) Solar (`iso-ne-rest-solar`)
 
-Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `iso-ne-rest-solar`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** solar
 - **Source:** EIA ISO-NE solar output × 1.2%, the share curtailed in 2025 (ISO-NE market monitor)
 - **Source URL:** [https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf)
@@ -39,7 +39,7 @@ The rate is the share of New England's solar output curtailed in 2025: 19 GWh in
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
 
 ## Links
 

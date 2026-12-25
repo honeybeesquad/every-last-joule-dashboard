@@ -349,7 +349,6 @@ const regionData = {
   "estonia-wind": feeds.entsoe["estonia-wind"],
   "estonia-solar": feeds.entsoe["estonia-solar"],
   // PR #45 leftover Balkan + Baltic regions — wired per Phase 3a-v2 per-fuel split.
-  "bosnia-and-herzegovina": feeds.entsoe["bosnia-and-herzegovina"],
   "croatia-wind": feeds.entsoe["croatia-wind"],
   "croatia-solar": feeds.entsoe["croatia-solar"],
   "luxembourg-wind": feeds.entsoe["luxembourg-wind"],
@@ -357,7 +356,6 @@ const regionData = {
   "moldova-wind": feeds.entsoe["moldova-wind"],
   "moldova-solar": feeds.entsoe["moldova-solar"],
   // malta reverted live→estimated 2026-05-11; flows from `...statics`.
-  montenegro: feeds.entsoe.montenegro,
   "north-macedonia-wind": feeds.entsoe["north-macedonia-wind"],
   // north-macedonia-solar and serbia-solar are grid markers. ENTSO-E no longer
   // emits them; a lookup here was undefined until the markers' spread.

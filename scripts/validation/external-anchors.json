@@ -179,28 +179,6 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "ieso-2024-annual": {
-      "title": "IESO Annual Planning Outlook 2024",
-      "publisher": "IESO",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
-    "svk-2024-annual": {
-      "title": "Svenska Kraftnät Annual Report 2024",
-      "publisher": "Svenska Kraftnät",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
-    },
     "ure-2024-annual": {
       "title": "URE Redispatch Report 2024",
       "publisher": "URE (Urząd Regulacji Energetyki)",
@@ -689,6 +667,24 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "Slide 11. Average spill of a year: about 600 GWh in the Waiau (Manapouri) and about 800 GWh with the Waitaki. All water counted, also what the turbines could not have used."
+    },
+    "mli-2024-ontario-wind": {
+      "title": "Chasing the Wind: The value of wind generation in a low-emission nuclear and hydro-dominant grid",
+      "publisher": "Macdonald-Laurier Institute",
+      "publication_date": "2024-09",
+      "source_url": "https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "p. 25: 1.3 TWh of wind curtailed a year on average from 2020 to 2023."
+    },
+    "nve-2013-inflow": {
+      "title": "Beregning av energitilsig basert på HBV-modeller (NVE-rapport 29-2013)",
+      "publisher": "Norges vassdrags- og energidirektorat (NVE)",
+      "publication_date": "2013-04",
+      "source_url": "https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "p. 21: inflow of about 142 TWh a year, of which about 14 is lost to minimum flow, flood spill and bypass, mean of 1981 to 2010."
     }
   },
   "_schema_version": 2,
@@ -2133,46 +2129,44 @@
     }
   },
   "norway-no1": {
-    "tso_annual_latest": "Statnett NO1 minimal curtailment (load centre, Oslo)"
+    "tso_annual_latest": "None found for the hydro of NO1 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+    "other_anchors": [
+      {
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
+      }
+    ]
   },
   "norway-no2": {
-    "tso_annual_latest": "Statnett NO2 small curtailment; cable corridor mostly exports out"
+    "tso_annual_latest": "None found for the hydro of NO2 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+    "other_anchors": [
+      {
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
+      }
+    ]
   },
   "norway-no3": {
-    "tso_annual_latest": "No directly-comparable broad-scope anchor available. Statnett, NVE, RME, and SSB do NOT publish per-price-area all-fuel curtailment in TWh. The narrow Statnett wind-only figure (~0.1 TWh 2024) excludes hydro spill, which dominates curtailment in this export-constrained zone (high reservoir levels at historic maximum throughout 2024 per SSB; NO3+NO4 hydro production rose 8.5→11.4 TWh year-over-year). Loader src/data/norway.json.ts uses ENTSO-E A75 B12 hydro + B19 wind × 4% rate, matching the methodology §2 broad-curtailment framing. Treat loader output as the best-available public estimate; this zone is excluded from |Δ%| calibration corpus pending publication of broad-scope anchor.",
-    "other_anchor": "Narrow scope: Statnett NO3 ~0.1 TWh wind-only curtailment 2024 — NOT a valid comparator for the broad-scope hydro+wind loader. National context: Norway 2024 surplus 18 TWh (record); national hydro spillage estimated 8-10 TWh in normal precipitation years (energifaktanorge.no), likely higher in 2024 given extreme weather and full reservoirs.",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 11.4,
-        "unit": "TWh",
-        "provenance_id": "ons-2024-restricao",
-        "method": "inferred"
-      }
-    },
+    "tso_annual_latest": "None found for the hydro of NO3 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
     "other_anchors": [
       {
-        "label": "Narrow scope: Statnett NO3 ~0.1 TWh wind-only curtailment 2024 — NOT a valid comparator for the broad-scope hydro+wind loader. National context: Norway 2024 surplus 18 TWh (record); national hydro spillage estimated 8-10 TWh in normal precipitation years (energifaktanorge.no), likely higher in 2024 given extreme weather and full reservoirs.",
-        "provenance_id": "narrow-2024-annual"
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "norway-no4": {
-    "tso_annual_latest": "No directly-comparable broad-scope anchor available. Statnett, NVE, RME, and SSB do NOT publish per-price-area all-fuel curtailment in TWh. The narrow Statnett wind-only figure (~0.3 TWh 2024) excludes hydro spill, which dominates curtailment in this export-constrained northernmost zone (combined NO3+NO4 reservoirs above previously-recorded maximum throughout 2024 per SSB). Loader src/data/norway.json.ts uses ENTSO-E A75 B12 hydro + B19 wind × 6% rate, matching the methodology §2 broad-curtailment framing. Treat loader output as the best-available public estimate; this zone is excluded from |Δ%| calibration corpus pending publication of broad-scope anchor.",
-    "other_anchor": "Narrow scope: Statnett NO4 ~0.3 TWh wind-only curtailment 2024 (export-constrained north) — NOT a valid comparator for the broad-scope hydro+wind loader.",
+    "tso_annual_latest": "None found for the hydro of NO4 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
     "other_anchors": [
       {
-        "label": "Narrow scope: Statnett NO4 ~0.3 TWh wind-only curtailment 2024 (export-constrained north) — NOT a valid comparator for the broad-scope hydro+wind loader.",
-        "provenance_id": "ons-2024-restricao"
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "norway-no5": {
     "tso_annual_latest": "Statnett NO5 hydro spring spill only (not in A75)"
@@ -2242,26 +2236,14 @@
     "tso_annual_latest": "OETC 2024 RES curtailment minimal"
   },
   "ontario": {
-    "tso_annual_latest": "IESO 2024 wind curtailment ~1.5 TWh",
-    "other_anchor": "IESO annual planning outlook",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 1.5,
-        "unit": "TWh",
-        "provenance_id": "ieso-2024-annual",
-        "method": "inferred"
-      }
-    },
+    "tso_annual_latest": "None: the operator, IESO, publishes no figure for what it cuts",
+    "other_anchor": "Macdonald-Laurier Institute, September 2024, p. 25: 1.3 TWh of wind cut a year, the average of 2020 to 2023",
     "other_anchors": [
       {
-        "label": "IESO annual planning outlook",
-        "provenance_id": "ieso-2024-annual"
+        "label": "Macdonald-Laurier Institute, September 2024, p. 25: 1.3 TWh of wind cut a year, the average of 2020 to 2023",
+        "provenance_id": "mli-2024-ontario-wind"
       }
-    ],
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "ontario-hydro": {
     "tso_annual_latest": "Ontario Power Generation: 0.75 TWh in 2025 and 0.35 TWh in 2024",
@@ -2530,22 +2512,13 @@
     ]
   },
   "sweden-south": {
-    "tso_annual_latest": "Svk 2024 SE3+SE4 ~0.2 TWh wind curtailment",
-    "tso_annual_twh": {
-      "2024": 0.2
-    },
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.2,
-        "unit": "TWh",
-        "provenance_id": "svk-2024-annual",
-        "method": "reported"
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
+        "provenance_id": "svk-2026-lost-wind"
       }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    ]
   },
   "switzerland": {
     "other_anchor": "Montel: 50 GWh in the first half of 2026, after 173 in 2025",
@@ -2669,19 +2642,7 @@
     }
   },
   "wa-swis": {
-    "tso_annual_latest": "AEMO WA SWIS 2024 RES curtailment ~0.4 TWh",
-    "tso_annual_anchors": {
-      "2024": {
-        "value": 0.4,
-        "unit": "TWh",
-        "provenance_id": "aemo-2024-nemweb",
-        "method": "inferred"
-      }
-    },
-    "_anchor_meta": {
-      "migrated_to_v2": true,
-      "migrated_at": "2026-04-26"
-    }
+    "tso_annual_latest": "None found for wind or solar in the South West Interconnected System (December 2026)"
   },
   "xinjiang": {
     "tso_annual_latest": "Ember China 2024 Xinjiang ~20 TWh",

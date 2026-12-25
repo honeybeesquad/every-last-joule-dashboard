@@ -101,12 +101,11 @@ REGION_TIER_TO_CONFIDENCE_TIER: dict[str, str] = {
 # (e.g. `nyiso-zones-d-e` + `nyiso-rest`) because that is the right
 # granularity for the globe; the backfill stays at the EIA feed's
 # natural whole-ISO unit because that matches the published TSO annual
-# anchors used for paper validation. Treat these as T1a-live-tso — the
-# backfill rows come from the same live EIA hourly feed as the split
-# dashboard regions.
+# anchors used for paper validation. They have the tier of the split
+# dashboard regions: the same live EIA hourly feed x a published share.
 BACKFILL_AGGREGATE_TIERS: dict[str, str] = {
-    "nyiso":  "T1a-live-tso",
-    "iso-ne": "T1a-live-tso",
+    "nyiso":  "T1b-live-domestic-anchored",
+    "iso-ne": "T1b-live-domestic-anchored",
 }
 
 

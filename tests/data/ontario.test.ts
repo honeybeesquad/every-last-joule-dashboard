@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { parseOntarioXml } from "../../src/data/ontario.json";
+import { parseOntarioXml, splitLegacyOntarioCache } from "../../src/data/ontario.json";
+import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = readFileSync(join(__dirname, "../fixtures/ontario-sample.xml"), "utf8");
@@ -53,5 +54,21 @@ describe("ontario parser (IESO proxy)", () => {
     ) / solarMw;
     expect(centre).toBeGreaterThan(17);
     expect(centre).toBeLessThan(18);
+  });
+});
+
+describe("a stored copy of Ontario", () => {
+  const earlier: RegionData = {
+    regionId: "ontario-wind", profile: Array(24).fill(0.1), latestProfile: null, totalTWh: 0.07, peakGW: 0.2,
+    lastUpdated: "2026-12-20T00:00:00Z", lastSuccessAt: "2026-12-20T00:00:00Z",
+    sourceNote: "IESO hourly wind generation capability × 4% calibrated curtailment proxy",
+  };
+
+  it("says that the rate is assumed, whatever the build that made it said", () => {
+    const { "ontario-wind": wind, "ontario-solar": solar } =
+      splitLegacyOntarioCache({ "ontario-wind": earlier, "ontario-solar": { ...earlier, regionId: "ontario-solar" } });
+    expect(wind.sourceNote).toMatch(/^IESO hourly wind output × 4%\. The share is assumed/);
+    expect(solar.sourceNote).toMatch(/^IESO hourly solar output × 2%\. The share is assumed/);
+    expect({ ...wind, sourceNote: earlier.sourceNote }).toEqual(earlier);
   });
 });

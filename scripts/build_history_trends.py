@@ -82,13 +82,14 @@ HISTORY = REPO_ROOT / "data" / "historical" / "curtailment_history.parquet"
 REGIONS_TS = REPO_ROOT / "src" / "lib" / "regions.ts"
 OUT = REPO_ROOT / "data" / "historical" / "history-trends.json"
 
-# Every backfill region is T1a in `per_region_annual.parquet`, and T1a's
-# published envelope is +/-15% (src/lib/uncertainty.ts::TIER_DEFAULT_FRACTION).
-# Applied to a sum of same-tier regions it stays +/-15%: the regions share one
+# Every backfill region is output x a rate, which is T1b at best: +/-50%
+# (src/lib/uncertainty.ts::TIER_DEFAULT_FRACTION). `per_region_annual.parquet`
+# still says T1a, which covered such rows until 2026-12-25. Applied to a sum of
+# same-tier regions the band stays +/-50%: the regions share one
 # rate-calibration method, so their errors are correlated, and correlated is
 # the conservative assumption for an envelope.
-TIER_FRACTION = 0.15
-TIER = "T1a-live-tso"
+TIER_FRACTION = 0.5
+TIER = "T1b-live-domestic-anchored"
 
 # Display labels for the 29 archive region ids. These are the archive's own
 # historical vocabulary — `germany` here is the single pre-split bidding zone,

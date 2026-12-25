@@ -336,12 +336,12 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
 
   // Tier-aware freshness badge.
   //   live / live-*-anchored → live/cached/degraded · Xs/m/h/d ago (real fetch state)
-  //   anchored               → "anchored · YYYY" or "anchored baseload"  (T2);
-  //                            degraded · Xs/m/h/d ago when its feed failed
+  //   anchored               → "anchored · YYYY" or "anchored baseload"  (T2)
   //   estimated              → "modeled · YYYY" or just "modeled"        (T3)
-  // T2/T3 regions don't run live fetches, so "lastSuccessAt 2024-01-01"
+  // The figure of most T2/T3 regions is typed in, so "lastSuccessAt 2024-01-01"
   // is the data vintage — surfacing "861d ago" misleads the reader into
-  // thinking the live feed is broken. See PR for context.
+  // thinking the live feed is broken. Some have a live feed under it (output or
+  // prices). When that fails, they say "degraded · Xs/m/h/d ago" like a live tier.
   // Without a waste figure nothing on the card is modeled, so the badge dates the
   // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
@@ -356,9 +356,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
     }
 
-    // Some T2 rows have a live feed under their yearly figure (output or prices).
-    const failedFeed = tier === "anchored" && data?.sourceStatus === "degraded";
-    if (!isLiveTier && !outputOnly && !failedFeed) {
+    if (!isLiveTier && !outputOnly && data?.sourceStatus !== "degraded") {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;

@@ -6,7 +6,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 
 - **Region id:** `iso-ne`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** mixed
 - **Source:** EIA ISNE wind+solar (whole-ISO aggregate; dashboard splits into ME/VT + rest)
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)

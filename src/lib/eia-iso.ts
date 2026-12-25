@@ -1,5 +1,5 @@
 import { fetchJSON } from "./fetch.js";
-import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
+import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
 import { withFallback } from "./resilient.js";
 import type { CurtailmentPoint, RegionData } from "./types.js";
 import { pathToFileURL } from "url";
@@ -403,6 +403,75 @@ function synthesizeSolarFromWind(
   };
 }
 
+/** Hourly points of a balancing authority, each fuel by itself. */
+export interface FuelPoints {
+  wind: CurtailmentPoint[];
+  solar: CurtailmentPoint[];
+}
+
+/** The output of one balancing authority over the last 30 days. */
+export async function fetchEiaOutput(respondent: string): Promise<FuelPoints> {
+  const apiKey = process.env.EIA_API_KEY;
+  if (!apiKey) throw new Error("EIA_API_KEY not set");
+  const [wind, solar] = await Promise.all([
+    fetchFueltype(apiKey, respondent, "WND"),
+    fetchFueltype(apiKey, respondent, "SUN"),
+  ]);
+  return { wind: toGenPoints(wind), solar: toGenPoints(solar) };
+}
+
+const HOURS_30D = 30 * 24;
+
+/**
+ * The output beside a measured loss. The loss is brought to 30 days from the
+ * days its report has, so the output is too, or the two would not make a share.
+ * With under MIN_WINDOW_HOURS hours of output the loss stands alone. No whole
+ * fleet stands still for a day, so a day of zeros is a gap in the EIA's feed.
+ */
+function withOutput(loss: RegionData, points: CurtailmentPoint[], label: string): RegionData {
+  const days = new Map<string, CurtailmentPoint[]>();
+  for (const p of points) {
+    const day = p.utcTimestamp.slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), p]);
+  }
+  const held = [...days.values()].filter((day) => day.length < 24 || day.some((p) => p.mw > 0)).flat();
+  if (held.length < MIN_WINDOW_HOURS) {
+    console.warn(`${label} EIA-930 output has ${held.length} of ${HOURS_30D} hours, measured curtailment only`);
+    return loss;
+  }
+  return {
+    ...loss,
+    generationProfile: timeOfDayAverageGW(held),
+    generationTotalTWh: totalTWh30d(held) * (HOURS_30D / held.length),
+    generationBasis: "measured-independent",
+  };
+}
+
+/**
+ * A grid operator's own count of the lost energy, with the EIA's output beside
+ * it. Without the count this throws, so that withFallback serves the last
+ * measured snapshot, stamped cached: an output times a rate is never served as
+ * measured. Without the output the count stands alone.
+ */
+export async function measuredWithOutput(
+  name: string,
+  measured: Promise<{ wind: RegionData; solar: RegionData }>,
+  output: Promise<FuelPoints>,
+): Promise<{ wind: RegionData; solar: RegionData }> {
+  const [count, eia] = await Promise.allSettled([measured, output]);
+  if (count.status === "rejected") {
+    throw new Error(`${name} measured curtailment unavailable: ${(count.reason as Error).message}`);
+  }
+  if (eia.status === "rejected") {
+    console.warn(`${name} EIA-930 output unavailable, measured curtailment only: ${(eia.reason as Error).message}`);
+    return count.value;
+  }
+  return {
+    wind: withOutput(count.value.wind, eia.value.wind, `${name} wind`),
+    solar: withOutput(count.value.solar, eia.value.solar, `${name} solar`),
+  };
+}
+
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
@@ -461,7 +530,7 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
       config.regionId,
       run,
       {
-        regionTier: (config.wasteMode === "unpublished" ? "estimated" : "live") as "estimated" | "live",
+        regionTier: config.wasteMode === "unpublished" ? "estimated" : "live-domestic-anchored",
         tagLive: (r) => r,
         tagCached: (c) =>
           adaptCachedAggregateToPerFuel(c, config.regionId, fallbackSplit),

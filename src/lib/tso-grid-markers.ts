@@ -204,12 +204,12 @@ const HYDRO_FLEETS = [
   "north-korea-hydro", "portugal-hydro", "egypt-hydro", "finland-hydro", "romania-hydro",
   "australia-hydro", "sudan-hydro", "kazakhstan-hydro", "ukraine-hydro", "angola-hydro",
   "serbia-hydro", "philippines-hydro", "myanmar-hydro", "nigeria-hydro", "ghana-hydro",
-  "uzbekistan-hydro", "albania-hydro", "panama-hydro", "sri-lanka-hydro", "croatia-hydro",
+  "uzbekistan-hydro", "albania-hydro", "bosnia-and-herzegovina", "panama-hydro", "sri-lanka-hydro", "croatia-hydro",
   "thailand-hydro", "guatemala-hydro", "uk-hydro", "slovenia-hydro", "slovakia-hydro",
   "cambodia-hydro", "south-korea-hydro", "taiwan-hydro", "honduras-hydro", "greece-hydro",
   "bolivia-hydro", "latvia-hydro", "kenya-hydro", "cote-divoire-hydro", "azerbaijan-hydro",
   "bulgaria-hydro", "czech-republic-hydro", "el-salvador-hydro", "poland-hydro", "armenia-hydro",
-  "iraq-hydro", "dominican-republic-hydro", "north-macedonia-hydro", "south-africa-hydro",
+  "iraq-hydro", "dominican-republic-hydro", "north-macedonia-hydro", "montenegro", "south-africa-hydro",
   "namibia-hydro",
 ];
 const GEOTHERMAL_FLEETS = [

@@ -39,8 +39,8 @@ Last generated: 2026-08-20
 | Victoria Wind | live | wind | 0 | [aemo-vic-wind](./aemo-vic-wind.md) |
 | Western Downs Solar | live | solar | 0 | [aemo-wdgph1-solar](./aemo-wdgph1-solar.md) |
 | NT & Pilbara | estimated | solar | 0 | [nt-pilbara](./nt-pilbara.md) |
-| Western Australia Solar (SWIS) | live | solar | 0 | [wa-swis-solar](./wa-swis-solar.md) |
-| Western Australia Wind (SWIS) | live | wind | 0 | [wa-swis-wind](./wa-swis-wind.md) |
+| Western Australia Solar (SWIS) | estimated | solar | 0 | [wa-swis-solar](./wa-swis-solar.md) |
+| Western Australia Wind (SWIS) | estimated | wind | 0 | [wa-swis-wind](./wa-swis-wind.md) |
 | Austria | anchored | mixed | 0 | [austria](./austria.md) |
 | Austria Hydro | estimated | hydro | 0 | [austria-hydro](./austria-hydro.md) |
 | Austria Solar | live-domestic-anchored | solar | 0 | [austria-solar](./austria-solar.md) |
@@ -58,7 +58,7 @@ Last generated: 2026-08-20
 | Bulgaria Wind | estimated | wind | 0 | [bulgaria-wind](./bulgaria-wind.md) |
 | Bahrain | estimated | solar | 0 | [bahrain](./bahrain.md) |
 | Bahamas | estimated | solar | 0 | [bahamas](./bahamas.md) |
-| Bosnia & Herzegovina | live | hydro | 0 | [bosnia-and-herzegovina](./bosnia-and-herzegovina.md) |
+| Bosnia & Herzegovina Hydro | estimated | hydro | 0 | [bosnia-and-herzegovina](./bosnia-and-herzegovina.md) |
 | Belarus Solar | estimated | solar | 0 | [belarus-solar](./belarus-solar.md) |
 | Belarus Wind | estimated | wind | 0 | [belarus-wind](./belarus-wind.md) |
 | Belize | estimated | hydro | 0 | [belize](./belize.md) |
@@ -113,8 +113,8 @@ Last generated: 2026-08-20
 | British Columbia | estimated | hydro | 0 | [british-columbia](./british-columbia.md) |
 | Manitoba | estimated | mixed | 0 | [manitoba](./manitoba.md) |
 | Ontario Hydro | estimated | hydro | 0 | [ontario-hydro](./ontario-hydro.md) |
-| Ontario Solar | live | solar | 0 | [ontario-solar](./ontario-solar.md) |
-| Ontario Wind | live | wind | 0 | [ontario-wind](./ontario-wind.md) |
+| Ontario Solar | estimated | solar | 0 | [ontario-solar](./ontario-solar.md) |
+| Ontario Wind | estimated | wind | 0 | [ontario-wind](./ontario-wind.md) |
 | Quebec | estimated | hydro | 0 | [quebec](./quebec.md) |
 | Quebec Wind | estimated | wind | 0 | [quebec-wind](./quebec-wind.md) |
 | Saskatchewan | estimated | wind | 0 | [saskatchewan](./saskatchewan.md) |
@@ -410,7 +410,7 @@ Last generated: 2026-08-20
 | Malta | estimated | solar | 0 | [malta](./malta.md) |
 | Myanmar | estimated | solar | 0 | [myanmar](./myanmar.md) |
 | Myanmar Hydro | estimated | hydro | 0 | [myanmar-hydro](./myanmar-hydro.md) |
-| Montenegro | live | hydro | 0 | [montenegro](./montenegro.md) |
+| Montenegro Hydro | estimated | hydro | 0 | [montenegro](./montenegro.md) |
 | Mongolia | estimated | wind | 0 | [mongolia](./mongolia.md) |
 | Mozambique | estimated | hydro | 0 | [mozambique](./mozambique.md) |
 | Mauritania | estimated | wind | 0 | [mauritania](./mauritania.md) |
@@ -425,13 +425,13 @@ Last generated: 2026-08-20
 | Nicaragua | estimated | solar | 0 | [nicaragua](./nicaragua.md) |
 | Netherlands Solar | live-domestic-anchored | solar | 0 | [netherlands-solar](./netherlands-solar.md) |
 | Netherlands Wind | live-domestic-anchored | wind | 0 | [netherlands-wind](./netherlands-wind.md) |
-| Norway NO1 Hydro (Oslo) | live | hydro | 0 | [norway-no1-hydro](./norway-no1-hydro.md) |
+| Norway NO1 Hydro (Oslo) | estimated | hydro | 0 | [norway-no1-hydro](./norway-no1-hydro.md) |
 | Norway NO1 Wind (Oslo) | live-domestic-anchored | wind | 0 | [norway-no1-wind](./norway-no1-wind.md) |
-| Norway NO2 Hydro (Kristiansand) | live | hydro | 0 | [norway-no2-hydro](./norway-no2-hydro.md) |
+| Norway NO2 Hydro (Kristiansand) | estimated | hydro | 0 | [norway-no2-hydro](./norway-no2-hydro.md) |
 | Norway NO2 Wind (Kristiansand) | live-domestic-anchored | wind | 0 | [norway-no2-wind](./norway-no2-wind.md) |
-| Norway NO3 Hydro (Trondheim) | live | hydro | 0 | [norway-no3-hydro](./norway-no3-hydro.md) |
+| Norway NO3 Hydro (Trondheim) | estimated | hydro | 0 | [norway-no3-hydro](./norway-no3-hydro.md) |
 | Norway NO3 Wind (Trondheim) | live-domestic-anchored | wind | 0 | [norway-no3-wind](./norway-no3-wind.md) |
-| Norway NO4 Hydro (Tromsø) | live | hydro | 0 | [norway-no4-hydro](./norway-no4-hydro.md) |
+| Norway NO4 Hydro (Tromsø) | estimated | hydro | 0 | [norway-no4-hydro](./norway-no4-hydro.md) |
 | Norway NO4 Wind (Tromsø) | live-domestic-anchored | wind | 0 | [norway-no4-wind](./norway-no4-wind.md) |
 | Norway NO5 (Bergen) | estimated | hydro | 0 | [norway-no5](./norway-no5.md) |
 | Nepal | estimated | hydro | 0 | [nepal](./nepal.md) |
@@ -509,9 +509,9 @@ Last generated: 2026-08-20
 | Slovenia Solar | estimated | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
 | Slovenia Wind | estimated | wind | 0 | [slovenia-wind](./slovenia-wind.md) |
 | Sweden Hydro | estimated | hydro | 0 | [sweden-hydro](./sweden-hydro.md) |
-| Sweden SE3 Wind | live | wind | 7 | [sweden-north](./sweden-north.md) |
-| Sweden South Solar | live | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
-| Sweden South Wind | live | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
+| Sweden SE3 Wind | estimated | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
+| Sweden South Wind | estimated | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |
 | Seychelles | estimated | solar | 0 | [seychelles](./seychelles.md) |
 | Syria | estimated | solar | 0 | [syria](./syria.md) |
@@ -545,10 +545,10 @@ Last generated: 2026-08-20
 | BPA Wind | estimated | wind | 0 | [bpa-wind](./bpa-wind.md) |
 | California Solar | live | solar | 0 | [caiso-solar](./caiso-solar.md) |
 | California Wind | live | wind | 0 | [caiso-wind](./caiso-wind.md) |
-| ERCOT East Solar | live | solar | 0 | [ercot-east-solar](./ercot-east-solar.md) |
-| ERCOT East Wind | live | wind | 0 | [ercot-east-wind](./ercot-east-wind.md) |
-| ERCOT West Solar | live | solar | 0 | [ercot-west-solar](./ercot-west-solar.md) |
-| ERCOT West Wind | live | wind | 0 | [ercot-west-wind](./ercot-west-wind.md) |
+| ERCOT East Solar | live-domestic-anchored | solar | 0 | [ercot-east-solar](./ercot-east-solar.md) |
+| ERCOT East Wind | live-domestic-anchored | wind | 0 | [ercot-east-wind](./ercot-east-wind.md) |
+| ERCOT West Solar | live-domestic-anchored | solar | 0 | [ercot-west-solar](./ercot-west-solar.md) |
+| ERCOT West Wind | live-domestic-anchored | wind | 0 | [ercot-west-wind](./ercot-west-wind.md) |
 | Florida | estimated | solar | 0 | [florida](./florida.md) |
 | Hawaii (Big Island) | estimated | mixed | 0 | [hawaii-island](./hawaii-island.md) |
 | Hawaii (Maui) | estimated | solar | 0 | [hawaii-maui](./hawaii-maui.md) |
@@ -556,15 +556,15 @@ Last generated: 2026-08-20
 | Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |
 | Idaho Power Wind | estimated | wind | 0 | [ipco-wind](./ipco-wind.md) |
 | ISO-NE (whole ISO) | live | mixed | 7 | [iso-ne](./iso-ne.md) |
-| ISO-NE Maine/Vermont | live | wind | 0 | [iso-ne-maine-vermont](./iso-ne-maine-vermont.md) |
-| ISO-NE (rest) Solar | live | solar | 0 | [iso-ne-rest-solar](./iso-ne-rest-solar.md) |
-| ISO-NE (rest) Wind | live | wind | 0 | [iso-ne-rest-wind](./iso-ne-rest-wind.md) |
-| MISO (Midwest) Solar | live | solar | 0 | [miso-solar](./miso-solar.md) |
-| MISO (Midwest) Wind | live | wind | 0 | [miso-wind](./miso-wind.md) |
+| ISO-NE Maine/Vermont | live-domestic-anchored | wind | 0 | [iso-ne-maine-vermont](./iso-ne-maine-vermont.md) |
+| ISO-NE (rest) Solar | live-domestic-anchored | solar | 0 | [iso-ne-rest-solar](./iso-ne-rest-solar.md) |
+| ISO-NE (rest) Wind | live-domestic-anchored | wind | 0 | [iso-ne-rest-wind](./iso-ne-rest-wind.md) |
+| MISO (Midwest) Solar | live-domestic-anchored | solar | 0 | [miso-solar](./miso-solar.md) |
+| MISO (Midwest) Wind | live-domestic-anchored | wind | 0 | [miso-wind](./miso-wind.md) |
 | NYISO (whole ISO) | live | mixed | 7 | [nyiso](./nyiso.md) |
-| NYISO (rest) Solar | live | solar | 0 | [nyiso-rest-solar](./nyiso-rest-solar.md) |
-| NYISO (rest) Wind | live | wind | 0 | [nyiso-rest-wind](./nyiso-rest-wind.md) |
-| NYISO Zones D+E | live | wind | 0 | [nyiso-zones-d-e](./nyiso-zones-d-e.md) |
+| NYISO (rest) Solar | live-domestic-anchored | solar | 0 | [nyiso-rest-solar](./nyiso-rest-solar.md) |
+| NYISO (rest) Wind | live-domestic-anchored | wind | 0 | [nyiso-rest-wind](./nyiso-rest-wind.md) |
+| NYISO Zones D+E | live-domestic-anchored | wind | 0 | [nyiso-zones-d-e](./nyiso-zones-d-e.md) |
 | PacifiCorp East Solar | estimated | solar | 0 | [pace-solar](./pace-solar.md) |
 | PacifiCorp East Wind | estimated | wind | 0 | [pace-wind](./pace-wind.md) |
 | PacifiCorp West Solar | estimated | solar | 0 | [pacw-solar](./pacw-solar.md) |
@@ -597,7 +597,7 @@ Last generated: 2026-08-20
 | Samoa | estimated | solar | 0 | [samoa](./samoa.md) |
 | Yemen | estimated | solar | 0 | [yemen](./yemen.md) |
 | South Africa Hydro | estimated | hydro | 0 | [south-africa-hydro](./south-africa-hydro.md) |
-| South Africa Solar | live | solar | 0 | [south-africa-solar](./south-africa-solar.md) |
-| South Africa Wind | live | wind | 0 | [south-africa-wind](./south-africa-wind.md) |
+| South Africa Solar | live-domestic-anchored | solar | 0 | [south-africa-solar](./south-africa-solar.md) |
+| South Africa Wind | live-domestic-anchored | wind | 0 | [south-africa-wind](./south-africa-wind.md) |
 | Zambia | estimated | hydro | 0 | [zambia](./zambia.md) |
 | Zimbabwe | estimated | hydro | 0 | [zimbabwe](./zimbabwe.md) |

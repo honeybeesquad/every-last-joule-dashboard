@@ -6,9 +6,9 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 
 - **Region id:** `sweden-north`
 - **Country:** SWE
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** wind
-- **Source:** ENTSO-E SE3 wind
+- **Source:** ENTSO-E SE3 wind output × 1%. The share is assumed, not published.
 - **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
 - **Loader:** [`entsoe.json.ts`](../../src/data/entsoe.json.ts)
 - **Structural gap:** no
@@ -51,6 +51,8 @@ The years in the table above are the output × 1%. The "minimal curtailment" in 
 <!-- END MANUAL -->
 
 ## Known limitations
+
+- The rate is assumed: no document has it. A [degree project with the grid operator's analysts](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf) (June 2026) has 2.9 TWh of wind lost in the whole country in 2025, 12% of it in the areas SE3 and SE4 together, and nearly all in hours with a price below 3 EUR/MWh. The row will go by it once the prices of the four areas can be read.
 
 <!-- BEGIN MANUAL -->
 - The rate of 1% has no source and is probably too low.

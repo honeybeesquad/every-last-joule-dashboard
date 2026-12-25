@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { collectEntsoeZones, loadEntsoe, ZONES } from "../../src/data/entsoe.json";
 import { noteWithRate } from "../../src/lib/entsoe";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch";
+import { REGIONS } from "../../src/lib/regions";
 import type { RegionData } from "../../src/lib/types";
 
 const GERMANY_XML = readFileSync(join(__dirname, "../fixtures/entsoe-germany-7d.xml"), "utf8");
@@ -53,8 +54,8 @@ type Zone = (typeof ZONES)[number];
 
 const key = (domain: string, psrType: string) => `${domain}|${psrType}`;
 const isAllowEmpty = (z: Zone) => "allowEmpty" in z && z.allowEmpty;
-const isUnpublished = (z: Zone) => "wasteStatus" in z && z.wasteStatus === "unpublished";
-const withTechnologies = (z: Zone) => z.technologies.length > 0;
+/** Without a waste figure, or with an assumed rate. */
+const isEstimated = (z: Zone) => REGIONS.find((r) => r.id === z.id)!.tier === "estimated";
 /** The unpublished zones that came after June, at the end of the list: the snapshot has no record for them. */
 const isNew = (z: Zone) => isAllowEmpty(z) && ZONES.indexOf(z) > ZONES.findIndex((other) => other.id === "moldova-solar");
 
@@ -214,7 +215,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       const result = await (await runFor(181_000)).done;
 
-      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z) && withTechnologies(z));
+      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z));
       expect(stale.length).toBeGreaterThan(20);
       for (const zone of stale) {
         const r = result[zone.id];
@@ -232,7 +233,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       const result = await (await runFor(181_000)).done;
 
-      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z) && withTechnologies(z));
+      const stale = ZONES.filter((z) => !isFresh(z) && !isNew(z));
       for (const zone of stale) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("cached");
         expect(result[zone.id].lastSuccessAt, zone.id).toBe(yesterdayEvening);
@@ -284,7 +285,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(requests.filter((r) => r.at > stopAt)).toEqual([]);
       // The zones at the end of the list were never reached.
       const reached = new Set(requests.map((r) => key(r.domain, r.psrType)));
-      for (const zone of ZONES.filter((z) => !isAllowEmpty(z) && withTechnologies(z)).slice(-10)) {
+      for (const zone of ZONES.filter((z) => !isAllowEmpty(z)).slice(-10)) {
         for (const t of zone.technologies) expect(reached.has(key(zone.domain, t.psrType)), zone.id).toBe(false);
       }
       // Nothing left waiting on the fake clock: no timer keeps the loader's process alive.
@@ -310,8 +311,8 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await run.done;
 
       expect(run.elapsed()).toBe(0);
-      expect(requests.length).toBeGreaterThanOrEqual(ZONES.filter(withTechnologies).length);
-      for (const zone of ZONES.filter(withTechnologies)) {
+      expect(requests.length).toBeGreaterThanOrEqual(ZONES.length);
+      for (const zone of ZONES) {
         expect(result[zone.id].sourceStatus, zone.id).not.toBe("degraded");
       }
       expect(said(errored)).not.toMatch(/stopped at/);
@@ -327,11 +328,11 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       expect(run.elapsed()).toBeGreaterThan(60_000);
       expect(run.elapsed()).toBeLessThan(162_000);
-      // The unpublished zones are estimated-tier, which withFallback stamps cached, never live.
-      for (const zone of ZONES.filter((z) => withTechnologies(z) && !isUnpublished(z))) {
+      // withFallback stamps the estimated tier cached, never live.
+      for (const zone of ZONES.filter((z) => !isEstimated(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("live");
       }
-      for (const zone of ZONES.filter((z) => withTechnologies(z) && isUnpublished(z))) {
+      for (const zone of ZONES.filter(isEstimated)) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("cached");
         expect(result[zone.id].generationTotalTWh, zone.id).toBeGreaterThan(0); // fetched, not a marker
       }
@@ -378,7 +379,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await run.done;
 
       expect(run.elapsed()).toBe(250_000);
-      for (const zone of ZONES.filter((z) => withTechnologies(z) && !isUnpublished(z))) {
+      for (const zone of ZONES.filter((z) => !isEstimated(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("live");
       }
       expect(said(errored)).not.toMatch(/stopped at/);
@@ -389,33 +390,31 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
     const hoursAgo = (h: number) => new Date(INCIDENT.getTime() - h * 3_600_000).toISOString();
 
     it("asks first for the zones whose last fetch is longest ago", async () => {
-      const zones = ZONES.filter(withTechnologies);
       // The further down the table, the older. One zone has no record, and one the marker of a fetch
       // that failed an hour ago.
-      const snapshot = Object.fromEntries(zones.map((z, i) => [z.id, lastGood(z.id, hoursAgo(2 + i))]));
+      const snapshot = Object.fromEntries(ZONES.map((z, i) => [z.id, lastGood(z.id, hoursAgo(2 + i))]));
       delete snapshot["finland-solar"];
       snapshot.malta = { ...lastGood("malta", hoursAgo(1)), generationTotalTWh: 0, sourceStatus: "degraded" };
       writeSnapshot(snapshot);
 
       await (await runFor(1_000)).done;
 
-      const asked = [...new Set(requests.map((r) => zones.find((z) =>
+      const asked = [...new Set(requests.map((r) => ZONES.find((z) =>
         z.domain === r.domain && z.technologies.some((t) => t.psrType === r.psrType))!.id))];
-      const oldestFirst = zones.map((z) => z.id).filter((id) => id !== "finland-solar" && id !== "malta").reverse();
+      const oldestFirst = ZONES.map((z) => z.id).filter((id) => id !== "finland-solar" && id !== "malta").reverse();
       expect(asked).toEqual(["finland-solar", "malta", ...oldestFirst]);
     });
 
     it("gets to the zones that answer when 36 others never do", async () => {
       vi.stubEnv("ENTSOE_ZONE_CONCURRENCY", ""); // as in a build
-      const zones = ZONES.filter(withTechnologies);
-      const silent = zones.slice(0, 36);
-      writeSnapshot(Object.fromEntries(zones.map((z) => [z.id, lastGood(z.id, silent.includes(z) ? hoursAgo(100) : hoursAgo(1))])));
+      const silent: readonly Zone[] = ZONES.slice(0, 36);
+      writeSnapshot(Object.fromEntries(ZONES.map((z) => [z.id, lastGood(z.id, silent.includes(z) ? hoursAgo(100) : hoursAgo(1))])));
       setBehaviour("slow:10000", () => true);
       setBehaviour("hang", byId(...silent.map((z) => z.id)));
 
       const result = await (await runFor(181_000)).done;
 
-      for (const zone of zones) {
+      for (const zone of ZONES) {
         const fetched = result[zone.id].lastSuccessAt! >= INCIDENT.toISOString();
         expect(fetched, zone.id).toBe(!silent.includes(zone));
       }
@@ -427,13 +426,13 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       const first = await (await runFor(181_000)).done; // also the last-good snapshot of the next build
       const fetchedOf = (result: Record<string, RegionData>) =>
-        ZONES.filter((z) => withTechnologies(z) && result[z.id].lastSuccessAt !== JUNE && result[z.id].generationTotalTWh);
+        ZONES.filter((z) => result[z.id].lastSuccessAt !== JUNE && result[z.id].generationTotalTWh);
       expect(fetchedOf(first)).toHaveLength(36);
 
       resetFetchDeadlineForTests();
       vi.setSystemTime(new Date(INCIDENT.getTime() + 3 * 3_600_000));
       const second = await (await runFor(181_000)).done;
-      expect(fetchedOf(second)).toHaveLength(ZONES.filter(withTechnologies).length);
+      expect(fetchedOf(second)).toHaveLength(ZONES.length);
     });
   });
 
@@ -648,7 +647,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await (await runFor(120_000)).done;
 
       expect(Object.keys(result)).toHaveLength(ZONES.length);
-      for (const zone of ZONES.filter((z) => !isNew(z) && withTechnologies(z))) {
+      for (const zone of ZONES.filter((z) => !isNew(z))) {
         expect(result[zone.id].sourceStatus, zone.id).toBe("degraded");
       }
       for (const zone of ZONES.filter(isNew)) {

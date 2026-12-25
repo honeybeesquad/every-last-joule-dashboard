@@ -1,21 +1,21 @@
 # Validation — Ontario Solar (`ontario-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `ontario-solar`
 - **Country:** CAN
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** solar
-- **Source:** IESO solar generation capability
+- **Source:** IESO hourly solar output × 2%. The share is assumed, not published.
 - **Source URL:** [https://reports-public.ieso.ca/public/GenOutputCapability/](https://reports-public.ieso.ca/public/GenOutputCapability/)
 - **Loader:** [`ontario.json.ts`](../../src/data/ontario.json.ts)
 - **Structural gap:** no
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** nowhere: the rate is assumed
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -33,11 +33,12 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-No solar-only backfill is currently archived. The loader uses IESO hourly solar generation capability and applies the 2% Ontario solar curtailment proxy.
+No solar-only backfill is archived, and no published volume is there to compare with.
 
 ## Known limitations
 
-IESO does not publish direct hourly curtailment in this feed. The live hourly shape comes from generation capability; curtailed magnitude remains rate-calibrated.
+- The rate is assumed: no document has it, and the operator, IESO, publishes no figure for what it cuts.
+- The hours follow the output. Cuts come when the province has more power than it can use, and not in step with it.
 
 ## Links
 

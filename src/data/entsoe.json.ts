@@ -164,19 +164,19 @@ export const ZONES = [
     id: "sweden-north",
     domain: "10Y1001A1001A46L",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.01 }],
-    sourceNote: "Wind of the price area SE3, in the middle of Sweden. The rate is a regional default without a source.",
+    sourceNote: "Wind of the price area SE3, in the middle of Sweden. The share is assumed, not published.",
   },
   {
     id: "sweden-south-wind",
     domain: "10Y1001A1001A47J",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "SE4 wind: regional default ~2%.",
+    sourceNote: "Wind of the price area SE4, in the south of Sweden. The share is assumed, not published.",
   },
   {
     id: "sweden-south-solar",
     domain: "10Y1001A1001A47J",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0.07 }],
-    sourceNote: "SE4 solar: PV-heavy per SE4 grid characteristics.",
+    sourceNote: "Solar of the price area SE4, in the south of Sweden. The share is assumed, not published.",
   },
   {
     id: "hungary-wind",
@@ -224,13 +224,6 @@ export const ZONES = [
   // EMS Serbia is a non-EU Energy Community TSO; EU Reg 543/2013 does not bind
   // it and reporting is voluntary. Reverted to estimated anchor in statics.json.ts.
   {
-    id: "bosnia-and-herzegovina",
-    domain: "10YBA-JPCC-----D",
-    technologies: [],
-    sourceNote: "BH Krajina A75 feed; hydro-dominated system. Structural hydro spill excluded per methodology.",
-  },
-  // BH wind+solar added (world-expansion, 2026-06-17): ENTSO-E A75 B16/B19 live-probed for 10YBA-JPCC (both non-empty). The hydro aggregate above stays empty (structural spill excluded); these add the VRE-curtailment fuels.
-  {
     id: "north-macedonia-wind",
     domain: "10YMK-MEPSO----8",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
@@ -243,12 +236,6 @@ export const ZONES = [
   // national law. Reverted to estimated anchor in statics.json.ts. Note: NMK solar
   // capacity grew to 833 MW (end-2024) → 1.2 GW (end-2025); curtailment is real
   // and growing but no machine-readable live source is available.
-  {
-    id: "montenegro",
-    domain: "10YCS-CG-TSO---S",
-    technologies: [],
-    sourceNote: "CGES Montenegro A75 feed; hydro-dominated system. Structural hydro spill excluded per methodology.",
-  },
   // montenegro-wind added (world-expansion, 2026-06-17): ENTSO-E A75 B19 live-probed non-empty.
   // montenegro-solar deliberately NOT added — B16 returns no data: CGES is a non-EU Energy Community
   // TSO, the same B16 gap that removed serbia-solar / north-macedonia-solar above. Wind only.
@@ -493,7 +480,6 @@ export const buildZoneData = buildZoneDataImpl;
 /** A zone's record of an earlier build, with the rate and the note that ZONES has today. */
 function withZonesRate(record: RegionData, zone: Zone): RegionData {
   const [technology] = zone.technologies;
-  if (!technology) return record;
   return atTodaysRate(record, {
     rate: technology.rate,
     sourceNote: noteWithRate(zone),
@@ -607,23 +593,6 @@ export async function collectEntsoeZones(
   try {
     const firstPass = await mapWithConcurrency(oldestFirst, zoneConcurrency, async (zoneIndex): Promise<RegionData | undefined> => {
       const zone = ZONES[zoneIndex];
-      if (zone.technologies.length === 0) {
-        // Zones where structural spill is excluded per methodology.
-        // Preserve previous cache if available; otherwise emit honest zero.
-        return previous[zone.id] ?? {
-          regionId: zone.id,
-          profile: Array(24).fill(0),
-          latestProfile: null,
-          totalTWh: 0,
-          peakGW: 0,
-          lastUpdated: new Date().toISOString(),
-          lastSuccessAt: new Date().toISOString(),
-          sourceNote: zone.sourceNote,
-          wasteStatus: "unpublished",
-          generationProfile: Array(24).fill(0),
-          generationTotalTWh: 0,
-        };
-      }
       if (stopped) return fallback(zone, NOT_REACHED_NOTE);
       try {
         return await fetchZone(zone);

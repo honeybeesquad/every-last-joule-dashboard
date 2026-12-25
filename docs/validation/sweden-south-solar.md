@@ -1,21 +1,21 @@
 # Validation — Sweden South Solar (`sweden-south-solar`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `sweden-south-solar`
 - **Country:** SWE
-- **Tier:** live
+- **Tier:** estimated
 - **Kind:** solar
-- **Source:** ENTSO-E SE4 solar
+- **Source:** ENTSO-E SE4 solar output × 7%. The share is assumed, not published.
 - **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** nowhere: the rate is assumed
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -37,7 +37,7 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The rate is assumed: no document has it, and none was found that says how much solar output Sweden loses.
 
 ## Links
 

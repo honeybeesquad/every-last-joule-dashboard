@@ -62,8 +62,6 @@ const ENTSO_UNPUBLISHED = new Set([
   "montenegro-solar",
   "kosovo-wind",
   "kosovo-solar",
-  "bosnia-and-herzegovina",
-  "montenegro",
 ]);
 
 const RELAY_TSO = new Set([
@@ -159,6 +157,21 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
   switzerland: "europe-low-prices",
+};
+
+/** Live output × a share that no document has, with the loader that reads the output. */
+const ASSUMED_SHARE: Readonly<Record<string, string>> = {
+  "norway-no1-hydro": "norway",
+  "norway-no2-hydro": "norway",
+  "norway-no3-hydro": "norway",
+  "norway-no4-hydro": "norway",
+  "ontario-solar": "ontario",
+  "ontario-wind": "ontario",
+  "sweden-north": "entsoe",
+  "sweden-south-solar": "entsoe",
+  "sweden-south-wind": "entsoe",
+  "wa-swis-solar": "wa-swis",
+  "wa-swis-wind": "wa-swis",
 };
 
 /** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
@@ -287,6 +300,10 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   const priceCuts = PRICE_CUTS[id];
   if (priceCuts) {
     return { collectStatus: "live-tso", loaderKey: priceCuts, wasteStatus: "legacy-unspecified", notes: "Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price." };
+  }
+  const assumedShareIn = ASSUMED_SHARE[id];
+  if (assumedShareIn) {
+    return { collectStatus: "live-tso", loaderKey: assumedShareIn, wasteStatus: "legacy-unspecified", notes: "Output by the hour. The waste is a share of it that is assumed, not published." };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };

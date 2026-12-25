@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync 
 import { join } from "node:path";
 import type { RegionData, RegionTier, SourceStatus } from "./types.js";
 import { REGIONS } from "./regions.js";
-import { applyUncertainty } from "./uncertainty.js";
+import { applyUncertainty, deriveTier, type ConfidenceTier } from "./uncertainty.js";
 import { stampSourceProvenance, sourceProvenanceForRegion } from "./source-provenance.js";
 import { abortInflightFetches } from "./fetch.js";
 import { loaderDeadlineMs } from "./loader-deadline.js";
@@ -86,7 +86,8 @@ const REGION_TIER_BY_ID: Record<string, RegionTier> = Object.fromEntries(
  * RegionData). Enrichment is idempotent — sub-regions that already carry
  * `confidenceTier` are left untouched, preserving any loader-specific
  * profileKind classification (e.g. the typical-profile builders set their
- * own T3 tier).
+ * own T3 tier). The one exception is a record that claims more than the
+ * REGIONS table does: it gets the table's tier.
  */
 export interface WithFallbackOptions<T> {
   /** Tag sourceStatus on the fresh result. Returns the (possibly-mutated) result. */
@@ -97,7 +98,7 @@ export interface WithFallbackOptions<T> {
    * Loader-level default `Region.tier` value for this loader. When set, the
    * output is enriched with confidenceTier/uncertaintyLow/HighGW at the
    * cache boundary. Idempotent — already-tiered sub-regions are left
-   * untouched.
+   * untouched, unless their tier is above the region's own.
    *
    * Multi-region loaders pass the most-common tier here (typically "live"
    * for ENTSO-E etc.); per-sub-region overrides are pulled from the
@@ -134,9 +135,38 @@ function isRegionData(value: unknown): value is RegionData {
   );
 }
 
+/** The tiers, from the most to the least certain. */
+const BY_CERTAINTY: readonly ConfidenceTier[] = [
+  "T1-live-TSO",
+  "T1a-live-tso",
+  "T1b-live-domestic-anchored",
+  "T1c-live-neighbour-anchored",
+  "T2-annual-calibrated",
+  "T3-modelled",
+  "T4-structural-gap",
+];
+
+/**
+ * A record may claim less than the REGIONS table, as a modelled stand-in for a
+ * live feed does, but never more. The last-good copy of a build from before a
+ * region's tier was lowered still carries the higher one.
+ */
+function claimsMoreThan(tier: ConfidenceTier, regionTier: RegionTier): boolean {
+  return BY_CERTAINTY.indexOf(tier) < BY_CERTAINTY.indexOf(deriveTier({ regionTier }));
+}
+
+/** The record with a tier the REGIONS table allows. A copy that claimed more gets the table's source label too. */
+function withRegionTier(record: RegionData, regionTier: RegionTier): RegionData {
+  if (!record.confidenceTier) return applyUncertainty(record, { regionTier });
+  if (!claimsMoreThan(record.confidenceTier, regionTier)) return record;
+  const sourceProvenance = sourceProvenanceForRegion(record.regionId) ?? record.sourceProvenance;
+  return applyUncertainty({ ...record, sourceProvenance }, { regionTier });
+}
+
 /**
  * Apply uncertainty fields to every RegionData reachable from `value`,
- * preserving any that already carry `confidenceTier` (idempotent).
+ * preserving any that already carry a `confidenceTier` the REGIONS table
+ * allows (idempotent).
  *
  * The loader passes one default `regionTier`; for each sub-region we
  * prefer the canonical REGIONS-table entry by id when available so
@@ -146,9 +176,7 @@ function enrichWithTier<T>(value: T, defaultTier: RegionTier): T {
   if (value == null || typeof value !== "object") return value;
 
   if (isRegionData(value)) {
-    if (value.confidenceTier) return value;
-    const tier = REGION_TIER_BY_ID[value.regionId] ?? defaultTier;
-    return applyUncertainty(value, { regionTier: tier }) as unknown as T;
+    return withRegionTier(value, REGION_TIER_BY_ID[value.regionId] ?? defaultTier) as unknown as T;
   }
 
   // Record<string, RegionData> case: walk each sub-region.
@@ -156,16 +184,10 @@ function enrichWithTier<T>(value: T, defaultTier: RegionTier): T {
   const out: Record<string, unknown> = {};
   let touched = false;
   for (const [k, v] of Object.entries(record)) {
-    if (isRegionData(v) && !v.confidenceTier) {
-      // Prefer regionId on the payload; fall back to the record key (=id)
-      // when the sub-region object is missing one (defensive).
-      const id = v.regionId ?? k;
-      const tier = REGION_TIER_BY_ID[id] ?? defaultTier;
-      out[k] = applyUncertainty(v, { regionTier: tier });
-      touched = true;
-    } else {
-      out[k] = v;
-    }
+    // Prefer regionId on the payload; fall back to the record key (=id)
+    // when the sub-region object is missing one (defensive).
+    out[k] = isRegionData(v) ? withRegionTier(v, REGION_TIER_BY_ID[v.regionId ?? k] ?? defaultTier) : v;
+    if (out[k] !== v) touched = true;
   }
   return (touched ? (out as unknown as T) : value);
 }

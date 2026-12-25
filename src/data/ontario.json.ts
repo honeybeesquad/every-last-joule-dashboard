@@ -5,12 +5,13 @@ import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
-// Ontario wind curtailment is real and persistent (~1-2 TWh/yr historically);
-// solar curtailment is smaller but meaningful during spring shoulder-demand
-// windows (~0.2-0.3 TWh/yr estimated). We proxy both via IESO Gen Output
-// Capability XML since IESO doesn't publish direct curtailment feeds.
+// Ontario cuts wind and solar when it has more power than it can use, but its
+// operator publishes no figure for it. Both rates are assumed: no document has
+// them. The output is from IESO's Gen Output Capability XML.
 const WIND_CURTAILMENT_RATE = 0.04;
 const SOLAR_CURTAILMENT_RATE = 0.02;
+const WIND_NOTE = "IESO hourly wind output × 4%. The share is assumed: IESO publishes no figure for what is cut.";
+const SOLAR_NOTE = "IESO hourly solar output × 2%. The share is assumed: IESO publishes no figure for what is cut.";
 const IESO_BASE = "https://reports-public.ieso.ca/public/GenOutputCapability";
 
 interface OntarioDoc {
@@ -117,8 +118,14 @@ function formatDate(date: Date): string {
 
 type OntarioRegions = Record<"ontario-wind" | "ontario-solar", RegionData>;
 
-function splitLegacyOntarioCache(data: RegionData | OntarioRegions): OntarioRegions {
-  if ("ontario-wind" in data && "ontario-solar" in data) return data;
+/** Both rows with today's notes, also from the copy of an earlier build or from one with both fuels in a row. */
+export function splitLegacyOntarioCache(data: RegionData | OntarioRegions): OntarioRegions {
+  if ("ontario-wind" in data && "ontario-solar" in data) {
+    return {
+      "ontario-wind": { ...data["ontario-wind"], sourceNote: WIND_NOTE },
+      "ontario-solar": { ...data["ontario-solar"], sourceNote: SOLAR_NOTE },
+    };
+  }
 
   const windShare = data.fuelShare?.wind ?? 1;
   const solarShare = data.fuelShare?.solar ?? 0;
@@ -140,12 +147,12 @@ function splitLegacyOntarioCache(data: RegionData | OntarioRegions): OntarioRegi
     "ontario-wind": scale(
       "ontario-wind",
       windShare,
-      "IESO hourly wind generation capability × 4% calibrated curtailment proxy (split from legacy Ontario wind+solar cache)",
+      WIND_NOTE,
     ),
     "ontario-solar": scale(
       "ontario-solar",
       solarShare,
-      "IESO hourly solar generation capability × 2% calibrated curtailment proxy (split from legacy Ontario wind+solar cache)",
+      SOLAR_NOTE,
     ),
   };
 }
@@ -196,12 +203,12 @@ const run = async (): Promise<OntarioRegions> => {
     "ontario-wind": buildRegion(
       "ontario-wind",
       parsedDocs.flatMap((p) => p.windPoints),
-      "IESO hourly wind generation capability × 4% calibrated curtailment proxy",
+      WIND_NOTE,
     ),
     "ontario-solar": buildRegion(
       "ontario-solar",
       parsedDocs.flatMap((p) => p.solarPoints),
-      "IESO hourly solar generation capability × 2% calibrated curtailment proxy",
+      SOLAR_NOTE,
     ),
   };
 };
@@ -210,7 +217,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 
 if (isMain) {
   withFallback<OntarioRegions | RegionData>("ontario", run, {
-    regionTier: "live" as const,
+    regionTier: "estimated" as const,
     tagCached: splitLegacyOntarioCache,
   })
     .then((data) => process.stdout.write(JSON.stringify(splitLegacyOntarioCache(data))))

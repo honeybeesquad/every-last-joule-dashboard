@@ -12,13 +12,15 @@ const data = (confidenceTier?: RegionData["confidenceTier"], sourceStatus?: Regi
 });
 
 describe("qualityBucket", () => {
-  it("maps live confidenceTiers to measured", () => {
-    for (const ct of ["T1a-live-tso", "T1b-live-domestic-anchored", "T1c-live-neighbour-anchored", "T1-live-TSO"] as const) {
+  it("maps a loss that the operator's own figures show to measured", () => {
+    for (const ct of ["T1a-live-tso", "T1-live-TSO"] as const) {
       expect(qualityBucket(region("estimated"), data(ct))).toBe("measured");
     }
   });
-  it("maps T2 tiers to anchored", () => {
-    expect(qualityBucket(region("estimated"), data("T2-annual-calibrated"))).toBe("anchored");
+  it("maps a loss that rests on a published volume or rate to anchored, with a live feed or without", () => {
+    for (const ct of ["T1b-live-domestic-anchored", "T1c-live-neighbour-anchored", "T2-annual-calibrated"] as const) {
+      expect(qualityBucket(region("live"), data(ct))).toBe("anchored");
+    }
   });
   it("maps T3 / unknown / T4 to estimated", () => {
     expect(qualityBucket(region("live"), data("T3-modelled"))).toBe("estimated");
@@ -26,7 +28,8 @@ describe("qualityBucket", () => {
   });
   it("falls back to region.tier when confidenceTier is absent", () => {
     expect(qualityBucket(region("live"), data(undefined))).toBe("measured");
-    expect(qualityBucket(region("live-domestic-anchored"), null)).toBe("measured");
+    expect(qualityBucket(region("live-domestic-anchored"), null)).toBe("anchored");
+    expect(qualityBucket(region("live-neighbour-anchored"), null)).toBe("anchored");
     expect(qualityBucket(region("anchored"), undefined)).toBe("anchored");
     expect(qualityBucket(region("estimated"), data(undefined))).toBe("estimated");
   });

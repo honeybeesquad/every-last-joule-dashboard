@@ -99,9 +99,9 @@ Italy South Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sud-wind,Existing l
 Italy South Solar,ITA,solar,live-tso,,legacy-unspecified,italy-sud-solar,Existing live waste or Path-B generation×rate.
 Italy Calabria Wind,ITA,wind,live-tso,,legacy-unspecified,italy-calabria-wind,Existing live waste or Path-B generation×rate.
 Italy Calabria Solar,ITA,solar,live-tso,,legacy-unspecified,italy-calabria-solar,Existing live waste or Path-B generation×rate.
-Sweden SE3 Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-north,Existing live waste or Path-B generation×rate.
-Sweden South Wind,SWE,wind,live-tso,,legacy-unspecified,sweden-south-wind,Existing live waste or Path-B generation×rate.
-Sweden South Solar,SWE,solar,live-tso,,legacy-unspecified,sweden-south-solar,Existing live waste or Path-B generation×rate.
+Sweden SE3 Wind,SWE,wind,live-tso,entsoe,legacy-unspecified,sweden-north,"Output by the hour. The waste is a share of it that is assumed, not published."
+Sweden South Wind,SWE,wind,live-tso,entsoe,legacy-unspecified,sweden-south-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
+Sweden South Solar,SWE,solar,live-tso,entsoe,legacy-unspecified,sweden-south-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
 Ukraine,UKR,solar,no-public-series,tso-grid-markers,unpublished,ukraine,Grid present; no public ops series wired.
 Ukraine Wind,UKR,wind,no-public-series,tso-grid-markers,unpublished,ukraine-wind,Grid present; no public ops series wired.
 Hungary Wind,HUN,wind,live-tso,entsoe,unpublished,hungary-wind,ENTSO-E A75 generation; waste unpublished.
@@ -112,10 +112,10 @@ Bulgaria Wind,BGR,wind,live-tso,entsoe,unpublished,bulgaria-wind,ENTSO-E A75 gen
 Bulgaria Solar,BGR,solar,live-tso,entsoe,unpublished,bulgaria-solar,ENTSO-E A75 generation; waste unpublished.
 Serbia Wind,SRB,wind,live-tso,entsoe,unpublished,serbia-wind,ENTSO-E A75 generation; waste unpublished.
 Serbia Solar,SRB,solar,no-public-series,tso-grid-markers,unpublished,serbia-solar,Grid present; no public ops series wired.
-Bosnia & Herzegovina,BIH,hydro,live-tso,entsoe,unpublished,bosnia-and-herzegovina,ENTSO-E A75 generation; waste unpublished.
+Bosnia & Herzegovina Hydro,BIH,hydro,not-collecting,tso-grid-markers,unpublished,bosnia-and-herzegovina,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 North Macedonia Wind,MKD,wind,live-tso,entsoe,unpublished,north-macedonia-wind,ENTSO-E A75 generation; waste unpublished.
 North Macedonia Solar,MKD,solar,no-public-series,tso-grid-markers,unpublished,north-macedonia-solar,Grid present; no public ops series wired.
-Montenegro,MNE,hydro,live-tso,entsoe,unpublished,montenegro,ENTSO-E A75 generation; waste unpublished.
+Montenegro Hydro,MNE,hydro,not-collecting,tso-grid-markers,unpublished,montenegro,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Croatia Wind,HRV,wind,live-tso,,legacy-unspecified,croatia-wind,Existing live waste or Path-B generation×rate.
 Croatia Solar,HRV,solar,live-tso,,legacy-unspecified,croatia-solar,Existing live waste or Path-B generation×rate.
 Slovenia Wind,SVN,wind,live-tso,entsoe,unpublished,slovenia-wind,ENTSO-E A75 generation; waste unpublished.
@@ -164,18 +164,18 @@ Upper Paraná Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-upper-parana
 Iguaçu Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-iguacu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 South Brazil Hydro,BRA,hydro,live-tso,brazil-hydro,measured,brazil-south-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Itaipu Hydro (Brazil half),BRA,hydro,live-tso,brazil-hydro,measured,brazil-itaipu-hydro,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
-Norway NO1 Hydro (Oslo),NOR,hydro,live-tso,,legacy-unspecified,norway-no1-hydro,Existing live waste or Path-B generation×rate.
+Norway NO1 Hydro (Oslo),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no1-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
 Norway NO1 Wind (Oslo),NOR,wind,live-tso,,legacy-unspecified,norway-no1-wind,Existing live waste or Path-B generation×rate.
-Norway NO2 Hydro (Kristiansand),NOR,hydro,live-tso,,legacy-unspecified,norway-no2-hydro,Existing live waste or Path-B generation×rate.
+Norway NO2 Hydro (Kristiansand),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no2-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
 Norway NO2 Wind (Kristiansand),NOR,wind,live-tso,,legacy-unspecified,norway-no2-wind,Existing live waste or Path-B generation×rate.
-Norway NO3 Hydro (Trondheim),NOR,hydro,live-tso,,legacy-unspecified,norway-no3-hydro,Existing live waste or Path-B generation×rate.
+Norway NO3 Hydro (Trondheim),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no3-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
 Norway NO3 Wind (Trondheim),NOR,wind,live-tso,,legacy-unspecified,norway-no3-wind,Existing live waste or Path-B generation×rate.
-Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,,legacy-unspecified,norway-no4-hydro,Existing live waste or Path-B generation×rate.
+Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,norway,legacy-unspecified,norway-no4-hydro,"Output by the hour. The waste is a share of it that is assumed, not published."
 Norway NO4 Wind (Tromsø),NOR,wind,live-tso,,legacy-unspecified,norway-no4-wind,Existing live waste or Path-B generation×rate.
 Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Country/T3 stub — Ember/IRENA is not TSO collection.
 Switzerland,CHE,solar,live-tso,europe-low-prices,legacy-unspecified,switzerland,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
-Ontario Wind,CAN,wind,live-tso,,legacy-unspecified,ontario-wind,Existing live waste or Path-B generation×rate.
-Ontario Solar,CAN,solar,live-tso,,legacy-unspecified,ontario-solar,Existing live waste or Path-B generation×rate.
+Ontario Wind,CAN,wind,live-tso,ontario,legacy-unspecified,ontario-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
+Ontario Solar,CAN,solar,live-tso,ontario,legacy-unspecified,ontario-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
 Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,A named report has the volume; it is typed in. No feed.
 Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,A named report has the volume; it is typed in. No feed.
 Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,A named report has the volume; it is typed in. No feed.
@@ -397,8 +397,8 @@ Cambodia,KHM,solar,no-public-series,tso-grid-markers,unpublished,cambodia,Grid p
 Myanmar,MMR,solar,no-public-series,tso-grid-markers,unpublished,myanmar,Grid present; no public ops series wired.
 Honduras,HND,solar,not-collecting,statics,legacy-unspecified,honduras,A named report has the volume; it is typed in. No feed.
 Jeju (S. Korea),KOR,wind,not-collecting,published-volumes,legacy-unspecified,jeju,A named report has the volume; it is typed in. No feed.
-Western Australia Solar (SWIS),AUS,solar,live-tso,,legacy-unspecified,wa-swis-solar,Existing live waste or Path-B generation×rate.
-Western Australia Wind (SWIS),AUS,wind,live-tso,,legacy-unspecified,wa-swis-wind,Existing live waste or Path-B generation×rate.
+Western Australia Solar (SWIS),AUS,solar,live-tso,wa-swis,legacy-unspecified,wa-swis-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
+Western Australia Wind (SWIS),AUS,wind,live-tso,wa-swis,legacy-unspecified,wa-swis-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
 NT & Pilbara,AUS,solar,no-public-series,tso-grid-markers,unpublished,nt-pilbara,Grid present; no public ops series wired.
 Indonesia,IDN,solar,no-public-series,tso-grid-markers,unpublished,indonesia,Grid present; no public ops series wired.
 Malaysia,MYS,solar,live-tso,malaysia-output,unpublished,malaysia,TSO generation collected; waste unpublished.

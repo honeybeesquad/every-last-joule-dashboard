@@ -1,12 +1,12 @@
 # Validation — ISO-NE (rest) Wind (`iso-ne-rest-wind`)
 
-Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `iso-ne-rest-wind`
 - **Country:** USA
-- **Tier:** live
+- **Tier:** live-domestic-anchored
 - **Kind:** wind
 - **Source:** EIA ISO-NE wind output × 2.1%, the share curtailed in 2025 (ISO-NE market monitor), less the 93% in Maine and Vermont
 - **Source URL:** [https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf)
@@ -39,7 +39,7 @@ The rate is the share of New England's wind output curtailed in 2025: 94 GWh in 
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to Maine and Vermont is the market monitor's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
 
 ## Links
 

@@ -34,8 +34,8 @@ export const QUALITY_LABEL: Record<PageQuality, string> = {
 
 /** One-line definition of each, for the directory legend. */
 export const QUALITY_GLOSS: Record<PageQuality, string> = {
-  measured: "A grid operator publishes the underlying series, by the hour or by the day.",
-  anchored: "The waste has no live feed. A published total or rate sets the level.",
+  measured: "The grid operator's own figures show the lost energy, by the hour or by the day.",
+  anchored: "A published total, count or rate sets the level. The hours, the fuel or the share of a region are worked out from it.",
   estimated: "Modelled from a published or an assumed volume or rate, with a wider margin of error.",
   none: "The grid is known, and how much it wastes is not published or not collected.",
 };
@@ -43,9 +43,9 @@ export const QUALITY_GLOSS: Record<PageQuality, string> = {
 /** Plain-English gloss of each canonical `Region.tier`, from types.ts. */
 export const TIER_GLOSS: Record<RegionTier, string> = {
   live:
-    "A grid operator publishes a series by the hour or by the day, and any rate applied to it comes from the same jurisdiction.",
+    "The grid operator's own figures show how much energy was lost, by the hour or by the day, and this site reads them live.",
   "live-domestic-anchored":
-    "The operator publishes an hourly series, but the calibration rate comes from a domestic statistical agency or a modelled share-split of a national anchor.",
+    "The output or the prices are read live. How much is lost comes from a volume or a rate published for a longer period or a larger area, or the operator's count is split by an estimate or covers more than the loss.",
   "live-neighbour-anchored":
     "The operator publishes an hourly series, but no domestic rate is published, so the rate is extrapolated from a neighbouring zone.",
   anchored:

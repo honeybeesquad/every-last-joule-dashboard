@@ -57,16 +57,16 @@
     "peakGW": 0.007546603641874996,
     "lastUpdated": "2026-05-12T23:45:00.000Z",
     "lastSuccessAt": "2026-05-13T00:56:27.116Z",
-    "sourceNote": "NO1 Oslo / South-East hydro (load-centre, low curtailment) × 1.5% rate (observed 30d split: hydro 75% / wind 25%) — hydro share",
+    "sourceNote": "ENTSO-E hydro output of NO1, Oslo and the south-east, × 1.5%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.",
     "fuelShare": {
       "hydro": 0.7457129733136024,
       "wind": 0.2542870266863976
     },
-    "sourceStatus": "live",
-    "confidenceTier": "T1a-live-tso",
-    "uncertaintyLowGW": 0.006414613095593746,
-    "uncertaintyHighGW": 0.008678594188156245,
-    "sourceProvenance": "verified"
+    "sourceStatus": "cached",
+    "sourceProvenance": "modelled-fallback",
+    "confidenceTier": "T3-modelled",
+    "uncertaintyLowGW": 0.004527962185124997,
+    "uncertaintyHighGW": 0.010565245098624994
   },
   "norway-no1-wind": {
     "regionId": "norway-no1-wind",
@@ -223,16 +223,16 @@
     "peakGW": 0.5011585233573334,
     "lastUpdated": "2026-05-12T23:45:00.000Z",
     "lastSuccessAt": "2026-05-13T00:56:27.116Z",
-    "sourceNote": "NO2 Kristiansand / South-West hydro+offshore wind (NorNed/NordLink/North Sea Link cable zone, export-constrained) × 8.0% rate (observed 30d split: hydro 92% / wind 8%) — hydro share",
+    "sourceNote": "ENTSO-E hydro output of NO2, Kristiansand and the south-west, × 8%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.",
     "fuelShare": {
       "hydro": 0.9240077867162998,
       "wind": 0.07599221328370015
     },
-    "sourceStatus": "live",
-    "confidenceTier": "T1a-live-tso",
-    "uncertaintyLowGW": 0.42598474485373333,
-    "uncertaintyHighGW": 0.5763323018609333,
-    "sourceProvenance": "verified"
+    "sourceStatus": "cached",
+    "sourceProvenance": "modelled-fallback",
+    "confidenceTier": "T3-modelled",
+    "uncertaintyLowGW": 0.30069511401439997,
+    "uncertaintyHighGW": 0.7016219327002667
   },
   "norway-no2-wind": {
     "regionId": "norway-no2-wind",
@@ -389,16 +389,16 @@
     "peakGW": 0.057093096341,
     "lastUpdated": "2026-05-12T23:45:00.000Z",
     "lastSuccessAt": "2026-05-13T00:56:27.116Z",
-    "sourceNote": "NO3 Trondheim / Central hydro+onshore wind × 4.0% rate (observed 30d split: hydro 62% / wind 38%) — hydro share",
+    "sourceNote": "ENTSO-E hydro output of NO3, Trondheim and the middle, × 4%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.",
     "fuelShare": {
       "hydro": 0.6244026960132921,
       "wind": 0.3755973039867078
     },
-    "sourceStatus": "live",
-    "confidenceTier": "T1a-live-tso",
-    "uncertaintyLowGW": 0.04852913188985,
-    "uncertaintyHighGW": 0.06565706079215,
-    "sourceProvenance": "verified"
+    "sourceStatus": "cached",
+    "sourceProvenance": "modelled-fallback",
+    "confidenceTier": "T3-modelled",
+    "uncertaintyLowGW": 0.0342558578046,
+    "uncertaintyHighGW": 0.0799303348774
   },
   "norway-no3-wind": {
     "regionId": "norway-no3-wind",
@@ -555,16 +555,16 @@
     "peakGW": 0.12281999168849998,
     "lastUpdated": "2026-05-12T23:45:00.000Z",
     "lastSuccessAt": "2026-05-13T00:56:27.116Z",
-    "sourceNote": "NO4 Tromsø / North hydro+wind (export-constrained; unchanged from pre-split calibration) × 6.0% rate (observed 30d split: hydro 83% / wind 17%) — hydro share",
+    "sourceNote": "ENTSO-E hydro output of NO4, Tromsø and the north, × 6%. The share is assumed. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at about 14 TWh a year (report 29/2013, mean of 1981 to 2010), without a split by zone.",
     "fuelShare": {
       "hydro": 0.8294016583981654,
       "wind": 0.17059834160183474
     },
-    "sourceStatus": "live",
-    "confidenceTier": "T1a-live-tso",
-    "uncertaintyLowGW": 0.10439699293522499,
-    "uncertaintyHighGW": 0.141242990441775,
-    "sourceProvenance": "verified"
+    "sourceStatus": "cached",
+    "sourceProvenance": "modelled-fallback",
+    "confidenceTier": "T3-modelled",
+    "uncertaintyLowGW": 0.07369199501309999,
+    "uncertaintyHighGW": 0.17194798836389996
   },
   "norway-no4-wind": {
     "regionId": "norway-no4-wind",

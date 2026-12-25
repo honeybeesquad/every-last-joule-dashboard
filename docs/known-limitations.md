@@ -117,20 +117,20 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. The figures of that expansion were yearly totals without a document behind them. Those that were left on 25 December 2026 were dropped then (see 16).
 
-### 15. Several ENTSO-E rates remain placeholders after the 2026-04-24 audit
+### 15. Twelve rows still have an assumed figure
 
 Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 23 rows, Denmark's and Türkiye's among them, no figure was found: they show their output and no waste.
 
-Rates without a source, or with one that does not fit, are left in these rows:
+No document has the rates or volumes of these rows. Since 25 December 2026 they are "Estimated" (T3). Until then they were "Measured" (T1a), because their output is read live:
 
 - **Sweden:** 1% of the wind in SE3, and 2% of the wind and 7% of the solar in SE4. SE1 and SE2 have no waste figure, although a study with the grid operator puts 88% of the wind that Sweden lost in 2025 there.
-- **Norway's hydro:** 1.5% to 8% by zone.
+- **Norway's hydro:** 1.5% to 8% of the output in NO1 to NO4. NO5 has no output data, and a volume of 0.11 TWh a year that is assumed too. It was T3 all along.
+- **Ontario:** 4% of the wind and 2% of the solar. A think tank has 1.3 TWh of wind a year for 2020 to 2023, more than twice what the 4% gives.
+- **Western Australia:** 8% of wind and solar.
 
-These are rough stand-ins, not measured series. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
+These are rough stand-ins, not measured series, and the ±40% of T3 does not cover how far off an assumed share can be. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
 
 ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
-
-Outside that loader Ontario's rates (4% wind, 2% solar) have no named document behind them either (state of 25 December 2026).
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 

@@ -1,6 +1,6 @@
 # Validation — SPP Wind (`spp-wind`)
 
-Last updated: 2026-11-21 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,7 +8,7 @@ Last updated: 2026-11-21 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live
 - **Kind:** wind
-- **Source:** SPP VER Curtailments measured curtailment (EIA × rate estimate if unavailable)
+- **Source:** SPP VER Curtailments measured curtailment; EIA-930 SWPP generation; last measured snapshot served as cached if the report is unavailable
 - **Source URL:** [https://portal.spp.org/pages/ver-curtailments](https://portal.spp.org/pages/ver-curtailments)
 - **Loader:** [`spp.json.ts`](../../src/data/spp.json.ts)
 - **Structural gap:** no
@@ -37,7 +37,8 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- When the operator's report cannot be read, the site serves the last measured copy as `cached`. Until 2026-12-25 it then served the output that EIA-930 has × an assumed 4%, still labelled as measured.
+- `docs/data-source-log.md`, "Southwest Power Pool — the VER Curtailments report", has what the count covers.
 
 ## Links
 

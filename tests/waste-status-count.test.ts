@@ -46,11 +46,11 @@ describe("countByQuality", () => {
   };
 
   it("sets the regions without a waste figure apart from the estimated ones", () => {
-    expect(countByQuality(data, regions)).toEqual({ measured: 2, anchored: 1, estimated: 1, none: 1 });
+    expect(countByQuality(data, regions)).toEqual({ measured: 1, anchored: 2, estimated: 1, none: 1 });
   });
 
   it("does not take a region whose data file did not load for one without a figure", () => {
-    expect(countByQuality({ ...data, live: undefined }, regions)).toEqual({ measured: 1, anchored: 1, estimated: 1, none: 1 });
+    expect(countByQuality({ ...data, live: undefined }, regions)).toEqual({ measured: 0, anchored: 2, estimated: 1, none: 1 });
   });
 
   it("agrees with the number of regions that the lead copy gives", () => {
