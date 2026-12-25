@@ -176,8 +176,13 @@ export function buildNewZealandHydro(reports: readonly Report[], now: Date): Reg
       generation: window.map(({ utcTimestamp, output }) => ({ utcTimestamp, mw: output })),
     },
   );
-  // In a flood the loss is the capacity less this output, so a share of it would not be a measurement.
-  return { ...region, generationBasis: "derived-from-generation" };
+  return {
+    ...region,
+    // The report has no figures for a day.
+    latestProfile: null,
+    // In a flood the loss is the capacity less this output, so a share of it would not be a measurement.
+    generationBasis: "derived-from-generation",
+  };
 }
 
 /** The latest Thursday up to a day, YYYY-MM-DD. */
@@ -186,12 +191,18 @@ export function thursdayUpTo(day: string): string {
   return addDays(day, -((weekday + 3) % 7));
 }
 
+/**
+ * One week's report, or null when it is not out: the bucket answers 403 for a file
+ * that it does not have. Any other failure stops the loader. The report could be out
+ * then, and the week before it would take the place of a newer copy.
+ */
 async function readReport(day: string): Promise<Report | null> {
   let pdf: Uint8Array;
   try {
     pdf = await fetchBytes(`${REPORTS_URL}/${day}_HydroWatch_Weekly.pdf`);
   } catch (err) {
-    console.warn(`Hydro Watch: no report of ${day}: ${(err as Error).message}`);
+    if (!(err as Error).message.startsWith("HTTP 403")) throw err;
+    console.warn(`Hydro Watch: no report of ${day}`);
     return null;
   }
   return { day, rivers: parseReport(await pdfToText(pdf)) };

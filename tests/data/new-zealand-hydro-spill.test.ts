@@ -118,8 +118,8 @@ describe("New Zealand's hydro spill", () => {
     const calmMW = 800 - 620;
     expect(region.totalTWh).toBeCloseTo((168 * floodMW + 552 * calmMW) / 1e6, 10);
     expect(region.generationTotalTWh).toBeCloseTo((168 * 2_265.5 + 552 * 2_164.8) / 1e6, 10);
-    expect(region.latestProfile?.[0]).toBeCloseTo(floodMW / 1000, 10);
     expect(region).toMatchObject({
+      latestProfile: null,
       wasteStatus: "measured",
       sourceStatus: "live",
       generationBasis: "derived-from-generation",
@@ -148,7 +148,7 @@ describe("the loader", () => {
   });
 
   /** The reports in the bucket. It answers 403 for a file that it does not have. */
-  const bucket = (days: string[]) => {
+  const bucket = (days: string[], failing: string[] = []) => {
     const asked: string[] = [];
     vi.stubEnv("LOADER_FETCH_RETRIES", "0");
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -156,6 +156,7 @@ describe("the loader", () => {
     vi.stubGlobal("fetch", async (url: string) => {
       const day = /HydroWatch\/(\d{4}-\d{2}-\d{2})_HydroWatch_Weekly\.pdf$/.exec(url)![1];
       asked.push(day);
+      if (failing.includes(day)) return new Response("", { status: 503 });
       return days.includes(day) ? new Response("%PDF") : new Response("", { status: 403 });
     });
     return asked;
@@ -166,6 +167,11 @@ describe("the loader", () => {
     const region = await loadNewZealandHydro(NOW);
     expect(asked).toEqual(["2026-12-24", ...THURSDAYS]);
     expect(region.lastUpdated).toBe("2026-12-16T10:00:00.000Z");
+  });
+
+  it("does not go back a week when the newest report could not be read", async () => {
+    bucket([...THURSDAYS, "2026-11-12"], ["2026-12-17"]);
+    await expect(loadNewZealandHydro(NOW)).rejects.toThrow("HTTP 503");
   });
 
   it("fails when there is no recent report", async () => {
