@@ -59,6 +59,12 @@ class MergeDays(unittest.TestCase):
         for bad in ("2026-12-1", "2999-01-05,Gujarat,3.1"):
             self.assertEqual(self.merged(HEADER, *MONDAY, *TUESDAY, bad), MONDAY + TUESDAY)
 
+    def test_refuses_a_copy_that_cannot_be_read(self) -> None:
+        self.src.write_bytes(f"{HEADER}\n2026-12-16,".encode() + b"\xff\n")
+        for src in (self.src, self.src.with_name("missing.csv")):
+            self.assertEqual(merge_days.main(["x", str(src), str(self.dst)]), 0)
+            self.assertEqual(self.dst.read_text().splitlines(), [HEADER, *MONDAY, *TUESDAY])
+
     def test_an_empty_copy_changes_nothing(self) -> None:
         self.assertEqual(self.merged(HEADER), MONDAY + TUESDAY)
         self.assertEqual(self.merged(""), MONDAY + TUESDAY)

@@ -9,9 +9,9 @@ an old day, so each day is taken whole. A relay that has lost its old reports
 must not take their days away here, so those stay.
 
 The first column is the date. Rows without one, or with a day still to come, are
-left out: a day that is wrong would stay here for good. A copy with another header
-is refused. Always exits 0: a refusal is logged, not a failure of the pull, so one
-source cannot hold the other relay files back.
+left out: a day that is wrong would stay here for good. A copy with another header,
+or one that cannot be read, is refused. That is logged and is no failure of the
+pull, so one source cannot hold the other relay files back.
 """
 from __future__ import annotations
 
@@ -35,7 +35,10 @@ def read_rows(path: Path) -> tuple[Row, list[Row]]:
 
 def merge(src: Path, dst: Path) -> str:
     """Update `dst` and say what happened."""
-    header, relay = read_rows(src)
+    try:
+        header, relay = read_rows(src)
+    except (OSError, ValueError, csv.Error) as err:
+        return f"keep committed {dst.name}: {err}"
     committed: list[Row] = []
     if dst.exists():
         old_header, committed = read_rows(dst)
