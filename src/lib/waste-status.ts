@@ -77,13 +77,38 @@ export function endOfOverlongQuiet(
 }
 
 /**
- * Waste the operator publishes as its own quantity. `points` is every interval
- * of the window, the ones without a cut at zero (`zeroFilledPoints`), so a
- * window with no cut at all is a finding: `measured-zero`. A series that ends
- * more than `staleAfterDays` before `now` is `degraded` however well the fetch
- * went; set it above the operator's usual delay. So is one that `mayHaveGaps`.
- * `generation` is the operator's own output for the same window. It lets the site
- * show the share that was lost.
+ * A region's record from a series with one point for every interval of its
+ * window. A series that ends more than `staleAfterDays` before `now` is
+ * `degraded` however well the fetch went; set it above the operator's usual
+ * delay.
+ */
+export function regionFromSeries(
+  regionId: string,
+  points: CurtailmentPoint[],
+  sourceNote: string,
+  { now, staleAfterDays }: { now: Date; staleAfterDays: number },
+): RegionData {
+  const last = points.at(-1)?.utcTimestamp;
+  if (!last) throw new Error(`${regionId}: no intervals in the window`);
+  return {
+    regionId,
+    profile: timeOfDayAverageGW(points),
+    latestProfile: latestCompleteUtcDayProfileGW(points),
+    totalTWh: totalTWh30d(points),
+    peakGW: peakGW(points),
+    lastUpdated: last,
+    lastSuccessAt: last,
+    sourceNote,
+    sourceStatus: relayFreshness(last, now, staleAfterDays),
+  };
+}
+
+/**
+ * Waste the operator publishes as its own quantity. The intervals without a cut
+ * are in `points` at zero (`zeroFilledPoints`), so a window with no cut at all
+ * is a finding: `measured-zero`. A series that `mayHaveGaps` is `degraded`, as a
+ * late one is. `generation` is the operator's own output for the same window. It
+ * lets the site show the share that was lost.
  */
 export function measuredWasteRegion(
   regionId: string,
@@ -96,20 +121,14 @@ export function measuredWasteRegion(
     generation?: CurtailmentPoint[];
   },
 ): RegionData {
-  const last = points.at(-1)?.utcTimestamp;
-  if (!last) throw new Error(`${regionId}: no intervals in the window`);
-  const totalTWh = totalTWh30d(points);
+  const region = regionFromSeries(regionId, points, sourceNote, { now, staleAfterDays });
   return {
-    regionId,
-    profile: timeOfDayAverageGW(points),
-    latestProfile: latestCompleteUtcDayProfileGW(points),
-    totalTWh,
-    peakGW: peakGW(points),
-    lastUpdated: last,
-    lastSuccessAt: last,
-    sourceNote: mayHaveGaps ? `${sourceNote} It has more days in a row without a cut than ever before, so some may be missing.` : sourceNote,
-    sourceStatus: mayHaveGaps ? "degraded" : relayFreshness(last, now, staleAfterDays),
-    wasteStatus: totalTWh > 0 ? "measured" : "measured-zero",
+    ...region,
+    ...(mayHaveGaps && {
+      sourceNote: `${sourceNote} It has more days in a row without a cut than ever before, so some may be missing.`,
+      sourceStatus: "degraded" as const,
+    }),
+    wasteStatus: region.totalTWh > 0 ? "measured" : "measured-zero",
     ...(generation && {
       generationProfile: timeOfDayAverageGW(generation),
       generationTotalTWh: totalTWh30d(generation),

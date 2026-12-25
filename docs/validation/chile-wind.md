@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** CHL
 - **Tier:** live
 - **Kind:** wind
-- **Source:** CEN Chile monthly XLSX wind reductions
+- **Source:** CEN Chile daily operation summary PDFs (wind reduction, MWh/day) on the monthly XLSX hourly shape; monthly XLSX if the daily PDFs fail
 - **Source URL:** [https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/](https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/)
 - **Loader:** [`chile-wind.json.ts`](../../src/data/chile-wind.json.ts)
 - **Structural gap:** no
@@ -33,11 +33,11 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_No historical backfill parquet yet. The live snapshot now comes directly from CEN monthly wind-reduction workbooks rather than a typical wind profile._
+_No historical backfill parquet yet. The live snapshot comes from CEN's daily operation summaries and monthly wind-reduction workbooks rather than a typical wind profile._
 
 ## Known limitations
 
-CEN publishes the workbook after month close, so the feed is measured but not real-time. The loader parses the `Resumen-DiarioHorario-Eolico` wind sheet and sums `PE-` plant rows into hourly regional reductions. Daily PDF apportionment is currently implemented only for Atacama solar.
+Each day's volume is the wind reduction in CEN's daily operation summary, which comes out one to four days later. The summary has no hours, so the volume is spread over the day in the proportions of the latest monthly workbook (the `Resumen-DiarioHorario-Eolico` sheet, `PE-` plant rows added up). CEN publishes the workbook after month close; when the daily summaries cannot be read, its own hours are served and the region is marked degraded.
 
 ## Links
 

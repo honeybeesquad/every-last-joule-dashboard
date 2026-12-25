@@ -16,7 +16,7 @@
  *
  * Checked on 2026-11-22 against `pdftotext -layout` on 33 CEN Chile daily
  * operation summaries (18 Oct to 20 Nov 2026): the solar reduction parsed by
- * atacama-chile.json.ts was identical on every one.
+ * src/data/chile-daily-summary.ts was identical on every one.
  */
 export async function pdfToText(bytes: Uint8Array, rowTolerance = 2, timeoutMs = 30_000): Promise<string> {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pdfToText } from "../../src/lib/pdf-text";
-import { parseDailySolarReductionText } from "../../src/data/atacama-chile.json";
+import { parseDailyReductionText } from "../../src/data/chile-daily-summary";
 
 /** A one-page PDF with each [x, y, text] run placed on its own, as table cells are in CEN's reports. */
 function buildPdf(runs: [number, number, string][]): Uint8Array {
@@ -48,7 +48,8 @@ describe("pdfToText", () => {
 
   it("feeds the Chile daily parser the same row pdftotext -layout would", async () => {
     const text = await pdfToText(buildPdf(table));
-    expect(parseDailySolarReductionText(text, "2026-04-22").solarReductionMwh).toBe(8562.28);
+    expect(parseDailyReductionText(text, "solar", "2026-04-22").reductionMwh).toBe(8562.28);
+    expect(parseDailyReductionText(text, "wind", "2026-04-22").reductionMwh).toBe(2850.06);
   });
 
   it("does not detach the caller's buffer", async () => {

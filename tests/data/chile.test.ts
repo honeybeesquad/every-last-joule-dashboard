@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { buildAtacamaRegion } from "../../src/data/atacama-chile.json";
+import { reductionPoints } from "../../src/data/chile-cen-reductions";
+import { dailyReductionsToHourlyPoints, parseDailyReductionText } from "../../src/data/chile-daily-summary";
+import { buildChileWindRegion } from "../../src/data/chile-wind.json";
+import { thirtyDayWindow } from "../../src/lib/profile";
+import { checkWindow } from "../../scripts/lib/window-ratio";
+
+describe("Chile's daily summaries", () => {
+  const text = `
+    Variación de generación Real vs Programada (%), Reducción Energía
+    Eólica y Solar durante la Operación en Tiempo Real (OTR)
+    tech_type______        Real       Programado       var%       Reducción       %
+    Eólica             32,494.34        36,245.15        -10,35 %           2,850.06       8,06 %
+    Solar              62,290.22        67,053.87         -7,10 %           8,562.28       12,08 %
+    Total              94,784.56       103,299.02         -8,24 %          11,412.34       13,69 %
+    Generación Real y Programada por Tecnología
+    Eólica             1.00             1.00               1,00 %           9.99           1,00 %
+  `;
+
+  it("give the day's reduction for each technology", () => {
+    expect(parseDailyReductionText(text, "solar", "2026-04-22").reductionMwh).toBe(8562.28);
+    expect(parseDailyReductionText(text, "wind", "2026-04-22").reductionMwh).toBe(2850.06);
+    expect(() => parseDailyReductionText("Solar 1", "wind", "2026-04-22")).toThrow(/2026-04-22 missing wind reduction row/);
+  });
+
+  it("are spread over the day in Chile, in the monthly workbook's proportions", () => {
+    const monthlyShape = [
+      { utcTimestamp: "2026-02-01T01:00:00.000Z", mw: 60 },
+      { utcTimestamp: "2026-02-01T11:00:00.000Z", mw: 140 },
+    ];
+    const points = dailyReductionsToHourlyPoints(
+      [{ date: "2026-12-20", reductionMwh: 1000, url: "https://example.test/report.pdf" }],
+      monthlyShape,
+    );
+
+    // The local day runs from 03:00 to 03:00 UTC, so its 01:00 UTC is the next date.
+    expect(points).toHaveLength(24);
+    expect(points[0].utcTimestamp).toBe("2026-12-20T03:00:00.000Z");
+    expect(points[8]).toEqual({ utcTimestamp: "2026-12-20T11:00:00.000Z", mw: 700 });
+    expect(points[22]).toEqual({ utcTimestamp: "2026-12-21T01:00:00.000Z", mw: 300 });
+    expect(points.reduce((sum, point) => sum + point.mw, 0)).toBe(1000);
+  });
+
+  it("make a 30-day total of any 30 days, also when one in between is missing", () => {
+    const days = Array.from({ length: 31 }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 10, 23 + i)).toISOString().slice(0, 10), reductionMwh: 1000, url: "",
+    })).filter(({ date }) => date !== "2026-12-06");
+    const shape = [{ utcTimestamp: "2026-11-01T12:00:00.000Z", mw: 1 }];
+    const region = buildChileWindRegion(dailyReductionsToHourlyPoints(days, shape), "note", new Date("2026-12-24T22:00:00Z"));
+    expect(region.totalTWh).toBeCloseTo(0.03, 9);
+    expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
+    expect(region).toMatchObject({ sourceStatus: "live", lastUpdated: "2026-12-24T02:00:00.000Z" });
+  });
+});
+
+describe("Chile's monthly workbook", () => {
+  /** 1 November 2026 as an Excel date. */
+  const november = 46327;
+  /** One sheet row: a plant's code in column B and its hours from column E. */
+  const plant = (code: string, hours: Record<number, number>) =>
+    new Map<number, string>([[1, code], ...Object.entries(hours).map(([hour, mwh]): [number, string] => [4 + Number(hour), String(mwh)])]);
+  const sheet = (days: Array<Map<number, string>[]>) => {
+    const rows = days.flatMap((plants, day) => [new Map([[0, String(november + day)]]), ...plants]);
+    return new Map(rows.map((row, i): [number, Map<number, string>] => [i + 1, row]));
+  };
+
+  it("has a point for every hour, at zero when no plant was cut", () => {
+    const points = reductionPoints(sheet([
+      [plant("PE-A", { 0: 5, 12: 10 }), plant("PE-B", { 12: 2 }), plant("PFV-C", { 12: 99 })],
+      [plant("PE-A", {})],
+    ]), "PE-");
+    expect(points).toHaveLength(48);
+    expect(points[0]).toEqual({ utcTimestamp: "2026-11-01T03:00:00.000Z", mw: 5, intervalHours: 1 });
+    expect(points[12].mw).toBe(12);
+    expect(points.filter((p) => p.mw > 0)).toHaveLength(2);
+    expect(reductionPoints(sheet([]), "PE-")).toEqual([]);
+  });
+
+  it("averages over the days without a cut as well (regression: the profile was 13% too high for the total)", () => {
+    // 100 MW at noon on two days in three.
+    const days = Array.from({ length: 30 }, (_, day) => [plant("PE-A", day % 3 === 0 ? {} : { 12: 100 })]);
+    const now = new Date("2026-12-24T12:00:00Z");
+    const region = buildChileWindRegion(thirtyDayWindow(reductionPoints(sheet(days), "PE-"), "chile-wind"), "note", now);
+    expect(region.totalTWh).toBeCloseTo(0.002, 9);
+    expect(region.profile[15]).toBeCloseTo(0.2 / 3, 9);
+    expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
+    expect(region.wasteStatus).toBe("measured");
+  });
+
+  it("does not pass for live when it stands in for the daily summaries", () => {
+    const november = thirtyDayWindow(reductionPoints(sheet(Array.from({ length: 30 }, () => [plant("PE-A", { 12: 100 })])), "PE-"), "Chile");
+    for (const build of [buildAtacamaRegion, buildChileWindRegion]) {
+      expect(build(november, "note", new Date("2026-12-24T12:00:00Z")).sourceStatus).toBe("degraded");
+      expect(build(november, "note", new Date("2026-12-04T12:00:00Z")).sourceStatus).toBe("live");
+    }
+  });
+
+  it("does not pass for 30 days when it is shorter", () => {
+    expect(() => thirtyDayWindow(reductionPoints(sheet([[plant("PE-A", { 1: 1 })]]), "PE-"), "chile-wind"))
+      .toThrow(/24 hours of data in 30 days/);
+  });
+});

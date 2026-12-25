@@ -1,21 +1,34 @@
 import { inflateRawSync } from "zlib";
 import { fetchText } from "../lib/fetch.js";
-import {
-  latestCompleteUtcDayProfileGW,
-  peakGW,
-  timeOfDayAverageGW,
-  totalTWh30d,
-} from "../lib/profile.js";
+import { thirtyDayWindow, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import { applyUncertainty } from "../lib/uncertainty.js";
+import { sunIsDown } from "../lib/solar-mask.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import { measuredWasteRegion } from "../lib/waste-status.js";
 import { pathToFileURL } from "url";
 
 const EIRGRID_PAGE_URL = "https://www.eirgrid.ie/grid/system-and-renewable-data-reports";
 const FALLBACK_DD_HH_URL = "https://cms.eirgrid.ie/sites/default/files/publications/DD-HH-2026-V4.xlsx";
-const REPUBLIC_SHARE = 0.58;
-const NORTHERN_IRELAND_SHARE = 0.42;
 const HALF_HOUR = 0.5;
+/** EirGrid adds a month to the workbook two to three weeks after it ends. */
+const STALE_AFTER_DAYS = 62;
+
+const AREAS: Array<{ area: string; name: string; code: RegExp }> = [
+  { area: "ireland-republic", name: "Ireland", code: /^(IE|ROI|Ireland|Republic of Ireland)$/i },
+  { area: "northern-ireland", name: "Northern Ireland", code: /^(NI|Northern Ireland)$/i },
+];
+const FUELS: Array<{ fuel: "wind" | "solar"; type: RegExp }> = [
+  { fuel: "wind", type: /wind/i },
+  { fuel: "solar", type: /solar|pv/i },
+];
+
+/** Malin Head, the Ards peninsula, Rosslare and Mizen Head: the island's corners. */
+const CORNERS = [
+  { lat: 55.4, lon: -7.4 },
+  { lat: 54.5, lon: -5.4 },
+  { lat: 52.2, lon: -6.4 },
+  { lat: 51.5, lon: -9.8 },
+];
 
 export interface IrelandPageMeta {
   title: string;
@@ -97,7 +110,11 @@ export function parseEirgridRenewablesPage(html: string): IrelandPageMeta {
   };
 }
 
-export function parseEirgridDispatchDownSheet(sheetXml: string, sharedStrings: string[]): CurtailmentPoint[] {
+/** Dispatch-down by region id, one point per half hour, oldest first. */
+export function parseEirgridDispatchDownSheet(
+  sheetXml: string,
+  sharedStrings: string[],
+): Record<string, CurtailmentPoint[]> {
   const rows: string[][] = [];
 
   for (const rowMatch of sheetXml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
@@ -115,68 +132,73 @@ export function parseEirgridDispatchDownSheet(sheetXml: string, sharedStrings: s
   }
 
   const headers = rows[0] ?? [];
-  const timestampCol = headers.indexOf("HH_TIMESTAMP");
-  const offsetCol = headers.indexOf("GMT_OFFSET");
-  const ddCol = headers.indexOf("Sum of DD_MWH");
-  if (timestampCol < 0 || offsetCol < 0 || ddCol < 0) {
-    throw new Error("EirGrid DD workbook missing HH_TIMESTAMP/GMT_OFFSET/DD_MWH columns");
+  const column = (name: string): number => {
+    const i = headers.indexOf(name);
+    if (i < 0) throw new Error(`EirGrid DD workbook: no ${name} column in ${headers.join(", ")}`);
+    return i;
+  };
+  const typeCol = column("UT_TYPE");
+  const jurisdictionCol = column("JURISDICTION");
+  const timestampCol = column("HH_TIMESTAMP");
+  const offsetCol = column("GMT_OFFSET");
+  const ddCol = column("Sum of DD_MWH");
+
+  const mwh: Record<string, Map<string, number>> = {};
+  for (const row of rows.slice(1)) {
+    const serial = Number(row[timestampCol]);
+    const offset = Number(row[offsetCol] ?? 0);
+    const ddMwh = Number(row[ddCol] ?? 0);
+    if (!Number.isFinite(serial) || !Number.isFinite(ddMwh)) continue;
+    const { area } = AREAS.find(({ code }) => code.test(row[jurisdictionCol])) ?? unknownValue("JURISDICTION", row[jurisdictionCol]);
+    const { fuel } = FUELS.find(({ type }) => type.test(row[typeCol])) ?? unknownValue("UT_TYPE", row[typeCol]);
+    const utcTimestamp = excelSerialToUtc(serial, Number.isFinite(offset) ? offset : 0);
+    const halfHours = (mwh[`${area}-${fuel}`] ??= new Map());
+    halfHours.set(utcTimestamp, (halfHours.get(utcTimestamp) ?? 0) + Math.max(0, ddMwh));
   }
 
-  return rows.slice(1)
-    .map((row): CurtailmentPoint | null => {
-      const serial = Number(row[timestampCol]);
-      const offset = Number(row[offsetCol] ?? 0);
-      const ddMwh = Number(row[ddCol] ?? 0);
-      if (!Number.isFinite(serial) || !Number.isFinite(ddMwh)) return null;
-      return {
-        utcTimestamp: excelSerialToUtc(serial, Number.isFinite(offset) ? offset : 0),
-        mw: Math.max(0, ddMwh / HALF_HOUR),
-        intervalHours: HALF_HOUR,
-      };
-    })
-    .filter((point): point is CurtailmentPoint => point !== null);
+  return Object.fromEntries(Object.entries(mwh).map(([regionId, halfHours]) => [
+    regionId,
+    [...halfHours]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([utcTimestamp, dd]) => ({ utcTimestamp, mw: dd / HALF_HOUR, intervalHours: HALF_HOUR })),
+  ]));
 }
 
-export function parseEirgridDispatchDownWorkbook(buffer: ArrayBuffer): CurtailmentPoint[] {
+function unknownValue(columnName: string, value: string | undefined): never {
+  throw new Error(`EirGrid DD workbook: unknown ${columnName} "${value ?? ""}"`);
+}
+
+export function parseEirgridDispatchDownWorkbook(buffer: ArrayBuffer): Record<string, CurtailmentPoint[]> {
   const sharedStrings = parseSharedStrings(unzipXml(buffer, "xl/sharedStrings.xml"));
   return parseEirgridDispatchDownSheet(unzipXml(buffer, "xl/worksheets/sheet1.xml"), sharedStrings);
 }
 
-function trailingPoints(points: CurtailmentPoint[], days = 30): CurtailmentPoint[] {
-  const sorted = [...points].sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
-  const latest = sorted.at(-1);
-  if (!latest) return [];
-  const cutoff = new Date(new Date(latest.utcTimestamp).getTime() - days * 24 * 3600 * 1000);
-  return sorted.filter((point) => new Date(point.utcTimestamp) >= cutoff);
+/**
+ * The solar series with its nights at zero. The workbook has small solar
+ * volumes after dark while wind is being cut, up to 2 MW in Northern Ireland,
+ * and no panel can lose output then.
+ */
+function withoutNights(points: CurtailmentPoint[]): { points: CurtailmentPoint[]; darkShare: number } {
+  const daylight = points.map((p) => (sunIsDown(new Date(p.utcTimestamp), CORNERS) ? { ...p, mw: 0 } : p));
+  const all = totalTWh30d(points);
+  return { points: daylight, darkShare: all > 0 ? 1 - totalTWh30d(daylight) / all : 0 };
 }
 
-function buildRegion(
-  regionId:
-    | "ireland-republic-wind"
-    | "ireland-republic-solar"
-    | "northern-ireland-wind"
-    | "northern-ireland-solar",
-  allIslandPoints: CurtailmentPoint[],
-  share: number,
-  lastUpdated: string,
-  sourceNote: string,
-  solarFactor?: number,
-): RegionData {
-  const points = allIslandPoints.map((point) => ({
-    ...point,
-    mw: point.mw * share * (solarFactor ?? 1),
-  }));
-  const base: RegionData = {
-    regionId,
-    profile: timeOfDayAverageGW(points),
-    latestProfile: latestCompleteUtcDayProfileGW(points),
-    totalTWh: totalTWh30d(points),
-    peakGW: peakGW(points),
-    lastUpdated,
-    lastSuccessAt: lastUpdated,
-    sourceNote,
-  };
-  return applyUncertainty(base, { regionTier: "live" });
+export function buildIrelandRegions(
+  series: Record<string, CurtailmentPoint[]>,
+  workbookUrl: string,
+  now: Date,
+): Record<string, RegionData> {
+  const workbook = workbookUrl.split("/").pop();
+  return Object.fromEntries(AREAS.flatMap(({ area, name }) => FUELS.map(({ fuel }) => {
+    const regionId = `${area}-${fuel}`;
+    const window = thirtyDayWindow(series[regionId] ?? [], `EirGrid DD ${regionId}`);
+    const { points, darkShare } = fuel === "solar" ? withoutNights(window) : { points: window, darkShare: 0 };
+    const note =
+      `Dispatch-down (curtailment and constraints) of ${fuel} in ${name}, half hour by half hour, from EirGrid and SONI's workbook ${workbook}` +
+      (darkShare >= 0.005 ? `. The ${Math.round(100 * darkShare)}% that the workbook has after dark is left out` : "");
+    return [regionId, measuredWasteRegion(regionId, points, note, { now, staleAfterDays: STALE_AFTER_DAYS })];
+  })));
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
@@ -184,33 +206,17 @@ const run = async (): Promise<Record<string, RegionData>> => {
   const meta = parseEirgridRenewablesPage(html);
   const response = await fetch(meta.dispatchDownWorkbookUrl);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${meta.dispatchDownWorkbookUrl}`);
-  const points = trailingPoints(parseEirgridDispatchDownWorkbook(await response.arrayBuffer()));
-  if (points.length === 0) throw new Error("EirGrid DD workbook contained no dispatch-down points");
-  const lastUpdated = points.at(-1)!.utcTimestamp;
-  const windNote =
-    `EirGrid/SONI DD half-hourly workbook (${meta.dispatchDownWorkbookUrl}); all-island dispatch-down split ROI ${Math.round(REPUBLIC_SHARE * 100)}% / NI ${Math.round(NORTHERN_IRELAND_SHARE * 100)}% per SONI/EirGrid 2024 annual renewable constraint and curtailment anchor.`;
-  const solarNote =
-    `EirGrid/SONI DD half-hourly workbook (${meta.dispatchDownWorkbookUrl}); solar curtailment estimated via domestic-share fallback (IRENA 2024: ~3% solar share of all-island VRE). Per-fuel split not available from SONI workbook; same DD-hours applied as wind.`;
-
-  return {
-    "ireland-republic-wind": buildRegion("ireland-republic-wind", points, REPUBLIC_SHARE, lastUpdated, windNote),
-    "ireland-republic-solar": buildRegion("ireland-republic-solar", points, REPUBLIC_SHARE, lastUpdated, solarNote, 0.03),
-    "northern-ireland-wind": buildRegion("northern-ireland-wind", points, NORTHERN_IRELAND_SHARE, lastUpdated, windNote),
-    "northern-ireland-solar": buildRegion("northern-ireland-solar", points, NORTHERN_IRELAND_SHARE, lastUpdated, solarNote, 0.03),
-  };
+  return buildIrelandRegions(
+    parseEirgridDispatchDownWorkbook(await response.arrayBuffer()),
+    meta.dispatchDownWorkbookUrl,
+    new Date(),
+  );
 };
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData>>("ireland", run, {
-    tagLive: (regions) => Object.fromEntries(
-      Object.entries(regions).map(([id, region]) => [id, { ...region, sourceStatus: "live" as const }]),
-    ),
-    tagCached: (regions) => Object.fromEntries(
-      Object.entries(regions).map(([id, region]) => [id, { ...region, sourceStatus: "cached" as const }]),
-    ),
-  })
+  withFallback<Record<string, RegionData>>("ireland", run, { regionTier: "live" as const })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {
       console.error("ireland loader failed", err);

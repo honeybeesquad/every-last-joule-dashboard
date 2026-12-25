@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchText } from "../lib/fetch.js";
+import { zeroFilledPoints } from "../lib/profile.js";
 import type { CurtailmentPoint } from "../lib/types.js";
 
 const PAGE_URLS = [
@@ -42,7 +43,7 @@ function excelSerialToDate(serial: number): Date {
   return new Date(Date.UTC(1899, 11, 30) + serial * 24 * 3600 * 1000);
 }
 
-function chileUtcOffsetHours(month: number): number {
+export function chileUtcOffsetHours(month: number): number {
   // Chile generally observes UTC-3 in summer and UTC-4 in winter. Monthly
   // reduction files are coarse enough that this heuristic is sufficient.
   return month >= 5 && month <= 8 ? 4 : 3;
@@ -134,10 +135,19 @@ function parseCoordinadorReductionXlsx(
   const relsXml = unzipText(zipBytes, "xl/_rels/workbook.xml.rels");
   const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
   const sheetXml = unzipText(zipBytes, findSheetPath(workbookXml, relsXml, sheetName));
-  const rows = parseWorksheet(sheetXml, sharedStrings);
+  return reductionPoints(parseWorksheet(sheetXml, sharedStrings), plantPrefix);
+}
 
-  const totals = new Map<string, number>();
+/**
+ * National reductions for every hour from the sheet's first day to its last, at
+ * zero in the hours when no plant was cut. `rows` maps row and column numbers to
+ * cell values; hours 1 to 24 are columns 4 to 27 (E to AB).
+ */
+export function reductionPoints(rows: Map<number, Map<number, string>>, plantPrefix: string): CurtailmentPoint[] {
+  const mwhByStartMs = new Map<number, number>();
   let currentDate: Date | null = null;
+  let startMs = Infinity;
+  let endMs = -Infinity;
 
   for (const rowNumber of Array.from(rows.keys()).sort((a, b) => a - b)) {
     const row = rows.get(rowNumber);
@@ -153,25 +163,23 @@ function parseCoordinadorReductionXlsx(
 
     const plant = row.get(1) ?? "";
     if (!currentDate || !plant.startsWith(plantPrefix)) continue;
-    const month = currentDate.getUTCMonth() + 1;
-    const utcOffset = chileUtcOffsetHours(month);
+    const midnightMs = Date.UTC(
+      currentDate.getUTCFullYear(),
+      currentDate.getUTCMonth(),
+      currentDate.getUTCDate(),
+      chileUtcOffsetHours(currentDate.getUTCMonth() + 1),
+    );
+    startMs = Math.min(startMs, midnightMs);
+    endMs = Math.max(endMs, midnightMs + 24 * 3_600_000);
     for (let col = 4; col <= 27; col++) {
       const mwh = Number(row.get(col) ?? 0);
       if (!Number.isFinite(mwh) || mwh <= 0) continue;
-      const localHour = col - 4;
-      const utcTimestamp = new Date(Date.UTC(
-        currentDate.getUTCFullYear(),
-        currentDate.getUTCMonth(),
-        currentDate.getUTCDate(),
-        localHour + utcOffset,
-      )).toISOString();
-      totals.set(utcTimestamp, (totals.get(utcTimestamp) ?? 0) + mwh);
+      const hourMs = midnightMs + (col - 4) * 3_600_000;
+      mwhByStartMs.set(hourMs, (mwhByStartMs.get(hourMs) ?? 0) + mwh);
     }
   }
 
-  return Array.from(totals.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw }));
+  return zeroFilledPoints(mwhByStartMs, startMs, endMs, 1);
 }
 
 export function parseCoordinadorSolarXlsx(zipBytes: Uint8Array): CurtailmentPoint[] {

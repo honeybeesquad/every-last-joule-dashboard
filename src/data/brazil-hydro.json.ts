@@ -1,9 +1,7 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { pathToFileURL } from "url";
-import { fetchText } from "../lib/fetch.js";
 import { relayFreshness } from "../lib/freshness.js";
-import { localMonthsInWindow } from "../lib/local-days.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
+import { fetchOnsMonthlyFiles, ONS_PUBLICATION_LAG_DAYS, ONS_UTC_OFFSET_HOURS } from "../lib/ons-files.js";
 import {
   latestCompleteUtcDayProfileGW,
   peakGW,
@@ -11,7 +9,7 @@ import {
   totalTWh30d,
   trailingDays,
 } from "../lib/profile.js";
-import { DEFAULT_STALENESS_THRESHOLD_HOURS, withFallback } from "../lib/resilient.js";
+import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
 /**
@@ -33,16 +31,7 @@ const CACHE_NAME = "brazil-hydro";
 const MONTHLY_CSV_URL =
   "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/energia_vertida_turbinavel_ho/ENERGIA_VERTIDA_TURBINAVEL_";
 
-/** ONS stamps and files by Brasília time, which has had no daylight saving since 2019. */
-const ONS_UTC_OFFSET_HOURS = -3;
 const WINDOW_DAYS = 30;
-/**
- * How late ONS may run before it counts as stalled. It adds each day at about
- * 22:00 UTC on the next, so the newest hour is normally 20 to 44 hours old.
- * Within this lag a new month may have no file yet. Past it that file must
- * load, and a region whose newest hour is older reads `degraded`.
- */
-const PUBLICATION_LAG_DAYS = 3;
 /**
  * 27.5 of the 30 days: below it, scripts/lib/window-ratio.ts would call the
  * total short. A region needs this many hours, and so does each main plant.
@@ -250,21 +239,6 @@ function sumByHour(rows: PlantHour[], mainPlants: Record<string, string>): Hydro
     .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
-/**
- * The monthly files that cover the window, oldest first. The window ends on
- * the newest day published, up to PUBLICATION_LAG_DAYS ago, so it starts that
- * much earlier too. A month that began within the lag may have no file yet;
- * every other one must load.
- */
-export function onsHydroFiles(now: Date): Array<{ url: string; required: boolean }> {
-  const lagged = new Date(now.getTime() - PUBLICATION_LAG_DAYS * 86_400_000);
-  const required = new Set(localMonthsInWindow(lagged, ONS_UTC_OFFSET_HOURS, WINDOW_DAYS));
-  return localMonthsInWindow(now, ONS_UTC_OFFSET_HOURS, WINDOW_DAYS + PUBLICATION_LAG_DAYS).map((month) => ({
-    url: `${MONTHLY_CSV_URL}${month.replace("-", "_")}.csv`,
-    required: required.has(month),
-  }));
-}
-
 interface Coverage {
   /** Plants with a row in the window. */
   plants: number;
@@ -336,7 +310,7 @@ function toRegion(
   const generation = series(hours, (hour) => hour.generationMw);
   const totalTWh = totalTWh30d(spill);
   const newestHour = hours[hours.length - 1].utcTimestamp;
-  const onTime = relayFreshness(newestHour, now, PUBLICATION_LAG_DAYS) === "live";
+  const onTime = relayFreshness(newestHour, now, ONS_PUBLICATION_LAG_DAYS) === "live";
   const gaps = gapNote(covered);
   return {
     regionId,
@@ -358,25 +332,6 @@ function toRegion(
 }
 
 const MEASURE = "ONS hourly spill the turbines could have used (energia vertida turbinável)";
-
-/**
- * A region's last good record, for a window with too few hours. Its data and
- * times stay as they were. It reads `degraded` once it is a day old, or if it
- * was `degraded` already.
- */
-function keepLastGood(
-  regionId: BrazilHydroRegionId,
-  lastGood: Record<string, RegionData>,
-  reason: string,
-  now: Date,
-): RegionData {
-  const record = lastGood[regionId];
-  if (!record) throw new Error(`ONS hydro: ${regionId} ${reason}, and has no last-good record`);
-  console.warn(`brazil-hydro: ${regionId} ${reason}; keeping its last-good record`);
-  const ageHours = (now.getTime() - Date.parse(record.lastSuccessAt)) / 3_600_000;
-  const recent = record.sourceStatus !== "degraded" && ageHours <= DEFAULT_STALENESS_THRESHOLD_HOURS;
-  return { ...record, sourceStatus: recent ? "cached" : "degraded" };
-}
 
 /**
  * The trailing 30 days of every region from the parsed files, oldest first.
@@ -416,7 +371,8 @@ export function buildBrazilHydroRegions(
   const region = (id: BrazilHydroRegionId, group: Group, share: number, note: string): RegionData => {
     const { hours, covered } = windows[group];
     if (hours.length < MIN_HOURS) {
-      return keepLastGood(id, lastGood, `has ${hours.length} hours in ${WINDOW_DAYS} days, needs ${MIN_HOURS}`, now);
+      const reason = `has ${hours.length} hours in ${WINDOW_DAYS} days, needs ${MIN_HOURS}`;
+      return keepLastGood(CACHE_NAME, id, lastGood, reason, now);
     }
     return toRegion(id, hours, covered, share, note, now);
   };
@@ -439,30 +395,11 @@ export function buildBrazilHydroRegions(
   return out;
 }
 
-/** Empty when there is no readable snapshot; a region that needs one then stops the loader. */
-function readLastGood(): Record<string, RegionData> {
-  try {
-    return JSON.parse(readFileSync(join(process.cwd(), "data", "snapshots", "last-good", `${CACHE_NAME}.json`), "utf-8"));
-  } catch {
-    return {};
-  }
-}
-
 const run = async (): Promise<Record<BrazilHydroRegionId, RegionData>> => {
   const now = new Date();
   const files: Array<Record<Group, PlantHour[]>> = [];
-  for (const { url, required } of onsHydroFiles(now)) {
-    let csv: string;
-    try {
-      csv = await fetchText(url, required ? {} : { retries: 0 });
-    } catch (err) {
-      if (required) throw err;
-      console.warn(`brazil-hydro: this month's file is not out yet: ${(err as Error).message}`);
-      continue;
-    }
-    files.push(parseOnsHydroCsv(csv));
-  }
-  return buildBrazilHydroRegions(files, { now, lastGood: readLastGood() });
+  for await (const csv of fetchOnsMonthlyFiles(MONTHLY_CSV_URL, now)) files.push(parseOnsHydroCsv(csv));
+  return buildBrazilHydroRegions(files, { now, lastGood: readLastGood(CACHE_NAME) });
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

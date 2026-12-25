@@ -29,6 +29,40 @@ describe("entsoe parser", () => {
     expect(points.length).toBeGreaterThan(600);
   });
 
+  describe("curve type A03, which lists a position only where the value changes", () => {
+    const answer = (curveType: string, points: [number, number][]) => `<GL_MarketDocument><TimeSeries>
+      <curveType>${curveType}</curveType>
+      <Period>
+        <timeInterval><start>2026-12-01T00:00Z</start><end>2026-12-01T06:00Z</end></timeInterval>
+        <resolution>PT60M</resolution>
+        ${points.map(([position, quantity]) => `<Point><position>${position}</position><quantity>${quantity}</quantity></Point>`).join("")}
+      </Period>
+    </TimeSeries></GL_MarketDocument>`;
+    const mw = (xml: string) => parseEntsoeXml(xml).map((p: any) => [p.utcTimestamp.slice(11, 16), p.mw]);
+
+    it("holds a value until the next one, and the last until the end of the period", () => {
+      expect(mw(answer("A03", [[1, 0], [3, 5], [4, 2]]))).toEqual([
+        ["00:00", 0], ["01:00", 0], ["02:00", 5], ["03:00", 2], ["04:00", 2], ["05:00", 2],
+      ]);
+    });
+
+    it("reads every other curve type as the plain list it is", () => {
+      expect(mw(answer("A01", [[1, 0], [3, 5]]))).toEqual([["00:00", 0], ["02:00", 5]]);
+    });
+
+    it("adds up two series that change at different hours", () => {
+      const two = answer("A03", [[1, 1], [4, 3]]).replace("</TimeSeries>", `</TimeSeries><TimeSeries>
+        <curveType>A03</curveType>
+        <Period>
+          <timeInterval><start>2026-12-01T00:00Z</start><end>2026-12-01T06:00Z</end></timeInterval>
+          <resolution>PT60M</resolution>
+          <Point><position>1</position><quantity>10</quantity></Point>
+        </Period>
+      </TimeSeries>`);
+      expect(mw(two).map(([, value]: [string, number]) => value)).toEqual([11, 11, 11, 13, 13, 13]);
+    });
+  });
+
   it("emits valid ISO UTC timestamps", () => {
     const points = parseEntsoeXml(xml);
     for (const p of points.slice(0, 20)) {

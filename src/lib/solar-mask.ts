@@ -19,6 +19,7 @@
  * is built — does not modify the source data loaders, so live and
  * snapshot fallback paths both inherit the correction automatically.
  */
+import { D2R, solarDeclination } from "./globe-camera.js";
 import type { Region, RegionData } from "./types.js";
 
 /** Local hour at a longitude for a given UTC hour. Longitude/15 rather than
@@ -48,6 +49,29 @@ export function isSolarNight(utcHour: number, lon: number): boolean {
  */
 export function solarSleepsAtNight(region: Region, data?: RegionData): boolean {
   return !(region.kind === "solar" && data?.wasteStatus === "measured");
+}
+
+/** Sun altitude counted as dark. Far enough below the horizon (16 minutes or
+ *  more) to absorb the equation of time, which solarAltitude ignores. */
+const DARK_ALTITUDE_DEG = -4;
+
+function solarAltitude(date: Date, lat: number, lon: number): number {
+  const solarHour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
+  const hourAngle = (solarHour - 12) * 15 * D2R;
+  const dec = solarDeclination(date) * D2R;
+  const sin =
+    Math.sin(lat * D2R) * Math.sin(dec) +
+    Math.cos(lat * D2R) * Math.cos(dec) * Math.cos(hourAngle);
+  return Math.asin(sin) / D2R;
+}
+
+/**
+ * True when the sun is down at each of these points on a given date, for a
+ * loader that has the date of its rows. Give it the corners of the country, so
+ * that it holds for all of it.
+ */
+export function sunIsDown(date: Date, points: ReadonlyArray<{ lat: number; lon: number }>): boolean {
+  return points.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
 }
 
 export function maskSolarNight(profile: readonly number[], lon: number): number[] {

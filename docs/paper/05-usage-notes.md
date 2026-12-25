@@ -60,8 +60,8 @@ print(f"CAISO peak GW: {snap['peakGW']:.2f}  "
 ```
 
 Some snapshot files are dicts of regions. Do not sum payload ids in
-`KNOWN_AGGREGATE_IDS` (`denmark`, `n-norway`, …) with their
-children.
+`KNOWN_AGGREGATE_IDS` (`n-norway`, …; `denmark` until December 2026)
+with their children.
 
 ## 5.2 Understanding the confidence tier
 

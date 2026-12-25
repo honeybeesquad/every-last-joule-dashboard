@@ -52,6 +52,37 @@ function resolutionHours(resolution: string | undefined): number {
   return resolutionMs(resolution) / (60 * 60 * 1000);
 }
 
+interface A75Point {
+  position: number;
+  quantity: number;
+}
+
+/**
+ * The value of every interval of one Period. The platform's answers are curve
+ * type A03, which lists a position only where the value changes: a value holds
+ * until the next position listed, and the last one until the end of the Period
+ * (ENTSO-E, "The introduction of different time series possibilities", v1.4).
+ * Read as a plain list, solar has hardly any night hours to average, and a small
+ * wind fleet reported in whole MW loses every hour in which it held steady:
+ * Slovakia's 30 days came out as 12 in December 2026. A real gap in the data
+ * starts a new Period.
+ */
+function periodValues(period: any, curveType: unknown): A75Point[] {
+  const listed: A75Point[] = (Array.isArray(period.Point) ? period.Point : [period.Point].filter(Boolean))
+    .map((p: any) => ({ position: parseInt(p.position, 10), quantity: parseFloat(p.quantity) }))
+    .filter((p: A75Point) => Number.isFinite(p.position) && Number.isFinite(p.quantity));
+  if (curveType !== "A03") return listed;
+
+  listed.sort((a, b) => a.position - b.position);
+  const periodMs = Date.parse(period.timeInterval.end) - Date.parse(period.timeInterval.start);
+  const intervals = Math.round(periodMs / resolutionMs(period.resolution));
+  return listed.flatMap((point, i) => {
+    const next = listed[i + 1]?.position ?? intervals + 1;
+    const held = Number.isFinite(next) ? Math.max(1, next - point.position) : 1;
+    return Array.from({ length: held }, (_, k) => ({ position: point.position + k, quantity: point.quantity }));
+  });
+}
+
 export function parseEntsoeXml(xml: string): CurtailmentPoint[] {
   const parser = new XMLParser({ ignoreAttributes: false, parseTagValue: true });
   const doc = parser.parse(xml);
@@ -72,13 +103,8 @@ export function parseEntsoeXml(xml: string): CurtailmentPoint[] {
       const startTime = new Date(period.timeInterval.start).getTime();
       const stepMs = resolutionMs(period.resolution);
       const intervalHours = resolutionHours(period.resolution);
-      const points = Array.isArray(period.Point) ? period.Point : [period.Point].filter(Boolean);
 
-      for (const p of points) {
-        const position = parseInt(p.position, 10);
-        const quantity = parseFloat(p.quantity);
-        if (!Number.isFinite(position) || !Number.isFinite(quantity)) continue;
-
+      for (const { position, quantity } of periodValues(period, ts.curveType)) {
         const timestamp = new Date(startTime + (position - 1) * stepMs).toISOString();
         const existing = pointsMap.get(timestamp);
         pointsMap.set(timestamp, {

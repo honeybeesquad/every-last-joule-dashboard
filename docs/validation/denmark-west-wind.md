@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** DNK
 - **Tier:** live
 - **Kind:** wind
-- **Source:** Energinet DK1 wind (75% share)
+- **Source:** Energinet DK1 wind output × 4% curtailment proxy (an assumed rate, not a measured volume)
 - **Source URL:** [https://api.energidataservice.dk/](https://api.energidataservice.dk/)
 - **Loader:** [`denmark.json.ts`](../../src/data/denmark.json.ts)
 - **Structural gap:** no

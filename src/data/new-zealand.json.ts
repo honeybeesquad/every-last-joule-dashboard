@@ -1,15 +1,20 @@
 import { pathToFileURL } from "node:url";
 import { parseDelimitedRows } from "../lib/csv.js";
 import { fetchText } from "../lib/fetch.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
+import {
+  latestCompleteUtcDayProfileGW, peakGW, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d,
+} from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import { regionFromSeries } from "../lib/waste-status.js";
 
 // EMI retired anonymous FTP/HTTP downloads at emi.ea.govt.nz; bulk CSVs are
 // now served from the Azure Blob Storage publicdata container. See:
 //   https://forum.emi.ea.govt.nz/thread/new-access-arrangements-to-emi-datasets-retirement-of-anonymous-ftp/
 const BASE_URL = "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/Generation/Generation_MD";
 const CURTAILMENT_RATE = 0.013;
+/** The files for March to November 2026 came out 24 to 50 days after the month, so the newest hour can be 81 days old. */
+const STALE_AFTER_DAYS = 85;
 const FUEL_CODES = new Set(["Wind", "Solar", "Geo", "WIND", "SOLAR", "GEO"]);
 
 const nzClockHour = new Intl.DateTimeFormat("en-GB", {
@@ -54,7 +59,7 @@ export interface NzParsed {
   windPoints: CurtailmentPoint[];
   solarPoints: CurtailmentPoint[];
   geoPoints: CurtailmentPoint[];
-  /** Per-fuel aggregated curtailment MW over the 30-day window. */
+  /** Per-fuel sums of the points above. */
   windMwTotal: number;
   solarMwTotal: number;
   geoMwTotal: number;
@@ -130,14 +135,35 @@ export function parseEmiGenerationCsv(csv: string): NzParsed {
   };
 }
 
-export function buildNewZealandPerFuelData(parsed: NzParsed): { wind: RegionData; solar: RegionData; geo: RegionData } {
-  const { points, windPoints, solarPoints, geoPoints, windMwTotal, solarMwTotal, geoMwTotal } = parsed;
+/** The newest 30 days in the monthly files, which come oldest first. */
+export function newestThirtyDays(files: NzParsed[]): NzParsed {
+  const window = (series: "points" | "windPoints" | "solarPoints" | "geoPoints") =>
+    thirtyDayWindow(files.flatMap((file) => file[series]), "NZ EMI");
+  const total = (points: CurtailmentPoint[]) => points.reduce((sum, p) => sum + p.mw, 0);
+  const windPoints = window("windPoints");
+  const solarPoints = window("solarPoints");
+  const geoPoints = window("geoPoints");
+  return {
+    points: window("points"),
+    windPoints,
+    solarPoints,
+    geoPoints,
+    windMwTotal: total(windPoints),
+    solarMwTotal: total(solarPoints),
+    geoMwTotal: total(geoPoints),
+  };
+}
+
+export function buildNewZealandPerFuelData(
+  parsed: NzParsed,
+  now: Date,
+): { wind: RegionData; solar: RegionData; geo: RegionData } {
+  const { windPoints, solarPoints, geoPoints, windMwTotal, solarMwTotal, geoMwTotal } = parsed;
   const denom = windMwTotal + solarMwTotal + geoMwTotal;
   const fuelShare = denom > 0
     ? { wind: windMwTotal / denom, solar: solarMwTotal / denom, hydro: geoMwTotal / denom }
     : undefined;
 
-  const lastUpdated = points.at(-1)?.utcTimestamp ?? new Date().toISOString();
   const noteBase = fuelShare
     ? `NZ EMI Generation_MD wind+solar+geothermal × 1.3% curtailment proxy (observed 30d split: wind ${(fuelShare.wind * 100).toFixed(0)}% / solar ${(fuelShare.solar * 100).toFixed(0)}% / geothermal ${((fuelShare.hydro ?? 0) * 100).toFixed(0)}%)`
     : "NZ EMI Generation_MD wind+solar+geothermal CSV × 1.3% calibrated curtailment proxy";
@@ -148,37 +174,12 @@ export function buildNewZealandPerFuelData(parsed: NzParsed): { wind: RegionData
   // to whichever fuel happens to dominate the country mix (geothermal here)
   // — the Mar 2026 "all three NZ pillars same colour" bug. The mix info
   // remains visible in sourceNote.
+  const region = (id: string, fuel: string, points: CurtailmentPoint[]): RegionData =>
+    regionFromSeries(id, points, `${noteBase} — ${fuel} share`, { now, staleAfterDays: STALE_AFTER_DAYS });
   return {
-    wind: {
-      regionId: "new-zealand-wind",
-      profile: timeOfDayAverageGW(windPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(windPoints),
-      totalTWh: totalTWh30d(windPoints),
-      peakGW: peakGW(windPoints),
-      lastUpdated,
-      lastSuccessAt: lastUpdated,
-      sourceNote: noteBase + " — wind share",
-    },
-    solar: {
-      regionId: "new-zealand-solar",
-      profile: timeOfDayAverageGW(solarPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(solarPoints),
-      totalTWh: totalTWh30d(solarPoints),
-      peakGW: peakGW(solarPoints),
-      lastUpdated,
-      lastSuccessAt: lastUpdated,
-      sourceNote: noteBase + " — solar share",
-    },
-    geo: {
-      regionId: "new-zealand-geo",
-      profile: timeOfDayAverageGW(geoPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(geoPoints),
-      totalTWh: totalTWh30d(geoPoints),
-      peakGW: peakGW(geoPoints),
-      lastUpdated,
-      lastSuccessAt: lastUpdated,
-      sourceNote: noteBase + " — geothermal share",
-    },
+    wind: region("new-zealand-wind", "wind", windPoints),
+    solar: region("new-zealand-solar", "solar", solarPoints),
+    geo: region("new-zealand-geo", "geothermal", geoPoints),
   };
 }
 
@@ -228,21 +229,12 @@ const run = async (): Promise<{ wind: RegionData; solar: RegionData; geo: Region
       console.warn(`nz emi month skipped ${key}: ${(err as Error).message}`);
     }
   }
-  fetched.reverse(); // oldest month first, so the last point is the newest hour
-  const parsed: NzParsed = {
-    points: fetched.flatMap((p) => p.points),
-    windPoints: fetched.flatMap((p) => p.windPoints),
-    solarPoints: fetched.flatMap((p) => p.solarPoints),
-    geoPoints: fetched.flatMap((p) => p.geoPoints),
-    windMwTotal: fetched.reduce((sum, p) => sum + p.windMwTotal, 0),
-    solarMwTotal: fetched.reduce((sum, p) => sum + p.solarMwTotal, 0),
-    geoMwTotal: fetched.reduce((sum, p) => sum + p.geoMwTotal, 0),
-  };
-  if (!parsed.points.length) throw new Error("NZ EMI returned no usable Generation_MD rows");
+  // Oldest month first, so the last point is the newest hour.
+  const parsed = newestThirtyDays(fetched.reverse());
   if (parsed.solarMwTotal === 0) throw new Error("NZ EMI returned no solar generation points");
   if (parsed.windMwTotal === 0) throw new Error("NZ EMI returned no wind generation points");
   if (parsed.geoMwTotal === 0) throw new Error("NZ EMI returned no geothermal generation points");
-  return buildNewZealandPerFuelData(parsed);
+  return buildNewZealandPerFuelData(parsed, now);
 };
 
 function adaptCachedNzToPerFuel(

@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** BEL
 - **Tier:** live
 - **Kind:** wind
-- **Source:** Elia Open Data wind
+- **Source:** Elia measured wind output × 2% curtailment proxy (an assumed rate, not a measured volume)
 - **Source URL:** [https://opendata.elia.be/](https://opendata.elia.be/)
 - **Loader:** [`belgium.json.ts`](../../src/data/belgium.json.ts)
 - **Structural gap:** no

@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import {
   buildNewZealandData,
   buildNewZealandPerFuelData,
+  newestThirtyDays,
   nzTradingPeriodUtc,
   parseEmiGenerationCsv,
 } from "../../src/data/new-zealand.json";
@@ -48,10 +49,52 @@ describe("new zealand parser", () => {
     expect(parsed.solarPoints[0].mw).toBe(0);
     expect(parsed.solarPoints[1].mw).toBeCloseTo(4 * 0.013, 9);
 
-    const { wind, solar } = buildNewZealandPerFuelData(parsed);
+    const { wind, solar } = buildNewZealandPerFuelData(parsed, new Date("2026-08-10T00:00:00Z"));
     expect(solar.profile[12]).toBe(0);
     expect(solar.profile[0]).toBeGreaterThan(0);
     expect(wind.profile[12]).toBeCloseTo(wind.profile[0], 12);
+  });
+});
+
+describe("newestThirtyDays", () => {
+  /** A monthly file with the same output (kWh) in every half hour. */
+  const month = (yearMonth: string, days: number, kwh: { wind: number; solar: number; geo: number }) => {
+    const periods = Array.from({ length: 48 }, (_, i) => `TP${i + 1}`);
+    const rows = Array.from({ length: days }, (_, i) => {
+      const date = `${yearMonth}-${String(i + 1).padStart(2, "0")}`;
+      return Object.entries(kwh).map(([fuel, value]) =>
+        [fuel[0].toUpperCase() + fuel.slice(1), date, ...periods.map(() => value)].join(","));
+    });
+    return parseEmiGenerationCsv([["Fuel_Code", "Trading_Date", ...periods].join(","), ...rows.flat()].join("\n"));
+  };
+  const october = month("2026-10", 31, { wind: 9_000, solar: 9_000, geo: 9_000 });
+  const november = month("2026-11", 30, { wind: 500_000, solar: 100_000, geo: 400_000 });
+  const now = new Date("2026-12-24T22:00:00Z");
+
+  it("counts 30 days of the two monthly files, not all 61", async () => {
+    const window = newestThirtyDays([october, november]);
+    const { checkWindow } = await import("../../scripts/lib/window-ratio.js");
+    for (const region of Object.values(buildNewZealandPerFuelData(window, now))) {
+      expect(checkWindow({ ...region })).toEqual({ status: "ok", days: expect.closeTo(30, 6) });
+      expect(region.lastUpdated).toBe("2026-11-30T10:00:00.000Z");
+    }
+    // 720 h × 1 GWh/h × 1.3%, with nothing left of October.
+    const { wind, solar, geo } = buildNewZealandPerFuelData(window, now);
+    expect(wind.totalTWh).toBeCloseTo(0.00936, 9);
+    expect(solar.totalTWh).toBeCloseTo(0.001872, 9);
+    expect(geo.totalTWh).toBeCloseTo(0.007488, 9);
+    expect(wind.sourceNote).toContain("wind 50% / solar 10% / geothermal 40%");
+  });
+
+  it("does not pass for live once a month's file is overdue", () => {
+    const status = (at: string) => buildNewZealandPerFuelData(newestThirtyDays([october, november]), new Date(at)).wind.sourceStatus;
+    expect(status("2027-02-20T00:00:00Z")).toBe("live");
+    expect(status("2027-02-25T00:00:00Z")).toBe("degraded");
+  });
+
+  it("stops, so the last good snapshot is served, when the files hold too few days", () => {
+    expect(() => newestThirtyDays([month("2026-11", 20, { wind: 1, solar: 1, geo: 1 })])).toThrow(/480 hours of data in 30 days/);
+    expect(() => newestThirtyDays([])).toThrow(/0 hours of data/);
   });
 });
 

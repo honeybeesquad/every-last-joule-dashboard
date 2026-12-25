@@ -17,7 +17,7 @@ Per-source notes on status, API quirks, and access. One section per feed.
 
 **2026-04-29 outcome:** `chile-wind` promoted from T3 modelled to T1a live TSO because the current workbook exposes plant-level hourly wind reduction MWh. The loader sums hourly plant rows into regional wind curtailed MW and writes `data/snapshots/last-good/chile-wind.json`.
 
-**Limitations:** workbook cadence is monthly, not real-time. Atacama solar has an additional daily-PDF apportionment path; Chile Wind currently uses the monthly measured workbook only.
+**Limitations:** the workbook comes out after the month closes. Since 2026-12-25 both regions take each day's volume from CEN's daily summary and only the hours from the workbook; see "Chile Atacama" below. The workbook lists a plant only on days it was cut, so the parser fills the other hours with zero.
 
 ---
 
@@ -288,16 +288,16 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 ## Belgium Elia wind+solar CSV (used)
 
-**Feed used:** Elia Open Data Opendatasoft CSV exports.
+**Feed used:** Elia Open Data, Opendatasoft CSV exports: quarter hours, semicolons, UTF-8 with a BOM, no key.
 
-- Wind actual/forecast: `https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods086/exports/csv`
-- Solar actual/forecast: `https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods087/exports/csv`
-- Cadence: 15-minute rows.
-- Format: UTF-8 BOM, semicolon-delimited.
+- Wind: `ods031`, column `measured`, a row per region and grid.
+- Solar: `ods209`, column `measured_upscaled` (output scaled up from the plants that have a meter), rows with `gridconnectiontype` `Total`.
 
-**Endpoint surprise:** the research note had wind/solar ids reversed. Live probes show `ods086` is wind (has `offshoreonshore`) and `ods087` is solar.
+Both are Elia's historical sets and gain a day the next day.
 
-**Curtailment method:** calibrated proxy, realtime MW when present else most-recent forecast, × 2% Belgium 2024 wind+solar curtailment ratio.
+**Curtailment method:** calibrated proxy, output × 2%. The rate is assumed, not measured, and has no source on file.
+
+**Changed on 2026-12-25.** The loader used to read the real-time sets, which start today and run on for a week. It served a week of mostly forecast wind as a 30-day total, and solar stood at zero from 26 October 2026, when Elia moved its solar output from `ods032` and `ods087` to `ods209` and `ods210`.
 
 ---
 
@@ -313,13 +313,11 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 ## Denmark Energinet ProductionConsumptionSettlement (used)
 
-**Feed used:** `https://api.energidataservice.dk/dataset/ProductionConsumptionSettlement`
+**Feed used:** `https://api.energidataservice.dk/dataset/ProductionConsumptionSettlement`, hourly for each price area, MWh, no key. An hour is published about ten days later. The answer is JSON with `records`, also with `?format=csv`.
 
-**Endpoint surprise:** `?format=csv` currently returns a JSON envelope with `records` from this environment, so the loader parses the returned records rather than assuming a raw CSV body.
+**Regions:** the loader emits the four rows of the region list, DK1 (west) and DK2 (east), wind and solar, each from its own hours. Until 2026-12-25 it emitted one national record, `denmark`, which the pages divided 75/25 between the areas; that record is still in older snapshots and history files.
 
-**v1b change:** Denmark moved out of ENTSO-E `denmark-west`; the dashboard now emits one national `denmark` region by summing DK1 and DK2.
-
-**Curtailment method:** calibrated proxy, hourly wind+solar MWh columns × 4%.
+**Curtailment method:** calibrated proxy, hourly output × 4%. The rate is assumed, not measured.
 
 ---
 
@@ -327,7 +325,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 **Feed used:** `https://www.emi.ea.govt.nz/Wholesale/Datasets/Generation/Generation_MD/YYYYMM_Generation_MD.csv`
 
-**Endpoint surprise:** on 23 April 2026 the latest published file is `202603_Generation_MD.csv`; `202604_Generation_MD.csv` returns 404. The loader tries current and previous month and skips missing current-month files.
+**Endpoint surprise:** on 23 April 2026 the latest published file is `202603_Generation_MD.csv`; `202604_Generation_MD.csv` returns 404. The loader reads the files of the current month and the ones before it and skips one that is not there yet. Since 2026-12-25 it serves the newest 30 days in them; before, it added up every file it had read, up to two months, and served the sum as a 30-day total. The files for March to November 2026 came out 24 to 50 days after the month. The rows read `degraded` when the newest hour is more than 85 days old.
 
 **Curtailment method:** calibrated proxy, Wind/Solar/Geo trading-period generation × 1.3%. EMI units are kWh by half-hour trading period, converted to hourly average MW before profiling.
 
@@ -379,6 +377,8 @@ March 2026 ONS constrained-off rows observed the following member counts in the 
 
 ONS `capacidade-geracao` was used as the installed-capacity cross-check by state because the direct ANEEL SIGA open-data CSV endpoint timed out from this NZ worktree. The ANEEL SIGA page remains the authoritative public reference for capacity by "Resumo Estadual" and "Usinas e Agentes de Geracao"; the ONS capacity table carries the ANEEL `ceg` field and is sufficient to validate state correspondence for this loader.
 
+**2026-12-25, averages:** ONS lists every plant in every half hour, limited or not, and a half hour without a limit counts as zero. So does the time before a state's first plant joins the file. Any other half hour without a row for a state is a gap and is left out. A state with under 27.5 days left keeps its last good record, and so does one that had plants and is gone from the files.
+
 This remains a direct curtailment feed, not a calibrated proxy. See `docs/methodology/flare-ercot-brazil.md#brazil-ne` for the citation chain and unresolved direct-SIGA download limitation.
 
 ---
@@ -421,6 +421,8 @@ The ENTSO-E loader remains for zones where direct TSO CSV access is not yet viab
 - Sweden South (SE4): solar, 7% calibrated to ~0.3 TWh/yr
 
 France and Denmark-West were removed in v1b after direct RTE and Energinet loaders were added.
+
+**Held values (2026-12-25).** The platform answers with curve type A03, which lists a position only where the value changes: a value holds until the next position listed, and the last one until the end of the period ([ENTSO-E, version 1.4](https://eepublicdownloads.entsoe.eu/clean-documents/EDI/Library/cim_based/Introduction_of_different_Timeseries_possibilities__curvetypes__with_ENTSO-E_electronic_document_v1.4.pdf)). The parser used to read the listed positions as if they were all there were. Zones with small fleets, reported in whole MW, lost up to 18 of their 30 days (Slovakia's wind), and solar lost most of its night hours. Since most of what was lost held a low or zero output, the totals hardly change; the averages by hour do, at dawn and dusk.
 
 **v1f zero-data audit:** the ENTSO-E parser now handles multiple `Period` blocks and `PT60M`/`PT30M`/`PT15M` resolutions. This fixed the previously invisible Netherlands, Romania, Italy North, and NO-4/N. Norway profiles. Turkey (`10YTR-TEIAS----W`) was probed against `B16`, `B18`, `B19`, `B11`, `B12`, and `B14`; ENTSO-E returned no usable A75 renewable generation data from this environment, and no stable unauthenticated TEIAS/EPIAS curtailment endpoint was integrated in the time-box. Turkey is therefore removed rather than shown as a zero-rate invisible region.
 
@@ -591,16 +593,15 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 ---
 
-## Ireland EirGrid renewables page (temporary v0.5 path)
+## Ireland and Northern Ireland: EirGrid and SONI's dispatch-down workbook (used)
 
-**Feed used:** `https://www.eirgridgroup.com/how-the-grid-works/renewables/`
+**Feed used:** EirGrid and SONI's half-hourly dispatch-down workbook (`DD-HH-<year>-V<n>.xlsx`), linked from [EirGrid's report page](https://www.eirgrid.ie/grid/system-and-renewable-data-reports).
 
-- Cadence: page availability check only
-- Intended source: SmartGrid Dashboard API
-- Status: `https://www.smartgriddashboard.com/DashboardService.svc/data` remained HTTP 503 from this environment during B3
-- Method: if the EirGrid page is reachable, emit a calibrated 30-day wind-shaped fallback profile at 6%
-- Calibration rationale: Ireland SNSP-related dispatch-down is commonly reported in the ~5-7% range of wind output
-- Quirk: this is not a direct measured time series yet; the note is surfaced in `sourceNote`
+- A row for each half hour, unit type (`UT_TYPE`: wind or solar) and jurisdiction (`JURISDICTION`: Ireland or Northern Ireland). The loader adds up the dispatch-down in MWh, which covers curtailment (limits of the whole system) and constraints (limits of the grid), and fails on a unit type or jurisdiction it does not know.
+- A month is added two to three weeks after it ends, so the newest hour is two to eight weeks old. The loader serves the newest 30 days.
+- The workbook has small solar volumes after dark while wind is being cut: up to 2 MW in Northern Ireland, about half of its solar volume in November 2026. It does not say what they are. No panel can lose output then, so half hours in which the sun is down all over the island count as zero for solar, and the row's note gives the share left out.
+
+**Changed on 2026-12-25.** Until then the loader added up all rows, divided them 58/42 between the jurisdictions and added 3% for solar. The workbook has both splits.
 
 ---
 
@@ -614,6 +615,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 - Method: sum `SOLAR` + `EÓLICA/EOLICA`, aggregate half-hours to hourly values, then apply a 2% calibrated curtailment proxy
 - Calibration rationale: Peru renewable curtailment is still modest at a system scale, but southern transmission constraints justify a small non-zero proxy
 - Quirk: timestamps are local Peru time and converted to UTC in-loader
+- Double count, removed 2026-12-25: twelve solar and wind plants have regions of their own (`src/data/peru-per-plant.json.ts`), and the national figures include them. The national rows now leave them out. The same answers list each company's daily output by fuel (`GraficoPorEmpresa`), so the companies that own those plants come off, day for day (`OWN_REGION_COMPANIES`). Two of them also run a plant without a region and are divided by capacity. Energía Eólica S.A. has Cupisnique (83.2 MW) and [Talara (30.9)](https://www.contourglobal.com/location/peru/). Orygen has [Rubí and Clemesí (260 MW)](https://energiminas.com/2024/10/01/minem-y-orygen-inauguran-central-solar-clemesi-que-evitara-emision-de-135000-toneladas-de-co2-al-ano) and [Wayra Solar (94.2)](https://energiminas.com/2026/12/01/orygen-pone-en-marcha-primer-complejo-hibrido-de-energia-eolica-y-solar-a-gran-escala-del-peru/), which has fed in since August 2026. To find such a plant, compare the GWh by company in the build log with what its plants can make: in December 2026 Orygen's solar stood out at 50% of 260 MW, where [San Martín (252.4 MW)](https://elperuano.pe/noticia/275380-generacion-solar-en-peru-alcanza-748-mw-con-17-centrales-en-operacion) ran at 38%. When COES lists no output for one of the companies, that row keeps its last good record
 
 ---
 
@@ -666,6 +668,7 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 - CEN Informe de Novedades CDC: daily `Resumen Ejecutivo de Operación DD-MM-YYYY V1` PDFs are public and direct WordPress PDF URLs are reachable. On 2026-04-24, direct probes found `Resumen-Ejecutivo-de-Operacion-22-04-2026-V1.pdf` HTTP 200 while 23/24 April were not yet published. These PDFs include daily real/programmed generation plus "Reducción Energía Eólica y Solar durante la Operación en Tiempo Real (OTR)" with daily solar MWh and accumulated annual GWh.
 - Implementation decision: use daily Resumen Ejecutivo solar-reduction MWh as the primary recent-volume source, apportioned across the 24 UTC hours using the measured hourly shape from the monthly XLSX. This reduces freshness from monthly to daily without replacing CEN-measured curtailment with a typical shape. If the daily PDF path or its text extraction fails, the loader returns the monthly XLSX result. If both live paths fail, `withFallback` serves the last-good snapshot.
 - 2026-11-22: text extraction moved from poppler `pdftotext` (absent from Vercel's build image, so production had always fallen back to the monthly XLSX) to pdf.js in `src/lib/pdf-text.ts`. On 33 daily reports (18 Oct to 20 Nov 2026) the parsed solar reduction matched `pdftotext -layout` on every one.
+- 2026-12-25: `chile-wind` reads the wind row (`Eólica`) of the same daily summaries, spread over the day in the proportions of the workbook's wind sheet. Until then it averaged each hour of the workbook over the days that had a cut in that hour. Both regions add up the newest 30 summaries that can be read, at least 28; the floor used to be 7. With fewer, the last workbook's own hours stand in and read `degraded`.
 - Ember / OWID / IEA cross-checks: Ember and OWID publish annual or monthly Chile electricity-generation datasets rather than public daily/hourly Chile curtailment. IEA's VRE curtailment chart cites CEN's `Reducciones de energía eólica y solar en el SEN` workbooks and includes 2025 partial-year points, useful as annual cross-check only. These are not better primary feeds for the dashboard.
 
 ---
@@ -760,6 +763,12 @@ A May-2026 research branch (`codex/global-source-elevation-sweep`) had changed t
 `val_geracaoreferenciafinal − val_geracao`; that column exists only for REL half-hours, so the formula
 captures ~13% of curtailment (3.8 TWh for 2025). It was never merged — see
 `docs/research/2026-09-09-wip-triage.md`.
+
+**2026-12-25, window and average.** The files have a row for every plant in every half hour, with or without a
+limit, and are complete to about a day ago. The loader now takes the 30 days up to the newest half hour in the
+files, and counts a half hour without a limit as zero. Before, the 30 days ended at the time of the build, so
+one or two of them were empty, and each hour's average was an average over the half hours with a limit, 1.4
+times too high for the country. The same rows give the plants' output, so each state can show the share it lost.
 
 ## Global source-elevation closeout (research pass 2026-05-07, landed 2026-09-10)
 
@@ -870,3 +879,42 @@ scale. The Canary Islands' government said in October 2026 that
 method or a period. A study for Gran Canaria's island council has
 [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
 19.2% of what that island could have produced.
+
+---
+
+## Germany — the transmission operators' redispatch measures (used)
+
+**Feed used:** [netztransparenz.de Web-API](https://www.netztransparenz.de/en/Web-API), `GET https://ds.netztransparenz.de/api/v1/data/redispatch/{from}/{to}`, CSV. It needs a free account (OAuth2 client credentials) and
+takes at most two requests a second from one address; past that it blocks the address for two hours.
+
+- One row per measure, with start, end, energy and the operator that ordered it. A cut of renewable output has
+  `PRIMAERENERGIEART` `Erneuerbar` and `RICHTUNG` `Wirkleistungseinspeisung reduzieren`.
+- The loader takes the 30 days up to the day before yesterday, spreads each measure evenly from its start to its end,
+  and counts an hour without a measure as zero. The feed can be read that early because it settles fast. Each
+  month's total from September to November 2026, a day after the month ended, was within 0.02% of what the same
+  request gave weeks later (`data/historical/curtailment_history.parquet`).
+- An operator without a single measure of any kind for ten days reads `degraded`, since a feed that has stopped looks
+  like a quiet spell. One without any row in the file keeps its last good records. If over 1% of the cuts are under a
+  name that is none of the four operators', all eight rows read `degraded` and their notes give the volume. A zero is
+  published as measured only when none of this applies.
+- A row that cannot be read is left out and logged. A file with over 1% of such rows is refused, and the last good
+  snapshot is served.
+
+**Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
+would each have lost in that hour at last year's rates: output in the control area from
+[SMARD](https://www.smard.de/en) (Bundesnetzagentur | SMARD.de, CC BY 4.0; no key, one to two hours old) times 12.8% for
+offshore wind, 1.4% for onshore wind and 1.7% for solar. SMARD gets a minute; without its answer the split follows the
+output of 2025, and the volumes stay as measured. The rates are the regulator's
+[volumes for 2025](https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole)
+(3,351, 3,225 and 2,704 GWh), cut down to the transmission grid's part, over the
+[output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
+(26.1, 106.5 and 74.1 TWh). The volumes are measured; the split is an estimate, which is why these rows are T1b.
+
+**What the feed leaves out.** The cuts that the distribution operators order for their own grids. The regulator counts
+them: 35% of 9,379 GWh in 2025, and 52% of 2,102 GWh in the
+[second quarter of 2026](https://www.smard.de/page/home/topic-article/444/221652/volumen-gesunken-kosten-leicht-gestiegen).
+
+**Changed on 2026-12-25.** Until then the loader served the last whole calendar month as the last 30 days,
+averaged each hour over the measures instead of the days, and divided all hours by one wind share, which put solar
+curtailment at night. It also asked ENTSO-E for the shares, and when ENTSO-E was slow it ran out of time and
+the measured volumes were thrown away with them: 28 of the 49 builds from 20 to 24 December served an old copy.

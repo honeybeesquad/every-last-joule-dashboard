@@ -39,67 +39,56 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     reviewBy: "2027-02-15",
     note: "NEMWEB feed verified live for this DUID, not merely for its parent: RYEPARK1 appears in all 30 daily Next_Day_Dispatch CSVs (8,640 dispatch intervals, 176 of them at SEMIDISPATCHCAP=1) over the window ending 2026-09-05, and 9 of the 10 aemo-per-plant regions carry positive signal in the same snapshot. On every capped interval UIGF − TOTALCLEARED ≤ 0, so zero is the measured reading, not a dead feed. reviewBy is set past the southern-hemisphere spring/summer negative-price season (Sep-Feb) when NSW wind curtailment peaks. If Rye Park starts carrying signal, REMOVE this entry rather than bumping it — an allowlist entry on a region that normally curtails suppresses the silent-failure alarm the gate exists to raise (the lesson of the 2026-09-05 review).",
   },
-  // Brazil ONS sub-state allocations: smaller states / "other" buckets
-  // contribute near-zero after fuelShare splitting from the regional feed.
+  // Brazilian states without a wind or solar plant in ONS's constrained-off files.
+  // Once a plant appears there, the loader publishes the state's own zero with the
+  // plant's output, and the entry can go.
   {
     regionId: "brazil-maranhao-solar",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
-  },
-  {
-    regionId: "brazil-mg-wind",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-sp-wind",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no wind plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-mt-wind",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no wind plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-mt-solar",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-go-wind",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no wind plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-pr-wind",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no wind plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-pr-solar",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "brazil-rs-solar",
     addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS sub-state allocation; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
-  },
-  {
-    regionId: "brazil-other-solar",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-02-01",
-    note: "ONS 'other' bucket; near-zero after fuelShare split. Re-confirmed 2026-09-05: ONS feed alive — 18 of 28 brazil-ne regions carry positive signal in the same snapshot, so these sub-state zeros are allocation artefacts, not a dead feed.",
+    reviewBy: "2027-08-01",
+    note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
     regionId: "bosnia-and-herzegovina",
@@ -147,9 +136,27 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * (`src/data/colombia.json.ts`). England and Wales have 2% of the wind cut in
  * Great Britain; their loader wants a row from some British wind farm, most of
  * them Scottish, at least every five days (`src/data/gb-wind.json.ts`).
+ * TransnetBW cut no wind or solar in November 2026; Germany's loader wants some
+ * other measure from the same operator in the last ten days
+ * (`src/data/germany-curtailment.json.ts`).
+ * Northern Ireland lost 0.08 GWh of solar in November 2026 and can lose none in
+ * December; the workbook has a row for every half hour either way, and the Irish
+ * loader wants all of them (`src/data/ireland.json.ts`).
  * `health-check.yml` has the same list.
  */
-export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set(["colombia", "gb-england-wales-wind"]);
+export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
+  "colombia",
+  "gb-england-wales-wind",
+  "germany-50hertz-wind",
+  "germany-50hertz-solar",
+  "germany-amprion-wind",
+  "germany-amprion-solar",
+  "germany-tennet-de-wind",
+  "germany-tennet-de-solar",
+  "germany-transnetbw-wind",
+  "germany-transnetbw-solar",
+  "northern-ireland-solar",
+]);
 
 /**
  * A zero that its own record vouches for: the operator's waste series was read

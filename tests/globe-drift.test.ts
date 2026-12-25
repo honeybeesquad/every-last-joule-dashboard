@@ -191,7 +191,7 @@ function regionDataShape(md: string): { keys: string[]; spreads: string[] } {
       spreads.push(m[1]);
       continue;
     }
-    if (s.startsWith("...")) continue; // inline IIFE spread (denmark); not enumerable
+    if (s.startsWith("...")) continue; // any other spread expression; not enumerable
     m = /^"([^"]+)"\s*:/.exec(s);
     if (m) {
       keys.push(m[1]);

@@ -1,716 +1,401 @@
 /**
- * germany-curtailment.json.ts
+ * Renewable output that Germany's four transmission operators turned down, from
+ * the redispatch measures they publish on netztransparenz.de.
  *
- * Measured German renewable curtailment from the netztransparenz.de redispatch
- * API. Replaces the ENTSO-E generation × rate proxy for the 4 German TSO zones
- * (50Hertz, Amprion, TenneT DE, TransnetBW).
+ * Source: https://ds.netztransparenz.de/api/v1/data/redispatch/{from}/{to}
+ *   - OAuth2 client credentials, and at most two requests a second.
+ *   - CSV with semicolons and German numbers ("1.234,5"). Times are UTC.
+ *   - A cut of renewable output has PRIMAERENERGIEART "Erneuerbar" and RICHTUNG
+ *     "Wirkleistungseinspeisung reduzieren".
+ *   - When its servers are down it answers every request with 404.
  *
- * Data source: netztransparenz.de "Redispatch" API (ds.netztransparenz.de)
- *   - OAuth2 client_credentials token → Bearer header
- *   - CSV with semicolon delimiter, German decimal notation (. = thousands, , = decimal)
- *   - Measured renewable curtailment = RICHTUNG starts "Wirkleistungseinspeisung reduzieren"
- *     AND PRIMAERENERGIEART == "Erneuerbar"
- *   - Per-TSO: ANWEISENDER_UENB ∈ {50Hertz, Amprion, TenneT DE, TransnetBW}
- *   - Settlement lag ~1–2 months: query latest complete calendar month
+ * A row is one measure, with its start, its end and the energy it took out
+ * (GESAMTE_ARBEIT_MWH). The energy is spread evenly from start to end. The
+ * average power (MITTLERE_LEISTUNG_MW) is not used, because it leaves out the
+ * pauses that a measure can have, and those are not listed.
  *
- * Wind/solar split: the feed reports renewable curtailment without a fuel
- * breakdown. We derive a per-TSO wind fraction from live ENTSO-E A75
- * generation for each TSO control area (30-day window, per psrType) weighted
- * by the documented BNetzA prior per-fuel curtailment rates:
- *   windFraction = Σ(windGen × windRate) / (Σ(windGen × windRate) + solarGen × solarRate)
- * and use it to apportion each TSO's measured curtailment into wind and solar
- * sub-regions. If ENTSO-E is unreachable, a static prior ratio (derived
- * 2026-08-19 from the same formula) is used; a 50/50 split is the loud last
- * resort only. The magnitude is MEASURED; the wind/solar split is an
- * ESTIMATED apportionment in every case (hence T1b tier persists — the
- * source note documents which path produced the split).
+ * The window is the 30 days up to the day before yesterday. The operators
+ * publish every day: a day after the end of September, October and November 2026
+ * the month's total was within 0.02% of where it stood weeks later (see the
+ * builds in data/historical/curtailment_history.parquet).
  *
- * History: the original #313 implementation read germany-{tso}-{fuel} keys
- * from data/snapshots/last-good/entsoe.json — but the same PR removed those
- * zones from entsoe.json.ts, so the keys could never exist again and every
- * build silently fell through to 50/50. Fixed by deriving the ratio directly
- * from ENTSO-E here.
+ * The feed holds the transmission operators' own measures. Cuts for limits in
+ * the distribution grids are not in it: 35% of the total in 2025, by the
+ * regulator's count.
  *
- * On any failure (OAuth, network, empty response, backend pool down) the
- * loader falls back via withFallback() to the last-good snapshot. All
- * diagnostics go to stderr (console.warn/error). stdout is the emitted JSON.
+ * Wind or solar: the feed does not say which was cut, so each hour's volume is
+ * divided by what the two would have lost at last year's rates: their output in
+ * that hour (SMARD) times LOSS_RATE. The volumes are measured and the division
+ * is an estimate, which is why the tier is T1b.
  */
 
-import { withFallback } from "../lib/resilient.js";
-import { parseEntsoeXml } from "../lib/entsoe.js";
-import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { pathToFileURL } from "url";
+import { mapWithConcurrency } from "../lib/concurrency.js";
+import { abortInflightFetches, fetchJSON, fetchText } from "../lib/fetch.js";
+import { keepLastGood, readLastGood } from "../lib/last-good.js";
+import { softStopMs } from "../lib/loader-deadline.js";
+import { thirtyDayWindow, zeroFilledPoints } from "../lib/profile.js";
+import { withFallback, type LoaderBudget } from "../lib/resilient.js";
+import { fetchSmardHourly, SMARD_SERIES, type SmardArea } from "../lib/smard.js";
+import { solarProfile } from "../lib/typical-profiles.js";
+import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import { regionFromSeries } from "../lib/waste-status.js";
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
+const CACHE_NAME = "germany-curtailment";
 const TOKEN_URL = "https://identity.netztransparenz.de/users/connect/token";
-const API_BASE = "https://ds.netztransparenz.de";
+const REDISPATCH_URL = "https://ds.netztransparenz.de/api/v1/data/redispatch";
 const SCOPE = "ntpStatistic.read_all_public";
 
-/** netztransparenz ANWEISENDER_UENB values → our region-id stems */
-const TSO_MAP: Record<string, string> = {
-  "50Hertz":     "50hertz",
-  "Amprion":     "amprion",
-  "TenneT DE":   "tennet-de",
-  "TransnetBW":  "transnetbw",
-};
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 
-/** Fuels we emit per TSO */
-const FUELS = ["wind", "solar"] as const;
+/** An operator with no measure of any kind for this long may have stopped reporting. */
+const QUIET_DAYS = 10;
+/** The newest hour is one to two days old when the file is up to date. */
+const STALE_AFTER_DAYS = 3;
+/** Rows that cannot be read, and cuts under a fifth operator's name, are only logged up to this share of all. */
+const NEGLIGIBLE_SHARE = 0.01;
+/** Two tries for the token and two for the file, which holds 31 days, fit in the loader's 180 seconds. */
+const TOKEN_TIMEOUT_MS = 20_000;
+const FILE_TIMEOUT_MS = 60_000;
+/** The most time to give SMARD, which normally sends all of it in a few seconds. */
+const SMARD_LIMIT_MS = 60_000;
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+type Fuel = "wind" | "solar";
+type Series = keyof typeof SMARD_SERIES;
 
-interface TokenResponse {
-  access_token: string;
-  token_type?: string;
-  expires_in?: number;
+interface Operator {
+  /** Its regions are germany-<stem>-wind and germany-<stem>-solar. */
+  stem: string;
+  /** Its name in the feed (ANWEISENDER_UENB). */
+  name: string;
+  area: SmardArea;
+  /** Output in its control area in 2025, TWh (SMARD). */
+  output2025: Partial<Record<Series, number>>;
 }
 
-interface CsvRow {
-  BEGINN_DATUM: string;
-  BEGINN_UHRZEIT: string;
-  ZEITZONE_VON: string;
-  ENDE_DATUM: string;
-  ENDE_UHRZEIT: string;
-  ZEITZONE_BIS: string;
-  RICHTUNG: string;
-  MITTLERE_LEISTUNG_MW: string;
-  GESAMTE_ARBEIT_MWH: string;
-  ANWEISENDER_UENB: string;
-  PRIMAERENERGIEART: string;
-}
-
-// ---------------------------------------------------------------------------
-// OAuth2 token
-// ---------------------------------------------------------------------------
-
-export async function fetchToken(): Promise<string> {
-  const clientId = process.env.NETZTRANSPARENZ_CLIENT_ID;
-  const clientSecret = process.env.NETZTRANSPARENZ_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    throw new Error(
-      "NETZTRANSPARENZ_CLIENT_ID and NETZTRANSPARENZ_CLIENT_SECRET must be set",
-    );
-  }
-
-  const body = new URLSearchParams({
-    grant_type: "client_credentials",
-    client_id: clientId,
-    client_secret: clientSecret,
-    scope: SCOPE,
-  });
-
-  const res = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-  });
-
-  if (!res.ok) {
-    throw new Error(`OAuth2 token request failed: ${res.status} ${res.statusText}`);
-  }
-
-  const data = (await res.json()) as TokenResponse;
-  if (!data.access_token) {
-    throw new Error("OAuth2 response missing access_token");
-  }
-  return data.access_token;
-}
-
-// ---------------------------------------------------------------------------
-// CSV fetch
-// ---------------------------------------------------------------------------
-
-async function fetchRedispatchCsv(
-  token: string,
-  fromUtc: string,
-  toUtc: string,
-): Promise<string> {
-  const url = `${API_BASE}/api/v1/data/redispatch/${fromUtc}/${toUtc}`;
-  console.warn(`[germany-curtailment] fetching ${url}`);
-
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  if (!res.ok) {
-    // F5 BIG-IP returns 404 for all requests when backend pool is down.
-    // This is a transient outage, not a wrong endpoint.
-    throw new Error(
-      `Redispatch API returned ${res.status} ${res.statusText} — ` +
-        (res.status === 404
-          ? "possible F5 BIG-IP backend pool outage (transient)"
-          : "check credentials/endpoint"),
-    );
-  }
-
-  const text = await res.text();
-  return text;
-}
-
-// ---------------------------------------------------------------------------
-// German decimal parser
-// ---------------------------------------------------------------------------
+export const OPERATORS: readonly Operator[] = [
+  { stem: "50hertz", name: "50Hertz", area: "50Hertz", output2025: { offshoreWind: 5.41, onshoreWind: 33.73, solar: 19.87 } },
+  { stem: "amprion", name: "Amprion", area: "Amprion", output2025: { onshoreWind: 22.66, solar: 16.53 } },
+  { stem: "tennet-de", name: "TenneT DE", area: "TenneT", output2025: { offshoreWind: 20.78, onshoreWind: 47.33, solar: 27.42 } },
+  { stem: "transnetbw", name: "TransnetBW", area: "TransnetBW", output2025: { onshoreWind: 2.94, solar: 9.99 } },
+];
 
 /**
- * Parse a German-formatted decimal number.
- * Thousands separator is "." (remove it); decimal separator is "," (→ ".").
- * E.g. "1.234,56" → 1234.56; "282,19" → 282.19; "385" → 385.
+ * Energy cut in 2025 for limits in the transmission grid, per unit of output.
+ * The regulator's volumes (SMARD, 30 March 2026) are 3,351 GWh of offshore wind,
+ * 3,225 of onshore wind, 2,704 of solar and 9,379 for all renewables, 65% of it
+ * for the transmission grid. Offshore parks feed into that grid, so all of
+ * theirs is in the 65%. The rest of it, 2,745 GWh, is taken to fall on onshore
+ * wind and solar in proportion to their volumes. Output was 26.1, 106.5 and
+ * 74.1 TWh.
  */
+export const LOSS_RATE: Record<Series, number> = { offshoreWind: 0.128, onshoreWind: 0.014, solar: 0.017 };
+
+const FUEL: Record<Series, Fuel> = { offshoreWind: "wind", onshoreWind: "wind", solar: "solar" };
+
+export interface Measure {
+  operator: string;
+  /** True for a cut of renewable output; false for every other redispatch measure. */
+  renewableCut: boolean;
+  startMs: number;
+  endMs: number;
+  mwh: number;
+}
+
+/** "1.234,56" is 1234.56. */
 export function parseGermanDecimal(s: string): number {
-  const cleaned = s.trim().replace(/\./g, "").replace(",", ".");
-  const n = parseFloat(cleaned);
+  const n = Number(s.trim().replace(/\./g, "").replace(",", ".") || NaN);
   if (Number.isNaN(n)) throw new Error(`Cannot parse German decimal: "${s}"`);
   return n;
 }
 
-// ---------------------------------------------------------------------------
-// CSV parser
-// ---------------------------------------------------------------------------
+/** "31.12.2026" and "23:45", both UTC. */
+export function parseGermanDateTime(date: string, time: string): number {
+  const [day, month, year] = date.split(".").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  const ms = Date.UTC(year, month - 1, day, hour, minute);
+  if (Number.isNaN(ms)) throw new Error(`Cannot parse the time "${date} ${time}"`);
+  return ms;
+}
 
-/**
- * Parse netztransparenz semicolon-CSV (UTF-8 with optional BOM).
- * Returns rows as objects keyed by header name.
- */
-export function parseRedispatchCsv(raw: string): CsvRow[] {
-  // Strip BOM if present
-  const text = raw.startsWith("﻿") ? raw.slice(1) : raw;
-  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
-  if (lines.length < 2) return [];
+const COLUMNS = [
+  "BEGINN_DATUM", "BEGINN_UHRZEIT", "ZEITZONE_VON", "ENDE_DATUM", "ENDE_UHRZEIT", "ZEITZONE_BIS",
+  "RICHTUNG", "GESAMTE_ARBEIT_MWH", "ANWEISENDER_UENB", "PRIMAERENERGIEART",
+] as const;
 
-  const headers = lines[0].split(";").map((h) => h.trim());
-  const rows: CsvRow[] = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(";");
-    if (cols.length !== headers.length) continue;
-    const obj: Record<string, string> = {};
-    for (let j = 0; j < headers.length; j++) {
-      obj[headers[j]] = cols[j].trim();
-    }
-    rows.push(obj as unknown as CsvRow);
+function readMeasure(line: string, names: readonly string[]): Measure {
+  const cells = line.split(";");
+  // A stray semicolon in a plant's name moves the columns after it.
+  if (cells.length !== names.length) throw new Error(`it has ${cells.length} cells, not ${names.length}`);
+  const cell = (name: (typeof COLUMNS)[number]) => cells[names.indexOf(name)].trim();
+  for (const zone of [cell("ZEITZONE_VON"), cell("ZEITZONE_BIS")]) {
+    if (zone !== "UTC") throw new Error(`its times are in "${zone}", not UTC`);
   }
-
-  return rows;
-}
-
-// ---------------------------------------------------------------------------
-// Renewable curtailment filter
-// ---------------------------------------------------------------------------
-
-/**
- * Filter to rows that are measured renewable curtailment:
- *   PRIMAERENERGIEART == "Erneuerbar"
- *   RICHTUNG starts with "Wirkleistungseinspeisung reduzieren"
- *   ANWEISENDER_UENB is one of the 4 German TSOs
- */
-export function filterRenewableCurtailment(rows: CsvRow[]): CsvRow[] {
-  return rows.filter(
-    (r) =>
-      r.PRIMAERENERGIEART === "Erneuerbar" &&
-      r.RICHTUNG.startsWith("Wirkleistungseinspeisung reduzieren") &&
-      TSO_MAP[r.ANWEISENDER_UENB] !== undefined,
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Date helpers (DD.MM.YYYY and HH:MM in UTC, ZEITZONE = "UTC")
-// ---------------------------------------------------------------------------
-
-/**
- * Parse a German date "DD.MM.YYYY" and time "HH:MM" in UTC into a JS Date.
- * ZEITZONE fields in this feed are always "UTC".
- */
-export function parseGermanDateTime(date: string, time: string): Date {
-  const [day, month, year] = date.split(".");
-  const [hour, minute] = time.split(":");
-  return new Date(
-    Date.UTC(
-      parseInt(year, 10),
-      parseInt(month, 10) - 1,
-      parseInt(day, 10),
-      parseInt(hour, 10),
-      parseInt(minute, 10),
-      0,
-    ),
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Per-TSO hour-bucket accumulation
-// ---------------------------------------------------------------------------
-
-export interface TsoAccumulator {
-  /** Sum of MITTLERE_LEISTUNG_MW × clock-hours, accumulated per UTC hour-of-day bucket (24 slots) */
-  profileMwSum: number[];
-  /** Count of contributions per UTC hour-of-day bucket (for averaging) */
-  profileCount: number[];
-  /** Sum of GESAMTE_ARBEIT_MWH for all measures */
-  totalMwh: number;
-}
-
-/**
- * Distribute each measure's MITTLERE_LEISTUNG_MW across each UTC clock hour it spans,
- * accumulating into the 24-slot hour-of-day profile for per-TSO averaging.
- * Also accumulates GESAMTE_ARBEIT_MWH for the energy total.
- *
- * A measure spanning e.g. 08:00–11:00 UTC contributes to hours 8, 9, 10.
- */
-export function accumulateMeasure(
-  acc: TsoAccumulator,
-  row: CsvRow,
-): void {
-  const avgMw = parseGermanDecimal(row.MITTLERE_LEISTUNG_MW);
-  const mwh = parseGermanDecimal(row.GESAMTE_ARBEIT_MWH);
-
-  const start = parseGermanDateTime(row.BEGINN_DATUM, row.BEGINN_UHRZEIT);
-  const end = parseGermanDateTime(row.ENDE_DATUM, row.ENDE_UHRZEIT);
-
-  // Walk through each UTC clock hour the measure spans
-  let cursor = new Date(start);
-  // Align to start of hour
-  cursor.setUTCMinutes(0, 0, 0);
-
-  while (cursor < end) {
-    const hourSlot = cursor.getUTCHours();
-    acc.profileMwSum[hourSlot] += avgMw;
-    acc.profileCount[hourSlot] += 1;
-    cursor = new Date(cursor.getTime() + 3_600_000);
-  }
-
-  acc.totalMwh += mwh;
-}
-
-// ---------------------------------------------------------------------------
-// Fetch the latest complete calendar month
-// ---------------------------------------------------------------------------
-
-/**
- * Walk backwards from the month before today. For each candidate month,
- * fetch and parse the CSV. If it has at least one renewable-curtailment row,
- * return it. Tries up to `maxMonths` months back (default 5).
- *
- * Returns { csv, year, month } where month is 1-indexed.
- */
-export async function fetchLatestCompleteMonth(
-  token: string,
-  maxMonths = 5,
-): Promise<{ rows: CsvRow[]; year: number; month: number }> {
-  const now = new Date();
-  // Start from end of last complete calendar month
-  for (let mBack = 1; mBack <= maxMonths; mBack++) {
-    const target = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - mBack, 1),
-    );
-    const year = target.getUTCFullYear();
-    const month = target.getUTCMonth() + 1; // 1-indexed
-    // Last day of month
-    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-
-    const fromUtc = `${year}-${String(month).padStart(2, "0")}-01T00:00:00`;
-    const toUtc = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}T23:59:59`;
-
-    console.warn(
-      `[germany-curtailment] trying ${year}-${String(month).padStart(2, "0")} (${fromUtc} → ${toUtc})`,
-    );
-
-    try {
-      const csv = await fetchRedispatchCsv(token, fromUtc, toUtc);
-      const rows = parseRedispatchCsv(csv);
-      const renewable = filterRenewableCurtailment(rows);
-
-      if (renewable.length === 0) {
-        console.warn(
-          `[germany-curtailment] ${year}-${String(month).padStart(2, "0")}: only header row or no renewable-curtailment rows — stepping back`,
-        );
-        continue;
-      }
-
-      console.warn(
-        `[germany-curtailment] ${year}-${String(month).padStart(2, "0")}: found ${renewable.length} renewable-curtailment rows`,
-      );
-      return { rows, year, month };
-    } catch (err) {
-      console.warn(
-        `[germany-curtailment] ${year}-${String(month).padStart(2, "0")} fetch error: ${(err as Error).message}`,
-      );
-      // Continue to next month back
-    }
-  }
-
-  throw new Error(
-    `[germany-curtailment] no complete month with renewable-curtailment data found in last ${maxMonths} months`,
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Wind/solar split from live ENTSO-E A75 generation × BNetzA prior rates
-// ---------------------------------------------------------------------------
-
-export interface TsoFuelRatios {
-  windFraction: number;
-  solarFraction: number;
-  /** Which fallback rung produced this ratio (drives the sourceNote wording) */
-  ratioSource: "entsoe-live" | "static-prior" | "even-split";
-}
-
-interface TechSpec {
-  psrType: string;
-  /** BNetzA prior per-fuel curtailment rate (see docs/methodology/entsoe-rates.md) */
-  rate: number;
-}
-
-/**
- * ENTSO-E control-area domains + BNetzA prior per-fuel curtailment rates for
- * the 4 German TSOs. Recovered from the pre-#313 entsoe.json.ts proxy zones
- * (B18 offshore wind 17.8%, B19 onshore wind 3.0%, B16 solar 2.3% — BNetzA
- * 2024 grid-congestion figures; Amprion and TransnetBW have no offshore).
- */
-export const TSO_ENTSOE_SPECS: Record<
-  string,
-  { domain: string; wind: TechSpec[]; solar: TechSpec[] }
-> = {
-  "50hertz": {
-    domain: "10YDE-VE-------2",
-    wind: [{ psrType: "B18", rate: 0.178 }, { psrType: "B19", rate: 0.030 }],
-    solar: [{ psrType: "B16", rate: 0.023 }],
-  },
-  "amprion": {
-    domain: "10YDE-RWENET---I",
-    wind: [{ psrType: "B19", rate: 0.030 }],
-    solar: [{ psrType: "B16", rate: 0.023 }],
-  },
-  "tennet-de": {
-    domain: "10YDE-EON------1",
-    wind: [{ psrType: "B18", rate: 0.178 }, { psrType: "B19", rate: 0.030 }],
-    solar: [{ psrType: "B16", rate: 0.023 }],
-  },
-  "transnetbw": {
-    domain: "10YDE-ENBW-----N",
-    wind: [{ psrType: "B19", rate: 0.030 }],
-    solar: [{ psrType: "B16", rate: 0.023 }],
-  },
-};
-
-/**
- * Static prior wind fractions, used only when live ENTSO-E is unreachable.
- * Derived 2026-08-19 from ENTSO-E A75 30-day generation per control area ×
- * the BNetzA prior rates above (same formula as the live path):
- *   50hertz 0.656, amprion 0.346, tennet-de 0.749, transnetbw 0.143.
- * Still an estimate — but anchored, unlike a 50/50 guess.
- */
-export const STATIC_WIND_FRACTION: Record<string, number> = {
-  "50hertz": 0.656,
-  "amprion": 0.346,
-  "tennet-de": 0.749,
-  "transnetbw": 0.143,
-};
-
-/**
- * Wind fraction from per-fuel curtailment proxies (MWh × rate sums).
- * Returns null when the inputs cannot support a ratio (both zero, negative,
- * or non-finite) so the caller can fall back.
- */
-export function windFractionFromProxies(
-  windProxyMwh: number,
-  solarProxyMwh: number,
-): number | null {
-  if (!Number.isFinite(windProxyMwh) || !Number.isFinite(solarProxyMwh)) return null;
-  if (windProxyMwh < 0 || solarProxyMwh < 0) return null;
-  const total = windProxyMwh + solarProxyMwh;
-  if (total <= 0) return null;
-  return windProxyMwh / total;
-}
-
-/** Energy sum (MWh) of an ENTSO-E point series. */
-function seriesMwh(points: CurtailmentPoint[]): number {
-  return points.reduce(
-    (sum, p) => sum + Math.max(0, p.mw) * (p.intervalHours ?? 1),
-    0,
-  );
-}
-
-/** Fetches raw ENTSO-E A75 XML for one control area + psrType (30-day window). */
-export type EntsoeXmlFetcher = (domain: string, psrType: string) => Promise<string>;
-
-function defaultEntsoeXmlFetcher(): EntsoeXmlFetcher {
-  const token = process.env.ENTSOE_API_TOKEN;
-  if (!token) throw new Error("ENTSOE_API_TOKEN not set");
-  const now = new Date();
-  const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000);
-  const fmt = (d: Date) => d.toISOString().replace(/[-:T]/g, "").slice(0, 12);
-  return async (domain, psrType) => {
-    const params = new URLSearchParams({
-      securityToken: token,
-      documentType: "A75",
-      processType: "A16",
-      in_Domain: domain,
-      psrType,
-      periodStart: fmt(start),
-      periodEnd: fmt(now),
-    });
-    const res = await fetch(`https://web-api.tp.entsoe.eu/api?${params.toString()}`);
-    if (!res.ok) {
-      throw new Error(`ENTSO-E A75 ${domain} ${psrType}: HTTP ${res.status}`);
-    }
-    return res.text();
-  };
-}
-
-/**
- * Derive one TSO's wind fraction from live ENTSO-E A75 generation weighted by
- * the BNetzA prior rates. Returns null (caller falls back) when the fetches
- * fail or the data cannot support a ratio.
- */
-export async function deriveTsoWindFraction(
-  spec: { domain: string; wind: TechSpec[]; solar: TechSpec[] },
-  fetchXml: EntsoeXmlFetcher,
-): Promise<number | null> {
-  try {
-    let windProxy = 0;
-    for (const tech of spec.wind) {
-      const xml = await fetchXml(spec.domain, tech.psrType);
-      windProxy += seriesMwh(parseEntsoeXml(xml)) * tech.rate;
-    }
-    let solarProxy = 0;
-    for (const tech of spec.solar) {
-      const xml = await fetchXml(spec.domain, tech.psrType);
-      solarProxy += seriesMwh(parseEntsoeXml(xml)) * tech.rate;
-    }
-    return windFractionFromProxies(windProxy, solarProxy);
-  } catch (err) {
-    console.warn(
-      `[germany-curtailment] ENTSO-E A75 fetch failed for ${spec.domain}: ${(err as Error).message}`,
-    );
-    return null;
-  }
-}
-
-/**
- * Resolve per-TSO wind/solar ratios via the fallback chain:
- *   1. live ENTSO-E A75 generation × BNetzA prior rates ("entsoe-live")
- *   2. static prior ratio derived from the same formula ("static-prior")
- *   3. 50/50 — last resort only, logged loudly ("even-split")
- */
-export async function resolveFuelRatios(
-  fetchXml?: EntsoeXmlFetcher,
-): Promise<Record<string, TsoFuelRatios>> {
-  let fetcher: EntsoeXmlFetcher | null = fetchXml ?? null;
-  if (!fetcher) {
-    try {
-      fetcher = defaultEntsoeXmlFetcher();
-    } catch (err) {
-      console.warn(
-        `[germany-curtailment] ${(err as Error).message} — using static prior wind/solar split`,
-      );
-    }
-  }
-
-  const ratios: Record<string, TsoFuelRatios> = {};
-  for (const [stem, spec] of Object.entries(TSO_ENTSOE_SPECS)) {
-    const live = fetcher ? await deriveTsoWindFraction(spec, fetcher) : null;
-    if (live !== null) {
-      ratios[stem] = {
-        windFraction: live,
-        solarFraction: 1 - live,
-        ratioSource: "entsoe-live",
-      };
-      continue;
-    }
-    const staticFw = STATIC_WIND_FRACTION[stem];
-    if (staticFw !== undefined) {
-      console.warn(
-        `[germany-curtailment] TSO ${stem}: live ENTSO-E ratio unavailable — using static prior wind fraction ${staticFw}`,
-      );
-      ratios[stem] = {
-        windFraction: staticFw,
-        solarFraction: 1 - staticFw,
-        ratioSource: "static-prior",
-      };
-      continue;
-    }
-    console.error(
-      `[germany-curtailment] TSO ${stem}: NO ratio available (live ENTSO-E failed, no static prior) — ` +
-        `falling back to a 50/50 wind/solar split. The split for this TSO is a GUESS; fix the ratio source.`,
-    );
-    ratios[stem] = { windFraction: 0.5, solarFraction: 0.5, ratioSource: "even-split" };
-  }
-  return ratios;
-}
-
-// ---------------------------------------------------------------------------
-// Build RegionData for a single TSO × fuel
-// ---------------------------------------------------------------------------
-
-/** Human-readable description of how the wind/solar split was derived */
-export function splitNote(ratios: TsoFuelRatios): string {
-  const fw = ratios.windFraction.toFixed(3);
-  switch (ratios.ratioSource) {
-    case "entsoe-live":
-      return (
-        `Wind/solar split apportioned by live ENTSO-E A75 30d generation × BNetzA prior ` +
-        `per-fuel curtailment rates (wind fraction ${fw}); the feed reports renewable ` +
-        `curtailment without a fuel breakdown — magnitude is measured, split is an ` +
-        `estimated apportionment.`
-      );
-    case "static-prior":
-      return (
-        `Wind/solar split apportioned by a static prior ratio (wind fraction ${fw}, derived ` +
-        `2026-08-19 from ENTSO-E A75 generation × BNetzA prior rates; live ENTSO-E was ` +
-        `unavailable at build time) — magnitude is measured, split is an estimated apportionment.`
-      );
-    case "even-split":
-      return (
-        `Wind/solar split UNKNOWN — assumed 50/50 (no ENTSO-E ratio and no static prior ` +
-        `available at build time); magnitude is measured, split is a guess.`
-      );
-  }
-}
-
-export function buildRegionData(
-  tsoStem: string,
-  fuel: "wind" | "solar",
-  acc: TsoAccumulator,
-  ratios: TsoFuelRatios,
-  monthLabel: string,
-): RegionData {
-  const regionId = `germany-${tsoStem}-${fuel}`;
-  const now = new Date().toISOString();
-  const fraction = fuel === "wind" ? ratios.windFraction : ratios.solarFraction;
-
-  // Profile: average MW per hour-of-day → GW, scaled by fuel fraction
-  const profile = acc.profileMwSum.map((sum, i) => {
-    const count = acc.profileCount[i];
-    if (count === 0) return 0;
-    return (sum / count / 1000) * fraction; // MW → GW × fraction
-  });
-
-  const peakGW = Math.max(0, ...profile);
-  const totalTWh = (acc.totalMwh / 1_000_000) * fraction; // MWh → TWh × fraction
-
-  const sourceNote =
-    `netztransparenz redispatch — MEASURED renewable curtailment (GESAMTE_ARBEIT_MWH where ` +
-    `RICHTUNG=reduzieren, PRIMAERENERGIEART=Erneuerbar), per instructing TSO (${tsomLabel(tsoStem)}), ` +
-    `window ${monthLabel}. ${splitNote(ratios)} Seasonal — single-month window.`;
-
+  const renewableCut =
+    cell("PRIMAERENERGIEART") === "Erneuerbar" && cell("RICHTUNG").startsWith("Wirkleistungseinspeisung reduzieren");
   return {
-    regionId,
-    profile,
-    latestProfile: null,
-    totalTWh,
-    peakGW,
-    lastUpdated: now,
-    lastSuccessAt: now,
-    sourceNote,
-    sourceProvenance: "verified",
+    operator: cell("ANWEISENDER_UENB"),
+    renewableCut,
+    startMs: parseGermanDateTime(cell("BEGINN_DATUM"), cell("BEGINN_UHRZEIT")),
+    endMs: parseGermanDateTime(cell("ENDE_DATUM"), cell("ENDE_UHRZEIT")),
+    mwh: renewableCut ? parseGermanDecimal(cell("GESAMTE_ARBEIT_MWH")) : 0,
   };
 }
 
-/** Human-readable TSO label for source notes */
-function tsomLabel(stem: string): string {
-  const labels: Record<string, string> = {
-    "50hertz":   "50Hertz",
-    "amprion":   "Amprion",
-    "tennet-de": "TenneT DE",
-    "transnetbw":"TransnetBW",
-  };
-  return labels[stem] ?? stem;
+/** The file's measures without the odd row that cannot be read. Throws when more than a few cannot. */
+export function parseMeasures(csv: string): Measure[] {
+  const [header = "", ...lines] = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim() !== "");
+  const names = header.split(";").map((name) => name.trim());
+  const missing = COLUMNS.filter((name) => !names.includes(name));
+  if (missing.length > 0) throw new Error(`redispatch CSV has no column ${missing.join(", ")}`);
+
+  const measures: Measure[] = [];
+  const problems: string[] = [];
+  for (const line of lines) {
+    try {
+      measures.push(readMeasure(line, names));
+    } catch (err) {
+      problems.push((err as Error).message);
+    }
+  }
+  if (problems.length > 0) {
+    const summary = `${problems.length} of ${lines.length} rows cannot be read; the first: ${problems[0]}`;
+    if (problems.length > NEGLIGIBLE_SHARE * lines.length) throw new Error(`redispatch CSV: ${summary}`);
+    console.warn(`[${CACHE_NAME}] ${summary}`);
+  }
+  return measures;
 }
 
-// ---------------------------------------------------------------------------
-// Main loader function
-// ---------------------------------------------------------------------------
-
-export async function run(): Promise<Record<string, RegionData>> {
-  const token = await fetchToken();
-
-  const { rows, year, month } = await fetchLatestCompleteMonth(token);
-  const monthLabel = `${year}-${String(month).padStart(2, "0")}`;
-
-  const renewable = filterRenewableCurtailment(rows);
-  console.warn(
-    `[germany-curtailment] using ${monthLabel}: ${renewable.length} renewable-curtailment rows`,
-  );
-
-  // Accumulate per TSO
-  const accByTso: Record<string, TsoAccumulator> = {};
-  for (const stem of Object.values(TSO_MAP)) {
-    accByTso[stem] = {
-      profileMwSum: new Array(24).fill(0),
-      profileCount: new Array(24).fill(0),
-      totalMwh: 0,
-    };
+/** MWh taken out in each hour, by the hour's start, with each measure's energy spread evenly over its length. */
+export function hourlyMwh(measures: readonly Measure[]): Map<number, number> {
+  const hourly = new Map<number, number>();
+  const add = (hour: number, mwh: number) => hourly.set(hour, (hourly.get(hour) ?? 0) + mwh);
+  for (const { startMs, endMs, mwh } of measures) {
+    const firstHour = Math.floor(startMs / HOUR_MS) * HOUR_MS;
+    if (endMs <= startMs) {
+      add(firstHour, mwh);
+      continue;
+    }
+    for (let hour = firstHour; hour < endMs; hour += HOUR_MS) {
+      const overlap = Math.min(endMs, hour + HOUR_MS) - Math.max(startMs, hour);
+      add(hour, (mwh * overlap) / (endMs - startMs));
+    }
   }
-
-  for (const row of renewable) {
-    const stem = TSO_MAP[row.ANWEISENDER_UENB];
-    if (!stem) continue;
-    accumulateMeasure(accByTso[stem], row);
-  }
-
-  // Log per-TSO measured totals
-  for (const stem of Object.values(TSO_MAP)) {
-    console.warn(
-      `[germany-curtailment] ${stem}: ${Math.round(accByTso[stem].totalMwh)} MWh renewable curtailment in ${monthLabel}`,
-    );
-  }
-
-  // Derive wind/solar split ratios: live ENTSO-E → static prior → 50/50
-  const fuelRatios = await resolveFuelRatios();
-
-  // Log wind fractions
-  for (const stem of Object.values(TSO_MAP)) {
-    console.warn(
-      `[germany-curtailment] ${stem}: wind fraction = ${fuelRatios[stem].windFraction.toFixed(3)} (${fuelRatios[stem].ratioSource})`,
-    );
-  }
-
-  // Build output RegionData for all 8 sub-regions
-  const out: Record<string, RegionData> = {};
-  for (const stem of Object.values(TSO_MAP)) {
-    const acc = accByTso[stem];
-    out[`germany-${stem}-wind`] = buildRegionData(stem, "wind", acc, fuelRatios[stem], monthLabel);
-    out[`germany-${stem}-solar`] = buildRegionData(stem, "solar", acc, fuelRatios[stem], monthLabel);
-  }
-
-  return out;
+  return hourly;
 }
 
-// ---------------------------------------------------------------------------
-// Entry point
-// ---------------------------------------------------------------------------
+/** One operator's hourly output for each of its series, in MWh by the hour's start. */
+export type HourlyOutput = Partial<Record<Series, ReadonlyMap<number, number>>>;
 
-const isMain =
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+const TYPICAL_SOLAR_DAY = (() => {
+  // Solar noon at 10 degrees east is at 11:20 UTC.
+  const profile = solarProfile(11.33, 1);
+  const sum = profile.reduce((a, b) => a + b, 0);
+  return profile.map((gw) => gw / sum);
+})();
+
+function windShareOf(loss: (series: Series) => number | undefined, series: readonly Series[]): number | undefined {
+  let wind = 0;
+  let all = 0;
+  for (const s of series) {
+    const mwh = loss(s);
+    if (mwh === undefined) return undefined;
+    all += mwh;
+    if (FUEL[s] === "wind") wind += mwh;
+  }
+  return all > 0 ? wind / all : undefined;
+}
+
+/**
+ * Wind's part of what an operator cut in one hour, from 0 to 1. An hour that
+ * SMARD has no output for gets the shares of 2025: even wind and a typical
+ * solar day.
+ */
+export function windShare(operator: Operator, output: HourlyOutput | undefined, hourMs: number): number {
+  const series = Object.keys(operator.output2025) as Series[];
+  const inThatHour = windShareOf((s) => {
+    const mwh = output?.[s]?.get(hourMs);
+    return mwh === undefined ? undefined : mwh * LOSS_RATE[s];
+  }, series);
+  if (inThatHour !== undefined) return inThatHour;
+  const hour = new Date(hourMs).getUTCHours();
+  return windShareOf((s) =>
+    (operator.output2025[s] ?? 0) * LOSS_RATE[s] * (FUEL[s] === "solar" ? TYPICAL_SOLAR_DAY[hour] : 1 / 24), series) ?? 1;
+}
+
+export interface Period {
+  startMs: number;
+  endMs: number;
+}
+
+/**
+ * The days to ask for: the 30 of the window, which ends with the day before
+ * yesterday, and one more in front for the measures that run into the first.
+ */
+export function requestedPeriod(now: Date): Period {
+  const endMs = Math.floor(now.getTime() / DAY_MS) * DAY_MS - DAY_MS;
+  return { startMs: endMs - 31 * DAY_MS, endMs };
+}
+
+const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const sumMwh = (points: readonly CurtailmentPoint[]) => points.reduce((sum, p) => sum + p.mw, 0);
+
+/**
+ * The 30 days of every operator's two regions.
+ *
+ * An operator without a row of any kind keeps its last good records: the file
+ * may have lost it, or give it another name. A total that may be short, because
+ * the operator has gone quiet or the file has more than a few cuts under some
+ * fifth name, is published as `degraded` with a note that says why. Without
+ * either problem a zero is measured, also when only one fuel has it: solar,
+ * when every cut fell at night.
+ */
+export function buildGermanyRegions(
+  measures: readonly Measure[],
+  output: Readonly<Record<string, HourlyOutput>>,
+  { startMs, endMs }: Period,
+  now: Date,
+  lastGood: Readonly<Record<string, RegionData>> = {},
+): Record<string, RegionData> {
+  // One of the four orders something nearly every day, so days without any row
+  // at the end of the file are days that are not published yet.
+  const newestMs = measures.reduce((newest, m) => Math.max(newest, m.startMs), -Infinity);
+  const publishedMs = Math.min(endMs, (Math.floor(newestMs / DAY_MS) + 1) * DAY_MS);
+
+  const names = new Set(OPERATORS.map((o) => o.name));
+  const cuts = measures.filter((m) => m.renewableCut && m.endMs > publishedMs - 30 * DAY_MS);
+  const strays = cuts.filter((m) => !names.has(m.operator));
+  const energyMwh = (list: readonly Measure[]) => list.reduce((sum, m) => sum + m.mwh, 0);
+  if (strays.length > 0) {
+    const others = [...new Set(strays.map((m) => m.operator || "nobody"))].join(", ");
+    console.warn(`[${CACHE_NAME}] ${energyMwh(strays)} MWh of cuts left out, ordered by ${others}`);
+  }
+  const tooManyStrays = energyMwh(strays) > NEGLIGIBLE_SHARE * energyMwh(cuts);
+
+  const regions: Record<string, RegionData> = {};
+  for (const operator of OPERATORS) {
+    const ids = { wind: `germany-${operator.stem}-wind`, solar: `germany-${operator.stem}-solar` };
+    const own = measures.filter((m) => m.operator === operator.name);
+    if (own.length === 0) {
+      for (const id of Object.values(ids)) {
+        regions[id] = keepLastGood(CACHE_NAME, id, lastGood, `has no measure under the name ${operator.name}`, now);
+      }
+      continue;
+    }
+
+    const cut = hourlyMwh(own.filter((m) => m.renewableCut));
+    const points = thirtyDayWindow(zeroFilledPoints(cut, startMs, publishedMs, 1), `Germany, ${operator.name}`);
+    const doubts: string[] = [];
+    if (!own.some((m) => m.startMs >= publishedMs - QUIET_DAYS * DAY_MS)) {
+      doubts.push(`It has published no measure of any kind for ${QUIET_DAYS} days, so some may be missing.`);
+    }
+    if (tooManyStrays) {
+      const gwh = (energyMwh(strays) / 1000).toFixed(1);
+      doubts.push(`The file also has ${gwh} GWh of cuts under a name that is none of the four, and some may belong here.`);
+    }
+
+    const itsOutput = output[operator.stem];
+    const wind = points.map((p) => ({ ...p, mw: p.mw * windShare(operator, itsOutput, Date.parse(p.utcTimestamp)) }));
+    const solar = points.map((p, i) => ({ ...p, mw: p.mw - wind[i].mw }));
+    const total = sumMwh(points);
+
+    const note = [
+      `netztransparenz.de redispatch measures: renewable output that ${operator.name} turned down for limits in the ` +
+        `transmission grid, ${day(Date.parse(points[0].utcTimestamp))} to ${day(publishedMs - 1)}.`,
+      total === 0
+        ? "The file lists none."
+        : `The operator does not say which fuel was cut. Each hour is divided between wind and solar by ` +
+          (itsOutput ? "their output in that hour (SMARD)" : "their output in 2025, because this month's could not be read,") +
+          ` and their loss rates in 2025, so the split is an estimate: ${Math.round((100 * sumMwh(wind)) / total)}% wind.`,
+      ...doubts,
+    ].join(" ");
+
+    for (const [id, series] of [[ids.wind, wind], [ids.solar, solar]] as const) {
+      regions[id] = {
+        ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
+        ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
+        ...(doubts.length === 0 && sumMwh(series) === 0 && { wasteStatus: "measured-zero" as const }),
+      };
+    }
+  }
+  return regions;
+}
+
+async function fetchMeasures({ startMs, endMs }: Period): Promise<Measure[]> {
+  const clientId = process.env.NETZTRANSPARENZ_CLIENT_ID;
+  const clientSecret = process.env.NETZTRANSPARENZ_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error("NETZTRANSPARENZ_CLIENT_ID and NETZTRANSPARENZ_CLIENT_SECRET must be set");
+  }
+  const { access_token: token } = await fetchJSON<{ access_token?: string }>(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: clientId,
+      client_secret: clientSecret,
+      scope: SCOPE,
+    }).toString(),
+    timeoutMs: TOKEN_TIMEOUT_MS,
+  });
+  if (!token) throw new Error("netztransparenz.de sent no access_token");
+
+  const at = (ms: number) => new Date(ms).toISOString().slice(0, 19);
+  const csv = await fetchText(`${REDISPATCH_URL}/${at(startMs)}/${at(endMs - 1000)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    timeoutMs: FILE_TIMEOUT_MS,
+  });
+  return parseMeasures(csv);
+}
+
+/**
+ * Every operator's hourly output. One whose files cannot be read, or not within
+ * `limitMs`, is left out and gets the shares of 2025. At the limit every open
+ * request of this process is stopped, so nothing else may be fetching.
+ */
+async function fetchOutput({ startMs, endMs }: Period, limitMs: number): Promise<Record<string, HourlyOutput>> {
+  const output: Record<string, HourlyOutput> = {};
+  const timer = setTimeout(() => abortInflightFetches(`SMARD took over ${Math.round(limitMs / 1000)} s`), limitMs);
+  try {
+    await mapWithConcurrency(OPERATORS, 2, async (operator) => {
+      try {
+        const own: HourlyOutput = {};
+        for (const s of Object.keys(operator.output2025) as Series[]) {
+          own[s] = await fetchSmardHourly(SMARD_SERIES[s], operator.area, startMs, endMs);
+        }
+        output[operator.stem] = own;
+      } catch (err) {
+        console.warn(`[${CACHE_NAME}] no output for ${operator.name} from SMARD: ${(err as Error).message}`);
+      }
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+  console.warn(`[${CACHE_NAME}] SMARD gave the output of ${Object.keys(output).length} of ${OPERATORS.length} operators`);
+  return output;
+}
+
+/** The measures first: they are the figures, and SMARD only divides them. */
+export async function run(
+  now = new Date(),
+  budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() },
+): Promise<Record<string, RegionData>> {
+  const period = requestedPeriod(now);
+  const measures = await fetchMeasures(period);
+  const softStop = softStopMs(budget.deadlineMs);
+  const leftMs = softStop > 0 ? budget.startedAt + softStop - Date.now() : Infinity;
+  const output = await fetchOutput(period, Math.max(0, Math.min(SMARD_LIMIT_MS, leftMs)));
+  return buildGermanyRegions(measures, output, period, now, readLastGood(CACHE_NAME));
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<Record<string, RegionData>>("germany-curtailment", run, {
-    regionTier: "live-domestic-anchored" as const,
-    tagLive: (r) => {
-      const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(r)) {
-        tagged[k] = {
-          ...v,
-          sourceStatus:
-            v.sourceStatus === "cached" || v.sourceStatus === "degraded"
-              ? v.sourceStatus
-              : "live",
-        };
-      }
-      return tagged;
-    },
-    tagCached: (c) => {
-      const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(c)) {
-        tagged[k] = { ...v, sourceStatus: "cached" };
-      }
-      return tagged;
-    },
+  withFallback<Record<string, RegionData>>(CACHE_NAME, (budget) => run(new Date(), budget), {
+    regionTier: "live-domestic-anchored",
+    tagCached: (cached) =>
+      Object.fromEntries(Object.entries(cached).map(([id, region]) => [id, { ...region, sourceStatus: "cached" as const }])),
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** PER
 - **Tier:** live
 - **Kind:** wind
-- **Source:** COES-SINAC live wind generation × 2% curtailment calibration (vertimiento anchor ~0.8 TWh/yr)
+- **Source:** COES-SINAC live wind generation × 2% curtailment calibration (vertimiento anchor ~0.8 TWh/yr), without the plants shown on their own
 - **Source URL:** [https://www.coes.org.pe/Portal/portalinformacion/generacion](https://www.coes.org.pe/Portal/portalinformacion/generacion)
 - **Loader:** [`peru.json.ts`](../../src/data/peru.json.ts)
 - **Structural gap:** no
@@ -37,7 +37,7 @@ _No backfill and no child-level TSO anchor. Region relies on the live COES gener
 
 ## Known limitations
 
-The COES loader emits a calibrated generation proxy rather than direct dispatch-down telemetry. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent wind observations; the 2% curtailment multiplier and aggregate annual anchor remain the limiting assumptions.
+The COES loader emits a calibrated generation proxy rather than direct dispatch-down telemetry. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent wind observations; the 2% curtailment multiplier and aggregate annual anchor remain the limiting assumptions. The plants with a region of their own are left out: COES gives each company's output for the same days, and the loader takes off the companies that own them. When one of those companies opens another plant, the list in the loader needs a look.
 
 ## Links
 

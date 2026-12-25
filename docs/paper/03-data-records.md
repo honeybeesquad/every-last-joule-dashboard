@@ -15,7 +15,7 @@ The records below describe **v1.4.0** (459 regions, renewables only; version DOI
 
 `confidenceTier` is one of `T1a-live-tso`, `T1b-live-domestic-anchored`, `T1c-live-neighbour-anchored`, `T2-annual-calibrated`, `T3-modelled`. Legacy `T1-live-TSO` is an alias of T1a on pre-2026-04-25 snapshots. There is no `T2-flare`.
 
-Some loaders emit a dict of regions (`aemo`, `brazil-ne`, `entsoe`, `ercot`, `norway`, per-plant files). A few payload ids (`denmark`, `n-norway`, …) are pre-split aggregates; they are not in `REGIONS` and must not be summed with their children. List: `KNOWN_AGGREGATE_IDS` in `scripts/ci/check-tier-coherence.ts`.
+Some loaders emit a dict of regions (`aemo`, `brazil-ne`, `entsoe`, `ercot`, `norway`, per-plant files). A few payload ids (`n-norway`, …; `denmark` until December 2026) are pre-split aggregates; they are not in `REGIONS` and must not be summed with their children. List: `KNOWN_AGGREGATE_IDS` in `scripts/ci/check-tier-coherence.ts`.
 
 ## 3.2 Rolling Parquet history
 

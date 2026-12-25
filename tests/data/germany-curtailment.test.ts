@@ -1,474 +1,352 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  parseGermanDecimal,
-  parseRedispatchCsv,
-  filterRenewableCurtailment,
+  buildGermanyRegions,
+  hourlyMwh,
+  LOSS_RATE,
+  OPERATORS,
   parseGermanDateTime,
-  accumulateMeasure,
-  buildRegionData,
-  splitNote,
-  windFractionFromProxies,
-  deriveTsoWindFraction,
-  resolveFuelRatios,
-  TSO_ENTSOE_SPECS,
-  STATIC_WIND_FRACTION,
-  type TsoAccumulator,
-  type TsoFuelRatios,
+  parseGermanDecimal,
+  parseMeasures,
+  requestedPeriod,
+  run,
+  windShare,
+  type HourlyOutput,
+  type Measure,
 } from "../../src/data/germany-curtailment.json.js";
+import { checkWindow } from "../../scripts/lib/window-ratio.js";
+import { isPublishedZero } from "../../scripts/lib/zero-allowlist.js";
+import { resetFetchDeadlineForTests } from "../../src/lib/fetch.js";
+import type { RegionData } from "../../src/lib/types.js";
 
-// ---------------------------------------------------------------------------
-// Synthetic CSV fixture
-// ---------------------------------------------------------------------------
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const HEADER =
+  "BEGINN_DATUM;BEGINN_UHRZEIT;ZEITZONE_VON;ENDE_DATUM;ENDE_UHRZEIT;ZEITZONE_BIS;GRUND_DER_MASSNAHME;RICHTUNG;" +
+  "MITTLERE_LEISTUNG_MW;MAXIMALE_LEISTUNG_MW;GESAMTE_ARBEIT_MWH;ANWEISENDER_UENB;ANFORDERNDER_UENB;BETROFFENE_ANLAGE;PRIMAERENERGIEART";
 
-/**
- * Synthetic CSV with:
- *  Row 1: TenneT DE, renewable, reduzieren — 08:00–11:00 UTC, 300 MW avg, 900 MWh
- *  Row 2: TenneT DE, renewable, reduzieren — 14:00–16:00 UTC, 150 MW avg, 300 MWh
- *  Row 3: 50Hertz,   renewable, reduzieren — 09:00–12:00 UTC, 200 MW avg, 600 MWh
- *  Row 4: TenneT DE, Erneuerbar but ERHÖHEN  — should be filtered OUT
- *  Row 5: TenneT DE, Konventionell, reduzieren — should be filtered OUT
- *  Row 6: Amprion,   renewable, reduzieren — 00:00–02:00 UTC, 50 MW avg, 100 MWh
- *  Row 7: TransnetBW, renewable, reduzieren — 10:00–11:00 UTC, 10 MW avg, 10 MWh
- */
-const SYNTHETIC_CSV = [
-  "BEGINN_DATUM;BEGINN_UHRZEIT;ZEITZONE_VON;ENDE_DATUM;ENDE_UHRZEIT;ZEITZONE_BIS;GRUND_DER_MASSNAHME;RICHTUNG;MITTLERE_LEISTUNG_MW;MAXIMALE_LEISTUNG_MW;GESAMTE_ARBEIT_MWH;ANWEISENDER_UENB;ANFORDERNDER_UENB;BETROFFENE_ANLAGE;PRIMAERENERGIEART",
-  // Row 1: TenneT DE renewable reduzieren, 08–11 UTC (hours 8, 9, 10)
-  "01.04.2026;08:00;UTC;01.04.2026;11:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;300;350;900;TenneT DE;TenneT DE;Windpark A;Erneuerbar",
-  // Row 2: TenneT DE renewable reduzieren, 14–16 UTC (hours 14, 15)
-  "01.04.2026;14:00;UTC;01.04.2026;16:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;150;160;300;TenneT DE;TenneT DE;Windpark B;Erneuerbar",
-  // Row 3: 50Hertz renewable reduzieren, 09–12 UTC (hours 9, 10, 11)
-  "01.04.2026;09:00;UTC;01.04.2026;12:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;200;220;600;50Hertz;50Hertz;Solarpark C;Erneuerbar",
-  // Row 4: erhöhen — MUST be filtered out
-  "01.04.2026;08:00;UTC;01.04.2026;10:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung erhöhen;100;100;200;TenneT DE;TenneT DE;Windpark X;Erneuerbar",
-  // Row 5: Konventionell — MUST be filtered out
-  "01.04.2026;08:00;UTC;01.04.2026;10:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;100;100;200;TenneT DE;TenneT DE;Gaskraftwerk Y;Konventionell",
-  // Row 6: Amprion renewable reduzieren, 00–02 UTC (hours 0, 1)
-  "01.04.2026;00:00;UTC;01.04.2026;02:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;50;60;100;Amprion;Amprion;Windpark D;Erneuerbar",
-  // Row 7: TransnetBW renewable reduzieren, 10–11 UTC (hour 10 only)
-  "01.04.2026;10:00;UTC;01.04.2026;11:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;10;12;10;TransnetBW;TransnetBW;Solarpark E;Erneuerbar",
-].join("\n");
-
-// ---------------------------------------------------------------------------
-// German decimal parsing
-// ---------------------------------------------------------------------------
-
-describe("parseGermanDecimal", () => {
-  it("parses plain integer string", () => {
-    expect(parseGermanDecimal("385")).toBe(385);
-  });
-
-  it("parses German decimal with comma", () => {
-    expect(parseGermanDecimal("282,19")).toBeCloseTo(282.19);
-  });
-
-  it("parses German number with thousands dot and decimal comma", () => {
-    expect(parseGermanDecimal("1.234,56")).toBeCloseTo(1234.56);
-  });
-
-  it("parses large number with multiple thousands separators", () => {
-    expect(parseGermanDecimal("1.000.000,00")).toBeCloseTo(1000000.0);
-  });
-
-  it("throws on non-numeric string", () => {
-    expect(() => parseGermanDecimal("abc")).toThrow();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// CSV parser
-// ---------------------------------------------------------------------------
-
-describe("parseRedispatchCsv", () => {
-  it("parses header row and returns correct column count", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    expect(rows.length).toBe(7);
-  });
-
-  it("parses row fields by header name (not position)", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    expect(rows[0].ANWEISENDER_UENB).toBe("TenneT DE");
-    expect(rows[0].PRIMAERENERGIEART).toBe("Erneuerbar");
-    expect(rows[0].RICHTUNG).toBe("Wirkleistungseinspeisung reduzieren");
-    expect(rows[0].GESAMTE_ARBEIT_MWH).toBe("900");
-    expect(rows[0].MITTLERE_LEISTUNG_MW).toBe("300");
-  });
-
-  it("handles BOM prefix", () => {
-    const withBom = "﻿" + SYNTHETIC_CSV;
-    const rows = parseRedispatchCsv(withBom);
-    expect(rows.length).toBe(7);
-    expect(rows[0].ANWEISENDER_UENB).toBe("TenneT DE");
-  });
-
-  it("returns empty array for header-only CSV", () => {
-    const headerOnly =
-      "BEGINN_DATUM;BEGINN_UHRZEIT;ZEITZONE_VON;ENDE_DATUM;ENDE_UHRZEIT;ZEITZONE_BIS;GRUND_DER_MASSNAHME;RICHTUNG;MITTLERE_LEISTUNG_MW;MAXIMALE_LEISTUNG_MW;GESAMTE_ARBEIT_MWH;ANWEISENDER_UENB;ANFORDERNDER_UENB;BETROFFENE_ANLAGE;PRIMAERENERGIEART";
-    expect(parseRedispatchCsv(headerOnly)).toEqual([]);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Filter: only renewable + reduzieren
-// ---------------------------------------------------------------------------
-
-describe("filterRenewableCurtailment", () => {
-  it("returns only Erneuerbar + reduzieren rows", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    const filtered = filterRenewableCurtailment(rows);
-    // Rows 1, 2, 3, 6, 7 — rows 4 (erhöhen) and 5 (Konventionell) filtered out
-    expect(filtered.length).toBe(5);
-  });
-
-  it("excludes erhöhen rows even when Erneuerbar", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    const filtered = filterRenewableCurtailment(rows);
-    expect(filtered.every((r) => r.RICHTUNG.startsWith("Wirkleistungseinspeisung reduzieren"))).toBe(true);
-  });
-
-  it("excludes Konventionell rows even when reduzieren", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    const filtered = filterRenewableCurtailment(rows);
-    expect(filtered.every((r) => r.PRIMAERENERGIEART === "Erneuerbar")).toBe(true);
-  });
-
-  it("correctly attributes each row to its TSO", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    const filtered = filterRenewableCurtailment(rows);
-    const tsos = filtered.map((r) => r.ANWEISENDER_UENB);
-    expect(tsos).toContain("TenneT DE");
-    expect(tsos).toContain("50Hertz");
-    expect(tsos).toContain("Amprion");
-    expect(tsos).toContain("TransnetBW");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Date parsing
-// ---------------------------------------------------------------------------
-
-describe("parseGermanDateTime", () => {
-  it("parses DD.MM.YYYY HH:MM as UTC", () => {
-    const d = parseGermanDateTime("01.04.2026", "08:00");
-    expect(d.getUTCFullYear()).toBe(2026);
-    expect(d.getUTCMonth()).toBe(3); // April = 3 (0-indexed)
-    expect(d.getUTCDate()).toBe(1);
-    expect(d.getUTCHours()).toBe(8);
-    expect(d.getUTCMinutes()).toBe(0);
-  });
-
-  it("parses midnight correctly", () => {
-    const d = parseGermanDateTime("31.12.2025", "00:00");
-    expect(d.getUTCHours()).toBe(0);
-    expect(d.getUTCDate()).toBe(31);
-    expect(d.getUTCMonth()).toBe(11);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Hour-bucket accumulation
-// ---------------------------------------------------------------------------
-
-describe("accumulateMeasure", () => {
-  function makeAcc(): TsoAccumulator {
-    return {
-      profileMwSum: new Array(24).fill(0),
-      profileCount: new Array(24).fill(0),
-      totalMwh: 0,
-    };
-  }
-
-  it("distributes 300 MW over hours 8, 9, 10 for an 08:00–11:00 UTC measure", () => {
-    const acc = makeAcc();
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    // Row 0: TenneT DE, 08:00–11:00, 300 MW, 900 MWh
-    accumulateMeasure(acc, rows[0]);
-
-    expect(acc.profileMwSum[8]).toBe(300);
-    expect(acc.profileMwSum[9]).toBe(300);
-    expect(acc.profileMwSum[10]).toBe(300);
-    expect(acc.profileCount[8]).toBe(1);
-    expect(acc.profileCount[9]).toBe(1);
-    expect(acc.profileCount[10]).toBe(1);
-    // Hours outside the range must be zero
-    expect(acc.profileMwSum[7]).toBe(0);
-    expect(acc.profileMwSum[11]).toBe(0);
-  });
-
-  it("accumulates totalMwh correctly", () => {
-    const acc = makeAcc();
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    accumulateMeasure(acc, rows[0]); // 900 MWh
-    accumulateMeasure(acc, rows[1]); // 300 MWh
-    expect(acc.totalMwh).toBeCloseTo(1200);
-  });
-
-  it("accumulates multiple measures into the same hour slot", () => {
-    const acc = makeAcc();
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    // Row 0 covers hours 8,9,10 with 300 MW each
-    // Row 2 covers hours 9,10,11 with 200 MW each
-    // After both: hour 9 gets 300+200=500 MW sum, count 2 → average 250 MW
-    accumulateMeasure(acc, rows[0]);
-    accumulateMeasure(acc, rows[2]);
-    expect(acc.profileMwSum[9]).toBe(500);
-    expect(acc.profileCount[9]).toBe(2);
-  });
-
-  it("handles a 1-hour measure (10:00–11:00)", () => {
-    const acc = makeAcc();
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    // Row 6: TransnetBW 10:00–11:00, 10 MW
-    accumulateMeasure(acc, rows[6]);
-    expect(acc.profileMwSum[10]).toBe(10);
-    expect(acc.profileCount[10]).toBe(1);
-    expect(acc.profileMwSum[11]).toBe(0);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Per-TSO MWh sum
-// ---------------------------------------------------------------------------
-
-describe("per-TSO MWh accumulation", () => {
-  it("sums GESAMTE_ARBEIT_MWH correctly per TSO", () => {
-    const rows = parseRedispatchCsv(SYNTHETIC_CSV);
-    const filtered = filterRenewableCurtailment(rows);
-
-    const accs: Record<string, TsoAccumulator> = {
-      "tennet-de": { profileMwSum: new Array(24).fill(0), profileCount: new Array(24).fill(0), totalMwh: 0 },
-      "50hertz":   { profileMwSum: new Array(24).fill(0), profileCount: new Array(24).fill(0), totalMwh: 0 },
-      "amprion":   { profileMwSum: new Array(24).fill(0), profileCount: new Array(24).fill(0), totalMwh: 0 },
-      "transnetbw":{ profileMwSum: new Array(24).fill(0), profileCount: new Array(24).fill(0), totalMwh: 0 },
-    };
-    const tsoMap: Record<string, string> = {
-      "TenneT DE": "tennet-de",
-      "50Hertz":   "50hertz",
-      "Amprion":   "amprion",
-      "TransnetBW":"transnetbw",
-    };
-    for (const row of filtered) {
-      const stem = tsoMap[row.ANWEISENDER_UENB];
-      accumulateMeasure(accs[stem], row);
-    }
-
-    // TenneT: rows 0 (900) + 1 (300) = 1200 MWh
-    expect(accs["tennet-de"].totalMwh).toBeCloseTo(1200);
-    // 50Hertz: row 2 = 600 MWh
-    expect(accs["50hertz"].totalMwh).toBeCloseTo(600);
-    // Amprion: row 5 = 100 MWh
-    expect(accs["amprion"].totalMwh).toBeCloseTo(100);
-    // TransnetBW: row 6 = 10 MWh
-    expect(accs["transnetbw"].totalMwh).toBeCloseTo(10);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Wind/solar apportionment
-// ---------------------------------------------------------------------------
-
-describe("buildRegionData wind/solar apportionment", () => {
-  it("splits a TSO accumulator into wind/solar by fraction", () => {
-    const acc: TsoAccumulator = {
-      profileMwSum: new Array(24).fill(0),
-      profileCount: new Array(24).fill(0),
-      totalMwh: 1000,
-    };
-    // Set hour 10 to 600 MW sum with 2 counts → avg = 300 MW
-    acc.profileMwSum[10] = 600;
-    acc.profileCount[10] = 2;
-
-    const ratios: TsoFuelRatios = { windFraction: 0.8, solarFraction: 0.2, ratioSource: "entsoe-live" };
-    const windRegion = buildRegionData("tennet-de", "wind", acc, ratios, "2026-04");
-    const solarRegion = buildRegionData("tennet-de", "solar", acc, ratios, "2026-04");
-
-    expect(windRegion.regionId).toBe("germany-tennet-de-wind");
-    expect(solarRegion.regionId).toBe("germany-tennet-de-solar");
-
-    // totalTWh: 1000 MWh / 1e6 = 0.001 TWh × fraction
-    expect(windRegion.totalTWh).toBeCloseTo(0.001 * 0.8);
-    expect(solarRegion.totalTWh).toBeCloseTo(0.001 * 0.2);
-
-    // Profile at hour 10: (600/2)/1000 = 0.3 GW × fraction
-    expect(windRegion.profile[10]).toBeCloseTo(0.3 * 0.8);
-    expect(solarRegion.profile[10]).toBeCloseTo(0.3 * 0.2);
-
-    // Wind + solar totalTWh should sum to full acc totalTWh (in TWh)
-    expect(windRegion.totalTWh + solarRegion.totalTWh).toBeCloseTo(0.001);
-  });
-
-  it("emits profile of length 24", () => {
-    const acc: TsoAccumulator = {
-      profileMwSum: new Array(24).fill(0),
-      profileCount: new Array(24).fill(0),
-      totalMwh: 0,
-    };
-    const region = buildRegionData("amprion", "wind", acc, { windFraction: 0.5, solarFraction: 0.5, ratioSource: "static-prior" }, "2026-04");
-    expect(region.profile.length).toBe(24);
-  });
-
-  it("sets sourceProvenance to verified", () => {
-    const acc: TsoAccumulator = {
-      profileMwSum: new Array(24).fill(0),
-      profileCount: new Array(24).fill(0),
-      totalMwh: 0,
-    };
-    const region = buildRegionData("50hertz", "solar", acc, { windFraction: 0.6, solarFraction: 0.4, ratioSource: "entsoe-live" }, "2026-04");
-    expect(region.sourceProvenance).toBe("verified");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Wind/solar split ratio derivation (live ENTSO-E -> static prior -> 50/50)
-// ---------------------------------------------------------------------------
-
-/**
- * Minimal A75 GL_MarketDocument with a single hourly period.
- * quantities: array of MW values, one point per hour from startIso.
- */
-function a75Xml(startIso: string, quantities: number[]): string {
-  const points = quantities
-    .map((q, i) => `<Point><position>${i + 1}</position><quantity>${q}</quantity></Point>`)
-    .join("");
-  return (
-    `<?xml version="1.0" encoding="UTF-8"?>` +
-    `<GL_MarketDocument><TimeSeries><Period>` +
-    `<timeInterval><start>${startIso}</start><end>${startIso}</end></timeInterval>` +
-    `<resolution>PT60M</resolution>${points}` +
-    `</Period></TimeSeries></GL_MarketDocument>`
-  );
+function row({
+  from = "01.12.2026;08:00",
+  to = "01.12.2026;11:00",
+  zone = "UTC",
+  direction = "Wirkleistungseinspeisung reduzieren",
+  mwh = "900",
+  operator = "TenneT DE",
+  plant = "Windpark A",
+  source = "Erneuerbar",
+} = {}): string {
+  return `${from};${zone};${to};${zone};Strombedingter Redispatch;${direction};300;350;${mwh};${operator};${operator};${plant};${source}`;
 }
 
-describe("windFractionFromProxies", () => {
-  it("computes the wind share of the summed proxies", () => {
-    expect(windFractionFromProxies(300, 100)).toBeCloseTo(0.75);
-    expect(windFractionFromProxies(1, 3)).toBeCloseTo(0.25);
+const utc = (iso: string) => Date.parse(`${iso}Z`);
+const NOW = new Date("2026-12-24T21:30:00Z");
+const PERIOD = requestedPeriod(NOW);
+const tennet = OPERATORS.find((o) => o.stem === "tennet-de")!;
+const transnet = OPERATORS.find((o) => o.stem === "transnetbw")!;
+
+const cut = (operator: string, from: string, to: string, mwh: number): Measure =>
+  ({ operator, renewableCut: true, startMs: utc(from), endMs: utc(to), mwh });
+
+/** One cut a day from 05:00 to 07:00, 100 MWh, over the whole requested period. */
+const daily = (operator: string): Measure[] => {
+  const measures: Measure[] = [];
+  for (let t = PERIOD.startMs; t < PERIOD.endMs; t += DAY) {
+    measures.push({ operator, renewableCut: true, startMs: t + 5 * HOUR, endMs: t + 7 * HOUR, mwh: 100 });
+  }
+  return measures;
+};
+
+/** Output that is the same in every hour, except that solar runs from 08:00 to 14:00. */
+function steadyOutput(offshore: number, onshore: number, solarByDay: number): HourlyOutput {
+  const offshoreWind = new Map<number, number>();
+  const onshoreWind = new Map<number, number>();
+  const solar = new Map<number, number>();
+  for (let t = PERIOD.startMs; t < PERIOD.endMs; t += HOUR) {
+    const hour = new Date(t).getUTCHours();
+    offshoreWind.set(t, offshore);
+    onshoreWind.set(t, onshore);
+    solar.set(t, hour >= 8 && hour < 14 ? solarByDay : 0);
+  }
+  return { offshoreWind, onshoreWind, solar };
+}
+
+describe("the redispatch file", () => {
+  it("reads German numbers and UTC times", () => {
+    expect(parseGermanDecimal("385")).toBe(385);
+    expect(parseGermanDecimal("1.234,56")).toBeCloseTo(1234.56);
+    expect(parseGermanDecimal("1.000.000,00")).toBe(1_000_000);
+    expect(() => parseGermanDecimal("")).toThrow("Cannot parse");
+    expect(() => parseGermanDecimal("abc")).toThrow("Cannot parse");
+    expect(parseGermanDateTime("31.12.2026", "23:45")).toBe(utc("2026-12-31T23:45:00"));
+    expect(() => parseGermanDateTime("2026-12-31", "23:45")).toThrow("Cannot parse");
   });
 
-  it("returns null when both proxies are zero", () => {
-    expect(windFractionFromProxies(0, 0)).toBeNull();
+  it("tells cuts of renewable output from every other measure", () => {
+    const measures = parseMeasures([
+      `\uFEFF${HEADER}`,
+      row({ mwh: "1.234,5" }),
+      row({ direction: "Wirkleistungseinspeisung erhöhen" }),
+      row({ source: "Konventionell" }),
+      "",
+    ].join("\r\n"));
+    expect(measures.map((m) => m.renewableCut)).toEqual([true, false, false]);
+    expect(measures[0]).toEqual({
+      operator: "TenneT DE",
+      renewableCut: true,
+      startMs: utc("2026-12-01T08:00:00"),
+      endMs: utc("2026-12-01T11:00:00"),
+      mwh: 1234.5,
+    });
   });
 
-  it("returns null on negative or non-finite input", () => {
-    expect(windFractionFromProxies(-1, 5)).toBeNull();
-    expect(windFractionFromProxies(NaN, 5)).toBeNull();
-    expect(windFractionFromProxies(5, Infinity)).toBeNull();
+  it.each([
+    { problem: "columns that have moved", bad: row({ plant: "Park A; Teil 2" }) },
+    { problem: "no end yet", bad: row({ to: ";", source: "Konventionell" }) },
+    { problem: "no energy", bad: row({ mwh: "" }) },
+  ])("leaves out one row in a hundred with $problem, and refuses a file with more", ({ bad }) => {
+    const good = Array.from({ length: 100 }, () => row());
+    expect(parseMeasures([HEADER, bad, ...good].join("\n"))).toHaveLength(100);
+    expect(() => parseMeasures([HEADER, bad, bad, ...good].join("\n"))).toThrow("2 of 102 rows cannot be read");
+  });
+
+  it("refuses a file whose columns or time zone have changed", () => {
+    expect(() => parseMeasures(HEADER.replace("GESAMTE_ARBEIT_MWH", "ARBEIT_GWH"))).toThrow("no column GESAMTE_ARBEIT_MWH");
+    expect(() => parseMeasures([HEADER, row({ zone: "CET" })].join("\n"))).toThrow('in "CET", not UTC');
   });
 });
 
-describe("deriveTsoWindFraction", () => {
-  // 50Hertz spec: wind = B18 (rate 0.178) + B19 (rate 0.030), solar = B16 (rate 0.023)
-  const spec = TSO_ENTSOE_SPECS["50hertz"];
-
-  it("derives the wind fraction from A75 generation x BNetzA prior rates", async () => {
-    // 2 hours each: B18 1000 MW, B19 2000 MW, B16 4000 MW
-    const fetchXml = vi.fn(async (_domain: string, psrType: string) => {
-      if (psrType === "B18") return a75Xml("2026-07-01T00:00Z", [1000, 1000]);
-      if (psrType === "B19") return a75Xml("2026-07-01T00:00Z", [2000, 2000]);
-      return a75Xml("2026-07-01T00:00Z", [4000, 4000]);
-    });
-
-    const fw = await deriveTsoWindFraction(spec, fetchXml);
-
-    // windProxy = 2000*0.178 + 4000*0.030 = 356 + 120 = 476 MWh-equivalent
-    // solarProxy = 8000*0.023 = 184
-    expect(fw).toBeCloseTo(476 / (476 + 184), 6);
-    expect(fetchXml).toHaveBeenCalledTimes(3);
+describe("a measure's energy", () => {
+  it("is spread evenly over the time it ran", () => {
+    const hourly = hourlyMwh([cut("50Hertz", "2026-12-01T08:30:00", "2026-12-01T10:45:00", 270)]);
+    expect([...hourly]).toEqual([
+      [utc("2026-12-01T08:00:00"), 60],
+      [utc("2026-12-01T09:00:00"), 120],
+      [utc("2026-12-01T10:00:00"), 90],
+    ]);
   });
 
-  it("returns null when every series is zero", async () => {
-    const fetchXml = vi.fn(async () => a75Xml("2026-07-01T00:00Z", [0, 0]));
-    expect(await deriveTsoWindFraction(spec, fetchXml)).toBeNull();
-  });
-
-  it("returns null (not throw) when the fetch fails", async () => {
-    const fetchXml = vi.fn(async () => {
-      throw new Error("HTTP 401");
-    });
-    expect(await deriveTsoWindFraction(spec, fetchXml)).toBeNull();
+  it("adds up where measures overlap, and stays in its hour when it has no length", () => {
+    const hourly = hourlyMwh([
+      cut("50Hertz", "2026-12-01T08:00:00", "2026-12-01T10:00:00", 200),
+      cut("50Hertz", "2026-12-01T09:00:00", "2026-12-01T10:00:00", 50),
+      cut("50Hertz", "2026-12-01T09:20:00", "2026-12-01T09:20:00", 7),
+    ]);
+    expect(hourly.get(utc("2026-12-01T08:00:00"))).toBe(100);
+    expect(hourly.get(utc("2026-12-01T09:00:00"))).toBe(157);
   });
 });
 
-describe("resolveFuelRatios fallback chain", () => {
-  it("uses the live ENTSO-E ratio when the fetch succeeds", async () => {
-    const fetchXml = vi.fn(async (_domain: string, psrType: string) => {
-      if (psrType === "B18") return a75Xml("2026-07-01T00:00Z", [1000]);
-      if (psrType === "B19") return a75Xml("2026-07-01T00:00Z", [2000]);
-      return a75Xml("2026-07-01T00:00Z", [4000]);
-    });
+describe("the division between wind and solar", () => {
+  const noon = utc("2026-12-10T11:00:00");
+  const night = utc("2026-12-10T02:00:00");
 
-    const ratios = await resolveFuelRatios(fetchXml);
-
-    for (const stem of Object.keys(TSO_ENTSOE_SPECS)) {
-      expect(ratios[stem].ratioSource).toBe("entsoe-live");
-      expect(ratios[stem].windFraction + ratios[stem].solarFraction).toBeCloseTo(1);
-    }
-    // Offshore-bearing TSOs (B18 at 17.8%) must have a higher wind fraction
-    // than onshore-only TSOs given identical generation inputs.
-    expect(ratios["50hertz"].windFraction).toBeGreaterThan(ratios["amprion"].windFraction);
-    // Onshore-only: windProxy = 2000*0.030 = 60, solarProxy = 4000*0.023 = 92
-    expect(ratios["amprion"].windFraction).toBeCloseTo(60 / 152, 6);
+  it("follows each hour's output and the loss rates", () => {
+    const output = steadyOutput(1000, 4000, 6000);
+    const wind = 1000 * LOSS_RATE.offshoreWind + 4000 * LOSS_RATE.onshoreWind;
+    const solar = 6000 * LOSS_RATE.solar;
+    expect(windShare(tennet, output, noon)).toBeCloseTo(wind / (wind + solar), 10);
+    expect(windShare(tennet, output, night)).toBe(1);
   });
 
-  it("falls back to the static prior when live ENTSO-E fails", async () => {
-    const fetchXml = vi.fn(async () => {
-      throw new Error("ENTSO-E down");
-    });
-
-    const ratios = await resolveFuelRatios(fetchXml);
-
-    for (const [stem, staticFw] of Object.entries(STATIC_WIND_FRACTION)) {
-      expect(ratios[stem].ratioSource).toBe("static-prior");
-      expect(ratios[stem].windFraction).toBeCloseTo(staticFw);
-      expect(ratios[stem].solarFraction).toBeCloseTo(1 - staticFw);
+  it("uses the shares of 2025 for an hour without output, with no solar at night", () => {
+    const gap = steadyOutput(1000, 4000, 6000);
+    (gap.offshoreWind as Map<number, number>).delete(noon);
+    for (const output of [undefined, gap]) {
+      expect(windShare(tennet, output, noon)).toBeGreaterThan(0.5);
+      expect(windShare(tennet, output, noon)).toBeLessThan(0.9);
     }
+    expect(windShare(tennet, undefined, night)).toBe(1);
+    expect(windShare(transnet, undefined, noon)).toBeLessThan(windShare(tennet, undefined, noon));
   });
 
-  it("static priors are per-TSO, not identical", () => {
-    const values = Object.values(STATIC_WIND_FRACTION);
-    expect(new Set(values.map((v) => v.toFixed(3))).size).toBe(values.length);
-    expect(values.every((v) => v > 0 && v < 1)).toBe(true);
-  });
-
-  it("falls back to 50/50 only when live fails AND no static prior exists", async () => {
-    const fetchXml = vi.fn(async () => {
-      throw new Error("ENTSO-E down");
-    });
-    const saved = { ...STATIC_WIND_FRACTION };
-    try {
-      for (const k of Object.keys(STATIC_WIND_FRACTION)) delete STATIC_WIND_FRACTION[k];
-
-      const ratios = await resolveFuelRatios(fetchXml);
-
-      for (const stem of Object.keys(TSO_ENTSOE_SPECS)) {
-        expect(ratios[stem].ratioSource).toBe("even-split");
-        expect(ratios[stem].windFraction).toBe(0.5);
-      }
-    } finally {
-      Object.assign(STATIC_WIND_FRACTION, saved);
-    }
+  it("holds the loss rates that the regulator's 2025 volumes give", () => {
+    const transmission = 0.65 * 9379;
+    const onshoreAndSolar = (transmission - 3351) / (3225 + 2704);
+    expect(LOSS_RATE.offshoreWind).toBeCloseTo(3351 / 26_100, 3);
+    expect(LOSS_RATE.onshoreWind).toBeCloseTo((3225 * onshoreAndSolar) / 106_500, 3);
+    expect(LOSS_RATE.solar).toBeCloseTo((2704 * onshoreAndSolar) / 74_100, 3);
   });
 });
 
-describe("splitNote honesty", () => {
-  it("live path names the ENTSO-E derivation and calls the split estimated", () => {
-    const note = splitNote({ windFraction: 0.749, solarFraction: 0.251, ratioSource: "entsoe-live" });
-    expect(note).toContain("ENTSO-E A75");
-    expect(note).toContain("0.749");
-    expect(note).toContain("magnitude is measured");
-    expect(note).toContain("estimated apportionment");
-    expect(note).not.toContain("split is measured");
+describe("buildGermanyRegions", () => {
+  /** What a build three hours ago published. */
+  const lastGood: Record<string, RegionData> = Object.fromEntries(
+    Object.entries(buildGermanyRegions(OPERATORS.flatMap((o) => daily(o.name)), {}, PERIOD, NOW))
+      .map(([id, region]) => [id, { ...region, lastSuccessAt: new Date(NOW.getTime() - 3 * HOUR).toISOString() }]),
+  );
+  const build = (measures: Measure[], output: Record<string, HourlyOutput> = {}, now = NOW) =>
+    buildGermanyRegions(measures, output, PERIOD, now, lastGood);
+  /** An order that cut no wind or solar. */
+  const other = (operator: string, date: string): Measure =>
+    ({ ...cut(operator, `${date}T08:00:00`, `${date}T09:00:00`, 0), renewableCut: false });
+  const sum = (r: RegionData) => r.profile.reduce((a, b) => a + b, 0);
+
+  it("asks for the 30 days to the day before yesterday, and the day in front of them", () => {
+    expect(PERIOD).toEqual({ startMs: utc("2026-11-22T00:00:00"), endMs: utc("2026-12-23T00:00:00") });
   });
 
-  it("static path says the prior is static and live was unavailable", () => {
-    const note = splitNote({ windFraction: 0.346, solarFraction: 0.654, ratioSource: "static-prior" });
-    expect(note).toContain("static prior");
-    expect(note).toContain("unavailable");
-    expect(note).toContain("estimated apportionment");
+  it("divides by the days, not by the number of measures", () => {
+    // Two cuts a day in the same hours, as separate measures, are 100 MW on average, not 50.
+    const regions = build([...daily("TenneT DE"), ...daily("TenneT DE")], { "tennet-de": steadyOutput(1000, 4000, 0) });
+    const wind = regions["germany-tennet-de-wind"];
+    expect(wind.profile[5]).toBeCloseTo(0.1, 10);
+    expect(wind.profile[7]).toBe(0);
+    expect(wind.totalTWh).toBeCloseTo((30 * 200) / 1e6, 10);
+    expect(checkWindow({ ...wind })).toMatchObject({ status: "ok" });
+    expect(wind.lastUpdated).toBe("2026-12-22T23:00:00.000Z");
+    expect(wind.sourceStatus).toBe("live");
+    expect(wind.sourceNote).toContain("2026-11-23 to 2026-12-22");
   });
 
-  it("even-split path admits the split is a guess", () => {
-    const note = splitNote({ windFraction: 0.5, solarFraction: 0.5, ratioSource: "even-split" });
-    expect(note).toContain("50/50");
-    expect(note).toContain("guess");
+  it("keeps the operator's volume whole and shows no solar at night", () => {
+    const measures = [cut("50Hertz", "2026-12-10T00:00:00", "2026-12-11T00:00:00", 2400), ...daily("Amprion")];
+    const regions = build(measures, { "50hertz": steadyOutput(0, 5000, 5000) });
+    const [wind, solar] = [regions["germany-50hertz-wind"], regions["germany-50hertz-solar"]];
+    expect(wind.totalTWh + solar.totalTWh).toBeCloseTo(2400 / 1e6, 12);
+    expect(solar.totalTWh).toBeGreaterThan(0);
+    solar.profile.forEach((gw, hour) => expect(gw > 0).toBe(hour >= 8 && hour < 14));
+    expect(wind.sourceNote).toContain("the split is an estimate");
+    expect(sum(wind) * 30 / 1000).toBeCloseTo(wind.totalTWh, 10);
+  });
+
+  it("counts only the part of a measure that falls in the window", () => {
+    const regions = build([
+      cut("Amprion", "2026-11-22T18:00:00", "2026-11-23T06:00:00", 1200),
+      cut("Amprion", "2026-12-22T18:00:00", "2026-12-23T06:00:00", 1200),
+    ]);
+    expect(regions["germany-amprion-wind"].totalTWh + regions["germany-amprion-solar"].totalTWh).toBeCloseTo(1200 / 1e6, 12);
+  });
+
+  it("calls an operator without cuts a measured zero while it reports other measures", () => {
+    const regions = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-20")]);
+    for (const id of ["germany-transnetbw-wind", "germany-transnetbw-solar"]) {
+      expect(regions[id]).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+      expect(regions[id].sourceNote).toContain("The file lists none.");
+      expect(isPublishedZero(regions[id])).toBe(true);
+    }
+  });
+
+  it("calls solar a measured zero when the operator's cuts all fell at night", () => {
+    const regions = build([...daily("TenneT DE"), cut("TransnetBW", "2026-12-20T01:00:00", "2026-12-20T02:00:00", 50)]);
+    const [wind, solar] = [regions["germany-transnetbw-wind"], regions["germany-transnetbw-solar"]];
+    expect(wind.totalTWh).toBeCloseTo(50 / 1e6, 12);
+    expect(wind.wasteStatus).toBeUndefined();
+    expect(solar).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+    expect(isPublishedZero(solar)).toBe(true);
+  });
+
+  it("does not call the zero measured once the operator has been quiet for ten days", () => {
+    const wind = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-05")])["germany-transnetbw-wind"];
+    expect(wind).toMatchObject({ totalTWh: 0, sourceStatus: "degraded" });
+    expect(wind.sourceNote).toContain("The file lists none. It has published no measure of any kind for 10 days");
+    expect(isPublishedZero(wind)).toBe(false);
+  });
+
+  it("keeps the last good records of an operator without a row, and the others live", () => {
+    const regions = build(daily("TenneT DE"));
+    for (const id of ["germany-amprion-wind", "germany-amprion-solar"]) {
+      expect(regions[id]).toEqual({ ...lastGood[id], sourceStatus: "cached" });
+    }
+    expect(regions["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(() => buildGermanyRegions(daily("TenneT DE"), {}, PERIOD, NOW)).toThrow("no last-good record");
+  });
+
+  it("marks every region degraded when the file has cuts under a fifth name", () => {
+    const measures = OPERATORS.flatMap((o) => (o.name === "TransnetBW" ? other(o.name, "2026-12-20") : daily(o.name)));
+    const regions = build([...measures, cut("TenneT Germany", "2026-12-10T08:00:00", "2026-12-10T10:00:00", 2500)]);
+    expect(Object.keys(regions)).toHaveLength(8);
+    for (const region of Object.values(regions)) {
+      expect(region.sourceStatus).toBe("degraded");
+      expect(region.sourceNote).toContain("2.5 GWh of cuts under a name that is none of the four");
+      expect(isPublishedZero(region)).toBe(false);
+    }
+  });
+
+  it.each([
+    { stray: "a few cuts", measure: cut("", "2026-12-10T08:00:00", "2026-12-10T10:00:00", 25) },
+    { stray: "cuts from before the 30 days", measure: cut("TenneT Germany", "2026-11-22T08:00:00", "2026-11-22T10:00:00", 2500) },
+  ])("lets $stray under a fifth name pass", ({ measure }) => {
+    const regions = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-20"), measure]);
+    expect(regions["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(regions["germany-transnetbw-wind"]).toMatchObject({ wasteStatus: "measured-zero", sourceStatus: "live" });
+  });
+
+  it("ends the window with the newest day in the file, and refuses a file that stops days before", () => {
+    const upTo = (iso: string) => daily("TenneT DE").filter((m) => m.startMs < utc(iso));
+    const late = build(upTo("2026-12-21T00:00:00"))["germany-tennet-de-wind"];
+    expect(late.lastUpdated).toBe("2026-12-20T23:00:00.000Z");
+    expect(late.sourceStatus).toBe("degraded");
+    expect(checkWindow({ ...late })).toMatchObject({ status: "ok" });
+    expect(() => build(upTo("2026-12-19T00:00:00"))).toThrow("a 30-day total needs 660");
+  });
+});
+
+describe("when SMARD does not answer", () => {
+  const csv = [
+    HEADER,
+    ...OPERATORS.map((o) => row({ operator: o.name, from: "20.12.2026;08:00", to: "20.12.2026;11:00", mwh: "900" })),
+    row({ from: "22.12.2026;22:00", to: "22.12.2026;23:00", source: "Konventionell" }),
+  ].join("\n");
+  let hosts: string[];
+  let fileTakesMs: number;
+
+  beforeEach(() => {
+    hosts = [];
+    fileTakesMs = 0;
+    vi.useFakeTimers({ now: NOW });
+    vi.stubEnv("NETZTRANSPARENZ_CLIENT_ID", "test-dummy");
+    vi.stubEnv("NETZTRANSPARENZ_CLIENT_SECRET", "test-dummy");
+    vi.stubGlobal("fetch", async (url: string, { signal }: { signal: AbortSignal }) => {
+      const { host, pathname } = new URL(url);
+      hosts.push(host);
+      if (pathname.endsWith("/token")) return Response.json({ access_token: "test-dummy" });
+      return new Promise((resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason));
+        if (pathname.includes("/redispatch/")) setTimeout(() => resolve(new Response(csv)), fileTakesMs);
+      });
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    resetFetchDeadlineForTests();
+  });
+
+  it.each([
+    { limit: "after a minute", deadlineMs: 180_000, seconds: 60 },
+    { limit: "in time for the loader's own deadline", deadlineMs: 40_000, seconds: 36 },
+  ])("serves the measured volumes, divided by the shares of 2025, $limit", async ({ deadlineMs, seconds }) => {
+    const startedAt = Date.now();
+    const running = run(NOW, { deadlineMs, startedAt });
+    const finished = running.then(() => Date.now() - startedAt);
+    await vi.advanceTimersByTimeAsync(deadlineMs);
+
+    expect(await finished).toBe(seconds * 1000);
+    const regions = await running;
+    for (const { stem } of OPERATORS) {
+      const [wind, solar] = [regions[`germany-${stem}-wind`], regions[`germany-${stem}-solar`]];
+      expect(wind.totalTWh + solar.totalTWh).toBeCloseTo(900 / 1e6, 12);
+      expect(wind.sourceStatus).toBe("live");
+      expect(wind.sourceNote).toContain("their output in 2025, because this month's could not be read");
+    }
+  });
+
+  it("waits for a file of measures that takes longer than a build gives a request", async () => {
+    vi.stubEnv("LOADER_FETCH_TIMEOUT_MS", "15000");
+    vi.stubEnv("LOADER_FETCH_RETRIES", "1");
+    fileTakesMs = 40_000;
+    const running = run(NOW, { deadlineMs: 180_000, startedAt: Date.now() });
+    await vi.advanceTimersByTimeAsync(180_000);
+    expect((await running)["germany-tennet-de-wind"].sourceStatus).toBe("live");
+    expect(hosts.filter((host) => host === "ds.netztransparenz.de")).toHaveLength(1);
+  });
+
+  it("asks SMARD only once the measures are in, so that stopping it cannot stop them", async () => {
+    const running = run(NOW, { deadlineMs: 180_000, startedAt: Date.now() });
+    await vi.advanceTimersByTimeAsync(180_000);
+    await running;
+    expect(hosts.slice(0, 2)).toEqual(["identity.netztransparenz.de", "ds.netztransparenz.de"]);
+    expect(new Set(hosts.slice(2))).toEqual(new Set(["www.smard.de"]));
   });
 });

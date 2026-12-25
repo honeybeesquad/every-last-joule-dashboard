@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** GBR
 - **Tier:** live
 - **Kind:** solar
-- **Source:** EirGrid/SONI DD half-hourly workbook (NI 42% solar share fallback)
+- **Source:** EirGrid/SONI half-hourly dispatch-down workbook: solar turned down in Northern Ireland (curtailment and constraints)
 - **Source URL:** [https://www.eirgrid.ie/grid/system-and-renewable-data-reports](https://www.eirgrid.ie/grid/system-and-renewable-data-reports)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no

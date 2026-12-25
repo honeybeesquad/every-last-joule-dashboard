@@ -18,13 +18,13 @@ Loader pattern:
 
 1. `probe()` — verify the publisher endpoint is reachable.
 2. Fetch the published dispatch-down series (CSV, XML, JSON, or downloadable workbook) for the trailing 30 days, half-hourly or hourly.
-3. Parse to `CurtailmentPoint[]` with no scaling.
-4. Compose the `RegionData` via `timeOfDayAverageGW`, `totalTWh30d`, `peakGW`, `latestCompleteUtcDayProfileGW`.
+3. Parse to `CurtailmentPoint[]` with no scaling, and keep the newest 30 days (`thirtyDayWindow`). A register lists only the intervals with a cut, so add a zero for every other one (`zeroFilledPoints`): `timeOfDayAverageGW` divides by the points it is given.
+4. Compose the `RegionData` with `measuredWasteRegion`, which also tells a quiet month from a feed that has stopped.
 5. Wrap in `withFallback({ regionTier: "live", … })` so the snapshot carries `confidenceTier: "T1a-live-tso"`.
 
 The validation question — "is the dataset's monthly rollup close to the publisher's annual figure?" — reduces to "did we sum the publisher's own data correctly?" The Δ% in Figure 2 of the paper is bounded by aggregation/timezone arithmetic, not by methodology.
 
-Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured waste; ENTSO-E A75 is generation), `src/data/ontario.json.ts` (IESO XML), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
+Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/ontario.json.ts` (IESO XML), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
 
 ### Path B — live renewable-generation shape × external calibration rate
 
@@ -72,8 +72,8 @@ The 170 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tal
 
 | Path | Count | Examples | Anchor type |
 |---|---|---|---|
-| **Path A — measured DD** | ~63 | Germany, France, Spain, Poland, wind in Great Britain, Ontario, AESO Alberta, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
-| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
+| **Path A — measured DD** | ~63 | Germany, Spain, Poland, wind in Great Britain, Ontario, AESO Alberta, AEMO sub-states, Brazil clusters, Ireland-republic, Northern-Ireland | TSO dispatch-down register, Germany netztransparenz, NESO accepted bids, etc. ENTSO-E A75 is generation. |
+| **Path B — live-shape × rate proxy** | ~3 | Peru, South Africa, France, Belgium, Denmark, New Zealand, (any future loaders that fail to find a measured-DD endpoint and use a TSO-provenance annual anchor) | TSO-published annual curtailment quantity |
 
 (The ~3 vs ~63 split is approximate because some loaders are hybrid — e.g. an ENTSO-E zone whose waste is generation (A75) × a rate, which is Path B, and which falls back zone by zone during transparency-platform outages. The full enumeration lives in each loader's `sourceNote`.)
 

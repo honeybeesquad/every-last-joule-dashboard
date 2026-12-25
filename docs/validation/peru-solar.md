@@ -8,7 +8,7 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** PER
 - **Tier:** live-domestic-anchored
 - **Kind:** solar
-- **Source:** COES RER EDI reports + live daily solar generation by company × 2% curtailment calibration
+- **Source:** COES RER EDI reports + live daily solar generation by company × 2% curtailment calibration, without the plants shown on their own
 - **Source URL:** [https://www.coes.org.pe/Portal/PostOperacion/Informes/MagEnergiaDejadaInyectar](https://www.coes.org.pe/Portal/PostOperacion/Informes/MagEnergiaDejadaInyectar)
 - **Loader:** [`peru.json.ts`](../../src/data/peru.json.ts)
 - **Structural gap:** no
@@ -37,7 +37,7 @@ _No backfill and no continuous dispatch-down telemetry. Region now uses the offi
 
 ## Known limitations
 
-The COES EDI source is published as monthly PDFs, so the live loader does not scrape those reports for an hourly series. It uses COES daily solar generation by company and distributes the calibrated curtailed MWh over a daylight-only southern Peru solar profile. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent daily solar totals; the 2% curtailment multiplier and EDI/report anchor remain the limiting assumptions.
+The COES EDI source is published as monthly PDFs, so the live loader does not scrape those reports for an hourly series. It uses COES daily solar generation by company and distributes the calibrated curtailed MWh over a daylight-only southern Peru solar profile. `sourceStatus="live"` means the COES generation endpoint was reachable and returned recent daily solar totals; the 2% curtailment multiplier and EDI/report anchor remain the limiting assumptions. The plants with a region of their own are left out: COES gives each company's output for the same days, and the loader takes off the companies that own them. When one of those companies opens another plant, the list in the loader needs a look.
 
 ## Links
 

@@ -97,7 +97,7 @@ describe("isPublishedZero", () => {
   });
 
   it("has the list of those loaders in the health check too", () => {
-    const [, list] = readFileSync(".github/workflows/health-check.yml", "utf8").match(/LOADER_CHECKED_ZERO = \{(.*)\}/)!;
-    expect(list.split(",").map((id) => id.trim().replaceAll('"', ""))).toEqual([...LOADER_CHECKED_ZERO]);
+    const [, list] = readFileSync(".github/workflows/health-check.yml", "utf8").match(/LOADER_CHECKED_ZERO = \{([^}]*)\}/)!;
+    expect([...list.matchAll(/"([^"]+)"/g)].map(([, id]) => id)).toEqual([...LOADER_CHECKED_ZERO]);
   });
 });
