@@ -642,9 +642,8 @@ export async function collectEntsoeZones(
     // minute (about six zones a build in Nov 2026), and the fallback they cost
     // is the committed last-good record, which can be months old.
     // Skipped when no zone answered at all (an outage, or a bad token: retrying
-    // would only double the load on ENTSO-E) and when there is no budget to
-    // bound it.
-    const retry = failedOnce.length > 0 && answeredInMs.length > 0 && stopAfterMs > 0;
+    // would only double the load on ENTSO-E).
+    const retry = failedOnce.length > 0 && answeredInMs.length > 0;
     if (failedOnce.length > 0) {
       const retried = await mapWithConcurrency(failedOnce, zoneConcurrency, async (i): Promise<RegionData> => {
         const zone = ZONES[i];

@@ -446,7 +446,11 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(result["netherlands-solar"].sourceStatus).toBe("live"); // its neighbour is unaffected
     });
 
-    it("retries a zone that failed in the first pass, and serves it live when the retry answers", async () => {
+    it.each([
+      ["with the build's deadline", "180000"],
+      ["without a deadline", "0"],
+    ])("retries a zone that failed in the first pass, and serves it live when the retry answers, %s", async (_name, deadline) => {
+      vi.stubEnv("LOADER_DEADLINE_MS", deadline);
       // Nov 2026: about six zones a build lost a request to a timeout and went out on June's
       // last-good record, though ENTSO-E answered them a minute later.
       writeSnapshot(junesSnapshot());
