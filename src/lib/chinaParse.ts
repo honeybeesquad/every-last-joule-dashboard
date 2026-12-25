@@ -32,6 +32,10 @@ import { applyUncertainty } from "./uncertainty.js";
 
 export type Fuel = "wind" | "solar" | "hydro";
 
+/** Ember's monthly generation in China by province and source. No key needed. */
+export const EMBER_CHINA_CSV_URL =
+  "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv";
+
 /**
  * Placeholder curtailment rate where published utilisation is 100.0%, for the
  * year or for single months. The tables round to 0.1 of a point, so 100.0% can

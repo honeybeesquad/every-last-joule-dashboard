@@ -1,4 +1,6 @@
+import { regionIdFor } from "./chinaParse.js";
 import { REGIONS } from "./regions.js";
+import { PROVINCE_RIVERS } from "../data/china-hydro.json.js";
 import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
@@ -58,6 +60,8 @@ const RELAY_TSO = new Set([
 ]);
 
 const EDF_SEI_IDS = new Set(["corsica", "reunion", "guadeloupe", "martinique", "french-guiana"]);
+
+const CHINA_HYDRO_IDS = new Set(Object.keys(PROVINCE_RIVERS).map((province) => regionIdFor(province, "hydro")));
 
 /** Rows on a volume that a regulator or a plant owner reports, with the file that has it. */
 const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
@@ -164,6 +168,9 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   }
   if (ENTSO_UNPUBLISHED.has(id)) {
     return { collectStatus: "live-tso", loaderKey: "entsoe", wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
+  }
+  if (CHINA_HYDRO_IDS.has(id)) {
+    return { collectStatus: "not-collecting", loaderKey: "chinaHydro", wasteStatus: "unpublished", notes: "Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river." };
   }
   if (FLEET_MARKER_IDS.has(id)) {
     return { collectStatus: "not-collecting", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", notes: "A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read." };

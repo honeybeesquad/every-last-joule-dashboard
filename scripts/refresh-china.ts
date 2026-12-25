@@ -21,6 +21,7 @@
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
+  EMBER_CHINA_CSV_URL,
   parseEmberMonthlyCsv,
   regionIdFor,
   RATE_FLOOR,
@@ -31,8 +32,6 @@ import {
 } from "../src/lib/chinaParse.js";
 import { parseDelimitedRows } from "../src/lib/csv.js";
 
-const DEFAULT_CSV_URL =
-  "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv";
 const OUT_PATH = join(process.cwd(), "data", "china-anchors.json");
 
 // ---------------------------------------------------------------------------
@@ -570,14 +569,14 @@ async function main() {
 
   const csvText = csvArg
     ? readFileSync(csvArg.replace("--csv=", ""), "utf-8")
-    : await fetchCsv(DEFAULT_CSV_URL);
+    : await fetchCsv(EMBER_CHINA_CSV_URL);
 
   const bulletinArg = args.find((a) => a.startsWith("--bulletins="));
   const bulletinText = readFileSync(bulletinArg ? bulletinArg.replace("--bulletins=", "") : BULLETIN_PATH, "utf-8");
   const anchors = buildAnchors(csvText, bulletinText, readFileSync(NATIONAL_PATH, "utf-8"));
   const payload = {
     generatedAt: new Date().toISOString(),
-    source: DEFAULT_CSV_URL,
+    source: EMBER_CHINA_CSV_URL,
     rateSource: "data/china-curtailment-bulletins.csv, data/china-national-utilisation.csv",
     anchors,
   };

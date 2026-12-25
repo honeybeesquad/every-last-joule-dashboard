@@ -45,6 +45,20 @@ Detailed methodology: `docs/methodology/china-provinces.md`.
 
 ---
 
+## China's hydro by province — Ember's output and the regulator's river rates (estimated, since 2026-12-25)
+
+**Output:** Ember's [monthly generation by province](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv), an open CSV (CC BY 4.0) that `npm run refresh-china` reads for wind and solar too. A month comes in the last week of the next one; January and February come together in March. `src/data/china-hydro.json.ts` reads it at each build. It counts pumped storage as hydro and leaves out small plants.
+
+**Spill:** the NEA's yearly renewables bulletin, table 5, has the share of usable water that eight rivers turned into power: the upper Yangtze, the middle and lower Jinsha, the Yalong, the Dadu, the Wu, the upper Yellow River, the Nanpan and Hongshui, and the Lancang. They are typed into `data/china-river-utilisation.csv`, 2020 to 2025, each with its source. Those of 2020 and 2025 come from a broker's report that quotes the NEA, because no bulletin with the rates of these two years could be read in December 2026. The report agrees with the bulletins to 0.1 point in the years that both have.
+
+**Looked for and not found (December 2026):** a volume of spill for any of these provinces after 2020, and river rates for 2026.
+
+**To renew it:** the bulletin for a year comes out late in the next one ([2024's](https://www.nea.gov.cn/20251113/cc1fb0298a2944f8bd5441f67c9be9b3/c.html) in November 2025). Add its eight rows to the table; the loader takes the newest year.
+
+Method and checks: `docs/methodology/china-provinces.md`, "Hydro by province".
+
+---
+
 ## Colombia XM SINERGOX API
 
 **Now (2026-12-24):** the API answers Vercel's build machines, so `src/data/colombia.json.ts` reads it live: `POST /daily`, `Entity: Sistema`, at most 31 days a request. `VertEner` is the day's spill in kWh, and XM lists only the days that had some. `AporEner`, the inflow of the rivers, is there for every day XM has published, so a day with inflow and no spill was dry, once it is three days old (the spill can come later). A relay with a Colombian address keeps a daily copy (`data/historical/colombia-vertimientos-daily.csv`) for builds XM does not answer, or answers with an old series. XM's own list of metrics is in `docs/research/colombia-xm-raw/`. What follows is the first attempt, in April 2026.

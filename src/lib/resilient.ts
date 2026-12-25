@@ -255,8 +255,8 @@ function stampLive<T>(value: T, nowIso: string): T {
     // *higher* confidence tier. `buildTypicalHydroRegion` passes regionTier
     // "anchored", so its output is T2-annual-calibrated even though the
     // payload is a typical shape scaled to an annual anchor — nothing was
-    // fetched. china-chongqing-hydro and china-guizhou-hydro reached the
-    // globe stamped "live" that way.
+    // fetched. Two Chinese hydro rows once reached the globe stamped "live"
+    // that way.
     //
     // Canonical `sourceProvenance` is the durable signal here: a region the
     // REGIONS table declares "modelled-fallback" has no upstream feed to be

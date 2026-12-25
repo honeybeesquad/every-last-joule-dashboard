@@ -50,7 +50,7 @@ China's provincial regions are part of the `T3-modelled` tier (see `docs/methodo
 - **The rates are a floor.** They count only limits caused by the power system.
 - **The season is last year's.** The 30 days get the curtailment of their calendar months in the latest twelve months of data, not this month's weather or demand.
 - **One daily shape.** Provinces with wind and solar rows get a typical day for each. No hourly dispatch-down figure is public.
-- **Hydro is weaker still.** The Sichuan row (30 TWh a year) is an upper bound, not a central estimate, and the other hydro rows are annual estimates.
+- **Hydro is weaker still.** The Sichuan row (30 TWh a year) is an upper bound, not a central estimate. Eight provinces have a spill estimate from the yearly rate of a river, 2.4 TWh together, and the other 15 have their output only.
 
 ### 11. Flare regions were flat because flare is flat — historical, the bucket is now empty
 
@@ -78,7 +78,7 @@ Alberta, Kenya and Ontario's hydro have no feed of what they lose. A regulator o
 
 ### 11e. Most of the world's hydro is here with its output only
 
-Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 84 of them, 1,560 TWh a year in all and 1,440 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. Two gaps remain. Fleets under 1 TWh a year may have no row. And China is counted by province, where only five have a hydro row: the others made 655 TWh in 2024, by [Ember's table](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv).
+Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 84 of them, 1,560 TWh a year in all and 1,440 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 

@@ -209,6 +209,25 @@ Yunnan Wind,CHN,wind,not-collecting,statics,unpublished,yunnan-wind,Country/T3 s
 Yunnan Solar,CHN,solar,not-collecting,statics,unpublished,yunnan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Tibet Wind,CHN,wind,not-collecting,statics,unpublished,tibet-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Tibet Solar,CHN,solar,not-collecting,statics,unpublished,tibet-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
+Yunnan Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,yunnan-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Guangxi Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,guangxi-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Qinghai Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,qinghai-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Gansu Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,gansu-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Ningxia Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,ningxia-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Xinjiang Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,xinjiang-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Tibet Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,tibet-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Inner Mongolia Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,inner-mongolia-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Guangdong Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-guangdong-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Fujian Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-fujian-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Zhejiang Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-zhejiang-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Henan Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-henan-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Shaanxi Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-shaanxi-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Jilin Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-jilin-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Anhui Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-anhui-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Jiangxi Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-jiangxi-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Liaoning Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-liaoning-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Shanxi Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-shanxi-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Heilongjiang Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-heilongjiang-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
 Shandong Solar,CHN,solar,not-collecting,statics,unpublished,china-shandong-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Shandong Wind,CHN,wind,not-collecting,statics,unpublished,china-shandong-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Guangdong,CHN,mixed,not-collecting,statics,unpublished,china-guangdong,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -218,7 +237,7 @@ Anhui Solar,CHN,solar,not-collecting,statics,unpublished,china-anhui-solar,Count
 Anhui Wind,CHN,wind,not-collecting,statics,unpublished,china-anhui-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hunan Wind,CHN,wind,not-collecting,statics,unpublished,china-hunan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hunan Solar,CHN,solar,not-collecting,statics,unpublished,china-hunan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Hunan Hydro,CHN,hydro,not-collecting,statics,legacy-unspecified,china-hunan-hydro,T2 annual waste anchor. Not hourly TSO collection.
+Hunan Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-hunan-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
 Liaoning Wind,CHN,wind,not-collecting,statics,unpublished,china-liaoning-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Liaoning Solar,CHN,solar,not-collecting,statics,unpublished,china-liaoning-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hebei Wind,CHN,wind,not-collecting,statics,unpublished,china-hebei-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -229,7 +248,7 @@ Jilin Wind,CHN,wind,not-collecting,statics,unpublished,china-jilin-wind,Country/
 Jilin Solar,CHN,solar,not-collecting,statics,unpublished,china-jilin-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hubei Wind,CHN,wind,not-collecting,statics,unpublished,china-hubei-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hubei Solar,CHN,solar,not-collecting,statics,unpublished,china-hubei-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Hubei Hydro,CHN,hydro,not-collecting,statics,legacy-unspecified,china-hubei-hydro,T2 annual waste anchor. Not hourly TSO collection.
+Hubei Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-hubei-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
 Shanxi Wind,CHN,wind,not-collecting,statics,unpublished,china-shanxi-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Shanxi Solar,CHN,solar,not-collecting,statics,unpublished,china-shanxi-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Shaanxi Solar,CHN,solar,not-collecting,statics,unpublished,china-shaanxi-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
@@ -241,8 +260,8 @@ Fujian,CHN,mixed,not-collecting,statics,unpublished,china-fujian,Country/T3 stub
 Jiangxi,CHN,solar,not-collecting,statics,unpublished,china-jiangxi,Country/T3 stub — Ember/IRENA is not TSO collection.
 Beijing,CHN,solar,not-collecting,statics,unpublished,china-beijing,Country/T3 stub — Ember/IRENA is not TSO collection.
 Guizhou Solar,CHN,solar,not-collecting,statics,unpublished,china-guizhou-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
-Guizhou Hydro,CHN,hydro,not-collecting,statics,legacy-unspecified,china-guizhou-hydro,T2 annual waste anchor. Not hourly TSO collection.
-Chongqing Hydro,CHN,hydro,not-collecting,statics,legacy-unspecified,china-chongqing-hydro,T2 annual waste anchor. Not hourly TSO collection.
+Guizhou Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-guizhou-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Chongqing Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-chongqing-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
 Chongqing Solar,CHN,solar,not-collecting,statics,unpublished,china-chongqing-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Tianjin,CHN,mixed,not-collecting,statics,unpublished,china-tianjin,Country/T3 stub — Ember/IRENA is not TSO collection.
 Hainan,CHN,solar,not-collecting,statics,unpublished,china-hainan,Country/T3 stub — Ember/IRENA is not TSO collection.

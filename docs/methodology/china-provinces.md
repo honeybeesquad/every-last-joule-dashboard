@@ -157,7 +157,7 @@ The 62 Ember-anchored rows in `data/china-anchors.json` (wind and solar in all 3
 - **Coverage.** Since 2026-11-19 the bulletin rates also drive Beijing, Tianjin, Shanghai, Hainan, Chongqing (solar), Guizhou (solar), Sichuan (wind, solar) and Guangxi (wind, solar). Their old static values were NEA-2024 annual estimates; only Hainan (99.8% PV utilisation) and Shanghai (100%) recorded a utilisation.
   - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.19 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
   - **Tibet (added 2026-12-24).** It was left out because Ember calls it "Tibet (Xizang)", and the notes said that Ember had no row for it. It has the worst utilisation in China ([64.9% solar and 68.6% wind in 2025](https://finance.ifeng.com/c/8qXg8afNDrx)). The anchors are 3.35 TWh a year of solar and 0.45 of wind, on 5.5 and 0.8 TWh generated. They replace 0.4 and 0.2, which rested on 1.11 TWh of solar generation in 2024; Ember has 3.2.
-  - **Hydro.** The Chongqing, Guizhou and Sichuan hydro rows are unchanged.
+  - **Hydro.** The bulletins do not cover hydro. See "Hydro by province" below.
 - **Placeholder floor.** Where the tables show 100.0% utilisation, the computed rate is 0. A 0.05% placeholder floor is used so the profile is not zero-area; that is also the most that the tables' rounding can hide. It is not a published rate, and the source strings say so.
   - Fujian, Shanghai and Chongqing, wind and solar, are at the floor all year (as of 2026-11-19).
   - Sixteen other rows are at it in single months, mostly July to September (since 2026-12-24, when the rows began to serve single months). `floorMonths` in the store lists them, and the source note names them. This adds 0.06 TWh a year, which the quoted yearly rates leave out.
@@ -167,6 +167,35 @@ The 62 Ember-anchored rows in `data/china-anchors.json` (wind and solar in all 3
   - **Why not split.** No published by-fuel generation split exists for a trailing year. It is also unsettled whether the centre's 蒙西 covers the Inner Mongolia Power Group dispatch area or all of geographic western Inner Mongolia (`docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`).
   - **Range (2026-11-19 figures).** Splitting would give wind 16.8 TWh/yr on IMPG-area shares (Mengxi Q1 2025 grid-delivered data) or 18.6 on geographic shares (2024 plants of 6 MW and above), against 20.5 unsplit. PV would be 6.8 to 6.9 against 7.0.
 - **Tiers.** No tier moved. The regions stay `estimated` (T3-modelled) with `sourceProvenance: "modelled-fallback"`.
+
+## Hydro by province (2026-12-25)
+
+Twenty-four provinces have a hydro row. `sichuan` is an estimate of its spill alone (see "Sichuan" above). The other 23 come from `src/data/china-hydro.json.ts`. Until 2026-12-25 only Hunan, Hubei, Guizhou and Chongqing had one: a share of a yearly volume that was assumed for all their renewables together, 1.15 TWh in all, and no output. The NEA bulletin that those rows cited has no volume of spill for a province.
+
+- **Output.** Ember's [monthly file by province](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv), which follows the statistics bureau: 904 TWh in the twelve months to November 2026, 312 of it in Yunnan. A row shows the newest month as 30 days. The file has no hours, so the day is flat. It counts pumped storage as hydro and leaves out small plants: its provinces add up to 1,318 TWh in 2025, where the regulator has [1,460](https://news.qq.com/rain/a/20260212A02QUS00).
+- **Spill.** No province publishes it. The regulator (NEA) says once a year how much of its usable water each of eight big rivers turned into power, u. `data/china-river-utilisation.csv` has the rates and their sources. Eight provinces get the rate of the river that most of their large dams are on: spill = output of the newest twelve months × (100 − u) / u.
+
+  | Province | River | u in 2025 | Output, TWh | Spill, TWh a year | Before |
+  | --- | --- | ---: | ---: | ---: | ---: |
+  | Qinghai | upper Yellow River | 98.44% | 46.4 | 0.73 | no row |
+  | Gansu | upper Yellow River | 98.44% | 27.1 | 0.43 | no row |
+  | Yunnan | Lancang; middle and lower Jinsha (the mean of the two losses) | 99.94%; 99.81% | 312.0 | 0.39 | no row |
+  | Guizhou | Wu | 99.43% | 65.9 | 0.38 | 0.13 |
+  | Guangxi | Nanpan and Hongshui | 99.63% | 62.0 | 0.23 | no row |
+  | Chongqing | Wu | 99.43% | 23.3 | 0.13 | 0.13 |
+  | Hubei | upper Yangtze | 99.96% | 136.6 | 0.05 | 0.51 |
+  | Ningxia | upper Yellow River | 98.44% | 1.7 | 0.03 | no row |
+  | Together | | | 674.9 | 2.38 | |
+
+- **Season.** The spill is spread like Sichuan's (`HYDRO_SEASONAL_SHARES.sichuan`), because the regulator gave volumes by quarter only for all main rivers together, and most of them are Sichuan's. The eight rows add up to about 0.5 TWh per 30 days in July and August, and to hardly anything in winter.
+- **Checks on 2020,** the last year with volumes. With that year's rates and output the method reads a little high:
+  - Qinghai: 4.2 TWh. The NEA has [about 4.0](https://www.nea.gov.cn/2021-01/30/c_139708580.htm).
+  - The other seven: 6.5 TWh. The same page leaves 5.9 for every province but Sichuan and Qinghai (30.1 for the country, 20.2 of it in Sichuan).
+  - Yunnan, Guangxi and Guizhou: 2.9 TWh. The southern grid company put the utilisation of its five provinces at [99.48%](https://paper.people.com.cn/zgnybwap/html/2021-01/11/content_2028773.htm), which makes 2.2 TWh on Ember's output.
+- **The year matters more than the method.** The eight provinces come to 10.7 TWh at the rates and output of 2020, to nothing at those of 2023, when the NEA had 100% on all six rivers used here, and to 2.4 at those of 2025. The rows take the newest year with rates, so they say what is usual now, not what the last 30 days lost.
+- **Output only, 15 provinces.** Anhui, Fujian, Guangdong, Heilongjiang, Henan, Hunan, Inner Mongolia, Jiangxi, Jilin, Liaoning, Shaanxi, Shanxi, Tibet, Xinjiang and Zhejiang have few dams on the eight rivers, or none. They made 229 TWh in the twelve months to November 2026, and their waste is marked unpublished.
+- **No row, seven provinces.** Shanghai and Tianjin have no hydro. The other five make about 1 TWh a year or less without their pumped storage, which returns power that was already counted. Hebei made 0.5 to 0.9 TWh a year from 2018 to 2021, before its [Fengning plant](https://www.news.cn/local/20241231/cbdb6363783d4347bce334058a40ed02/c.html) of 3.6 GW. Shandong made 0.4 to 1.0 from 2017 to 2021, before its [Wendeng plant](https://paper.people.com.cn/zgnyb/html/2023-05/15/content_25987349.htm) of 1.8 GW, and Hainan 0.9 in 2016 and in 2017, before its [Qiongzhong plant](https://subsites.chinadaily.com.cn/hainan/2018-07/31/c_259268.htm) of 0.6 GW. Jiangsu has [45 MW of dams beside 2.6 GW of pumped storage](https://file.smejs.cn/group1/M00/01/BC/rBIAAWLNMY6Ae8eiAAhFFWzKlk0566.pdf). Beijing's one large station, at the Ming Tombs, [stores 0.8 GW](https://en.wikipedia.org/wiki/List_of_major_power_stations_in_Beijing).
+- **To renew it.** The NEA's bulletin for a year comes out late in the next one. Add its eight rates to the table; the loader takes the newest year.
 
 ## Sources
 
