@@ -236,9 +236,9 @@ describe("static regions", () => {
     }
   });
 
-  it("sichuan seasonal-scales below flat 3.425 GW outside the monsoon peak", () => {
+  it("sichuan seasonal-scales below flat 1.142 GW outside the monsoon peak", () => {
     const data = buildAllStatics();
-    const flatGW = (30 * 1000) / 8760;
+    const flatGW = (10 * 1000) / 8760;
     // Sichuan GW is flat_annual × seasonal_factor. Factor is in [0, ~2.6] depending
     // on month. We assert it's a finite non-negative number that ISN'T the raw flat
     // value (unless we happen to test in a moment where factor = 1.0 exactly).

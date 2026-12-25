@@ -51,7 +51,7 @@ On the 18 September 2026 build, the trailing-30-day window annualised (`× 365/3
 | Modelled (T3) | 234 TWh/yr |
 | All published regions | **383 TWh/yr** |
 
-T3 is larger than T1. Sichuan hydro spill alone is ~67 TWh/yr on a modelled seasonal shape. The Bitcoin comparison in §3 uses the live-tier floor unless it says otherwise. The dashboard headline uses all 459 regions, as the methodology page states.
+T3 is larger than T1. Sichuan hydro spill alone is ~67 TWh/yr on a modelled seasonal shape. (That multiplies a wet-season month by twelve. The year behind it was 30 TWh, an upper bound, and was corrected to about 10 on 24 December 2026.) The Bitcoin comparison in §3 uses the live-tier floor unless it says otherwise. The dashboard headline uses all 459 regions, as the methodology page states.
 
 Foregone wholesale revenue across 144 live-tier regions with a price in `data/static-prices.csv` is about **$7.3 billion/yr** (annual TWh × 2023–24 average wholesale price, FX to USD). That is opportunity cost at average prices, not what a miner would actually pay in a curtailment hour.
 
