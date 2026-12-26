@@ -357,7 +357,7 @@ export const ZONES = [
   },
   {
     id: "lithuania-wind",
-    domain: "10YLT-1001A00070",
+    domain: "10YLT-1001A0008Q",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "Litgrid A75 wind generation. Waste unpublished — prior live zeros were unverified.",
     wasteStatus: "unpublished",
@@ -365,7 +365,7 @@ export const ZONES = [
   },
   {
     id: "lithuania-solar",
-    domain: "10YLT-1001A00070",
+    domain: "10YLT-1001A0008Q",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "Litgrid A75 solar generation. Waste unpublished.",
     wasteStatus: "unpublished",
@@ -429,7 +429,7 @@ export const ZONES = [
   },
   {
     id: "kosovo-wind",
-    domain: "10YCS-KOSTT-----B",
+    domain: "10Y1001C--00100H",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
     sourceNote: "KOSTT Kosovo A75 wind generation. Waste unpublished; empty A75 stays a grid marker.",
     wasteStatus: "unpublished",
@@ -437,7 +437,7 @@ export const ZONES = [
   },
   {
     id: "kosovo-solar",
-    domain: "10YCS-KOSTT-----B",
+    domain: "10Y1001C--00100H",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "KOSTT Kosovo A75 solar generation. Waste unpublished.",
     wasteStatus: "unpublished",

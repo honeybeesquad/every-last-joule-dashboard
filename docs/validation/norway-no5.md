@@ -1,6 +1,6 @@
 # Validation — Norway NO5 (Bergen) (`norway-no5`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,14 +8,15 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** NOR
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** 0.11 TWh a year, assumed: no published figure for the spill of this zone was found, and ENTSO-E has no output for it. The months follow Iceland's typical year
-- **Source URL:** [https://www.nve.no/energibruk-og-klimagasser/energibruk/vann-vind-og-sol-kraftproduksjon/vannkraft/](https://www.nve.no/energibruk-og-klimagasser/energibruk/vann-vind-og-sol-kraftproduksjon/vannkraft/)
+- **Source:** ENTSO-E NO5 hydro output. No figure for its spill is published.
+- **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
 - **Loader:** [`norway.json.ts`](../../src/data/norway.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** nowhere: the volume is assumed
+- **Rate source documented in:** n/a: no waste is counted
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -33,15 +34,13 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-The HB.wave-8 fan-out attempted 7 years (2020-2026) of A75 dispatch-downs for NO5 via domain `10YNO-5--------8` and the backfill logger returned **zero rows for every year** (see `scripts/backfill/logs/norway-no5.log`). This is not a pipeline failure — NO5 is West-coast reservoir hydro and the only published curtailment concept is spring-spill, which Statnett does not expose through ENTSO-E A75. The published anchor text explicitly flags that NO5 curtailment is hydro-spill-only and not in A75, so there is nothing to triangulate against within the backfill framework.
+_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
 
 ## Known limitations
 
-* **The volume is assumed.** 0.11 TWh a year is 2.5% of an output scaled from the zone NO1. No document has it. The regulator NVE puts the water that goes past the turbines in all of Norway at about 14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010), without a split by zone.
-* **ENTSO-E scope gap, not a reporting lag.** A75 only carries dispatchable balancing-service reductions; spring-spill hydro losses are a physical (reservoir full, turbine still running or bypassed) phenomenon that Norwegian TSOs account for in separate hydrological balance reports rather than A75 congestion-management messages. Our framework cannot represent NO5 curtailment accurately without ingesting those external balance reports.
-* **No annual TSO anchor citable in year-keyed form.** The anchor text is qualitative ("NO5 hydro spring spill only") rather than an annual TWh number, so NO5 intentionally does not appear in Figure 2 and is not scored against the tier envelope.
-* The live snapshot continues to serve a placeholder near-zero contribution for NO5 so the region appears on the globe, consistent with the treatment of other non-A75-visible zones.
-* For cross-cutting limitations applicable to all backfilled regions, see `docs/methodology/historical-backfill.md` §"Known limitations".
+- No figure for the spill of this zone was found. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at [about 14 TWh a year](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf) (report 29/2013, p. 21, mean of 1981 to 2010). It gives no split by zone, year or month, and says nothing of how much of it the turbines could have used.
+- Until 2026-12-26 the row had 0.11 TWh a year of waste and no output. The volume was assumed: 2.5% of an output scaled from NO1's.
+- ENTSO-E was asked for this zone under the code `10YNO-5--------8`, which does not exist, by the loader until June 2026 and by the archive run of 2026. It answers such a code as it does an area without data. The code is `10Y1001A1001A48H`.
 
 ## Links
 

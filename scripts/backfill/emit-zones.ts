@@ -35,14 +35,14 @@ for (const z of ENTSOE_ZONES) {
   });
 }
 
-// Norway — single rate per zone in the loader; we expand to B12 (hydro) + B19 (wind)
-// matching how src/data/norway.json.ts queries the Transparency API.
+// Norway: the shares that the archive was made with. No document has them, and the live
+// loader (src/data/norway.json.ts) counts none of the hydro since December 2026, so do not
+// fill these zones again. NO5 is not in the archive, and stays out for the same reason.
 const NORWAY_ZONES = [
   { id: "norway-no1", domain: "10YNO-1--------2", rate: 0.015, label: "NO1 Oslo / South-East hydro (load-centre, low curtailment)" },
   { id: "norway-no2", domain: "10YNO-2--------T", rate: 0.08,  label: "NO2 Kristiansand / South-West hydro+offshore wind (export-constrained)" },
   { id: "norway-no3", domain: "10YNO-3--------J", rate: 0.04,  label: "NO3 Trondheim / Central hydro+onshore wind" },
   { id: "norway-no4", domain: "10YNO-4--------9", rate: 0.06,  label: "NO4 Tromsø / North hydro+wind (export-constrained)" },
-  { id: "norway-no5", domain: "10YNO-5--------8", rate: 0.025, label: "NO5 Bergen / West reservoir hydro (spring-spill only)" },
 ];
 for (const z of NORWAY_ZONES) {
   zones.push({

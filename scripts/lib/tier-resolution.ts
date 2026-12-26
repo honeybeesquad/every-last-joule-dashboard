@@ -145,11 +145,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "alberta-wind": "flat",
   "alberta-solar": "solar",
   "ontario-hydro": "flat",
-  // Live output × an assumed share. The shape is the output's own.
-  "norway-no1-hydro": "hydro-seasonal",
-  "norway-no2-hydro": "hydro-seasonal",
-  "norway-no3-hydro": "hydro-seasonal",
-  "norway-no4-hydro": "hydro-seasonal",
   jeju: "flat",
   "south-korea-solar": "solar",
   "south-korea-wind": "flat",
@@ -186,10 +181,13 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // no usable curtailment rate for any of them. Production data flows via the
   // IRENA 2024 anchor in statics.json.ts, so register their profileKind here.
   malta: "solar",
-  // norway-no5 reverted live→estimated 2026-06-07: Statnett not reporting to
-  // ENTSO-E A75 for this bidding zone. Uses hydro-seasonal Iceland-proxy shape.
-  "norway-no5": "hydro-seasonal",
   albania: "solar",
+  // Norway's hydro: ENTSO-E's output, waste unpublished.
+  "norway-no1-hydro": "hydro-seasonal",
+  "norway-no2-hydro": "hydro-seasonal",
+  "norway-no3-hydro": "hydro-seasonal",
+  "norway-no4-hydro": "hydro-seasonal",
+  "norway-no5": "hydro-seasonal",
   georgia: "hydro-seasonal",
   // Peru: COES's output of the country and of twelve plants, waste unpublished.
   "peru-hydro": "hydro-seasonal",

@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 413 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 418 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -130,17 +130,13 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. The figures of that expansion were yearly totals without a document behind them. Those that were left on 25 December 2026 were dropped then (see 16).
 
-### 15. Five rows still have an assumed figure
+### 15. Rows that had an assumed figure until December 2026
 
-Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland, Hungary's solar and Sweden's wind go by the price (section 1). For 24 rows, Denmark's, Türkiye's and the solar of the south of Sweden among them, no figure was found: they show their output and no waste. Since 26 December 2026 the wind and solar of Ontario and Western Australia do the same. Both places turn plants down. A think tank has 1.3 TWh of Ontario's wind a year for 2020 to 2023, when there was more surplus power, and for Western Australia nobody has a volume. The operators' own files could give both: see `docs/data-source-log.md`.
+Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland, Hungary's solar and Sweden's wind go by the price (section 1). For 29 rows, Denmark's, Türkiye's, the hydro of Norway and the solar of the south of Sweden among them, no figure was found: they show their output and no waste. Since 26 December 2026 the wind and solar of Ontario and Western Australia do the same. Both places turn plants down. A think tank has 1.3 TWh of Ontario's wind a year for 2020 to 2023, when there was more surplus power, and for Western Australia nobody has a volume. The operators' own files could give both: see `docs/data-source-log.md`.
 
-No document has the rates or volumes of these rows. Since 25 December 2026 they are "Estimated" (T3). Until then they were "Measured" (T1a), because their output is read live:
+So no row has a rate or a volume any more that no document has. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` say which rows had one, and what was found for them.
 
-- **Norway's hydro:** 1.5% to 8% of the output in NO1 to NO4. NO5 has no output data, and a volume of 0.11 TWh a year that is assumed too. It was T3 all along.
-
-These are rough stand-ins, not measured series, and the ±40% of T3 does not cover how far off an assumed share can be. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.
-
-ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is not an upgrade path for these rates. Until each zone is reconciled to an operator curtailment series, these remaining estimates should be read as floor/ceiling placeholders rather than publication-grade national statistics.
+ENTSO-E A77 is the unavailability document (planned and forced plant outages), not a curtailment product, so it is no source for these rows either. Until each zone is reconciled to an operator curtailment series, the rows on a published yearly share should be read as floor/ceiling placeholders rather than publication-grade national statistics.
 
 ### 16. Phase-2.7 Pattern-D anchor-metadata sweep — Latin-America + Africa batches landed
 

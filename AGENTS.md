@@ -132,7 +132,7 @@ Primary files:
 Investigate these records:
 
 - `new-zealand-solar`
-- `norway-no5`
+- `norway-no5` (found 2026-12-26: it was asked for under an area code that does not exist)
 - `nyiso-rest-solar`
 - `peru-solar`
 - `turkey-solar`

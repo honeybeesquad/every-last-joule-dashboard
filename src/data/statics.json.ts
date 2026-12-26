@@ -69,12 +69,6 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // served until 2026-12-24 was 0.6 GW of "stranded" output running all year
   // (2026-04-22 plan), not a spill figure.
   iceland: { annualTWh: 2.5, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "Landsvirkjun, CES conference 2010: 84% of the runoff is used at a production capacity of 13 TWh/yr, so about 2.5 TWh/yr passes its stations unused. No operator publishes a spill series; spread over a typical melt season, peaking May-Aug", reportDate: "2010" },
-  // norway-no5 reverted live→estimated 2026-06-07: Statnett does not publish
-  // per-zone A75 data for the NO5 bidding zone (all psrTypes return code 999
-  // going back 12+ months). The 0.11 TWh/yr has no source: it is an assumed
-  // 2.5% of an output scaled from NO1's. Iceland's seasonal shares stand in
-  // for the spring snowmelt.
-  "norway-no5": { annualTWh: 0.11, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "0.11 TWh a year, assumed: no published figure for the spill of this zone was found, and ENTSO-E has no output for it. The months follow Iceland's typical year", reportDate: "2024" },
   // Hawaiian Electric's curtailment workbook has one figure per island and year,
   // read on 2026-05-09. It replaced 0.08, 0.04 and 0.05 TWh, which were guesses.
   "hawaii-oahu":   { annualTWh: 0.0252, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 25.2 GWh of curtailable renewables not used on Oahu in 2024", reportDate: "2024" },

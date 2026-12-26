@@ -72,7 +72,7 @@ Peru and South Africa were recorded here as passing all three tests on 2026-04-2
 
 **South Africa, 2026-12-25.** It meets the third failure mode: the volume went from 307 GWh in 2024 to 2,580 GWh in nine months of 2026. The rate now comes from those nine months, so it is as current as the published figures allow, and it needs a new look with every outlook. The region is T1b now, with ±50%, like every Path-B loader.
 
-**Ontario, Western Australia, Norway's hydro and Sweden, 2026-12-25.** Eleven rows do not pass Test 2: no document has their rates (8% for Western Australia, 1.5% to 8% in Norway, 4% and 2% in Ontario, 1% to 7% in Sweden). They are T3. Since 2026-12-26 Sweden's wind goes by a study's volume and the price, which makes it T2, and the solar of SE4 shows its output and counts no waste. Since 2026-12-26 the four of Ontario and Western Australia show their output and count no waste.
+**Ontario, Western Australia, Norway's hydro and Sweden, 2026-12-25.** Eleven rows do not pass Test 2: no document has their rates (8% for Western Australia, 1.5% to 8% in Norway, 4% and 2% in Ontario, 1% to 7% in Sweden). They are T3. Since 2026-12-26 Norway's four show their output and count no waste. Since 2026-12-26 Sweden's wind goes by a study's volume and the price, which makes it T2, and the solar of SE4 shows its output and counts no waste. Since 2026-12-26 the four of Ontario and Western Australia show their output and count no waste.
 
 ## Catalogue — the live tiers by path
 

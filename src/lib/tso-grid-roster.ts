@@ -61,6 +61,11 @@ const ENTSO_UNPUBLISHED = new Set([
   "montenegro-solar",
   "kosovo-wind",
   "kosovo-solar",
+  "norway-no1-hydro",
+  "norway-no2-hydro",
+  "norway-no3-hydro",
+  "norway-no4-hydro",
+  "norway-no5",
 ]);
 
 const RELAY_TSO = new Set([
@@ -169,13 +174,7 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
   switzerland: "europe-low-prices",
 };
 
-/** Live output × a share that no document has, with the loader that reads the output. */
-const ASSUMED_SHARE: Readonly<Record<string, string>> = {
-  "norway-no1-hydro": "norway",
-  "norway-no2-hydro": "norway",
-  "norway-no3-hydro": "norway",
-  "norway-no4-hydro": "norway",
-};
+
 
 /** Spain's island systems: REE's daily output and monthly figures of the loss (spain-island-losses.json.ts). */
 const SPAIN_ISLANDS = new Set([
@@ -239,7 +238,8 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "live-tso", loaderKey: "eia-vre-bas", wasteStatus: "unpublished", notes: "EIA-930 generation; BA publishes no curtailment rate." };
   }
   if (ENTSO_UNPUBLISHED.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "entsoe", wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
+    const loaderKey = id.startsWith("norway") ? "norway" : "entsoe";
+    return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
   }
   if (CHINA_HYDRO_IDS.has(id)) {
     return { collectStatus: "not-collecting", loaderKey: "chinaHydro", wasteStatus: "unpublished", notes: "Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river." };
@@ -298,10 +298,6 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   const priceCuts = PRICE_CUTS[id];
   if (priceCuts) {
     return { collectStatus: "live-tso", loaderKey: priceCuts, wasteStatus: "legacy-unspecified", notes: "Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price." };
-  }
-  const assumedShareIn = ASSUMED_SHARE[id];
-  if (assumedShareIn) {
-    return { collectStatus: "live-tso", loaderKey: assumedShareIn, wasteStatus: "legacy-unspecified", notes: "Output by the hour. The waste is a share of it that is assumed, not published." };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };
