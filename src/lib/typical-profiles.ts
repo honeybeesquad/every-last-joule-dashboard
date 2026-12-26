@@ -33,6 +33,21 @@ export function windProfile(peakHourUtc: number, annualTWh: number): number[] {
   return scaleProfileToAnnualTWh(shape, annualTWh);
 }
 
+/**
+ * The day of lost wind power in a grid with a lot of solar power: `noonShare` of it around
+ * solar noon, when the sun fills the grid, and the rest at the hours at which the wind blows.
+ */
+export function windLossProfile(
+  windPeakHourUtc: number,
+  solarNoonUtc: number,
+  noonShare: number,
+  annualTWh: number,
+): number[] {
+  const atNoon = solarProfile(solarNoonUtc, annualTWh * noonShare);
+  const withTheWind = windProfile(windPeakHourUtc, annualTWh * (1 - noonShare));
+  return atNoon.map((value, hour) => value + withTheWind[hour]);
+}
+
 export function hydroProfile(annualTWh: number): number[] {
   return scaleProfileToAnnualTWh(Array(24).fill(1), annualTWh);
 }
@@ -130,8 +145,10 @@ export function buildTypicalWindRegion(
   annualTWh: number,
   sourceNote: string,
   lastUpdated = "2024",
+  /** Solar noon and the share of the lost wind that falls around it, see windLossProfile. */
+  noon = { hourUtc: 0, share: 0 },
 ): RegionData {
-  const profile = windProfile(peakHourUtc, annualTWh);
+  const profile = windLossProfile(peakHourUtc, noon.hourUtc, noon.share, annualTWh);
   const base: RegionData = {
     regionId,
     profile,
@@ -173,9 +190,11 @@ export function buildTypicalMixedRegion(
   lastUpdated = "2024",
   solarPeakHourUtc = 7,
   windPeakHourUtc = 15,
+  /** Share of the lost wind that falls around solar noon, see windLossProfile. */
+  noonShareOfWind = 0,
 ): RegionData {
   const solar = solarProfile(solarPeakHourUtc, annualTWh * (fuelShare.solar ?? 0));
-  const wind = windProfile(windPeakHourUtc, annualTWh * (fuelShare.wind ?? 0));
+  const wind = windLossProfile(windPeakHourUtc, solarPeakHourUtc, noonShareOfWind, annualTWh * (fuelShare.wind ?? 0));
   const hydro = hydroProfile(annualTWh * (fuelShare.hydro ?? 0));
   const profile = solar.map((value, hour) => value + wind[hour] + hydro[hour]);
   const fuelProfiles: NonNullable<RegionData["fuelProfiles"]> = {};

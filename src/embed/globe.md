@@ -245,8 +245,7 @@ const regionData = {
   "italy-sud-solar": feeds.entsoe["italy-sud-solar"],
   "italy-calabria-wind": feeds.entsoe["italy-calabria-wind"],
   "italy-calabria-solar": feeds.entsoe["italy-calabria-solar"],
-  "sweden-north": feeds.entsoe["sweden-north"],
-  "sweden-south-wind": feeds.entsoe["sweden-south-wind"],
+  ...feeds.swedenLowPrices,
   "sweden-south-solar": feeds.entsoe["sweden-south-solar"],
   "hungary-wind": feeds.entsoe["hungary-wind"],
   "czech-republic-wind": feeds.entsoe["czech-republic-wind"],
@@ -270,14 +269,14 @@ const regionData = {
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
   ...feeds.entsoe,
-  ...feeds.spainEsios,
+  ...feeds.spainGridCuts,
   ...feeds.polandCurtailment,
   ...feeds.gbWind,
   ...feeds.gbSolar,
   ...feeds.brazilNE,
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   ...feeds.norway,
-  ...feeds.ontario,
+  ...feeds.ontarioOutput,
   ...feeds.ireland,
   ...feeds.peruOutput,
   ...feeds.eskom,
@@ -306,7 +305,7 @@ const regionData = {
   vietnam: feeds.vietnam,
   ...feeds.india,
   cyprus: feeds.cyprusCurtailment,
-  ...feeds.waSwis,
+  ...feeds.waSwisOutput,
   malaysia: feeds.malaysiaOutput,
   jordan: feeds.jordan,
   israel: feeds.israel,
@@ -383,7 +382,7 @@ const regionData = {
   ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
-  ...feeds.spanishIslands,
+  ...feeds.spainIslandLosses,
 };
 
 // Finalize the assembled region data — shared with src/index.md. Note: this

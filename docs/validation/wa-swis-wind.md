@@ -1,6 +1,6 @@
 # Validation — Western Australia Wind (SWIS) (`wa-swis-wind`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: rates without a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,21 +8,25 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** AUS
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** AEMO WEM Facility SCADA, wind output × 8%. The share is assumed, not published.
+- **Source:** AEMO, WEM Facility SCADA: wind output every five minutes. Waste unpublished.
 - **Source URL:** [https://data.wa.aemo.com.au/](https://data.wa.aemo.com.au/)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** [`wa-swis-output.json.ts`](../../src/data/wa-swis-output.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. Missing ≠ zero. Collected generation does not make waste T1a.
 
+<!-- BEGIN MANUAL -->
+- **Output:** the output of the wind farms on the south-western grid every five minutes, about 380 GWh in the 30 days to 23 December 2026. The files come out a day or two later.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** nowhere: the rate is assumed
+- **Rate source documented in:** none. No curtailment rate is applied.
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,17 +37,21 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-No backfill is archived, and no published volume of lost wind was found to compare with.
+<!-- BEGIN MANUAL -->
+AEMO publishes no count of what is turned down here. It says that wind made 22 MW more in the second quarter of 2025 than a year before "mainly due to less curtailment" ([WA Electricity Consultative Forum, 7 August 2025](https://www.aemo.com.au/-/media/files/stakeholder_consultation/working_groups/wa_meetings/waecf/2025/waecf-meeting-papers-7-august-2025.pdf), slide 31), so there are cuts. The row carries its output and no waste. Do not read its zero `profile` as a finding.
+
+Until 2026-12-26 the row was the output × 8%: 30 GWh in those 30 days. That share was credited to a figure of AEMO's for 2024, about 0.4 TWh lost, and no document with that figure was found.
+<!-- END MANUAL -->
 
 ## Known limitations
 
-- The rate is assumed. It was credited to a figure of AEMO's for 2024, about 0.4 TWh lost, and no document with that figure was found in December 2026.
-- The hours follow the output. Cuts come at low demand and at limits of the grid, and not in step with it.
+<!-- BEGIN MANUAL -->
+- Idea for a count: AEMO's dispatch files for this market, in the folders beside this feed, have the limits on each farm.
+<!-- END MANUAL -->
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
-- Backfill archive: `data/historical/backfill/*_wa-swis-wind_*.parquet` (0 years)
+- Loader source: [`wa-swis-output.json.ts`](../../src/data/wa-swis-output.json.ts)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
 - Known limitations index: [`docs/known-limitations.md`](../known-limitations.md)

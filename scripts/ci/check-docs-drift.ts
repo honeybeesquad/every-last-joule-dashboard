@@ -62,6 +62,7 @@ const NON_REGION_DOCS = new Set<string>([
   // `validation_doc` column; not per-region dashboard pages.
   "brazil-ons-annual-floor-2025",
   "chile-cen-annual-floor-2025",
+  "annual-floor-2025",
 ]);
 
 if (!existsSync(DOCS_DIR)) {

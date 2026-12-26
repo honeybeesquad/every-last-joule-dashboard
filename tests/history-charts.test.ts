@@ -16,6 +16,8 @@ import {
   sparkArea,
   tickFormatter,
   ticks,
+  twhLabel,
+  yearColumns,
 } from "../src/lib/history-charts.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -106,6 +108,38 @@ describe("tickFormatter", () => {
   });
 });
 
+describe("yearColumns", () => {
+  const columns = (labelled?: number[]) =>
+    yearColumns({ years: [2020, 2021, 2022], values: [62.7, 1000, 2500], max: 5000, label: `Grid "A" & B`, labelled });
+  const texts = (html: string, tag: RegExp) => [...html.matchAll(tag)].map((match) => match[1]);
+
+  it("draws each year as its share of the maximum, so that panels can share a scale", () => {
+    expect(texts(columns(), /height: ([\d.]+)%/g).map(Number)).toEqual([1.3, 20, 50]);
+  });
+
+  it("prints a value over every column and a year under it", () => {
+    expect(texts(columns(), /class="hc-col-value">([^<]*)</g)).toEqual(["0.06", "1.0", "2.5"]);
+    expect(texts(columns(), /<span>(\d{4})<\/span>/g)).toEqual(["2020", "2021", "2022"]);
+    expect(columns()).not.toContain("hc-cols-years--ends");
+  });
+
+  it("prints only the first and the last where a panel is narrow, and keeps every value as a tooltip", () => {
+    const html = columns([2020, 2022]);
+    expect(texts(html, /class="hc-col-value">([^<]*)</g)).toEqual(["0.06", "", "2.5"]);
+    expect(texts(html, /<span>(\d{4})<\/span>/g)).toEqual(["2020", "2022"]);
+    expect(html).toContain("hc-cols-years--ends");
+    expect(texts(html, /title="([^"]*)"/g)).toEqual(["2020: 0.06 TWh", "2021: 1.0 TWh", "2022: 2.5 TWh"]);
+  });
+
+  it("is one image with a label, for a reader who cannot see it", () => {
+    expect(columns()).toMatch(/^<div class="hc-cols" role="img" aria-label="Grid &quot;A&quot; &amp; B">/);
+  });
+
+  it("keeps two decimals below 1 TWh, where one would leave a single digit or none", () => {
+    expect([62.7, 802, 999.9, 1000, 10225.8].map(twhLabel)).toEqual(["0.06", "0.80", "1.00", "1.0", "10.2"]);
+  });
+});
+
 describe("theme safety", () => {
   // The whole reason these charts are built as strings rather than drawn with
   // getFuelColor() is that the page loader runs under node, where that
@@ -118,6 +152,7 @@ describe("theme safety", () => {
     coverageChart({ days: ["2026-04-23", "2026-05-01"], coverage: { T1a: [1, 2], T1b: [0, 1], T1c: [0, 0], T2: [0, 0], T3: [3, 4], untiered: [0, 0] }, cutoverDay: "2026-05-01", title: "t", desc: "d" }),
     archiveTotalChart({ days: ["2026-04-23", "2026-05-01"], totals: [29.1, 32.1], cutoverDay: "2026-05-01", title: "t", desc: "d" }),
     sparkArea({ values: [1, 2, 3], label: "x" }),
+    yearColumns({ years: [2020, 2021], values: [1, 2], max: 2, label: "x" }),
   ];
 
   it("emits no hardcoded colour literals", () => {
@@ -270,6 +305,14 @@ describe("coverageChart", () => {
   it("labels the x-axis by month", () => {
     expect(svg).toContain(">2026-05<");
     expect(svg).toContain(">2026-06<");
+  });
+
+  it("labels a month whose first day is missing under the first day it has, and no month twice", () => {
+    // The archive has nothing for 1 to 4 September 2026.
+    const days = ["2026-08-30", "2026-08-31", "2026-09-05", "2026-09-06", "2026-10-01"];
+    const gap = coverageChart({ days, coverage: { T1a: [1, 1, 1, 1, 1] }, cutoverDay: null, title: "t", desc: "d" });
+    const labels = [...gap.matchAll(/<text class="hc-tick" x="([\d.]+)"[^>]*>([^<]*)</g)].map(([, x, text]) => [Number(x), text]);
+    expect(labels).toEqual([[397, "2026-09"], [748, "2026-10"]]);
   });
 });
 

@@ -9,6 +9,11 @@
  * that broke one of them would fail here rather than shipping a page whose
  * caveats had quietly stopped being true.
  *
+ * The page leads with what grid operators and regulators counted, from
+ * `data/historical/counted-by-year.csv`. Its figures are checked against their
+ * sources in `tests/research/counted-by-year.test.ts`; here it is that the page
+ * prints them, and that its sentences hold for them.
+ *
  * The page-rendering block follows `tests/region-pages.test.ts`: run the loader
  * the way Observable Framework does and assert on its stdout.
  */
@@ -20,7 +25,9 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { countedTotal, groupCountedSystems, readCountedSystems } from "../src/lib/counted-by-year.ts";
 import { HISTORY_FUELS, type HistoryFuel } from "../src/lib/history-charts.ts";
+import { escapeHtml } from "../src/lib/region-docs.ts";
 
 /** The shape `scripts/build_history_trends.py` emits. */
 interface ArchiveRegion {
@@ -190,12 +197,73 @@ describe("the history-trends payload", () => {
   });
 });
 
+const page = execFileSync(
+  process.execPath,
+  ["--no-warnings=ExperimentalWarning", join(ROOT, "src", "history.md.js")],
+  { encoding: "utf8", cwd: ROOT, maxBuffer: 16 * 1024 * 1024 },
+);
+
+describe("the counted years on the history page", () => {
+  const systems = readCountedSystems(readFileSync(join(ROOT, "data", "historical", "counted-by-year.csv"), "utf8"));
+  const { years, everyYear, later, hydro } = groupCountedSystems(systems);
+  const totals = years.map((year) => countedTotal(everyYear, year));
+  const total = (year: number) => totals[years.indexOf(year)];
+  const cells = (values: (number | undefined)[], tag = (text: string) => text) =>
+    values.map((gwh) => `<td>${tag(gwh === undefined ? "-" : (gwh / 1000).toFixed(2))}</td>`).join("");
+
+  it("come before both archives", () => {
+    const at = ["What eight grids counted", "The hourly reconstruction", "The snapshot archive"].map((title) => page.indexOf(`\n## ${title}`));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
+  it("open with the total of the grids that have a count for every year", () => {
+    expect(everyYear).toHaveLength(8);
+    expect(years).toEqual([2020, 2021, 2022, 2023, 2024, 2025]);
+    expect([total(2020), total(2025)].map((gwh) => (gwh / 1000).toFixed(1))).toEqual(["15.7", "38.7"]);
+    expect(page).toContain("Eight grids have a count");
+    expect(page).toContain("<strong>15.7 TWh in 2020</strong> to <strong>38.7 TWh in 2025</strong>, 2.5 times as much");
+    expect((total(2025) / total(2020)).toFixed(1)).toBe("2.5");
+  });
+
+  it("are all in the table, and a missing year is a dash, not a zero", () => {
+    for (const { name, gwh } of [...everyYear, ...later, ...hydro]) {
+      expect(page, name).toContain(`<tr><th scope="row">${escapeHtml(name)}</th>${cells(years.map((year) => gwh.get(year)))}</tr>`);
+    }
+    expect(page).toContain(`<strong>Eight grids together</strong></th>${cells(totals, (text) => `<strong>${text}</strong>`)}</tr>`);
+  });
+
+  it("have a panel for each grid of the total, all on one scale", () => {
+    const highest = Math.max(...everyYear.flatMap(({ gwh }) => [...gwh.values()]));
+    const panels = page.slice(page.indexOf('<ol class="hc-cards hc-cards--years">'), page.indexOf('<table class="hc-table hc-table--years">'));
+    const heights = [...panels.matchAll(/class="hc-col-bar" style="height: ([\d.]+)%"/g)].map((match) => Number(match[1]));
+    const shares = everyYear.flatMap(({ gwh }) => years.map((year) => (gwh.get(year)! / highest) * 100));
+    expect(heights).toHaveLength(shares.length);
+    heights.forEach((height, i) => expect(Math.abs(height - shares[i])).toBeLessThan(0.051));
+  });
+
+  it("link every report that a figure was read in", () => {
+    for (const { id, sources } of [...everyYear, ...later, ...hydro]) {
+      for (const { url } of sources) expect(page, id).toContain(`href="${escapeHtml(url)}"`);
+    }
+  });
+
+  it("say what is not in them, with China's own count of 2020", () => {
+    const china = systems.find(({ id }) => id === "china")!;
+    expect([...china.gwh]).toEqual([[2020, 21860]]);
+    expect(page).toContain("21.9 TWh of lost wind and solar in 2020</a>, more than the eight grids together");
+    expect(china.gwh.get(2020)!).toBeGreaterThan(total(2020));
+    expect(page).toContain("comes to about 130 TWh");
+  });
+
+  it("name the grids that also count what the market turned down by price", () => {
+    // The page's callout says it of these three, and that no European count of the total has the stops at negative prices.
+    const byPrice = everyYear.filter(({ counts }) => /price|market's dispatch/.test(counts) && !/Not .*(negative prices|found no buyer)/.test(counts));
+    expect(byPrice.map(({ name }) => name)).toEqual(["Eastern Australia", "California", "New York"]);
+  });
+});
+
 describe("the rendered history page", () => {
-  const page = execFileSync(
-    process.execPath,
-    ["--no-warnings=ExperimentalWarning", join(ROOT, "src", "history.md.js")],
-    { encoding: "utf8", cwd: ROOT, maxBuffer: 16 * 1024 * 1024 },
-  );
 
   it("emits front matter and exactly one H1", () => {
     expect(page.startsWith("---\n")).toBe(true);
@@ -210,6 +278,26 @@ describe("the rendered history page", () => {
     expect(caveat).toBeLessThan(firstChart);
   });
 
+  it("does not pass the reconstruction's rise off as a rise in what was lost", () => {
+    expect(page).toContain("The hourly reconstruction: output times one rate");
+    expect(page).toContain("not how much more of it was lost");
+  });
+
+  it("calls the Spanish series Spain, because its source is the Spanish zone alone", () => {
+    const zones = JSON.parse(readFileSync(join(ROOT, "scripts", "backfill", "zones.json"), "utf8")).zones as { id: string; domain?: string }[];
+    expect(zones.find(({ id }) => id === "spain")?.domain).toBe("10YES-REE------0");
+    expect(backfill.regions.find(({ id }) => id === "iberia")?.name).toBe("Spain");
+  });
+
+  it("describes the archive's largest step with the archive's own numbers", () => {
+    const at = archive.days.indexOf(archive.cutoverDay!);
+    const regionsOn = (index: number) => archive.tiers.reduce((sum, tier) => sum + archive.coverage[tier][index], 0);
+    const rise = Math.round((archive.totalTwh30d[at] / archive.totalTwh30d[at - 1] - 1) * 100);
+    expect(page).toContain(`the line rises by ${rise}% on ${archive.cutoverDay}. Curtailment did not.`);
+    expect(page).toContain(`The archive went from ${regionsOn(at - 1)} regions to ${regionsOn(at)} that day`);
+    expect(page).toContain(`Coverage grew from ${regionsOn(0)} regions on the first day to ${regionsOn(archive.days.length - 1)} on ${archive.days.at(-1)}.`);
+  });
+
   it("states the overlapping-window problem in the reader's terms", () => {
     expect(page).toContain("29 of their 30 days");
   });
@@ -217,6 +305,15 @@ describe("the rendered history page", () => {
   it("states the constant-region-set defence against a coverage artefact", () => {
     expect(page).toContain(`the same ${backfill.regionCount} regions in every month`);
     expect(page).toContain("can rise because coverage grew");
+  });
+
+  it("has a legend for the tiers that the coverage chart draws", () => {
+    const figure = page.slice(page.indexOf("<strong>Figure 5.</strong>"), page.indexOf('<svg class="hc-coverage"'));
+    const drawn = archive.tiers.filter((tier) => archive.coverage[tier].some((regions) => regions > 0));
+    expect([...figure.matchAll(/<\/span>([^<]+)<\/li>/g)].map((match) => match[1])).toEqual(
+      drawn.map((tier) => (tier === "untiered" ? "no tier yet" : tier)),
+    );
+    expect(page.match(/<svg class="hc-coverage"[\s\S]*?<\/svg>/)![0].match(/<polygon/g)).toHaveLength(drawn.length);
   });
 
   it("labels the archive total explicitly as a counter-example", () => {

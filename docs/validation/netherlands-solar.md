@@ -34,7 +34,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** TenneT, 2025: about 1 TWh of wind and solar, from the bids in the day-ahead auction
+- **TSO annual curtailment (latest published):** TenneT, 2025: 1,026 GWh of wind and solar, from the bids in the day-ahead auction
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count
@@ -59,7 +59,7 @@ The two rows give 1.35 TWh for the second quarter of 2026, where Energieopwek.nl
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- There are two counts for 2025, and RVO calls the subject very uncertain. TenneT has about 1 TWh, from the bids in the auction. If that is right, the row is more than four times too high. The row uses the count that compares what plants could have made with what they made, because a bid shows only part of what stops.
+- There are two counts for 2025, and RVO calls the subject very uncertain. TenneT has 1,026 GWh, from the bids in the auction ([Annual Market Update 2025](https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-04/Annual%20Market%20Update%202025.pdf), p. 26). If that is right, the row is more than four times too high. The row uses the count that compares what plants could have made with what they made, because a bid shows only part of what stops.
 - Every such hour counts the same, whatever the price and the weather. So the row has a band of ±50%.
 - The split is Martien Visser's [for 2024](https://energiepodium.nl/artikel/afschakelen-doet-pijn): 59% solar and 41% wind.
 - Until 2026-12-25 the row was ENTSO-E's output × 4.5%, IEEFA's rate for 2024. ENTSO-E lacks most Dutch solar, so the row had next to nothing.
