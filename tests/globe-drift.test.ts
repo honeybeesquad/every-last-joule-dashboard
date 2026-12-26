@@ -284,6 +284,18 @@ describe.each([
     expect([...new Set(used)].filter((k) => !declared.has(k))).toEqual([]);
   });
 
+  // The archive of the builds (scripts/append_history.py) and the table of all
+  // regions (scripts/build/publish-regions-table.ts) read the loaders' files.
+  // Until December 2026 the pages divided New York's and New England's wind
+  // themselves, so two regions were in neither, and two carried a whole grid.
+  it("takes every row from a loader as it is, and works none out itself", () => {
+    const start = md.indexOf("const regionData = {");
+    const literal = md.slice(start, md.indexOf("finalizeRegionData(regionData", start));
+    const code = literal.split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("//"));
+    const calls = code.filter((line) => /^("[^"]+"|[\w$]+)\s*:.*\(/.test(line));
+    expect(calls).toEqual([]);
+  });
+
   it("references only canonical region ids in regionData", () => {
     const canon = canonicalRegionIds();
     expect(regionDataShape(md).keys.filter((k) => !canon.has(k))).toEqual([]);

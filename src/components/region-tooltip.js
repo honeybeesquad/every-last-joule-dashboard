@@ -4,6 +4,7 @@ import { UNKNOWN_TIME, vintageYear } from "../lib/freshness.js";
 import { getFuelColor, dominantFuel, fuelName, getRegionFuelColor } from "../lib/fuel.js";
 import { escapeHtml } from "../lib/escape-html.js";
 import { dockCard, hides, placeCard } from "../lib/card-position.js";
+import { formatEnergy, powerFormat } from "../lib/format-energy.js";
 import { atMostEvery } from "../lib/pacing.js";
 import { setText } from "../lib/set-text.js";
 
@@ -207,10 +208,14 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     ctx.restore();
   }
 
-  /** The card's "now" figures: waste and output at the clock's hour, summed over its regions. */
-  const nowGW = {
-    waste: (group) => sumOver(group, (d) => regionGWAtHour(d, clock.hour, getMode?.() ?? "avg30d")),
-    generation: (group) => sumOver(group, (d) => generationGWAtHour(d, clock.hour)),
+  const wastePeakGW = (group) => sumOver(group, (d) => d.peakGW ?? 0);
+  const generationPeakGW = (group) => sumOver(group, (d) => Math.max(0, ...(d.generationProfile ?? [])));
+
+  /** The card's "now" figures, written out: waste and output at the clock's hour, summed over its regions. */
+  const nowText = {
+    waste: (group) =>
+      powerFormat(wastePeakGW(group))(sumOver(group, (d) => regionGWAtHour(d, clock.hour, getMode?.() ?? "avg30d"))),
+    generation: (group) => powerFormat(generationPeakGW(group))(sumOver(group, (d) => generationGWAtHour(d, clock.hour))),
   };
 
   function sumOver(group, figure) {
@@ -220,7 +225,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   function updateLive() {
     if (!currentGroup) return;
     for (const cell of el.querySelectorAll("[data-now]")) {
-      setText(cell, `${nowGW[cell.dataset.now](currentGroup).toFixed(2)} GW`);
+      setText(cell, nowText[cell.dataset.now](currentGroup));
     }
     const canvas = el.querySelector("canvas.region-tooltip-sparkline");
     if (currentGroup.length > 1) {
@@ -290,8 +295,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   function generationStats(group) {
     const genTWh = sumOver(group, (d) => d.generationTotalTWh ?? 0);
     if (genTWh > 0) {
-      return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowGW.generation(group).toFixed(2)} GW</span></div>
-          <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${genTWh.toFixed(2)} TWh</span></div>`;
+      return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowText.generation(group)}</span></div>
+          <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${formatEnergy(genTWh)}</span></div>`;
     }
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
       const { twh, year } = regionData[r.id].annualGeneration;
@@ -306,9 +311,9 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
 
   function wasteStats(group) {
     if (!hasWaste(group)) return "";
-    return `<div class="region-tooltip-stat"><span>Waste now</span><span class="num-tabular" data-now="waste">${nowGW.waste(group).toFixed(2)} GW</span></div>
-          <div class="region-tooltip-stat"><span>24h peak</span><span class="num-tabular">${sumOver(group, (d) => d.peakGW ?? 0).toFixed(2)} GW</span></div>
-          <div class="region-tooltip-stat" title="Trailing 30-day cumulative waste energy"><span>30d waste</span><span class="num-tabular">${sumOver(group, (d) => d.totalTWh ?? 0).toFixed(2)} TWh</span></div>`;
+    return `<div class="region-tooltip-stat"><span>Waste now</span><span class="num-tabular" data-now="waste">${nowText.waste(group)}</span></div>
+          <div class="region-tooltip-stat"><span>24h peak</span><span class="num-tabular">${powerFormat(wastePeakGW(group))(wastePeakGW(group))}</span></div>
+          <div class="region-tooltip-stat" title="Trailing 30-day cumulative waste energy"><span>30d waste</span><span class="num-tabular">${formatEnergy(sumOver(group, (d) => d.totalTWh ?? 0))}</span></div>`;
   }
 
   /** The waste curve. Without a waste figure there is none to draw: a flat line would read as zero. */

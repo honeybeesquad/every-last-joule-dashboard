@@ -10,7 +10,7 @@
     "dev": "observable preview",
     "prebuild": "rm -rf src/.observablehq/cache && tsx scripts/build/prefetch-loaders.ts",
     "build": "observable build",
-    "postbuild": "npm run build:csp && npm run ci:build-output-json && (tsx scripts/build/publish-last-good.ts || true)",
+    "postbuild": "npm run build:csp && npm run ci:build-output-json && (tsx scripts/build/publish-last-good.ts || true) && (tsx scripts/build/publish-regions-table.ts || true)",
     "build:csp": "tsx scripts/build/add-csp.ts",
     "deploy": "observable deploy",
     "test": "vitest run",

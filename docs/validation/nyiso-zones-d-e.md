@@ -1,6 +1,6 @@
 # Validation — NYISO Zones D+E (`nyiso-zones-d-e`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -26,18 +26,18 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** NYISO statewide ~0.162 TWh wind (2023); Zones D+E ~75% share
+- **TSO annual curtailment (latest published):** 0.025 TWh of wind in 2025, 21.2 GWh in the North zone and 3.9 in the Mohawk Valley ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6), slide 30). In 2023 the state had 0.162 TWh, about 75% of it here.
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
 
 ## Discrepancy analysis
 
-_No backfill and no TSO anchor. Region relies solely on the live snapshot; nothing to triangulate against._
+There is no backfill for the zones. The operator's count for 2025 is the anchor: the state's rate and the zones' share of the loss both come from it.
 
 ## Known limitations
 
-- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to these zones is the operator's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to these zones is the operator's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a. There is no output by zone, so the output shown is 52% of the state's, the zones' share of its wind capacity at the end of 2025 (1,485 of 2,861 MW, slides 6 and 7).
 
 ## Links
 

@@ -585,3 +585,21 @@ def test_main_appends_a_new_build_then_skips_it_the_second_time(tmp_path, monkey
     _patch_small_site(monkeypatch, tmp_path, _iso(0.5))
     append_history.main()
     assert pq.read_table(history).num_rows == 10
+
+
+def test_rows_tell_an_unpublished_loss_from_a_zero(tmp_path, monkeypatch):
+    """A grid whose loss nobody publishes has zeros that are no finding. Rows
+    from before the column existed stay in the file, as null."""
+    import pyarrow.parquet as pq
+
+    history = _patch_small_site(monkeypatch, tmp_path, _iso(2), n_regions=2)
+    append_history.main()
+    pq.write_table(pq.read_table(history).drop(["waste_status"]), history)
+
+    index_html, files = _deployed_site(2, _iso(0.5))
+    path = "data/region-1.abcabc1.json"
+    files[path] = json.dumps({**json.loads(files[path]), "wasteStatus": "unpublished"}).encode()
+    monkeypatch.setattr(append_history, "_http_get", _stub_http_get(index_html, files))
+    append_history.main()
+
+    assert pq.read_table(history).column("waste_status").to_pylist() == [None, None, None, "unpublished"]

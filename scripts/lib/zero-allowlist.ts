@@ -91,12 +91,6 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
     note: "ONS lists no solar plant in this state: its files for November and December 2026 have rows for every plant and half hour, limited or not, and none here. Checked 2026-12-24.",
   },
   {
-    regionId: "nyiso-rest-solar",
-    addedDate: "2026-05-12",
-    reviewBy: "2027-04-01",
-    note: "EIA aggregates NYIS solar into 'other'; SUN fuel-type feed returns all-zero. Known data limitation, not parser failure. Re-confirmed 2026-09-05: sibling nyiso-rest-wind carries positive signal from the same feed, so the NYISO fetch is alive.",
-  },
-  {
     regionId: "japan-okinawa",
     addedDate: "2026-06-07",
     reviewBy: "2027-04-15",

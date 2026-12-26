@@ -209,10 +209,14 @@ function canonicalKindShare(kind: "solar" | "wind" | "hydro", fuel: Fuel): numbe
 
 /**
  * Dominant fuel bucket for the given region — used to place it in the
- * correct hotspot column. Mixed regions sort into their largest split.
- * A loader-emitted `regionData.fuelShare` takes precedence.
+ * correct hotspot column. A row of one fuel is that fuel: some still carry
+ * their whole zone's split (see fuelShare), which made Norway's wind rows read
+ * "Hydro". Mixed regions sort into their largest split, and there a
+ * loader-emitted `regionData.fuelShare` takes precedence.
  */
 export function dominantFuel(region: Region, regionData?: RegionData): Fuel {
+  if (region.kind === "geo") return "hydro"; // geo collapses to hydro bucket
+  if (region.kind !== "mixed") return region.kind;
   const hasDynamic = regionData?.fuelShare && Object.keys(regionData.fuelShare).length > 0;
   if (hasDynamic) {
     let best: Fuel = "solar";
@@ -223,29 +227,23 @@ export function dominantFuel(region: Region, regionData?: RegionData): Fuel {
     }
     return best;
   }
-  if (region.kind === "mixed") {
-    const split = MIXED_SPLITS[region.id] ?? {};
-    // With no split and no loader fuelShare every share is 0, and a
-    // `bestShare = -1` seed made the FIRST fuel in FUEL_ORDER win by
-    // default — which is solar. Eleven mixed regions had no split, so each
-    // was drawn as a solar pillar whatever it actually burns: Georgia is
-    // ~95% hydro by the capacity its own source cites and still rendered
-    // gold, on a flat profile, so it read as solar curtailing at midnight.
-    // Seed at 0 and require a real share to win; fall back to hydro, the
-    // always-on bucket, so an unsplit region is never asserted to be solar.
-    let best: Fuel = UNSPLIT_MIXED_FUEL;
-    let bestShare = 0;
-    for (const f of FUEL_ORDER) {
-      const s = split[f] ?? 0;
-      if (s > bestShare) {
-        best = f;
-        bestShare = s;
-      }
+  const split = MIXED_SPLITS[region.id] ?? {};
+  // With no split and no loader fuelShare every share is 0, and a
+  // `bestShare = -1` seed made the FIRST fuel in FUEL_ORDER win by
+  // default — which is solar. Eleven mixed regions had no split, so each
+  // was drawn as a solar pillar whatever it actually burns: Georgia is
+  // ~95% hydro by the capacity its own source cites and still rendered
+  // gold, on a flat profile, so it read as solar curtailing at midnight.
+  // Seed at 0 and require a real share to win; fall back to hydro, the
+  // always-on bucket, so an unsplit region is never asserted to be solar.
+  let best: Fuel = UNSPLIT_MIXED_FUEL;
+  let bestShare = 0;
+  for (const f of FUEL_ORDER) {
+    const s = split[f] ?? 0;
+    if (s > bestShare) {
+      best = f;
+      bestShare = s;
     }
-    return best;
   }
-  if (region.kind === "wind")  return "wind";
-  if (region.kind === "hydro") return "hydro";
-  if (region.kind === "geo")   return "hydro"; // geo collapses to hydro bucket
-  return "solar"; // solar + any unclassified renewable default
+  return best;
 }

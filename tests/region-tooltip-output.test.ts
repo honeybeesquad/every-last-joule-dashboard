@@ -51,6 +51,20 @@ describe("the figures on a region's card", () => {
     });
   });
 
+  it("writes a small loss in a unit that shows it, and keeps the unit through the day", () => {
+    // Romania's solar in December 2026: the card read "0.00 GW" and "0.00 TWh".
+    const profile = Array.from({ length: 24 }, (_, hour) => (hour === 9 ? 0.0001 : 0));
+    const tick: { hour: number; run?: () => void } = { hour: 9 };
+    const small = { profile, peakGW: 0.0001, totalTWh: 0.000016, generationProfile: FLAT(0.052), generationTotalTWh: 0.0374 };
+    const card = setup([small], tick);
+    expect(stats(card)).toEqual({
+      "Waste now": "100 kW", "24h peak": "100 kW", "30d waste": "16 MWh", "Gen now": "52 MW", "Gen 30d": "37 GWh",
+    });
+    tick.hour = 20;
+    tick.run?.();
+    expect(stats(card)["Waste now"]).toBe("0 kW");
+  });
+
   it("has the output, not zero, of a grid without a waste figure", () => {
     const card = setup([{ ...none, ...output }]);
     expect(stats(card)).toEqual({ "Gen now": "4.00 GW", "Gen 30d": "2.88 TWh" });

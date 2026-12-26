@@ -103,9 +103,9 @@ function readActuals(): Record<string, number> {
     }
     for (const rec of extractRecords(parsed)) {
       if (rec.confidenceTier && LIVE_TIERS.has(rec.confidenceTier)) {
-        // iso-ne-rest-* and nyiso-rest-* ride in two snapshot files each with
-        // identical values today; warn loudly if they ever diverge so the gate
-        // isn't silently comparing against whichever file sorts last.
+        // A region belongs in one snapshot file. Warn loudly if two hold it
+        // with different totals, so the gate isn't silently comparing against
+        // whichever file sorts last.
         if (rec.regionId in actual && actual[rec.regionId] !== rec.totalTWh) {
           console.warn(
             `WARN ${rec.regionId}: duplicate snapshot records disagree ` +

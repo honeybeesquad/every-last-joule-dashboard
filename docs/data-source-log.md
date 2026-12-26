@@ -317,8 +317,8 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - MISO (`MISO`): Minnesota, Iowa, Illinois, Michigan, Indiana, Wisconsin, Missouri, Arkansas, Mississippi, Louisiana. Rates since 2026-12-24: curtailed over actual output in the market monitor's quarterly reports, each applied to its own months. Wind 4.3% ([fall 2025](https://potomaceconomics.com/wp-content/uploads/2025/12/IMM-Quarterly-Report_Fall-2025_MSC.pdf)), 3.7% ([winter](https://www.potomaceconomics.com/wp-content/uploads/2026/03/IMM-Quarterly-Report_Winter-2026-MSC.pdf)), 5.8% ([spring](https://www.potomaceconomics.com/wp-content/uploads/2026/07/2026-IMM-Quarterly-Report-Spring.pdf)) and 2.5% ([summer 2026](https://www.potomaceconomics.com/wp-content/uploads/2026/10/IMM-Quarterly-Report_-Summer-2026-MSC.pdf)); solar 1.2%, 1.0%, 2.6% and 1.0%. The four quarters come to 4.9 TWh. Before that, 8% and 4%, which took ~5 TWh of curtailed wind over ~65 TWh of output. For 2024 they gave 8.4 TWh on the EIA's output, against the monitor's 5.5 (`docs/methodology/validation-discrepancies.md`).
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. (Superseded: measured since 2026-11-21, see "Southwest Power Pool" above.) Rates until then, and as a stand-in until 2026-12-25: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
-- NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind.
-- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook).
+- NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind. The same slides have no output by zone. Since 2026-12-26 zones D and E show 52% of the state's output, their share of its wind capacity at the end of 2025 (679 MW in the North zone and 806 in the Mohawk Valley, of 2,861). Before that, both wind rows showed the output of the whole state.
+- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook). Maine and Vermont get 93% of the wind figure, their share of the curtailed renewable capacity of 2020 to 2024 (the monitor's 2024 report). Since 2026-12-26 they show 72% of the grid's wind output: 2.874 and 0.384 TWh in 2025 by the EIA's count by state ([Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)) over the 4.531 above. Before that, both wind rows showed the output of the whole grid.
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 
 ---
@@ -1993,3 +1993,27 @@ and lost a flat rate, 1.3%, 2% and 1%.
 Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Singapore, Sri Lanka, Taiwan, Tajikistan ([nothing after 2017](https://akipress.com/news:602877:Tajikistan_plans_to_reduce_volume_of_water_discharge_by_increasing_electricity_export)), Tanzania, Thailand, Uganda and Ukraine.
 
 **Not looked for one by one:** Belarus, the Republic of Congo, Gabon, Iraq and its Kurdistan Region, Lebanon, Palestine, Papua New Guinea, Turkmenistan, Yemen, and the smallest countries and islands.
+
+---
+
+## Islands and a few more fleets
+
+Looked for on 26 December 2026.
+
+**Found, and not used yet**
+
+- **New Caledonia:** the utility's [report for 2024-2025](https://www.enercal.nc/wp-content/uploads/2026/01/Enercal-Rapport-dactivite-2024-2025.pdf) (p. 7) has 16 GWh of solar power "produced and not consumed" in the financial year to 30 June 2025.
+  Solar made about 250 GWh. The 53.5 GWh sold to the nickel smelter (p. 23) are not waste.
+
+**Reports read, without a volume of lost output**
+
+- **Corsica and France's overseas islands:** the energy regulator's [annex of July 2026](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-149_CSPE_2026-2027_annexe_3.pdf) on the cost of the island grids, its decision on those of EDF for 2026 to 2029, and EDF's outlook for Corsica of 2024.
+- **Greek islands:** the grid operator's (HEDNO) bulletin for December 2025, and the energy regulator's slides of June 2026.
+- **Jordan:** the grid operator's (NEPCO) report for 2024, and the national energy strategy for 2025 to 2035. The report for 2025 was only found in Arabic and was not read.
+- **Madeira and the Azores:** the report for 2024 of Madeira's utility (EEM), and slides of May 2025 by that of the Azores (EDA).
+- **Newfoundland and Labrador:** the utility's reports for 2025 and for the first quarter of 2026.
+- **Puerto Rico:** the grid operator's (LUMA) report on April to June 2026.
+- **Tasmania:** the government's energy security review for 2024-25, and the web page of Hydro Tasmania's report for 2025.
+- **Vietnam:** EnergyTag's report of October 2026 on certificates by the hour.
+
+**Web searches without a usable result:** Cabo Verde, Kauai, Laos, Mongolia, the Philippines and Yacyretá.

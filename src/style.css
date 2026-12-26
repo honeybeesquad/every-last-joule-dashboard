@@ -4373,7 +4373,7 @@ body:has(.c2-home) .region-tooltip :is(.region-tooltip-country, .region-tooltip-
   .c2-db-copy > p { font-size: 17px; }
   .c2-db-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .c2-db-actions .c2-btn { min-height: 54px; padding: 0 12px; font-size: 17px; }
-  .c2-db-actions .c2-btn:first-child { grid-column: 1 / -1; }
+  .c2-db-actions .c2-btn:nth-child(-n + 2) { grid-column: 1 / -1; }
   .c2-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; font-size: 12px; }
   .c2-tiers dd { font-size: 32px; }
   .c2-find { padding: 22px 18px 24px; }

@@ -6,6 +6,7 @@ import { getFuelColor, fuelShareAtHour, dominantFuel, fuelName } from "./lib/fue
 import { readGlobeTokens } from "./lib/theme-tokens.js";
 import { buildPillarUnits, pickUnit, REACH_PX } from "./lib/pillar-layout.js";
 import { qualityBucket, qualityOpacity, dotStyleFor } from "./lib/region-quality.js";
+import { powerFormat } from "./lib/format-energy.js";
 import { wrapLongitude, easeOutCubic } from "./lib/globe-geo.js";
 import {
   FUELS, BAND_ALPHA, dayBand, dotHash, assignTerritory, DotCellIndex, barsForUnit, tintHex,
@@ -822,7 +823,7 @@ export async function mountGlobe(canvas, initial) {
   const selectionEl = initial.selectionEl instanceof Element ? initial.selectionEl : null;
   let selectionFor = null;
   const QUALITY_LABEL = { measured: "Measured", anchored: "Anchored", estimated: "Estimated" };
-  function fmtGW(gw) { return gw >= 1 ? gw.toFixed(1) : gw.toFixed(2); }
+  function fmtGW(gw) { return `${gw >= 1 ? gw.toFixed(1) : gw.toFixed(2)} GW`; }
 
   function placeSelection(label, hour) {
     if (!selectionEl) return;
@@ -860,7 +861,8 @@ export async function mountGlobe(canvas, initial) {
     const gw = data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
     const quality = QUALITY_LABEL[qualityBucket(region, data)];
     const stale = data?.sourceStatus === "degraded" ? " · stale feed" : "";
-    selectionEl.querySelector(".gs-now").textContent = `${fmtGW(gw)} GW now · ${quality}${stale}`;
+    const now = data?.peakGW < 0.1 ? powerFormat(data.peakGW)(gw) : fmtGW(gw);
+    selectionEl.querySelector(".gs-now").textContent = `${now} now · ${quality}${stale}`;
     selectionEl.style.left = `${label.left}px`;
     selectionEl.style.top = `${label.top}px`;
     selectionEl.dataset.side = label.side;
@@ -930,7 +932,7 @@ export async function mountGlobe(canvas, initial) {
     rows.sort((a, b) => b[1] - a[1]);
     const hh = String(Math.floor(hour)).padStart(2, "0");
     const mm = String(Math.floor((hour % 1) * 60)).padStart(2, "0");
-    const top = rows.slice(0, 3).map(([name, gw]) => `${name} ${fmtGW(gw)} GW`).join(", ");
+    const top = rows.slice(0, 3).map(([name, gw]) => `${name} ${fmtGW(gw)}`).join(", ");
     canvas.setAttribute(
       "aria-label",
       `Globe of curtailed renewable energy at ${hh}:${mm} UTC: ${total.toFixed(1)} GW in all.` +

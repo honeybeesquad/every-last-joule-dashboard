@@ -163,7 +163,6 @@ import { aggregateAtHour, ehsFromGW } from "../lib/calc.js";
 import { REGIONS } from "../lib/regions.js";
 import { EMBED_DATA_LOADERS, loadDataFiles } from "../lib/data-loaders.js";
 import { isRenewable } from "../lib/fuel.js";
-import { splitRegion } from "../lib/split-region.js";
 import { finalizeRegionData } from "../lib/region-data-finalize.js";
 import { mountGlobe } from "../globe.js";
 
@@ -201,12 +200,8 @@ const regionData = {
   "spp-solar":   feeds.spp.solar,
   "swpw-wind":   feeds.swpw.wind,
   "swpw-solar":  feeds.swpw.solar,
-  "nyiso-zones-d-e":  splitRegion(feeds.nyiso.wind, "nyiso-zones-d-e", 0.34, "Zones D+E share (34% of the state's wind curtailment in 2025, NYISO)"),
-  "nyiso-rest-wind":  splitRegion(feeds.nyiso.wind, "nyiso-rest-wind", 0.66, "Remainder of NYISO wind"),
-  "nyiso-rest-solar": feeds.nyiso.solar,
-  "iso-ne-maine-vermont": splitRegion(feeds.isoNe.wind, "iso-ne-maine-vermont", 0.93, "ME+VT share (93% of NE wind curtailment per ISO-NE IMM)"),
-  "iso-ne-rest-wind":     splitRegion(feeds.isoNe.wind, "iso-ne-rest-wind", 0.07, "Remainder of ISO-NE wind"),
-  "iso-ne-rest-solar":    feeds.isoNe.solar,
+  ...feeds.nyiso,
+  ...feeds.isoNe,
   ...feeds.aemo,
   ...feeds.aemoPerPlant,
   ...feeds.belgiumLowPrices,

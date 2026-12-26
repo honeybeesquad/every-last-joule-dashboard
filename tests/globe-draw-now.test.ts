@@ -69,15 +69,23 @@ const regionData = Object.fromEntries(regions.map(({ id }) => [id, {
   lastUpdated: "2026-12-01T00:00:00Z", lastSuccessAt: "2026-12-01T00:00:00Z",
 }]));
 
-async function mounted() {
+async function mounted(options = {}) {
   document.body.innerHTML = `<section><canvas></canvas></section>`;
   const canvas = document.querySelector("canvas")!;
   canvas.getBoundingClientRect = () => ({ width: 400, height: 400, left: 0, top: 0, right: 400, bottom: 400 }) as DOMRect;
   return mountGlobe(canvas, {
     look: "c2", regions, regionData, utcHour: 0, mode: "avg30d",
-    topologyUrl: "nowhere.json", landOptional: true, pauseOffscreen: true,
+    topologyUrl: "nowhere.json", landOptional: true, pauseOffscreen: true, ...options,
   });
 }
+
+it("tells a screen reader the hour's total and the three largest regions", async () => {
+  const globe = await mounted({ describe: true });
+  expect(document.querySelector("canvas")!.getAttribute("aria-label")).toBe(
+    "Globe of curtailed renewable energy at 00:00 UTC: 32.0 GW in all. Largest: Region 0 4.0 GW, Region 1 4.0 GW, Region 2 4.0 GW.",
+  );
+  globe.destroy();
+});
 
 describe("drawNow", () => {
   it("draws a globe that is scrolled away, once, and leaves it paused", async () => {

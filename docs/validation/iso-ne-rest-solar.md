@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Kind:** solar
 - **Source:** EIA ISO-NE solar output × 1.2%, the share curtailed in 2025 (ISO-NE market monitor)
 - **Source URL:** [https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** [`iso-ne.json.ts`](../../src/data/iso-ne.json.ts)
 - **Structural gap:** no
 
 ## Calibration
@@ -43,7 +43,7 @@ The rate is the share of New England's solar output curtailed in 2025: 19 GWh in
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`iso-ne.json.ts`](../../src/data/iso-ne.json.ts)
 - Backfill archive: `data/historical/backfill/*_iso-ne-rest-solar_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
