@@ -160,6 +160,13 @@ describe("Cyprus", () => {
     expect(cyprus.sourceNote).toContain("1 day with a cut");
   });
 
+  it("is refused when a day has two different cuts of rooftop systems and no start that tells them apart", () => {
+    const allDay = (mwh: number) => ({ mwh, from: 0, to: 1440 });
+    const morning = { ...plants("2026-11-08", 400, 450, 605), rooftops: allDay(200) };
+    const afternoon = { ...plants("2026-11-08", 900, 720, 930), rooftops: allDay(150) };
+    expect(() => buildCyprusRegion([morning, afternoon], "2026-11-30", NOW)).toThrow(/same start on 2026-11-08: 200 and 150 MWh/);
+  });
+
   it("leaves out what is older than 30 days, and says so when the reports have stopped", () => {
     const days = ["2026-10-01", "2026-10-02", "2026-10-31"].map((day) => plants(day, 100, 600, 720));
     const cyprus = buildCyprusRegion(days, "2026-10-31", NOW);

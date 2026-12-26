@@ -144,9 +144,22 @@ function addCut(mwByStart: Map<number, number>, day: string, { mwh, from, to }: 
   }
 }
 
-/** One cut for each day and start: a day can have two, and a block can be printed twice. */
+/**
+ * One cut for each day and start: a day can have two, and a block can be printed
+ * twice. Two that start together and differ could be a correction or two cuts, which
+ * the report does not say, so they are refused.
+ */
 function distinct(cuts: { day: string; cut: Cut }[]): { day: string; cut: Cut }[] {
-  return [...new Map(cuts.map((c) => [`${c.day} ${c.cut.from}`, c])).values()];
+  const byStart = new Map<string, { day: string; cut: Cut }>();
+  for (const { day, cut } of cuts) {
+    const start = `${day} ${cut.from}`;
+    const printed = byStart.get(start)?.cut;
+    if (printed && (printed.to !== cut.to || printed.mwh !== cut.mwh)) {
+      throw new Error(`EAC Cyprus: two different cuts with the same start on ${day}: ${printed.mwh} and ${cut.mwh} MWh`);
+    }
+    byStart.set(start, { day, cut });
+  }
+  return [...byStart.values()];
 }
 
 const gwh = (cuts: { cut: Cut }[]) => (cuts.reduce((sum, { cut }) => sum + cut.mwh, 0) / 1000).toFixed(1);
