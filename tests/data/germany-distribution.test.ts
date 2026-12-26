@@ -5,6 +5,7 @@ import {
   lossRates,
   QUARTERS,
 } from "../../src/data/germany-distribution.json.js";
+import { SMARD_SERIES } from "../../src/lib/smard.js";
 
 const HOUR = 3_600_000;
 const NOW = new Date("2026-12-25T01:30:00Z");
@@ -82,25 +83,40 @@ describe("Germany's distribution grids", () => {
 });
 
 describe("the loader", () => {
+  const asked: string[] = [];
+  /** SMARD's weekly files, with 1 GW in each hour, and no solar from `solarEnd` on. */
+  function stubSmard(solarEnd = Infinity) {
+    const week = Date.parse("2026-10-25T23:00:00Z");
+    const weeks = Array.from({ length: 10 }, (_, i) => week + i * 168 * HOUR);
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      const start = Number(/_hour_(\d+)\.json$/.exec(url)?.[1]);
+      const isSolar = url.includes(`/${SMARD_SERIES.solar}/`);
+      const hours = Array.from({ length: 168 }, (_, i) => start + i * HOUR);
+      const body = url.endsWith("index_hour.json")
+        ? { timestamps: weeks }
+        : { series: hours.map((t) => [t, isSolar && t >= solarEnd ? null : 1_000]) };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+  }
   afterEach(() => {
+    asked.length = 0;
     vi.unstubAllGlobals();
   });
 
   it("reads Germany as a whole for the 30 days up to yesterday", async () => {
-    const week = Date.parse("2026-11-22T23:00:00Z");
-    const weeks = Array.from({ length: 6 }, (_, i) => week + i * 168 * HOUR);
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", async (url: string) => {
-      asked.push(url);
-      const start = Number(/_hour_(\d+)\.json$/.exec(url)?.[1]);
-      const body = url.endsWith("index_hour.json")
-        ? { timestamps: weeks }
-        : { series: Array.from({ length: 168 }, (_, i) => [start + i * HOUR, 1_000]) };
-      return new Response(JSON.stringify(body), { status: 200 });
-    });
+    stubSmard();
     const { "germany-distribution-wind": wind } = await loadGermanyDistribution(NOW);
     expect(asked.every((url) => url.includes("/DE/"))).toBe(true);
     expect(wind.lastUpdated).toBe("2026-12-24T23:00:00.000Z");
     expect(wind.totalTWh).toBeCloseTo((720 * 1_000 * lossRates(QUARTERS[3]).wind) / 1e6, 9);
+  });
+
+  it("still has 30 days of solar when SMARD is a day late with it", async () => {
+    stubSmard(Date.parse("2026-12-24T00:00:00Z"));
+    const { "germany-distribution-solar": solar } = await loadGermanyDistribution(NOW);
+    expect(solar.lastUpdated).toBe("2026-12-23T23:00:00.000Z");
+    expect(solar.generationTotalTWh).toBeCloseTo(0.72, 9);
+    expect(solar.totalTWh).toBeCloseTo((solar.profile.reduce((sum, gw) => sum + gw, 0) * 30) / 1000, 9);
   });
 });

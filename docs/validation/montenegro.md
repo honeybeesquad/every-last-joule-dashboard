@@ -1,6 +1,6 @@
 # Validation — Montenegro Hydro (`montenegro`)
 
-Last updated: 2026-12-25 · Sprint: Labels that say what is behind a figure · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Labels that say what is behind a figure · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-12-25 · Sprint: Labels that say what is behind a figure · P
 - **Country:** MNE
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** Our World in Data (Ember, Energy Institute): the country's yearly output. Waste unpublished.
-- **Source URL:** [https://ourworldindata.org/grapher/electricity-prod-source-stacked](https://ourworldindata.org/grapher/electricity-prod-source-stacked)
+- **Source:** Ember, yearly electricity data: the country's yearly output. Waste unpublished.
+- **Source URL:** [https://ember-energy.org/data/yearly-electricity-data/](https://ember-energy.org/data/yearly-electricity-data/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
@@ -34,7 +34,7 @@ Last updated: 2026-12-25 · Sprint: Labels that say what is behind a figure · P
 
 ## Discrepancy analysis
 
-Until 2026-12-25 this row was labelled live, on ENTSO-E's feed, and showed a loss of zero. The loader asked ENTSO-E for nothing: hydro spill had been left out of its method. It is now a marker for the country's hydro fleet, which made 1.8 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data).
+Until 2026-12-25 this row was labelled live, on ENTSO-E's feed, and showed a loss of zero. The loader asked ENTSO-E for nothing: hydro spill had been left out of its method. It is now a marker for the country's hydro fleet, which made 1.44 TWh in 2025 ([table](../../data/national-generation.json), from Ember).
 
 ## Known limitations
 

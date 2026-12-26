@@ -8,7 +8,7 @@ Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** NIC
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** CNDC hourly solar generation by type (cndc.org.ni consultarGeneracionPorTipo), captured nightly because CNDC serves the current day only. Waste unpublished: CNDC publishes no curtailment series. The former 0.1 TWh/yr anchor (IRENA Nicaragua VRE statistics 2024) was 3.3× Nicaragua's 2024 solar generation of 0.03 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.
+- **Source:** CNDC hourly solar generation by type (cndc.org.ni consultarGeneracionPorTipo), captured nightly because CNDC serves the current day only. Waste unpublished: CNDC publishes no curtailment series. The former 0.1 TWh/yr anchor (IRENA Nicaragua VRE statistics 2024) was more than the 0.03 TWh of solar output that the site's table of that time (Our World in Data) had for Nicaragua in 2024, so it was dropped on 2026-09-29.
 - **Source URL:** [https://www.cndc.org.ni/graficos/consultarGeneracionPorTipo](https://www.cndc.org.ni/graficos/consultarGeneracionPorTipo)
 - **Loader:** [`nicaragua.json.ts`](../../src/data/nicaragua.json.ts) (capture: `scripts/capture/nicaragua-cndc.ts`, `.github/workflows/nicaragua-capture.yml`)
 - **Structural gap:** no

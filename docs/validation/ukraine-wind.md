@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** UKR
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.5 TWh/yr anchor (Ember Ukraine 2024) was 35% of Ukraine's 2022 wind generation of 1.42 TWh (Our World in Data, from Ember and the Energy Institute) and cited no curtailment figure, so it was dropped on 2026-12-24.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.5 TWh/yr anchor (Ember Ukraine 2024) cited no curtailment figure, so it was dropped on 2026-12-24.
 - **Source URL:** [https://ember-energy.org/global-insights/ukraine-electricity-tracker/](https://ember-energy.org/global-insights/ukraine-electricity-tracker/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

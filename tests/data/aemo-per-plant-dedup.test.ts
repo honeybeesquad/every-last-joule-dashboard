@@ -7,7 +7,8 @@
  * double-count DUIDs that also appear as first-class per-plant regions.
  */
 
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect } from "vitest";
+import { parseAemoDispatchCsv } from "../../src/data/aemo.json.js";
 
 // Synthetic UNIT_SOLUTION CSV:
 // - BANGOWF1: a named per-plant DUID (NSW, wind) — must NOT appear in aemo-nsw aggregate
@@ -28,54 +29,37 @@ D,DISPATCH,UNIT_SOLUTION,6,"2026/06/24 04:10:00",1,BANGOWF1,60,130,0,130
 // BLAYNEY  curtailment:                          90 - 10 =  80 MW  → INCLUDED  in aemo-nsw
 // BANGOWF1 (SEMIDISPATCHCAP=0 row):              skipped by semidispatch guard
 
-let parseAemoDispatchCsv: (csv: string) => {
-  points: Record<string, Array<{ utcTimestamp: string; mw: number }>>;
-  windPoints: Record<string, Array<{ utcTimestamp: string; mw: number }>>;
-  solarPoints: Record<string, Array<{ utcTimestamp: string; mw: number }>>;
-  windMwhTotal: Record<string, number>;
-  solarMwhTotal: Record<string, number>;
-};
+/** MW cut in New South Wales, by fuel. */
+const nswCut = (fuel: "wind" | "solar") =>
+  parseAemoDispatchCsv(SYNTHETIC_CSV)[`aemo-nsw-${fuel}`].cut.reduce((sum, p) => sum + p.mw, 0);
 
 describe("AEMO aggregate-minus-named dedup (double-count fix)", () => {
-  beforeAll(async () => {
-    const module = await import("../../src/data/aemo.json.js");
-    parseAemoDispatchCsv = module.parseAemoDispatchCsv;
-  });
-
   it("excludes named per-plant DUID (BANGOWF1) from the NSW state aggregate", () => {
-    const { points, windPoints } = parseAemoDispatchCsv(SYNTHETIC_CSV);
     // BANGOWF1 is in PER_PLANT_DUIDS — must not contribute to aemo-nsw
-    const nswTotal = points["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
-    const nswWind  = windPoints["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
     // Only BLAYNEY (80 MW) should appear, not BANGOWF1 (100 MW) or SAPHWF1 (90 MW)
-    expect(nswTotal).toBeCloseTo(80, 5);
-    expect(nswWind).toBeCloseTo(80, 5);
+    expect(nswCut("wind")).toBeCloseTo(80, 5);
+    expect(nswCut("solar")).toBe(0);
   });
 
   it("excludes named per-plant DUID (SAPHWF1) from the NSW state aggregate", () => {
-    const { windPoints } = parseAemoDispatchCsv(SYNTHETIC_CSV);
     // SAPHWF1 is in PER_PLANT_DUIDS — 90 MW must not appear in aemo-nsw
-    const nswWind = windPoints["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
-    expect(nswWind).toBeCloseTo(80, 5); // Only BLAYNEY
-    expect(nswWind).not.toBeCloseTo(170, 5); // Not BLAYNEY + SAPHWF1
-    expect(nswWind).not.toBeCloseTo(270, 5); // Not all three
+    expect(nswCut("wind")).toBeCloseTo(80, 5); // Only BLAYNEY
+    expect(nswCut("wind")).not.toBeCloseTo(170, 5); // Not BLAYNEY + SAPHWF1
+    expect(nswCut("wind")).not.toBeCloseTo(270, 5); // Not all three
   });
 
   it("includes non-named DUID (BLAYNEY) in the NSW state aggregate", () => {
-    const { points, windPoints } = parseAemoDispatchCsv(SYNTHETIC_CSV);
-    expect(points["aemo-nsw"].length).toBeGreaterThan(0);
-    const nswTotal = points["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
-    expect(nswTotal).toBeCloseTo(80, 5);
-    const nswWind = windPoints["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
-    expect(nswWind).toBeCloseTo(80, 5);
+    const { cut, output } = parseAemoDispatchCsv(SYNTHETIC_CSV)["aemo-nsw-wind"];
+    expect(cut.length).toBeGreaterThan(0);
+    expect(nswCut("wind")).toBeCloseTo(80, 5);
+    // The output leaves the named plants out too, or the row's share lost would be too small.
+    expect(output.reduce((sum, p) => sum + p.mw, 0)).toBeCloseTo(10, 5);
   });
 
   it("SEMIDISPATCHCAP=0 row for named DUID is also skipped (independent guard)", () => {
-    const { points } = parseAemoDispatchCsv(SYNTHETIC_CSV);
     // The second BANGOWF1 row has SEMIDISPATCHCAP=0 — it would be skipped by the
     // semidispatch guard even without the PER_PLANT_DUIDS filter. The aggregate
     // should still only contain BLAYNEY's 80 MW.
-    const nswTotal = points["aemo-nsw"].reduce((sum, p) => sum + p.mw, 0);
-    expect(nswTotal).toBeCloseTo(80, 5);
+    expect(nswCut("wind")).toBeCloseTo(80, 5);
   });
 });

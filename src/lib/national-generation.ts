@@ -12,9 +12,9 @@ const { countries } = JSON.parse(
 ) as { countries: Record<string, Partial<Record<Column, AnnualGeneration | null>>> };
 
 /**
- * A country's output of one fuel in the latest year on record, up to 2024 (Our
- * World in Data, from Ember and the Energy Institute). Undefined when there is
- * none: a recorded zero often means "not reported", so it does not count either.
+ * A country's output of one fuel in the latest year on record, up to 2025
+ * (Ember, yearly electricity data). Undefined when there is none: a recorded
+ * zero often means "not reported", so it does not count either.
  */
 export function nationalOutput(country: string, kind: RegionKind): AnnualGeneration | undefined {
   const output = kind === "mixed" ? undefined : countries[country]?.[COLUMN[kind]];
@@ -22,16 +22,21 @@ export function nationalOutput(country: string, kind: RegionKind): AnnualGenerat
 }
 
 /**
- * The yearly output that a grid marker shows. A marker for a part of a country's
- * fleet shows none. One for several fuels shows their sum, if all of them are on
- * record for the same year.
+ * The yearly output that a grid marker shows, or one of the rows with a loss in
+ * yearly-output.ts. A marker for a part of a country's fleet shows none. A row
+ * for several fuels shows their sum, if all of them are on record for the same
+ * year.
  */
-export function markerOutput(marker: TsoGridMarker, region: Region): AnnualGeneration | undefined {
+export function markerOutput(
+  marker: Pick<TsoGridMarker, "fuels" | "partOfCountry" | "annualGeneration">,
+  region: Region,
+): AnnualGeneration | undefined {
   if (marker.partOfCountry) return undefined;
-  if (marker.annualGeneration) return marker.annualGeneration;
+  const fuels = marker.fuels && { fuels: marker.fuels };
+  if (marker.annualGeneration) return { ...marker.annualGeneration, ...fuels };
   const outputs = (marker.fuels ?? [region.kind]).map((fuel) => nationalOutput(region.country, fuel));
   const year = outputs[0]?.year;
   if (year === undefined || outputs.some((output) => output?.year !== year)) return undefined;
   const twh = outputs.reduce((sum, output) => sum + (output?.twh ?? 0), 0);
-  return { twh: Number(twh.toFixed(2)), year };
+  return { twh: Number(twh.toFixed(3)), year, ...fuels };
 }

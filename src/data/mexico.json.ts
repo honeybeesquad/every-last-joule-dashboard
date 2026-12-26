@@ -1,7 +1,7 @@
 import { pathToFileURL, fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { readFileSync } from "fs";
-import { relayFreshness, RELAY_STALENESS_THRESHOLD_DAYS } from "../lib/freshness.js";
+import { relayFreshness } from "../lib/freshness.js";
 import { withFallback } from "../lib/resilient.js";
 import { timeOfDayAverageGW, totalTWh30d, trailingDays } from "../lib/profile.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
@@ -12,6 +12,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_PATH = join(__dirname, "../../data/historical/mexico-generacion.csv");
 /** The file's hours: CENACE's settlement day runs in central time. */
 const CENACE_ZONE = "America/Mexico_City";
+/**
+ * CENACE publishes a whole month at a time: November 2026 came on 17 December.
+ * So the file's newest day is up to seven weeks old when nothing is wrong.
+ */
+export const STALE_AFTER_DAYS = 55;
 
 interface CsvRow {
   date: string;
@@ -106,7 +111,7 @@ function buildUnpublishedGeneration(
     lastUpdated: last,
     lastSuccessAt: last,
     sourceNote: note,
-    sourceStatus: relayFreshness(last, new Date(), RELAY_STALENESS_THRESHOLD_DAYS),
+    sourceStatus: relayFreshness(last, new Date(), STALE_AFTER_DAYS),
     sourceProvenance: "official-lead",
     wasteStatus: "unpublished",
     generationProfile: timeOfDayAverageGW(points),

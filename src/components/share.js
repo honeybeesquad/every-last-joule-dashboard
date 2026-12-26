@@ -40,7 +40,7 @@ export function hhmm(hour) {
  * @param {{ pct?: string, gw?: string, hour?: number, mode?: string, rankedByShare?: number,
  *   rows?: Array<{ name: string, value: string, estimated?: boolean, stale?: boolean }> }} figures
  *   `rows` are the list's own, in its order, with their units. When the list
- *   ranks by share of generation, a 30-day figure that no hour changes,
+ *   ranks by the share lost, a 30-day figure that no hour changes,
  *   `rankedByShare` is how many regions it ranks: far fewer than publish both
  *   figures, so the sentence says out of how many.
  */
@@ -55,7 +55,7 @@ export function shareText(kind, { pct = "", gw = "", hour = 0, mode = "avg30d", 
     case "largest": {
       if (!rows.length) return `Renewable curtailment by region at ${at}.`;
       const lead = rankedByShare
-        ? `Largest curtailment as a share of generation over the last 30 days, ${
+        ? `Largest share of possible generation lost over the last 30 days, ${
           rankedByShare === 1 ? "in the one region" : `among the ${rankedByShare} regions`} Every Last Joule can measure it for`
         : `Largest curtailment at ${at}, ${words.by}`;
       const top = rows.slice(0, 3).map((r) => {

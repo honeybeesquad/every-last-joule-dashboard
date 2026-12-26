@@ -30,6 +30,7 @@ import { REGIONS } from "../src/lib/regions";
 // listed here; unmapped codes trigger a skip-with-log (see edge cases below).
 // ---------------------------------------------------------------------------
 const ISO3_TO_NUMERIC: Record<string, string> = {
+  ABW: "533", // Aruba — NOT in 110m topojson
   AFG: "004",
   AGO: "024",
   ALB: "008",
@@ -45,6 +46,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   BDI: "108",
   BEL: "056",
   BEN: "204",
+  BES: "535", // Caribbean Netherlands — NOT in 110m topojson
   BFA: "854",
   BGD: "050",
   BGR: "100",
@@ -68,11 +70,14 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   CMR: "120",
   COD: "180",
   COG: "178",
+  COK: "184", // Cook Islands — NOT in 110m topojson
   COL: "170",
   COM: "174", // Comoros — NOT in 110m topojson
   CPV: "132", // Cabo Verde — NOT in 110m topojson
   CRI: "188",
   CUB: "192",
+  CUW: "531", // Curaçao — NOT in 110m topojson
+  CYM: "136", // Cayman Islands — NOT in 110m topojson
   CYP: "196",
   CZE: "203",
   DEU: "276",
@@ -89,7 +94,9 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   ETH: "231",
   FIN: "246",
   FJI: "242",
+  FLK: "238",
   FRA: "250",
+  FRO: "234", // Faroe Islands — NOT in 110m topojson
   FSM: "583", // Micronesia — NOT in 110m topojson
   GAB: "266",
   GBR: "826",
@@ -159,10 +166,12 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   MNP: "580", // Northern Mariana Islands — NOT in 110m topojson
   MOZ: "508",
   MRT: "478",
+  MSR: "500", // Montserrat — NOT in 110m topojson
   MTQ: "474", // Martinique — NOT in 110m topojson
   MUS: "480", // Mauritius — NOT in 110m topojson
   MWI: "454",
   MYS: "458",
+  MYT: "175", // Mayotte — NOT in 110m topojson
   NAM: "516",
   NCL: "540", // New Caledonia — NOT in 110m topojson
   NER: "562",
@@ -211,6 +220,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   SWZ: "748",
   SYC: "690", // Seychelles — NOT in 110m topojson
   SYR: "760",
+  TCA: "796", // Turks and Caicos — NOT in 110m topojson
   TCD: "148",
   TGO: "768",
   THA: "764",
@@ -231,6 +241,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   UZB: "860",
   VCT: "670", // St Vincent — NOT in 110m topojson
   VEN: "862",
+  VGB: "092", // British Virgin Islands — NOT in 110m topojson
   VIR: "850", // US Virgin Islands — NOT in 110m topojson
   VNM: "704",
   VUT: "548",

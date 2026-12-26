@@ -1,6 +1,6 @@
 # Validation — Turkmenistan (`turkmenistan`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.1 TWh a year, 8.2 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The yearly output table has a solar output of 0.00 TWh for 2024 ([table](../../data/national-generation.json), from Our World in Data), which is below 0.005 TWh or not reported.
+The country made 14 GWh of solar power in 2024 ([table](../../data/national-generation.json), from Ember).
 
 ## Known limitations
 

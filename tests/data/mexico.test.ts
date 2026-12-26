@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildMexicoData, buildMexicoPoints } from "../../src/data/mexico.json";
+import { buildMexicoData, buildMexicoPoints, STALE_AFTER_DAYS } from "../../src/data/mexico.json";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { relayFreshness, RELAY_STALENESS_THRESHOLD_DAYS } from "../../src/lib/freshness";
+import { relayFreshness } from "../../src/lib/freshness";
 
 const CSV_PATH = join(process.cwd(), "data/historical/mexico-generacion.csv");
 
@@ -31,10 +31,17 @@ describe("mexico loader", () => {
       expect(r.confidenceTier).toBe("T3-modelled");
       const last = csvLastTimestamp();
       expect(r.lastUpdated).toBe(last);
-      expect(r.sourceStatus).toBe(relayFreshness(last, new Date(), RELAY_STALENESS_THRESHOLD_DAYS));
+      expect(r.sourceStatus).toBe(relayFreshness(last, new Date(), STALE_AFTER_DAYS));
       expect(r.sourceProvenance).toBe("official-lead");
     }
     expect(data.solar.generationTotalTWh).toBeGreaterThan(0);
+  });
+
+  it("calls the file late only when a month is missing", () => {
+    // November 2026 came on 17 December.
+    const october = "2026-11-01T05:00:00.000Z";
+    expect(relayFreshness(october, new Date("2026-12-17T12:00:00Z"), STALE_AFTER_DAYS)).toBe("live");
+    expect(relayFreshness(october, new Date("2026-12-31T12:00:00Z"), STALE_AFTER_DAYS)).toBe("degraded");
   });
 
   it("puts the output in UTC, so that solar peaks around noon in Mexico", async () => {

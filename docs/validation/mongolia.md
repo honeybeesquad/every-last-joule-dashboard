@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** MNG
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** No curtailment series collected; grid present, waste unpublished. The former loader fetched NPTG's site, then always served a typical wind shape at about 0.15 TWh/yr. That figure had no source and was 29% of Mongolia's 2024 wind generation of 0.51 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-12-24.
+- **Source:** No curtailment series collected; grid present, waste unpublished. The former loader fetched NPTG's site, then always served a typical wind shape at about 0.15 TWh/yr. That figure had no source, so it was dropped on 2026-12-24.
 - **Source URL:** [https://nptg.mn/](https://nptg.mn/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

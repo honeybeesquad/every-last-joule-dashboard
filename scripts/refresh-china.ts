@@ -354,6 +354,8 @@ interface AnchorRow {
   annualTWh: number; // curtailed energy: the sum of monthlyTWh
   /** The same energy by calendar month, January first. */
   monthlyTWh: number[];
+  /** The generation that monthlyTWh was worked out from, by calendar month. */
+  monthlyGenerationTWh: number[];
   /** The calendar months (1 to 12) at the placeholder floor: all of them when rateFloored. */
   floorMonths: number[];
   latestMonth: string;
@@ -435,6 +437,7 @@ export function buildAnchors(
       curtailmentRate: rate,
       annualTWh: Math.round(sum(monthlyTWh) * 1000) / 1000,
       monthlyTWh: monthlyTWh.map((v) => Math.round(v * 1e6) / 1e6),
+      monthlyGenerationTWh: generation.map((v) => Math.round(v * 1e6) / 1e6),
       floorMonths,
       latestMonth,
       rateWindow: window,

@@ -49,6 +49,12 @@ describe("region page sources", () => {
     const missing = REGIONS.filter((r) => !existsSync(join(DOCS, `${r.id}.md`)));
     expect(missing.map((r) => r.id)).toEqual([]);
   });
+
+  it("has a line for every canonical region in the index of those docs", () => {
+    const index = readFileSync(join(DOCS, "README.md"), "utf8");
+    const missing = REGIONS.filter((r) => !new RegExp(String.raw`\| ${r.tier} \| ${r.kind} \| \d+ \| \[${r.id}\]`).test(index));
+    expect(missing.map((r) => r.id)).toEqual([]);
+  });
 });
 
 describe("rewriteDocLinks", () => {
@@ -185,10 +191,19 @@ describe("pages of regions without a waste figure", () => {
 
   it("give the country's yearly output for a whole fleet, and none for a part of one", () => {
     const fleet = renderRegionPage("us-hydro");
-    expect(fleet).toMatch(/National hydro output in 2024[\s\S]*?237\.04 TWh/);
-    expect(renderRegionPage("us-geo")).toContain("National geothermal output in 2024");
-    expect(renderRegionPage("morocco")).toMatch(/National wind, solar and hydro output in 2024[\s\S]*?10\.31 TWh/);
+    expect(fleet).toMatch(/National hydro output in 2025[\s\S]*?241\.70 TWh/);
+    expect(renderRegionPage("us-geo")).toContain("National geothermal output in 2025");
+    expect(renderRegionPage("morocco")).toMatch(/National wind, solar and hydro output in 2025[\s\S]*?12\.38 TWh/);
+    expect(renderRegionPage("montserrat")).toMatch(/National solar output in 2024[\s\S]*?2\.0 GWh/);
     expect(renderRegionPage("kauai")).not.toContain("output in 20");
+  });
+
+  it("give the yearly output beside a loss, and call it national only where it is", () => {
+    expect(renderRegionPage("iceland")).toMatch(/National hydro output in 20\d\d[\s\S]*?\d TWh/);
+    expect(renderRegionPage("gb-scotland-wind")).toMatch(/<dt>Wind output in 2025<\/dt>[\s\S]*?25\.16 TWh/);
+    expect(renderRegionPage("hawaii-oahu")).toContain("<dt>Wind and solar output in 2025</dt>");
+    // Its output of the last 30 days is on the site, which this page cannot read.
+    expect(renderRegionPage("caiso-wind")).not.toContain("output in 20");
   });
 });
 

@@ -45,12 +45,12 @@ describe("PSE's cuts (poze-redoze) beside its output (his-wlk-cal)", () => {
     expect(isPublishedZero(wind)).toBe(true);
   });
 
-  it("gives the cuts as a share of what PSE counted", () => {
+  it("gives the share lost from the output that PSE counted", () => {
     // 720 hours at 3 GW of wind are 2.16 TWh; 20 MWh of them were lost besides.
     const wind = buildPoland(report({ 48: { wi_red_balance: -80 } }), output(), LAST_DAY, NOW)["poland-wind"];
     expect(wind.generationTotalTWh).toBeCloseTo(2.16, 9);
     expect(wind.generationProfile?.[11]).toBeCloseTo(3, 9);
-    expect(curtailmentShare(wind)).toBeCloseTo(20 / 2_160_000, 12);
+    expect(curtailmentShare(wind)).toBeCloseTo(20 / 2_160_020, 12);
   });
 
   it("leaves out rows from before and after the window", () => {

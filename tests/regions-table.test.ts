@@ -44,7 +44,7 @@ describe("regionsTable", () => {
       region_id: "a-wind", name: "A Wind", country: "ESP", latitude: "40", longitude: "0", kind: "wind",
       data_quality: "measured", confidence_tier: "T1a-live-tso", uncertainty_pct: "15",
       waste_gwh_30d: "82.8", peak_gw: "0.23", waste_twh_year: "", output_gwh_30d: "1440",
-      output_basis: "measured-independent", waste_share_pct: "5.75", source_status: "live", last_updated: FETCHED,
+      output_basis: "measured-independent", waste_share_pct: "5.43735", source_status: "live", last_updated: FETCHED,
       source_note: 'Counted by the operator, "as is"', region_page: "https://everylastjoule.com/region/a-wind",
       built_at: "2026-12-26T06:00:00.000Z", profile_h00: "0", profile_h23: "0.23",
     });
@@ -61,8 +61,10 @@ describe("regionsTable", () => {
     // The zero of a grid whose output is not collected is no finding either.
     const marker = record("b-hydro", { ...zeros, generationTotalTWh: 0, annualGeneration: { twh: 155.4, year: 2025 } });
     expect(table([unpublished], [marker]).rows[0]).toMatchObject({
-      output_gwh_30d: "", output_basis: "", national_output_twh: "155.4", national_output_year: "2025",
+      output_gwh_30d: "", output_basis: "", output_twh_year: "155.4", output_year: "2025", output_year_area: "country",
     });
+    const scotland = record("a-wind", { annualGeneration: { twh: 25.16, year: 2025, partOfCountry: true } });
+    expect(table([region("a-wind")], [scotland]).rows[0]).toMatchObject({ output_twh_year: "25.16", output_year_area: "region" });
   });
 
   it("gives no date to a row without data, nor the stand-in for a date that is not known", () => {
@@ -88,12 +90,13 @@ describe("regionsTable", () => {
     });
   });
 
-  it("shows what the site shows: no solar loss at night, and the records stay as they are", () => {
-    const profile = Array.from({ length: 24 }, (_, hour) => (hour === 0 ? 0.9 : 0.1));
-    const solar = record("e-solar", { profile, peakGW: 0.9 });
-    const { rows } = table([region("e-solar", { kind: "solar" })], [solar]);
-    expect(rows[0]).toMatchObject({ peak_gw: "0.1", profile_h00: "0", profile_h12: "0.1" });
-    expect(solar.peakGW).toBe(0.9);
+  it("shows what the site shows: an estimate has no solar loss at night, and the records stay as they are", () => {
+    // 2.6 GWh a day, of which the 13 daylight hours have half.
+    const profile = Array.from({ length: 24 }, (_, hour) => (hour === 0 ? 0.3 : 0.1));
+    const solar = record("e-solar", { profile, peakGW: 0.3, confidenceTier: "T3-modelled" });
+    const { rows } = table([region("e-solar", { kind: "solar", tier: "estimated" })], [solar]);
+    expect(rows[0]).toMatchObject({ peak_gw: "0.2", profile_h00: "0", profile_h12: "0.2" });
+    expect(solar.peakGW).toBe(0.3);
   });
 
   it("keeps the row of a region without data, and names it", () => {
