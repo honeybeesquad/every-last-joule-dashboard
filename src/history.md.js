@@ -230,8 +230,10 @@ function busiestHour({ years, averageDayGw, day }) {
   const ends = [...new Set([0, years.length - 1])].map((i) => `${gwLabel(averageDayGw[i][peak])} GW in ${years[i]}`);
   return `Busiest hour, ${hourSpan(peak)}: ${ends.join(", ")}`;
 }
-/** The month with the most in the latest year. */
-const peakMonth = ({ latestYearByMonthGw }) => MONTH_NAMES[highestAt(latestYearByMonthGw.map(sumOf))];
+const daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+/** The month of the latest year in which the most energy was turned away. */
+const peakMonth = ({ latestYearByMonthGw }) =>
+  MONTH_NAMES[highestAt(latestYearByMonthGw.map((day, i) => sumOf(day) * daysInMonth(latestHours, i + 1)))];
 
 const hourPanels = hourly
   .map((grid) => {
@@ -246,7 +248,7 @@ const hourPanels = hourly
         months: latestYearByMonthGw,
         label:
           `${name}: power turned away by hour of the day. ${busiestHour(grid)}. Quietest hour, ${hourSpan(lowestAt(day))}: ` +
-          `${gwLabel(Math.min(...day))} GW in ${latestHours}. The month with the most in ${latestHours}: ${peakMonth(grid)}.`,
+          `${gwLabel(Math.min(...day))} GW in ${latestHours}. The month with the largest loss in ${latestHours}: ${peakMonth(grid)}.`,
       }) +
       `</li>`
     );

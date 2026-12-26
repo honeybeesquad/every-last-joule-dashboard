@@ -303,6 +303,12 @@ describe("the counted hours on the history page", () => {
     expect(section).toContain("they spilled 1.3 times as much as from 18:00 to 19:00 in 2020, and 5.0 times as much in 2025");
   });
 
+  it("name the month with the most energy, not the one with the highest average", () => {
+    // On average eastern Australia turned away a little more power in November, but December has a day more.
+    expect(section).toMatch(/aria-label="Eastern Australia: [^"]* The month with the largest loss in 2025: December\."/);
+    expect(page).toContain("the counts of Figure 3 have Spain's most in July and Great Britain's in October.");
+  });
+
   it("do not pass for the hourly series that is modelled", () => {
     expect(page).toContain("The first is an hourly series too, for 29 regions since January 2020, but not a count.");
   });

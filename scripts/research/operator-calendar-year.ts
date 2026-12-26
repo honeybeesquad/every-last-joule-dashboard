@@ -23,8 +23,8 @@
  *
  * Usage: npx tsx scripts/research/operator-calendar-year.ts 2025
  * Env:   OPERATOR_FILES_DIR keeps the downloads, some 150 MB for a year
- *        (default: a folder in the system's temporary directory). A file that is
- *        there is not fetched again.
+ *        (default: a folder in the system's temporary directory). A month that is
+ *        there is not fetched again: take a new folder to see a revision.
  *        OPERATOR_OUT_DIR overrides the output directory (default docs/research).
  *        OPERATOR_STAMP overrides the date in the file name.
  */
@@ -35,7 +35,7 @@ import { pathToFileURL } from "node:url";
 import { boaYears, netCuts, parseBoaCsv, placeOf, WIND_BOA_PACKAGE_URL, type NesoResource } from "../../src/data/gb-wind.json.js";
 import { cutMw, fetchRedispatch, quarterStart, type RedispatchRow } from "../../src/data/poland-curtailment.json.js";
 import { fetchArchive, parseSpanishDay, sheetText } from "../../src/data/spain-grid-cuts.json.js";
-import { fetchBytes } from "../../src/lib/fetch.js";
+import { fetchBytes, fetchJSON } from "../../src/lib/fetch.js";
 import { unzipFiles } from "../../src/lib/unzip.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../../src/lib/zoned-days.js";
 import { isXls, readXls, type XlsCell } from "../lib/xls.js";
@@ -95,16 +95,15 @@ const UK = "Europe/London";
 const HALF_HOUR_MS = 30 * 60_000;
 
 export async function greatBritain(year: number): Promise<OperatorYear> {
-  const listing = JSON.parse((await kept("gb-files.json", () => fetchBytes(WIND_BOA_PACKAGE_URL))).toString("utf8")) as {
-    result: { resources: NesoResource[] };
-  };
+  const listing = await fetchJSON<{ result: { resources: NesoResource[] } }>(WIND_BOA_PACKAGE_URL);
   const mwh: OperatorYear["mwh"] = new Map();
   const hours: OperatorYear["hours"] = new Map();
   const days = new Set<string>();
   const midnights = new Map<string, number>();
   for (const file of boaYears(listing.result.resources)) {
     if (file.lastDay < `${year}-01-01` || file.firstDay > `${year}-12-31`) continue;
-    const csv = await kept(`gb-${file.firstDay}.csv`, () => fetchBytes(file.url, { timeoutMs: DOWNLOAD_TIMEOUT_MS }));
+    // NESO adds to the file of the running year every few hours, so a download is kept for its version only.
+    const csv = await kept(`gb-${file.firstDay}-${file.modifiedMs}.csv`, () => fetchBytes(file.url, { timeoutMs: DOWNLOAD_TIMEOUT_MS }));
     for (const { day, period, unit, mw } of netCuts(parseBoaCsv(csv.toString("utf8")))) {
       if (!day.startsWith(`${year}-`)) continue;
       const place = placeOf(unit);

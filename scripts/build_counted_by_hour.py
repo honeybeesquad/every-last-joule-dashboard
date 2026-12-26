@@ -13,7 +13,8 @@ more of those years into the dataset, in place of what it had for them:
 
     python3 scripts/build_counted_by_hour.py --check    # verify, write nothing
 
-It stops if a year does not add up to the figure for the same grid and year in
+It stops if a grid lacks a part of a year, other than the one in which its files
+begin, or if a year does not add up to the figure for the same grid and year in
 `counted-by-year.csv`. Run `counted-by-year.ts` for the new year first. A few
 days for which an operator's file lacks a part are in the yearly figure and not
 in the hours, so the hours may come to a little less.
@@ -51,6 +52,8 @@ TIME_ZONES = {
     "brazil-solar": "America/Sao_Paulo",
     "brazil-hydro": "America/Sao_Paulo",
 }
+# Brazil's solar has one whole year, so it is not in counted-by-year.csv.
+NOT_BY_YEAR = {"brazil-solar"}
 COLUMNS = ["system", "region_id", "kind", "hour_utc", "curtailed_mwh"]
 # A year counts as whole if at most a week of it is missing.
 WHOLE_YEAR = 0.98
@@ -86,6 +89,18 @@ def check(hours: pd.DataFrame) -> None:
         fail("an hour is there twice")
     if hours.curtailed_mwh.isna().any() or (hours.curtailed_mwh < 0).any():
         fail("an hour without a figure, or below zero")
+    latest = hours.year.max()
+    for system in TIME_ZONES:
+        own = hours[hours.system == system]
+        if own.empty:
+            fail(f"no hours of {system}")
+        for year in range(own.year.min() + 1, latest + 1):
+            if not is_whole(own[own.year == year], year):
+                fail(f"{system} lacks a part of {year}")
+
+
+def is_whole(rows: pd.DataFrame, year: int) -> bool:
+    return rows.hour_utc.nunique() >= WHOLE_YEAR * 24 * (366 if isleap(year) else 365)
 
 
 def summarise(hours: pd.DataFrame) -> dict:
@@ -95,7 +110,7 @@ def summarise(hours: pd.DataFrame) -> dict:
         own = hours[hours.system == system]
         years, gwh, average_day = [], [], []
         for year, of_year in own.groupby("year"):
-            if of_year.hour_utc.nunique() < WHOLE_YEAR * 24 * (366 if isleap(year) else 365):
+            if not is_whole(of_year, year):
                 continue
             years.append(int(year))
             gwh.append(round(float(of_year.curtailed_mwh.sum()) / 1000, 1))
@@ -128,9 +143,13 @@ def by_hour(rows: pd.DataFrame) -> list[float]:
 def check_years(summary: dict) -> None:
     counted = pd.read_csv(BY_YEAR).set_index(["system", "year"]).curtailed_gwh
     for system in summary["systems"]:
+        if system["id"] in NOT_BY_YEAR:
+            continue
         for year, gwh in zip(system["years"], system["gwh"]):
             expected = counted.get((system["id"], year))
-            if expected is not None and not expected * (1 - BELOW) <= gwh <= expected + ABOVE_GWH:
+            if expected is None:
+                fail(f"counted-by-year.csv has no figure for {system['id']} {year}")
+            if not expected * (1 - BELOW) <= gwh <= expected + ABOVE_GWH:
                 fail(f"{system['id']} {year}: the hours add up to {gwh} GWh, counted-by-year.csv has {expected}")
 
 

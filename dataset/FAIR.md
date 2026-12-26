@@ -294,6 +294,9 @@ No proprietary binary blobs, no closed schemas.
 - **Data licence:** `dataset/LICENSE` — Creative Commons Attribution
   4.0 International (CC-BY-4.0), with SPDX identifier and the canonical
   legal-code URL `https://creativecommons.org/licenses/by/4.0/legalcode`.
+- **Terms of the sources:** `dataset/LICENSE` says that it gives no more
+  rights in a source than the source does. For the hours that operators
+  counted, `docs/methodology/counted-by-hour.md` has each operator's terms.
 - **Code licence:** MIT at the repository root (separate, intentional;
   documented in `dataset/LICENSE` text).
 - **CITATION.cff** `license: CC-BY-4.0` and `license-url:` ensure

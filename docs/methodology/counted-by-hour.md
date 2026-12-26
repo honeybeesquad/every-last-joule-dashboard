@@ -55,16 +55,18 @@ What each count takes in and leaves out is described with the [yearly counts](co
 
 ## Checks
 
-- [`scripts/build_counted_by_hour.py`](../../scripts/build_counted_by_hour.py) stops if the hours of a whole year do not add up to the figure in [`counted-by-year.csv`](../../data/historical/counted-by-year.csv): at most 0.5% less, for days that lack a part, and no more than 0.1 GWh above it.
+- [`scripts/build_counted_by_hour.py`](../../scripts/build_counted_by_hour.py) stops if a grid lacks more than a week of a year, other than the one in which its files begin. It also stops if the hours of a whole year do not add up to the figure in [`counted-by-year.csv`](../../data/historical/counted-by-year.csv): at most 0.5% less, for days that lack a part, and no more than 0.1 GWh above it.
 - Separate code read some of the operators' raw files again and found the same megawatt hours: three hours in eastern Australia, two in Poland, and an hour each in Spain, Great Britain and Rio Grande do Norte.
 - `tests/counted-by-hour.test.ts` holds the summary that the page draws against the yearly counts and against the regions of 2025.
 
 ## The operators' terms
 
+The [data licence](../../dataset/LICENSE) covers what this project adds. For the figures themselves the operators' terms apply too:
+
 - **NESO:** [NESO Open Data Licence](https://www.neso.energy/data-portal/neso-open-licence). Any use, with the words "Supported by National Energy SO Open Data".
 - **AEMO:** [any use](https://aemo.com.au/privacy-and-legal-notices/copyright-permissions) that names AEMO and the material.
 - **ONS:** [CC BY 4.0](https://registry.opendata.aws/ons-opendata-portal/).
-- **REE:** the [legal notice](https://www.ree.es/en/legal-notice-privacy-policy) of its website allows publication for information, not for commercial purposes, and wants Red Eléctrica named. It does not mention e·sios, where these files are.
+- **REE:** the [legal notice](https://www.ree.es/en/legal-notice-privacy-policy) of its website allows publication for information, not for commercial purposes, and wants Red Eléctrica named. It does not mention e·sios, where these files are, and no terms of e·sios were found. For commercial use, leave the rows of `spain` out or ask REE.
 - **PSE:** its data site is open and needs no key. No terms were found.
 
 ## To add a year
@@ -72,9 +74,11 @@ What each count takes in and leaves out is described with the [yearly counts](co
 After 15 January, once the year is in `counted-by-year.csv` ([how](counted-by-year.md#to-make-it-again-or-to-add-a-year)):
 
 ```sh
-export OPERATOR_FILES_DIR=~/operator-files      # keeps the downloads, some 1 GB a year
+export OPERATOR_FILES_DIR=$(mktemp -d)      # a new folder for the downloads, some 1 GB a year
 npx tsx scripts/research/counted-by-hour.ts 2026
 python3 scripts/build_counted_by_hour.py /tmp/counted-by-hour/2026.csv
 ```
 
-The second script needs `pandas` and `pyarrow`. It puts the year in, or replaces it, and writes the Parquet file and `counted-by-hour.json`, from which the page is drawn. The operators revise their files. When ONS has calculated 2023 to 2025 anew, make those years again, the yearly count first.
+The second script needs `pandas` and `pyarrow`. It puts the year in, or replaces it, and writes the Parquet file and `counted-by-hour.json`, from which the page is drawn.
+
+The operators revise their files. When ONS has calculated 2023 to 2025 anew, make those years again, the yearly count first. The downloads are kept in the folder for the next script or a second run. A newer version of NESO's and ONS's files is fetched, but a month from REE, PSE or AEMO that is there is not fetched again. So start with an empty folder.

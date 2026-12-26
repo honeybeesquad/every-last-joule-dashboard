@@ -35,13 +35,22 @@ describe("an operator's file", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it("is kept under its own name and not fetched again", async () => {
+  it("is kept under its own name, and only read again from the server when that has a newer version", async () => {
     keepIn();
-    const fetch = answer(new Response("a;b"));
+    const [june, july] = ["Sun, 01 Jun 2025 04:00:00 GMT", "Tue, 01 Jul 2025 04:00:00 GMT"];
+    const fetch = answer(
+      new Response("a;b", { headers: { "last-modified": june } }),
+      new Response(null, { status: 304 }),
+      new Response("c;d", { headers: { "last-modified": july } }),
+      new Response(null, { status: 304 }),
+    );
     expect(await read(URL_OF_MAY)).toBe("a;b");
     expect(await read(URL_OF_MAY)).toBe("a;b");
-    expect(fetch).toHaveBeenCalledTimes(1);
     expect(readFileSync(join(dir, "CUTS_2025_05.csv"), "utf8")).toBe("a;b");
+    expect(await read(URL_OF_MAY)).toBe("c;d");
+    expect(await read(URL_OF_MAY)).toBe("c;d");
+    const since = fetch.mock.calls.map(([, options]: unknown[]) => (options as { headers: Record<string, string> }).headers["If-Modified-Since"]);
+    expect(since).toEqual([undefined, june, june, july]);
   });
 
   it("is null when the server has no such file, and an error when it fails", async () => {

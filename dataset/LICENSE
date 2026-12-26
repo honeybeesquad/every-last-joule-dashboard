@@ -19,6 +19,14 @@ Under the following terms:
     manner, but not in any way that suggests the licensor endorses you or
     your use.
 
+Figures from others: many figures here are sums of, or are worked out from, the
+files of grid operators, regulators and statistics bodies. This licence covers
+what was added to them, and gives you no more rights in a source than the source
+does. Every figure in ../data/historical/counted-by-hour.parquet is such a sum.
+The terms of its five sources, and the credit that they ask for, are in
+../docs/methodology/counted-by-hour.md. Read them before any commercial use: the
+website of Spain's operator allows publication for information only.
+
 Suggested attribution:
   Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-
   electricity curtailment and associated-gas flaring across 233 regions.

@@ -15,7 +15,8 @@
  * data/historical/counted-by-hour.parquet.
  *
  * Usage: OPERATOR_FILES_DIR=<folder> npx tsx scripts/research/counted-by-hour.ts 2025
- * Env:   OPERATOR_FILES_DIR keeps the downloads, some 1 GB for a year.
+ * Env:   OPERATOR_FILES_DIR keeps the downloads, some 1 GB for a year. Take a new
+ *        folder for a new year or a revision (see operator-calendar-year.ts).
  *        OPERATOR_HOURS_DIR is where the CSV goes (default: counted-by-hour in
  *        the system's temporary directory).
  */
