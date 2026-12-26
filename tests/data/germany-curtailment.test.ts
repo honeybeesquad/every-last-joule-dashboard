@@ -220,7 +220,7 @@ describe("buildGermanyRegions", () => {
       build(daily("TenneT DE"), { "tennet-de": steadyOutput(1000, 4000, 6000) });
     expect(wind.generationTotalTWh).toBeCloseTo((30 * 24 * 5000) / 1e6, 10);
     expect(wind.generationProfile!.every((gw) => Math.abs(gw - 5) < 1e-9)).toBe(true);
-    expect(curtailmentShare(wind)).toBeCloseTo((30 * 100) / (30 * 24 * 5000), 10);
+    expect(curtailmentShare(wind)).toBeCloseTo(100 / (100 + 24 * 5000), 10);
     expect(solar.generationTotalTWh).toBeCloseTo((30 * 6 * 6000) / 1e6, 10);
     expect(solar.generationBasis).toBe("derived-from-generation");
     expect(curtailmentShare(solar)).toBeNull();

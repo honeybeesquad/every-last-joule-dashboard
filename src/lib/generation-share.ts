@@ -1,8 +1,14 @@
 import type { GenerationBasis, Region, RegionData } from "./types.js";
 
 /**
- * Curtailment as a share of generation — and, more importantly, the gate that
- * decides when that number is allowed to exist.
+ * Curtailment as a share of what the plants could have generated — and, more
+ * importantly, the gate that decides when that number is allowed to exist.
+ *
+ * The share is `loss / (loss + output)`, as grid operators and regulators give
+ * it. Loss over output would pass 100% where plants lose more than they deliver,
+ * and reads as if that much of the power were gone: South Australia's solar
+ * farms lost 68 GWh and delivered 72 in the 30 days to 25 December 2026. That is
+ * 94% of the output, and 48% of what they could have made.
  *
  * WHY THIS FILE IS A GATE AND NOT A DIVISION
  * ------------------------------------------
@@ -12,7 +18,8 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *
  *     totalTWh / generationTotalTWh  ===  rate
  *
- * identically, by construction. Publishing that as an observed share would
+ * identically, by construction, and any share made of the two follows from
+ * `rate` alone. Publishing that as an observed share would
  * present an input as a finding — the exact failure mode CLAUDE.md rule 3
  * exists to prevent. Several of those loaders DO emit `generationProfile` /
  * `generationTotalTWh` (they have been since v1.0.0), so "both fields are
@@ -55,7 +62,6 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
 export type ShareUnavailableCode =
   | "circular"
   | "anchor-implied"
-  | "exceeds-generation"
   | "modelled"
   | "no-generation";
 
@@ -79,12 +85,6 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
     reason:
       "Generation is measured, but the curtailment magnitude is a published annual anchor " +
       "spread across the window, so the ratio is an implied rate rather than an observed share.",
-  },
-  "exceeds-generation": {
-    label: "n/a — above generation",
-    reason:
-      "More was curtailed or spilled in this window than was generated, so the two measured " +
-      "totals are shown without a percentage.",
   },
   modelled: {
     label: "n/a — modelled",
@@ -113,14 +113,11 @@ export function hasIndependentGeneration(data?: RegionData | null): boolean {
 }
 
 /**
- * Curtailment as a fraction of measured generation over the same trailing
- * 30-day window, or `null` when the region has no honest share.
+ * The part that was lost of what the plants could have generated over the
+ * trailing 30 days, from 0 to 1, or `null` when the region has no honest share.
  *
- * Returns null (never 0, never NaN) for: a missing record, a basis other than
- * "measured-independent", a missing/zero/negative denominator, and any record
- * with more curtailment than generation. The last is usually a data fault. A
- * hydro basin can also spill more than it generates (the Xingu did in April and
- * May 2020), but a share above 100% would mislead either way, so it is withheld.
+ * Returns null (never 0, never NaN) for a missing record, a basis other than
+ * "measured-independent", and a missing, zero or negative output.
  */
 export function curtailmentShare(data?: RegionData | null): number | null {
   if (!hasIndependentGeneration(data)) return null;
@@ -128,8 +125,7 @@ export function curtailmentShare(data?: RegionData | null): number | null {
   const curt = data?.totalTWh;
   if (typeof gen !== "number" || !Number.isFinite(gen) || gen <= 0) return null;
   if (typeof curt !== "number" || !Number.isFinite(curt) || curt < 0) return null;
-  if (curt > gen) return null;
-  return curt / gen;
+  return curt / (curt + gen);
 }
 
 /**
@@ -141,10 +137,6 @@ export function shareUnavailable(region: Region, data?: RegionData | null): Shar
   const basis: GenerationBasis | undefined = data?.generationBasis;
   if (basis === "derived-from-generation") return describe("circular");
   if (basis === "anchor-implied") return describe("anchor-implied");
-  const { totalTWh = 0, generationTotalTWh = 0 } = data ?? {};
-  if (hasIndependentGeneration(data) && generationTotalTWh > 0 && totalTWh > generationTotalTWh) {
-    return describe("exceeds-generation");
-  }
   // "measured-independent" that still failed the arithmetic above (zero or
   // missing denominator, e.g. a last-good snapshot predating the generation
   // columns) reads as a missing feed, which is what it is.

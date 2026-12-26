@@ -45,10 +45,10 @@ describe("shareText", () => {
     expect(shareText("largest", { hour: 9, rows: [] })).toBe("Renewable curtailment by region at 09:00 UTC.");
   });
 
-  it("shares the list by share of generation when that is what it shows, without an hour", () => {
+  it("shares the list by the share lost when that is what it shows, without an hour", () => {
     const rows = [{ name: "Kyushu Solar", value: "1.2%" }, { name: "Hokkaido Solar", value: "0.02%", stale: true }];
     expect(shareText("largest", { hour: 9, rows, rankedByShare: 11 })).toBe(
-      "Largest curtailment as a share of generation over the last 30 days, among the 11 regions Every Last Joule can "
+      "Largest share of possible generation lost over the last 30 days, among the 11 regions Every Last Joule can "
       + "measure it for: Kyushu Solar 1.2%, Hokkaido Solar 0.02% (stale).");
     expect(shareText("largest", { hour: 9, rows: rows.slice(0, 1), rankedByShare: 1 })).toContain(
       "over the last 30 days, in the one region Every Last Joule can measure it for: Kyushu Solar 1.2%.");

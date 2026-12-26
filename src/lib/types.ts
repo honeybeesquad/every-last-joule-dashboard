@@ -210,8 +210,9 @@ export interface RegionData {
    *   "measured-independent"     the upstream source publishes curtailment as
    *                              its OWN quantity, measured separately from
    *                              generation, and publishes generation for the
-   *                              same window. `totalTWh / generationTotalTWh`
-   *                              is an OBSERVATION.
+   *                              same window. The share lost, `totalTWh /
+   *                              (totalTWh + generationTotalTWh)`, is an
+   *                              OBSERVATION.
    *   "derived-from-generation"  curtailment was computed AS
    *                              `generation x rate`. `totalTWh /
    *                              generationTotalTWh` returns `rate` — the

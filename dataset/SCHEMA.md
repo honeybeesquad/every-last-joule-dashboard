@@ -26,7 +26,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. |
 | `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. In China's provinces it is a 30-day part of the output of the same calendar months. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
 | `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `anchor-implied`: the loss is a published volume, spread over the window. |
-| `waste_share_pct` | number | The loss as a percentage of the output, only where the two are counted apart. Elsewhere the quotient would only return the rate that went in. |
+| `waste_share_pct` | number | The loss as a percentage of what the fleet could have produced, which is the loss plus the output. Only where the two are counted apart: elsewhere it would only return the rate that went in. |
 | `output_twh_year` | number | What the fleet produced in one calendar year, in TWh, where `output_gwh_30d` is blank. Of wind and solar together for a row whose loss is of both. |
 | `output_year` | number | That year. |
 | `source_status` | text | `live`: this build read the source. `cached`: an estimate, or a copy less than a day old. `degraded`: an older copy, or a source that has fallen behind. `missing`: this build has no data for the region. Blank: a yearly figure that was typed in. |

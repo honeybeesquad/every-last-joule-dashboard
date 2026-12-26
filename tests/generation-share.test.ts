@@ -55,12 +55,12 @@ describe("curtailmentShare — the gate", () => {
     const share = curtailmentShare(
       record({ totalTWh: 2, generationTotalTWh: 50, generationBasis: "measured-independent" }),
     );
-    expect(share).toBeCloseTo(0.04, 12);
+    expect(share).toBeCloseTo(2 / 52, 12);
   });
 
   it("REFUSES a share when curtailment was derived from that same generation", () => {
-    // The arithmetic is available and would return 0.1 — the rate. That is the
-    // number this repo must not publish as an observation.
+    // The arithmetic is available and would return the rate of 0.1, or 1/11 of
+    // what could have been made. Neither is an observation.
     const derived = record({
       totalTWh: 5,
       generationTotalTWh: 50,
@@ -88,12 +88,13 @@ describe("curtailmentShare — the gate", () => {
     expect(curtailmentShare(record({ ...base, generationTotalTWh: Number.NaN }))).toBeNull();
   });
 
-  it("withholds rather than reporting >100% when more was curtailed than generated", () => {
+  it("counts what could have been generated, so a region that loses more than it delivers stays below 100%", () => {
+    // Solar farms in South Australia come close, and the Xingu's dams did it in April and May 2020.
     expect(
       curtailmentShare(
-        record({ totalTWh: 9, generationTotalTWh: 4, generationBasis: "measured-independent" }),
+        record({ totalTWh: 9, generationTotalTWh: 3, generationBasis: "measured-independent" }),
       ),
-    ).toBeNull();
+    ).toBe(0.75);
   });
 
   it("returns null, never 0, for an absent record — zero share and no share differ", () => {
@@ -120,15 +121,6 @@ describe("shareUnavailable — every reason is derived from declared fields", ()
   it("names the anchor for an anchor-implied record", () => {
     expect(shareUnavailable(REGION, record({ generationBasis: "anchor-implied" })).code)
       .toBe("anchor-implied");
-  });
-
-  it("says so when a hydro basin spilled more than it generated, rather than blaming a missing feed", () => {
-    const why = shareUnavailable(
-      { ...REGION, kind: "hydro" },
-      record({ totalTWh: 9, generationTotalTWh: 4, generationBasis: "measured-independent" }),
-    );
-    expect(why.code).toBe("exceeds-generation");
-    expect(why.reason).toMatch(/than was generated/);
   });
 
   it("names modelling for an estimated-tier region with no generation", () => {
@@ -227,7 +219,7 @@ describe("formatShare", () => {
   });
 });
 
-// The home page's "% of generation" list says its figures do not move with the
+// The home page's "% lost" list says its figures do not move with the
 // clock, but it was built from the regions curtailing at one hour: on
 // production's feeds of 23 December 2026 its top five was wrong for 12 hours
 // of the day, and for two of them it was empty.
@@ -244,6 +236,6 @@ describe("rankByShare", () => {
       zero: independent(0, 1),
       circular: record({ generationBasis: "derived-from-generation", totalTWh: 0.5, generationTotalTWh: 1 }),
     });
-    expect(ranked.map(({ region, share }) => [region.id, share])).toEqual([["noon", 0.05], ["low", 0.01], ["zero", 0]]);
+    expect(ranked.map(({ region, share }) => [region.id, share])).toEqual([["noon", 0.05 / 1.05], ["low", 0.01 / 1.01], ["zero", 0]]);
   });
 });

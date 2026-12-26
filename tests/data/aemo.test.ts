@@ -93,7 +93,7 @@ describe("a state's row", () => {
     expect(row.generationTotalTWh! * 1e6).toBeCloseTo((20 + 40 + 60 + 40) * 5 / 60, 9);
     expect(row.profile[0] * 1000).toBeCloseTo(15, 9);
     expect(row.generationProfile![0] * 1000).toBeCloseTo(40, 9);
-    expect(curtailmentShare(row)).toBeCloseTo(60 / 160, 12);
+    expect(curtailmentShare(row)).toBeCloseTo(60 / 220, 12);
 
     // Tasmania has no solar farm that AEMO dispatches: no loss, and no output to show.
     const empty = stateRegion("aemo-tas-solar", none);

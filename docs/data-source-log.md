@@ -270,7 +270,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 **Curtailment method:** direct measurement. When `SEMIDISPATCHCAP=1`, the semi-scheduled unit is actively capped; the loader estimates curtailed MW as `max(0, UIGF - TOTALCLEARED)` and aggregates by NEM state.
 
-**Output (since 2026-12-27):** `TOTALCLEARED` of the same farms in every interval, which is within 0.4% of their metered output. Loss and output are counted apart, so these rows show the share lost: from 0.5% for Queensland's wind (2.5 GWh lost, 490 delivered) to 94% for South Australia's solar farms (68 and 72 GWh) in the 30 days to 25 December 2026.
+**Output (since 2026-12-27):** `TOTALCLEARED` of the same farms in every interval, which is within 0.4% of their metered output. Loss and output are counted apart, so these rows show the share lost: from 0.5% for Queensland's wind (2.5 GWh lost, 490 delivered) to 48% for South Australia's solar farms (68 and 72 GWh) in the 30 days to 25 December 2026.
 
 **Methodology note:** "NEMWEB DISPATCHIS/Next Day Dispatch SEMIDISPATCHCAP direct curtailment per state".
 

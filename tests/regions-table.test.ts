@@ -44,7 +44,7 @@ describe("regionsTable", () => {
       region_id: "a-wind", name: "A Wind", country: "ESP", latitude: "40", longitude: "0", kind: "wind",
       data_quality: "measured", confidence_tier: "T1a-live-tso", uncertainty_pct: "15",
       waste_gwh_30d: "82.8", peak_gw: "0.23", waste_twh_year: "", output_gwh_30d: "1440",
-      output_basis: "measured-independent", waste_share_pct: "5.75", source_status: "live", last_updated: FETCHED,
+      output_basis: "measured-independent", waste_share_pct: "5.43735", source_status: "live", last_updated: FETCHED,
       source_note: 'Counted by the operator, "as is"', region_page: "https://everylastjoule.com/region/a-wind",
       built_at: "2026-12-26T06:00:00.000Z", profile_h00: "0", profile_h23: "0.23",
     });
