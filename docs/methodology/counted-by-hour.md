@@ -55,7 +55,7 @@ What each count takes in and leaves out is described with the [yearly counts](co
 
 ## Checks
 
-- [`scripts/build_counted_by_hour.py`](../../scripts/build_counted_by_hour.py) stops if a grid lacks more than a week of a year. Only the years in which the files of Poland (2024) and of Brazil's wind (2021) and solar (2024) begin may be shorter. It also stops if the hours of a whole year do not add up to the figure in [`counted-by-year.csv`](../../data/historical/counted-by-year.csv): at most 0.5% less, for days that lack a part, and no more than 0.1 GWh above it.
+- [`scripts/build_counted_by_hour.py`](../../scripts/build_counted_by_hour.py) stops if a grid, or one of its states or river basins, lacks more than a week of a year. Only the years in which the files of Poland (2024), of Brazil's wind (2021) and solar (2024) and of the wind in Minas Gerais (2025) begin may be shorter. It also stops if the hours of a whole year do not add up to the figure in [`counted-by-year.csv`](../../data/historical/counted-by-year.csv): at most 0.5% less, for days that lack a part, and no more than 0.1 GWh above it.
 - Separate code read some of the operators' raw files again and found the same megawatt hours: three hours in eastern Australia, two in Poland, and an hour each in Spain, Great Britain and Rio Grande do Norte.
 - `tests/counted-by-hour.test.ts` holds the summary that the page draws against the yearly counts and against the regions of 2025.
 

@@ -13,11 +13,11 @@ more of those years into the dataset, in place of what it had for them:
 
     python3 scripts/build_counted_by_hour.py --check    # verify, write nothing
 
-It stops if a grid lacks a part of a year, other than the one in which its files
-begin (`FIRST_WHOLE_YEAR`), or if a year does not add up to the figure for the
-same grid and year in `counted-by-year.csv`. Run `counted-by-year.ts` for the new year first. A few
-days for which an operator's file lacks a part are in the yearly figure and not
-in the hours, so the hours may come to a little less.
+It stops if a place lacks a part of a year, other than the one in which its
+files begin (`FIRST_WHOLE_YEAR`), or if a year does not add up to the figure for
+the same grid and year in `counted-by-year.csv`. Run `counted-by-year.ts` for the
+new year first. A few days for which an operator's file lacks a part are in the
+yearly figure and not in the hours, so the hours may come to a little less.
 
 Python, because the Node side of this repo cannot write Parquet, and by hand,
 because CI has no Python. `tests/counted-by-hour.test.ts` checks the summary.
@@ -63,6 +63,8 @@ FIRST_WHOLE_YEAR = {
     "brazil-solar": 2025,
     "brazil-hydro": 2020,
 }
+# Minas Gerais is not in ONS's wind files before 23 June 2025.
+BEGINS_LATER = {("brazil-wind", "brazil-mg"): 2026}
 # Brazil's solar has one whole year, so it is not in counted-by-year.csv.
 NOT_BY_YEAR = {"brazil-solar"}
 COLUMNS = ["system", "region_id", "kind", "hour_utc", "curtailed_mwh"]
@@ -100,14 +102,17 @@ def check(hours: pd.DataFrame) -> None:
         fail("an hour is there twice")
     if hours.curtailed_mwh.isna().any() or (hours.curtailed_mwh < 0).any():
         fail("an hour without a figure, or below zero")
-    latest = hours.year.max()
-    for system in TIME_ZONES:
-        own = hours[hours.system == system]
-        if own.empty:
-            fail(f"no hours of {system}")
-        for year in range(FIRST_WHOLE_YEAR[system], latest + 1):
+    missing = set(TIME_ZONES) - set(hours.system)
+    if missing:
+        fail(f"no hours of {', '.join(sorted(missing))}")
+    # By place, because the hours of one region say nothing about those of the next.
+    # Not by region: Australia's states have wind and solar in one until August 2020.
+    place = hours.region_id.astype(str).str.replace(r"-(wind|solar|mixed)$", "", regex=True)
+    for (system, name), own in hours.groupby([hours.system.astype(str), place]):
+        first = BEGINS_LATER.get((system, name), FIRST_WHOLE_YEAR[system])
+        for year in range(first, hours.year.max() + 1):
             if not is_whole(own[own.year == year], year):
-                fail(f"{system} lacks a part of {year}")
+                fail(f"{system}: {name} lacks a part of {year}")
 
 
 def is_whole(rows: pd.DataFrame, year: int) -> bool:
