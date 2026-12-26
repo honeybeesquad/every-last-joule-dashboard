@@ -190,16 +190,14 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "cammesa-2024-annual": {
-      "title": "CAMMESA Annual Report 2024",
-      "publisher": "CAMMESA",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
+    "cnea-2026-boletin-56": {
+      "title": "Boletín Energético 56, second half of 2025",
+      "publisher": "Comisión Nacional de Energía Atómica (CNEA), Argentina",
+      "publication_date": "2026-01",
+      "source_url": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content",
+      "retrieved_at": "2026-12-26",
+      "retrieved_by": "claude",
+      "notes": "Page 25, from CAMMESA's daily reports (Partes Post-Operativos): 403 GWh of renewable output restricted in 2023, by the text the most of 2022 to 2024. The table with the three years is a picture and was not read. A box in the same article has 445 GWh for 2023, 415 of it wind, and does not say why the two differ."
     },
     "litgrid-2024-annual": {
       "title": "Litgrid Annual Report 2024",
@@ -820,13 +818,13 @@
     ]
   },
   "argentina": {
-    "tso_annual_latest": "CAMMESA 2024 wind+solar curtailment ~0.3 TWh",
+    "tso_annual_latest": "CNEA from CAMMESA's daily reports, 2023: 403 GWh of wind and solar output restricted",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.3,
+      "2023": {
+        "value": 0.403,
         "unit": "TWh",
-        "provenance_id": "cammesa-2024-annual",
-        "method": "inferred"
+        "provenance_id": "cnea-2026-boletin-56",
+        "method": "reported"
       }
     },
     "_anchor_meta": {
@@ -922,14 +920,26 @@
   "balearic-islands-solar": {
     "tso_annual_latest": "REE, by month: 4.5 GWh in November 2026, 3.9 in October, 5.2 in June, 1.4 in February and 0.4 in January; 0.2 in December 2025 and 0.1 in June 2025"
   },
+  "cabo-verde-wind": {
+    "tso_annual_latest": "Cabeólica, 2025: 0.027 TWh between the energy available and the energy made"
+  },
   "canary-islands-solar": {
     "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "canary-islands-wind": {
     "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
+  "cyprus-wind": {
+    "tso_annual_latest": "none by the grid operator. CyprusGrid, 2025: 0.0095 TWh"
+  },
   "dominican-republic": {
     "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"
+  },
+  "faroe-islands-wind": {
+    "tso_annual_latest": "Environment Agency, 2023: 0.072 TWh of wind power not used"
+  },
+  "new-caledonia": {
+    "tso_annual_latest": "Enercal, July 2024 to June 2025: 0.016 TWh of solar output not used"
   },
   "nt-pilbara": {
     "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."

@@ -27,6 +27,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { formatEnergy } from "../lib/format-energy.ts";
 import { markerOutput } from "../lib/national-generation.ts";
 import { REGIONS } from "../lib/regions.ts";
 import { deriveTier, TIER_LABEL } from "../lib/uncertainty.ts";
@@ -114,7 +115,7 @@ const facts = [
   fact("Country", escapeHtml(region.country)),
   fact("Waste modality", escapeHtml(KIND_LABEL[region.kind] ?? region.kind)),
   fact("Coordinates", `${escapeHtml(lat)}, ${escapeHtml(lon)}`),
-  ...(output ? [fact(`${outputLabel} in ${output.year}`, escapeHtml(`${output.twh} TWh`))] : []),
+  ...(output ? [fact(`${outputLabel} in ${output.year}`, escapeHtml(formatEnergy(output.twh)))] : []),
 ].join("\n  ");
 
 const out = `---

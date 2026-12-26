@@ -83,6 +83,15 @@ export function sunIsDown(date: Date, points: ReadonlyArray<{ lat: number; lon: 
 }
 
 /**
+ * How much sun falls on level ground at a point, from 0 (down) to 1 (overhead).
+ * For a loader that knows how much solar output was lost between two times, and
+ * not when in between.
+ */
+export function sunStrength(date: Date, { lat, lon }: { lat: number; lon: number }): number {
+  return Math.max(0, Math.sin(solarAltitude(date, lat, lon) * D2R));
+}
+
+/**
  * A day with nothing at night. What the night held is shared among the daylight
  * hours in proportion, so that the day keeps its sum. A day with no daylight
  * hour of its own to share it among becomes all zeros.

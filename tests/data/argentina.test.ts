@@ -19,23 +19,25 @@ function csvWindow(): { last: string; spanDays: number } {
 }
 
 describe("argentina loader", () => {
-  it("returns unpublished waste and a 30-day generation figure from the relay file", async () => {
+  it("spreads the published loss of a year and has the output of 30 days from the relay file", async () => {
     const data = await buildArgentinaData();
     const win = csvWindow();
     expect(data.regionId).toBe("argentina");
     expect(data.profile).toHaveLength(24);
     expect(data.latestProfile).toBeNull();
-    expect(data.totalTWh).toBe(0);
-    expect(data.profile.every((v) => v === 0)).toBe(true);
-    expect(data.wasteStatus).toBe("unpublished");
+    expect(data.totalTWh).toBeCloseTo((0.403 * 30) / 365, 6);
+    expect(data.wasteStatus).toBeUndefined();
+    expect(data.generationBasis).toBe("anchor-implied");
+    expect(data.sourceNote).toMatch(/403 GWh of wind and solar output in 2023/);
+    expect(data.sourceNote).toMatch(/In 2023 nearly all of it was wind/);
     expect(data.generationProfile).toHaveLength(24);
     expect(data.confidenceTier).toBe("T3-modelled");
     expect(data.lastUpdated).toBe(win.last);
     expect(data.sourceStatus).toBe(relayFreshness(win.last, new Date(), RELAY_STALENESS_THRESHOLD_DAYS));
     // Treating each 5-minute row as an hour counted the June week at about 4.3 TWh;
-    // a full month of Argentine wind is about 1.5 TWh.
+    // a full month of Argentine wind and solar is about 2.3 TWh.
     expect(data.generationTotalTWh!).toBeGreaterThan(0);
-    expect(data.generationTotalTWh!).toBeLessThan(3);
+    expect(data.generationTotalTWh!).toBeLessThan(4);
     if (win.spanDays < 25) {
       const fromProfile = (data.generationProfile!.reduce((sum, gw) => sum + gw, 0) * 30) / 1000;
       expect(data.generationTotalTWh).toBeCloseTo(fromProfile, 6);
@@ -43,6 +45,18 @@ describe("argentina loader", () => {
     } else {
       expect(data.sourceNote).not.toMatch(/diurnal mean extended/);
     }
+  });
+
+  it("puts the solar part of the loss in the daylight of Cuyo and spreads the wind part evenly", async () => {
+    const { profile, fuelShare, fuelProfiles } = await buildArgentinaData();
+    const { solar, wind } = fuelProfiles!;
+    const day = (gw: number[]) => gw.reduce((sum, value) => sum + value, 0);
+    expect(fuelShare!.solar! + fuelShare!.wind!).toBeCloseTo(1, 10);
+    expect(day(solar!) / day(profile)).toBeCloseTo(fuelShare!.solar!, 10);
+    expect(new Set(wind!).size).toBe(1);
+    expect(solar!.indexOf(Math.max(...solar!))).toBe(16);
+    expect(solar![4]).toBe(0);
+    profile.forEach((gw, hour) => expect(gw).toBeCloseTo(solar![hour] + wind![hour], 12));
   });
 
   it("sums a 30-day window at 5 minutes, not as one hour per row", () => {

@@ -8,7 +8,7 @@ Last updated: 2026-11-18 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** GTM
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** AMM hourly solar generation by fuel (IRRADIACIÓN; wl12.amm.org.gt graficaCombustible). Waste unpublished: AMM publishes no curtailment series. The former 0.4 TWh/yr IRENA anchor was dropped on 2026-09-29 (with guatemala-siepac's 0.1 it came to 1.8× Guatemala's 2024 solar generation of 0.28 TWh, Our World in Data).
+- **Source:** AMM hourly solar generation by fuel (IRRADIACIÓN; wl12.amm.org.gt graficaCombustible). Waste unpublished: AMM publishes no curtailment series. The former 0.4 TWh/yr IRENA anchor was dropped on 2026-09-29: with guatemala-siepac's 0.1 it was more than the 0.28 TWh of solar output that the site's table of that time (Our World in Data) had for Guatemala in 2024.
 - **Source URL:** [https://wl12.amm.org.gt/GraficaPW/graficaCombustible](https://wl12.amm.org.gt/GraficaPW/graficaCombustible)
 - **Loader:** [`guatemala.json.ts`](../../src/data/guatemala.json.ts)
 - **Structural gap:** no

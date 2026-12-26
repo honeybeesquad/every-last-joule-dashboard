@@ -131,7 +131,7 @@
     },
     "annualGeneration": {
       "type": "object",
-      "description": "A year's output to go by where there is no series of it: on a grid whose output is not collected (its generationProfile is all zeros, which are not a finding), or beside a loss that is published without the output. It is the country's output of the region's fuel, from data/national-generation.json (Our World in Data, from Ember and the Energy Institute), unless partOfCountry is set. The loss can be of fewer plants.",
+      "description": "A year's output to go by where there is no series of it: on a grid whose output is not collected (its generationProfile is all zeros, which are not a finding), or beside a loss that is published without the output. It is the country's output of the region's fuel, from data/national-generation.json (Ember, yearly electricity data) or from the source that the region names, unless partOfCountry is set. The loss can be of fewer plants.",
       "properties": {
         "twh": {"type": "number", "exclusiveMinimum": 0, "description": "Output in TWh over the calendar year."},
         "year": {"type": "integer", "description": "The calendar year that the figure covers."},

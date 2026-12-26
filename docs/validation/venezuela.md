@@ -8,7 +8,7 @@ Last updated: 2026-09-29 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** VEN
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.5 TWh/yr anchor (IRENA RE Statistics 2024) was 25× Venezuela's 2024 wind generation of 0.02 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.5 TWh/yr anchor (IRENA RE Statistics 2024) was more than the 0.02 TWh of wind output that the site's table of that time (Our World in Data) had for Venezuela in 2024, so it was dropped on 2026-09-29.
 - **Source URL:** [https://www.irena.org/Data/Energy-Profiles](https://www.irena.org/Data/Energy-Profiles)
 - **Loader:** _(no single-file loader — see multi-region source)_
 - **Structural gap:** no

@@ -31,6 +31,8 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   "chile-wind": {},
   colombia: {},
   cyprus: {},
+  "cyprus-wind": {},
+  "faroe-islands-wind": {},
   "finland-low-prices-wind": {},
   georgia: {},
   // Its loss is of both, though the row is drawn as solar.
@@ -43,6 +45,7 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   "kenya-wind": {},
   nepal: {},
   "netherlands-solar": {},
+  "new-caledonia": {},
   "pakistan-wind": {},
   "south-korea-solar": {},
   "south-korea-wind": {},
@@ -70,6 +73,8 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   "india-gujarat": part(61.5, 2025, WIND_AND_SOLAR),
   "india-maharashtra": part(18.1, 2025, WIND_AND_SOLAR),
   "india-rajasthan": part(64.3, 2025, WIND_AND_SOLAR),
+  // Cabeólica's four wind farms, whose loss it is.
+  "cabo-verde-wind": part(0.0892, 2025),
   // Hawaiian Electric: wind farms and large solar plants. Maui is the county, with Lanai and Molokai.
   "hawaii-oahu": part(0.905, 2025, WIND_AND_SOLAR),
   "hawaii-maui": part(0.306, 2025, WIND_AND_SOLAR),

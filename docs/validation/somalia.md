@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** SOM
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.05 TWh/yr anchor (IRENA Somalia 2024) was 63% of Somalia's 2024 solar generation of 0.08 TWh (Our World in Data, from Ember and the Energy Institute) and cited no curtailment figure, so it was dropped on 2026-12-24.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.05 TWh/yr anchor (IRENA Somalia 2024) cited no curtailment figure, so it was dropped on 2026-12-24.
 - **Source URL:** [https://www.irena.org/Data/Downloads/IRENASTAT](https://www.irena.org/Data/Downloads/IRENASTAT)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

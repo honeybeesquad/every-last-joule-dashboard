@@ -1,6 +1,6 @@
 # Validation — Oman (`oman`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.1 TWh a year, 8.2 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
-The country's solar output was 2.3 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 4% of it.
+The site's table of that time (Our World in Data) had 2.3 TWh of solar output for the country in 2024, so the former figure came to 4% of it.
 
 ## Known limitations
 

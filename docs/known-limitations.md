@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 418 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 432 of the 692 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -91,12 +91,17 @@ Each grid has a section in `docs/data-source-log.md`.
 
 ### 11e. Most of the world's hydro is here with its output only
 
-Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 85 of them, 1,771 TWh a year in all and 1,653 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. 88 rows each stand for such a whole fleet without a figure for the lost energy, 1,767 TWh a year in all and 1,637 of it hydro. They show the country's yearly output, for 2024 or 2025 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+
+Since 26 December 2026 every country and territory that makes any such power has at least one row, by [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/). Places that Ember leaves out may have none: Bermuda, Anguilla, Sint Maarten, Jersey, Guernsey, the Isle of Man, Gibraltar, Niue, Tokelau, Saint Helena and Western Sahara, for example.
 
 ### 11f. Some figures rest on one old, indirect or unchecked report
 
 - **Nepal:** the Auditor General's count for 2018-19. Hydro capacity has more than tripled since, so it is low for today.
 - **Honduras:** a volume for 2023 that was credited to the grid operator's tables. The tables were not found again, so it is unchecked.
+- **The Faroe Islands' wind:** the Environment Agency's count for 2023. The utility's share for 2024 gives the same volume, and nothing newer was found.
+- **Cabo Verde's wind:** the difference between what the wind farms could have made and what they made in 2025, by their owner's report. The report does not call it curtailment. A study of 2019 does, for the same gap.
+- **Cyprus's wind farms on the transmission grid:** an analyst's figure for 2025. The grid operator publishes none.
 - **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
 - **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
 - **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
@@ -148,11 +153,13 @@ ENTSO-E A77 is the unavailability document (planned and forced plant outages), n
 
 **2026-09-29: nine of these anchors dropped.** A check against national generation (Our World in Data, from Ember and the Energy Institute) found seventeen statics anchors at or above the country's recorded generation of their fuel, which no grid's curtailment can reach. From these batches: Guatemala, Guatemala-SIEPAC and Nicaragua; Benin, Botswana, Côte d'Ivoire, Eswatini, Ghana and Nigeria. Their waste is now unpublished and they stay on the globe as grid markers. The aggregates above are the batches' original anchors. `tests/data/statics-anchor-vs-generation.test.ts` now keeps every statics anchor below national generation; see STATUS.md.
 
-**2026-12-24: ten more dropped.** The same check found 27 statics anchors worth a quarter or more of the country's recorded generation of their fuel. A grid can lose that much, but it is rare enough to be reported ([Cyprus curtailed 29% of its renewable output in 2024](https://www.pv-magazine.com/2025/02/14/cyprus-curtails-29-of-renewable-energy-in-2024)), and none of the 27 named a curtailment figure. From these batches: Barbados; Algeria, Angola, Burkina Faso, Cabo Verde, Mauritania, Mauritius, Senegal, Togo and Tunisia. Iran, Mongolia and Colombia Solar lost figures without a source in the same change. The waste of all 30 is now unpublished and they stay on the globe as grid markers. The test now also keeps every statics anchor under a quarter of national generation.
+**2026-12-24: ten more dropped.** The same check found 27 statics anchors worth a quarter or more of the country's recorded generation of their fuel. A grid can lose that much, but it is rare enough to be reported ([Cyprus curtailed 29% of its renewable output in 2024](https://www.pv-magazine.com/2025/02/14/cyprus-curtails-29-of-renewable-energy-in-2024)), and none of the 27 named a curtailment figure. From these batches: Barbados; Algeria, Angola, Burkina Faso, Cabo Verde, Mauritania, Mauritius, Senegal, Togo and Tunisia. Iran, Mongolia and Colombia Solar lost figures without a source in the same change. The waste of all 30 is now unpublished and they stay on the globe as grid markers. The test now also keeps every statics anchor under a quarter of national generation. Since 26 December 2026 it compares with Ember's own table, and it names the two rows whose published loss is higher: wind on the Faroe Islands and in Cabo Verde.
 
 **2026-12-25: Zambia and Zimbabwe.** Their hydro anchors, 0.5 and 0.3 TWh a year, cited no spill figure. The Zambezi River Authority's daily table has no spill at Lake Kariba, so Zimbabwe's row is now zero. Zambia also has dams for which no figure was found, so its waste is unpublished.
 
 **2026-12-25: 124 rows whose figure had no document behind it.** They lost it: 85 countries and grids (17.4 TWh a year; Ethiopia, British Columbia, European Russia and Saudi Arabia were the largest), ten US grid areas with wind and solar each, Peru's 15 rows, New Zealand's wind, solar and geothermal, and Malaysia. They stay on the globe and show their output where it is known. Of the two batches above, only the Dominican Republic and Zimbabwe still have a waste figure, each from a named count. `docs/data-source-log.md`, "Rows whose figure had no source", lists the reports that were read and the rows that were not looked up one by one. A published volume for any of them is welcome.
+
+**2026-12-26: Guyana, Suriname, and Trinidad and Tobago.** The flare anchors of the batch above left the site in June 2026, with every other gas flare. The rows of these three countries are new ones: the solar output of Guyana and of Trinidad and Tobago, and Suriname's hydro, without a waste figure.
 
 Upgrade path for both batches: a region gets a waste figure again once its operator or regulator publishes a volume, and a live loader (Pattern-A) once hourly dispatch-down data are public. As of the 2026-04-26 audit, none had a parseable hourly endpoint. See `docs/proposals/2026-04-27-phase-2-7-pattern-d-dispatch.md` for the row-by-row mapping. Corrections / new operator data: simon@collins.nu.
 
