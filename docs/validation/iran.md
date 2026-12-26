@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** IRN
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** No curtailment series collected; grid present, waste unpublished. The former loader fetched TAVANIR's site, then always served a typical solar shape at about 0.3 TWh/yr. That figure had no source and was 33% of Iran's 2024 solar generation of 0.9 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-12-24.
+- **Source:** No curtailment series collected; grid present, waste unpublished. The former loader fetched TAVANIR's site, then always served a typical solar shape at about 0.3 TWh/yr. That figure had no source, so it was dropped on 2026-12-24.
 - **Source URL:** [https://www.tavanir.org.ir/](https://www.tavanir.org.ir/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

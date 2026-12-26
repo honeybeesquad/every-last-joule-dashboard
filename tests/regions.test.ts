@@ -145,7 +145,9 @@ describe("regions", () => {
     // The same day: 19 provinces of China get a hydro row. 649 + 19 = 668.
     // The same day: German wind and solar that stop at negative prices. 668 + 2 = 670.
     // The same day: the same for Spain (wind and solar) and Finland (wind). 670 + 3 = 673.
-    expect(REGIONS.length).toBe(673);
+    // 2026-12-26: 14 countries and territories without a row (two for the Faroe Islands),
+    // the wind of Cyprus, Cabo Verde and Ethiopia, and Kenya's solar. 673 + 19 = 692.
+    expect(REGIONS.length).toBe(692);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -431,7 +433,8 @@ describe("regions", () => {
     // The same day: 11 rows with an assumed rate, and the hydro of Bosnia and Montenegro. 498 + 13 = 511.
     // 2026-12-26: Spain's islands leave, on the grid operator's monthly figures. 511 − 3 = 508.
     // 2026-12-26: Sweden's wind in four price areas goes to T2. 508 − 4 = 504.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(504);
+    // The same day: 14 countries and territories without a row, and four fleets. 504 + 19 = 523.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(523);
   });
 
   it("has 19 anchored regions", () => {
@@ -471,11 +474,11 @@ describe("regions", () => {
       "india-grid-india",
       // Grid markers for several fuels, waste unpublished
       "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
-      "hawaii-island",
+      "hawaii-island", "aruba", "curacao", "caribbean-netherlands",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
-      // OC SENI total-system generation; operator does not fuel-split
-      "dominican-republic",
+      // The operators' counts of lost wind and solar are not split by fuel
+      "argentina", "dominican-republic",
       // EDF SEI islands: one row per island carrying solar + wind + hydro
       // generation summed. No curtailment is bundled: waste is unpublished.
       "corsica", "reunion", "guadeloupe", "martinique", "french-guiana",

@@ -634,7 +634,7 @@ Context found during the probe:
 
 These regions intentionally use typical-shape fallback profiles after one-day live-access probes found no stable unauthenticated hourly curtailment endpoint. Each loader still wraps in `withFallback` and writes a last-good snapshot.
 
-- Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile.
+- Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile. (Superseded: the output is CAMMESA's own since 2026-06, and the loss a published volume since 2026-12-26. See "Argentina" below.)
 - Uruguay: ADME/UTE probed; national wind fallback, 0.4 TWh/yr, wind profile.
 - Paraguay: Itaipu/ANDE probed; Itaipu hydro spill fallback, 10 TWh/yr, near-flat hydro profile. (Superseded 2026-12-24 by half of the spill ONS measures at Itaipu; see "Brazil hydro and Itaipu" above.)
 - Mexico: CENACE public reports and SENER mirror path probed; northern solar fallback, 1.2 TWh/yr, solar profile peaking UTC 19:00. (Superseded 2026-09-20: the two rows show CENACE's hourly output and say that the waste is unpublished. The hours in the file, `data/historical/mexico-generacion.csv`, are central time; until 2026-12-25 the loader read them as UTC and showed the output six hours early.)
@@ -930,14 +930,20 @@ The distribution system operator (EAC) publishes a PDF for every month in the fi
 [page for curtailments](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx). Each day with a cut has a block with the hours of the cut
 and the energy that the plants lost: the output expected of them less what their meters showed, in 15-minute steps
 ([method](https://www.eac.com.cy/app/uploads/2026/05/Annex_A_Curtailment_Calculation_Methodology.pdf)). It covers the plants on the distribution grid, mostly solar.
+Beside it stand the rooftop systems that the operator switched off by remote control, with hours of their own and its estimate of their energy.
 
 - **Reading a block.** The labels wrap around their values in the PDF's text, so the loader finds the lost energy by the percentage that the block
   prints. The printed percentage is up to 0.14 points off the amounts. The hours come from the title of the day's chart. The times beside
-  "Αποκοπής" are another thing: when small rooftop systems were switched off.
-- **Check:** January to May 2026 add up to 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162. The
-  reports also estimate what the rooftop systems lost (RIPPLE and IoT). That is not added, because the two counts agree without it.
+  "Αποκοπής" are those of the rooftop systems, and "RIPPLE" and "IoT" are the two ways to switch them off. A block with an amount that none of
+  these labels explains stops the loader.
+- **Check:** for the metered plants January to May 2026 add up to 163.8 GWh, and
+  [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162.
+- **Rooftop systems** (added on 2026-12-26): 14.5 GWh in May 2026 beside 49.4 GWh of the plants, and 7.6 beside 26.9 in November. That they come on top
+  shows in the output that a report expects of the plants, which is that of some 450 MW of solar parks. The size agrees with two other figures for
+  2025. The transmission operator has [395 GWh](https://en.sigmalive.com/imported-oil-and-grid-limits-drive-energy-crisis/) for all of Cyprus, which leaves 79 after the plants' 307 and the 9.5 of the wind farms on its grid.
+  [CyprusGrid](https://www.energymag.gr/energeia/ape/116215_oi-perikopes-stis-kypriakes-ape-xeperasan-kai-tin-ellada-o-prokopioy-cyprusgrid) says that household systems lost 10% of their output. No document says how the operator makes the estimate.
 - **2025:** 356 daily reports add up to 306.9 GWh. An industry estimate in the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix) has 306.
-- **Months of 2026, GWh:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, June 40.1, July 25.7, August 23.5, September 30.0, October 34.9,
+- **Months of 2026, GWh, without the rooftop systems:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, June 40.1, July 25.7, August 23.5, September 30.0, October 34.9,
   November 26.9: 345 in all. Every day from June to September has a cut. June's report says that its figures can be incomplete, because the operator was
   changing its system.
 - **Access.** `pilot.eac.com.cy`, where the reports were until December 2026, now redirects to `www.eac.com.cy`. Vercel's build machines can read it.
@@ -1738,15 +1744,17 @@ Red Eléctrica (REE) runs the islands' grids. It publishes how much renewable ou
 produce less. The available output is its own best estimate for now. Wind, solar, biogas and renewable waste count. There are two kinds of document:
 
 - **By grid node, in MWh, each month.** Only what was lost to the limits of the grid. [The newest month](https://api.esios.ree.es/documents/3387/download?locale=es) was November 2026 on 26 December. The older ones have addresses of their own:
-  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es). The months between were not found.
+  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es).
+  [March](https://api.esios.ree.es/documents/4014/download?locale=es), [April](https://api.esios.ree.es/documents/4079/download?locale=es), [May](https://api.esios.ree.es/documents/4212/download?locale=es), [July](https://api.esios.ree.es/documents/4279/download?locale=es),
+  [August](https://api.esios.ree.es/documents/4315/download?locale=es) and [September 2026](https://api.esios.ree.es/documents/4348/download?locale=es) were found by their numbers later that day. September to November 2025 are still missing.
 - **As a share of what could have been produced, by island system.** What was lost to the grid's limits and to the balance of supply and demand, as charts without figures. Three editions were
   found, each with 13 months: [May 2024 to May 2025](https://api.esios.ree.es/documents/3254/download?locale=es), [January 2025 to January 2026](https://api.esios.ree.es/documents/3850/download?locale=es) and [February 2025 to February 2026](https://api.esios.ree.es/documents/3916/download?locale=es).
   `scripts/calibration/ree-island-shares.py` measures the bars. The months that are in more than one edition agree to 0.03 points.
 
 **Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
-build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
-those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 31 GWh, twice the 15.5 of the six
-months that were found from December 2025 to November 2026.
+build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.4 in
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 27.7 GWh, the sum of the twelve
+months from December 2025 to November 2026. (It said 31 for a few hours, twice the 15.5 of the six months that had been found.)
 
 **Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
 
@@ -1807,12 +1815,18 @@ have taken.
 
 **Used for:** the markers in `src/lib/tso-grid-markers.ts`, which show a country's yearly output next to "waste unpublished".
 
-- **Table:** `data/national-generation.json`, from [Our World in Data](https://ourworldindata.org/grapher/electricity-prod-source-stacked) (Ember and the Energy Institute), fetched on
-  2026-09-29. Its latest figures are for 2024. It has no geothermal column, so those fleets take "other renewables", which for these countries is geothermal.
-- **Japan's geothermal, 3.9 TWh:** the table stops in 1999 for it. The figure is the [ministry's](https://www.meti.go.jp/press/2026/04/20260414001/20260414001-1.pdf) for the year to March 2025.
+- **Table:** `data/national-generation.json`, from Ember's [yearly electricity data](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0) of 1 December 2026, with 209 countries and territories. For most of the
+  large ones the latest year is 2025. `scripts/research/national-generation.ts` reads Ember's file and writes the table. There is no geothermal column, so those fleets take
+  "other renewables", which for these countries is geothermal.
+- **One figure is left out:** Kuwait's wind since 2022. It is more than the 10 MW in the same file can make.
+- **Repeated figures:** for some countries the file has the same figure for two years or more, such as Laos's hydro (40 TWh in 2023 and 2024) and Italy's
+  geothermal (5.67 TWh in 2024 and 2025). The year shown is the latest of them, though the count may be older.
+- **Until 2026-12-26 the table came from Our World in Data,** which takes most of it from Ember, up to 2024. It had 2.51 TWh of solar for the Democratic Republic of the Congo, where Ember has 0.16.
+- **Japan's geothermal, 3.9 TWh:** the table has none. The figure is the [ministry's](https://www.meti.go.jp/press/2026/04/20260414001/20260414001-1.pdf) for the year to March 2025.
 - **Mexico's geothermal, 3.5 TWh in 2024:** from [IEA Geothermal](https://www.iea-gia.org/our-members/mexico), for the same reason.
 - **Which fleets have a marker:** every solar, wind, hydro or geothermal fleet of 1 TWh a year or more, with a figure from 2020 or later, in a
-  country that has no other row of that kind. `tests/data/national-fleets.test.ts` checks it.
+  country that has no other row of that kind. `tests/data/national-fleets.test.ts` checks it. It also checks that every country and territory in the
+  table has a row. Until 2026-12-26 it looked only at countries that had one, so that nobody saw that 14 had none.
 
 ---
 
@@ -1934,6 +1948,37 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 
 ---
 
+## Argentina: wind and solar — the grid operator's count, as others print it (used)
+
+**Used for:** `argentina`, in `src/data/argentina.json.ts`. Read on 26 December 2026.
+
+The grid operator, CAMMESA, counts what wind and solar plants could not deliver because the grid was full. Its page on variable renewables has [a report and a database for each month](https://cammesaweb.cammesa.com/2020/09/15/informe-mensual-generacion-renovable-variable/) that anyone can download, up to August 2026 on that day ([2025](https://cammesaweb.cammesa.com/informe-generacion-renovable-variable-2025/)).
+The files are on `microfe.cammesa.com`, a server that this work could not reach. So the figures come from others who print them.
+
+- **The year 2023: 403 GWh.** Argentina's atomic energy commission (CNEA) has it from the operator's daily reports ([Boletín Energético 56](https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content), January 2026, p. 25). A box in the same article (p. 21) has 445 GWh, 415 of it wind, and does not say why the two differ.
+  The row uses the lower one. Patagonia had most of it. Since 2024 the solar plants of Cuyo, in the west, have been cut more and more. The text calls 2023 the highest year of 2022 to 2024. The table with the three years is a picture, which could not be read.
+- **Months,** as [EconoJournal](https://econojournal.com.ar/renovables-te/cuales-son-los-parques-eolicos-y-solares-que-redujeron-despacho-de-energia-por-falta-de-transporte-electrico/) quoted the operator in June 2026, and as [GAPP](https://gapp-oil.com.ar/2026/06/17/curtailment-se-agudiza-la-reduccion-de-despacho-desde-parques-eolicos-y-solares-por-falta-de-transporte-electrico/), [El Semiárido](https://www.elsemiarido.com/cuyo-la-region-mas-afectada-por-las-restricciones-para-transportar-energia-solar-y-eolica/) and [Dinamicarg](https://dinamicarg.com/curtailment-energias-renovables-argentina/) copied it:
+
+| Month | GWh lost | In Cuyo |
+|---|---:|---:|
+| November 2023 | 80.7 | |
+| November 2024 | 68.3 | |
+| March 2025 | 32.7 | |
+| September 2025 | 22.0 | 12.2 |
+| October 2025 | 64.1 | |
+| November 2025 | 40.8 | 17.5 |
+| December 2025 | 54.6 | 21.1 |
+| February 2026 | 35.1 | 21.4 |
+| March 2026 | 91.6 | 60.2 |
+
+  For September and November 2025 and February 2026 they print Cuyo's volume and its share, and the total is worked out from the two. May and June 2025 had the least of the year. No volume is printed for the other months. [An overview of 25 December 2026](https://www.shale24.com/renovables/las-renovables-sumaron-1200-mw-2026-genneia-ypf-luz-aluar-pcr-aes-coral-energia-estrenaron-parques-o-ampliaciones-industria-argentina-n2397) still has March as the latest.
+- **What they show.** The six known months from September 2025 to March 2026 add up to 308 GWh, so the loss is no lower than in 2023. Cuyo had 132.4 of the 244.1 GWh in the five months with a figure for it. The plants there are solar, so solar has at least 54%.
+- **Next:** with the operator's own files the row can have each month's volume, by region and fuel.
+
+**Searched on the same day, without finding a volume:** the wind and solar of Mexico, and the solar of Colombia.
+
+---
+
 ## US grids without a published volume
 
 **Used for:** the output of PJM, BPA, PacifiCorp East and West, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power, Tucson Electric Power and Southern
@@ -2000,10 +2045,7 @@ Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Sin
 
 Looked for on 26 December 2026.
 
-**Found, and not used yet**
-
-- **New Caledonia:** the utility's [report for 2024-2025](https://www.enercal.nc/wp-content/uploads/2026/01/Enercal-Rapport-dactivite-2024-2025.pdf) (p. 7) has 16 GWh of solar power "produced and not consumed" in the financial year to 30 June 2025.
-  Solar made about 250 GWh. The 53.5 GWh sold to the nickel smelter (p. 23) are not waste.
+**Found:** New Caledonia's solar and Cabo Verde's wind, which "Small grids and missing territories" below describes.
 
 **Reports read, without a volume of lost output**
 
@@ -2016,4 +2058,39 @@ Looked for on 26 December 2026.
 - **Tasmania:** the government's energy security review for 2024-25, and the web page of Hydro Tasmania's report for 2025.
 - **Vietnam:** EnergyTag's report of October 2026 on certificates by the hour.
 
-**Web searches without a usable result:** Cabo Verde, Kauai, Laos, Mongolia, the Philippines and Yacyretá.
+**Web searches without a usable result:** Kauai, Laos, Mongolia, the Philippines and Yacyretá.
+
+---
+
+## Small grids and missing territories (used)
+
+**Used for:** `faroe-islands-wind`, `cabo-verde-wind`, `cyprus-wind` and `new-caledonia` in `src/data/statics.json.ts`, and the output of six markers in
+`src/lib/tso-grid-markers.ts`. Read on 26 December 2026. None of the four losses comes with months or hours.
+
+- **Faroe Islands, wind: about 72 GWh in 2023.** The [Environment Agency](https://orkan.fo/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023) says that so much wind power was not used, because the utility's new battery and
+  condensers were not yet in full use ([notes](https://kvf.fo/sites/default/files/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023-kunning-og-vidmerkingar.pdf), p. 3). The utility, SEV, used
+  [68% of the wind energy in 2024](https://www.sev.fo/um-okkum/midlar-og-samskifti/tidindi/urslitid-hja-sev-fyri-2024-a-sama-stoedi-sum-undanfarna-ar), and 53% in 2022. With 153 GWh taken in, 2024 lost about 72 GWh too.
+  Two private wind farms had delivered 225 of 357 GWh since 2022, and SEV pays 30.9 million kroner for the rest ([KVF, 17 January 2025](https://kvf.fo/netvarp/sv/2025/01/17/31-millionir-fyri-obruktan-streym)).
+  The agency also has 11 GWh of hydro lost in 2023 to work at a power station, which is not spill as this site counts it.
+- **Cabo Verde, wind: 27.1 GWh in 2025.** Cabeólica's four wind farms had 116,320 MWh available and made 89,181 ([report 2025](https://cabeolica.com/wp-content/uploads/2026/08/Relatorio_e_Contas_2025_PT.pdf), chart on p. 22).
+  A table on p. 7 has 79% of the available energy used, which would make it about 24 GWh. 2024: 88,664 and 71,714. 2023: 88,329 and 71,755 ([report 2024](https://cabeolica.com/wp-content/uploads/2025/09/RC_2024_EN.pdf)).
+  The reports name limits of the grid on Sal and São Vicente, and do not explain the difference. The turbines were ready 97 to 98.5% of the time. A [review of 2019](https://islandstudiesjournal.org/article/84532-options-for-achieving-cape-verde-s-100-renewable-electricity-goal-a-review/attachment/173531.pdf)
+  (p. 46) has the utility taking 75% of what the wind farms could have made in 2017, and 54% on Sal.
+- **Cyprus, wind farms on the transmission grid: 9.5 GWh in 2025.** Said by the founder of [CyprusGrid](https://www.energymag.gr/energeia/ape/116215_oi-perikopes-stis-kypriakes-ape-xeperasan-kai-tin-ellada-o-prokopioy-cyprusgrid), a private platform that analyses the market. The other
+  24 MW of wind power are on the distribution grid, and in the row `cyprus`.
+- **New Caledonia, solar: 16 GWh in the year to June 2025,** "produced and not consumed" ([Enercal, report 2024-2025](https://www.enercal.nc/wp-content/uploads/2026/01/Enercal-Rapport-dactivite-2024-2025.pdf), p. 7). The 53.5 GWh sold to the nickel smelter (p. 23) were used.
+
+**Output that Ember's table does not have, or has only for an earlier year**
+
+| Row | Output | Source |
+|---|---|---|
+| Faroe Islands, hydro | 102 GWh in 2025 | [SEV](https://www.sev.fo/um-okkum/midlar-og-samskifti/tidindi/elnytslan-oektist-god-5-i-2025) |
+| Suriname, the Afobaka dam | 865.6 GWh in 2025 | [Staatsolie, annual report 2025](https://www.staatsolie.com/media/jyijfnix/staatsolie-annual-report-2025-web.pdf), p. 28 |
+| Curaçao, wind and solar | 331 and 9 GWh in 2025 | [Aqualectra, annual report 2025](https://www.aqualectra.com/wp-content/uploads/2026/04/IUH-Annual-Report-2025_.pdf), pp. 26-27 |
+| Bonaire, Sint Eustatius and Saba | 25.9 GWh of wind and 22.9 of solar in 2024 | [Statistics Netherlands](https://longreads.cbs.nl/the-caribbean-netherlands-in-numbers-2025/how-has-the-production-of-renewable-electricity-changed/) |
+| Mayotte, solar | about 31 GWh in 2024 | [CRE, annex 2 of July 2026](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-149_CSPE_2026-2027_annexe_2.pdf), p. 35: 30.9 GWh are expected for 2026. The annex of 2025 has 21.6 GWh for 2025, 30% less than in 2024 |
+| Falkland Islands, wind | 5.5 GWh in the year to June 2018 | [Energy strategy](https://www.gov.fk/environment/wp-content/uploads/sites/6/2025/09/Energy-Strategy-and-Appendices.pdf) |
+
+**Searched, without a national volume of lost output:** Moldova, Samoa, Tonga, Guam, Palau, Jamaica, El Salvador and Nigeria's hydro, and the territories
+that have a row since that day. In Sri Lanka one company has a count: WindForce lost about 6.8 GWh of wind, 8.8 of solar and 5 of hydro in the year to
+March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_1787564122433.pdf), pp. 18, 24 and 33). Great Britain's distribution networks give a percentage of delivered output, and no volume.

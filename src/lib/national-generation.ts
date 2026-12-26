@@ -12,9 +12,9 @@ const { countries } = JSON.parse(
 ) as { countries: Record<string, Partial<Record<Column, AnnualGeneration | null>>> };
 
 /**
- * A country's output of one fuel in the latest year on record, up to 2024 (Our
- * World in Data, from Ember and the Energy Institute). Undefined when there is
- * none: a recorded zero often means "not reported", so it does not count either.
+ * A country's output of one fuel in the latest year on record, up to 2025
+ * (Ember, yearly electricity data). Undefined when there is none: a recorded
+ * zero often means "not reported", so it does not count either.
  */
 export function nationalOutput(country: string, kind: RegionKind): AnnualGeneration | undefined {
   const output = kind === "mixed" ? undefined : countries[country]?.[COLUMN[kind]];
@@ -33,5 +33,5 @@ export function markerOutput(marker: TsoGridMarker, region: Region): AnnualGener
   const year = outputs[0]?.year;
   if (year === undefined || outputs.some((output) => output?.year !== year)) return undefined;
   const twh = outputs.reduce((sum, output) => sum + (output?.twh ?? 0), 0);
-  return { twh: Number(twh.toFixed(2)), year };
+  return { twh: Number(twh.toFixed(3)), year };
 }

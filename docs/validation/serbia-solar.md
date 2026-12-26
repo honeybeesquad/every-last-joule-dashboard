@@ -1,6 +1,6 @@
 # Validation — Serbia Solar (`serbia-solar`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.007 TWh a year, 0.58 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The country's solar output was 0.16 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 4% of it.
+The site's table of that time (Our World in Data) had 0.16 TWh of solar output for the country in 2024, so the former figure came to 4% of it.
 
 Serbia belongs to the Energy Community, not to the EU, and its grid operator does not report solar output to ENTSO-E as the rules ask. A study of 2022 (USEA) expected cuts only with far more than 1 GW of solar, and Serbia had 241 to 318 MW when the row was made. The reports for 2025 of the regulator ([congestion](https://www.aers.rs/media/FILES/Odluke/TrzisteEnergije/Eng/2026%20AERS%20Congestion%20Report.pdf)), the utility ([yearbook](https://www.eps.rs/eng/Documents/technicalreports/TEH_Godisnjak2025_web_en_s_Fin%201.pdf)) and, as far as it could be read, the grid operator ([indicators](https://ems.rs/wp-content/uploads/2026/07/GTI-2025.pdf)) have no volume.
 
