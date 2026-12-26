@@ -4,17 +4,18 @@ Every dashboard of this kind is bounded by the quality of its upstream data and 
 
 ### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Eight European countries are exceptions since 25 December 2026, because someone counts what their plants give up:
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Nine European countries are exceptions since December 2026, because someone counts what their plants give up:
 
 - **France and Germany,** at negative prices. The grid operator has 2.5 TWh for France in the first half of 2026, and a study has 4.3 for Germany from January to October.
 - **Spain and the Netherlands,** at prices of zero or below. The associations have 7.2 TWh for Spain in 2025. For the Netherlands there are two counts for 2025, 1 and 4.7 TWh, and the rows use the second.
+- **Sweden,** at prices under 3 EUR/MWh. A degree project with the grid operator has 2.5 TWh of wind for 2025.
 - **Belgium, Finland, Switzerland and Hungary,** by Montel's count of offers that did not sell: 0.6 TWh together in 2025. It is a low count.
 
-Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany" and "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany", "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" and "Sweden" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 414 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 413 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -129,13 +130,12 @@ See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-
 
 See `data/coverage-audit/2026-04-26-world.csv` and the digest at `docs/coverage-audit/2026-04-26-world.md` for the canonical operator-by-operator coverage state. Per-row caveats live in the `notes` column. The figures of that expansion were yearly totals without a document behind them. Those that were left on 25 December 2026 were dropped then (see 16).
 
-### 15. Eight rows still have an assumed figure
+### 15. Five rows still have an assumed figure
 
-Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland and Hungary's solar go by the price (section 1). For 23 rows, Denmark's and Türkiye's among them, no figure was found: they show their output and no waste. Since 26 December 2026 the wind and solar of Ontario and Western Australia do the same. Both places turn plants down. A think tank has 1.3 TWh of Ontario's wind a year for 2020 to 2023, when there was more surplus power, and for Western Australia nobody has a volume. The operators' own files could give both: see `docs/data-source-log.md`.
+Since 25 December 2026 most European rows no longer count a flat share of output without a source. Finland, Romania, Croatia, Austria and Norway's wind use the share that ACER, the agency of the EU's energy regulators, gives as curtailed in 2024. ACER does not define what its share counts. Portugal uses its renewables association's counts, and Greece a think tank's monthly volumes (section 11d). Italy's rates come from the regulator's volumes for 2025. It names the Centre-South and, for wind, the South, so the other zones share what is left, in line with their output. The Netherlands, Belgium, Switzerland, Hungary's solar and Sweden's wind go by the price (section 1). For 24 rows, Denmark's, Türkiye's and the solar of the south of Sweden among them, no figure was found: they show their output and no waste. Since 26 December 2026 the wind and solar of Ontario and Western Australia do the same. Both places turn plants down. A think tank has 1.3 TWh of Ontario's wind a year for 2020 to 2023, when there was more surplus power, and for Western Australia nobody has a volume. The operators' own files could give both: see `docs/data-source-log.md`.
 
 No document has the rates or volumes of these rows. Since 25 December 2026 they are "Estimated" (T3). Until then they were "Measured" (T1a), because their output is read live:
 
-- **Sweden:** 1% of the wind in SE3, and 2% of the wind and 7% of the solar in SE4. SE1 and SE2 have no waste figure, although a study with the grid operator puts 88% of the wind that Sweden lost in 2025 there.
 - **Norway's hydro:** 1.5% to 8% of the output in NO1 to NO4. NO5 has no output data, and a volume of 0.11 TWh a year that is assumed too. It was T3 all along.
 
 These are rough stand-ins, not measured series, and the ±40% of T3 does not cover how far off an assumed share can be. `docs/methodology/entsoe-rates.md` and `docs/data-source-log.md` have the details.

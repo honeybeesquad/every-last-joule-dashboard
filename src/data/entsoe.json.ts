@@ -35,8 +35,8 @@ const ITALY = {
 export const ZONES = [
   // Spain, Poland and Greece are not here: the volumes cut there are published
   // (spain-grid-cuts.json.ts, poland-curtailment.json.ts, greece.json.ts). Nor are the Netherlands,
-  // Switzerland and Hungary's solar: what they lose goes by the price, not by the
-  // output (europe-low-prices.json.ts).
+  // Switzerland, Hungary's solar and Sweden's wind: what they lose goes by the price, not by
+  // the output (europe-low-prices.json.ts, sweden-low-prices.json.ts).
   {
     id: "portugal-wind",
     domain: "10YPT-REN------W",
@@ -161,22 +161,11 @@ export const ZONES = [
     sourceNote: ITALY.otherSolar,
   },
   {
-    id: "sweden-north",
-    domain: "10Y1001A1001A46L",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.01 }],
-    sourceNote: "Wind of the price area SE3, in the middle of Sweden. The share is assumed, not published.",
-  },
-  {
-    id: "sweden-south-wind",
-    domain: "10Y1001A1001A47J",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0.02 }],
-    sourceNote: "Wind of the price area SE4, in the south of Sweden. The share is assumed, not published.",
-  },
-  {
     id: "sweden-south-solar",
     domain: "10Y1001A1001A47J",
-    technologies: [{ psrType: "B16", fuel: "solar", rate: 0.07 }],
-    sourceNote: "Solar of the price area SE4, in the south of Sweden. The share is assumed, not published.",
+    technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
+    sourceNote: "Solar of the price area SE4, in the south of Sweden. We found no published figure for what it loses.",
+    wasteStatus: "unpublished",
   },
   {
     id: "hungary-wind",
@@ -383,26 +372,10 @@ export const ZONES = [
     allowEmpty: true,
   },
   {
-    id: "sweden-se1-wind",
-    domain: "10Y1001A1001A44P",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "Svenska kraftnät SE1 wind generation. sweden-north remains the existing SE3-labelled row; this id is new. Waste unpublished.",
-    wasteStatus: "unpublished",
-    allowEmpty: true,
-  },
-  {
     id: "sweden-se1-solar",
     domain: "10Y1001A1001A44P",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
     sourceNote: "Svenska kraftnät SE1 solar generation. Waste unpublished.",
-    wasteStatus: "unpublished",
-    allowEmpty: true,
-  },
-  {
-    id: "sweden-se2-wind",
-    domain: "10Y1001A1001A45N",
-    technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "Svenska kraftnät SE2 wind generation (real SE2 EIC). Waste unpublished.",
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -579,7 +552,7 @@ export async function collectEntsoeZones(
   // at the end their turn, and in the order of the table those were the same ones every
   // time: on 25 December 2026 the last 11 still had their data of 20 December. A zone
   // without a record, or with the marker of a failed fetch, was never fetched. Zones that
-  // never answer stay in front, but 40 of them still leave the other 20 a turn.
+  // never answer stay in front, but 40 of them still leave the other 16 a turn.
   const fetchedAt = ({ id }: (typeof ZONES)[number]): number => {
     const prev = previous[id];
     const isMarker = prev?.sourceStatus === "degraded" && !prev.generationTotalTWh;

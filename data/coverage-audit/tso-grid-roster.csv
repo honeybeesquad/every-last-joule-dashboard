@@ -99,9 +99,9 @@ Italy South Wind,ITA,wind,live-tso,,legacy-unspecified,italy-sud-wind,Existing l
 Italy South Solar,ITA,solar,live-tso,,legacy-unspecified,italy-sud-solar,Existing live waste or Path-B generation×rate.
 Italy Calabria Wind,ITA,wind,live-tso,,legacy-unspecified,italy-calabria-wind,Existing live waste or Path-B generation×rate.
 Italy Calabria Solar,ITA,solar,live-tso,,legacy-unspecified,italy-calabria-solar,Existing live waste or Path-B generation×rate.
-Sweden SE3 Wind,SWE,wind,live-tso,entsoe,legacy-unspecified,sweden-north,"Output by the hour. The waste is a share of it that is assumed, not published."
-Sweden South Wind,SWE,wind,live-tso,entsoe,legacy-unspecified,sweden-south-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
-Sweden South Solar,SWE,solar,live-tso,entsoe,legacy-unspecified,sweden-south-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
+Sweden SE3 Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-north,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Sweden South Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-south-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
+Sweden South Solar,SWE,solar,live-tso,entsoe,unpublished,sweden-south-solar,ENTSO-E A75 generation; waste unpublished.
 Ukraine,UKR,solar,no-public-series,tso-grid-markers,unpublished,ukraine,Grid present; no public ops series wired.
 Ukraine Wind,UKR,wind,no-public-series,tso-grid-markers,unpublished,ukraine-wind,Grid present; no public ops series wired.
 Hungary Wind,HUN,wind,live-tso,entsoe,unpublished,hungary-wind,ENTSO-E A75 generation; waste unpublished.
@@ -542,9 +542,9 @@ Associated Electric Cooperative Wind,USA,wind,live-tso,eia-vre-bas,unpublished,a
 Associated Electric Cooperative Solar,USA,solar,live-tso,eia-vre-bas,unpublished,aeci-solar,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Wind,USA,wind,live-tso,eia-vre-bas,unpublished,sceg-wind,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Solar,USA,solar,live-tso,eia-vre-bas,unpublished,sceg-solar,EIA-930 generation; BA publishes no curtailment rate.
-Sweden SE1 Wind,SWE,wind,live-tso,entsoe,unpublished,sweden-se1-wind,ENTSO-E A75 generation; waste unpublished.
+Sweden SE1 Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-se1-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Sweden SE1 Solar,SWE,solar,live-tso,entsoe,unpublished,sweden-se1-solar,ENTSO-E A75 generation; waste unpublished.
-Sweden SE2 Wind,SWE,wind,live-tso,entsoe,unpublished,sweden-se2-wind,ENTSO-E A75 generation; waste unpublished.
+Sweden SE2 Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-se2-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Sweden SE2 Solar,SWE,solar,live-tso,entsoe,unpublished,sweden-se2-solar,ENTSO-E A75 generation; waste unpublished.
 Bosnia Wind,BIH,wind,live-tso,entsoe,unpublished,bosnia-wind,ENTSO-E A75 generation; waste unpublished.
 Bosnia Solar,BIH,solar,live-tso,entsoe,unpublished,bosnia-solar,ENTSO-E A75 generation; waste unpublished.

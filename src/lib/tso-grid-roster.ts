@@ -52,10 +52,9 @@ const ENTSO_UNPUBLISHED = new Set([
   "latvia-solar",
   "lithuania-wind",
   "lithuania-solar",
-  "sweden-se1-wind",
   "sweden-se1-solar",
-  "sweden-se2-wind",
   "sweden-se2-solar",
+  "sweden-south-solar",
   "bosnia-wind",
   "bosnia-solar",
   "montenegro-wind",
@@ -163,6 +162,10 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
   "netherlands-solar": "europe-low-prices",
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
+  "sweden-north": "sweden-low-prices",
+  "sweden-se1-wind": "sweden-low-prices",
+  "sweden-se2-wind": "sweden-low-prices",
+  "sweden-south-wind": "sweden-low-prices",
   switzerland: "europe-low-prices",
 };
 
@@ -172,9 +175,6 @@ const ASSUMED_SHARE: Readonly<Record<string, string>> = {
   "norway-no2-hydro": "norway",
   "norway-no3-hydro": "norway",
   "norway-no4-hydro": "norway",
-  "sweden-north": "entsoe",
-  "sweden-south-solar": "entsoe",
-  "sweden-south-wind": "entsoe",
 };
 
 /** Spain's island systems: REE's daily output and monthly figures of the loss (spain-island-losses.json.ts). */
