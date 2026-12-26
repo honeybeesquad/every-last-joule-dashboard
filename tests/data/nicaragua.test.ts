@@ -10,7 +10,7 @@ import {
   toCsv,
   type CapturedHour,
 } from "../../src/data/nicaragua.json";
-import { captureCsv, captureDue, saveEvening } from "../../scripts/capture/nicaragua-cndc";
+import { captureDue, saveEvening } from "../../scripts/capture/nicaragua-cndc";
 
 const AT = "2026-11-19T05:40:00.000Z";
 
@@ -121,6 +121,11 @@ describe("nicaragua: buildNicaraguaRegion", () => {
     expect(r.sourceNote).toContain("2026-11-24 → 2026-11-30");
   });
 
+  it("takes 30 times the mean day, however far apart the days are", () => {
+    const rows = [...parseCndcSolar(payload("2026-11-01", 18), AT), ...capturedDays(6)];
+    expect(buildNicaraguaRegion(rows, new Date("2026-12-01T12:00:00Z")).generationTotalTWh).toBeCloseTo(0.0072, 9);
+  });
+
   it("marks the series degraded once the capture stops", () => {
     expect(buildNicaraguaRegion(capturedDays(7), new Date("2026-12-10T12:00:00Z")).sourceStatus).toBe("degraded");
   });
@@ -146,38 +151,22 @@ describe("nicaragua: captureDue", () => {
   });
 });
 
-describe("nicaragua: captureCsv", () => {
-  it("merges the response with the committed file and a pending branch copy", () => {
-    const committed = toCsv(parseCndcSolar(payload("2026-11-16", 23), "2026-11-17T05:40:00.000Z"));
-    const pending = toCsv(parseCndcSolar(payload("2026-11-17", 23), "2026-11-18T05:40:00.000Z"));
-    const out = captureCsv(payload("2026-11-18", 23), [committed, pending], new Date(AT));
-    expect(out.rows).toBe(72);
-    expect(completeDays(parseCsv(out.csv)).days).toEqual(["2026-11-16", "2026-11-17", "2026-11-18"]);
-  });
-
-  it("refuses an answer without every daylight hour of the evening's day", () => {
-    const evening = new Date(AT); // 23:40 on 18 November in Nicaragua
-    expect(() => captureCsv(payload("2026-11-18", 17), [""], evening)).toThrow(/not whole yet/);
-    expect(() => captureCsv({ GeneracionTipo: [] }, [""], evening)).toThrow(/not whole yet/);
-    // Asked before midnight and answered after it.
-    expect(() => captureCsv(payload("2026-11-19", 0), [""], evening)).toThrow(/not whole yet/);
-  });
-});
-
 describe("nicaragua: saveEvening", () => {
-  /** Runs it from a made-up time on; each answer is a last hour, or "down". */
-  async function evening(startUtc: string, answers: (number | "down")[]) {
+  const NO_ROWS = { GeneracionTipo: [] };
+
+  /** Runs it from a made-up time on; each answer is a last hour, a whole response, or "down". */
+  async function evening(startUtc: string, answers: (number | "down" | object)[], csvTexts = [""]) {
     let time = Date.parse(startUtc);
     let tries = 0;
     const result = await saveEvening(
-      [""],
+      csvTexts,
       async () => {
         const answer = answers[Math.min(tries++, answers.length - 1)];
         if (answer === "down") throw new Error("down");
-        return payload("2026-12-01", answer);
+        return typeof answer === "number" ? payload("2026-12-01", answer) : answer;
       },
       { clock: () => new Date(time), pause: async (ms) => void (time += ms) },
-    ).then((csv) => csv && completeDays(parseCsv(csv)).days, (err: Error) => err.message);
+    ).then((saved) => saved && (saved.whole ? completeDays(parseCsv(saved.csv)).days : parseCsv(saved.csv).length), String);
     return { result, tries };
   }
 
@@ -189,12 +178,24 @@ describe("nicaragua: saveEvening", () => {
     expect(await evening("2026-12-02T00:03:00Z", ["down", 17, 18])).toEqual({ result: ["2026-12-01"], tries: 3 });
   });
 
-  it("fails after six tries", async () => {
-    expect(await evening("2026-12-02T01:00:00Z", ["down"])).toEqual({ result: "down", tries: 6 });
+  it("adds the day to the committed file and a pending branch copy", async () => {
+    const days = ["2026-11-29", "2026-11-30"].map((day) => toCsv(parseCndcSolar(payload(day, 23), AT)));
+    expect((await evening("2026-12-02T00:03:00Z", [18], days)).result).toEqual(["2026-11-29", "2026-11-30", "2026-12-01"]);
   });
 
-  it("fails when midnight comes before the day is saved", async () => {
+  it("fails after six tries without an answer", async () => {
+    expect(await evening("2026-12-02T01:00:00Z", ["down"])).toEqual({ result: "Error: down", tries: 6 });
+    expect((await evening("2026-12-02T01:00:00Z", [NO_ROWS])).result).toContain("not whole");
+  });
+
+  it("keeps the hours it got when the day does not become whole", async () => {
+    expect(await evening("2026-12-02T00:03:00Z", [17, "down"])).toEqual({ result: 18, tries: 6 });
+  });
+
+  it("stops at midnight", async () => {
     // 23:35 on 1 December: tries at 23:35, 23:45 and 23:55.
-    expect(await evening("2026-12-02T05:35:00Z", ["down"])).toEqual({ result: "down", tries: 3 });
+    expect(await evening("2026-12-02T05:35:00Z", ["down"])).toEqual({ result: "Error: down", tries: 3 });
+    // Asked before midnight and answered after it: an hour of the next day.
+    expect(await evening("2026-12-02T05:55:00Z", [payload("2026-12-02", 0)])).toEqual({ result: 1, tries: 1 });
   });
 });

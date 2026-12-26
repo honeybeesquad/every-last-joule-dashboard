@@ -177,7 +177,10 @@ export function buildNicaraguaRegion(rows: CapturedHour[], now: Date = new Date(
   const note =
     `CNDC hourly solar generation, ${days.length} captured days ${days[0]} → ${days.at(-1)} (Nicaragua time). ` +
     "Waste unpublished: CNDC publishes generation, not curtailment.";
-  return { ...unpublishedGenerationRegion(REGION_ID, "solar", points, note), sourceStatus: status };
+  const region = unpublishedGenerationRegion(REGION_ID, "solar", points, note);
+  // The captured days can lie weeks apart, so 30 days are 30 times their mean day.
+  const generationTotalTWh = (region.generationProfile!.reduce((sum, gw) => sum + gw, 0) * 30) / 1000;
+  return { ...region, generationTotalTWh, sourceStatus: status };
 }
 
 function run(): RegionData {

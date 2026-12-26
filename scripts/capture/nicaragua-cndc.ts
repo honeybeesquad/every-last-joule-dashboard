@@ -13,7 +13,8 @@
  *   merged yet) is merged in on every run, so a pending evening is never
  *   dropped, also when its PR could not be opened.
  *
- * Exit 1 when it is evening and the day cannot be saved: nothing is written then.
+ * Exit 1 when it is evening and the day cannot be saved whole. The hours that
+ * CNDC gave are written all the same, because nobody can ask for them later.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -47,40 +48,38 @@ export function captureDue(now: Date, kept: CapturedHour[]): boolean {
 }
 
 /**
- * Merge the answer to a run at `now` into any number of CSV texts. Throws while
- * the day lacks a daylight hour, because the loader leaves such a day out.
- */
-export function captureCsv(payload: unknown, csvTexts: string[], now: Date): { csv: string; rows: number } {
-  const incoming = parseCndcSolar(payload, now.toISOString());
-  const merged = mergeCaptures(csvTexts.flatMap((text) => parseCsv(text)), incoming);
-  if (captureDue(now, merged)) {
-    throw new Error(`the day is not whole yet, CNDC has the hours [${incoming.map((r) => r.hourLocal).join(", ")}]`);
-  }
-  return { csv: toCsv(merged), rows: merged.length };
-}
-
-/**
- * The CSV text with today's hours merged in, or null when nothing is due. Asks
- * again after ten minutes when CNDC is down or lacks an hour, five times at
- * most, and throws when the last try fails or midnight comes first.
+ * The CSV text with today's hours merged in and whether the day is `whole` with
+ * them, or null when nothing is due. Asks again after ten minutes when CNDC is
+ * down or lacks a daylight hour, without which the loader leaves the day out:
+ * five times at most, or until midnight. Throws when no try gave any hour.
  */
 export async function saveEvening(
   csvTexts: string[],
   ask: () => Promise<unknown>,
   { clock = () => new Date(), pause = sleep as (ms: number) => Promise<unknown> } = {},
-): Promise<string | null> {
+): Promise<{ csv: string; whole: boolean } | null> {
   const kept = csvTexts.flatMap((text) => parseCsv(text));
   const now = clock();
   if (!captureDue(now, kept)) return null;
+  let incoming: CapturedHour[] = [];
   for (let attempt = 1; ; attempt++) {
+    let fault: unknown;
     try {
-      return captureCsv(await ask(), csvTexts, now).csv;
+      incoming = mergeCaptures(incoming, parseCndcSolar(await ask(), now.toISOString()));
+      const merged = mergeCaptures(kept, incoming);
+      if (!captureDue(now, merged)) return { csv: toCsv(merged), whole: true };
+      fault = `the day is not whole, CNDC gave the hours [${incoming.map((r) => r.hourLocal).join(", ")}]`;
     } catch (err) {
-      const next = new Date(clock().getTime() + RETRY_AFTER_MS);
-      if (attempt === MAX_TRIES || !captureDue(next, kept)) throw err;
-      console.warn(`nicaragua capture: ${String(err)}; trying again at ${next.toISOString()}`);
-      await pause(RETRY_AFTER_MS);
+      fault = err;
     }
+    const next = new Date(clock().getTime() + RETRY_AFTER_MS);
+    if (attempt === MAX_TRIES || !captureDue(next, kept)) {
+      if (incoming.length === 0) throw fault;
+      console.error(`nicaragua capture: ${String(fault)}`);
+      return { csv: toCsv(mergeCaptures(kept, incoming)), whole: false };
+    }
+    console.warn(`nicaragua capture: ${String(fault)}; trying again at ${next.toISOString()}`);
+    await pause(RETRY_AFTER_MS);
   }
 }
 
@@ -88,12 +87,13 @@ async function main(extraPaths: string[]): Promise<void> {
   const path = join(process.cwd(), CSV_PATH);
   const texts = [path, ...extraPaths].filter((p) => existsSync(p)).map((p) => readFileSync(p, "utf-8"));
   const saved = await saveEvening(texts, () => fetchJSON<unknown>(CNDC_URL, { timeoutMs: 30000, retries: 3 }));
-  console.warn(
-    saved === null
-      ? "nicaragua capture: not asked, because it is before 18:00 in Nicaragua or today is saved already"
-      : "nicaragua capture: saved the day",
-  );
-  writeFileSync(path, saved ?? toCsv(mergeCaptures(texts.flatMap((text) => parseCsv(text)), [])));
+  if (saved === null) {
+    console.warn("nicaragua capture: not asked, because it is before 18:00 in Nicaragua or today is saved already");
+  } else {
+    console.warn(`nicaragua capture: saved ${saved.whole ? "the day" : "a part of the day"}`);
+    if (!saved.whole) process.exitCode = 1;
+  }
+  writeFileSync(path, saved?.csv ?? toCsv(mergeCaptures(texts.flatMap((text) => parseCsv(text)), [])));
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

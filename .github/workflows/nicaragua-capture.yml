@@ -20,8 +20,8 @@ name: Nicaragua CNDC capture
 # Runs outside those hours, or after the day is saved, do nothing
 # (scripts/capture/nicaragua-cndc.ts), so there is one PR an evening. CNDC
 # refuses connections now and then, 5 of 113 runs so far, and a quarter of the
-# evenings has one refresh only, so a run asks again for up to an hour. It
-# fails when the evening ends without the day.
+# evenings has one refresh only, so a run asks again for up to an hour. When the
+# day is still not whole, it saves the hours it has and fails.
 #
 # The bot branch is rebuilt from main on each run, so the CSV on the branch's
 # open PR (if any) is merged in first: an evening waiting on an unmerged PR is
@@ -60,6 +60,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      whole: ${{ steps.capture.outcome == 'success' }}
       changed: ${{ steps.diff.outputs.changed }}
       base: ${{ steps.diff.outputs.base }}
     steps:
@@ -97,6 +98,9 @@ jobs:
           exit 1
 
       - name: Capture today's CNDC solar hours
+        id: capture
+        # The hours of a day that is not whole are published too. `check` fails then.
+        continue-on-error: true
         run: npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"
 
       - name: See whether the file changed
@@ -174,3 +178,14 @@ jobs:
               --body "Automated evening capture (\`.github/workflows/nicaragua-capture.yml\`). Auto-merges once \`verify\` passes."
           fi
           gh pr merge "$BRANCH" --auto --squash
+
+  check:
+    needs: capture
+    if: needs.capture.outputs.whole != 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail, because the evening is not saved whole
+        run: |
+          echo "::error::CNDC did not give every daylight hour of today. See the capture step."
+          exit 1
