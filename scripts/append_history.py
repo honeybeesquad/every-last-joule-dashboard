@@ -46,6 +46,10 @@ capture_source      str     "committed-snapshot" | "deployed-build" | null.
                             209,400 rows through 2026-08-19, backfilled by
                             scripts/backfill_capture_source.py). "deployed-build"
                             marks every row this version writes.
+waste_status        str     "measured" | "measured-zero" | "unpublished" | null.
+                            "unpublished": nobody publishes the loss, and the
+                            row's zeros are no finding. Null where the loader
+                            does not say, and in rows older than the column.
 profile_h00..h23    float32 24 hourly average GW values (UTC)
 
 Historical rows written before the S2 uncertainty sprint (2026-04-24) will
@@ -495,6 +499,7 @@ SCHEMA = pa.schema([
     pa.field("uncertainty_low_gw",   pa.float32()),
     pa.field("uncertainty_high_gw",  pa.float32()),
     pa.field("capture_source",       pa.string()),
+    pa.field("waste_status",         pa.string()),
 ] + HOUR_FIELDS)
 
 # Stamped on every row this version of the script writes. See the
@@ -577,6 +582,7 @@ def _make_row(ts: str, region_id: str, data: dict) -> dict:
         "uncertainty_low_gw":   float(unc_low) if unc_low is not None else None,
         "uncertainty_high_gw":  float(unc_high) if unc_high is not None else None,
         "capture_source":       CAPTURE_SOURCE_DEPLOYED,
+        "waste_status":         data.get("wasteStatus"),
     }
     for h in range(24):
         row[f"profile_h{h:02d}"] = float(profile[h]) if h < len(profile) else 0.0
@@ -693,8 +699,9 @@ def main() -> None:
         # older partitions (missing confidence_tier / uncertainty_* /
         # capture_source) load successfully. promote_options="default"
         # fills in the missing columns with null on concatenation — this is
-        # how the pre-existing capture_source-less rows get promoted rather
-        # than requiring every historical partition to be rewritten again.
+        # how the pre-existing rows without capture_source or waste_status get
+        # promoted rather than requiring every historical partition to be
+        # rewritten again.
         existing = pq.read_table(HISTORY_FILE)
         if same_deployment_as_last_capture(existing, rows):
             print(
