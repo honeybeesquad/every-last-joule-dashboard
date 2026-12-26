@@ -23,7 +23,7 @@ The annual floor is ONS's own frustrated-generation quantity, `val_geracaonaorea
 sum(max(val_geracaoreferencia - val_geracao, 0) * 0.5h)   over half-hours where val_geracaolimitada is non-null
 ```
 
-All files of 2025 have GNRa as a column since December 2026, and it is read directly. The recomputation gives the same, to the kW. In 300 of the 1.43 million half hours with a limit the column is empty, and there the recomputation is used.
+All files of 2025 have GNRa as a column since December 2026, and it is read directly. The recomputation gives the same, to the kW, in all 1.43 million half hours with a limit.
 
 Fields deliberately not used:
 
@@ -75,7 +75,7 @@ The floor takes the files as they are now. It is what ONS says, and anyone can a
 
 ## History
 
-- **2026-12-26:** 37.182 → 28.520 TWh, see above. `brazil-mg-wind` is new, with 0.021 TWh.
+- **2026-12-26:** 37.182 → 28.520 TWh, see above. ONS has also moved some plants to another state, by the half hours with a limit: wind from Ceará to Paraíba and Rio Grande do Norte and from Bahia to Minas Gerais (`brazil-mg-wind`, 0.021 TWh, is new), and solar from Ceará to Rio Grande do Norte. So a state cannot be compared with its row of September. Paraíba's wind went up for that reason, from 0.519 to 0.623 TWh.
 - **2026-05-08 (superseded):** this note reported 3.808 TWh using `max(val_geracaoreferenciafinal − val_geracao, 0)` on all rows. Per the dictionary that column is populated only for REL half-hours (empty in 97.3% of 2025-06 wind rows), so the figure was the CCEE-compensable REL slice, not curtailment. Its top row, `brazil-bahia-wind` 2.011 TWh, is now 8.995.
 - **Dashboard loader:** used `max(0, referencia − limitada)` on limited half-hours from 2026-05-17 (eabf8e5), which gives 35.4 TWh for 2025 — ~4% low because the cap binds in only 37–42% of limited intervals. Aligned to the GNRa definition in PR #960.
 

@@ -17,6 +17,8 @@ const BRAZIL_ANNUAL_CSV = path.join(
   RESEARCH_DIR,
   `${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.csv`,
 );
+/** The first whole year in ONS's files. */
+const BRAZIL_SINCE = { wind: 2022, solar: 2025 };
 /** The day the table of spill was made. It holds 2018 up to that day. */
 const BRAZIL_HYDRO_STAMP = "2026-12-24";
 const BRAZIL_HYDRO_CSV = path.join(RESEARCH_DIR, `${BRAZIL_HYDRO_STAMP}-brazil-ons-usable-hydro-spill.csv`);
@@ -87,6 +89,7 @@ function brazilRows() {
   return sourceRows
     // brazil-other-* is the residual bucket for unmapped state codes, not a region.
     .filter((row) => !row.region_id.startsWith("brazil-other"))
+    .filter((row) => YEAR >= BRAZIL_SINCE[row.fuel])
     .map((row) => {
       const curtailedTWh = num(row.curtailed_energy_twh);
       return {

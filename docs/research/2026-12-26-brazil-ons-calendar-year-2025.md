@@ -24,8 +24,8 @@ In half hours without a limit the reference should be about what the plants real
 
 | Fuel | Output without a limit, TWh | ONS's reference for it, TWh | Covered | ONS's figure for the settlement (GNRaf), TWh |
 |---|---:|---:|---:|---:|
-| wind | 72.496 | 64.319 | 89% | 18.379 |
-| solar | 14.258 | 8.780 | 62% | 5.157 |
+| wind | 72.496 | 64.319 | 89% | 18.380 |
+| solar | 14.258 | 8.780 | 62% | 5.158 |
 
 ## Regions
 
@@ -49,33 +49,32 @@ In half hours without a limit the reference should be about what the plants real
 | 16 | `brazil-paraiba-solar` | solar | 0.093 | 0.090 | 0.068 | 0.019 | 0.006 | 4653 |
 | 17 | `brazil-mg-wind` | wind | 0.021 | 0.020 | 0.016 | 0.003 | 0.002 | 1054 |
 | 18 | `brazil-other-wind` | wind | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 984 |
-| 19 | `brazil-other-solar` | solar | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0 |
 
 ## Files
 
-| File | Status | Rows | GNRa column |
-|---|---|---:|---|
-| RESTRICAO_COFF_EOLICA_2025_01.csv | ok | 232128 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_01.csv | ok | 96000 | yes |
-| RESTRICAO_COFF_EOLICA_2025_02.csv | ok | 209664 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_02.csv | ok | 87360 | yes |
-| RESTRICAO_COFF_EOLICA_2025_03.csv | ok | 231840 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_03.csv | ok | 96720 | yes |
-| RESTRICAO_COFF_EOLICA_2025_04.csv | ok | 223200 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_04.csv | ok | 93600 | yes |
-| RESTRICAO_COFF_EOLICA_2025_05.csv | ok | 230640 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_05.csv | ok | 96720 | yes |
-| RESTRICAO_COFF_EOLICA_2025_06.csv | ok | 223536 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_06.csv | ok | 93600 | yes |
-| RESTRICAO_COFF_EOLICA_2025_07.csv | ok | 230592 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_07.csv | ok | 96720 | yes |
-| RESTRICAO_COFF_EOLICA_2025_08.csv | ok | 229152 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_08.csv | ok | 96720 | yes |
-| RESTRICAO_COFF_EOLICA_2025_09.csv | ok | 222108 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_09.csv | ok | 96986 | yes |
-| RESTRICAO_COFF_EOLICA_2025_10.csv | ok | 229152 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_10.csv | ok | 102304 | yes |
-| RESTRICAO_COFF_EOLICA_2025_11.csv | ok | 221760 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_11.csv | ok | 99360 | yes |
-| RESTRICAO_COFF_EOLICA_2025_12.csv | ok | 229152 | yes |
-| RESTRICAO_COFF_FOTOVOLTAICA_2025_12.csv | ok | 105168 | yes |
+| File | Rows | Half hours | GNRa column |
+|---|---:|---:|---|
+| RESTRICAO_COFF_EOLICA_2025_01.csv | 232128 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_02.csv | 209664 | 1344 | yes |
+| RESTRICAO_COFF_EOLICA_2025_03.csv | 231840 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_04.csv | 223200 | 1440 | yes |
+| RESTRICAO_COFF_EOLICA_2025_05.csv | 230640 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_06.csv | 223536 | 1440 | yes |
+| RESTRICAO_COFF_EOLICA_2025_07.csv | 230592 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_08.csv | 229152 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_09.csv | 222096 | 1440 | yes |
+| RESTRICAO_COFF_EOLICA_2025_10.csv | 229152 | 1488 | yes |
+| RESTRICAO_COFF_EOLICA_2025_11.csv | 221760 | 1440 | yes |
+| RESTRICAO_COFF_EOLICA_2025_12.csv | 229152 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_01.csv | 96000 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_02.csv | 87360 | 1344 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_03.csv | 96720 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_04.csv | 93600 | 1440 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_05.csv | 96720 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_06.csv | 93600 | 1440 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_07.csv | 96720 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_08.csv | 96720 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_09.csv | 96864 | 1440 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_10.csv | 102288 | 1488 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_11.csv | 99360 | 1440 | yes |
+| RESTRICAO_COFF_FOTOVOLTAICA_2025_12.csv | 105168 | 1488 | yes |
