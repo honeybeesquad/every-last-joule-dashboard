@@ -221,6 +221,7 @@ document.getElementById("app-root").innerHTML = `
             <p>The record behind every number: provenance, calibration rate and confidence tier on every row. Free to use and share under CC BY 4.0.</p>
             <div class="c2-db-actions">
               <a class="c2-btn c2-btn--night" href="${esc(DATASET.recordUrl)}" target="_blank" rel="noopener">Download the data</a>
+              <a class="c2-btn c2-btn--outline" href="./regions.csv" download>Today's figures (CSV)</a>
               <a class="c2-btn c2-btn--outline" href="https://doi.org/${esc(DATASET.doi)}" target="_blank" rel="noopener">Cite it</a>
               <a class="c2-btn c2-btn--outline" href="./methodology">How it's built</a>
             </div>

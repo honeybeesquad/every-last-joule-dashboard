@@ -161,7 +161,7 @@ pager: false
 
 # Every region in the dataset
 
-<p class="methodology-deck">All ${rows.length} regions in ${countries.length} countries, with tier, uncertainty band, and validation record. The dashboard lists the ten largest this hour; this page lists every region, including zeros.</p>
+<p class="methodology-deck">All ${rows.length} regions in ${countries.length} countries, with tier, uncertainty band, and validation record. The dashboard lists the ten largest this hour; this page lists every region, including zeros. Today's figures for all of them are in one file: <a href="./regions.csv" rel="external" download>regions.csv</a>.</p>
 
 </header>
 
