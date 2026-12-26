@@ -299,6 +299,14 @@ describe("REE's count by grid node", () => {
     expect(parseBalearicCount(narrow).lostMWh).toBeCloseTo(4_499.73, 6);
   });
 
+  it("does not take the chart's axes for rows", () => {
+    // The energy axis has decimals when the loss is small, as Tenerife's has in this document.
+    expect(NOVEMBER).toContain("\n0,0  0,000 %\n");
+    const smallAxis = NOVEMBER.replace("\n0  0,000 %\n", "\n0,0  0,000 %\n");
+    expect(smallAxis).not.toBe(NOVEMBER);
+    expect(parseBalearicCount(smallAxis).lostMWh).toBeCloseTo(4_499.73, 6);
+  });
+
   it("refuses a document that it cannot read in full", () => {
     expect(() => parseBalearicCount(NOVEMBER.replaceAll("noviembre", "November"))).toThrow(/no month/);
     expect(() => parseBalearicCount(NOVEMBER.replaceAll("Baleares", "Illes Balears"))).toThrow(/0 Balearic nodes in 2026-11/);

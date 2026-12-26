@@ -232,9 +232,10 @@ const MONTHS = [
 const spanishNumber = (text: string) => Number(text.replaceAll(".", "").replace(",", "."));
 
 /**
- * The Balearic total of REE's monthly document. Each row of its table has a grid
- * node, the renewable output in the closing schedule, the lost energy, and the
- * lost energy in per cent of the node's and of the whole system's schedule.
+ * The Balearic total of REE's monthly document, which has a chart and then a
+ * table for each island system. Each row of the table has a grid node, the
+ * renewable output in the closing schedule, the lost energy, and the lost energy
+ * in per cent of the node's and of the whole system's schedule.
  */
 export function parseBalearicCount(text: string): MonthlyCount {
   const heading = new RegExp(`^\\s*(${MONTHS.join("|")}) de (20\\d\\d)\\s*$`, "m").exec(text);
@@ -243,13 +244,17 @@ export function parseBalearicCount(text: string): MonthlyCount {
 
   const figure = "([\\d.]+,\\d\\d)";
   const node = new RegExp(`^(.+?)\\s+${figure}\\s+${figure}\\s+${figure} %\\s+${figure} %$`);
-  // Only the rows of the table have energy. The chart beside it has per cents and whole numbers.
-  const energy = /,\d+(?!\d*\s*%)/;
   const lost: number[] = [];
   let system = "";
+  let inTable = false;
   for (const line of text.split("\n")) {
-    system = /por restricciones de red:\s*(\S.*)$/.exec(line)?.[1].trim() ?? system;
-    if (system !== "Baleares" || !energy.test(line)) continue;
+    const title = /por restricciones de red:\s*(\S.*)$/.exec(line);
+    if (title) {
+      system = title[1].trim();
+      inTable = false;
+    }
+    inTable ||= line.includes("Programa de cierre");
+    if (system !== "Baleares" || !inTable || !/\d,\d/.test(line)) continue;
     const row = node.exec(line.trim());
     if (!row) throw new Error(`REE's count by grid node: cannot read the row "${line.trim()}"`);
     const [scheduled, cut, share] = row.slice(2, 5).map(spanishNumber);
