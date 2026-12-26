@@ -64,6 +64,8 @@ export function buildWaSwisOutput(days: readonly Record<Fuel, CurtailmentPoint[]
   return Object.fromEntries(FUELS.map((fuel) => {
     const regionId = `wa-swis-${fuel}`;
     const points = thirtyDayWindow(hourlyAverage(days.flatMap((day) => day[fuel])), `AEMO WEM ${fuel}`);
+    // Any plant opens an interval at zero, so with new codes or columns the hours are all there, and empty.
+    if (!points.some(({ mw }) => mw > 0)) throw new Error(`AEMO WEM ${fuel}: no output in 30 days`);
     const stopped = relayFreshness(points.at(-1)!.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded";
     return [regionId, {
       ...unpublishedGenerationRegion(

@@ -72,6 +72,16 @@ describe("buildWaSwisOutput", () => {
     expect(() => buildWaSwisOutput(days(20), now)).toThrow(/AEMO WEM wind: 480 hours of data in 30 days/);
   });
 
+  it("stops when AEMO has changed its codes or columns, and does not serve a month of zeros", () => {
+    const month = (interval: object) => Array.from({ length: 720 }, (_, hour) => parseFacilityScada(file([
+      { dispatchInterval: new Date(Date.parse("2026-12-23T23:00:00Z") - hour * 3_600_000).toISOString(), ...interval },
+    ])));
+    expect(buildWaSwisOutput([...month({ code: "ALBANY_WF1", quantity: 1 }), ...month({ code: "MERSOLAR_PV1", quantity: 1 })], now)).toBeDefined();
+    expect(() => buildWaSwisOutput(month({ code: "ALBANY-WIND", quantity: 1 }), now)).toThrow("AEMO WEM wind: no output in 30 days");
+    expect(() => buildWaSwisOutput(month({ code: "ALBANY_WF1", quantity: 1 }), now)).toThrow("AEMO WEM solar: no output in 30 days");
+    expect(() => buildWaSwisOutput(month({ code: "ALBANY_WF1", energyMWh: 1 }), now)).toThrow("AEMO WEM wind: no output in 30 days");
+  });
+
   it("says so when the files have stopped", () => {
     expect(buildWaSwisOutput(days(31), new Date("2026-12-29T00:00:00Z"))["wa-swis-wind"])
       .toMatchObject({ sourceStatus: "degraded", lastSuccessAt: "2026-12-23T23:00:00.000Z" });
