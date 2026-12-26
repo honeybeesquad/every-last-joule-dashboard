@@ -30,9 +30,9 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *     dispatch publishes UIGF (available) and TOTALCLEARED (dispatched) per unit;
  *     curtailment is the shortfall on SEMIDISPATCHCAP intervals, generation is
  *     TOTALCLEARED across all of them;
- *   - wind in Germany's four control areas — the grid operators count their cuts
- *     of renewable output, nearly all of it wind, and the regulator the output.
- *     Solar has no share, because its part of the cuts follows from its output;
+ *   - wind in a German control area whose operator cut nearly only wind — the
+ *     operator counts its cuts of renewable output, and the regulator the output.
+ *     Elsewhere the split between wind and solar follows from the output;
  *   - the Brazil hydro basins and the two halves of Itaipu — the same hourly ONS
  *     row carries usable spill (val_energiavertidaturbinavel) and generation
  *     (val_geracao) for each plant;

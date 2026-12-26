@@ -1207,8 +1207,9 @@ output of 2025, and the volumes stay as measured. The rates are the regulator's
 [output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
 (26.1, 106.5 and 74.1 TWh). The volumes are measured; the split is an estimate, which is why these rows are T1b.
 
-**Output (since 2026-12-27).** SMARD's wind, onshore and offshore, and its solar in the control area stand beside the losses. Wind shows the share
-that was lost, because nearly all that is cut is wind. Solar shows none, because its part of the loss is worked out from its output.
+**Output (since 2026-12-27).** SMARD's wind, onshore and offshore, and its solar in the control area stand beside the losses. Because the split
+follows from that output, a share lost would mostly return the rates above. So only wind shows one, and only while the split gives it at least nine
+tenths of the operator's cuts: 99% at TenneT and 95% at 50Hertz in the 30 days to 23 December 2026. Amprion and TransnetBW cut nothing then.
 Without SMARD's answer the rows have no output.
 
 **What the feed leaves out.** The cuts for limits in the distribution grids. In 2023 the operators' platform listed 6,062 GWh of

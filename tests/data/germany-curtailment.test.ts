@@ -226,6 +226,19 @@ describe("buildGermanyRegions", () => {
     expect(curtailmentShare(solar)).toBeNull();
   });
 
+  it("shows no share where the split gives wind less than nine tenths of the cuts", () => {
+    // The cuts run from 05:00 to 07:00, before steadyOutput's sun is up.
+    const atNoon = daily("TransnetBW").map((m) => ({ ...m, startMs: m.startMs + 5 * HOUR, endMs: m.endMs + 5 * HOUR }));
+    const windOf = (measures: Measure[]) => build(measures, { transnetbw: steadyOutput(0, 1000, 8000) })["germany-transnetbw-wind"];
+    expect(curtailmentShare(windOf(daily("TransnetBW")))).toBeGreaterThan(0);
+    const mixed = windOf(atNoon);
+    expect(mixed.totalTWh).toBeGreaterThan(0);
+    expect(mixed.generationTotalTWh).toBeGreaterThan(0);
+    expect(curtailmentShare(mixed)).toBeNull();
+    // An operator that cut nothing lost nothing of its wind.
+    expect(curtailmentShare(windOf(atNoon.map((m) => ({ ...m, renewableCut: false }))))).toBe(0);
+  });
+
   it("brings an output with a gap up to the whole window, and shows none when most of a month is missing", () => {
     const withoutDays = (days: number) => {
       const output = steadyOutput(1000, 4000, 6000);
