@@ -317,8 +317,9 @@ export function monthlyCuts(year: number, { regions, mwh, days }: OperatorYear):
 async function main(): Promise<void> {
   const year = Number(process.argv[2]);
   if (!Number.isInteger(year)) throw new Error("usage: operator-calendar-year.ts <year>");
-  // PSE lists a day before it is over, with empty cells, and a month that is kept too early would never be read again.
-  if (new Date().toISOString() < `${year + 1}-01-02`) throw new Error(`${year} is not over yet`);
+  // REE's files come up to ten days late, and PSE lists a day with empty cells before it is over. A download is kept,
+  // so one that was made too early would never be made again.
+  if (new Date().toISOString() < `${year + 1}-01-15`) throw new Error(`the files of ${year} are complete from 15 January ${year + 1}`);
   const operators = await Promise.all([greatBritain(year), spain(year), poland(year), australia(year)]);
 
   const months = operators.flatMap((operator) => monthlyCuts(year, operator));
