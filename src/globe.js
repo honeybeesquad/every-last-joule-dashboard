@@ -369,9 +369,9 @@ export async function mountGlobe(canvas, initial) {
       if (!point) continue;
       const away = Math.hypot(point[0] + unit.offsetPx - px, point[1] - py);
       if (away >= Math.max(...REACH_PX)) continue;
-      const { bars, showDot, totalGenGW, unpublished } = g1UnitAmounts(unit.regions, hour);
+      const { bars, showDot, totalGenGW } = g1UnitAmounts(unit.regions, hour);
       if (bars.length === 0 && !showDot) continue;
-      near.push({ unit, px: away, hasFigure: bars.length > 0 || totalGenGW > 0.01 || !unpublished });
+      near.push({ unit, px: away, hasFigure: bars.length > 0 || totalGenGW > 0.01 });
     }
     const bestUnit = pickUnit(near);
     // Return single region for units of one; region array for stacked pillars.

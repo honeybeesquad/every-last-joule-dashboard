@@ -92,7 +92,7 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 
 **Last 24h** — the latest complete UTC day where the feed supports it. T3 regions, and some sparse T1 zones, keep the 30-day profile so the globe stays complete.
 
-**On the globe**, every region has a dot. A pillar rises from it for each fuel of which the region loses more than 10 MW at the hour shown. A ring around it is sized by the output. A ring without a pillar means that the region has no loss figure.
+**On the globe**, every region has a dot, and a pillar for each fuel of which it loses more than 10 MW at the hour shown. A wide ring is sized by the output. It stands around a pillar, or around the dot of a region without a loss figure, where it is small and dashed if the output is not known either. The dot shows the quality of the loss: solid if it is measured, with a thin ring if it is anchored, open if it is estimated or unknown. A dashed orange ring close to the dot means that the feed is stale.
 
 ## 5. Known limitations
 

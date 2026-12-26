@@ -156,23 +156,12 @@ describe("the home page's globe", () => {
     globe.destroy();
   });
 
-  it("opens the card of a region's dot, not that of an empty marker beside it", async () => {
+  it.each([
+    ["an empty marker", "unpublished"],
+    ["a region that loses nothing", "measured-zero"],
+  ])("opens a pillar's card, not that of %s beside its foot", async (_case, wasteStatus) => {
     const onRegionClick = vi.fn();
-    const empty = { ...data("m"), profile: hourly(0), totalTWh: 0, peakGW: 0, wasteStatus: "unpublished" };
-    const { globe, canvas } = await mounted(-140, {
-      onRegionClick, regions: [region("r", -140), { ...region("m", -140), lat: -0.5 }],
-      regionData: { r: { ...data("r"), profile: hourly(0.008) }, m: empty },
-    });
-    // The marker is a pixel below the dot at y = 247, so it is the nearer one to the pointer.
-    pointer(canvas, "pointerdown", 200, 249);
-    pointer(canvas, "pointerup", 200, 249);
-    expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
-    globe.destroy();
-  });
-
-  it("opens a pillar's card, not that of an empty marker beside its foot", async () => {
-    const onRegionClick = vi.fn();
-    const empty = { ...data("m"), profile: new Array(24).fill(0), totalTWh: 0, peakGW: 0, wasteStatus: "unpublished" };
+    const empty = { ...data("m"), profile: hourly(0), totalTWh: 0, peakGW: 0, wasteStatus };
     const { globe, canvas } = await mounted(-140, {
       onRegionClick, regions: [region("r", -140), { ...region("m", -140), lat: -0.5 }], regionData: { r: data("r"), m: empty },
     });

@@ -49,9 +49,10 @@ export const REACH_PX = [7, 20] as const;
 
 /**
  * The unit that a pointer means: the nearest one that it is on, or else the
- * nearest one within reach. At either distance a marker without any figure
- * gives way to units that have one, because it can stand right beside the foot
- * of a pillar. Zooming in brings the two apart.
+ * nearest one within reach. At either distance a marker without any figure to
+ * show at this hour, neither a loss nor an output, gives way to units that have
+ * one, because it can stand right beside the foot of a pillar. Zooming in brings
+ * the two apart.
  */
 export function pickUnit<U>(units: readonly { unit: U; px: number; hasFigure: boolean }[]): U | null {
   for (const reach of REACH_PX) {
