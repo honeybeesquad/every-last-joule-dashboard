@@ -16,7 +16,7 @@ import { pathToFileURL } from "url";
  * stamped cached. A generation-only record is never served under the live
  * tier, and a failed fetch never overwrites the measured snapshot.
  */
-const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), fetchEiaOutput("SWPW"));
+const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), fetchEiaOutput("SWPW", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   withFallback<{ wind: RegionData; solar: RegionData }>("swpw", run, {

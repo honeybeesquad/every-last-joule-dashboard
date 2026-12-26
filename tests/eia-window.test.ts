@@ -114,12 +114,34 @@ describe("the plants with a battery, which the EIA lists by themselves since Jul
     expect((await solarOf()).generationProfile).toEqual(Array(24).fill(0.6));
   });
 
-  it("count from their first hour to their last", async () => {
-    feeds.SNB = { mwh: 100, oldest: "2026-12-10T03", newest: "2026-12-20T02" };
+  it("count from their first hour on: before it they were under the other code", async () => {
+    feeds.SNB = { mwh: 100, oldest: "2026-12-10T04", newest };
     const { solar } = await fetchEiaOutput("TEST");
     expect(solar).toHaveLength(720);
-    expect(solar.filter(({ mw }) => mw === 600)).toHaveLength(240);
-    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(480);
+    expect(solar.filter(({ mw }) => mw === 600)).toHaveLength(360);
+    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(360);
+  });
+
+  it("end the fuel when they stop, as the others do", async () => {
+    for (const code of ["SNB", "SUN"]) {
+      feeds.SNB = { mwh: 100, newest };
+      feeds.SUN = { mwh: 500, newest };
+      feeds[code].newest = "2026-12-23T10";
+      const { solar } = await fetchEiaOutput("TEST");
+      expect(solar).toHaveLength(720);
+      expect(solar.at(-1)).toEqual({ utcTimestamp: "2026-12-23T09:00:00.000Z", mw: 600 });
+      // After four days there is no fuel. Its loader keeps the last good figures then.
+      feeds[code].newest = "2026-12-21T10";
+      expect((await fetchEiaOutput("TEST")).solar).toEqual([]);
+    }
+  });
+
+  it("do not end it where they are a small part", async () => {
+    feeds.SNB = { mwh: 40, newest: "2026-12-10T03", odd: { "2026-12-01T12": null } };
+    const { solar } = await fetchEiaOutput("TEST");
+    expect(solar).toHaveLength(720);
+    expect(solar.filter(({ mw }) => mw === 540)).toHaveLength(359);
+    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(361);
   });
 
   it("are left out when they take more than they give", async () => {
@@ -170,6 +192,31 @@ describe("days that the EIA fills with zeros", () => {
     expect(GWh(solar.totalTWh)).toBeCloseTo(360 * 0.02, 6);
   });
 
+  it("are missing under either code, when the other one has output", async () => {
+    const zeros: [string, string] = ["2026-12-10T01", "2026-12-12T01"];
+    for (const [sun, snb] of [[zeros, undefined], [undefined, zeros]]) {
+      feeds.SUN = { mwh: 500, newest, zeros: sun };
+      feeds.SNB = { mwh: 100, newest, zeros: snb };
+      const { solar } = await fetchEiaOutput("TEST", true);
+      expect(solar).toHaveLength(28 * 24);
+      expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([600]));
+    }
+  });
+
+  it("are real for a few plants with a battery, as on New England's snow days", async () => {
+    feeds.SNB = { mwh: 10, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
+    const { solar } = await fetchEiaOutput("TEST", true);
+    expect(solar.filter(({ mw }) => mw === 510)).toHaveLength(28 * 24);
+    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(2 * 24);
+  });
+
+  it("are not the hours after dark of the unfinished day", async () => {
+    feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-25T01", "2026-12-26T00"] };
+    const { solar } = await fetchEiaOutput("TEST", true);
+    expect(solar.filter(({ mw }) => mw === 0).map(({ utcTimestamp }) => utcTimestamp.slice(0, 13)))
+      .toEqual(["2026-12-25T00", "2026-12-25T01", "2026-12-25T02"]);
+  });
+
   it("count as they are for a small fleet, which can have such a day", async () => {
     feeds.SUN = { mwh: 5, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     const { solar } = await buildEiaIsoRegionPerFuel({ ...config, wasteMode: "unpublished" }).run();
@@ -178,14 +225,19 @@ describe("days that the EIA fills with zeros", () => {
 });
 
 describe("a fuel that the EIA does not send", () => {
-  it.each([
+  const newest = "2026-12-25T03";
+  const battery = { mwh: 10, newest };
+  it.each<[string, Feed | undefined, Feed?]>([
     ["no hour from the last four days", { mwh: 500, newest: "2026-12-12T03" }],
-    ["no answer", { mwh: 500, newest: "2026-12-25T03", down: true }],
-    ["only zeros", { mwh: 0, newest: "2026-12-25T03" }],
-    ["zeros for five days now", { mwh: 500, newest: "2026-12-25T03", zeros: ["2026-12-20T07", "2026-12-26T00"] as [string, string] }],
-    ["four days of zeros in the last 30", { mwh: 500, newest: "2026-12-25T03", zeros: ["2026-12-10T01", "2026-12-14T01"] as [string, string] }],
-  ])("keeps its last good figures, and the other fuel stays fresh: %s", async (_case, solar) => {
-    feeds.SUN = solar;
+    ["no answer", { mwh: 500, newest, down: true }],
+    ["only zeros", { mwh: 0, newest }],
+    ["zeros for five days now", { mwh: 500, newest, zeros: ["2026-12-20T07", "2026-12-26T00"] }],
+    ["four days of zeros in the last 30", { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-14T01"] }],
+    ["the same, with output from a few plants with a battery", { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-14T01"] }, battery],
+    ["only plants with a battery", undefined, battery],
+    ["only zeros but for plants with a battery", { mwh: 0, newest }, battery],
+  ])("keeps its last good figures, and the other fuel stays fresh: %s", async (_case, solar, withBattery) => {
+    feeds = { WND: feeds.WND, ...(solar && { SUN: solar }), ...(withBattery && { SNB: withBattery }) };
     const texas = await runErcot();
     for (const id of ["ercot-west-solar", "ercot-east-solar"] as const) {
       expect(["cached", "degraded"]).toContain(texas[id].sourceStatus);

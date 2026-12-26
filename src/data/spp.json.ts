@@ -202,7 +202,7 @@ export async function fetchSppVerCurtailments(
  * respondent SWPP beside it. The EIA's window runs to the latest hour, the
  * report's to the end of yesterday.
  */
-const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), fetchEiaOutput("SWPP"));
+const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), fetchEiaOutput("SWPP", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Not "spp": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.

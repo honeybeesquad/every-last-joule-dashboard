@@ -1,22 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ZONES } from "../src/data/entsoe.json";
 import { buildAllStatics } from "../src/data/statics.json";
 import { REGIONS } from "../src/lib/regions";
-import type { RegionData } from "../src/lib/types";
 import { UNPUBLISHED_WASTE_IDS } from "../src/lib/unpublished-waste";
-
-const LAST_GOOD = join(__dirname, "../data/snapshots/last-good");
-
-/** The records in the committed snapshots. A file holds one region, or several by key. */
-function snapshotRecords(): RegionData[] {
-  return readdirSync(LAST_GOOD).flatMap((file) => {
-    const content = JSON.parse(readFileSync(join(LAST_GOOD, file), "utf8"));
-    return "regionId" in content ? [content] : Object.values<RegionData>(content);
-  });
-}
+import { snapshotRecords } from "./lib/snapshot-records";
 
 describe("regions without a waste figure", () => {
   it("are the ones whose loader serves the waste as unpublished", () => {

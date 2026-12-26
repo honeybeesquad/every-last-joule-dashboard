@@ -169,7 +169,7 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
  * respondent CISO beside it. The EIA's window runs to the latest hour, the
  * reports' to the end of the day before yesterday or so.
  */
-const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), fetchEiaOutput("CISO"));
+const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), fetchEiaOutput("CISO", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Not "caiso": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.

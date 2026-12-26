@@ -55,6 +55,8 @@ const HOURS_30D = 30 * 24;
 const NO_ROWS: EIAResponse = { response: { total: 0, data: [] } };
 
 type Row = EIAResponse["response"]["data"][number];
+/** A row with the start of its hour, which is also its place in a window of days. */
+type Hour = Row & CurtailmentPoint;
 
 /**
  * A fuel's two codes since July 2024: plants without a battery and plants with
@@ -65,48 +67,26 @@ type Row = EIAResponse["response"]["data"][number];
 const FUEL_CODES = { WND: ["WND", "WNB"], SUN: ["SUN", "SNB"] } as const;
 type FuelCode = keyof typeof FUEL_CODES;
 
+/** Plants with a battery are a small part when they make less than this for each MWh of the others. */
+const SMALL_PART = 0.1;
+
 /** An hour above FAULT_FACTOR times the top of the best day but three is a fault in the feed. */
 const FAULT_FACTOR = 2;
 const DAYS_WITH_FAULTS = 3;
 
 /**
- * The rows of one code without the hours that its plants cannot have made. The
- * EIA corrects most faults in its feed, but not the 35,545 MW on 18 September
- * 2026 of TVA's solar plants with batteries, which reach 550.
+ * The hours of one code without those that its plants cannot have made. The EIA
+ * corrects most faults in its feed, but not the 35,545 MW on 18 September 2026
+ * of TVA's solar plants with batteries, which reach 550.
  */
-function withoutFaults(rows: Row[]): Row[] {
+function withoutFaults(hours: Hour[]): Hour[] {
   const tops = new Map<string, number>();
-  for (const { period, value } of rows) {
+  for (const { period, mw } of hours) {
     const day = period.slice(0, 10);
-    tops.set(day, Math.max(tops.get(day) ?? 0, Number(value)));
+    tops.set(day, Math.max(tops.get(day) ?? 0, mw));
   }
   const usual = [...tops.values()].sort((a, b) => b - a)[DAYS_WITH_FAULTS] ?? 0;
-  return usual > 0 ? rows.filter(({ value }) => Math.abs(Number(value)) <= FAULT_FACTOR * usual) : rows;
-}
-
-/**
- * The rows of a fuel: its plants with and without a battery, added up. An hour
- * counts when each of the two has it, or has no rows yet or no more. The EIA
- * leaves some hours out.
- */
-function addUpCodes(rows: Row[], fueltype: FuelCode): Row[] {
-  const given = rows.filter(({ value }) => Number.isFinite(Number.parseFloat(value)));
-  const [plain, battery] = FUEL_CODES[fueltype].map((code) => withoutFaults(given.filter((row) => row.fueltype === code)));
-  // The Salt River Project's takes more than it gives: a battery that charges from the grid.
-  if (battery.reduce((sum, { value }) => sum + Number(value), 0) <= 0) return plain;
-  const series = [plain, battery].filter((own) => own.length > 0).map((own) => ({
-    first: own[0].period,
-    last: own.at(-1)!.period,
-    mwh: new Map(own.map(({ period, value }) => [period, Number(value)])),
-  }));
-  const { respondent } = battery[0];
-  return [...new Set([...plain, ...battery].map(({ period }) => period))].sort().flatMap((period) => {
-    const parts = series
-      .filter(({ first, last }) => first <= period && period <= last)
-      .map(({ mwh }) => mwh.get(period));
-    if (parts.includes(undefined)) return [];
-    return [{ period, respondent, fueltype, value: String(parts.reduce<number>((sum, mwh) => sum + mwh!, 0)) }];
-  });
+  return usual > 0 ? hours.filter(({ mw }) => Math.abs(mw) <= FAULT_FACTOR * usual) : hours;
 }
 
 /**
@@ -116,24 +96,46 @@ function addUpCodes(rows: Row[], fueltype: FuelCode): Row[] {
  * whole day. The zeros of an unfinished day may be a night, unless they go on
  * from such a gap.
  */
-function withoutEmptyDays<T extends CurtailmentPoint>(points: T[]): T[] {
-  const days = new Map<string, T[]>();
-  for (const p of points) {
-    const day = p.utcTimestamp.slice(0, 10);
-    days.set(day, [...(days.get(day) ?? []), p]);
+function withoutEmptyDays(hours: Hour[]): Hour[] {
+  const days = new Map<string, Hour[]>();
+  for (const hour of hours) {
+    const day = hour.utcTimestamp.slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), hour]);
   }
   let inGap = false;
   return [...days.values()].filter((day) => {
-    inGap = !day.some((p) => p.mw > 0) && (inGap || day.length >= 24);
+    inGap = !day.some(({ mw }) => mw > 0) && (inGap || day.length >= 24);
     return !inGap;
   }).flat();
 }
 
-/** The rows of the 30 days up to the newest hour that the EIA has, for a large fleet without its empty days. */
-export function lastThirtyDays(raw: EIAResponse, largeFleet = false): EIAResponse {
-  const hours = raw.response.data.map((row) => ({ row, utcTimestamp: eiaHourStartUtc(row.period), mw: Number(row.value) }));
-  const window = trailingDays(largeFleet ? withoutEmptyDays(hours) : hours);
-  return { ...raw, response: { ...raw.response, data: window.map(({ row }) => row) } };
+/**
+ * The hours of a fuel: its plants without a battery and those with one, added up.
+ * An hour that one of the two lacks is left out, because the other one is only a
+ * part. So the fuel ends where the first of them ends. Hours without the plants
+ * with a battery count in two cases: before their first row, when they were
+ * under the other code, and where they are a small part.
+ */
+function addUpCodes(rows: Row[], fueltype: FuelCode, largeFleet: boolean): Hour[] {
+  const hours = rows
+    .map((row) => ({ ...row, utcTimestamp: eiaHourStartUtc(row.period), mw: Number.parseFloat(row.value) }))
+    .filter(({ mw }) => Number.isFinite(mw));
+  const [others, battery] = FUEL_CODES[fueltype].map((code) => withoutFaults(hours.filter((hour) => hour.fueltype === code)));
+  const total = (own: Hour[]) => own.reduce((sum, { mw }) => sum + mw, 0);
+  const plain = largeFleet ? withoutEmptyDays(others) : others;
+  // The Salt River Project's take more than they give: a battery that charges from the grid.
+  if (total(battery) <= 0) return plain;
+  // A large fleet always has other plants, and is not known without them.
+  if (others.length === 0 && !largeFleet) return battery;
+
+  const isSmall = total(battery) < SMALL_PART * total(plain);
+  const added = new Map((largeFleet && !isSmall ? withoutEmptyDays(battery) : battery).map(({ period, mw }) => [period, mw]));
+  return plain.flatMap((hour) => {
+    const more = added.get(hour.period) ?? (isSmall || hour.period < battery[0].period ? 0 : undefined);
+    if (more === undefined) return [];
+    const mw = hour.mw + more;
+    return [{ ...hour, mw, value: String(mw) }];
+  });
 }
 
 /**
@@ -368,18 +370,17 @@ async function fetchFueltype(
   });
   for (const code of FUEL_CODES[fueltype]) params.append("facets[fueltype][]", code);
   const { response } = await fetchEia(`${API_BASE}?${params.toString()}`);
-  const window = lastThirtyDays({ response: { ...response, data: addUpCodes(response.data, fueltype) } }, largeFleet);
-  const hours = window.response.data.length;
-  const newest = window.response.data.at(-1)?.period;
-  if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
-    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest}`);
+  const window = trailingDays(addUpCodes(response.data, fueltype, largeFleet));
+  const newest = window.at(-1);
+  if (newest && relayFreshness(newest.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded") {
+    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest.period}`);
     return NO_ROWS;
   }
-  if (largeFleet && hours < MIN_WINDOW_HOURS) {
-    console.warn(`EIA ${respondent} ${fueltype} has output for ${hours} of ${HOURS_30D} hours`);
+  if (largeFleet && window.length < MIN_WINDOW_HOURS) {
+    console.warn(`EIA ${respondent} ${fueltype} has output for ${window.length} of ${HOURS_30D} hours`);
     return NO_ROWS;
   }
-  return window;
+  return { response: { ...response, data: window } };
 }
 
 /**
@@ -441,9 +442,12 @@ export interface FuelPoints {
   solar: CurtailmentPoint[];
 }
 
-/** The output of one balancing authority over the last 30 days. */
-export async function fetchEiaOutput(respondent: string): Promise<FuelPoints> {
-  const { wind, solar } = await fetchBothFuels(respondent);
+/**
+ * The output of one balancing authority over the last 30 days. Large fleets have
+ * at least MIN_WINDOW_HOURS hours, or none.
+ */
+export async function fetchEiaOutput(respondent: string, largeFleets = false): Promise<FuelPoints> {
+  const { wind, solar } = await fetchBothFuels(respondent, largeFleets);
   return { wind: toGenPoints(wind), solar: toGenPoints(solar) };
 }
 
@@ -453,15 +457,14 @@ const thirtyTimes = (profile: number[] = []): number => (profile.reduce((sum, gw
 /**
  * The output beside a measured loss. The loss is brought to 30 days from the
  * days its report has, so the output is too, or the two would not make a share.
- * With under MIN_WINDOW_HOURS hours of output the loss stands alone.
+ * Without output the loss stands alone.
  */
 function withOutput(loss: RegionData, points: CurtailmentPoint[], label: string): RegionData {
-  const held = withoutEmptyDays(points);
-  if (held.length < MIN_WINDOW_HOURS) {
-    console.warn(`${label} EIA-930 output has ${held.length} of ${HOURS_30D} hours, measured curtailment only`);
+  if (points.length === 0) {
+    console.warn(`${label} has no EIA-930 output, measured curtailment only`);
     return loss;
   }
-  const generationProfile = timeOfDayAverageGW(held);
+  const generationProfile = timeOfDayAverageGW(points);
   return {
     ...loss,
     generationProfile,

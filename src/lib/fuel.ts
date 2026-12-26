@@ -97,6 +97,14 @@ const MIXED_SPLITS: Record<string, Partial<Record<Fuel, number>>> = {
   aruba:          { wind: 0.76, solar: 0.24 },
   curacao:        { wind: 0.97, solar: 0.03 },
   "caribbean-netherlands": { wind: 0.53, solar: 0.47 },
+  // The same for three more. Until 2026-12-27 they and Hawaii's island had none and were drawn as hydro.
+  morocco:        { wind: 0.54, solar: 0.38, hydro: 0.08 },
+  taiwan:         { solar: 0.57, wind: 0.43 },
+  "alaska-railbelt": { hydro: 0.85, wind: 0.14, solar: 0.01 },
+  // The hourly feed has Avangrid's solar farms under wind. By what the plants reported for 2025 (Form EIA-923): 3.64 and 1.16 TWh.
+  avrn:           { wind: 0.76, solar: 0.24 },
+  // 276 GWh in 2025 (Hawaiian Electric), 128 of it from the solar farms Waikoloa and Hale Kuawehi (Form EIA-923).
+  "hawaii-island": { wind: 0.53, solar: 0.47 },
   // South Africa: the residual 10% (CSP + biomass) is folded into solar
   // now that 'other' no longer has a column of its own.
   "south-africa": { wind:  0.55, solar: 0.45 },

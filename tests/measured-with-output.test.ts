@@ -39,34 +39,13 @@ describe("measuredWithOutput", () => {
     });
     // No output for solar, so no basis for a share either.
     expect(solar).toEqual(count.solar);
-    expect(warned).toEqual(["Grid solar EIA-930 output has 0 of 720 hours, measured curtailment only"]);
+    expect(warned).toEqual(["Grid solar has no EIA-930 output, measured curtailment only"]);
   });
 
-  it.each([
-    ["the EIA is two days behind", days(28, 12_000)],
-    ["two days in the middle are zeros", [...days(10, 12_000), ...days(2, 0), ...days(18, 12_000)]],
-    ["its last day and the unfinished one after it are zeros", [...days(28, 12_000), ...days(1, 0), ...Array(6).fill(0)]],
-  ])("brings the output to 30 days, as the loss is, when %s", async (_, mw) => {
-    const { wind } = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, wind: hourly(mw) }));
+  it("brings the output to 30 days, as the loss is, when the EIA lacks two of them", async () => {
+    const { wind } = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, wind: hourly(days(28, 12_000)) }));
     expect(wind.generationTotalTWh).toBeCloseTo(8.64, 9);
     expect(wind.generationProfile).toEqual(Array(24).fill(12));
-  });
-
-  it("counts the hours after dark at the end of the window, which are zeros but no gap", async () => {
-    const solar = hourly([...days(29, 6_000), ...Array(6).fill(0)]);
-    const served = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, solar }));
-    // 30 times the mean day, whose first six hours have a zero among their 30 values.
-    expect(served.solar.generationTotalTWh).toBeCloseTo((30 * (18 * 6 + 6 * 6 * (29 / 30))) / 1_000, 9);
-  });
-
-  it.each([
-    ["has only ten days", days(10, 6_000), 240],
-    ["has ten days, and zeros for the others", [...days(10, 6_000), ...days(20, 0)], 240],
-    ["is a month of zeros", days(30, 0), 0],
-  ])("serves the count alone when the output %s", async (_, mw, held) => {
-    const served = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, solar: hourly(mw) }));
-    expect(served.solar).toEqual(count.solar);
-    expect(warned).toEqual([`Grid solar EIA-930 output has ${held} of 720 hours, measured curtailment only`]);
   });
 
   it("serves the count alone when the output is out of reach, and says so", async () => {
