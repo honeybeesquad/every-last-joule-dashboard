@@ -2,8 +2,8 @@ name: Scheduled data refresh
 
 # Builds production on Vercel and puts it live, on a fixed schedule and on
 # every push to main that changes the site, then checks the new build. The
-# name stays "Scheduled data refresh": history-append.yml's workflow_run
-# trigger names it.
+# name stays "Scheduled data refresh": the workflow_run triggers of
+# history-append.yml and nicaragua-capture.yml name it.
 #
 # Since step 3b of docs/superpowers/plans/2026-09-28-refresh-pipeline.md
 # (29 Sep 2026) the job deploys with the Vercel CLI (`vercel deploy --prod`).
