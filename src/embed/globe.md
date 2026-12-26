@@ -277,7 +277,7 @@ const regionData = {
   ...feeds.brazilNE,
   ...feeds.brazilHydro, // with paraguay, half of Itaipu
   ...feeds.norway,
-  ...feeds.ontario,
+  ...feeds.ontarioOutput,
   ...feeds.ireland,
   ...feeds.peruOutput,
   ...feeds.eskom,
@@ -306,7 +306,7 @@ const regionData = {
   vietnam: feeds.vietnam,
   ...feeds.india,
   cyprus: feeds.cyprusCurtailment,
-  ...feeds.waSwis,
+  ...feeds.waSwisOutput,
   malaysia: feeds.malaysiaOutput,
   jordan: feeds.jordan,
   israel: feeds.israel,

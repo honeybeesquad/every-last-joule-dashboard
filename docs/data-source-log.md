@@ -713,39 +713,50 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 ---
 
-## Ontario — IESO's output by plant × an assumed share (estimated)
+## Ontario — IESO's output by plant (used), and no count of the loss
 
-**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario.json.ts`.
+**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario-output.json.ts`.
 
 **Feed used:** `https://reports-public.ieso.ca/public/GenOutputCapability/PUB_GenOutputCapability*.xml`
 
-- Cadence: daily XML, hourly per-unit output and capability
-- Window: current rolling XML plus 29 dated daily files
-- Method: the hourly output of all units with `FuelType` `WIND` × 4%, and of all with `SOLAR` × 2%
-- The shares are assumed, so the rows are T3 ("Estimated") since 2026-12-25. Until then this entry gave "~1.5 TWh / 35 TWh" as the ground for the 4%.
-  No document has it, and the wind plants of this feed made 1.5 TWh in the 30 days to 25 December 2026 alone
-- What is published: the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
-  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (p. 25). The 4% comes to about 0.5
-- The feed's hourly forecast for each wind plant follows its output by an hour, so forecast less output does not show the cuts. IESO itself adds the
-  lost energy back only for plants that it knows were cut
-  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3)
-- Clock: hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC
+- **What it has:** a file for each day, renewed every hour, with the hourly output, forecast and available capacity of every plant of 20 MW or more.
+- **Method:** the output of all plants with `FuelType` `WIND`, and of all with `SOLAR`, over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 4% of the wind and 2% of the solar as lost, 63 GWh together in the 30 days to 25 December 2026. No document has these
+  shares.
+- **What is published:** the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
+  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (pp. 24 and 25), a tenth of the output. It is the IESO's forecasts less the output.
+  It would be too high for today, because the surplus behind it has shrunk: the water that Ontario Power Generation spilled for the same reason came to 2,191 GWh a
+  year in 2020 to 2023, 350 in 2024 and 751 in 2025 (see "Ontario's hydro" below). So it is in the note of the wind row and not in the total.
+- **Why this feed does not show the cuts:** its forecast for a plant follows the output by an hour. In the 30 days to 25 December 2026 the forecasts added
+  up to 0.8% less than the output, so forecast less output is not a loss. IESO itself adds the lost energy back only for plants that it knows were cut
+  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3).
+- **Idea for a count:** plant by plant, the forecast less the output only where a plant falls far short of its forecast within the hour. The dated files go back
+  about three months.
+- **Read in December 2026, without a volume for 2024 or later:** the yearly [State of the Market reports](https://oeb.ca/node/521) of the Market Surveillance Panel
+  for 2022 to 2025, the IESO's year-end data for 2025, and the Auditor General's reports of 2022 and 2024 on the sector.
+- **Clock:** hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC.
 
 ---
 
-## Western Australia — AEMO's output by plant × an assumed share (estimated)
+## Western Australia — AEMO's output by plant (used), and no count of the loss
 
-**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis.json.ts`.
+**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis-output.json.ts`.
 
-- **Feed:** a zip for each day with the energy of every plant in five-minute steps,
-  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. The wind and solar plants are picked by their codes.
-- **Method:** the output × 8%. The share is assumed, so the rows are T3 ("Estimated") since 2026-12-25. It was credited to a figure of AEMO's for 2024,
-  about 0.4 TWh lost, and no document with that figure was found.
-- **Read in December 2026, without a figure for lost wind or solar:** the text of AEMO's 2026 WEM Electricity Statement of Opportunities as far as it
-  could be read (sections 1 and 2), the WEM Operation Effectiveness Report 2025, and the papers of the Market Advisory Committee of 18 June and
-  3 December 2026.
-- **Where it may be:** the part on Western Australia in AEMO's Quarterly Energy Dynamics, and the dispatch files beside the feed above, which have the
-  limits on each plant.
+- **Feed:** a zip for each day, a day or two later, with the energy of every plant in five-minute steps,
+  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. Wind farms have a code that ends in `WF` and a number, and solar farms one that ends in
+  `PV` and a number. Merredin's (`NAMKKN_MERR_SG1`) is the exception.
+- **Method:** the output over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 8% of the output as lost, 34 GWh in the 30 days to 23 December 2026. That share was credited to a figure of AEMO's for 2024, about
+  0.4 TWh lost, and no document with that figure was found.
+- **There are cuts.** AEMO says that wind made 22 MW more in the second quarter of 2025 than a year before "mainly due to less curtailment"
+  ([WA Electricity Consultative Forum, 7 August 2025](https://www.aemo.com.au/-/media/files/stakeholder_consultation/working_groups/wa_meetings/waecf/2025/waecf-meeting-papers-7-august-2025.pdf), slide 31).
+  It gives no volume.
+- **Read in December 2026, without a volume:** sections 1 and 2 of AEMO's 2026 WEM Electricity Statement of Opportunities, the WEM Operation Effectiveness Report 2025,
+  five papers of the Market Advisory Committee from February to December 2026, those of the Electricity Consultative Forum of August and November 2025, and the slides of five
+  [Real-Time Market Insights Forums](https://www.aemo.com.au/consultations/industry-forums-and-working-groups/list-of-industry-forums-and-working-groups/real-time-market-insights-forum)
+  from April 2025 to August 2026.
+- **Not read:** the part on Western Australia at the end of AEMO's Quarterly Energy Dynamics, which our reader cut off.
+- **Idea for a count:** AEMO's dispatch files, in the folders beside the feed above, have the limits on each plant.
 
 ---
 
