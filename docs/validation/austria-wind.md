@@ -48,7 +48,7 @@ No other published count of these cuts was found.
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- What plants give up at low prices is missing. Montel counts [35 GWh in 2025](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf) and [64 in the first half of 2026](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5). The rows do not have them, because we have no right hourly price for Austria.
+- What plants give up at low prices is in [`austria-low-prices-solar`](austria-low-prices-solar.md), and it is more: 35 GWh in 2025, by Montel.
 - The rate is a share for the whole year, for wind and solar together, and two years old. The row has the ±50% band of its tier.
 - ACER does not define the cuts, and it is not clear whether hydro is in the 100%. If it is, the share of wind and solar that is lost is higher than the rate.
 <!-- END MANUAL -->

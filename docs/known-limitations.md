@@ -4,18 +4,18 @@ Every dashboard of this kind is bounded by the quality of its upstream data and 
 
 ### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Nine European countries are exceptions since December 2026, because someone counts what their plants give up:
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Twelve European countries are exceptions since December 2026, because someone counts what their plants give up:
 
 - **France and Germany,** at negative prices. The grid operator has 2.5 TWh for France in the first half of 2026, and a study has 4.3 for Germany from January to October.
 - **Spain and the Netherlands,** at prices of zero or below. The associations have 7.2 TWh for Spain in 2025. For the Netherlands there are two counts for 2025, 1 and 4.7 TWh, and the rows use the second.
 - **Sweden,** at prices under 3 EUR/MWh. A degree project with the grid operator has 2.5 TWh of wind for 2025.
-- **Belgium, Finland, Switzerland and Hungary,** by Montel's count of offers that did not sell: 0.6 TWh together in 2025. It is a low count.
+- **Belgium, Finland, Switzerland, Hungary, Great Britain, Poland and Austria,** by Montel's count of offers that did not sell: 0.8 TWh together in 2025. It is a low count.
 
-Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany", "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" and "Sweden" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany", "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary", "Great Britain, Poland and Austria" and "Sweden" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 449 of the 717 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 449 of the 720 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 

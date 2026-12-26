@@ -9,7 +9,7 @@ import { unzipFiles } from "./unzip.js";
  * Moldova's a week). Licence: CC BY 4.0, "Ember".
  *
  * Germany's and Austria's have been wrong since October 2025: smard.ts has
- * Germany's.
+ * both.
  */
 const PRICES_URL =
   "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip";

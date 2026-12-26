@@ -63,7 +63,7 @@ Where none of the above three classes yield a defensible number, we cite a regul
 
 - Dominican Republic: the coordinator's monthly volumes, as the press quotes them (2026).
 - Spain and Portugal: the counts of the renewables associations APPA, AEE and APREN (2025 and 2026).
-- Belgium, Finland, Switzerland and Hungary: Montel's count of wind and solar offers that did not sell at prices down to zero (2025 and 2026).
+- Belgium, Finland, Switzerland, Hungary, Great Britain, Poland and Austria: Montel's count of wind and solar offers that did not sell at prices down to zero (2025 and 2026).
 - Saudi Arabia solar: SEC/ECRA capacity-additions reports (2024).
 - Iceland: Landsvirkjun's utilisation of runoff (84% at 13 TWh/yr), from a [2010 conference talk](https://en.vedur.is/media/ces/Linnet_Ulfar_CES_2010.pdf).
 

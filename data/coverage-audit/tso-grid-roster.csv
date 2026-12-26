@@ -78,6 +78,7 @@ Denmark DK2 Wind,DNK,wind,live-tso,denmark-output,unpublished,denmark-east-wind,
 Denmark DK2 Solar,DNK,solar,live-tso,denmark-output,unpublished,denmark-east-solar,TSO generation collected; waste unpublished.
 Poland Wind,POL,wind,live-tso,poland-curtailment,measured,poland-wind,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Poland Solar,POL,solar,live-tso,poland-curtailment,measured,poland-solar,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
+Poland Low Prices Solar,POL,solar,live-tso,europe-low-prices,legacy-unspecified,poland-low-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Greece Wind,GRC,wind,not-collecting,greece,legacy-unspecified,greece-wind,A named report has the volume; it is typed in. No feed.
 Greece Solar,GRC,solar,not-collecting,greece,legacy-unspecified,greece-solar,A named report has the volume; it is typed in. No feed.
 Romania Wind,ROU,wind,live-tso,,legacy-unspecified,romania-wind,Existing live waste or Path-B generation×rate.
@@ -137,6 +138,7 @@ GB Scotland Wind,GBR,wind,live-tso,gb-wind,measured,gb-scotland-wind,"NESO Wind 
 GB Scotland Solar,GBR,solar,live-tso,gb-solar,unpublished,gb-scotland-solar,TSO generation collected; waste unpublished.
 GB England+Wales Wind,GBR,wind,live-tso,gb-wind,measured,gb-england-wales-wind,"NESO Wind BOA Volumes, per wind farm and half hour."
 GB England+Wales Solar,GBR,solar,live-tso,gb-solar,unpublished,gb-england-wales-solar,TSO generation collected; waste unpublished.
+GB Low Prices Wind,GBR,wind,live-tso,europe-low-prices,legacy-unspecified,gb-low-prices-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Rio Grande do Norte Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-rn-wind,Existing live waste or Path-B generation×rate.
 Rio Grande do Norte Solar,BRA,solar,live-tso,,legacy-unspecified,brazil-rn-solar,Existing live waste or Path-B generation×rate.
 Ceara Wind,BRA,wind,live-tso,,legacy-unspecified,brazil-ce-wind,Existing live waste or Path-B generation×rate.
@@ -456,6 +458,7 @@ Tampa Electric Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tec-wind,EIA-930 g
 Tampa Electric Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tec-solar,EIA-930 generation; BA publishes no curtailment rate.
 Austria Wind,AUT,wind,live-tso,,legacy-unspecified,austria-wind,Existing live waste or Path-B generation×rate.
 Austria Solar,AUT,solar,live-tso,,legacy-unspecified,austria-solar,Existing live waste or Path-B generation×rate.
+Austria Low Prices Solar,AUT,solar,live-tso,europe-low-prices,legacy-unspecified,austria-low-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Russia (Murmansk),RUS,wind,not-collecting,statics,legacy-unspecified,russia-murmansk-wind,A named report has the volume; it is typed in. No feed.
 TVA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tva-wind,EIA-930 generation; BA publishes no curtailment rate.
 TVA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tva-solar,EIA-930 generation; BA publishes no curtailment rate.

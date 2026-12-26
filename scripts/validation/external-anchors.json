@@ -310,7 +310,7 @@
       "source_url": "https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
+      "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Great Britain 93, Poland 71, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
     },
     "appa-2025-annual-report": {
       "title": "Informe anual de las Energías Renovables 2025",
@@ -655,7 +655,7 @@
       "source_url": "https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "Volume offered in the day-ahead auction below zero that did not sell, in GWh: Finland 23, Switzerland 50, Belgium 17, Austria 64, Netherlands 255."
+      "notes": "Volume offered in the day-ahead auction below zero that did not sell, in GWh: Finland 23, Switzerland 50, Great Britain 40, Poland 45, Belgium 17, Austria 64, Netherlands 255."
     },
     "acer-2024-curtailment": {
       "title": "Share of renewable generation curtailed in 2024, by country (ACER CHEST, item 823)",
@@ -1339,6 +1339,19 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "gb-low-prices-wind": {
+    "other_anchor": "Montel: 93 GWh in 2025 and 40 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 93 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 40 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
   },
   "gb-england-wales-wind": {
     "tso_annual_latest": "NESO Wind BOA Volumes, sum of every half hour: 0.17 TWh in 2025.",
@@ -2425,6 +2438,19 @@
       }
     ]
   },
+  "poland-low-prices-solar": {
+    "other_anchor": "Montel: 71 GWh in 2025 and 45 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 71 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 45 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
+  },
   "poland-solar": {
     "tso_annual_latest": "PSE poze-redoze, sum of every quarter hour: 0.982 TWh in 2025.",
     "tso_annual_twh": {
@@ -2931,6 +2957,19 @@
       {
         "label": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
         "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "austria-low-prices-solar": {
+    "other_anchor": "Montel: 35 GWh in 2025 and 64 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 35 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 64 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
       }
     ]
   },

@@ -44,6 +44,7 @@ Last updated: 2026-12-27
 | Austria | anchored | mixed | 0 | [austria](./austria.md) |
 | Austria Hydro | estimated | hydro | 0 | [austria-hydro](./austria-hydro.md) |
 | Austria Solar | live-domestic-anchored | solar | 0 | [austria-solar](./austria-solar.md) |
+| Austria Low Prices Solar | anchored | solar | 0 | [austria-low-prices-solar](./austria-low-prices-solar.md) |
 | Austria Wind | live-domestic-anchored | wind | 0 | [austria-wind](./austria-wind.md) |
 | Azerbaijan | estimated | mixed | 0 | [azerbaijan](./azerbaijan.md) |
 | Azerbaijan Hydro | estimated | hydro | 0 | [azerbaijan-hydro](./azerbaijan-hydro.md) |
@@ -280,6 +281,7 @@ Last updated: 2026-12-27
 | Gabon | estimated | hydro | 0 | [gabon](./gabon.md) |
 | GB England+Wales Solar | estimated | solar | 0 | [gb-england-wales-solar](./gb-england-wales-solar.md) |
 | GB England+Wales Wind | live | wind | 0 | [gb-england-wales-wind](./gb-england-wales-wind.md) |
+| GB Low Prices Wind | anchored | wind | 0 | [gb-low-prices-wind](./gb-low-prices-wind.md) |
 | GB Scotland Solar | estimated | solar | 0 | [gb-scotland-solar](./gb-scotland-solar.md) |
 | GB Scotland Wind | live | wind | 0 | [gb-scotland-wind](./gb-scotland-wind.md) |
 | Northern Ireland Solar | live | solar | 0 | [northern-ireland-solar](./northern-ireland-solar.md) |
@@ -530,6 +532,7 @@ Last updated: 2026-12-27
 | Papua New Guinea | estimated | hydro | 0 | [papua-new-guinea](./papua-new-guinea.md) |
 | Poland Hydro | estimated | hydro | 0 | [poland-hydro](./poland-hydro.md) |
 | Poland Solar | live | solar | 0 | [poland-solar](./poland-solar.md) |
+| Poland Low Prices Solar | anchored | solar | 0 | [poland-low-prices-solar](./poland-low-prices-solar.md) |
 | Poland Wind | live | wind | 0 | [poland-wind](./poland-wind.md) |
 | North Korea | estimated | solar | 0 | [north-korea](./north-korea.md) |
 | North Korea Hydro | estimated | hydro | 0 | [north-korea-hydro](./north-korea-hydro.md) |

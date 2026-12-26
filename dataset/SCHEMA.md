@@ -185,7 +185,7 @@ Every row is tagged by the nullable `capture_source` column with which capture r
 
 The three confidence-tier columns were added by the S2 uncertainty sprint (2026-04-24). Rows written before that date carry null values in those columns; `pyarrow.concat_tables(promote_options="default")` fills them on the next append, so the committed Parquet may contain a mix of pre-S2 and post-S2 rows depending on when it was last refreshed.
 
-The confidence tier is derived deterministically from `Region.tier` by `src/lib/uncertainty.ts::deriveTier`. The envelope half-width δ is per-tier (2σ from backfill where available for T1a, otherwise ±15% / ±50% / ±35.5% / ±20% / ±40% of `peak_gw` for T1a/T1b/T1c/T2/T3). Eleven T2 rows have ±50%: `germany-negative-prices-*`, `spain-low-prices-*`, `belgium-*`, `portugal-wind`, `portugal-solar`, `finland-low-prices-wind`, `switzerland` and `hungary-solar`. Full methodology in `docs/methodology/uncertainty.md`.
+The confidence tier is derived deterministically from `Region.tier` by `src/lib/uncertainty.ts::deriveTier`. The envelope half-width δ is per-tier (2σ from backfill where available for T1a, otherwise ±15% / ±50% / ±35.5% / ±20% / ±40% of `peak_gw` for T1a/T1b/T1c/T2/T3). Seventeen T2 rows have ±50%: `germany-negative-prices-*`, `spain-low-prices-*`, `belgium-*`, `portugal-wind`, `portugal-solar`, `finland-low-prices-wind`, `gb-low-prices-wind`, `poland-low-prices-solar`, `switzerland`, `hungary-solar` and the wind of Sweden's four price areas. `austria-low-prices-solar` has ±100%. Full methodology in `docs/methodology/uncertainty.md`.
 
 ### Rows that changed their meaning
 

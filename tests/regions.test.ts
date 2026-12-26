@@ -150,7 +150,8 @@ describe("regions", () => {
     // 2026-12-27: the wind of six Chinese provinces. 692 + 6 = 698.
     // The same day: the output of twelve US grids without a row. 698 + 18 = 716.
     // The same day: Russia's wind farms, of which only the one near Murmansk had a row. 716 + 1 = 717.
-    expect(REGIONS.length).toBe(717);
+    // The same day: plants that stop at low prices in Great Britain, Poland and Austria. 717 + 3 = 720.
+    expect(REGIONS.length).toBe(720);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -443,7 +444,7 @@ describe("regions", () => {
     expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(548);
   });
 
-  it("has 19 anchored regions", () => {
+  it("has 22 anchored regions", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -466,7 +467,8 @@ describe("regions", () => {
     // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
     // The three Indian states stay, all on Grid-India's daily count since that day.
     // 2026-12-26: Sweden's wind in four price areas, on a study's volume for 2025. 15 -> 19.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(19);
+    // 2026-12-27: stops at low prices in Great Britain, Poland and Austria, on Montel's counts. 19 -> 22.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {

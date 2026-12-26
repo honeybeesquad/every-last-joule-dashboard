@@ -21,7 +21,7 @@ export const SMARD_SERIES = { offshoreWind: 1225, onshoreWind: 4067, solar: 4068
  * under "DE" too. It has not settled the licence for prices yet, so they only
  * tell us in which hours plants stopped, and no page shows them.
  */
-export const SMARD_PRICES = { germany: 4169, france: 254, belgium: 4996 } as const;
+export const SMARD_PRICES = { germany: 4169, france: 254, belgium: 4996, austria: 4170 } as const;
 
 /** Germany, and its four control areas. SMARD has no offshore series for Amprion and TransnetBW. */
 export type SmardArea = "DE" | "50Hertz" | "Amprion" | "TenneT" | "TransnetBW";

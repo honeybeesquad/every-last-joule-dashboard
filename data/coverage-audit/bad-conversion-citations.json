@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 732,
-  "docsCitingBadConversionCheck": 76,
+  "totalValidationDocs": 735,
+  "docsCitingBadConversionCheck": 79,
   "docsNotCiting": 656,
-  "pctCited": 10.38,
+  "pctCited": 10.75,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -232,6 +232,13 @@
       "file": "austria-hydro.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "austria-low-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "austria-solar.md",
@@ -1462,6 +1469,13 @@
       "file": "gb-england-wales-wind.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "gb-low-prices-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "gb-scotland-solar.md",
@@ -2952,6 +2966,13 @@
       "file": "poland-hydro.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "poland-low-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "poland-solar.md",

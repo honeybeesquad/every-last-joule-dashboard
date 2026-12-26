@@ -160,16 +160,19 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
 
 /** Cuts that plants make themselves at low prices, with the loader that has them. */
 const PRICE_CUTS: Readonly<Record<string, string>> = {
+  "austria-low-prices-solar": "europe-low-prices",
   "belgium-wind": "belgium-low-prices",
   "belgium-solar": "belgium-low-prices",
   "finland-low-prices-wind": "europe-low-prices",
   "france-wind": "france-negative-prices",
   "france-solar": "france-negative-prices",
+  "gb-low-prices-wind": "europe-low-prices",
   "germany-negative-prices-wind": "germany-negative-prices",
   "germany-negative-prices-solar": "germany-negative-prices",
   "hungary-solar": "europe-low-prices",
   "netherlands-wind": "europe-low-prices",
   "netherlands-solar": "europe-low-prices",
+  "poland-low-prices-solar": "europe-low-prices",
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
   "sweden-north": "sweden-low-prices",

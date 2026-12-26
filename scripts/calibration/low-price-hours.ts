@@ -7,6 +7,8 @@
  * hours come weighted by the height of the sun too.
  *
  *   npx tsx scripts/calibration/low-price-hours.ts Spain 2025-01-01 2026-01-01
+ *
+ * The prices are Ember's, and those for Austria are wrong since October 2025.
  */
 
 import { ROWS } from "../../src/data/europe-low-prices.json.js";
@@ -20,8 +22,9 @@ if (!country || !from || !to) {
   process.exit(1);
 }
 
-// Finland's clock is an hour ahead of the others'.
-const timeZone = country === "Finland" ? "Europe/Helsinki" : "Europe/Paris";
+// Most of these countries have the clock of Paris.
+const TIME_ZONES: Record<string, string> = { Finland: "Europe/Helsinki", "United Kingdom": "Europe/London" };
+const timeZone = TIME_ZONES[country] ?? "Europe/Paris";
 const [startMs, endMs] = [from, to].map((day) => zonedDayStartMs(day, timeZone));
 const price = (await fetchEmberPrices([country], startMs, endMs)).get(country)!;
 const low = [...price.keys()].filter((ms) => price.get(ms)! <= 0);

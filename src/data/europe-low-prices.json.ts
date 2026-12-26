@@ -1,5 +1,5 @@
 /**
- * Wind and solar power that plants in five countries did not make because the
+ * Wind and solar power that plants in eight countries did not make because the
  * price was zero or below. The volumes are published counts:
  *
  * - Spain: 7.19 TWh in 2025 that was offered and found no buyer, by the association
@@ -11,9 +11,11 @@
  *   by Energieopwek.nl: what plants could have made less what they made. That has
  *   every kind of cut in it, so the country needs no other row. 59% is solar, the
  *   share that Martien Visser gave for 2024 (energiepodium.nl).
- * - Finland, Switzerland and Hungary: what was offered at a price below zero and not
- *   sold, by Montel. It does not say which plants. Finland's goes to wind, because
- *   its solar is small, and the other two's to solar, because no such hour was at night.
+ * - Finland, Switzerland, Hungary, Great Britain, Poland and Austria: what was offered
+ *   at a price below zero and not sold, by Montel. It does not say which plants.
+ *   Finland's goes to wind, because its solar is small, and Great Britain's too, where
+ *   wind made three quarters of the wind and solar output of these hours. The others'
+ *   go to solar, because next to no such hour was at night.
  *
  * Nobody publishes the hours, so the rows are an estimate: every hour with a
  * day-ahead price of zero or below loses the amount that gives the published volume.
@@ -27,11 +29,14 @@ import { fetchOutput, outputOf, withOutput, type EntsoeOutputSource, type Output
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { lowPriceRegion } from "../lib/negative-prices.js";
 import { withFallback } from "../lib/resilient.js";
+import { fetchSmardHourly, SMARD_PRICES } from "../lib/smard.js";
 import { sunShare } from "../lib/typical-profiles.js";
 import type { RegionData } from "../lib/types.js";
 
 const CACHE_NAME = "europe-low-prices";
 const DAY_MS = 86_400_000;
+/** The 30 days, and some more: Ember has Great Britain's prices two or three days late. */
+const REQUEST_DAYS = 36;
 /** Prices are renewed every morning, so the newest one here is up to a day and a half old. */
 const STALE_AFTER_DAYS = 3;
 
@@ -39,6 +44,10 @@ interface LowPriceRow {
   id: string;
   /** Ember's name for the country. */
   country: string;
+  /** SMARD's number for the country's prices, where Ember's are wrong. */
+  smardPrices?: number;
+  /** For prices that come later than the others'. */
+  staleAfterDays?: number;
   /** For solar: the UTC hour at which the sun is highest in the middle of the country. */
   noonUtc?: number;
   /**
@@ -112,6 +121,33 @@ export const ROWS: readonly LowPriceRow[] = [
     source: "the 54 GWh that Montel counts for 2025. Montel does not name the plants.",
     entsoe: { domain: "10YHU-MAVIR----U", psrTypes: ["B16"] },
   },
+  // Montel's volumes for 2025 and for the first half of 2026 together, since the loss per
+  // hour was not the same in both. Austria's 2026 hours are Montel's own count.
+  {
+    id: "gb-low-prices-wind",
+    country: "United Kingdom",
+    staleAfterDays: 5,
+    counted: { lostGWh: 133, hours: 222 },
+    annualWasteTWh: 0.093,
+    source: "the 133 GWh that Montel counts from January 2025 to June 2026. Montel does not name the plants.",
+  },
+  {
+    id: "poland-low-prices-solar",
+    country: "Poland",
+    noonUtc: 10.7,
+    counted: { lostGWh: 116, hours: 471.2 },
+    annualWasteTWh: 0.071,
+    source: "the 116 GWh that Montel counts from January 2025 to June 2026. Montel does not name the plants.",
+  },
+  {
+    id: "austria-low-prices-solar",
+    country: "Austria",
+    smardPrices: SMARD_PRICES.austria,
+    noonUtc: 11,
+    counted: { lostGWh: 99, hours: 537.9 },
+    annualWasteTWh: 0.035,
+    source: "the 99 GWh that Montel counts from January 2025 to June 2026. Montel does not name the plants.",
+  },
 ];
 
 export function buildLowPriceRow(
@@ -120,7 +156,7 @@ export function buildLowPriceRow(
   output: Output | undefined,
   now: Date,
 ): RegionData {
-  const { id, noonUtc, counted, annualWasteTWh, source } = row;
+  const { id, noonUtc, counted, annualWasteTWh, source, smardPrices, staleAfterDays = STALE_AFTER_DAYS } = row;
   const perHourMWh = (counted.lostGWh * 1000) / counted.hours;
   const lostMWh = (hourMs: number) =>
     noonUtc === undefined ? perHourMWh : perHourMWh * sunShare(new Date(hourMs).getUTCHours(), noonUtc);
@@ -128,9 +164,20 @@ export function buildLowPriceRow(
   const rule = noonUtc === undefined
     ? `${amount} of wind lost in such an hour`
     : `up to ${amount} of solar lost in such an hour, by the height of the sun`;
-  const note = `The row counts ${rule}, which gives ${source} An estimate: no source gives the hours. Prices from Ember.`;
-  const record = lowPriceRegion(id, { price, lostMWh, annualWasteTWh }, note, { now, staleAfterDays: STALE_AFTER_DAYS });
+  const pricesFrom = smardPrices === undefined ? "Ember" : "SMARD";
+  const note = `The row counts ${rule}, which gives ${source} An estimate: no source gives the hours. Prices from ${pricesFrom}.`;
+  const record = lowPriceRegion(id, { price, lostMWh, annualWasteTWh }, note, { now, staleAfterDays });
   return withOutput(record, output);
+}
+
+/** SMARD's prices for one row. Without an answer there are none, and only that row does without fresh ones. */
+async function smardPricesOf(id: string, series: number, startMs: number, endMs: number): Promise<Map<number, number>> {
+  try {
+    return await fetchSmardHourly(series, "DE", startMs, endMs);
+  } catch (err) {
+    console.warn(`[${CACHE_NAME}] ${id}: no prices from SMARD (${(err as Error).message})`);
+    return new Map();
+  }
 }
 
 /**
@@ -139,15 +186,19 @@ export function buildLowPriceRow(
  */
 export async function loadEuropeLowPrices(now = new Date()): Promise<Record<string, RegionData>> {
   const endMs = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+  const startMs = endMs - REQUEST_DAYS * DAY_MS;
   const lastGood = readLastGood(CACHE_NAME);
+  const emberRows = ROWS.filter((row) => row.smardPrices === undefined);
+  const ember = fetchEmberPrices([...new Set(emberRows.map((row) => row.country))], startMs, endMs);
   const [prices, outputs] = await Promise.all([
-    // A day more than the window: the file ends with the local day, an hour or two before midnight UTC.
-    fetchEmberPrices([...new Set(ROWS.map((row) => row.country))], endMs - 31 * DAY_MS, endMs),
+    Promise.all(ROWS.map((row) => (row.smardPrices === undefined
+      ? ember.then((byCountry) => byCountry.get(row.country)!)
+      : smardPricesOf(row.id, row.smardPrices, startMs, endMs)))),
     Promise.all(ROWS.map((row) => fetchOutput(row.id, row.entsoe, outputOf(lastGood[row.id])))),
   ]);
   return Object.fromEntries(ROWS.map((row, i) => {
     try {
-      return [row.id, buildLowPriceRow(row, prices.get(row.country)!, outputs[i], now)];
+      return [row.id, buildLowPriceRow(row, prices[i], outputs[i], now)];
     } catch (err) {
       return [row.id, keepLastGood(CACHE_NAME, row.id, lastGood, `failed (${(err as Error).message})`, now)];
     }

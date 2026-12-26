@@ -48,7 +48,7 @@ Until 24 December 2026 the region served ENTSO-E generation × 1%: 4.4 GWh for t
 
 <!-- BEGIN MANUAL -->
 - Cuts ordered by the distribution companies are not in PSE's report. They were [27 of 749 GWh in 2024](https://www.ure.gov.pl/en/communication/news/477%2CElectricity-market-The-2024-Report-on-Redispatching-Mechanisms-from-the-Presiden.html).
-- Plants that stop by themselves at negative prices are not in it either.
+- Plants that stop by themselves at negative prices are in [`poland-low-prices-solar`](poland-low-prices-solar.md).
 <!-- END MANUAL -->
 
 ## Links
