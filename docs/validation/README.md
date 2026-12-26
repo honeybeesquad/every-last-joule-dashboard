@@ -300,7 +300,7 @@ Last updated: 2026-12-26
 | Central America (SIEPAC) | estimated | solar | 0 | [guatemala-siepac](./guatemala-siepac.md) |
 | Guatemala Hydro | estimated | hydro | 0 | [guatemala-hydro](./guatemala-hydro.md) |
 | French Guiana | estimated | mixed | 0 | [french-guiana](./french-guiana.md) |
-| Honduras | estimated | solar | 0 | [honduras](./honduras.md) |
+| Honduras | estimated | mixed | 0 | [honduras](./honduras.md) |
 | Honduras Hydro | estimated | hydro | 0 | [honduras-hydro](./honduras-hydro.md) |
 | Croatia Hydro | estimated | hydro | 0 | [croatia-hydro](./croatia-hydro.md) |
 | Croatia Solar | live-domestic-anchored | solar | 0 | [croatia-solar](./croatia-solar.md) |
@@ -677,8 +677,8 @@ Last updated: 2026-12-26
 | Duke Energy Florida Solar | estimated | solar | 0 | [fpc-solar](./fpc-solar.md) |
 | Tampa Electric Wind | estimated | wind | 0 | [tec-wind](./tec-wind.md) |
 | Tampa Electric Solar | estimated | solar | 0 | [tec-solar](./tec-solar.md) |
-| Hawaii (Maui) | estimated | solar | 0 | [hawaii-maui](./hawaii-maui.md) |
-| Hawaii (Oahu) | estimated | solar | 0 | [hawaii-oahu](./hawaii-oahu.md) |
+| Hawaii (Maui) | estimated | mixed | 0 | [hawaii-maui](./hawaii-maui.md) |
+| Hawaii (Oahu) | estimated | mixed | 0 | [hawaii-oahu](./hawaii-oahu.md) |
 | Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |
 | Idaho Power Wind | estimated | wind | 0 | [ipco-wind](./ipco-wind.md) |
 | ISO-NE (whole ISO) | live | mixed | 7 | [iso-ne](./iso-ne.md) |

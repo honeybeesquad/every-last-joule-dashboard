@@ -41,7 +41,8 @@ Until 2026-12-25 the row served 0.05 TWh a year, a guess from before the workboo
 ## Known limitations
 
 - The figure is for 2024. The company [updates the workbook every quarter](https://www.hawaiianelectric.com/about-us/performance-scorecards-and-metrics/renewable-energy), and the newer figures have not been read yet.
-- The hours follow a typical solar day, although the volume covers every plant that can be curtailed, wind farms included.
+- The volume covers every plant that can be curtailed, wind farms included, and has no split. 70% of it count as wind, by the output of 2024: 151 GWh of wind and 65 of large solar plants ([Hawaiian Electric](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2024.pdf)).
+- No hours are given. The wind's part is spread evenly over the day, and the solar part follows a typical solar day.
 
 ## Links
 

@@ -23,6 +23,7 @@ const { countries } = JSON.parse(
 const IN_A_MIXED_ROW: Record<string, string> = {
   "ARG/wind": "argentina",
   "DOM/solar": "dominican-republic",
+  "HND/solar": "honduras",
   "IND/wind": "india-grid-india",
   "LKA/solar": "sri-lanka",
   "MAR/solar": "morocco",

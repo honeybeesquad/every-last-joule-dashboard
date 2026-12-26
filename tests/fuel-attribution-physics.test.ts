@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { buildAllStatics } from "../src/data/statics.json";
 import { REGIONS } from "../src/lib/regions";
 import { buildTypicalMixedRegion } from "../src/lib/typical-profiles";
 import {
@@ -111,7 +112,7 @@ describe("fuel attribution cannot state the impossible", () => {
   });
 
   it("knows the fuels of every mixed region, but for three whose output it has no figure of", () => {
-    const served = new Map(snapshotRecords().map((record) => [record.regionId, record]));
+    const served = new Map([...snapshotRecords(), ...Object.values(buildAllStatics())].map((record) => [record.regionId, record]));
     const unsplit = REGIONS.filter((region) => region.kind === "mixed"
       && FUEL_ORDER.every((fuel) => fuelShare(region, fuel, served.get(region.id)) === 0));
     expect(unsplit.map(({ id }) => id)).toEqual(["manitoba", "new-brunswick", "nunavut"]);

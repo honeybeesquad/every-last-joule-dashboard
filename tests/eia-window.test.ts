@@ -84,6 +84,17 @@ describe("the 30 days of a row from the EIA", () => {
     expect(wind[0].utcTimestamp).toBe("2026-11-25T03:00:00.000Z");
   });
 
+  it("need half of their hours in a small grid, and 660 in a large one", async () => {
+    // Black Hills had 17 hours on 9 June 2026, after a gap of 61 days.
+    const solarSince = async (oldest: string, largeFleets?: boolean) => {
+      feeds.SUN = { mwh: 500, newest: "2026-12-25T03", oldest };
+      return (await fetchEiaOutput("TEST", largeFleets)).solar.length;
+    };
+    expect(await solarSince("2026-12-24T11")).toBe(0);
+    expect([await solarSince("2026-12-10T05"), await solarSince("2026-12-10T04")]).toEqual([0, 360]);
+    expect([await solarSince("2026-11-27T17", true), await solarSince("2026-11-27T16", true)]).toEqual([0, 660]);
+  });
+
   it("are still those of a feed whose newest hour is three days old", async () => {
     feeds.SUN.newest = "2026-12-23T10";
     expect((await fetchEiaOutput("TEST")).solar).toHaveLength(720);

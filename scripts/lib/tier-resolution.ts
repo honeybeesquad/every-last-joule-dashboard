@@ -87,9 +87,9 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "china-jilin-wind": "wind",
   "china-jilin-solar": "solar",
   iceland: "hydro-seasonal",
-  "hawaii-oahu": "solar",
-  "hawaii-maui": "solar",
-  "hawaii-island": "solar",
+  "hawaii-oahu": "mixed",
+  "hawaii-maui": "mixed",
+  "hawaii-island": "mixed",
   // typical-shape loaders
   argentina: "mixed",
   bangladesh: "solar",
@@ -111,7 +111,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "sichuan-solar": "solar",
   "guangxi-wind": "wind",
   "guangxi-solar": "solar",
-  honduras: "solar",
+  honduras: "mixed",
   // India (india.json.ts). Three states have a daily count without hours; the others have output only.
   "india-gujarat": "flat",
   "india-maharashtra": "flat",

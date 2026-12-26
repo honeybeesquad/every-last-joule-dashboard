@@ -402,7 +402,7 @@ Venezuela,VEN,wind,no-public-series,tso-grid-markers,unpublished,venezuela,Grid 
 Laos,LAO,solar,no-public-series,tso-grid-markers,unpublished,laos,Grid present; no public ops series wired.
 Cambodia,KHM,solar,no-public-series,tso-grid-markers,unpublished,cambodia,Grid present; no public ops series wired.
 Myanmar,MMR,solar,no-public-series,tso-grid-markers,unpublished,myanmar,Grid present; no public ops series wired.
-Honduras,HND,solar,not-collecting,statics,legacy-unspecified,honduras,A named report has the volume; it is typed in. No feed.
+Honduras,HND,mixed,not-collecting,statics,legacy-unspecified,honduras,A named report has the volume; it is typed in. No feed.
 Jeju (S. Korea),KOR,wind,not-collecting,published-volumes,legacy-unspecified,jeju,A named report has the volume; it is typed in. No feed.
 Western Australia Solar (SWIS),AUS,solar,live-tso,wa-swis-output,unpublished,wa-swis-solar,TSO generation collected; waste unpublished.
 Western Australia Wind (SWIS),AUS,wind,live-tso,wa-swis-output,unpublished,wa-swis-wind,TSO generation collected; waste unpublished.
@@ -445,8 +445,8 @@ Quebec,CAN,hydro,live-tso,quebec,unpublished,quebec,TSO generation collected; wa
 Quebec Wind,CAN,wind,live-tso,quebec,unpublished,quebec-wind,TSO generation collected; waste unpublished.
 Manitoba,CAN,mixed,no-public-series,tso-grid-markers,unpublished,manitoba,Grid present; no public ops series wired.
 Saskatchewan,CAN,wind,no-public-series,tso-grid-markers,unpublished,saskatchewan,"SaskPower dashboard JSON is one by-fuel MW snapshot per day, no history; no series. Unpublished grid marker since 2026-11-18: the former ~0.15 TWh/yr shape came from a loader that never read SaskPower."
-Hawaii (Oahu),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-oahu,A named report has the volume; it is typed in. No feed.
-Hawaii (Maui),USA,solar,not-collecting,statics,legacy-unspecified,hawaii-maui,A named report has the volume; it is typed in. No feed.
+Hawaii (Oahu),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-oahu,A named report has the volume; it is typed in. No feed.
+Hawaii (Maui),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-maui,A named report has the volume; it is typed in. No feed.
 Hawaii (Big Island),USA,mixed,not-collecting,statics,legacy-unspecified,hawaii-island,A named report has the volume; it is typed in. No feed.
 Florida Power & Light Wind,USA,wind,live-tso,eia-vre-bas,unpublished,fpl-wind,EIA-930 generation; BA publishes no curtailment rate.
 Florida Power & Light Solar,USA,solar,live-tso,eia-vre-bas,unpublished,fpl-solar,EIA-930 generation; BA publishes no curtailment rate.

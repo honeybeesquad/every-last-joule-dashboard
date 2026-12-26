@@ -478,11 +478,11 @@ describe("regions", () => {
       "india-grid-india",
       // Grid markers for several fuels, waste unpublished
       "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
-      "hawaii-island", "aruba", "curacao", "caribbean-netherlands",
+      "aruba", "curacao", "caribbean-netherlands",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
       // The operators' counts of lost wind and solar are not split by fuel
-      "argentina", "dominican-republic",
+      "argentina", "dominican-republic", "hawaii-oahu", "hawaii-maui", "hawaii-island", "honduras",
       // The EIA has one hourly series for Avangrid's wind and solar farms. Waste unpublished.
       "avrn",
       // EDF SEI islands: one row per island carrying solar + wind + hydro
@@ -815,8 +815,8 @@ describe("regions", () => {
     }
 
     expect(REGIONS.find(r => r.id === "russia-murmansk-wind")?.kind).toBe("wind");
-    // Hawaii Big Island is 58.7% renewable mix (geothermal + solar + wind).
-    expect(REGIONS.find(r => r.id === "hawaii-island")?.kind).toBe("mixed");
+    // Hawaiian Electric counts the lost wind and solar of each island together.
+    for (const id of ["hawaii-oahu", "hawaii-maui", "hawaii-island"]) expect(REGIONS.find(r => r.id === id)?.kind, id).toBe("mixed");
   });
 
   it("includes the 2026-04-24 Norway 5-zone split and Switzerland", () => {

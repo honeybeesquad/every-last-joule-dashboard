@@ -1786,6 +1786,9 @@ The [workbook](https://www.hawaiianelectric.com/documents/about_us/key_performan
 2026-05-09. The company's [page](https://www.hawaiianelectric.com/about-us/performance-scorecards-and-metrics/renewable-energy) says that the energy is an estimate, what the plants could have
 produced less what the grid took, and that the workbook is updated every quarter. The newer figures have not been read yet.
 
+- **Wind or solar:** the workbook has no split. By the company's [report on the renewable portfolio standard for 2024](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2024.pdf) wind farms made 292.6 GWh on Oahu, 222.6 in Maui County and 150.9 on Hawaii Island, and large solar plants
+  516.4, 64.8 and 64.5. So 36%, 77% and 70% of the loss count as wind. That part is spread evenly over the day, because no hours are given, and the rest follows a typical solar day. Until 2026-12-27 all of it did.
+
 ---
 
 ## Spain's islands — the grid operator's monthly figures of what their grids could not take (used)
@@ -2041,6 +2044,7 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 **Used for:** `honduras`, in `src/data/statics.json.ts`.
 
 - **Figure:** 201.87 GWh of wind and solar output limited in 2023, credited to quarterly tables of the grid operator (ODS). The tables were not found again on 2026-12-25, so the figure is unchecked.
+- **Wind or solar:** the figure has no split. Wind made 0.69 TWh in 2023 and solar 1.09 (Ember), so 39% of it count as wind, spread evenly over the day, and the rest follows a typical solar day. Until 2026-12-27 all of it did.
 - **Read without finding a yearly volume:** OLACDE's report of June 2025, the energy secretariat's statistics for 2024 and [2025](https://sen.hn/wp-content/uploads/2026/09/IEASEN_2025.pdf), and the expansion plans.
 - **A daily count exists:** the operator's [guide](https://cnd.enee.hn/wp-content/uploads/2024/05/Guia-Para-Limitacion-de-Generacion-Renovable-Variable-240524.pdf) (section 4.1) says that the control room writes every limit into a database, with its power and
   hours. The [report for 1 May 2023](https://cnd.enee.hn/wp-content/uploads/informes/RLGRV_01052023.pdf) has 103.17 MWh from nine plants. The [operator's page](https://cnd.enee.hn/limitaciones-renovables/) links to the reports, on a server that this project cannot reach yet.

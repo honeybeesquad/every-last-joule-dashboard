@@ -343,8 +343,9 @@ export function parseEiaIsoRegion(
  * One fuel's hourly output in one balancing authority, over the last 30 days
  * that the EIA has, with or without a battery at the plant, and without faults
  * in the feed. A fuel that has stopped gives no rows, so that its old hours
- * are not taken for current ones. Nor does one of a large fleet with too many
- * hours missing for a 30-day total.
+ * are not taken for current ones. Nor does one with too many hours missing for a
+ * 30-day total: for the small grids that is half of them, because the EIA leaves
+ * out some of their hours all the time.
  */
 async function fetchFueltype(
   apiKey: string,
@@ -376,8 +377,9 @@ async function fetchFueltype(
     console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest.period}`);
     return NO_ROWS;
   }
-  if (largeFleet && window.length < MIN_WINDOW_HOURS) {
-    console.warn(`EIA ${respondent} ${fueltype} has output for ${window.length} of ${HOURS_30D} hours`);
+  if (window.length < (largeFleet ? MIN_WINDOW_HOURS : HOURS_30D / 2)) {
+    // Many small grids have only one of the two fuels.
+    if (largeFleet || newest) console.warn(`EIA ${respondent} ${fueltype} has output for ${window.length} of ${HOURS_30D} hours`);
     return NO_ROWS;
   }
   return { response: { ...response, data: window } };

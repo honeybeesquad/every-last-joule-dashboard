@@ -7,7 +7,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Region id:** `honduras`
 - **Country:** HND
 - **Tier:** estimated
-- **Kind:** solar
+- **Kind:** mixed
 - **Source:** The grid operator's quarterly reports (ODS): 201.87 GWh of wind and solar output limited in 2023. Not found again in December 2026, so unchecked
 - **Source URL:** [https://cnd.enee.hn/limitaciones-renovables/](https://cnd.enee.hn/limitaciones-renovables/)
 - **Loader:** [`statics.json.ts`](../../src/data/statics.json.ts)
@@ -45,7 +45,7 @@ The guide says (section 4.1) that the control room writes every limit into a dat
 ## Known limitations
 
 - The figure is for 2023. Output in 2025 was 1,094 GWh of solar and 833 GWh of wind, so it would be about a tenth of the output.
-- Wind and solar are not split, and the whole volume follows a typical solar day.
+- Wind and solar are not split. 39% of the volume count as wind, by the output of 2023 (0.69 TWh of wind and 1.09 of solar, Ember). The wind's part is spread evenly over the day, and the solar part follows a typical solar day.
 - The operator's daily count would replace it once its server can be read.
 
 ## Links
