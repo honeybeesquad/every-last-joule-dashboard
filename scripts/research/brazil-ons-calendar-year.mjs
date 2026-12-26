@@ -142,13 +142,14 @@ export async function parseRemoteCsv(url, fuel, month, totals, files) {
 }
 
 /**
- * Stops when a file lacks part of the plants. `files` are one fuel's, month by month. A plant has a row in every half
- * hour, limited or not, and from 2022 to 2025 their number never moved by more than 5% from one month to the next.
+ * Stops when the number of plants moves by more than 5% from one month to the next. `files` are one fuel's, month by
+ * month. A plant has a row in every half hour, limited or not. From 2022 to 2025 new plants and new groups never moved
+ * their number by more than 4.2%, so a smaller gap in a file cannot be told from that: the report has the numbers.
  */
 export function checkPlants(files) {
   files.forEach(({ url, plants }, i) => {
     const before = files[i - 1]?.plants ?? plants;
-    if (Math.abs(plants / before - 1) > 0.1) throw new Error(`${plants.toFixed(1)} plants in ${url}, ${before.toFixed(1)} the month before`);
+    if (Math.abs(plants / before - 1) > 0.05) throw new Error(`${plants.toFixed(1)} plants in ${url}, ${before.toFixed(1)} the month before`);
   });
 }
 

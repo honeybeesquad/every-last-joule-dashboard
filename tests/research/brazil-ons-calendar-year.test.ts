@@ -46,10 +46,10 @@ describe("a month of ONS's cuts", () => {
     await expect(parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [])).rejects.toThrow("An open quote");
   });
 
-  it("stops at a file that lacks a tenth of the plants", () => {
+  it("stops when the number of plants moves by more than 5% in a month", () => {
     const months = (...plants: number[]) => plants.map((count, i) => ({ url: `month ${i + 1}`, plants: count }));
-    expect(() => checkPlants(months(156, 155, 157.5))).not.toThrow();
-    expect(() => checkPlants(months(156, 12, 157))).toThrow("12.0 plants in month 2, 156.0 the month before");
+    expect(() => checkPlants(months(156, 149, 156))).not.toThrow();
+    expect(() => checkPlants(months(156, 148, 156))).toThrow("148.0 plants in month 2, 156.0 the month before");
     expect(() => checkPlants(months(100, 157, 157))).toThrow("157.0 plants in month 2, 100.0 the month before");
   });
 });
