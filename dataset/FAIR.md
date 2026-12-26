@@ -297,6 +297,7 @@ No proprietary binary blobs, no closed schemas.
 - **Terms of the sources:** `dataset/LICENSE` says that it gives no more
   rights in a source than the source does. For the hours that operators
   counted, `docs/methodology/counted-by-hour.md` has each operator's terms.
+  Hydro-Québec's data stays under CC BY-NC 4.0, which bars commercial use.
 - **Code licence:** MIT at the repository root (separate, intentional;
   documented in `dataset/LICENSE` text).
 - **CITATION.cff** `license: CC-BY-4.0` and `license-url:` ensure

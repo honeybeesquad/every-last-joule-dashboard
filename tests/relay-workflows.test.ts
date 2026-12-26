@@ -36,6 +36,7 @@ describe("relay-freshness.yml", () => {
     expect([...limits.matchAll(/"data\/historical\/(\S+)": (\d+),/g)].map(([, file, days]) => [file, Number(days)])).toEqual([
       ["colombia-vertimientos-daily.csv", 4],
       ["india-nldc-remc-vre-daily.csv", 10],
+      ["hydro-quebec/*.csv", 4],
       ["nicaragua-cndc-solar-hourly.csv", 4],
     ]);
   });

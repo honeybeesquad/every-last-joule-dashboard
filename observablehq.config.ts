@@ -21,6 +21,9 @@ const regionPaths = REGIONS.map((region) => `/region/${region.id}`);
 // og:image MUST be an absolute URL per the OG spec for link unfurlers to
 // fetch it — relative paths are silently dropped by most platforms.
 const SITE_URL = "https://everylastjoule.com";
+// Each build draws the picture anew with its own figure, in place of
+// src/og-image.png, which has none (scripts/build/publish-share-picture.ts).
+// This file is read before the data is there, so the alt text names no figure.
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const OG_TITLE = "Every Last Joule";
 // Derived from the roster, never hardcoded: this string said "459 grid
@@ -41,7 +44,7 @@ const socialMeta = [
   `<meta property="og:image" content="${OG_IMAGE}">`,
   `<meta property="og:image:width" content="1200">`,
   `<meta property="og:image:height" content="630">`,
-  `<meta property="og:image:alt" content="Globe of renewable curtailment by region. Every Last Joule.">`,
+  `<meta property="og:image:alt" content="Every Last Joule: how much of the Bitcoin network could run on renewable energy that grids wasted, beside a globe of the losses by region.">`,
   `<meta name="twitter:card" content="summary_large_image">`,
   `<meta name="twitter:title" content="${OG_TITLE}">`,
   `<meta name="twitter:description" content="${OG_DESCRIPTION}">`,

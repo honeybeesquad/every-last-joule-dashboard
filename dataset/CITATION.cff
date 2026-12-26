@@ -31,6 +31,7 @@ keywords:
   - Bitcoin
   - demand response
   - open data
+# Except Hydro-Québec's data, which is CC BY-NC 4.0: see dataset/LICENSE.
 license: CC-BY-4.0
 license-url: "https://creativecommons.org/licenses/by/4.0/"
 repository-code: "https://github.com/honeybeesquad/every-last-joule-dashboard"
