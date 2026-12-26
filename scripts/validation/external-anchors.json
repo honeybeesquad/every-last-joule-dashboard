@@ -127,7 +127,7 @@
       "source_url": "https://assets.rte-france.com/analyse-et-donnees/2026-03/BE2025%20-%20Rapport%20Complet.pdf",
       "retrieved_at": "2026-12-24",
       "retrieved_by": "claude",
-      "notes": "Pp. 36, 41 and 42: about 3 TWh given up at negative prices, 1.6 of it solar and 1.3 wind on land."
+      "notes": "Pp. 36, 41 and 42: about 3 TWh given up, most of it at negative prices, 1.6 of it solar and 1.3 wind on land. That takes in what RTE ordered down, about 0.1 TWh (p. 43). P. 45: RTE ordered 63.8 GWh of wind at sea down."
     },
     "rte-2026-h1-bilan": {
       "title": "RTE Bilan électrique du premier semestre 2026",
@@ -391,7 +391,7 @@
       "publication_date": "2024-12-31",
       "source_url": "https://www.adme.com.uy/panelControl/ro_excel.php?anod=2024&mesd=01&anoh=2024&mesh=12",
       "_provenance_meta": {
-        "notes": "Sum of the hourly MWh in the renewable plant columns, 2024: 0.407 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08). An earlier note of ~0.108 TWh cannot be reproduced and was dropped on 2026-12-25."
+        "notes": "Sum of the hourly MWh in the renewable plant columns, 2024: 0.407 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08). Too low: some plants were not matched (see docs/validation/uruguay.md). An earlier note of ~0.108 TWh cannot be reproduced and was dropped on 2026-12-25."
       },
       "retrieved_at": "2026-04-29",
       "retrieved_by": "codex"
@@ -465,7 +465,7 @@
       "source_url": "https://www.adme.com.uy/panelControl/ro_excel.php?anod=2025&mesd=01&anoh=2025&mesh=12",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "Sum of the hourly MWh in the renewable plant columns, 2025: 0.204 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08)."
+      "notes": "Sum of the hourly MWh in the renewable plant columns, 2025: 0.204 TWh (scripts/research/uruguay-adme-annual-floor.ts, 2026-05-08). Too low: some plants were not matched (see docs/validation/uruguay.md)."
     },
     "uruguay-ben-2024": {
       "title": "Anuario Estadístico Nacional 2025, table 4.5.13: energy balance, primary energy, in ktoe",
@@ -613,6 +613,33 @@
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
       "notes": "P. 11: 6,927 GWh of wind cut by the grid operator in 2025, after 5,074 in 2024. With what found no buyer AEE has 9.2 TWh of lost wind in 2025: https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415"
+    },
+    "tennet-2025-market-update": {
+      "title": "Annual Market Update 2025",
+      "publisher": "TenneT",
+      "publication_date": "2026-04",
+      "source_url": "https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-04/Annual%20Market%20Update%202025.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "P. 26: proxy for scheduled renewable curtailment, 88 GWh in 2022, 461 in 2023, 768 in 2024 and 1,026 in 2025. Wind and solar offered in the day-ahead market at -500 to 0 EUR/MWh and not taken."
+    },
+    "eac-2025-daily-reports": {
+      "title": "PV generation curtailment reports, January to December 2025",
+      "publisher": "EAC, distribution system operator of Cyprus",
+      "publication_date": "2026-01",
+      "source_url": "https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "The sum of 356 daily reports: 306,873 MWh. The days are in docs/research/2026-12-26-cyprus-curtailment-days-2025.csv."
+    },
+    "ucu-2025-monitor": {
+      "title": "Monitor mensual del sector eléctrico, January to December 2025",
+      "publisher": "Universidad Católica del Uruguay, from ADME's data",
+      "publication_date": "2026-01",
+      "source_url": "https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf",
+      "retrieved_at": "2026-12-25",
+      "retrieved_by": "claude",
+      "notes": "Wind and solar not supplied because of operational restrictions, twelve monthly reports added up: 267 GWh."
     },
     "rvo-2026-monitor-zonpv": {
       "title": "Monitor Zon-PV 2026",
@@ -1103,7 +1130,7 @@
     }
   },
   "cyprus": {
-    "tso_annual_latest": "167 GWh in 2024 (CyprusGrid) and 306 GWh in 2025 (an industry estimate from published figures)",
+    "tso_annual_latest": "167 GWh in 2024 (CyprusGrid) and 307 GWh in 2025 (EAC, the sum of 356 daily reports)",
     "tso_annual_anchors": {
       "2024": {
         "value": 0.167,
@@ -1112,12 +1139,19 @@
         "method": "reported"
       },
       "2025": {
-        "value": 0.306,
+        "value": 0.307,
         "unit": "TWh",
-        "provenance_id": "cyprus-mail-2025-curtailment",
-        "method": "reported"
+        "provenance_id": "eac-2025-daily-reports",
+        "method": "direct-daily-sum"
       }
-    }
+    },
+    "other_anchor": "Cyprus Mail: 306 GWh in 2025, an industry estimate from published figures",
+    "other_anchors": [
+      {
+        "label": "Cyprus Mail: 306 GWh in 2025, an industry estimate from published figures",
+        "provenance_id": "cyprus-mail-2025-curtailment"
+      }
+    ]
   },
   "e-saudi": {
     "tso_annual_latest": "GGFR 2024 East Saudi flaring ~5 Bcm ≈ 15 TWh equivalent",
@@ -2074,22 +2108,30 @@
     "tso_annual_latest": "NamPower 2024 RES curtailment minimal"
   },
   "netherlands-wind": {
-    "tso_annual_latest": "TenneT, 2025: about 1 TWh of wind and solar, from the bids in the day-ahead auction",
+    "tso_annual_latest": "TenneT, 2025: 1,026 GWh of wind and solar, from the bids in the day-ahead auction",
     "other_anchor": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
     "other_anchors": [
       {
         "label": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
         "provenance_id": "rvo-2026-monitor-zonpv"
+      },
+      {
+        "label": "TenneT, 2025: 1,026 GWh of wind and solar, from the bids in the day-ahead auction",
+        "provenance_id": "tennet-2025-market-update"
       }
     ]
   },
   "netherlands-solar": {
-    "tso_annual_latest": "TenneT, 2025: about 1 TWh of wind and solar, from the bids in the day-ahead auction",
+    "tso_annual_latest": "TenneT, 2025: 1,026 GWh of wind and solar, from the bids in the day-ahead auction",
     "other_anchor": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
     "other_anchors": [
       {
         "label": "RVO, Monitor Zon-PV 2026: 4.7 TWh of wind and solar in 2025, by Entrance's count",
         "provenance_id": "rvo-2026-monitor-zonpv"
+      },
+      {
+        "label": "TenneT, 2025: 1,026 GWh of wind and solar, from the bids in the day-ahead auction",
+        "provenance_id": "tennet-2025-market-update"
       }
     ]
   },
@@ -2576,7 +2618,7 @@
     "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
   "uruguay": {
-    "tso_annual_latest": "0.407 TWh of wind and solar in 2024 and 0.204 TWh in 2025, the sum of ADME's hourly workbook",
+    "tso_annual_latest": "0.267 TWh of wind and solar in 2025, ADME's data in the Catholic University's monthly reports. Our own sum of ADME's workbook has 0.407 TWh for 2024, without some plants",
     "tso_annual_anchors": {
       "2024": {
         "value": 0.407,
@@ -2585,10 +2627,10 @@
         "method": "direct-hourly-sum"
       },
       "2025": {
-        "value": 0.204,
+        "value": 0.267,
         "unit": "TWh",
-        "provenance_id": "adme-2025-annual",
-        "method": "direct-hourly-sum"
+        "provenance_id": "ucu-2025-monitor",
+        "method": "reported"
       }
     },
     "_anchor_meta": {

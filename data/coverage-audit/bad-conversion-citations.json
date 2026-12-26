@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 687,
-  "docsCitingBadConversionCheck": 68,
+  "totalValidationDocs": 688,
+  "docsCitingBadConversionCheck": 69,
   "docsNotCiting": 619,
-  "pctCited": 9.9,
+  "pctCited": 10.03,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -170,6 +170,13 @@
       "file": "angola.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "annual-floor-2025.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "antigua-and-barbuda.md",

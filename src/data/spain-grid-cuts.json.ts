@@ -219,7 +219,7 @@ export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): Spa
 }
 
 /** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
-function sheetText(bytes: Buffer): string {
+export function sheetText(bytes: Buffer): string {
   const utf8 = bytes.toString("utf8");
   return utf8.includes("\uFFFD") ? bytes.toString("latin1") : utf8;
 }
