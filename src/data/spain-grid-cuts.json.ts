@@ -42,7 +42,7 @@
  * ENTSO-E generation × 6.7% (wind) and × 3.9% (solar), a rate for such offers:
  *   https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment
  *
- * The islands are separate systems: spanish-islands.json.ts.
+ * The islands are separate systems: spain-island-losses.json.ts.
  */
 import { pathToFileURL } from "node:url";
 import { parseCsvLine } from "../lib/csv.js";

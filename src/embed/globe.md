@@ -383,7 +383,7 @@ const regionData = {
   ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
-  ...feeds.spanishIslands,
+  ...feeds.spainIslandLosses,
 };
 
 // Finalize the assembled region data — shared with src/index.md. Note: this

@@ -919,11 +919,14 @@
   "brazil-xingu-hydro": {
     "tso_annual_latest": "ONS, 2025: 4.69 TWh of usable spill"
   },
+  "balearic-islands-solar": {
+    "tso_annual_latest": "REE, by month: 4.5 GWh in November 2026, 3.9 in October, 5.2 in June, 1.4 in February and 0.4 in January; 0.2 in December 2025 and 0.1 in June 2025"
+  },
   "canary-islands-solar": {
-    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+    "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "canary-islands-wind": {
-    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+    "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "dominican-republic": {
     "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"

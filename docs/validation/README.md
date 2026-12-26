@@ -246,6 +246,9 @@ Last generated: 2026-08-20
 | Egypt Hydro | estimated | hydro | 0 | [egypt-hydro](./egypt-hydro.md) |
 | Egypt Wind | estimated | wind | 0 | [egypt-wind](./egypt-wind.md) |
 | Eritrea | estimated | solar | 0 | [eritrea](./eritrea.md) |
+| Balearic Islands Solar | live-domestic-anchored | solar | 0 | [balearic-islands-solar](./balearic-islands-solar.md) |
+| Canary Islands Solar | live-domestic-anchored | solar | 0 | [canary-islands-solar](./canary-islands-solar.md) |
+| Canary Islands Wind | live-domestic-anchored | wind | 0 | [canary-islands-wind](./canary-islands-wind.md) |
 | Spain Hydro | estimated | hydro | 0 | [spain-hydro](./spain-hydro.md) |
 | Spain Low Prices Solar | anchored | solar | 0 | [spain-low-prices-solar](./spain-low-prices-solar.md) |
 | Spain Low Prices Wind | anchored | wind | 0 | [spain-low-prices-wind](./spain-low-prices-wind.md) |
