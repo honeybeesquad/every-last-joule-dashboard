@@ -435,7 +435,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     } else {
       const region = currentGroup[0];
       const data = regionData[region.id];
-      const sourceNote = newInNote(data?.sourceNote ?? "", region.source);
+      const sourceNote = newInNote(data?.sourceNote ?? "", region.source ?? "");
       const color = colorFor(region);
       const label = fuelLabel(region);
       const fuel = fuelOf(region);

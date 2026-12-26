@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 731,
+  "totalValidationDocs": 732,
   "docsCitingBadConversionCheck": 76,
-  "docsNotCiting": 655,
-  "pctCited": 10.4,
+  "docsNotCiting": 656,
+  "pctCited": 10.38,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -3075,6 +3075,11 @@
     },
     {
       "file": "russia-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "russia-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
