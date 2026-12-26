@@ -314,6 +314,15 @@
       "retrieved_by": "claude",
       "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
     },
+    "appa-2025-annual-report": {
+      "title": "Informe anual de las Energías Renovables 2025",
+      "publisher": "APPA Renovables, from REE's data",
+      "publication_date": "2026-02",
+      "source_url": "https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf",
+      "retrieved_at": "2026-12-26",
+      "retrieved_by": "claude",
+      "notes": "P. 25: 3,518 GWh of renewables turned down after the day-ahead market. P. 27: 1,375 GWh in real time. Both are cuts for the grid. The I3DIA files have 3,434 and 1,237 for wind and solar."
+    },
     "appa-2025-curtailment": {
       "title": "Estudio del Impacto Macroeconómico de las Energías Renovables 2025",
       "publisher": "APPA Renovables, with Deloitte",
@@ -321,7 +330,7 @@
       "source_url": "https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "P. 14 and chart 8.3: 19.69 TWh of lost output in 2025, of which 11.41 cut after the day-ahead market, 1.09 in real time, and 7.19 that the market did not take (6.10 in 2024). The first two match the grid operator's files for wind and solar panels, 12.52 TWh. An earlier entry here took all of the 19.69 for technical cuts."
+      "notes": "P. 14 and chart 8.3: 19.69 TWh of lost output in 2025, of which 11.41 cut after the day-ahead market, 1.09 in real time, and 7.19 that the market did not take (6.10 in 2024). The first two match the grid operator's files for wind and solar panels, 12.61 TWh, if what plants gave back for balance is counted. An earlier entry here took all of the 19.69 for technical cuts."
     },
     "forum-energii-2025-redispatch": {
       "title": "Wyłączenia fotowoltaiki w Polsce przybierają na sile",
@@ -1479,45 +1488,53 @@
     }
   },
   "spain-wind": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (1.17 TWh) and for balance (5.76 TWh): 6.92 TWh in 2025.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid: 1.17 TWh in 2025.",
     "tso_annual_twh": {
-      "2025": 6.922
+      "2025": 1.171
     },
-    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "What plants gave back for balance is not in the sum: 5.82 TWh of wind and 4.32 of solar in 2025. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 6.922,
+        "value": 1.171,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
       }
     },
-    "other_anchor": "AEE, the wind association: 6.93 TWh of wind cut by the operator in 2025, after 5.07 in 2024",
+    "other_anchor": "REE, by APPA: 4.89 TWh of all renewables turned down for the grid in 2025, 3.52 after the day-ahead market and 1.38 in real time",
     "other_anchors": [
       {
-        "label": "AEE, the wind association: 6.93 TWh of wind cut by the operator in 2025, after 5.07 in 2024",
+        "label": "REE, by APPA: 4.89 TWh of all renewables turned down for the grid in 2025, 3.52 after the day-ahead market and 1.38 in real time",
+        "provenance_id": "appa-2025-annual-report"
+      },
+      {
+        "label": "AEE, the wind association: 9.2 TWh of lost wind in 2025, with what plants gave back for balance and offers without a buyer",
         "provenance_id": "aee-2025-lost-wind"
       }
     ]
   },
   "spain-solar": {
-    "tso_annual_latest": "REE I3DIA files, cuts for the grid (3.49 TWh) and for balance (4.22 TWh): 7.70 TWh in 2025, without 0.08 TWh cut from solar panels after dark.",
+    "tso_annual_latest": "REE I3DIA files, cuts for the grid: 3.50 TWh in 2025.",
     "tso_annual_twh": {
-      "2025": 7.703
+      "2025": 3.5
     },
-    "limitations": "2 May and 5 August 2025 are not in the sum, because the archive has them as workbooks without the zip. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
+    "limitations": "What plants gave back for balance is not in the sum: 5.82 TWh of wind and 4.32 of solar in 2025. Offers that found no buyer in the day-ahead market are in spain-low-prices-wind and spain-low-prices-solar.",
     "tso_annual_anchors": {
       "2025": {
-        "value": 7.703,
+        "value": 3.5,
         "unit": "TWh",
         "provenance_id": "ree-i3dia-daily",
         "method": "derived"
       }
     },
-    "other_anchor": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
+    "other_anchor": "REE, by APPA: 4.89 TWh of all renewables turned down for the grid in 2025, 3.52 after the day-ahead market and 1.38 in real time",
     "other_anchors": [
       {
-        "label": "APPA: 12.50 TWh of wind and solar panels cut by the operator in 2025, where these files have 12.44, or 12.52 with the cuts after dark",
+        "label": "REE, by APPA: 4.89 TWh of all renewables turned down for the grid in 2025, 3.52 after the day-ahead market and 1.38 in real time",
+        "provenance_id": "appa-2025-annual-report"
+      },
+      {
+        "label": "APPA: 12.50 TWh of wind and solar panels turned down in 2025, with what plants gave back for balance",
         "provenance_id": "appa-2025-curtailment"
       }
     ]

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { archiveUrl, buildSpain, fetchArchive, parseSpanishDay, readArchive, type SpanishDay } from "../../src/data/spain-esios.json";
+import { archiveUrl, buildSpain, fetchArchive, parseSpanishDay, readArchive, type SpanishDay } from "../../src/data/spain-grid-cuts.json";
 import { curtailmentShare } from "../../src/lib/generation-share";
 import { addDays } from "../../src/lib/zoned-days";
 import { makeZip } from "../lib/make-zip";
@@ -61,7 +61,7 @@ describe("one day of REE's redispatch file", () => {
     expect(sum(balance.wind) + sum(balance.solar)).toBe(0);
   });
 
-  it("keeps the cuts that make room for other plants apart from the cuts for the grid", () => {
+  it("keeps what plants gave back for balance apart from the cuts for the grid", () => {
     const { grid, balance } = day([
       ["ECO", "Bajar", "Eólica", { 3: "-400,000" }],
       ["ECOCB", "Bajar", "Eólica", { 3: "-50,000" }],
@@ -116,22 +116,21 @@ describe("one day of REE's redispatch file", () => {
     expect([grid.solar[49], grid.solar[76], grid.solar[77], sum(grid.solar)]).toEqual([32, 1, 3, 36]);
   });
 
-  it("leaves out what solar panels sold for hours after dark, and says how much of it was cut", () => {
-    const { grid, balance, programme: output, afterDarkMWh } = day(
+  it("leaves what solar panels sold for hours after dark out of the cuts and of the output", () => {
+    const { grid, balance, programme: output } = day(
       [
         // Quarter hour 74 starts at 18:15, when the sun has just set in Galicia, and 77 at 19:00.
-        ["ECO", "Bajar", "Solar fotovoltaica", { 50: "-30,000", 74: "-9,000", 77: "-20,000" }],
-        ["ECO", "Bajar", "Solar térmica", { 77: "-5,000" }],
-        ["ECO", "Bajar", "Híbrida renovable", { 77: "-4,000" }],
-        ["NUEVO", "Bajar", "Solar fotovoltaica", { 77: "-1,000" }],
+        ["UPLPVPV", "Bajar", "Solar fotovoltaica", { 50: "-30,000", 74: "-9,000", 77: "-20,000" }],
+        ["UPLPVPV", "Bajar", "Solar térmica", { 77: "-5,000" }],
+        ["UPLPVPV", "Bajar", "Híbrida renovable", { 77: "-4,000" }],
+        ["ECO", "Bajar", "Solar fotovoltaica", { 77: "-7,000" }],
       ],
       [["UPLTROR", "Bajar", "Solar fotovoltaica", { 1: "-2,000" }]],
       [["Solar fotovoltaica", { 50: "900,000", 77: "3,000" }], ["Solar térmica", { 77: "60,000" }]],
     );
-    expect([balance.solar[49], balance.solar[73], balance.solar[76], balance.wind[76]]).toEqual([30, 9, 5, 4]);
-    expect(sum(grid.solar)).toBe(0);
+    expect([grid.solar[0], grid.solar[49], grid.solar[73], grid.solar[76], grid.wind[76]]).toEqual([0, 30, 9, 5, 4]);
     expect([output.solar[49], output.solar[76]]).toEqual([900, 60]);
-    expect(afterDarkMWh).toBeCloseTo(22, 9);
+    expect(balance.solar[76]).toBe(7); // not a loss, so all of it can be reported
   });
 
   it("reads the output of wind and solar from the final programme, not from the cuts", () => {
@@ -222,8 +221,8 @@ describe("the archive's zip of daily zips", () => {
 
 describe("30 days of Spanish cuts", () => {
   /**
-   * `count` days up to 20 December, with everything in the first quarter hour. Cuts for the grid and for balance:
-   * wind 10 and 30 GWh, solar 2 and 0. Output: wind 100 GWh, solar 50.
+   * `count` days up to 20 December, with everything in the first quarter hour. Cut for the grid: wind 10 GWh, solar 2.
+   * Given back for balance: wind 30 GWh. Output: wind 100 GWh, solar 50.
    */
   const days = (count: number, change: (date: string) => Partial<SpanishDay> = () => ({})): Map<string, SpanishDay> => {
     const first = (mwh: number) => [mwh, ...Array<number>(95).fill(0)];
@@ -234,7 +233,6 @@ describe("30 days of Spanish cuts", () => {
         balance: { wind: first(30_000), solar: first(0) },
         unknown: { wind: first(0), solar: first(0) },
         programme: { wind: first(100_000), solar: first(50_000) },
-        afterDarkMWh: 400,
         ...change(date),
       };
       return [date, day];
@@ -242,16 +240,15 @@ describe("30 days of Spanish cuts", () => {
   };
   const nothing = Array<number>(96).fill(0);
 
-  it("sums both kinds of cut and gives the volume of each", () => {
+  it("counts the cuts for the grid, and says how much plants gave back for balance", () => {
     const { "spain-wind": wind, "spain-solar": solar } = buildSpain(days(30), NOW);
-    expect(wind.totalTWh).toBeCloseTo((30 * 40) / 1e3, 12);
-    // 40 GWh in a quarter hour is 160 GW, for one quarter hour in four at 23:00 UTC.
-    expect(wind.profile[23]).toBeCloseTo(40, 9);
-    expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. 300 GWh for grid limits and 900 GWh to make room");
+    expect(wind.totalTWh).toBeCloseTo((30 * 10) / 1e3, 12);
+    // 10 GWh in a quarter hour is 40 GW, for one quarter hour in four at 23:00 UTC.
+    expect(wind.profile[23]).toBeCloseTo(10, 9);
+    expect(wind.sourceNote).toContain("2026-11-21 to 2026-12-20. Not counted: 900 GWh that plants gave back for balance");
     expect(wind).toMatchObject({ sourceStatus: "live", wasteStatus: "measured", lastUpdated: "2026-12-20T22:45:00.000Z" });
     expect(solar.totalTWh).toBeCloseTo((30 * 2) / 1e3, 12);
-    expect(solar.sourceNote).toContain("are not counted, nor are 12 GWh cut from solar panels after dark. Generation is");
-    expect(wind.sourceNote).toContain("are not counted. Generation is");
+    expect(solar.sourceNote).toContain("Not counted: 0 GWh that plants gave back for balance");
   });
 
   it("gives the output of the same days, so that the share lost can be shown", () => {
@@ -259,7 +256,7 @@ describe("30 days of Spanish cuts", () => {
     expect(wind.generationTotalTWh).toBeCloseTo((30 * 100) / 1e3, 12);
     expect(wind.generationProfile![23]).toBeCloseTo(100, 9);
     expect(solar.generationTotalTWh).toBeCloseTo((30 * 50) / 1e3, 12);
-    expect(curtailmentShare(wind)).toBeCloseTo(0.4, 9);
+    expect(curtailmentShare(wind)).toBeCloseTo(0.1, 9);
     expect(curtailmentShare(solar)).toBeCloseTo(0.04, 9);
   });
 
@@ -271,22 +268,22 @@ describe("30 days of Spanish cuts", () => {
   });
 
   it("allows two missing days, not three", () => {
-    expect(buildSpain(days(28), NOW)["spain-wind"].totalTWh).toBeCloseTo((28 * 40) / 1e3, 12);
+    expect(buildSpain(days(28), NOW)["spain-wind"].totalTWh).toBeCloseTo((28 * 10) / 1e3, 12);
     expect(() => buildSpain(days(27), NOW)).toThrow(/27 daily files, need 28/);
   });
 
-  it("throws on the second day with hardly any cut to one of the two", () => {
+  it("throws on the second day with hardly anything turned down of one of the two, for the grid or for balance", () => {
     const quiet = (count: number) => (date: string): Partial<SpanishDay> =>
       date > addDays(DAY, -count) ? { grid: { wind: nothing, solar: nothing }, balance: { wind: [30_000, ...nothing.slice(1)], solar: nothing } } : {};
     expect(() => buildSpain(days(30, quiet(1)), NOW)).not.toThrow(); // as on the day after the blackout
-    expect(() => buildSpain(days(30, quiet(2)), NOW)).toThrow(/hardly any solar was cut on 2026-12-19, 2026-12-20/);
+    expect(() => buildSpain(days(30, quiet(2)), NOW)).toThrow(/hardly any solar was turned down on 2026-12-19, 2026-12-20/);
   });
 
   it("leaves out a small volume under new codes, and throws on a large one", () => {
     const unknown = (mwh: number) => (date: string): Partial<SpanishDay> =>
       date === DAY ? { unknown: { wind: [mwh, ...nothing.slice(1)], solar: nothing } } : {};
-    expect(buildSpain(days(30, unknown(12_000)), NOW)["spain-wind"].totalTWh).toBeCloseTo((30 * 40) / 1e3, 12);
-    expect(() => buildSpain(days(30, unknown(13_000)), NOW)).toThrow(/13000 MWh cut under codes that are not known, against 1260000/);
+    expect(buildSpain(days(30, unknown(12_000)), NOW)["spain-wind"].totalTWh).toBeCloseTo((30 * 10) / 1e3, 12);
+    expect(() => buildSpain(days(30, unknown(13_000)), NOW)).toThrow(/13000 MWh turned down under codes that are not known, against 1260000/);
   });
 
   it("is not live once the newest file is more than ten days old", () => {
