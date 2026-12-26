@@ -1,16 +1,19 @@
 #!/usr/bin/env tsx
 /**
  * Adds up the wind and solar that four grid operators cut in a calendar year,
- * by region and month, for the yearly floor in data/source-verified-floor/.
- * These four publish the cuts themselves, by 5 minutes to half an hour, and
- * keep whole years online:
+ * by region and month, for the yearly floor in data/source-verified-floor/ and
+ * for the years on the history page (data/historical/counted-by-year.csv).
+ * These four publish the cuts themselves, by 5 minutes to an hour, and keep
+ * whole years online:
  *
- * - Great Britain: the bids and offers of wind farms that NESO accepted.
+ * - Great Britain: the bids and offers of wind farms that NESO accepted, since
+ *   April 2018.
  * - Spain: REE's I3DIA files (ESIOS archive 32), one a day. An Excel workbook
- *   until September 2026, CSV since.
- * - Poland: PSE's non-market redispatch.
+ *   until September 2026, CSV since. By the hour until 23 May 2022.
+ * - Poland: PSE's non-market redispatch, since 14 June 2024.
  * - Australia: AEMO's dispatch by state (DISPATCHREGIONSUM in its archive):
- *   what the weather allowed less what the plants were told to make.
+ *   what the weather allowed less what the plants were told to make. Wind and
+ *   solar are in one column until August 2020.
  *
  * The first three go through the dashboard loaders' own code, so that a cut
  * means the same here as on the site. Australia's loader works from a list of
@@ -42,11 +45,15 @@ const OUT_DIR = process.env.OPERATOR_OUT_DIR ?? join(process.cwd(), "docs/resear
 const STAMP = process.env.OPERATOR_STAMP ?? "2026-12-26";
 const DOWNLOAD_TIMEOUT_MS = 180_000;
 
-type Fuel = "wind" | "solar";
+/** "mixed" is wind and solar that the operator's file does not split. */
+type Kind = "wind" | "solar" | "mixed";
 interface Region {
   id: string;
   country: string;
-  kind: Fuel;
+  kind: Kind;
+  /** The first and the last month that has this region, if the operator's file changed. */
+  from?: string;
+  to?: string;
 }
 export interface OperatorYear {
   regions: Region[];
@@ -140,9 +147,76 @@ export function spanishSheets(file: Uint8Array): SpanishSheets {
   return sheets as SpanishSheets;
 }
 
-async function spain(year: number): Promise<OperatorYear> {
+const SPAIN = "Europe/Madrid";
+/** REE's archive has this instead of a table if it could not make one: sheet 08 from 4 to 6 January 2024. */
+const SPANISH_ERROR = "El objeto ha devuelto un error";
+
+/**
+ * A sheet with a column for every quarter hour, which is what the loader reads. Until 23 May 2022 the sheets have a
+ * column for every hour ("00-01"), which becomes four quarters with a fourth of its energy each. `whole` is false when
+ * REE left out a part of the day.
+ */
+export function inQuarters(day: string, sheet: string): { csv: string; whole: boolean } {
+  if (sheet.trim().startsWith(SPANISH_ERROR)) return { csv: "Sin contenido", whole: false };
+  const lines = sheet.split(/\r?\n/).map((line) => line.split(";"));
+  const headerAt = lines.findIndex((cells) => cells.includes("Total"));
+  if (headerAt < 0) return { csv: sheet, whole: true }; // nothing was redispatched
+  const first = lines[headerAt].indexOf("Total") + 1;
+  const columns = lines[headerAt].slice(first).filter((cell) => cell.trim() !== "");
+  const perColumn = /^\d\d-\d\d/.test(columns[0] ?? "") ? 4 : 1;
+  const given = columns.length * perColumn;
+  const quarters = (zonedDayStartMs(addDays(day, 1), SPAIN) - zonedDayStartMs(day, SPAIN)) / QUARTER_HOUR_MS;
+  if (given > quarters) throw new Error(`Spain, ${day}: ${columns.length} columns for ${quarters} quarter hours`);
+  if (perColumn === 1 && given === quarters) return { csv: sheet, whole: true };
+  const energy = (cell = "") => (Number(cell.replaceAll(".", "").replace(",", ".")) || 0) / perColumn;
+  const table = lines.slice(headerAt).map((cells, row) => [
+    ...cells.slice(0, first),
+    ...Array.from({ length: quarters }, (_, i) => {
+      if (row === 0) return String(i + 1);
+      return i < given ? String(energy(cells[first + Math.floor(i / perColumn)])).replace(".", ",") : "0";
+    }),
+  ]);
+  return { csv: table.map((cells) => cells.join(";")).join("\n"), whole: given === quarters };
+}
+
+/**
+ * MWh cut by fuel and day in REE's archives of a month each. A day that lacks a part still counts with the rest, but it
+ * is not in `days`.
+ */
+export function sumSpanishDays(archives: Iterable<Uint8Array>): Pick<OperatorYear, "mwh" | "days"> {
   const mwh: OperatorYear["mwh"] = new Map();
+  const seen = new Set<string>();
   const days = new Set<string>();
+  for (const archive of archives) {
+    for (const [name, file] of unzipFiles(archive, (entry) => /^I3DIA_\d{8}(\.xls)?\.zip$/.test(entry))) {
+      const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3");
+      if (seen.has(day)) throw new Error(`Spain, ${day}: the archive has two files`);
+      seen.add(day);
+      const sheets = spanishSheets(file);
+      if (sheets["02"].trim() === "Sin contenido") {
+        console.warn(`Spain, ${day}: the file has no output, so the day is left out`); // 8 January 2022
+        continue;
+      }
+      const parts = SPANISH_SHEETS.map((name) => {
+        const { csv, whole } = inQuarters(day, sheets[name]);
+        if (!whole) console.warn(`Spain, ${day}: a part of the day is missing in sheet ${name}`);
+        sheets[name] = csv;
+        return whole;
+      });
+      const { dayAhead, realTime, unknown } = parseSpanishDay(day, sheets);
+      for (const fuel of ["wind", "solar"] as const) {
+        const sum = (cuts: { wind: number[]; solar: number[] }) => cuts[fuel].reduce((total, value) => total + value, 0);
+        if (sum(unknown) > 0) throw new Error(`Spain, ${day}: ${sum(unknown)} MWh of ${fuel} under a code that the loader does not know`);
+        add(mwh, `spain-${fuel}`, day, sum(dayAhead) + sum(realTime));
+      }
+      if (parts.every(Boolean)) days.add(day);
+    }
+  }
+  return { mwh, days };
+}
+
+async function spain(year: number): Promise<OperatorYear> {
+  const archives: Buffer[] = [];
   for (const month of monthsOf(year)) {
     const query = new URLSearchParams({
       locale: "es",
@@ -150,30 +224,20 @@ async function spain(year: number): Promise<OperatorYear> {
       start_date: `${month}-01T00:00:00+00:00`,
       end_date: `${lastDayOf(month)}T23:59:59+00:00`,
     });
-    const archive = await kept(`es-${month}.zip`, () => fetchArchive(`https://api.esios.ree.es/archives/32/download?${query}`));
-    for (const [name, file] of unzipFiles(archive, (entry) => /^I3DIA_\d{8}(\.xls)?\.zip$/.test(entry))) {
-      const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3");
-      if (days.has(day)) throw new Error(`Spain, ${day}: the archive has two files`);
-      const { dayAhead, realTime, unknown } = parseSpanishDay(day, spanishSheets(file));
-      for (const fuel of ["wind", "solar"] as const) {
-        const sum = (cuts: { wind: number[]; solar: number[] }) => cuts[fuel].reduce((total, value) => total + value, 0);
-        if (sum(unknown) > 0) throw new Error(`Spain, ${day}: ${sum(unknown)} MWh of ${fuel} under a code that the loader does not know`);
-        add(mwh, `spain-${fuel}`, day, sum(dayAhead) + sum(realTime));
-      }
-      days.add(day);
-    }
+    archives.push(await kept(`es-${month}.zip`, () => fetchArchive(`https://api.esios.ree.es/archives/32/download?${query}`)));
   }
   return {
     regions: [
       { id: "spain-wind", country: "ESP", kind: "wind" },
       { id: "spain-solar", country: "ESP", kind: "solar" },
     ],
-    mwh,
-    days,
+    ...sumSpanishDays(archives),
   };
 }
 
 const POLAND = "Europe/Warsaw";
+/** PSE's table begins on 14 June 2024. */
+const POLANDS_FIRST_WHOLE_YEAR = 2025;
 const QUARTER_HOUR_MS = 15 * 60_000;
 
 async function poland(year: number): Promise<OperatorYear> {
@@ -204,13 +268,15 @@ async function poland(year: number): Promise<OperatorYear> {
 
 const AUSTRALIAN_STATES = { NSW1: "nem-nsw", VIC1: "nem-vic", QLD1: "nem-qld", SA1: "nem-sa", TAS1: "nem-tas" } as const;
 const INTERVALS_A_DAY = 288;
+/** The last month in which AEMO's table has wind and solar in one column. */
+const LAST_MONTH_WITHOUT_SPLIT = "2020-08";
 
 export interface StateInterval {
   /** Start of the 5 minutes, in market time (UTC+10 all year): "2025-01-01T00:00:00". */
   start: string;
   region: string;
-  wind: number;
-  solar: number;
+  /** MW cut, by kind of plant. */
+  cut: Partial<Record<Kind, number>>;
 }
 
 /**
@@ -219,7 +285,7 @@ export interface StateInterval {
  * of that moment. If AEMO intervened in the market, an interval is there twice,
  * and the run with the higher number is the one that plants followed.
  */
-export function parseStateCuts(csv: string): StateInterval[] {
+export function parseStateCuts(csv: string, { split = true } = {}): StateInterval[] {
   const lines = csv.split(/\r?\n/);
   const header = lines.find((line) => line.startsWith("I,DISPATCH,REGIONSUM,"))?.split(",");
   const at = (name: string) => {
@@ -228,8 +294,12 @@ export function parseStateCuts(csv: string): StateInterval[] {
     return index;
   };
   const [ended, region, intervention] = [at("SETTLEMENTDATE"), at("REGIONID"), at("INTERVENTION")];
-  const [windPossible, windCleared] = [at("SS_WIND_UIGF"), at("SS_WIND_CLEAREDMW")];
-  const [solarPossible, solarCleared] = [at("SS_SOLAR_UIGF"), at("SS_SOLAR_CLEAREDMW")];
+  const kinds: { kind: Kind; possible: number; cleared: number }[] = split
+    ? [
+        { kind: "wind", possible: at("SS_WIND_UIGF"), cleared: at("SS_WIND_CLEAREDMW") },
+        { kind: "solar", possible: at("SS_SOLAR_UIGF"), cleared: at("SS_SOLAR_CLEAREDMW") },
+      ]
+    : [{ kind: "mixed", possible: at("UIGF"), cleared: at("SEMISCHEDULE_CLEAREDMW") }];
 
   const byInterval = new Map<string, { run: number; interval: StateInterval }>();
   for (const line of lines) {
@@ -244,8 +314,7 @@ export function parseStateCuts(csv: string): StateInterval[] {
       interval: {
         start: new Date(Date.parse(`${end}Z`) - 5 * 60_000).toISOString().slice(0, 19),
         region: cells[region],
-        wind: Math.max(0, Number(cells[windPossible]) - Number(cells[windCleared])),
-        solar: Math.max(0, Number(cells[solarPossible]) - Number(cells[solarCleared])),
+        cut: Object.fromEntries(kinds.map(({ kind, possible, cleared }) => [kind, Math.max(0, Number(cells[possible]) - Number(cells[cleared]))])),
       },
     });
   }
@@ -256,13 +325,12 @@ export function parseStateCuts(csv: string): StateInterval[] {
 export function sumStates(intervals: StateInterval[]): Pick<OperatorYear, "mwh" | "days"> {
   const mwh: OperatorYear["mwh"] = new Map();
   const seen = new Map<string, number>();
-  for (const { start, region, wind, solar } of intervals) {
+  for (const { start, region, cut } of intervals) {
     const state = AUSTRALIAN_STATES[region as keyof typeof AUSTRALIAN_STATES];
     if (!state) throw new Error(`AEMO DISPATCHREGIONSUM: unknown region ${region}`);
     const day = start.slice(0, 10);
     seen.set(day, (seen.get(day) ?? 0) + 1);
-    add(mwh, `${state}-wind`, day, wind / 12);
-    add(mwh, `${state}-solar`, day, solar / 12);
+    for (const [kind, mw] of Object.entries(cut)) add(mwh, `${state}-${kind}`, day, mw / 12);
   }
   const wholeDay = INTERVALS_A_DAY * Object.keys(AUSTRALIAN_STATES).length;
   return { mwh, days: new Set([...seen].filter(([, count]) => count === wholeDay).map(([day]) => day)) };
@@ -274,21 +342,22 @@ async function australia(year: number): Promise<OperatorYear> {
     const [y, m] = month.split("-");
     const url =
       `https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/${y}/MMSDM_${y}_${m}/MMSDM_Historical_Data_SQLLoader/DATA/` +
-      `PUBLIC_ARCHIVE%23DISPATCHREGIONSUM%23FILE01%23${y}${m}010000.zip`;
+      (month < "2024-08" ? "PUBLIC_DVD_DISPATCHREGIONSUM_" : "PUBLIC_ARCHIVE%23DISPATCHREGIONSUM%23FILE01%23") +
+      `${y}${m}010000.zip`;
     const zip = await kept(`au-${month}.zip`, () => fetchBytes(url, { timeoutMs: DOWNLOAD_TIMEOUT_MS }));
     for (const csv of unzipFiles(zip, (name) => /\.csv$/i.test(name)).values()) {
-      for (const interval of parseStateCuts(csv.toString("latin1"))) intervals.push(interval);
+      for (const interval of parseStateCuts(csv.toString("latin1"), { split: month > LAST_MONTH_WITHOUT_SPLIT })) intervals.push(interval);
     }
   }
+  const split = (kind: Kind) => ({ kind, country: "AUS", from: addDays(lastDayOf(LAST_MONTH_WITHOUT_SPLIT), 1).slice(0, 7) });
+  const kinds = [split("wind"), split("solar"), { kind: "mixed" as const, country: "AUS", to: LAST_MONTH_WITHOUT_SPLIT }];
   return {
-    regions: Object.values(AUSTRALIAN_STATES).flatMap((state) =>
-      (["wind", "solar"] as const).map((kind) => ({ id: `${state}-${kind}`, country: "AUS", kind })),
-    ),
+    regions: Object.values(AUSTRALIAN_STATES).flatMap((state) => kinds.map((kind) => ({ id: `${state}-${kind.kind}`, ...kind }))),
     ...sumStates(intervals),
   };
 }
 
-interface RegionMonth extends Region {
+interface RegionMonth extends Omit<Region, "from" | "to"> {
   month: string;
   mwh: number;
   daysRead: number;
@@ -296,16 +365,17 @@ interface RegionMonth extends Region {
 
 /** What each region lost in each month. A region without any cut in the year means that a name in the files has changed. */
 export function monthlyCuts(year: number, { regions, mwh, days }: OperatorYear): RegionMonth[] {
-  return regions.flatMap((region) => {
+  return regions.flatMap(({ from = "", to = "9999", ...region }) => {
     const cuts = [...(mwh.get(region.id) ?? [])];
-    const months = monthsOf(year).map((month) => ({
+    const inFile = monthsOf(year).filter((month) => month >= from && month <= to);
+    const months = inFile.map((month) => ({
       ...region,
       month,
       mwh: cuts.reduce((sum, [day, value]) => sum + (day.startsWith(month) ? value : 0), 0),
       daysRead: [...days].filter((day) => day.startsWith(month)).length,
     }));
     const quiet = months.filter((month) => month.mwh === 0).map(({ month }) => month);
-    if (quiet.length < 12) {
+    if (quiet.length < months.length || months.length === 0) {
       if (quiet.length > 0) console.warn(`${region.id}: no cut in ${quiet.join(", ")}. Check that no name in the files has changed`);
       return months;
     }
@@ -320,7 +390,12 @@ async function main(): Promise<void> {
   // REE's files come up to ten days late, and PSE lists a day with empty cells before it is over. A download is kept,
   // so one that was made too early would never be made again.
   if (new Date().toISOString() < `${year + 1}-01-15`) throw new Error(`the files of ${year} are complete from 15 January ${year + 1}`);
-  const operators = await Promise.all([greatBritain(year), spain(year), poland(year), australia(year)]);
+  const operators = await Promise.all([
+    greatBritain(year),
+    spain(year),
+    ...(year >= POLANDS_FIRST_WHOLE_YEAR ? [poland(year)] : []),
+    australia(year),
+  ]);
 
   const months = operators.flatMap((operator) => monthlyCuts(year, operator));
   const rows = months.map(({ id, country, kind, month, mwh, daysRead }) =>

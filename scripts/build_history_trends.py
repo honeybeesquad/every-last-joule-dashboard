@@ -13,7 +13,7 @@ dependency. Every other Parquet consumer here is Python (`append_history.py`,
 pattern: Python aggregates, the result is committed, and `src/history.md.js`
 reads the JSON at build time. CI stays Node-only.
 
-`tests/history-trends.test.ts` asserts the committed JSON's invariants, so a
+`tests/history-page.test.ts` asserts the committed JSON's invariants, so a
 stale or hand-edited payload fails the build rather than shipping quietly.
 
 What it aggregates, and the honesty constraints that shape it
@@ -107,7 +107,8 @@ REGION_LABELS = {
     "germany": ("Germany", "Germany"),
     "greece": ("Greece", "Greece"),
     "hungary": ("Hungary", "Hungary"),
-    "iberia": ("Iberia", "Spain"),
+    # Spain alone: its source is the Spanish zone, 10YES-REE------0.
+    "iberia": ("Spain", "Spain"),
     "iso-ne": ("ISO New England", "USA"),
     "italy-north-zone": ("Italy North", "Italy"),
     "italy-sardinia": ("Italy Sardinia", "Italy"),

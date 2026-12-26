@@ -158,6 +158,28 @@ recent = df[df.build_timestamp >= (pd.Timestamp.utcnow() - pd.Timedelta(days=90)
 recent.groupby("region_id")["peak_gw"].mean().sort_values(ascending=False).head(20)
 ```
 
+## Counted losses by year
+
+Location: `data/historical/counted-by-year.csv`
+
+One row per grid and calendar year, 2020 to 2025: the wind, solar and water power that the grid operator, the regulator, the market monitor or the producer counted as lost. Made by `scripts/research/counted-by-year.ts`, method in `docs/methodology/counted-by-year.md`. A year that nobody counted has no row. That is missing, not zero.
+
+| Column | Type | Description |
+|---|---|---|
+| `system` | `string` | Id of the grid. Not a `region_id`: most cover several regions of the site. |
+| `name` | `string` | Name of the grid. |
+| `energy` | `string` | `"wind"`, `"wind and solar"`, `"renewables"` (wind and solar with a little biomass, gas and hydro that the count does not split off) or `"hydro"`. |
+| `year` | `int` | Calendar year. |
+| `curtailed_gwh` | `float` | Energy lost in the year, in GWh. |
+| `sum_of` | `string` | The parts that were added up, in GWh, where the source prints them one by one. |
+| `counted_by` | `string` | The body that counted. |
+| `source_name`, `source_url`, `page` | `string` | Where the figure or the file is. `page` is empty for files and for sources of a page or two. |
+| `research_table` | `string` | The table in this repository from which the figure comes. |
+| `counts` | `string` | What the count takes in and leaves out. The same for all years of a grid. |
+| `notes` | `string` | What is particular about this year. |
+
+Compare a grid with itself, not with another: each body counts by its own rule.
+
 ## Parquet hourly backfill
 
 Location: `data/historical/curtailment_backfill.parquet`
