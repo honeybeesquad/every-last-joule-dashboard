@@ -11,6 +11,7 @@
 - **The grid operator does publish both.** Red Eléctrica (REE) has a monthly count of the renewable output that the islands' grids could not take, by grid node, and the monthly share of what could have been produced.
 - **Canary Islands:** REE's daily output × the share of the same month in the latest year with a figure: 9.8% in December, 19.4% in April, 15.3% on average. In the 30 days to 23 December 2026 that is about 16 GWh, where it was 25.
 - **Balearic Islands:** the count, 4.5 GWh in November 2026. All of it is on Menorca, which lost four fifths of the renewable output that was scheduled there. Each build reads the newest month, and holds its daily average until the next one is out.
+- **A year:** 244 GWh of wind and 81 of solar on the Canary Islands (2025), and 31 GWh on the Balearic Islands. The rows state it, because the loss changes with the month.
 - **REE publishes the shares as charts without figures.** `scripts/calibration/ree-island-shares.py` measures the bars. Three editions agree to 0.03 points, and the year's average for Gran Canaria is the 19.2% that a study for its council has.
 - **The feed has a new name,** `src/data/spain-island-losses.json.ts`, so an old copy cannot bring the 15% back.
 - **Sources and method:** [`docs/data-source-log.md`](docs/data-source-log.md), "Spain's islands".

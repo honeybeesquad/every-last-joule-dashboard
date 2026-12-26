@@ -1700,7 +1700,8 @@ produce less. The available output is its own best estimate for now. Wind, solar
 
 **Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
 build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
-those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca.
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 31 GWh, twice the 15.5 of the six
+months that were found from December 2025 to November 2026.
 
 **Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
 
@@ -1713,6 +1714,8 @@ those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable out
 - **Use:** each day of REE's output (REData) takes the share of its month in the latest year with a figure, for wind and solar alike. The loss is output × share / (100 − share).
 - **Check:** a study for Gran Canaria's island council has [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
   19.2% of what that island could have produced. The average of REE's twelve months for Gran Canaria is 19.2% too.
+- **A year:** with [REData's](https://apidatos.ree.es/en/datos/generacion/estructura-generacion) output of each month (1,373 GWh of wind and 462 of solar), the shares of 2025 come to 325 GWh, 244 of
+  wind and 81 of solar. The rows state these for the year, since their 30 days have the share of one or two months.
 - **Used until 2026-12-26:** 15% on every day, after the islands' government said in October 2026 that [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627)
   is lost, without a method or a period. The twelve shares in use come to 15.3% on average.
 - **To renew:** measure the next edition of the charts. REE's API may have newer shares, but it needs a [token](https://www.esios.ree.es/en/token), which is free.

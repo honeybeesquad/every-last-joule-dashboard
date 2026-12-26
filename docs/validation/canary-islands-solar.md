@@ -32,7 +32,7 @@ Last updated: 2026-12-26 · Sprint: Spain's islands on the grid operator's own f
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average
+- **TSO annual curtailment (latest published):** REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average. With REE's output of each month, 325 GWh in 2025: 244 of wind and 81 of solar
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** Canary Islands' government, October 2026: over 15% of renewable output lost

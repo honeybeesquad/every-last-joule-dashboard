@@ -243,6 +243,15 @@ describe("what the islands' grids could not take", () => {
     }
   });
 
+  it("states the loss of a year, because that of 30 days changes with the month", () => {
+    const data = buildSpainIslandLosses(bodies(), COUNT, NOW);
+    expect(Object.fromEntries(Object.values(data).map((region) => [region.regionId, region.annualWasteTWh]))).toEqual({
+      "canary-islands-wind": 0.244,
+      "canary-islands-solar": 0.081,
+      "balearic-islands-solar": 0.031,
+    });
+  });
+
   it("scales the Canaries' loss to 30 days when days are missing", () => {
     const short = { canarias: body({ wind: 2000, solar: 1000, n: 29 }), baleares: body({ solar: 1300 }) };
     const wind = buildSpainIslandLosses(short, COUNT, NOW)["canary-islands-wind"];

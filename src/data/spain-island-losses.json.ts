@@ -105,6 +105,8 @@ interface IslandFuel {
   regionId: string;
   redataId: string;
   kind: "wind" | "solar";
+  /** What was lost in a year, in TWh. The loss changes with the month, so 30 days cannot be multiplied up. */
+  annualWasteTWh: number;
 }
 
 export interface IslandSystem {
@@ -125,9 +127,10 @@ export const ISLAND_SYSTEMS: IslandSystem[] = [
     geoId: 8742,
     solarNoonUtc: 13.0,
     lost: "share",
+    // The year 2025: REE's output of each month (REData) with the share of that month.
     fuels: [
-      { regionId: "canary-islands-wind", redataId: REDATA_WIND_ID, kind: "wind" },
-      { regionId: "canary-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar" },
+      { regionId: "canary-islands-wind", redataId: REDATA_WIND_ID, kind: "wind", annualWasteTWh: 0.244 },
+      { regionId: "canary-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar", annualWasteTWh: 0.081 },
     ],
   },
   {
@@ -136,7 +139,8 @@ export const ISLAND_SYSTEMS: IslandSystem[] = [
     geoId: 8743,
     solarNoonUtc: 11.8,
     lost: "count",
-    fuels: [{ regionId: "balearic-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar" }],
+    // December 2025 to November 2026: twice the 15.5 GWh of the six months that were found.
+    fuels: [{ regionId: "balearic-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar", annualWasteTWh: 0.031 }],
   },
 ];
 
@@ -337,6 +341,7 @@ function islandRegion(
     profile,
     latestProfile: null,
     totalTWh: lost.totalTWh30d,
+    annualWasteTWh: fuel.annualWasteTWh,
     peakGW: Math.max(...profile),
     lastUpdated: lastDay,
     lastSuccessAt: now.toISOString(),
