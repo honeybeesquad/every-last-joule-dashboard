@@ -5,7 +5,7 @@
 
 ## The history page leads with what was counted (2026-12-26)
 
-**#XXXX.** No region, tier or total on the site changes, and no golden count. `/history` led with output times one rate for each region, which rises by 37% from 2020 to 2025. It now leads with what grid operators and regulators counted. Eight grids have a figure for every year: **15.7 TWh in 2020 and 38.7 in 2025, 2.5 times as much**. Merged with the owner's sign-off.
+**#2121.** No region, tier or total on the site changes, and no golden count. `/history` led with output times one rate for each region, which rises by 37% from 2020 to 2025. It now leads with what grid operators and regulators counted. Eight grids have a figure for every year: **15.7 TWh in 2020 and 38.7 in 2025, 2.5 times as much**. Merged with the owner's sign-off.
 
 - **New file:** `data/historical/counted-by-year.csv`, 86 yearly figures for 18 grids, each with its source. The rule, and where a series changes, is in [`docs/methodology/counted-by-year.md`](docs/methodology/counted-by-year.md). The total takes only the grids with a figure for every year, so it cannot grow because a grid was added.
 - **The old series stays on the page, below the counts,** as what it is: output times one rate. For the seven regions with a count it is between 0.6 and 27 times the count. [`docs/methodology/historical-backfill.md`](docs/methodology/historical-backfill.md) said that the two reconcile year by year. It now has the comparison.
@@ -42,7 +42,7 @@
 - **One loader, new name.** `src/data/spain-grid-cuts.json.ts` was `spain-esios.json.ts`. The new cache name keeps an old copy from coming back. The note on each row says how much was given back for balance.
 - **Guards.** The loader now stops when the cuts for the grid are all but gone for 14 days, for wind, for solar, day-ahead or in real time, and it holds a volume under a new code against the cuts of the same fuel. So a change in REE's codes cannot pass for a quiet month. No window of 30 days in 2025 and 2026 would have stopped it.
 - **Evidence and sums:** [`docs/data-source-log.md`](docs/data-source-log.md), "Great Britain, Spain and Poland".
-- **The history page's reconstruction** still has older rates for Spain, 11% of wind and 5.5% of solar. Since #XXXX the page says how far that is from the count.
+- **The history page's reconstruction** still has older rates for Spain, 11% of wind and 5.5% of solar. Since #2121 the page says how far that is from the count.
 
 ## "Measured" only where the operator's figures show the loss (2026-12-25)
 
