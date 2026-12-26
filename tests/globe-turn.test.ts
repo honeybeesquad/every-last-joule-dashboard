@@ -174,6 +174,20 @@ describe("the home page's globe", () => {
       globe.destroy();
     });
 
+    it.each([
+      ["loses nothing at this hour", {}],
+      ["has no published figure", { totalTWh: 0, wasteStatus: "unpublished" }],
+    ])("a stopped feed's mark, on a region that %s", async (_case, own) => {
+      const circlesWith = async (sourceStatus: string) => {
+        const { globe } = await mounted(-140, { regionData: { r: { ...data("r"), profile: hourly(0), ...own, sourceStatus } } });
+        globe.zoomIn();
+        still(globe);
+        globe.destroy();
+        return marks(1.25).length;
+      };
+      expect(await circlesWith("degraded")).toBe(await circlesWith("live") + 1);
+    });
+
     it("marks the selected region on the whole globe, also one that shares its place", async () => {
       const empty = { ...data("r"), profile: hourly(0), totalTWh: 0, wasteStatus: "unpublished" };
       const { globe } = await mounted(-140, {

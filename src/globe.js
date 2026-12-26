@@ -439,6 +439,18 @@ export async function mountGlobe(canvas, initial) {
   const darkTerritory = territoryCache(horizonTerritoryRadiusDeg);
   const territoryFor = (hour) => g1Territory(dots, hour);
 
+  /** A stopped feed's mark, round a dot or round the foot of a pillar. */
+  function drawStaleRing(x, y, coreR) {
+    ctx.save();
+    ctx.strokeStyle = tokens.qualityWarning;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.arc(x, y, coreR + 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawBaseDot(x, y, coreR, color, dotStyle) {
     if (dotStyle === "hollow") {
       // Estimated: outline ring only - nothing painted inside, because a
@@ -469,14 +481,7 @@ export async function mountGlobe(canvas, initial) {
       ctx.arc(x, y, coreR + 2, 0, Math.PI * 2);
       ctx.stroke();
     } else if (dotStyle === "degraded") {
-      ctx.save();
-      ctx.strokeStyle = tokens.qualityWarning;
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      ctx.arc(x, y, coreR + 2.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      drawStaleRing(x, y, coreR);
     }
   }
 
@@ -1219,8 +1224,13 @@ export async function mountGlobe(canvas, initial) {
         // No waste figure, or too little waste at this hour for a bar: base dot
         // only. The dashboard's is open where no figure is published.
         ctx.globalAlpha = repAlpha * limbAlpha;
-        if (C2) drawBaseDot(anchorX, anchorY, 1.5 * k * birthT, domColor, unpublished ? "hollow" : "solid");
-        else drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
+        if (C2) {
+          const dotR = 1.5 * k * birthT;
+          drawBaseDot(anchorX, anchorY, dotR, domColor, unpublished ? "hollow" : "solid");
+          if (group.some((r) => state.regionData[r.id]?.sourceStatus === "degraded")) drawStaleRing(anchorX, anchorY, dotR);
+        } else {
+          drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
+        }
       }
 
       if (group.some((r) => r.id === selectedId)) {

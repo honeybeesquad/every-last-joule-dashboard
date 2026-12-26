@@ -9,7 +9,7 @@
 
 - **Why.** Simon wants less clutter on it. At 20:00 UTC on 26 December the visible half had 55 pillars, and among them 268 rings and 281 dots for output and for regions without a figure.
 - **What.** The whole globe has the pillars alone. From the first zoom step on, every other region has a small dot: open where no loss is published, solid where a region loses nothing, or too little for a pillar, at that hour. A click on a dot opens the region's card, so all 692 can be opened there. Until now 29 of the 260 regions with a figure had no mark at any hour, because they lose less than 10 MW and have no hourly output (Nepal, Georgia, Zimbabwe, South Korea's wind and solar).
-- **One kind of foot.** Each pillar stands on a solid dot, because the legend says quality by brightness alone. A feed that has stopped keeps its dashed ring.
+- **One kind of foot.** Each pillar stands on a solid dot, because the legend says quality by brightness alone. A feed that has stopped keeps its dashed ring, round a pillar's foot and round a dot.
 - **The paper's figure** (`src/embed/globe.md`) keeps its rings and marks. `src/og-image.png` is drawn anew, and each build's own picture follows the globe.
 
 ## Hydro-Québec's hourly spill is kept (2026-12-26)
