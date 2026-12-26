@@ -1247,6 +1247,22 @@ Spain, × 2% and × 1% for Poland.
 
 ---
 
+## Great Britain's distribution grids — searched (not used)
+
+NESO's file has the cuts that it orders on the main grid. The local networks hold back wind and solar farms of their own, most of them under contracts that allow it.
+Searched on 26 December 2026. **None of the documents gives a volume of lost energy that this site could use.**
+
+- **SP Energy Networks** (central Scotland, Merseyside and North Wales) is the one that counts it: the energy that its automatic control held back, in MWh, by type of generator and by grid supply point,
+  for the last three months ([method](https://www.spenergynetworks.co.uk/userfiles/file/Curtailment_SPEN_009_Methodology.pdf)). The tables are on its open data portal (`spenergynetworks.opendatasoft.com`, datasets `generator-type` and `gsp`), which was not in reach. They come first when it is.
+- **National Grid Electricity Distribution** (the Midlands, the South West and South Wales) counts what it avoided, not what was lost: 58 GWh in the year to March 2024, 242 in the next ([indicators](https://dso.nationalgrid.co.uk/downloads/15052/dso-performance-q4-fy25-end-of-year.pdf))
+  and 835 in the year to March 2026 ([indicators](https://dso.nationalgrid.co.uk/downloads/15144/dso-key-performance-indicators-q4-2025-26.pdf), [submission](https://dso.nationalgrid.co.uk/downloads/15053/ng-dso-performance-panel-submission.pdf)).
+  The 242 GWh raised the generators' income by £3.4 million, £14 for each MWh, so they are probably capacity times hours and not energy.
+- **UK Power Networks** (London, the East and the South East): 49 generators with 500 MW were held back by 2% of their output, after 8.7% two years earlier ([21 January 2026](https://www.ukpowernetworks.co.uk/news/new-help-for-renewable-generators-delivers-more-green-energy-to-homes)). Its list of events needs a login.
+- **Scottish and Southern Electricity Networks** has Orkney's output by the half hour for 2016 to 2024, without the cuts. A [study of 2020](https://localenergy.scot/wp-content/uploads/2022/02/HSO-report-Final-Version-for-LECF-Nov-2020.pdf) (table 6.1, p. 46)
+  has them for Orkney's wind farms: 2.2 MW on average in 2019, which is about 19 GWh a year, and 2.6 MW from 2014 to 2019.
+
+---
+
 ## Germany — the transmission operators' redispatch measures (used)
 
 **Feed used:** [netztransparenz.de Web-API](https://www.netztransparenz.de/en/Web-API), `GET https://ds.netztransparenz.de/api/v1/data/redispatch/{from}/{to}`, CSV. It needs a free account (OAuth2 client credentials) and
@@ -2362,4 +2378,22 @@ Looked for on 26 December 2026.
 
 **Searched, without a national volume of lost output:** Moldova, Samoa, Tonga, Guam, Palau, Jamaica, El Salvador and Nigeria's hydro, and the territories
 that have a row since that day. In Sri Lanka one company has a count: WindForce lost about 6.8 GWh of wind, 8.8 of solar and 5 of hydro in the year to
-March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_1787564122433.pdf), pp. 18, 24 and 33). Great Britain's distribution networks give a percentage of delivered output, and no volume.
+March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_1787564122433.pdf), pp. 18, 24 and 33). For Great Britain's local networks see [their own section](#great-britains-distribution-grids--searched-not-used).
+
+---
+
+## Where the markers stand (used)
+
+**Used for:** `lat` and `lon` in `src/lib/regions.ts`, one point for each grid or fleet. The globe lights the land round it, and the table of all regions carries it as `latitude` and `longitude`.
+It should be at or near one of the fleet's largest stations, or in the middle of its plants.
+
+- **The check:** `scripts/research/markers_against_plants.py` compares the points with the [Global Power Plant Database](https://datasets.wri.org/dataset/globalpowerplantdatabase) of the World Resources Institute, version 1.3
+  (34,900 plants, CC BY 4.0). On 27 December 2026, 200 of the 721 points had no listed plant of their kind within 60 km. For another 138 rows the list has no plant of their kind at all.
+- **What the list lacks:** plants built since about 2020, which is most of Africa's solar farms, and many wind farms in Italy, Germany and Austria. So a row that the check names is not wrong by that alone. The rows were gone through one by one,
+  with the plant pages of the Global Energy Monitor's wiki for the newer plants ([an example](https://www.gem.wiki/Manah_solar_farm)).
+- **The result:** 77 points moved, by 31 to 1,708 km. 42 of them go to a station in the first list, 35 to one in the second. [The table](research/2026-12-27-marker-positions.csv) has the old and the new point, the station, its size and the page.
+  Some of the wiki's points are approximate, and its pages say so.
+- **US rows** were checked before, against the EIA's list of plants: see [US grids without a published volume](#us-grids-without-a-published-volume).
+- **What did not move:** small countries whose plants stand round the capital, provinces of China whose wind and solar farms are spread out, and rows whose plants no list has.
+
+No figure changes with a point. The hours of a solar row are cut off at night by its longitude, and none of the committed copies has output in the hours that this touches.

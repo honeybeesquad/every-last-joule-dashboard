@@ -1,0 +1,78 @@
+region_id,old_latitude,old_longitude,latitude,longitude,moved_km,station,station_mw,listed_mw_within_100km,list,source_url
+mozambique,-25.97,32.58,-15.59,32.70,1154,Cahora Bassa,2075,2075,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+congo-drc,-4.32,15.32,-5.53,13.62,231,Inga II,1775,1775,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+congo-republic,-0.23,15.83,-2.97,16.08,306,Imboulou,120,120,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+central-african-republic,6.61,20.94,4.88,18.03,375,Boali,19,19,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+zimbabwe,-17.83,31.05,-16.52,28.76,284,Kariba South,750,750,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+malawi,-13.95,33.78,-15.56,34.79,209,Nkula and Tedzani Falls,216,344,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+tanzania,-6.79,39.21,-7.80,37.85,187,Julius Nyerere,2115,,GEM,https://www.gem.wiki/Julius_Nyerere_hydroelectric_plant
+liberia,6.43,-9.43,6.51,-10.68,138,Mount Coffee,60,60,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+lesotho,-29.61,28.23,-28.78,28.45,95,'Muela,72,72,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+gabon,0.42,9.45,-1.77,13.55,517,Poubara,160,160,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+ethiopia,10.5,37.0,11.22,35.09,223,Grand Ethiopian Renaissance Dam,,,GEM,https://www.gem.wiki/Grand_Ethiopian_Renaissance_hydroelectric_plant
+sierra-leone,8.46,-11.78,9.07,-11.72,68,Bumbuna,50,50,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+tajikistan,38.86,71.27,38.37,69.35,175,Nurek,3015,4550,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+kyrgyzstan,41.20,74.77,41.66,72.64,185,Toktogul,1200,2870,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+malaysia-sarawak,2.5,113.0,2.76,114.06,121,Bakun,2400,,GEM,https://www.gem.wiki/Bakun_hydroelectric_plant
+british-columbia,54.0,-124.0,56.01,-122.20,251,G.M. Shrum,2730,3424,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+quebec,52.0,-72.0,53.79,-77.44,416,Robert-Bourassa,5616,11575,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+manitoba,54.0,-98.0,56.38,-94.63,340,Kettle,1220,3550,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+atacama-hydro,-35.0,-72.0,-35.69,-71.37,96,Colbún,474,1592,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+algeria,36.75,3.06,34.34,3.17,268,Aïn El Ibel,160,240,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+mali,17.57,-3.99,13.03,-9.52,779,Kita,50,,GEM,https://www.gem.wiki/Akuo_Kita_solar_farm
+cote-divoire,5.32,-4.02,9.52,-6.48,540,Boundiali,38,,GEM,https://www.gem.wiki/Boundiali_solar_farm
+togo,6.13,1.22,8.31,1.01,244,Blitta,70,,GEM,https://www.gem.wiki/Sheikh_Mohamed_Bin_Zayed_solar_farm
+angola,-8.84,13.23,-12.47,13.74,407,Biópio,189,,GEM,https://www.gem.wiki/Bi%C3%B3pio_solar_farm
+botswana,-24.65,25.91,-21.88,27.75,361,Mmadinare,120,,GEM,https://www.gem.wiki/Mmadinare_Solar_Complex
+niger,17.61,8.08,13.42,2.11,791,Gorou Banda,30,,GEM,https://www.gem.wiki/Gorou_Banda_solar_farm
+chad,15.45,18.73,12.12,15.07,542,Noor Chad,50,,GEM,https://www.gem.wiki/Noor_Chad_solar_farm
+gambia,13.44,-15.31,13.31,-16.69,150,Jambur,23,,GEM,https://www.gem.wiki/Jambur_Solar_Farm
+senegal,14.69,-17.45,15.15,-16.59,106,Mérina Dakhar and Ten Merina,68,69,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+somalia,5.15,46.20,2.12,45.24,353,Mogadishu,8,,GEM,https://www.gem.wiki/Mogadishu_solar_farm
+south-sudan,7.86,29.69,4.86,31.58,394,Juba (Ezra),26,,GEM,https://www.gem.wiki/Juba_Ezra_(Aptech_Africa)_solar_farm
+syria,34.80,38.99,33.49,36.25,291,Adra,10,,GEM,https://www.gem.wiki/Adra_solar_farm
+myanmar,19.75,96.10,20.20,94.80,145,Minbu,50,50,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+uzbekistan,41.30,69.28,39.46,64.70,439,Karaulbazar,500,,GEM,https://www.gem.wiki/Karaulbazar_solar_farm
+philippines-solar,8,124,15.34,120.69,892,Concepcion,100,392,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+afghanistan,34.54,67.71,31.67,65.80,365,Kandahar,20,20,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+yemen,15.55,48.52,12.88,44.88,492,Aden,120,,GEM,https://www.gem.wiki/Aden_solar_farm
+oman,23.5,57.5,22.60,57.66,101,Manah 1 and 2,1000,,GEM,https://www.gem.wiki/Manah_solar_farm
+mexico-solar,28.0,-109.0,25.59,-103.06,648,Villanueva,580,779,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+bolivia,-16.5,-68.2,-17.77,-67.44,163,Oruro,100,,GEM,https://www.gem.wiki/Oruru_Photovoltaic_Solar_Plant
+panama,8.98,-79.5,8.68,-80.25,89,Penonomé,120,,GEM,https://www.gem.wiki/Penonome_PV_Solar_Plant
+brazil-sp-solar,-22.3,-47.8,-21.91,-49.85,216,Guaimbê,150,150,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+brazil-pernambuco-solar,-7.8,-37.3,-7.86,-38.83,169,Belmonte,450,,GEM,https://www.gem.wiki/Belmonte_Solar_Project
+brazil-mg-solar,-17.8,-43.8,-15.94,-43.51,209,Janaúba,1000,,GEM,https://www.gem.wiki/Jana%C3%BAba_Solar_Complex
+brazil-bahia-solar,-10.8,-40.8,-12.59,-44.11,412,Ituverava and Bom Jesus da Lapa,368,508,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+aemo-qld-solar,-21.7,145.3,-19.84,147.21,287,Clare,130,1312,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+china-shaanxi-solar,35.0,108.0,38.76,109.68,444,Yuyang,600,860,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+sichuan-solar,29.0,104.0,29.91,100.59,345,Kela,1000,,GEM,https://www.gem.wiki/Sichuan_Lianghekou_Hydro/Photovoltaic_Integtrated_solar_power_plant
+mongolia,47.0,105.0,47.16,108.04,231,Salkhit,50,50,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+kazakhstan,48.0,66.9,51.26,71.86,509,Astana EXPO-2017,100,,GEM,https://www.gem.wiki/Astana_EXPO-2017_wind_farm
+south-korea-wind,36.5,127.5,37.34,129.00,163,Taebaek,18,220,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+japan-tohoku-wind,38.34,140.55,41.01,141.31,304,Mutsu-Ogawara,32,32,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+austria-wind,48.2,14.0,48.09,16.84,211,Hollern and Petronell-Carnuntum,58,88,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+italy-csud-wind,41.9,12.5,41.01,15.37,259,Bisaccia,20,,GEM,https://www.gem.wiki/Bisaccia_(IVPC)_wind_farm
+serbia-wind,45.5,19.8,44.94,20.93,108,Čibuk,158,,GEM,https://www.gem.wiki/Cibuk_wind_farm
+bosnia-wind,44.2,17.8,43.78,17.13,71,Ivovik,84,,GEM,https://www.gem.wiki/Ivovik_wind_farm
+sweden-se1-wind,67.5,21.0,65.35,20.98,239,Markbygden,2003,,GEM,https://www.gem.wiki/Markbygden_wind_farm
+norway-no4-wind,70,23,69.57,18.22,190,Kvitfjell,197,,GEM,https://www.gem.wiki/Kvitfjell_wind_farm
+alberta-wind,51.5,-114.0,49.39,-112.95,246,Magrath,,1123,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+saskatchewan,52.0,-106.0,50.16,-107.46,229,Centennial,149,194,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+dominican-republic-wind,19.5,-69.2,17.87,-71.29,285,Los Cocos,52,52,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+venezuela,10.49,-66.90,11.81,-70.24,393,Paraguaná,62,,GEM,https://www.gem.wiki/Paraguan%C3%A1_wind_farm
+colombia-wind,12.5,-72.0,12.23,-72.06,31,Guajira 1,20,,GEM,https://www.gem.wiki/Guajira_wind_farm
+peru-wind,-17.0,-72.0,-4.57,-81.20,1708,Talara,30,30,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+brazil-ce-wind,-5.0,-39.2,-3.08,-39.59,218,Icaraí,,1076,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+brazil-pernambuco-wind,-8.0,-37.7,-8.87,-36.75,142,Santa Brígida,,489,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+brazil-piaui-wind,-8.0,-43.2,-8.60,-41.50,199,Lagoa dos Ventos,717,,GEM,https://www.gem.wiki/Lagoa_Dos_Ventos_wind_farm
+brazil-maranhao-wind,-5.0,-45.5,-2.66,-42.62,412,Delta Maranhão,426,,GEM,https://www.gem.wiki/Delta_Maranh%C3%A3o_wind_farm
+brazil-rs-wind,-30.0,-53.2,-33.05,-52.86,341,Aura Mangueira,,763,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+aemo-nsw-wind,-32.5,146.2,-35.17,149.52,427,Capital,140,542,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+aemo-qld-wind,-22.0,144.7,-28.32,151.63,990,MacIntyre,923,,GEM,https://www.gem.wiki/MacIntyre_precinct_wind_farm
+china-hebei-wind,39.5,116.0,41.62,114.84,255,Kangbao,,3565,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+china-jilin-wind,44.0,126.0,44.51,122.92,252,Tongyu,,2952,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+china-hunan-wind,29,110.5,25.44,112.70,452,"Luhejin, Chenzhou",48,193,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase
+china-hubei-wind,31.5,110.5,32.14,113.08,254,"Chaoyang, Suixian",50,,GEM,https://www.gem.wiki/Hubei_Suixian_Chaoyang_wind_farm
+sichuan-wind,30.0,103.0,27.52,102.18,287,"Dezhou, Dechang",48,,GEM,https://www.gem.wiki/Sichuan_Dechang_Dezhou_wind_farm
+china-fujian,26.0,118.0,25.48,119.61,171,"Gaoshan, Fuqing",,876,WRI,https://datasets.wri.org/dataset/globalpowerplantdatabase

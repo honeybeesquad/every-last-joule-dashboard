@@ -15,7 +15,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `region_id` | text | Stable ID, as in `src/lib/regions.ts` and in the Parquet archive. |
 | `name` | text | The name on the site. |
 | `country` | text | ISO-3 country code. |
-| `latitude` | number | Where the marker stands on the globe. It is one point for a whole grid or fleet. |
+| `latitude` | number | Where the marker stands on the globe: one point for a whole grid or fleet, as a rule at or near one of its largest stations. |
 | `longitude` | number | The same. |
 | `kind` | text | `solar`, `wind`, `hydro`, `geo` or `mixed`. |
 | `data_quality` | text | `measured`: the grid operator's own figures show the loss, by the hour or by the day. `anchored`: a published total, count or rate sets the level. `estimated`: modelled from a published or an assumed volume or rate. `unpublished`: there is no figure for the loss. |
