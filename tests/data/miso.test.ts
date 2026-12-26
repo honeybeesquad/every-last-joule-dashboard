@@ -8,9 +8,11 @@ import type { EIAResponse } from "../../src/lib/eia-iso";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(readFileSync(join(__dirname, "../fixtures/miso-eia.json"), "utf8"));
 
+const HOURS = 240;
+
 /** Ten days of steady output from the given day. */
 function steady(from: string, mw: number): EIAResponse {
-  const data = Array.from({ length: 240 }, (_, h) => ({
+  const data = Array.from({ length: HOURS }, (_, h) => ({
     period: new Date(Date.parse(from) + (h + 1) * 3_600_000).toISOString().slice(0, 13),
     respondent: "MISO",
     fueltype: "WND",
@@ -43,13 +45,15 @@ describe("miso rates", () => {
 
 describe("miso solar while the EIA's solar output is all zeros", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  /** Ten days from `from`: steady wind, and solar rows without output. */
+  /** A build right after the ten days from `from`: steady wind, and solar rows without output. */
   async function withSolarGap(from: string) {
+    vi.useFakeTimers({ now: Date.parse(from) + HOURS * 3_600_000, toFake: ["Date"] });
     vi.stubEnv("EIA_API_KEY", "test");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("fetch", async (url: string) =>
