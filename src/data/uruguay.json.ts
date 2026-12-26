@@ -282,8 +282,8 @@ export function isUnpublishedAdmeMonth(prefix: string): boolean {
 /**
  * Whether any wind or solar farm lost energy in the month. ADME serves a month
  * that it has not filled in as zeros (all 127 plants, all 744 hours, for 2026-10).
- * Each month of 2025 had a loss, so a month without one is taken for such a month,
- * should ADME turn its warnings off, and the source note says so.
+ * Every month known so far had a loss: 2025, and June to October 2026. So one
+ * without is taken for a month that is not out, should ADME turn its warnings off.
  */
 export function hasLosses({ wind, solar }: { wind: CurtailmentPoint[]; solar: CurtailmentPoint[] }): boolean {
   return [...wind, ...solar].some(({ mw }) => mw > 0);
@@ -419,7 +419,7 @@ async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now()
       console.warn(`ADME ${month.year}-${mm} is not out or has no loss in it; trying the month before`);
       continue;
     }
-    return buildUruguayRegions(lost, `${month.year}-${mm}, the newest month with a loss in it: ${url}`);
+    return buildUruguayRegions(lost, `${month.year}-${mm}, the newest month with a loss in it when it was read: ${url}`);
   }
   throw new Error(`ADME has published no Restricciones Operativas month from ${latest.year}-${String(latest.month).padStart(2, "0")} back four months`);
 }
