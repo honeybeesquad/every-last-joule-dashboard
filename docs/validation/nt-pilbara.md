@@ -38,10 +38,6 @@ The row shows no output. Two grids share this row, the Northern Territory's and 
 
 No figure for lost output is collected here either, so do not read the zeros as a finding.
 
-The row shows no output. Two grids share this row, the Northern Territory's and the Pilbara's. No figure for the solar output of both was found.
-
-No figure for lost output is collected here either, so do not read the zeros as a finding.
-
 Until 2026-12-25 the row served about 0.2 TWh a year, 16 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
 ## Known limitations

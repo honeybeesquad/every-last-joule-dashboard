@@ -38,10 +38,6 @@ The row shows the output of its hydro plants, 63.2 GWh. The country's energy sta
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its hydro plants, 63.2 GWh. The country's energy statistics have 63.2 GWh for 2025 ([Energie 2025](https://www.statistikportal.li/de/publikation/energie-2025/2025/01/v-1/p47682/pdf)).
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 0.01 TWh a year, 0.82 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
 ## Known limitations

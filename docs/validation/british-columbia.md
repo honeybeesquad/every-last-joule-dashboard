@@ -38,13 +38,9 @@ The row shows the output of its hydro plants, 58.2 TWh. [Statistics Canada](http
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its hydro plants, 58.2 TWh. [Statistics Canada](https://www150.statcan.gc.ca/daily-quotidien/261016/dq261016b-eng.htm) says that the province's hydro plants made 6.1 TWh more in 2025 than in 2024, or 11.7%. That gives 58.2 TWh for 2025. As both numbers are rounded, it can be anything from 57.5 to 58.9.
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 1.5 TWh a year, 30 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
-Net imports were 8,356 GWh in the year to March 2025 and 4,344 GWh in the year after. BC Hydro's [report](https://www.bcbudget.gov.bc.ca/Annual_Reports/2025_2026/pdf/agency/bchydro.pdf) (p. 26) has the imports. BC Hydro's [report](https://www.bcbudget.gov.bc.ca/Annual_Reports/2025_2026/pdf/agency/bchydro.pdf) (p. 26) has the imports.
+Net imports were 8,356 GWh in the year to March 2025 and 4,344 GWh in the year after. BC Hydro's [report](https://www.bcbudget.gov.bc.ca/Annual_Reports/2025_2026/pdf/agency/bchydro.pdf) (p. 26) has the imports.
 
 ## Known limitations
 

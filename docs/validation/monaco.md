@@ -38,10 +38,6 @@ The row shows the output of its solar panels, 2.2 GWh. The country's first trans
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its solar panels, 2.2 GWh. The country's first transparency report to the UN has 2.2 GWh for 2022 ([report](https://unfccc.int/sites/default/files/resource/BTR%201_Monaco.pdf), p. 36).
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 0.005 TWh a year, 0.41 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
 ## Known limitations

@@ -38,10 +38,6 @@ The row shows the output of its hydro plants, 31.0 TWh. Manitoba Hydro has 31.0 
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its hydro plants, 31.0 TWh. Manitoba Hydro has 31.0 TWh for the year from April 2024 to March 2025 ([annual report](https://www.hydro.mb.ca/docs/corporate/annual_report_2024_25.pdf), pp. 26 and 42). The federal government counts 97% of the province's 37.8 TWh of 2022 as hydro ([overview](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-manitoba.html)).
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 0.2 TWh a year, 16 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
 ## Known limitations

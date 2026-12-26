@@ -38,10 +38,6 @@ The row shows no output. IRENA's table of output has no figure for the country's
 
 No figure for lost output is collected here either, so do not read the zeros as a finding.
 
-The row shows no output. IRENA's table of output has no figure for the country's solar panels since 2020.
-
-No figure for lost output is collected here either, so do not read the zeros as a finding.
-
 Until 2026-12-25 the row served about 0.02 TWh a year, 1.6 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
 The [table of yearly outputs](../../data/national-generation.json) has no figure for the country.

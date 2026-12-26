@@ -38,10 +38,6 @@ The row shows no output. Iraq's solar output was 0.61 TWh in 2024 ([table of yea
 
 No figure for lost output is collected here either, so do not read the zeros as a finding.
 
-The row shows no output. Iraq's solar output was 0.61 TWh in 2024 ([table of yearly outputs](../../data/national-generation.json), Ember). It is not divided between the federal grid and Kurdistan's, so neither row shows it.
-
-No figure for lost output is collected here either, so do not read the zeros as a finding.
-
 Until 2026-12-25 the row served about 0.05 TWh a year, 4.1 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
 The ministry's public pages (`gov.krd/moel-en/`) have no curtailment figures.

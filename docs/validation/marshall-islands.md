@@ -38,10 +38,6 @@ The row shows the output of its renewable plants, 4 GWh. IRENA has 4 GWh of rene
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its renewable plants, 4 GWh. IRENA has 4 GWh of renewable output for 2024, none of it from hydro ([Renewable Energy Statistics 2026](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf), p. 9).
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 0.002 TWh a year, 0.16 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
 ## Known limitations

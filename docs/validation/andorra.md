@@ -38,10 +38,6 @@ The row shows the output of its hydro plants, 88 GWh. IRENA has 88 GWh for 2024 
 
 No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
-The row shows the output of its hydro plants, 88 GWh. IRENA has 88 GWh for 2024 and 70 for 2023 ([Renewable Energy Statistics 2026](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf), p. 14). The utility FEDA has 84.9 GWh for 2025 ([press file](https://www.feda.ad/fitxers/documents/2025Dossierdepremsa.pdf/at_download/file)).
-
-No figure for lost output is collected here, so do not read the zero `profile` as a finding.
-
 Until 2026-12-25 the row served about 0.01 TWh a year, 0.82 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
 ## Known limitations
