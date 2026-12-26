@@ -188,6 +188,17 @@ describe("the home page's globe", () => {
       expect(await circlesWith("degraded")).toBe(await circlesWith("live") + 1);
     });
 
+    it("an open dot with that mark, where a region's data did not load", async () => {
+      const { globe } = await mounted(-140, { regionData: {} });
+      still(globe);
+      expect(marks(1)).toEqual([]);
+      globe.zoomIn();
+      still(globe);
+      expect(marks(1.25).filter((mark) => mark.filled)).toEqual([]);
+      expect(marks(1.25).length).toBe(3);
+      globe.destroy();
+    });
+
     it("marks the selected region on the whole globe, also one that shares its place", async () => {
       const empty = { ...data("r"), profile: hourly(0), totalTWh: 0, wasteStatus: "unpublished" };
       const { globe } = await mounted(-140, {

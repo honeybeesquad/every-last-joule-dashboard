@@ -1222,12 +1222,14 @@ export async function mountGlobe(canvas, initial) {
         ctx.lineCap = "butt";
       } else {
         // No waste figure, or too little waste at this hour for a bar: base dot
-        // only. The dashboard's is open where no figure is published.
+        // only. The dashboard's is open where no figure is published, or where
+        // the region's data did not load.
         ctx.globalAlpha = repAlpha * limbAlpha;
         if (C2) {
+          const records = group.map((r) => state.regionData[r.id]);
           const dotR = 1.5 * k * birthT;
-          drawBaseDot(anchorX, anchorY, dotR, domColor, unpublished ? "hollow" : "solid");
-          if (group.some((r) => state.regionData[r.id]?.sourceStatus === "degraded")) drawStaleRing(anchorX, anchorY, dotR);
+          drawBaseDot(anchorX, anchorY, dotR, domColor, unpublished || records.some((data) => !data) ? "hollow" : "solid");
+          if (records.some((data) => !data || data.sourceStatus === "degraded")) drawStaleRing(anchorX, anchorY, dotR);
         } else {
           drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
         }

@@ -16,7 +16,7 @@
 
 <div class="methodology-callout methodology-callout-abstract">
 
-This dashboard estimates how much of current Bitcoin network electricity use is already matched by renewable curtailment, measured or estimated. It tracks 692 regions. More than half of them have no waste figure, because none is published or none has been collected yet. They add nothing to the total. The globe shows the losses first, and the other regions when you zoom in: an open dot has no figure, and a solid dot loses nothing, or too little for a pillar, at that hour. A dashed ring marks a feed that has stopped. Unpublished is not a measured zero. The estimate is a lower bound on published waste, not an upper bound on all waste. Calibration is against publicly reported 2024 curtailment from the relevant operator or regulator. Sources, assumptions, and known limits are below.
+This dashboard estimates how much of current Bitcoin network electricity use is already matched by renewable curtailment, measured or estimated. It tracks 692 regions. More than half of them have no waste figure, because none is published or none has been collected yet. They add nothing to the total. The globe shows the losses first, and the other regions when you zoom in: an open dot has no figure, and a solid dot loses nothing, or too little for a pillar, at that hour. A dashed ring marks data that is old or did not load. Unpublished is not a measured zero. The estimate is a lower bound on published waste, not an upper bound on all waste. Calibration is against publicly reported 2024 curtailment from the relevant operator or regulator. Sources, assumptions, and known limits are below.
 
 </div>
 
