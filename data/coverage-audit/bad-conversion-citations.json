@@ -1,8 +1,8 @@
 {
   "totalValidationDocs": 687,
-  "docsCitingBadConversionCheck": 68,
-  "docsNotCiting": 619,
-  "pctCited": 9.9,
+  "docsCitingBadConversionCheck": 71,
+  "docsNotCiting": 616,
+  "pctCited": 10.33,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -268,8 +268,10 @@
     },
     {
       "file": "balearic-islands-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "banc-solar.md",
@@ -659,13 +661,17 @@
     },
     {
       "file": "canary-islands-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "canary-islands-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "central-african-republic.md",

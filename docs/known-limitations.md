@@ -14,7 +14,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 394 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 410 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -80,7 +80,11 @@ The eight regions of the four transmission operators hold measured volumes, but 
 
 ### 11d. Some smaller grids show the volume of the same month or quarter a year ago
 
-Alberta, Greece, Kenya and Ontario's hydro have no feed of what they lose on this site. A regulator, a think tank or the plants' owner reports it by the month or quarter, one to several months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. For Greece, which keeps adding solar, that is probably too low. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. The Canary Islands' is 15% of what could have been produced, by one statement of their government. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3. Each grid has a section in `docs/data-source-log.md`.
+Alberta, Greece, Kenya and Ontario's hydro have no feed of what they lose on this site. A regulator, a think tank or the plants' owner reports it by the month or quarter, one to several months later. Their rows take an even daily share of the latest volume for the same time of year, so they show last year's level until the new report is out, and no day or hour of them is measured. For Greece, which keeps adding solar, that is probably too low. The Dominican Republic's row is the average of January to September 2026, from press reports of the coordinator's figures, because no later month was found. Hawaii has the figures of 2024. Italy's run-of-river hydro and Kenya's wind have one figure for a year. All of these rows are T3.
+
+Spain's islands are close to this, with the grid operator's own figures (T1b). The Canary Islands take the share of output that was lost in the same month a year earlier. In the year before that the shares had grown by a fifth (January) to more than fourfold (November), so last year's may be too low. The Balearic Islands take the count of the newest month, and the loss in one month can be a third of that in the month before.
+
+Each grid has a section in `docs/data-source-log.md`.
 
 ### 11e. Most of the world's hydro is here with its output only
 

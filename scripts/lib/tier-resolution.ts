@@ -318,11 +318,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // NESO solar generation; waste unpublished (gb-solar.json.ts).
   "gb-scotland-solar": "solar",
   "gb-england-wales-solar": "solar",
-  // REE REData daily generation; waste estimated for the Canaries, unpublished for
-  // the Balearics (spanish-islands.json.ts).
-  "canary-islands-wind": "wind",
-  "canary-islands-solar": "solar",
-  "balearic-islands-solar": "solar",
   yukon: "hydro-seasonal",
   reunion: "mixed",
   martinique: "mixed",

@@ -174,7 +174,7 @@ const ASSUMED_SHARE: Readonly<Record<string, string>> = {
   "wa-swis-wind": "wa-swis",
 };
 
-/** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
+/** Spain's island systems: REE's daily output and monthly figures of the loss (spain-island-losses.json.ts). */
 const SPAIN_ISLANDS = new Set([
   "canary-islands-wind",
   "canary-islands-solar",
@@ -264,7 +264,7 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spanishIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
+    return { collectStatus: "live-tso", loaderKey: "spainIslandLosses", wasteStatus: "legacy-unspecified", notes: "REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month a year earlier for the Canaries, the newest month's count for the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
     const loaderKey = id.startsWith("philippines")

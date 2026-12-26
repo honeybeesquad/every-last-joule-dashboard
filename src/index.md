@@ -487,8 +487,8 @@ const regionData = {
   ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
-  // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
-  ...feeds.spanishIslands,
+  // Spain's islands: REE's daily output and its monthly figures of what the grids could not take.
+  ...feeds.spainIslandLosses,
 };
 
 // Finalize the assembled region data — non-fatal integrity check (#224),

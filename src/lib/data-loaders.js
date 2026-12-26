@@ -124,7 +124,7 @@ export const DATA_LOADERS = [
   { key: "philippines",         file: FileAttachment("../data/philippines.json"),          label: "Philippines" },
   { key: "dominicanRepublic",   file: FileAttachment("../data/dominican-republic.json"),   label: "Dominican Republic OC SENI" },
   { key: "edfSei",              file: FileAttachment("../data/edf-sei.json"),              label: "EDF SEI island grids" },
-  { key: "spanishIslands",      file: FileAttachment("../data/spanish-islands.json"),      label: "Spain islands REData" },
+  { key: "spainIslandLosses",   file: FileAttachment("../data/spain-island-losses.json"),  label: "Spain islands REE" },
   { key: "jordan",              file: FileAttachment("../data/jordan.json"),               label: "Jordan" },
   { key: "israel",              file: FileAttachment("../data/israel.json"),               label: "Israel" },
   { key: "innerMongolia",       file: FileAttachment("../data/inner-mongolia.json"),       label: "Inner Mongolia" },

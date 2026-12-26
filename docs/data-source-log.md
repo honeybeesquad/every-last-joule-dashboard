@@ -1081,8 +1081,7 @@ answers `{"Status":403,"message":"Forbidden"}`.
 **Replaced.** Elexon generation × 6.9%, split 70/30 between Scotland and the rest; ENTSO-E × 6.7% and × 3.9% for
 Spain, × 2% and × 1% for Poland.
 
-**The Spanish islands** are separate systems and are not in these files. The Canary Islands have an estimate; see "Canary Islands" below. The
-waste of the Balearic Islands stays unpublished.
+**The Spanish islands** are separate systems and are not in these files. See "Spain's islands" below.
 
 ---
 
@@ -1601,16 +1600,38 @@ produced less what the grid took, and that the workbook is updated every quarter
 
 ---
 
-## Canary Islands — REE's output × the share that the government gives as lost (estimated)
+## Spain's islands — the grid operator's monthly figures of what their grids could not take (used)
 
-**Used for:** `canary-islands-wind` and `canary-islands-solar`, by `src/data/spanish-islands.json.ts`.
+**Used for:** `canary-islands-wind`, `canary-islands-solar` and `balearic-islands-solar`, by `src/data/spain-island-losses.json.ts`.
 
-- **Output:** REE's REData, daily, for the islands' electric system. The region pages describe it.
-- **Share lost, 15%:** on 13 October 2026 the islands' government said that
-  [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627) of renewable output is lost, without a method or a period. The loader takes 15% of what could have been
-  produced, so 15/85 of the output, for wind and solar alike.
-- **Check:** a study for Gran Canaria's island council has
-  [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918), 19.2% of what that island could have produced.
+Red Eléctrica (REE) runs the islands' grids. It publishes how much renewable output they could not take (*energía renovable no integrable*, ERNI): by its
+[definition](https://api.esios.ree.es/documents/3916/download?locale=es) (p. 3) the available output less the real output, over the periods for which it told a plant to
+produce less. The available output is its own best estimate for now. Wind, solar, biogas and renewable waste count. There are two kinds of document:
+
+- **By grid node, in MWh, each month.** Only what was lost to the limits of the grid. [The newest month](https://api.esios.ree.es/documents/3387/download?locale=es) was November 2026 on 26 December. The older ones have addresses of their own:
+  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es). The months between were not found.
+- **As a share of what could have been produced, by island system.** What was lost to the grid's limits and to the balance of supply and demand, as charts without figures. Three editions were
+  found, each with 13 months: [May 2024 to May 2025](https://api.esios.ree.es/documents/3254/download?locale=es), [January 2025 to January 2026](https://api.esios.ree.es/documents/3850/download?locale=es) and [February 2025 to February 2026](https://api.esios.ree.es/documents/3916/download?locale=es).
+  `scripts/calibration/ree-island-shares.py` measures the bars. The months that are in more than one edition agree to 0.03 points.
+
+**Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
+build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca.
+
+**Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2024 | | | | | 10.0 | 10.3 | 7.4 | 6.7 | 8.1 | 6.4 | 2.6 | 5.7 |
+| 2025 | 10.9 | 10.6 | 13.3 | 19.4 | 18.3 | 19.0 | 17.7 | 13.7 | 15.8 | 14.3 | 11.3 | 9.8 |
+| 2026 | 13.1 | 17.9 | | | | | | | | | | |
+
+- **Use:** each day of REE's output (REData) takes the share of its month in the latest year with a figure, for wind and solar alike. The loss is output × share / (100 − share).
+- **Check:** a study for Gran Canaria's island council has [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
+  19.2% of what that island could have produced. The average of REE's twelve months for Gran Canaria is 19.2% too.
+- **Used until 2026-12-26:** 15% on every day, after the islands' government said in October 2026 that [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627)
+  is lost, without a method or a period. The twelve shares in use come to 15.3% on average.
+- **To renew:** measure the next edition of the charts. REE's API may have newer shares, but it needs a [token](https://www.esios.ree.es/en/token), which is free.
 
 ---
 
