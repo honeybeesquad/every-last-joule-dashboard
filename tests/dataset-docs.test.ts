@@ -33,9 +33,12 @@ describe.each(["dataset/README.md", "dataset/SCHEMA.md"])("the examples in %s", 
 
   it("name files that exist", () => {
     const named = [...text.matchAll(/\b(?:data|docs|scripts|src)\/[\w./-]+\.(?:csv|json|md|parquet|py|ts)\b/g)].map((match) => match[0]);
-    const snapshots = [...text.matchAll(/`([\w-]+\.json)`/g)].map((match) => `data/snapshots/last-good/${match[1]}`);
+    // A name without a folder is a snapshot, or a companion of an archive.
+    const bare = [...text.matchAll(/`([\w-]+\.json)`/g)].map((match) => match[1]);
+    const exists = (file: string) => existsSync(join(ROOT, file));
     expect(named.length).toBeGreaterThan(0);
-    expect([...named, ...snapshots].filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
+    expect(named.filter((file) => !exists(file))).toEqual([]);
+    expect(bare.filter((name) => !["data/snapshots/last-good", "data/historical"].some((dir) => exists(`${dir}/${name}`)))).toEqual([]);
   });
 });
 
