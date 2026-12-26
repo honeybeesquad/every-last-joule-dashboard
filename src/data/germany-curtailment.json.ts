@@ -27,6 +27,10 @@
  * divided by what the two would have lost at last year's rates: their output in
  * that hour (SMARD) times LOSS_RATE. The volumes are measured and the division
  * is an estimate, which is why the tier is T1b.
+ *
+ * The same output stands beside the losses. Most of what is cut is wind, so
+ * wind's share of output lost is an observation. Solar's part of the loss is
+ * worked out from its output, so solar shows no share.
  */
 
 import { pathToFileURL } from "url";
@@ -34,7 +38,7 @@ import { mapWithConcurrency } from "../lib/concurrency.js";
 import { abortInflightFetches, fetchJSON, fetchText } from "../lib/fetch.js";
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { softStopMs } from "../lib/loader-deadline.js";
-import { thirtyDayWindow, zeroFilledPoints } from "../lib/profile.js";
+import { MIN_WINDOW_HOURS, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d, zeroFilledPoints } from "../lib/profile.js";
 import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import { fetchSmardHourly, SMARD_SERIES, type SmardArea } from "../lib/smard.js";
 import { solarProfile } from "../lib/typical-profiles.js";
@@ -222,6 +226,35 @@ export function windShare(operator: Operator, output: HourlyOutput | undefined, 
     (operator.output2025[s] ?? 0) * LOSS_RATE[s] * (FUEL[s] === "solar" ? TYPICAL_SOLAR_DAY[hour] : 1 / 24), series) ?? 1;
 }
 
+/**
+ * What the operator's wind or solar plants made in the hours of the window. SMARD
+ * can lack some of them: the total is brought up to the whole window, and with
+ * under MIN_WINDOW_HOURS hours the loss stands alone.
+ */
+function outputBeside(
+  window: readonly CurtailmentPoint[],
+  operator: Operator,
+  output: HourlyOutput | undefined,
+  fuel: Fuel,
+): Partial<RegionData> {
+  const series = (Object.keys(operator.output2025) as Series[]).filter((s) => FUEL[s] === fuel);
+  const made = window.flatMap(({ utcTimestamp }) => {
+    let mw = 0;
+    for (const s of series) {
+      const mwh = output?.[s]?.get(Date.parse(utcTimestamp));
+      if (mwh === undefined) return [];
+      mw += mwh;
+    }
+    return [{ utcTimestamp, mw }];
+  });
+  if (made.length < MIN_WINDOW_HOURS) return {};
+  return {
+    generationProfile: timeOfDayAverageGW(made),
+    generationTotalTWh: totalTWh30d(made) * (window.length / made.length),
+    generationBasis: fuel === "wind" ? "measured-independent" : "derived-from-generation",
+  };
+}
+
 export interface Period {
   startMs: number;
   endMs: number;
@@ -309,9 +342,11 @@ export function buildGermanyRegions(
       ...doubts,
     ].join(" ");
 
-    for (const [id, series] of [[ids.wind, wind], [ids.solar, solar]] as const) {
+    for (const [fuel, series] of [["wind", wind], ["solar", solar]] as const) {
+      const id = ids[fuel];
       regions[id] = {
         ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
+        ...outputBeside(points, operator, itsOutput, fuel),
         ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
         ...(doubts.length === 0 && sumMwh(series) === 0 && { wasteStatus: "measured-zero" as const }),
       };

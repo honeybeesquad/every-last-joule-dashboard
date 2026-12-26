@@ -17,6 +17,7 @@ import { divideByFuel } from "../../src/data/germany-distribution.json.js";
 import { checkWindow } from "../../scripts/lib/window-ratio.js";
 import { isPublishedZero } from "../../scripts/lib/zero-allowlist.js";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch.js";
+import { curtailmentShare } from "../../src/lib/generation-share.js";
 import type { RegionData } from "../../src/lib/types.js";
 
 const HOUR = 3_600_000;
@@ -214,6 +215,31 @@ describe("buildGermanyRegions", () => {
     expect(sum(wind) * 30 / 1000).toBeCloseTo(wind.totalTWh, 10);
   });
 
+  it("shows the output of the same area and hours, and a share for wind only", () => {
+    const { "germany-tennet-de-wind": wind, "germany-tennet-de-solar": solar } =
+      build(daily("TenneT DE"), { "tennet-de": steadyOutput(1000, 4000, 6000) });
+    expect(wind.generationTotalTWh).toBeCloseTo((30 * 24 * 5000) / 1e6, 10);
+    expect(wind.generationProfile!.every((gw) => Math.abs(gw - 5) < 1e-9)).toBe(true);
+    expect(curtailmentShare(wind)).toBeCloseTo((30 * 100) / (30 * 24 * 5000), 10);
+    expect(solar.generationTotalTWh).toBeCloseTo((30 * 6 * 6000) / 1e6, 10);
+    expect(solar.generationBasis).toBe("derived-from-generation");
+    expect(curtailmentShare(solar)).toBeNull();
+  });
+
+  it("brings an output with a gap up to the whole window, and shows none when most of a month is missing", () => {
+    const withoutDays = (days: number) => {
+      const output = steadyOutput(1000, 4000, 6000);
+      for (let t = PERIOD.endMs - days * DAY; t < PERIOD.endMs; t += HOUR) (output.offshoreWind as Map<number, number>).delete(t);
+      return build(daily("TenneT DE"), { "tennet-de": output });
+    };
+    expect(withoutDays(1)["germany-tennet-de-wind"].generationTotalTWh).toBeCloseTo((30 * 24 * 5000) / 1e6, 10);
+    const { "germany-tennet-de-wind": wind, "germany-tennet-de-solar": solar } = withoutDays(3);
+    expect(wind.generationTotalTWh).toBeUndefined();
+    expect(wind.generationBasis).toBeUndefined();
+    expect(wind.totalTWh).toBeGreaterThan(0);
+    expect(solar.generationTotalTWh).toBeGreaterThan(0);
+  });
+
   it("counts only the part of a measure that falls in the window", () => {
     const regions = build([
       cut("Amprion", "2026-11-22T18:00:00", "2026-11-23T06:00:00", 1200),
@@ -335,6 +361,7 @@ describe("when SMARD does not answer", () => {
       expect(wind.totalTWh + solar.totalTWh).toBeCloseTo(900 / 1e6, 12);
       expect(wind.sourceStatus).toBe("live");
       expect(wind.sourceNote).toContain("their output in 2025, because this month's could not be read");
+      expect(wind.generationTotalTWh).toBeUndefined();
     }
   });
 
