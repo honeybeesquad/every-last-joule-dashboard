@@ -73,11 +73,12 @@ const settledTWh = { wind: 0, solar: 0 };
 const fieldsOf = (record) =>
   (record.includes('"') ? record.replace(/"[^"]*"/g, (text) => text.replaceAll(";", ",")) : record).split(";");
 
-/** Adds one month's file to `totals`. Stops at a file that is missing or lacks a half hour, so that a partial sum cannot pass for a year. */
+/** Adds one month's file to `totals`. Stops at a file that is missing, lacks a half hour or ends within a record. */
 export async function parseRemoteCsv(url, fuel, month, totals, files) {
   const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  const info = { url, rows: 0, halfHours: new Set(), gnra: false };
+  const info = { url, rows: 0, plants: NaN, gnra: false };
+  const halfHours = new Set();
   files.push(info);
   const decoder = new TextDecoder("utf-8");
   const reader = res.body.getReader();
@@ -101,7 +102,7 @@ export async function parseRemoteCsv(url, fuel, month, totals, files) {
     if (c.length !== columns) throw new Error(`${c.length} of ${columns} fields in ${url}: ${record.slice(0, 200)}`);
     const state = c[idx.id_estado].trim().toUpperCase();
     info.rows++;
-    info.halfHours.add(c[idx.din_instante]);
+    halfHours.add(c[idx.din_instante]);
     const lim = num(c[idx.val_geracaolimitada]);
     const gen = num(c[idx.val_geracao]);
     const ref = num(c[idx.val_geracaoreferencia]);
@@ -133,9 +134,22 @@ export async function parseRemoteCsv(url, fuel, month, totals, files) {
     for (const line of lines) if (line) handle(line);
   }
   if (carry.trim()) handle(carry);
+  if (open) throw new Error(`An open quote at the end of ${url}: ${open.slice(0, 200)}`);
   const [year, monthOfYear] = month.split("-").map(Number);
   const expected = new Date(Date.UTC(year, monthOfYear, 0)).getUTCDate() * 48;
-  if (info.halfHours.size !== expected) throw new Error(`${info.halfHours.size} of ${expected} half hours in ${url}`);
+  if (halfHours.size !== expected) throw new Error(`${halfHours.size} of ${expected} half hours in ${url}`);
+  info.plants = info.rows / expected;
+}
+
+/**
+ * Stops when a file lacks part of the plants. `files` are one fuel's, month by month. A plant has a row in every half
+ * hour, limited or not, and from 2022 to 2025 their number never moved by more than 5% from one month to the next.
+ */
+export function checkPlants(files) {
+  files.forEach(({ url, plants }, i) => {
+    const before = files[i - 1]?.plants ?? plants;
+    if (Math.abs(plants / before - 1) > 0.1) throw new Error(`${plants.toFixed(1)} plants in ${url}, ${before.toFixed(1)} the month before`);
+  });
 }
 
 async function main() {
@@ -150,6 +164,8 @@ async function main() {
     ]);
     console.error(`month ${m} done`);
   }
+  files.sort((a, b) => a.url.localeCompare(b.url));
+  for (const base of [WIND_BASE, SOLAR_BASE]) checkPlants(files.filter((f) => f.url.startsWith(base)));
   const rows = [...totals.values()].sort((a, b) => b.curtailedTWh - a.curtailedTWh || a.regionId.localeCompare(b.regionId));
   const header = ["region_id", "state_region", "fuel", "curtailed_energy_twh", "ref_minus_cap_twh",
     ...REASONS.map((k) => `${k.toLowerCase()}_twh`), "other_reason_twh",
@@ -188,9 +204,8 @@ async function main() {
   md.push("", "## Regions", "");
   md.push("| Rank | Region | Fuel | Curtailed TWh | ref − cap TWh | ENE | CNF | REL | Positive rows |", "|---:|---|---|---:|---:|---:|---:|---:|---:|");
   rows.forEach((r, i) => md.push(`| ${i + 1} | \`${r.regionId}\` | ${r.fuel} | ${fmt(r.curtailedTWh, 3)} | ${fmt(r.refMinusCapTWh, 3)} | ${fmt(r.byReason.ENE, 3)} | ${fmt(r.byReason.CNF, 3)} | ${fmt(r.byReason.REL, 3)} | ${r.positiveRows} |`));
-  md.push("", "## Files", "", "| File | Rows | Half hours | GNRa column |", "|---|---:|---:|---|");
-  files.sort((a, b) => a.url.localeCompare(b.url));
-  for (const f of files) md.push(`| ${f.url.split("/").pop()} | ${f.rows} | ${f.halfHours.size} | ${f.gnra ? "yes" : "no"} |`);
+  md.push("", "## Files", "", "| File | Rows | Plants, on average | GNRa column |", "|---|---:|---:|---|");
+  for (const f of files) md.push(`| ${f.url.split("/").pop()} | ${f.rows} | ${f.plants.toFixed(1)} | ${f.gnra ? "yes" : "no"} |`);
   md.push("");
   fs.writeFileSync(path.join(OUT_DIR, `${STAMP}-brazil-ons-calendar-year-${YEAR}.md`), md.join("\n"));
   console.log(`total ${fmt(sum((r) => r.curtailedTWh), 3)} TWh (ref-cap ${fmt(sum((r) => r.refMinusCapTWh), 3)})`);
