@@ -1474,7 +1474,7 @@ volume.
 |---|---:|---:|---:|---:|---:|---:|
 | Great Britain | 40 in 73 h | 53 in 97 h | 40 in 52 h | 133 | 222 | 0.60 |
 | Poland | 65 in 278 h | 6 in 74 h | 45 in 253 h | 116 | 605, weighted 471.2 | up to 0.25 |
-| Austria | 28 in 317 h | 7 in 131 h | 64 in 223 h | 99 | 671, weighted 537.9 | up to 0.18 |
+| Austria | 28 in 317 h | 7 in 131 h | 64 in 225 h | 99 | 673, weighted 539.8 | up to 0.18 |
 
 - **Why three half-years.** The loss per hour is not the same in each of them. It was 0.9 to 1.3 times the average in Great Britain, 0.4 to 1.2 in
   Poland, and 0.6, 0.4 and 1.9 in Austria, where Montel puts 2026 down to a few days with much German solar on the market. So Austria's row has a
@@ -1488,10 +1488,11 @@ volume.
 - **Not counted twice.** The grid operators' cuts come after the auction and have their own rows: `gb-scotland-wind`, `gb-england-wales-wind`,
   `poland-wind` and `poland-solar`. Austria's other two rows have ACER's 0.02% of output, about 3 GWh a year.
 - **Prices:** Ember's file for Great Britain, two or three days late, and for Poland. Austria's have been wrong in it since October 2025, so the row
-  takes SMARD's series 4170, "Austria". The two agree in the week of 2 June 2025, in all 19 hours at zero or below. For the first half of 2026 the
-  hours are Montel's own count, with the weight that the hours of 2025 have on average (0.80). In the last quarter of 2025 Austria had none:
+  takes SMARD's series 4170, "Austria". The two agree in the week of 2 June 2025, in all 19 hours at zero or below. The hours of 2025 in the table
+  are from Ember's file, and those of 2026 from SMARD's 27 weekly files, where Montel counts 223. In the last quarter of 2025 Austria had none:
   SMARD has no such price in the two weeks in which Germany had them.
 - **To renew:** Montel's next report, about early in 2027. `npx tsx scripts/calibration/low-price-hours.ts "United Kingdom" 2025-01-01 2026-07-01` gives the hours.
+  For Austria it reads SMARD.
 
 ---
 

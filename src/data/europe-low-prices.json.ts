@@ -122,7 +122,7 @@ export const ROWS: readonly LowPriceRow[] = [
     entsoe: { domain: "10YHU-MAVIR----U", psrTypes: ["B16"] },
   },
   // Montel's volumes for 2025 and for the first half of 2026 together, since the loss per
-  // hour was not the same in both. Austria's 2026 hours are Montel's own count.
+  // hour was not the same in both.
   {
     id: "gb-low-prices-wind",
     country: "United Kingdom",
@@ -144,7 +144,7 @@ export const ROWS: readonly LowPriceRow[] = [
     country: "Austria",
     smardPrices: SMARD_PRICES.austria,
     noonUtc: 11,
-    counted: { lostGWh: 99, hours: 537.9 },
+    counted: { lostGWh: 99, hours: 539.8 },
     annualWasteTWh: 0.035,
     source: "the 99 GWh that Montel counts from January 2025 to June 2026. Montel does not name the plants.",
   },

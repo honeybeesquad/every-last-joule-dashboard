@@ -16,7 +16,7 @@ Last updated: 2026-12-27 · Sprint: Stops at low prices in three more countries 
 <!-- BEGIN MANUAL -->
 - **What it counts:** solar power that was offered in Austria's day-ahead auction at a price below zero and did not sell. The share that ACER gives as curtailed is in [`austria-solar`](austria-solar.md) and [`austria-wind`](austria-wind.md).
 - **Volume:** [35 GWh](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf) in 2025 and [64 GWh](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5) in the first half of 2026, by Montel.
-- **Loss:** up to 0.18 GWh in an hour with a day-ahead price of zero or below, by the height of the sun, and nothing in any other hour. It is the 99 GWh of both periods over their 671 such hours, which count as 538 hours of full sun.
+- **Loss:** up to 0.18 GWh in an hour with a day-ahead price of zero or below, by the height of the sun, and nothing in any other hour. It is the 99 GWh of both periods over their 673 such hours, which count as 540 hours of full sun.
 - **A zero:** means that no hour of the 30 days had such a price. The record's note says so.
 - **Prices:** [SMARD](https://www.smard.de/en), series 4170, because Ember's prices for Austria have been wrong since October 2025.
 - **Output:** the row shows what all solar plants of the country made in a year (Ember).
@@ -54,14 +54,14 @@ Last updated: 2026-12-27 · Sprint: Stops at low prices in three more countries 
 ## Discrepancy analysis
 
 <!-- BEGIN MANUAL -->
-Per hour, the volume was 0.09 GWh in the first half of 2025, 0.05 in the second and 0.29 in the first half of 2026. Montel puts the last down to a few days with much German solar on the market.
+Per hour, the volume was 0.09 GWh in the first half of 2025, 0.05 in the second and 0.28 in the first half of 2026. Montel puts the last down to a few days with much German solar on the market.
 <!-- END MANUAL -->
 
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
 - Montel counts what was offered in the day-ahead auction at a price between the plants' technical minimum and zero and did not sell. It does not see plants that stop later or do not bid, so this is a low count.
-- Montel does not name the plants. The volume goes to solar, because no hour with such a price was at night in 2025. Some of it may be wind, or water from the dams on the rivers.
+- Montel does not name the plants. The volume goes to solar, because no hour with such a price was at night. Some of it may be wind, or water from the dams on the rivers.
 - The loss per hour changed more than in the other countries, from 0.4 to 1.9 times the average.
 - Every such hour counts the same, whatever the price. So the row has a band of ±100%, not the ±20% of its tier.
 <!-- END MANUAL -->

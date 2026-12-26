@@ -127,7 +127,7 @@ describe("the loader", () => {
     serve(() => new Response(XML));
     const { "austria-low-prices-solar": austria, "poland-low-prices-solar": poland } = await loadEuropeLowPrices(NOW);
     expect(austria.sourceNote).toMatch(/^2 of the 720 hours had a price of zero or below\..* Prices from SMARD\.$/);
-    expect(austria.totalTWh).toBeCloseTo((0.099 / 537.9) * (sunShare(11, 11) + sunShare(12, 11)), 12);
+    expect(austria.totalTWh).toBeCloseTo((0.099 / 539.8) * (sunShare(11, 11) + sunShare(12, 11)), 12);
     expect(poland.sourceNote).toMatch(/^1 of the 720 hours .* Prices from Ember\.$/);
   });
 

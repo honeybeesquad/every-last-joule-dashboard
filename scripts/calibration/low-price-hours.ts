@@ -8,11 +8,13 @@
  *
  *   npx tsx scripts/calibration/low-price-hours.ts Spain 2025-01-01 2026-01-01
  *
- * The prices are Ember's, and those for Austria are wrong since October 2025.
+ * The prices are those that the row's loader reads: SMARD's for Austria, and Ember's
+ * for the other countries.
  */
 
 import { ROWS } from "../../src/data/europe-low-prices.json.js";
 import { fetchEmberPrices } from "../../src/lib/ember-prices.js";
+import { fetchSmardHourly } from "../../src/lib/smard.js";
 import { sunShare } from "../../src/lib/typical-profiles.js";
 import { zonedDayStartMs } from "../../src/lib/zoned-days.js";
 
@@ -26,7 +28,10 @@ if (!country || !from || !to) {
 const TIME_ZONES: Record<string, string> = { Finland: "Europe/Helsinki", "United Kingdom": "Europe/London" };
 const timeZone = TIME_ZONES[country] ?? "Europe/Paris";
 const [startMs, endMs] = [from, to].map((day) => zonedDayStartMs(day, timeZone));
-const price = (await fetchEmberPrices([country], startMs, endMs)).get(country)!;
+const smardPrices = ROWS.find((row) => row.country === country)?.smardPrices;
+const price = smardPrices === undefined
+  ? (await fetchEmberPrices([country], startMs, endMs)).get(country)!
+  : await fetchSmardHourly(smardPrices, "DE", startMs, endMs);
 const low = [...price.keys()].filter((ms) => price.get(ms)! <= 0);
 console.log(`${country}, ${from} to ${to}: ${low.length} of ${price.size} hours had a price of zero or below`);
 
