@@ -300,7 +300,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
       const { twh, year, partOfCountry, fuels = [r.kind] } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      const power = new Intl.ListFormat("en-GB").format(fuels.map((kind) => fuelName({ kind }, kind).toLowerCase()));
+      const power = new Intl.ListFormat("en-GB").format(fuels.map((kind) => fuelName({ kind }, kind)?.toLowerCase() ?? "renewable"));
       const title = `The ${partOfCountry ? "region" : "country"}'s output of ${power} power in the calendar year ${year}`;
       return `<div class="region-tooltip-stat" title="${text(title)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");

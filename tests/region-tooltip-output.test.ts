@@ -117,6 +117,10 @@ describe("the figures on a region's card", () => {
     document.body.innerHTML = "";
     const honduras = setup([{ ...waste, annualGeneration: { twh: 1.93, year: 2024, fuels: ["wind", "solar"] } }], { hour: 9 }, "solar");
     expect(title(honduras)).toBe("The country's output of wind and solar power in the calendar year 2024");
+    // A mixed row whose record names no fuels still opens its card.
+    document.body.innerHTML = "";
+    const unnamed = setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.34, year: 2025 } }], { hour: 9 }, "mixed");
+    expect(title(unnamed)).toBe("The country's output of renewable power in the calendar year 2025");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {

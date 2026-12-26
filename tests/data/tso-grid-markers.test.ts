@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTsoGridMarkers, TSO_GRID_MARKERS } from "../../src/data/tso-grid-markers.json";
+import { REGIONS } from "../../src/lib/regions";
 import { showsWastePillar } from "../../src/lib/waste-status";
 
 describe("TSO grid markers", () => {
@@ -28,6 +29,15 @@ describe("TSO grid markers", () => {
     // The trailing 30 days stay empty: a year's output divided by twelve is no observation.
     expect(data["us-hydro"].generationTotalTWh).toBe(0);
     expect(data["us-hydro"].generationProfile).toEqual(Array(24).fill(0));
+  });
+
+  it("names the fuels of the output on every mixed row", () => {
+    // The card and the page say whose output it is. "Mixed" is no fuel.
+    const data = buildTsoGridMarkers();
+    expect(data["curacao"].annualGeneration).toEqual({ twh: 0.34, year: 2025, fuels: ["wind", "solar"] });
+    const mixed = REGIONS.filter((r) => r.kind === "mixed" && data[r.id]?.annualGeneration);
+    expect(mixed.length).toBeGreaterThan(3);
+    for (const { id } of mixed) expect(data[id].annualGeneration!.fuels, id).toBeDefined();
   });
 
   it("includes Kauai, Railbelt, Maritimes, HK/Macau — PREPA and Grid-India are loaders now", () => {

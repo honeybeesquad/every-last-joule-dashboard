@@ -32,10 +32,11 @@ export function markerOutput(
   region: Region,
 ): AnnualGeneration | undefined {
   if (marker.partOfCountry) return undefined;
-  if (marker.annualGeneration) return marker.annualGeneration;
+  const fuels = marker.fuels && { fuels: marker.fuels };
+  if (marker.annualGeneration) return { ...marker.annualGeneration, ...fuels };
   const outputs = (marker.fuels ?? [region.kind]).map((fuel) => nationalOutput(region.country, fuel));
   const year = outputs[0]?.year;
   if (year === undefined || outputs.some((output) => output?.year !== year)) return undefined;
   const twh = outputs.reduce((sum, output) => sum + (output?.twh ?? 0), 0);
-  return { twh: Number(twh.toFixed(3)), year, ...(marker.fuels && { fuels: marker.fuels }) };
+  return { twh: Number(twh.toFixed(3)), year, ...fuels };
 }
