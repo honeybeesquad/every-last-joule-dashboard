@@ -1,6 +1,6 @@
 # Validation — DR Congo Solar (`congo-drc-solar`)
 
-Last updated: 2026-12-25 · Sprint: Output without a region · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Small grids and missing territories · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-12-25 · Sprint: Output without a region · Paper section: Te
 - **Country:** COD
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Our World in Data (Ember, Energy Institute): the country's yearly output. Waste unpublished.
-- **Source URL:** [https://ourworldindata.org/grapher/electricity-prod-source-stacked](https://ourworldindata.org/grapher/electricity-prod-source-stacked)
+- **Source:** Ember, yearly electricity data: the country's yearly output. Waste unpublished.
+- **Source URL:** [https://ember-energy.org/data/yearly-electricity-data/](https://ember-energy.org/data/yearly-electricity-data/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
@@ -34,7 +34,7 @@ Last updated: 2026-12-25 · Sprint: Output without a region · Paper section: Te
 
 ## Discrepancy analysis
 
-New on 2026-12-25. The fleet made 2.51 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data) and had no row until then.
+New on 2026-12-25, with an output of 2.51 TWh in 2024 from Our World in Data, which would have made it a large fleet. Ember's own table has 0.16 TWh for the same year ([table](../../data/national-generation.json)), and the row shows that since 2026-12-26.
 
 ## Known limitations
 

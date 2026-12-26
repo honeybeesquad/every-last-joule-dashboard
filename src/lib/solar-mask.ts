@@ -74,6 +74,15 @@ export function sunIsDown(date: Date, points: ReadonlyArray<{ lat: number; lon: 
   return points.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
 }
 
+/**
+ * How much sun falls on level ground at a point, from 0 (down) to 1 (overhead).
+ * For a loader that knows how much solar output was lost between two times, and
+ * not when in between.
+ */
+export function sunStrength(date: Date, { lat, lon }: { lat: number; lon: number }): number {
+  return Math.max(0, Math.sin(solarAltitude(date, lat, lon) * D2R));
+}
+
 export function maskSolarNight(profile: readonly number[], lon: number): number[] {
   return profile.map((value, utcHour) => (isSolarNight(utcHour, lon) ? 0 : value));
 }

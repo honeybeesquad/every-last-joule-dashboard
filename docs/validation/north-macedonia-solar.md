@@ -1,6 +1,6 @@
 # Validation — North Macedonia Solar (`north-macedonia-solar`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.02 TWh a year, 1.6 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The country's solar output was 0.89 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 2% of it.
+The country's solar output was 0.89 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 2% of it.
 
 So cuts do happen: the regulator allowed them because solar plants made more than the system could take over the holidays. Solar stood at about 1.2 GW at the end of 2025. The Energy Community's secretariat found in 2023 that MEPSO does not report solar output to ENTSO-E as it should.
 

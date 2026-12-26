@@ -6,12 +6,13 @@ import { REGIONS } from "../../src/lib/regions";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS, TSO_GRID_MARKERS } from "../../src/lib/tso-grid-markers";
 
 // A country's fleet can be missing from the dataset without anyone noticing, as
-// 84 were until December 2026. These tests go through the yearly output of
-// every country and ask where each large fleet is.
+// 84 were until December 2026, and so can a whole country or territory, as 14
+// were. These tests go through the yearly output of every country and ask where
+// its row is, and the row of each large fleet.
 
 const KINDS = ["solar", "wind", "hydro", "geo"] as const;
 const LARGE_TWH = 1;
-/** Older figures are left over in the table: Japan's geothermal stops in 1999. */
+/** Older figures are left over in the table, where a country stopped reporting. */
 const RECENT = 2020;
 
 const { countries } = JSON.parse(
@@ -37,6 +38,15 @@ const largeFleets = Object.keys(countries).flatMap((country) =>
 ).filter(({ output }) => output && output.twh >= LARGE_TWH && output.year >= RECENT);
 
 const rowsOf = (country: string, kind: string) => REGIONS.filter((r) => r.country === country && r.kind === kind);
+
+describe("countries and territories", () => {
+  it("each have a row, if they make power from sun, wind, water or heat", () => {
+    const withRow = new Set(REGIONS.map((r) => r.country));
+    const making = Object.keys(countries).filter((country) => KINDS.some((kind) => nationalOutput(country, kind)));
+    expect(making.length).toBeGreaterThan(190);
+    expect(making.filter((country) => !withRow.has(country))).toEqual([]);
+  });
+});
 
 describe("large national fleets", () => {
   it("reads a table that has them", () => {
@@ -105,8 +115,8 @@ describe("markers for a whole fleet", () => {
 
 describe("a country's output", () => {
   it("is the table's latest figure for the fuel", () => {
-    expect(nationalOutput("USA", "hydro")).toEqual({ twh: 237.04, year: 2024 });
-    expect(nationalOutput("ITA", "geo")).toEqual({ twh: 5.67, year: 2024 });
+    expect(nationalOutput("USA", "hydro")).toEqual({ twh: 241.7, year: 2025 });
+    expect(nationalOutput("ITA", "geo")).toEqual({ twh: 5.67, year: 2025 });
   });
 
   it("is undefined for a mix, an unknown country and a recorded zero", () => {

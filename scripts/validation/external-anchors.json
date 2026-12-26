@@ -922,14 +922,26 @@
   "balearic-islands-solar": {
     "tso_annual_latest": "REE, by month: 4.5 GWh in November 2026, 3.9 in October, 5.2 in June, 1.4 in February and 0.4 in January; 0.2 in December 2025 and 0.1 in June 2025"
   },
+  "cabo-verde-wind": {
+    "tso_annual_latest": "Cabeólica, 2025: 0.027 TWh between the energy available and the energy made"
+  },
   "canary-islands-solar": {
     "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "canary-islands-wind": {
     "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
+  "cyprus-wind": {
+    "tso_annual_latest": "none by the grid operator. CyprusGrid, 2025: 0.0095 TWh"
+  },
   "dominican-republic": {
     "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"
+  },
+  "faroe-islands-wind": {
+    "tso_annual_latest": "Environment Agency, 2023: 0.072 TWh of wind power not used"
+  },
+  "new-caledonia": {
+    "tso_annual_latest": "Enercal, July 2024 to June 2025: 0.016 TWh of solar output not used"
   },
   "nt-pilbara": {
     "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."

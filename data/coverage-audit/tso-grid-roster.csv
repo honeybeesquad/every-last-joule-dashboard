@@ -313,7 +313,8 @@ Assam,IND,solar,relay-tso,india,unpublished,india-assam,"CEA's daily output by s
 Himachal Pradesh,IND,solar,relay-tso,india,unpublished,india-himachal-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
 Uttarakhand,IND,solar,relay-tso,india,unpublished,india-uttarakhand,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
 India rest,IND,solar,relay-tso,india,unpublished,india-rest,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them.
+Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,"EAC monthly reports: the energy cut each day at the plants on its distribution grid, and at the rooftop systems that it switches off by remote control. Cuts on the transmission grid are not in them."
+Cyprus Wind,CYP,wind,not-collecting,statics,legacy-unspecified,cyprus-wind,A named report has the volume; it is typed in. No feed.
 Ethiopia,ETH,hydro,no-public-series,tso-grid-markers,unpublished,ethiopia,Grid present; no public ops series wired.
 Kenya,KEN,geo,not-collecting,published-volumes,legacy-unspecified,kenya,A named report has the volume; it is typed in. No feed.
 Kenya Wind,KEN,wind,not-collecting,statics,legacy-unspecified,kenya-wind,A named report has the volume; it is typed in. No feed.
@@ -472,6 +473,7 @@ Benin,BEN,solar,no-public-series,tso-grid-markers,unpublished,benin,Grid present
 Botswana,BWA,solar,no-public-series,tso-grid-markers,unpublished,botswana,Grid present; no public ops series wired.
 Burkina Faso,BFA,solar,no-public-series,tso-grid-markers,unpublished,burkina-faso,Grid present; no public ops series wired.
 Cabo Verde,CPV,solar,no-public-series,tso-grid-markers,unpublished,cabo-verde,Grid present; no public ops series wired.
+Cabo Verde Wind,CPV,wind,not-collecting,statics,legacy-unspecified,cabo-verde-wind,A named report has the volume; it is typed in. No feed.
 Cameroon,CMR,hydro,no-public-series,tso-grid-markers,unpublished,cameroon,Grid present; no public ops series wired.
 DR Congo,COD,hydro,no-public-series,tso-grid-markers,unpublished,congo-drc,Grid present; no public ops series wired.
 Cote d'Ivoire,CIV,solar,no-public-series,tso-grid-markers,unpublished,cote-divoire,Grid present; no public ops series wired.
@@ -577,9 +579,24 @@ Réunion,REU,mixed,live-tso,edf-sei,unpublished,reunion,TSO generation collected
 Martinique,MTQ,mixed,live-tso,edf-sei,unpublished,martinique,TSO generation collected; waste unpublished.
 Guadeloupe,GLP,mixed,live-tso,edf-sei,unpublished,guadeloupe,TSO generation collected; waste unpublished.
 Corsica,FRA,mixed,live-tso,edf-sei,unpublished,corsica,TSO generation collected; waste unpublished.
-New Caledonia,NCL,solar,no-public-series,tso-grid-markers,unpublished,new-caledonia,Grid present; no public ops series wired.
+New Caledonia,NCL,solar,not-collecting,statics,legacy-unspecified,new-caledonia,A named report has the volume; it is typed in. No feed.
 French Polynesia,PYF,solar,no-public-series,tso-grid-markers,unpublished,french-polynesia,Grid present; no public ops series wired.
 Wallis and Futuna,WLF,solar,no-public-series,tso-grid-markers,unpublished,wallis-and-futuna,Grid present; no public ops series wired.
+Faroe Islands Wind,FRO,wind,not-collecting,statics,legacy-unspecified,faroe-islands-wind,A named report has the volume; it is typed in. No feed.
+Faroe Islands Hydro,FRO,hydro,no-public-series,tso-grid-markers,unpublished,faroe-islands-hydro,Grid present; no public ops series wired.
+Suriname,SUR,hydro,no-public-series,tso-grid-markers,unpublished,suriname,Grid present; no public ops series wired.
+Guyana,GUY,solar,no-public-series,tso-grid-markers,unpublished,guyana,Grid present; no public ops series wired.
+Trinidad and Tobago,TTO,solar,no-public-series,tso-grid-markers,unpublished,trinidad-and-tobago,Grid present; no public ops series wired.
+Aruba,ABW,mixed,no-public-series,tso-grid-markers,unpublished,aruba,Grid present; no public ops series wired.
+Curaçao,CUW,mixed,no-public-series,tso-grid-markers,unpublished,curacao,Grid present; no public ops series wired.
+Caribbean Netherlands,BES,mixed,no-public-series,tso-grid-markers,unpublished,caribbean-netherlands,Grid present; no public ops series wired.
+Cayman Islands,CYM,solar,no-public-series,tso-grid-markers,unpublished,cayman-islands,Grid present; no public ops series wired.
+Turks and Caicos Islands,TCA,solar,no-public-series,tso-grid-markers,unpublished,turks-and-caicos,Grid present; no public ops series wired.
+British Virgin Islands,VGB,solar,no-public-series,tso-grid-markers,unpublished,british-virgin-islands,Grid present; no public ops series wired.
+Montserrat,MSR,solar,no-public-series,tso-grid-markers,unpublished,montserrat,Grid present; no public ops series wired.
+Cook Islands,COK,solar,no-public-series,tso-grid-markers,unpublished,cook-islands,Grid present; no public ops series wired.
+Mayotte,MYT,solar,no-public-series,tso-grid-markers,unpublished,mayotte,Grid present; no public ops series wired.
+Falkland Islands,FLK,wind,no-public-series,tso-grid-markers,unpublished,falkland-islands,Grid present; no public ops series wired.
 Canary Islands Wind,ESP,wind,live-tso,spainIslandLosses,legacy-unspecified,canary-islands-wind,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."
 Canary Islands Solar,ESP,solar,live-tso,spainIslandLosses,legacy-unspecified,canary-islands-solar,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."
 Balearic Islands Solar,ESP,solar,live-tso,spainIslandLosses,legacy-unspecified,balearic-islands-solar,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."
@@ -666,10 +683,12 @@ Jordan Wind,JOR,wind,not-collecting,tso-grid-markers,unpublished,jordan-wind,"A 
 Saudi Arabia (wind),SAU,wind,not-collecting,tso-grid-markers,unpublished,saudi-wind,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Iran Wind,IRN,wind,not-collecting,tso-grid-markers,unpublished,iran-wind,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Costa Rica Wind,CRI,wind,not-collecting,tso-grid-markers,unpublished,costa-rica-wind,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
+Ethiopia Wind,ETH,wind,not-collecting,tso-grid-markers,unpublished,ethiopia-wind,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Argentina Solar,ARG,solar,not-collecting,tso-grid-markers,unpublished,argentina-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Russia Solar,RUS,solar,not-collecting,tso-grid-markers,unpublished,russia-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
-DR Congo Solar,COD,solar,not-collecting,tso-grid-markers,unpublished,congo-drc-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
+DR Congo Solar,COD,solar,no-public-series,tso-grid-markers,unpublished,congo-drc-solar,Grid present; no public ops series wired.
 Kazakhstan Solar,KAZ,solar,not-collecting,tso-grid-markers,unpublished,kazakhstan-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
+Kenya Solar,KEN,solar,not-collecting,tso-grid-markers,unpublished,kenya-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Uruguay Hydro,URY,hydro,not-collecting,statics,legacy-unspecified,uruguay-hydro,A named report has the volume; it is typed in. No feed.
 Argentina Hydro,ARG,hydro,not-collecting,statics,legacy-unspecified,argentina-hydro,A named report has the volume; it is typed in. No feed.
 KPX,KOR,"wind,solar",not-collecting,published-volumes,legacy-unspecified,south-korea-wind;south-korea-solar;jeju,KPX counts the cuts; they become public when the National Assembly asks. Its hourly solar output (PvAmountByLocHr) needs a key tied to a Korean identity.
@@ -703,5 +722,5 @@ STEG,TUN,"solar,wind",no-public-series,,unpublished,tunisia,Structural dark.
 GRTE/Sonelgaz,DZA,solar,no-public-series,,unpublished,,Structural dark.
 SO UPS Siberia/Far East/Kaliningrad,RUS,"hydro,wind",no-public-series,,unpublished,,Post-2022 opacity. The former figures for Murmansk and European Russia had no source and were dropped on 2026-12-25.
 Ukrenergo,UKR,"wind,solar",conflict-blocked,,unpublished,ukraine;ukraine-wind,ENTSO absent post-war. Ember is not Ukrenergo.
-SEV,FRO,"wind,hydro",not-collecting,,unpublished,,No dashboard region. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP.
+SEV,FRO,"wind,hydro",not-collecting,,unpublished,faroe-islands-wind;faroe-islands-hydro,The loss of wind is the Environment Agency's yearly figure. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP.
 DPRK,PRK,hydro,no-public-series,,unpublished,north-korea,Dark. Roster row so every grid is honest about darkness.

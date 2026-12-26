@@ -18,8 +18,10 @@ describe("TSO grid markers", () => {
 
   it("puts the country's yearly output on the markers of whole fleets, and on no other figure", () => {
     const data = buildTsoGridMarkers();
-    expect(data["us-hydro"].annualGeneration).toEqual({ twh: 237.04, year: 2024 });
-    // The table's last figure for this fleet is of 1999, so the marker brings its own.
+    expect(data["us-hydro"].annualGeneration).toEqual({ twh: 241.7, year: 2025 });
+    // Two gigawatt-hours. Two decimals of a terawatt-hour would leave none.
+    expect(data["montserrat"].annualGeneration).toEqual({ twh: 0.002, year: 2024 });
+    // The table has no figure for this fleet, so the marker brings its own.
     expect(data["japan-geo"].annualGeneration).toEqual({ twh: 3.9, year: 2024 });
     // Part of its country's fleet, so the country's output would overstate it.
     expect(data["kauai"].annualGeneration).toBeUndefined();

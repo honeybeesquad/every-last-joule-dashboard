@@ -45,7 +45,6 @@ const GRIDS: readonly TsoGridMarker[] = [
   { id: "macau", note: "CEM Macau: no hourly series. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "malaysia-sarawak", note: "Sarawak Energy: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "hydro-seasonal", partOfCountry: true },
   { id: "malaysia-sabah", note: "SESB Sabah: separate from Peninsular GSO. No time series wired. Waste unpublished.", profileKind: "solar", partOfCountry: true },
-  { id: "new-caledonia", note: "Enercal: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "french-polynesia", note: "EDT: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "wallis-and-futuna", note: "EEWF: no hourly series wired. Grid present, waste unpublished.", profileKind: "solar" },
   { id: "qatar", note: "Kahramaa: no public hourly series. Grid present, waste unpublished.", profileKind: "solar" },
@@ -190,10 +189,26 @@ const GRIDS: readonly TsoGridMarker[] = [
   { id: "palau", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.002 TWh/yr anchor (IRENA Renewable Capacity Statistics 2025) cited no curtailment figure, so it was dropped in December 2026.", profileKind: "solar" },
   { id: "nauru", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.001 TWh/yr anchor (IRENA Renewable Capacity Statistics 2025) cited no curtailment figure, so it was dropped in December 2026.", profileKind: "solar" },
   { id: "tuvalu", note: "No curtailment series collected; grid present, waste unpublished. Its former 0.001 TWh/yr anchor (IRENA Renewable Capacity Statistics 2025) cited no curtailment figure, so it was dropped in December 2026.", profileKind: "solar" },
+  // Countries and territories that had no row until 2026-12-26.
+  { id: "faroe-islands-hydro", note: "Output from the utility, SEV. No figure for spilled water is collected, so the waste is unpublished.", profileKind: "hydro-seasonal", annualGeneration: { twh: 0.102, year: 2025 } },
+  { id: "suriname", note: "Output of the Afobaka dam, from Staatsolie, which owns it. No figure for spilled water is collected, so the waste is unpublished.", profileKind: "hydro-seasonal", annualGeneration: { twh: 0.866, year: 2025 } },
+  { id: "guyana", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "trinidad-and-tobago", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "aruba", note: "No figure for curtailed wind or solar is collected, so the waste is unpublished.", profileKind: "mixed", fuels: ["wind", "solar"] },
+  { id: "curacao", note: "Output from the utility, Aqualectra: 331 GWh of wind and 9 of solar. No figure for curtailed output is collected, so the waste is unpublished.", profileKind: "mixed", fuels: ["wind", "solar"], annualGeneration: { twh: 0.34, year: 2025 } },
+  { id: "caribbean-netherlands", note: "Bonaire, Sint Eustatius and Saba. Output from Statistics Netherlands: 26 GWh of wind and 23 of solar. No figure for curtailed output is collected, so the waste is unpublished.", profileKind: "mixed", fuels: ["wind", "solar"], annualGeneration: { twh: 0.049, year: 2024 } },
+  { id: "cayman-islands", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "turks-and-caicos", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "british-virgin-islands", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "montserrat", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "cook-islands", note: "No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
+  { id: "mayotte", note: "Output from the energy regulator of France, which counts what the utility buys. No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar", annualGeneration: { twh: 0.031, year: 2024 } },
+  { id: "falkland-islands", note: "Output of the Sand Bay wind farm in the year to June 2018, about 30% of Stanley's power. No figure for curtailed wind is collected, so the waste is unpublished.", profileKind: "wind", annualGeneration: { twh: 0.0055, year: 2018 } },
+  { id: "congo-drc-solar", note: "This row first showed an output of 2.5 TWh in 2024, from Our World in Data. Ember's own table has 0.16. No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar" },
 ];
 
 /**
- * Fleets that make 1 TWh a year or more and had no row until 2026-12-25. Each
+ * Fleets that make 1 TWh a year or more and had no row until December 2026. Each
  * marker shows its country's yearly output, so that the gap can be seen at its
  * size. tests/data/national-fleets.test.ts keeps the list complete.
  */
@@ -218,13 +233,13 @@ const GEOTHERMAL_FLEETS = [
 ];
 const WIND_FLEETS = [
   "vietnam-wind", "egypt-wind", "thailand-wind", "uzbekistan-wind", "jordan-wind", "saudi-wind",
-  "iran-wind", "costa-rica-wind",
+  "iran-wind", "costa-rica-wind", "ethiopia-wind",
 ];
 const SOLAR_FLEETS = [
-  "argentina-solar", "russia-solar", "congo-drc-solar", "kazakhstan-solar",
+  "argentina-solar", "russia-solar", "kazakhstan-solar", "kenya-solar",
 ];
 
-/** Output from the sources that these two rows name: the table's last figures for them are of 1999. */
+/** Output from the sources that these two rows name: the table has none for them. */
 const FLEET_OUTPUT: Readonly<Record<string, AnnualGeneration>> = {
   "japan-geo": { twh: 3.9, year: 2024 },
   "mexico-geo": { twh: 3.5, year: 2024 },

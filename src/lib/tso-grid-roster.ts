@@ -98,6 +98,10 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   "india-grid-india": "india",
   "italy-hydro": "statics",
   "kenya-wind": "statics",
+  "faroe-islands-wind": "statics",
+  "cabo-verde-wind": "statics",
+  "cyprus-wind": "statics",
+  "new-caledonia": "statics",
   nepal: "statics",
   "uruguay-hydro": "statics",
   zimbabwe: "statics",
@@ -150,7 +154,7 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
   "poland-solar": { loaderKey: "poland-curtailment", notes: "PSE non-market redispatch report, per quarter hour, with PSE's own count of output." },
   "gb-scotland-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
   "gb-england-wales-wind": { loaderKey: "gb-wind", notes: "NESO Wind BOA Volumes, per wind farm and half hour." },
-  cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid. Cuts on the transmission grid are not in them." },
+  cyprus: { loaderKey: "cyprus-curtailment", notes: "EAC monthly reports: the energy cut each day at the plants on its distribution grid, and at the rooftop systems that it switches off by remote control. Cuts on the transmission grid are not in them." },
 };
 
 /** Cuts that plants make themselves at low prices, with the loader that has them. */
@@ -229,7 +233,7 @@ const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "GRTE/Sonelgaz", iso3: "DZA", fuels: "solar", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "Structural dark." },
   { operator: "SO UPS Siberia/Far East/Kaliningrad", iso3: "RUS", fuels: "hydro,wind", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "Post-2022 opacity. The former figures for Murmansk and European Russia had no source and were dropped on 2026-12-25." },
   { operator: "Ukrenergo", iso3: "UKR", fuels: "wind,solar", collectStatus: "conflict-blocked", loaderKey: "", wasteStatus: "unpublished", regionIds: "ukraine;ukraine-wind", notes: "ENTSO absent post-war. Ember is not Ukrenergo." },
-  { operator: "SEV", iso3: "FRO", fuels: "wind,hydro", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "No dashboard region. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP." },
+  { operator: "SEV", iso3: "FRO", fuels: "wind,hydro", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "faroe-islands-wind;faroe-islands-hydro", notes: "The loss of wind is the Environment Agency's yearly figure. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP." },
   { operator: "DPRK", iso3: "PRK", fuels: "hydro", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "north-korea", notes: "Dark. Roster row so every grid is honest about darkness." },
 ];
 

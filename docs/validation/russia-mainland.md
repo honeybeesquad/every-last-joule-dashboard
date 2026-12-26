@@ -1,6 +1,6 @@
 # Validation — Russia Hydro (`russia-mainland`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,8 +8,8 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** RUS
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** Our World in Data (Ember, Energy Institute): the country's yearly output. Waste unpublished.
-- **Source URL:** [https://ourworldindata.org/grapher/electricity-prod-source-stacked](https://ourworldindata.org/grapher/electricity-prod-source-stacked)
+- **Source:** Ember, yearly electricity data: the country's yearly output. Waste unpublished.
+- **Source URL:** [https://ember-energy.org/data/yearly-electricity-data/](https://ember-energy.org/data/yearly-electricity-data/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 1 TWh a year, 30 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. That figure had no source.
 
-The country's hydro output was 210.54 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 0.5% of it.
+The country's hydro output was 210.54 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 0.5% of it.
 
 The system operator's public pages (`so-ups.ru`) show no spill, and access from abroad has been limited since 2022. Until 2026-12-25 the row was called "Russia (European grid)" and stood near Moscow. The country's whole hydro fleet had no row of its own.
 

@@ -1,6 +1,6 @@
 # Validation index
 
-Last generated: 2026-08-20
+Last updated: 2026-12-26
 
 | Region | Tier | Kind | Backfill years | Validation doc |
 |---|---|---|---|---|
@@ -210,11 +210,14 @@ Last generated: 2026-08-20
 | Colombia Wind | estimated | wind | 0 | [colombia-wind](./colombia-wind.md) |
 | Comoros | estimated | solar | 0 | [comoros](./comoros.md) |
 | Cabo Verde | estimated | solar | 0 | [cabo-verde](./cabo-verde.md) |
+| Cabo Verde Wind | estimated | wind | 0 | [cabo-verde-wind](./cabo-verde-wind.md) |
 | Costa Rica | estimated | hydro | 0 | [costa-rica](./costa-rica.md) |
 | Costa Rica Geothermal | estimated | geo | 0 | [costa-rica-geo](./costa-rica-geo.md) |
 | Costa Rica Wind | estimated | wind | 0 | [costa-rica-wind](./costa-rica-wind.md) |
+| Ethiopia Wind | estimated | wind | 0 | [ethiopia-wind](./ethiopia-wind.md) |
 | Cuba | estimated | mixed | 0 | [cuba](./cuba.md) |
 | Cyprus | live | solar | 0 | [cyprus](./cyprus.md) |
+| Cyprus Wind | estimated | wind | 0 | [cyprus-wind](./cyprus-wind.md) |
 | Czech Republic Hydro | estimated | hydro | 0 | [czech-republic-hydro](./czech-republic-hydro.md) |
 | Czech Republic Solar | estimated | solar | 0 | [czech-republic-solar](./czech-republic-solar.md) |
 | Czech Republic Wind | estimated | wind | 0 | [czech-republic-wind](./czech-republic-wind.md) |
@@ -247,6 +250,8 @@ Last generated: 2026-08-20
 | Egypt Wind | estimated | wind | 0 | [egypt-wind](./egypt-wind.md) |
 | Eritrea | estimated | solar | 0 | [eritrea](./eritrea.md) |
 | Balearic Islands Solar | live-domestic-anchored | solar | 0 | [balearic-islands-solar](./balearic-islands-solar.md) |
+| Qatar (Kahramaa) | estimated | solar | 0 | [qatar](./qatar.md) |
+| Kuwait (MEW) | estimated | solar | 0 | [kuwait](./kuwait.md) |
 | Canary Islands Solar | live-domestic-anchored | solar | 0 | [canary-islands-solar](./canary-islands-solar.md) |
 | Canary Islands Wind | live-domestic-anchored | wind | 0 | [canary-islands-wind](./canary-islands-wind.md) |
 | Spain Hydro | estimated | hydro | 0 | [spain-hydro](./spain-hydro.md) |
@@ -368,6 +373,7 @@ Last generated: 2026-08-20
 | Kazakhstan | estimated | wind | 0 | [kazakhstan](./kazakhstan.md) |
 | Kazakhstan Hydro | estimated | hydro | 0 | [kazakhstan-hydro](./kazakhstan-hydro.md) |
 | Kazakhstan Solar | estimated | solar | 0 | [kazakhstan-solar](./kazakhstan-solar.md) |
+| Kenya Solar | estimated | solar | 0 | [kenya-solar](./kenya-solar.md) |
 | Kenya | estimated | geo | 0 | [kenya](./kenya.md) |
 | Kenya Hydro | estimated | hydro | 0 | [kenya-hydro](./kenya-hydro.md) |
 | Kenya Wind | estimated | wind | 0 | [kenya-wind](./kenya-wind.md) |
@@ -460,6 +466,34 @@ Last generated: 2026-08-20
 | San Martín Solar | estimated | solar | 0 | [solar-san-martin](./solar-san-martin.md) |
 | Sunny Solar | estimated | solar | 0 | [solar-sunny](./solar-sunny.md) |
 | Cupisnique Wind | estimated | wind | 0 | [wind-cupisnique](./wind-cupisnique.md) |
+| NV Energy Wind | estimated | wind | 0 | [nevp-wind](./nevp-wind.md) |
+| NV Energy Solar | estimated | solar | 0 | [nevp-solar](./nevp-solar.md) |
+| WAPA Desert Southwest Wind | estimated | wind | 0 | [walc-wind](./walc-wind.md) |
+| WAPA Desert Southwest Solar | estimated | solar | 0 | [walc-solar](./walc-solar.md) |
+| SPP West Wind | live | wind | 0 | [swpw-wind](./swpw-wind.md) |
+| SPP West Solar | live | solar | 0 | [swpw-solar](./swpw-solar.md) |
+| Duke Energy Carolinas Wind | estimated | wind | 0 | [duk-wind](./duk-wind.md) |
+| Duke Energy Carolinas Solar | estimated | solar | 0 | [duk-solar](./duk-solar.md) |
+| Duke Energy Progress East Wind | estimated | wind | 0 | [cple-wind](./cple-wind.md) |
+| Duke Energy Progress East Solar | estimated | solar | 0 | [cple-solar](./cple-solar.md) |
+| Duke Energy Progress West Wind | estimated | wind | 0 | [cplw-wind](./cplw-wind.md) |
+| Duke Energy Progress West Solar | estimated | solar | 0 | [cplw-solar](./cplw-solar.md) |
+| LG&E/KU Wind | estimated | wind | 0 | [lgee-wind](./lgee-wind.md) |
+| LG&E/KU Solar | estimated | solar | 0 | [lgee-solar](./lgee-solar.md) |
+| Imperial Irrigation District Wind | estimated | wind | 0 | [iid-wind](./iid-wind.md) |
+| Imperial Irrigation District Solar | estimated | solar | 0 | [iid-solar](./iid-solar.md) |
+| BANC Wind | estimated | wind | 0 | [banc-wind](./banc-wind.md) |
+| BANC Solar | estimated | solar | 0 | [banc-solar](./banc-solar.md) |
+| Los Angeles DWP Wind | estimated | wind | 0 | [ldwp-wind](./ldwp-wind.md) |
+| Los Angeles DWP Solar | estimated | solar | 0 | [ldwp-solar](./ldwp-solar.md) |
+| Public Service New Mexico Wind | estimated | wind | 0 | [pnm-wind](./pnm-wind.md) |
+| Public Service New Mexico Solar | estimated | solar | 0 | [pnm-solar](./pnm-solar.md) |
+| El Paso Electric Wind | estimated | wind | 0 | [epe-wind](./epe-wind.md) |
+| El Paso Electric Solar | estimated | solar | 0 | [epe-solar](./epe-solar.md) |
+| Associated Electric Cooperative Wind | estimated | wind | 0 | [aeci-wind](./aeci-wind.md) |
+| Associated Electric Cooperative Solar | estimated | solar | 0 | [aeci-solar](./aeci-solar.md) |
+| Dominion Energy South Carolina Wind | estimated | wind | 0 | [sceg-wind](./sceg-wind.md) |
+| Dominion Energy South Carolina Solar | estimated | solar | 0 | [sceg-solar](./sceg-solar.md) |
 | Punta Lomitas Wind | estimated | wind | 0 | [wind-punta-lomitas](./wind-punta-lomitas.md) |
 | San Juan Wind | estimated | wind | 0 | [wind-san-juan](./wind-san-juan.md) |
 | Tres Hermanas Wind | estimated | wind | 0 | [wind-tres-hermanas](./wind-tres-hermanas.md) |
@@ -485,6 +519,8 @@ Last generated: 2026-08-20
 | Romania Wind | live-domestic-anchored | wind | 0 | [romania-wind](./romania-wind.md) |
 | Russia Hydro | estimated | hydro | 0 | [russia-mainland](./russia-mainland.md) |
 | Russia (Murmansk) | estimated | wind | 0 | [russia-murmansk-wind](./russia-murmansk-wind.md) |
+| TVA Wind | estimated | wind | 0 | [tva-wind](./tva-wind.md) |
+| TVA Solar | estimated | solar | 0 | [tva-solar](./tva-solar.md) |
 | Russia Solar | estimated | solar | 0 | [russia-solar](./russia-solar.md) |
 | Rwanda | estimated | mixed | 0 | [rwanda](./rwanda.md) |
 | Saudi Arabia (solar) | estimated | solar | 0 | [saudi-solar](./saudi-solar.md) |
@@ -507,6 +543,10 @@ Last generated: 2026-08-20
 | São Tomé & Príncipe | estimated | solar | 0 | [sao-tome](./sao-tome.md) |
 | Slovakia Hydro | estimated | hydro | 0 | [slovakia-hydro](./slovakia-hydro.md) |
 | Slovakia Solar | estimated | solar | 0 | [slovakia-solar](./slovakia-solar.md) |
+| Lithuania Wind | estimated | wind | 0 | [lithuania-wind](./lithuania-wind.md) |
+| Lithuania Solar | estimated | solar | 0 | [lithuania-solar](./lithuania-solar.md) |
+| Latvia Wind | estimated | wind | 0 | [latvia-wind](./latvia-wind.md) |
+| Latvia Solar | estimated | solar | 0 | [latvia-solar](./latvia-solar.md) |
 | Slovakia Wind | estimated | wind | 0 | [slovakia-wind](./slovakia-wind.md) |
 | Slovenia Hydro | estimated | hydro | 0 | [slovenia-hydro](./slovenia-hydro.md) |
 | Slovenia Solar | estimated | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
@@ -514,7 +554,58 @@ Last generated: 2026-08-20
 | Sweden Hydro | estimated | hydro | 0 | [sweden-hydro](./sweden-hydro.md) |
 | Sweden SE3 Wind | anchored | wind | 7 | [sweden-north](./sweden-north.md) |
 | Sweden SE1 Wind | anchored | wind | 0 | [sweden-se1-wind](./sweden-se1-wind.md) |
+| Sweden SE1 Solar | estimated | solar | 0 | [sweden-se1-solar](./sweden-se1-solar.md) |
 | Sweden SE2 Wind | anchored | wind | 0 | [sweden-se2-wind](./sweden-se2-wind.md) |
+| Sweden SE2 Solar | estimated | solar | 0 | [sweden-se2-solar](./sweden-se2-solar.md) |
+| Bosnia Wind | estimated | wind | 0 | [bosnia-wind](./bosnia-wind.md) |
+| Bosnia Solar | estimated | solar | 0 | [bosnia-solar](./bosnia-solar.md) |
+| Montenegro Wind | estimated | wind | 0 | [montenegro-wind](./montenegro-wind.md) |
+| Montenegro Solar | estimated | solar | 0 | [montenegro-solar](./montenegro-solar.md) |
+| Kosovo Wind | estimated | wind | 0 | [kosovo-wind](./kosovo-wind.md) |
+| Kosovo Solar | estimated | solar | 0 | [kosovo-solar](./kosovo-solar.md) |
+| Kauai (KIUC) | estimated | solar | 0 | [kauai](./kauai.md) |
+| Alaska Railbelt | estimated | mixed | 0 | [alaska-railbelt](./alaska-railbelt.md) |
+| Puerto Rico Wind | estimated | wind | 0 | [puerto-rico-wind](./puerto-rico-wind.md) |
+| Puerto Rico Solar | estimated | solar | 0 | [puerto-rico-solar](./puerto-rico-solar.md) |
+| Guam | estimated | solar | 0 | [guam](./guam.md) |
+| US Virgin Islands | estimated | solar | 0 | [us-virgin-islands](./us-virgin-islands.md) |
+| American Samoa | estimated | solar | 0 | [american-samoa](./american-samoa.md) |
+| Northern Mariana Islands | estimated | solar | 0 | [northern-mariana-islands](./northern-mariana-islands.md) |
+| New Brunswick | estimated | mixed | 0 | [new-brunswick](./new-brunswick.md) |
+| Nova Scotia | estimated | wind | 0 | [nova-scotia](./nova-scotia.md) |
+| Prince Edward Island | estimated | wind | 0 | [prince-edward-island](./prince-edward-island.md) |
+| Newfoundland and Labrador | estimated | hydro | 0 | [newfoundland-labrador](./newfoundland-labrador.md) |
+| Yukon | estimated | hydro | 0 | [yukon](./yukon.md) |
+| Northwest Territories | estimated | hydro | 0 | [northwest-territories](./northwest-territories.md) |
+| Nunavut | estimated | mixed | 0 | [nunavut](./nunavut.md) |
+| Greenland | estimated | hydro | 0 | [greenland](./greenland.md) |
+| Hong Kong CLP | estimated | solar | 0 | [hong-kong-clp](./hong-kong-clp.md) |
+| Hong Kong Electric | estimated | solar | 0 | [hong-kong-hke](./hong-kong-hke.md) |
+| Macau | estimated | solar | 0 | [macau](./macau.md) |
+| Sarawak Energy | estimated | hydro | 0 | [malaysia-sarawak](./malaysia-sarawak.md) |
+| SESB Sabah | estimated | solar | 0 | [malaysia-sabah](./malaysia-sabah.md) |
+| Réunion | estimated | mixed | 0 | [reunion](./reunion.md) |
+| Martinique | estimated | mixed | 0 | [martinique](./martinique.md) |
+| Guadeloupe | estimated | mixed | 0 | [guadeloupe](./guadeloupe.md) |
+| Corsica | estimated | mixed | 0 | [corsica](./corsica.md) |
+| New Caledonia | estimated | solar | 0 | [new-caledonia](./new-caledonia.md) |
+| French Polynesia | estimated | solar | 0 | [french-polynesia](./french-polynesia.md) |
+| Wallis and Futuna | estimated | solar | 0 | [wallis-and-futuna](./wallis-and-futuna.md) |
+| Faroe Islands Wind | estimated | wind | 0 | [faroe-islands-wind](./faroe-islands-wind.md) |
+| Faroe Islands Hydro | estimated | hydro | 0 | [faroe-islands-hydro](./faroe-islands-hydro.md) |
+| Suriname | estimated | hydro | 0 | [suriname](./suriname.md) |
+| Guyana | estimated | solar | 0 | [guyana](./guyana.md) |
+| Trinidad and Tobago | estimated | solar | 0 | [trinidad-and-tobago](./trinidad-and-tobago.md) |
+| Aruba | estimated | mixed | 0 | [aruba](./aruba.md) |
+| Curaçao | estimated | mixed | 0 | [curacao](./curacao.md) |
+| Caribbean Netherlands | estimated | mixed | 0 | [caribbean-netherlands](./caribbean-netherlands.md) |
+| Cayman Islands | estimated | solar | 0 | [cayman-islands](./cayman-islands.md) |
+| Turks and Caicos Islands | estimated | solar | 0 | [turks-and-caicos](./turks-and-caicos.md) |
+| British Virgin Islands | estimated | solar | 0 | [british-virgin-islands](./british-virgin-islands.md) |
+| Montserrat | estimated | solar | 0 | [montserrat](./montserrat.md) |
+| Cook Islands | estimated | solar | 0 | [cook-islands](./cook-islands.md) |
+| Mayotte | estimated | solar | 0 | [mayotte](./mayotte.md) |
+| Falkland Islands | estimated | wind | 0 | [falkland-islands](./falkland-islands.md) |
 | Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
 | Sweden South Wind | anchored | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |
@@ -556,6 +647,12 @@ Last generated: 2026-08-20
 | ERCOT West Wind | live-domestic-anchored | wind | 0 | [ercot-west-wind](./ercot-west-wind.md) |
 | Florida | estimated | solar | 0 | [florida](./florida.md) |
 | Hawaii (Big Island) | estimated | mixed | 0 | [hawaii-island](./hawaii-island.md) |
+| Florida Power & Light Wind | estimated | wind | 0 | [fpl-wind](./fpl-wind.md) |
+| Florida Power & Light Solar | estimated | solar | 0 | [fpl-solar](./fpl-solar.md) |
+| Duke Energy Florida Wind | estimated | wind | 0 | [fpc-wind](./fpc-wind.md) |
+| Duke Energy Florida Solar | estimated | solar | 0 | [fpc-solar](./fpc-solar.md) |
+| Tampa Electric Wind | estimated | wind | 0 | [tec-wind](./tec-wind.md) |
+| Tampa Electric Solar | estimated | solar | 0 | [tec-solar](./tec-solar.md) |
 | Hawaii (Maui) | estimated | solar | 0 | [hawaii-maui](./hawaii-maui.md) |
 | Hawaii (Oahu) | estimated | solar | 0 | [hawaii-oahu](./hawaii-oahu.md) |
 | Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |

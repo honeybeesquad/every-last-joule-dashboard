@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 418 of the 673 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 433 of the 692 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -91,12 +91,17 @@ Each grid has a section in `docs/data-source-log.md`.
 
 ### 11e. Most of the world's hydro is here with its output only
 
-Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. For 85 of them, 1,771 TWh a year in all and 1,653 of it hydro, no figure for the lost energy is collected. Their rows show the country's yearly output, for 2024 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. 88 rows each stand for such a whole fleet without a figure for the lost energy, 1,767 TWh a year in all and 1,637 of it hydro. They show the country's yearly output, for 2024 or 2025 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
+
+Since 26 December 2026 every country and territory that makes any such power has at least one row, by [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/). Places that Ember leaves out may have none: Bermuda, Anguilla, Sint Maarten, Jersey, Guernsey, the Isle of Man, Gibraltar, Niue, Tokelau, Saint Helena and Western Sahara, for example.
 
 ### 11f. Some figures rest on one old, indirect or unchecked report
 
 - **Nepal:** the Auditor General's count for 2018-19. Hydro capacity has more than tripled since, so it is low for today.
 - **Honduras:** a volume for 2023 that was credited to the grid operator's tables. The tables were not found again, so it is unchecked.
+- **The Faroe Islands' wind:** the Environment Agency's count for 2023. The utility's share for 2024 gives the same volume, and nothing newer was found.
+- **Cabo Verde's wind:** the difference between what the wind farms could have made and what they made in 2025, by their owner's report. The report does not call it curtailment. A study of 2019 does, for the same gap.
+- **Cyprus's wind farms on the transmission grid:** an analyst's figure for 2025. The grid operator publishes none.
 - **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
 - **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
 - **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.

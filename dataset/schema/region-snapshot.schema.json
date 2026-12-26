@@ -131,7 +131,7 @@
     },
     "annualGeneration": {
       "type": "object",
-      "description": "A country's yearly output of the region's fuel, for a grid whose output is not collected as a series (its generationProfile is all zeros, which are not a finding). From data/national-generation.json: Our World in Data, from Ember and the Energy Institute.",
+      "description": "A country's yearly output of the region's fuel, for a grid whose output is not collected as a series (its generationProfile is all zeros, which are not a finding). From data/national-generation.json (Ember, yearly electricity data), or from the source that the region names.",
       "properties": {
         "twh": {"type": "number", "exclusiveMinimum": 0, "description": "Output in TWh over the calendar year."},
         "year": {"type": "integer", "description": "The calendar year that the figure covers."}

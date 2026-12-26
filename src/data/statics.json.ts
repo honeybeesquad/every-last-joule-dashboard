@@ -102,6 +102,16 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // 2026 was credited to the World Bank's Nepal Development Update 2024, and neither of its two
   // editions of that year has it.
   nepal: { annualTWh: 0.09561, kind: "hydro-seasonal", seasonalSharesKey: "nepal", source: "Nepal's Auditor General: 95.61 GWh from 18 private hydro plants not delivered in the fiscal year 2018-19, for want of power lines. The only official count found, and low for today: hydro capacity has more than tripled since. Spread over a typical monsoon season", reportDate: "2020-07" },
+  // The agency's figure is for 2023. In 2024 the utility took in 153 GWh of wind power, which it
+  // puts at 68% of what there was: 72 GWh again. No count for a later year was found.
+  "faroe-islands-wind": { annualTWh: 0.072, kind: "flat", source: "Faroese Environment Agency: about 72 GWh of wind power not used in 2023, because the grid could not take it. The utility's share for 2024 gives the same volume. No months are given, so it is spread evenly", reportDate: "2023" },
+  // The report does not say why the wind farms made less. It names limits of the grid, above all
+  // on Sal. In 2017 the utility took 75% of what they could have made, and 54% on Sal (Island
+  // Studies Journal 14(1), 2019, p. 46). The turbines were ready 97% of the time in 2024.
+  "cabo-verde-wind": { annualTWh: 0.02714, kind: "flat", source: "Cabeólica, yearly report 2025: its wind farms had 116.3 GWh available and made 89.2. The 27.1 GWh between them are counted as lost: a study of 2019 put such a gap in 2017 down to wind power that the islands' grids did not take. No months are given, so it is spread evenly", reportDate: "2025" },
+  // Wind farms on the distribution grid are in the row for Cyprus (cyprus-curtailment.json.ts).
+  "cyprus-wind": { annualTWh: 0.0095, kind: "flat", source: "CyprusGrid, a private platform that analyses the market: wind farms on the transmission grid lost 9.5 GWh in 2025. No count by the grid operator was found. No months are given, so it is spread evenly", reportDate: "2025" },
+  "new-caledonia": { annualTWh: 0.016, kind: "solar", localSolarPeakUTC: 1.0, source: "Enercal, report 2024-2025: 16 GWh of solar output made and not used in the year to June 2025. No months are given, and the hours follow a typical solar day", reportDate: "2025-06" },
   // Candidates without a row of their own, for research checks only (includeCandidates).
   moldova: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Moldova 2024 (Moldelectrica); solar+gas; ENTSO-E continental sync 2022)", reportDate: "2024" },
   croatia: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Croatia 2024 (HOPS); solar+wind+hydro; HOPS publishes monthly wind PDF reports, not machine-readable A75; ENTSO-E A75 verification pending)", reportDate: "2024" },

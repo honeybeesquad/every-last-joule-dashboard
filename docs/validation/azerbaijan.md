@@ -1,6 +1,6 @@
 # Validation — Azerbaijan (`azerbaijan`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.2 TWh a year, 16 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The country's solar and wind output was 0.17 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 118% of it.
+The country's solar and wind output was 0.17 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 118% of it.
 
 ## Known limitations
 

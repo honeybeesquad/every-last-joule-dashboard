@@ -57,17 +57,27 @@ const report = (month: string) => `/app/uploads/2026/12/ΠΕΡΙΚΟΠΕΣ_${mon
 const pageOf = (links: string[]) => links.map((href) => `<a href="${href}">x</a>`).join("\n");
 
 describe("the operator's reports", () => {
-  it("are read day by day, with the hours of the cut", () => {
+  it("are read day by day, with the plants' cut and that of the rooftop systems", () => {
     expect(parseCutDays(NOVEMBER)).toEqual([
-      { day: "2026-11-08", mwh: 1370, from: 450, to: 930 },
-      { day: "2026-11-11", mwh: 199, from: 510, to: 705 },
+      { day: "2026-11-08", plants: { mwh: 1370, from: 450, to: 930 }, rooftops: { mwh: 355.5 + 373, from: 435, to: 1095 } },
+      { day: "2026-11-11", plants: { mwh: 199, from: 510, to: 705 } },
     ]);
-    expect(parseCutDays(ENGLISH)).toEqual([{ day: "2026-03-27", mwh: 1774.8, from: 450, to: 1050 }]);
+    expect(parseCutDays(ENGLISH)).toEqual([
+      { day: "2026-03-27", plants: { mwh: 1774.8, from: 450, to: 1050 }, rooftops: { mwh: 379.1 + 474.2, from: 525, to: 1050 } },
+    ]);
   });
 
-  it("are refused when a day has no energy or no hours", () => {
+  it("have rooftop systems switched off in one way only on some days", () => {
+    const rooftops = (text: string) => parseCutDays(text)[0].rooftops;
+    expect(rooftops(NOVEMBER.replace("355.5MWh", ""))).toEqual({ mwh: 373, from: 435, to: 1095 });
+    expect(rooftops(NOVEMBER.replace("373MWh", ""))).toEqual({ mwh: 355.5, from: 435, to: 1095 });
+    expect(rooftops(NOVEMBER.replace(/Αποκοπής: \d\d:\d\d/g, ""))).toEqual({ mwh: 728.5, from: 0, to: 1440 });
+  });
+
+  it("are refused when a day has no energy or no hours, or an amount that no label explains", () => {
     expect(() => parseCutDays(NOVEMBER.replace("1370 MWh", ""))).toThrow("unreadable report: : 08/11/2026");
     expect(() => parseCutDays(NOVEMBER.replace("08:30 - 11:45", ""))).toThrow("unreadable report: : 11/11/2026");
+    expect(() => parseCutDays(NOVEMBER.replace("μέσω IoT: 373MWh", "μέσω SMS: 373MWh"))).toThrow("unreadable report: : 08/11/2026");
     expect(() => parseCutDays("Ετήσια έκθεση")).toThrow("unreadable report: Ετήσια έκθεση");
   });
 
@@ -89,15 +99,20 @@ describe("the operator's reports", () => {
 });
 
 describe("Cyprus", () => {
-  it("loses each day's energy during the hours of its cut", () => {
+  const plants = (day: string, mwh: number, from: number, to: number) => ({ day, plants: { mwh, from, to } });
+
+  it("loses each day's energy during the hours of its cuts", () => {
     const cyprus = buildCyprusRegion(parseCutDays(NOVEMBER), "2026-11-30", NOW);
-    expect(cyprus.totalTWh).toBeCloseTo((1370 + 199) / 1e6, 12);
-    // 7:30 to 15:30 in Cyprus is 5:30 to 13:30 UTC in winter, and 8:30 to 11:45 is 6:30 to 9:45.
-    const [eighth, eleventh] = [1370 / 8, 199 / 3.25];
-    expect(cyprus.profile[7]).toBeCloseTo((eighth + eleventh) / 30 / 1000, 12);
-    expect(cyprus.profile[13]).toBeCloseTo((eighth * 0.5) / 30 / 1000, 12);
+    expect(cyprus.totalTWh).toBeCloseTo((1370 + 199 + 355.5 + 373) / 1e6, 12);
+    // The plants' cuts are from 7:30 to 15:30 and from 8:30 to 11:45, which is two hours less in UTC in
+    // winter. The rooftop systems are off from 7:15 to 18:15, and the sun sets at about 16:45.
     expect(cyprus.profile[4]).toBe(0);
-    expect(cyprus.profile[14]).toBe(0);
+    expect(cyprus.profile[5]).toBeGreaterThan(0);
+    expect(cyprus.profile[14]).toBeGreaterThan(0);
+    expect(cyprus.profile.slice(15)).toEqual(Array(9).fill(0));
+    expect(cyprus.profile.indexOf(Math.max(...cyprus.profile))).toBe(9);
+    expect(cyprus.sourceNote).toContain("lost 1.6 GWh");
+    expect(cyprus.sourceNote).toContain("switched off by remote control lost 0.7 GWh, by its estimate");
     expect(cyprus).toMatchObject({
       wasteStatus: "measured",
       sourceStatus: "live",
@@ -107,27 +122,40 @@ describe("Cyprus", () => {
   });
 
   it("uses the summer clock in summer, and on the day it starts", () => {
-    const summer = buildCyprusRegion([{ day: "2026-03-29", mwh: 30, from: 600, to: 660 }], "2026-03-31", NOW);
+    const summer = buildCyprusRegion([plants("2026-03-29", 30, 600, 660)], "2026-03-31", NOW);
     expect(summer.profile[7]).toBeCloseTo(30 / 30 / 1000, 12);
     expect(summer.totalTWh).toBeCloseTo(30 / 1e6, 12);
   });
 
-  it("counts the days after the last cut, which the report covers too", () => {
-    const quiet = buildCyprusRegion([{ day: "2026-10-31", mwh: 100, from: 600, to: 720 }], "2026-11-30", NOW);
-    expect(quiet).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+  it("spreads a cut by the height of the sun, and evenly if it was dark throughout", () => {
+    // The sun is highest at 9:46 UTC, which is 11:46 in winter.
+    const day = buildCyprusRegion([plants("2026-11-20", 100, 0, 1440)], "2026-11-30", NOW);
+    expect(day.totalTWh).toBeCloseTo(100 / 1e6, 12);
+    expect(day.profile[9]).toBeGreaterThan(1.5 * day.profile[6]);
+    expect([3, 16].map((hour) => day.profile[hour])).toEqual([0, 0]);
+    const night = buildCyprusRegion([plants("2026-11-20", 100, 1200, 1320)], "2026-11-30", NOW);
+    expect(night.profile[18]).toBeCloseTo(50 / 30 / 1000, 12);
+    expect(night.profile[19]).toBeCloseTo(50 / 30 / 1000, 12);
   });
 
-  it("counts both cuts of a day, and a block that is printed twice once", () => {
-    const morning = { day: "2026-11-08", mwh: 400, from: 450, to: 605 };
-    const afternoon = { day: "2026-11-08", mwh: 900, from: 600, to: 930 };
+  it("counts the days after the last cut, which the report covers too", () => {
+    const quiet = buildCyprusRegion([plants("2026-10-31", 100, 600, 720)], "2026-11-30", NOW);
+    expect(quiet).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
+    expect(quiet.sourceNote).not.toContain("rooftop");
+  });
+
+  it("counts both cuts of a day, and once what is printed twice", () => {
+    const rooftops = { mwh: 90, from: 435, to: 1095 };
+    const morning = { ...plants("2026-11-08", 400, 450, 605), rooftops };
+    const afternoon = { ...plants("2026-11-08", 900, 600, 930), rooftops };
     const cyprus = buildCyprusRegion([morning, afternoon, { ...morning }], "2026-11-30", NOW);
-    expect(cyprus.totalTWh).toBeCloseTo(1300 / 1e6, 12);
+    expect(cyprus.totalTWh).toBeCloseTo((1300 + 90) / 1e6, 12);
     expect(cyprus.sourceNote).toContain("1 day with a cut");
   });
 
   it("leaves out what is older than 30 days, and says so when the reports have stopped", () => {
-    const day = (d: string) => ({ day: d, mwh: 100, from: 600, to: 720 });
-    const cyprus = buildCyprusRegion([day("2026-10-01"), day("2026-10-02"), day("2026-10-31")], "2026-10-31", NOW);
+    const days = ["2026-10-01", "2026-10-02", "2026-10-31"].map((day) => plants(day, 100, 600, 720));
+    const cyprus = buildCyprusRegion(days, "2026-10-31", NOW);
     expect(cyprus.totalTWh).toBeCloseTo(200 / 1e6, 12);
     expect(cyprus.sourceStatus).toBe("degraded");
   });
