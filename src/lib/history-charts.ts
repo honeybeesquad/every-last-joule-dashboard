@@ -1,8 +1,9 @@
 /**
- * SVG chart builders for the `/history` page.
+ * Chart builders for the `/history` page.
  *
  * Pure string functions: each takes already-aggregated numbers and returns an
- * SVG fragment. No DOM, no d3, no canvas — which is deliberate on three counts.
+ * SVG fragment, or HTML in the case of `yearColumns`. No DOM, no d3, no canvas
+ * — which is deliberate on three counts.
  *
  * 1. **Both modes for free.** Every fill and stroke is a `var(--…)` reference,
  *    resolved by the browser against whichever of light or dark is active. There is nothing to re-read on `themechange`, so there is no
@@ -49,7 +50,7 @@ export const FUEL_LABEL: Record<HistoryFuel, string> = {
 };
 
 /** Confidence-tier colours for the coverage chart, in stack order. */
-const TIER_FILL: Record<string, string> = {
+export const TIER_FILL: Record<string, string> = {
   T1a: "var(--fuel-wind)",
   T1b: "var(--fuel-solar)",
   T1c: "var(--fuel-hydro)",
@@ -163,6 +164,57 @@ function yAxis(box: Box, max: number, format: (v: number) => string, unit: strin
   return (
     rows +
     `<text class="hc-axis-label" x="0" y="${n(box.padTop - 10)}" text-anchor="start">${esc(unit)}</text>`
+  );
+}
+
+/** Each month's name under its first day in the archive, which is not always the first of the month. */
+function monthLabels(days: string[], x: (index: number) => number, box: Box): string {
+  return days
+    .map((day, i) =>
+      i > 0 && day.slice(0, 7) !== days[i - 1].slice(0, 7)
+        ? `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`
+        : "",
+    )
+    .join("");
+}
+
+/** TWh from GWh, with a second decimal below 1 TWh: "10.2", "0.06". */
+export function twhLabel(gwh: number): string {
+  return (gwh / 1000).toFixed(gwh < 1000 ? 2 : 1);
+}
+
+/**
+ * Columns for a few years, in HTML rather than SVG: the text keeps its size on
+ * a phone, where an SVG would shrink it or have to scroll. The whole height of
+ * a column shows its value as a tooltip.
+ */
+export function yearColumns(options: {
+  years: number[];
+  /** GWh, one for each year. */
+  values: number[];
+  /** The value that fills the height. Charts that are meant to be compared share it. */
+  max: number;
+  /** What is drawn, for a reader who cannot see it. */
+  label: string;
+  /** The years whose value is printed above the column. In a narrow panel, the first and the last. */
+  labelled?: number[];
+}): string {
+  const { years, values, max, label, labelled = years } = options;
+  const columns = years.map((year, i) => {
+    const value = twhLabel(values[i]);
+    return (
+      `<span class="hc-col" title="${year}: ${value} TWh">` +
+      `<span class="hc-col-value">${labelled.includes(year) ? value : ""}</span>` +
+      `<span class="hc-col-bar" style="height: ${n((values[i] / max) * 100)}%"></span>` +
+      `</span>`
+    );
+  });
+  return (
+    `<div class="hc-cols" role="img" aria-label="${esc(label)}">` +
+    `<div class="hc-cols-plot">${columns.join("")}</div>` +
+    `<div class="hc-cols-years${labelled.length < years.length ? " hc-cols-years--ends" : ""}">` +
+    `${labelled.map((year) => `<span>${year}</span>`).join("")}</div>` +
+    `</div>`
   );
 }
 
@@ -372,22 +424,13 @@ export function coverageChart(options: {
       `<text class="hc-rule-label" x="${n(cx - 6)}" y="${n(box.padTop + 12)}" text-anchor="end">capture change</text>`;
   }
 
-  const xTicks = days
-    .map((day, i) => ({ day, i }))
-    .filter(({ day }) => day.endsWith("-01"))
-    .map(
-      ({ day, i }) =>
-        `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`,
-    )
-    .join("");
-
   return (
     openSvg(box, options.title, options.desc, "hc-coverage") +
     yAxis(box, max, tickFormatter(ticks(max)), "regions in the archive") +
     areas +
     rule +
     `<line class="hc-axis" x1="${n(box.padLeft)}" y1="${n(box.padTop + plotHeight)}" x2="${n(box.width - box.padRight)}" y2="${n(box.padTop + plotHeight)}"/>` +
-    xTicks +
+    monthLabels(days, x, box) +
     "</svg>"
   );
 }
@@ -427,22 +470,13 @@ export function archiveTotalChart(options: {
       `<text class="hc-rule-label" x="${n(cx - 6)}" y="${n(box.padTop + 12)}" text-anchor="end">capture change</text>`;
   }
 
-  const xTicks = days
-    .map((day, i) => ({ day, i }))
-    .filter(({ day }) => day.endsWith("-01"))
-    .map(
-      ({ day, i }) =>
-        `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`,
-    )
-    .join("");
-
   return (
     openSvg(box, options.title, options.desc, "hc-archive") +
     yAxis(box, max, tickFormatter(ticks(max)), "TWh / 30 d, summed") +
     line +
     rule +
     `<line class="hc-axis" x1="${n(box.padLeft)}" y1="${n(box.padTop + plotHeight)}" x2="${n(box.width - box.padRight)}" y2="${n(box.padTop + plotHeight)}"/>` +
-    xTicks +
+    monthLabels(days, x, box) +
     "</svg>"
   );
 }

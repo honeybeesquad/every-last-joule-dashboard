@@ -27,7 +27,16 @@ function collect(v: unknown, out: RegionData[]): void {
   for (const x of Object.values(v)) collect(x, out);
 }
 
-const store: Array<{ regionId: string; monthlyTWh: number[] }> = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf8")).anchors;
+async function anchoredRegions(file: string): Promise<RegionData[]> {
+  const mod = await import(pathToFileURL(join(DATA_DIR, file)).href);
+  const regions: RegionData[] = [];
+  for (const [name, fn] of Object.entries(mod)) {
+    if (name.startsWith("build") && typeof fn === "function") collect(await (fn as () => Promise<unknown>)(), regions);
+  }
+  return regions.filter((r) => !r.regionId.endsWith("-hydro"));
+}
+
+const store: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[] }> = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf8")).anchors;
 const june = (id: string) => store.find((a) => a.regionId === id)?.monthlyTWh[5];
 
 describe("China anchor store coverage", () => {
@@ -40,12 +49,7 @@ describe("China anchor store coverage", () => {
   });
 
   it.each(consumers)("%s takes every wind/solar region from the committed store, not the fallback", async (file) => {
-    const mod = await import(pathToFileURL(join(DATA_DIR, file)).href);
-    const regions: RegionData[] = [];
-    for (const [name, fn] of Object.entries(mod)) {
-      if (name.startsWith("build") && typeof fn === "function") collect(await (fn as () => Promise<unknown>)(), regions);
-    }
-    const anchored = regions.filter((r) => !r.regionId.endsWith("-hydro"));
+    const anchored = await anchoredRegions(file);
     expect(anchored.length).toBeGreaterThan(0);
     for (const r of anchored) {
       expect(r.sourceNote, r.regionId).not.toMatch(/Typical-shape fallback/);
@@ -53,5 +57,25 @@ describe("China anchor store coverage", () => {
       const expected = june(REGION_ANCHOR_ALIAS[r.regionId] ?? r.regionId) ?? june(`${r.regionId}-wind`)! + june(`${r.regionId}-solar`)!;
       expect(r.totalTWh, r.regionId).toBeCloseTo(expected, 5);
     }
+  });
+
+  // The State Grid Energy Research Institute: more than 70%, https://www.yicai.com/news/103043431.html.
+  it("puts just over 70% of the year's lost wind and solar between 10:00 and 17:00 in Beijing", async () => {
+    const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+    let year = 0;
+    let midday = 0;
+    for (const r of (await Promise.all(consumers.map(anchoredRegions))).flat()) {
+      const days = r.fuelProfiles
+        ? Object.entries(r.fuelProfiles).map(([fuel, day]) => [`${r.regionId}-${fuel}`, day] as const)
+        : [[REGION_ANCHOR_ALIAS[r.regionId] ?? r.regionId, r.profile] as const];
+      for (const [id, day] of days) {
+        const { annualTWh } = store.find((a) => a.regionId === id)!;
+        year += annualTWh;
+        midday += (annualTWh * sum(day.slice(2, 9))) / sum(day); // 02:00 to 09:00 UTC
+      }
+    }
+    expect(year).toBeGreaterThan(180);
+    expect(midday / year).toBeGreaterThan(0.7);
+    expect(midday / year).toBeLessThan(0.71);
   });
 });

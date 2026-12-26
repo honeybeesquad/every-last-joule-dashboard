@@ -53,9 +53,9 @@ CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Info
 China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 187.5 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
 
 - **After March 2026 the split between provinces is an estimate.** The monitoring centre stopped publishing provincial tables, so later months share out the NEA's national figure on each province's pattern a year earlier. Tried on January to March 2026, that put 16% of the wind and 24% of the solar curtailment in the wrong province.
-- **The rates are a floor.** They count only limits caused by the power system.
+- **The rates are a floor.** They count only limits caused by the power system. The research groups CREA and Global Energy Monitor [estimate](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) from the weather that China lost about 360 TWh of wind and solar power from January to June 2026. The rows have 119 TWh for those months, a third of it.
 - **The season is last year's.** The 30 days get the curtailment of their calendar months in the latest twelve months of data, not this month's weather or demand.
-- **One daily shape.** Provinces with wind and solar rows get a typical day for each. No hourly dispatch-down figure is public.
+- **One daily shape.** Provinces with wind and solar rows get a typical day for each. No hourly dispatch-down figure is public. The State Grid Energy Research Institute says that more than 70% of the year's lost wind and solar falls [between 10:00 and 17:00](https://www.yicai.com/news/103043431.html), so 55% of the lost wind is put around solar noon, the same in every province and month.
 - **Hydro is weaker still.** The Sichuan row (10 TWh a year, likely 7 to 13) scales the energy regulator's spill volume for 2020 by its later river rates. Eight other provinces have a spill estimate from the yearly rate of a river, 2.4 TWh together, and the other 15 have their output only.
 
 ### 11. Flare regions were flat because flare is flat — historical, the bucket is now empty
@@ -104,6 +104,14 @@ All of them are T3, and each has a section in `docs/data-source-log.md`.
 ### 11h. India's cuts beyond three states are one national row, and too low
 
 Grid-India's daily report counts what plants were told to hold back in two tables, and this project reads only the first one so far. It has cuts in Gujarat, Maharashtra and Rajasthan, 1.6 TWh from December 2025 to November 2026. The second table, for emergencies, and the cuts at plants with temporary access to the interstate grid are known as national totals of a month or a quarter. They are on one row, "India, other cuts", with 10.7 TWh for the same months, and the other 16 Indian rows show their output and no waste. The sum is a lower bound. From July 2026 on nobody has published the cuts at plants with temporary access by month, and the winter is known only in part. The energy group Prayas estimates 16 TWh for January to August 2026, where these rows have 10.9. The national row takes the volume of the same month a year ago until the new one is out, while solar capacity grows fast. See "India" in `docs/data-source-log.md`.
+
+### 11i. What Spain's plants give back for balance is not counted
+
+When the grid operator in Spain turns gas plants up for voltage, other plants have to give back as much, at prices they offer. In 2025 that was 10.1 TWh of wind and solar. The operator does not call it lost, and most of it had been sold but was never there: wind farms paid 58 EUR/MWh on average to give it back. But 1.9 TWh went at a mean price of zero or below, and part of that was a real loss. `spain-wind` and `spain-solar` leave all of it out. The associations APPA and AEE count all of it. See "Great Britain, Spain and Poland" in `docs/data-source-log.md`.
+
+### 11j. The hours of a modelled loss are less certain than its volume
+
+Where no operator counts the loss by the hour, the row's hours come from a model. For most "Anchored" rows, such as Texas, MISO, South Africa, Italy and Germany's distribution grids, that is the live output times a published rate, so the loss has the hours of the output. Held against the hours that operators counted in 2025, that is right for Great Britain's wind (5% of the energy at the wrong hour of the day). It is out by 16% to 33% for solar, and by 19% to 68% for wind in Spain, Poland, eastern Australia and Brazil, where wind is lost when the sun fills the grid. The highest hour is then too low, by about 30% in the middle of the 26 fleets tried. The volumes do not depend on this. The method and the figures are in `docs/research/2026-12-26-hours-of-the-loss.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 

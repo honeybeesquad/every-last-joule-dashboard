@@ -44,7 +44,7 @@ Live data loaders need free upstream API tokens (`EIA_API_KEY`, `ENTSOE_API_TOKE
 | `docs/validation/` | 468 per-region triangulation files vs. published anchors (plus a directory README and `_template.md`). |
 | `docs/figures/` | Five publication-grade figures (PDF + PNG) regeneratable from `scripts/validation/figure*.py`. |
 | `data/snapshots/last-good/` | One JSON per loader; the resilient-fetch fallback corpus. |
-| `data/historical/` | Rolling Parquet history + seven-year backfill + figure-2/3 source CSVs. |
+| `data/historical/` | Rolling Parquet history + seven-year backfill + counted losses by year + figure-2/3 source CSVs. |
 | `src/` | Observable Framework dashboard source (data loaders, lib, components, methodology page). |
 | `scripts/` | Validators, tier tally, backfill loaders, figure generators, append-history job. |
 

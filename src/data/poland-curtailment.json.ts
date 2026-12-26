@@ -69,6 +69,10 @@ export type RedispatchRow = { dtime_utc: string } & Record<(typeof SERIES)[numbe
 /** Wind and solar output, MW averaged over the quarter hour. */
 export type OutputRow = { dtime_utc: string; wi: number | null; pv: number | null };
 
+export const quarterStart = (row: { dtime_utc: string }) => Date.parse(`${row.dtime_utc.replace(" ", "T")}Z`) - QUARTER_HOUR_MS;
+/** What was cut in a quarter hour, for balance and the network together. */
+export const cutMw = (row: RedispatchRow, fuel: Fuel) => CUT_SERIES[fuel].reduce((mw, name) => mw - (row[name] ?? 0), 0);
+
 /** `redispatch` covers the 90 days to `lastDay` and `output` the last 30, which are the window. */
 export function buildPoland(
   redispatch: RedispatchRow[],
@@ -80,7 +84,6 @@ export function buildPoland(
   const startMs = zonedDayStartMs(firstDay, POLAND);
   const endMs = zonedDayStartMs(addDays(lastDay, 1), POLAND);
 
-  const quarterStart = (row: { dtime_utc: string }) => Date.parse(`${row.dtime_utc.replace(" ", "T")}Z`) - QUARTER_HOUR_MS;
   /** One report's rows in the window, by the start of their quarter hour, oldest first. */
   const inWindow = <Row extends { dtime_utc: string }>(report: string, rows: Row[]): Array<[number, Row]> => {
     const byStart = new Map<number, Row>();
@@ -105,8 +108,7 @@ export function buildPoland(
   const lookback = Array.from({ length: LOOKBACK_DAYS }, (_, i) => addDays(lastDay, i + 1 - LOOKBACK_DAYS));
 
   const region = (fuel: Fuel): RegionData => {
-    const cutMw = (row: RedispatchRow) => CUT_SERIES[fuel].reduce((mw, name) => mw - (row[name] ?? 0), 0);
-    const daysWithCut = new Set(redispatch.filter((row) => cutMw(row) > 0).map((row) => zonedDay(quarterStart(row), POLAND)));
+    const daysWithCut = new Set(redispatch.filter((row) => cutMw(row, fuel) > 0).map((row) => zonedDay(quarterStart(row), POLAND)));
     const quietUntil = endOfOverlongQuiet(lookback, (day) => daysWithCut.has(day), (day) => longestQuietDays(fuel, day));
     if (quietUntil === lastDay) {
       const lastCut = [...daysWithCut].sort().at(-1) ?? `before ${lookback[0]}`;
@@ -114,7 +116,7 @@ export function buildPoland(
     }
     return measuredWasteRegion(
       `poland-${fuel}`,
-      series(orders, cutMw),
+      series(orders, (row) => cutMw(row, fuel)),
       `PSE non-market redispatch (poze-redoze): ${fuel} cut on the system operator's instruction, ` +
         `for balance or the network, per quarter hour, ${firstDay} to ${lastDay}. ` +
         `Generation is PSE's own count for the same days (his-wlk-cal).`,
@@ -140,11 +142,14 @@ async function fetchReport<Row>(report: string, columns: string, firstDay: strin
   return page.value ?? [];
 }
 
+export const fetchRedispatch = (firstDay: string, lastDay: string) =>
+  fetchReport<RedispatchRow>("poze-redoze", ["dtime_utc", ...SERIES].join(","), firstDay, lastDay);
+
 export async function loadPoland(now = new Date()): Promise<Record<string, RegionData>> {
   // Yesterday: the rows of today and tomorrow are there too, but still empty.
   const lastDay = addDays(zonedDay(now.getTime(), POLAND), -1);
   const [redispatch, output] = await Promise.all([
-    fetchReport<RedispatchRow>("poze-redoze", ["dtime_utc", ...SERIES].join(","), addDays(lastDay, 1 - LOOKBACK_DAYS), lastDay),
+    fetchRedispatch(addDays(lastDay, 1 - LOOKBACK_DAYS), lastDay),
     fetchReport<OutputRow>("his-wlk-cal", "dtime_utc,wi,pv", addDays(lastDay, 1 - WINDOW_DAYS), lastDay),
   ]);
   return buildPoland(redispatch, output, lastDay, now);

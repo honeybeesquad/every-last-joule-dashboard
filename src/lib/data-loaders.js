@@ -77,7 +77,7 @@ export const DATA_LOADERS = [
   { key: "germanyCurtailment",  file: FileAttachment("../data/germany-curtailment.json"),  label: "Germany curtailment" },
   { key: "germanyDistribution", file: FileAttachment("../data/germany-distribution.json"), label: "Germany distribution grids" },
   { key: "germanyNegativePrices", file: FileAttachment("../data/germany-negative-prices.json"), label: "Germany negative prices" },
-  { key: "spainEsios",          file: FileAttachment("../data/spain-esios.json"),          label: "Spain ESIOS" },
+  { key: "spainGridCuts",       file: FileAttachment("../data/spain-grid-cuts.json"),      label: "Spain grid cuts" },
   { key: "polandCurtailment",   file: FileAttachment("../data/poland-curtailment.json"),   label: "Poland curtailment" },
   { key: "aemo",                file: FileAttachment("../data/aemo.json"),                 label: "AEMO Australia" },
   { key: "aemoPerPlant",        file: FileAttachment("../data/aemo-per-plant.json"),       label: "AEMO Per-Plant" },

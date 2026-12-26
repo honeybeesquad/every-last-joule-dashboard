@@ -26,7 +26,7 @@ Loader pattern:
 
 The validation question — "is the dataset's monthly rollup close to the publisher's annual figure?" — reduces to "did we sum the publisher's own data correctly?" The Δ% in Figure 2 of the paper is bounded by aggregation/timezone arithmetic, not by methodology.
 
-Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
+Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-grid-cuts.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
 
 ### Path B — live renewable-generation shape × external calibration rate
 
@@ -50,7 +50,7 @@ Reference loaders:
 
 A reviewer's first instinct is "Path B is just a live-shape × number; how is that not modelled?" The answer turns on three tests.
 
-**Test 1 — the shape is real.** The hourly shape comes from a live, measured generation series, not from a typical-shape Gaussian or a calibrated wind-shape archetype. Curtailment in real grids is approximately proportional to renewable generation (more wind → more wind to curtail), so a generation-shape × constant is the correct first-order model. T3 modelled regions, by contrast, derive the shape from a typical-day archetype with no live element — that's the difference.
+**Test 1 — the shape is real.** The hourly shape comes from a live, measured generation series, not from a typical-shape Gaussian or a calibrated wind-shape archetype. More wind means more wind to curtail, so a generation shape × constant is the simplest model of the hours. It is not always a good one. Held against the hours that five operators counted in 2025, it has 5% of the energy at the wrong hour of the day for Great Britain's wind, 16% to 33% for solar, and 19% to 68% for wind in the four grids with a lot of solar power, where wind is lost when the sun fills the grid (`docs/research/2026-12-26-hours-of-the-loss.md`). So a Path-B row's volume can be trusted more than its hours. T3 modelled regions, by contrast, derive the shape from a typical-day archetype with no live element — that's the difference.
 
 **Test 2 — the rate has a TSO-published numerator.** If the rate is back-derived from a number the TSO itself signed (like the excess energy in NTCSA's yearly outlook), the rate is a TSO-provenance proxy. If the rate is back-derived from a third-party Ember/IRENA estimate, that's T2/T3 territory. If no document has the rate, it is T3.
 
