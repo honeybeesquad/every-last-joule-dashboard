@@ -147,7 +147,8 @@ describe("regions", () => {
     // The same day: the same for Spain (wind and solar) and Finland (wind). 670 + 3 = 673.
     // 2026-12-26: 14 countries and territories without a row (two for the Faroe Islands),
     // the wind of Cyprus, Cabo Verde and Ethiopia, and Kenya's solar. 673 + 19 = 692.
-    expect(REGIONS.length).toBe(692);
+    // 2026-12-27: the wind of six Chinese provinces. 692 + 6 = 698.
+    expect(REGIONS.length).toBe(698);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -434,7 +435,8 @@ describe("regions", () => {
     // 2026-12-26: Spain's islands leave, on the grid operator's monthly figures. 511 − 3 = 508.
     // 2026-12-26: Sweden's wind in four price areas goes to T2. 508 − 4 = 504.
     // The same day: 14 countries and territories without a row, and four fleets. 504 + 19 = 523.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(523);
+    // 2026-12-27: the wind of six Chinese provinces. 523 + 6 = 529.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(529);
   });
 
   it("has 19 anchored regions", () => {

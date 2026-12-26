@@ -5,6 +5,7 @@ describe("china-chongqing loader", () => {
   it("returns solar", async () => {
     const data = await buildChinaChongqingData();
     expect(data.solar.regionId).toBe("china-chongqing-solar");
+    expect(data.wind.regionId).toBe("china-chongqing-wind");
     expect(data.solar.confidenceTier).toBe("T3-modelled");
   });
 });

@@ -7,7 +7,7 @@ import type { RegionData } from "../lib/types.js";
 const REGION_ID = "china-guizhou";
 const SOURCE_URL = "https://ember-energy.org/";
 
-async function run({ probe = true } = {}): Promise<{ solar: RegionData }> {
+async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: RegionData }> {
   try {
     if (probe) {
       await fetchText(SOURCE_URL, { timeoutMs: 15000, retries: 1, headers: { "user-agent": "Mozilla/5.0" } });
@@ -15,8 +15,10 @@ async function run({ probe = true } = {}): Promise<{ solar: RegionData }> {
     }
     throw new Error("live probe skipped in tests");
   } catch (err) {
-    const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${(err as Error).message}; Guizhou mixed solar+hydro curtailment ~0.25 TWh/yr; NEA 2024 provincial RE monitoring bulletin.`;
+    const unanchored = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${(err as Error).message}`;
+    const note = `${unanchored}; Guizhou mixed solar+hydro curtailment ~0.25 TWh/yr; NEA 2024 provincial RE monitoring bulletin.`;
     return {
+      wind: buildChinaRegionFromAnchor("china-guizhou-wind", "wind", 5, 0.19, `${unanchored}; Guizhou wind curtailment ~0.19 TWh/yr in the year to September 2026.`),
       solar: buildChinaRegionFromAnchor("china-guizhou-solar", "solar", 5, 0.25 * 0.5, note + " — solar share (50%)"),
     };
   }
@@ -24,10 +26,10 @@ async function run({ probe = true } = {}): Promise<{ solar: RegionData }> {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<{ solar: RegionData }>(REGION_ID, () => run(), {
+  withFallback<{ wind: RegionData; solar: RegionData }>(REGION_ID, () => run(), {
     regionTier: "estimated" as const,
     tagLive: r => r,
-    tagCached: c => c as { solar: RegionData },
+    tagCached: c => c as { wind: RegionData; solar: RegionData },
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => { console.error("china-guizhou loader failed", err); process.exit(1); });

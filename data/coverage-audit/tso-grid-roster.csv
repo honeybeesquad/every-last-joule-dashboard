@@ -262,15 +262,21 @@ Zhejiang,CHN,mixed,not-collecting,statics,unpublished,china-zhejiang,Country/T3 
 Henan Solar,CHN,solar,not-collecting,statics,unpublished,china-henan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Henan Wind,CHN,wind,not-collecting,statics,unpublished,china-henan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Fujian,CHN,mixed,not-collecting,statics,unpublished,china-fujian,Country/T3 stub — Ember/IRENA is not TSO collection.
-Jiangxi,CHN,solar,not-collecting,statics,unpublished,china-jiangxi,Country/T3 stub — Ember/IRENA is not TSO collection.
-Beijing,CHN,solar,not-collecting,statics,unpublished,china-beijing,Country/T3 stub — Ember/IRENA is not TSO collection.
+Jiangxi Wind,CHN,wind,not-collecting,statics,unpublished,china-jiangxi-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Jiangxi Solar,CHN,solar,not-collecting,statics,unpublished,china-jiangxi,Country/T3 stub — Ember/IRENA is not TSO collection.
+Beijing Wind,CHN,wind,not-collecting,statics,unpublished,china-beijing-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Beijing Solar,CHN,solar,not-collecting,statics,unpublished,china-beijing,Country/T3 stub — Ember/IRENA is not TSO collection.
+Guizhou Wind,CHN,wind,not-collecting,statics,unpublished,china-guizhou-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Guizhou Solar,CHN,solar,not-collecting,statics,unpublished,china-guizhou-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Guizhou Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-guizhou-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
 Chongqing Hydro,CHN,hydro,not-collecting,chinaHydro,unpublished,china-chongqing-hydro,"Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river."
+Chongqing Wind,CHN,wind,not-collecting,statics,unpublished,china-chongqing-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Chongqing Solar,CHN,solar,not-collecting,statics,unpublished,china-chongqing-solar,Country/T3 stub — Ember/IRENA is not TSO collection.
 Tianjin,CHN,mixed,not-collecting,statics,unpublished,china-tianjin,Country/T3 stub — Ember/IRENA is not TSO collection.
-Hainan,CHN,solar,not-collecting,statics,unpublished,china-hainan,Country/T3 stub — Ember/IRENA is not TSO collection.
-Shanghai,CHN,solar,not-collecting,statics,unpublished,china-shanghai,Country/T3 stub — Ember/IRENA is not TSO collection.
+Hainan Wind,CHN,wind,not-collecting,statics,unpublished,china-hainan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Hainan Solar,CHN,solar,not-collecting,statics,unpublished,china-hainan,Country/T3 stub — Ember/IRENA is not TSO collection.
+Shanghai Wind,CHN,wind,not-collecting,statics,unpublished,china-shanghai-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
+Shanghai Solar,CHN,solar,not-collecting,statics,unpublished,china-shanghai,Country/T3 stub — Ember/IRENA is not TSO collection.
 Iceland,ISL,hydro,not-collecting,statics,unpublished,iceland,Country/T3 stub — Ember/IRENA is not TSO collection.
 Argentina,ARG,mixed,relay-tso,argentina,legacy-unspecified,argentina,"CAMMESA's output by 5 minutes, from a relay CSV: its feed answers only in Argentina. The loss is a yearly volume, typed in. CAMMESA has it by month in public files (cammesaweb.cammesa.com, Informe Mensual de Generación Renovable Variable)."
 Uruguay,URY,wind,live-tso,,legacy-unspecified,uruguay,Existing live waste or Path-B generation×rate.

@@ -1,4 +1,4 @@
-# Validation — Jiangxi (`china-jiangxi`)
+# Validation — Jiangxi Solar (`china-jiangxi`)
 
 Last updated: 2026-11-18 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 

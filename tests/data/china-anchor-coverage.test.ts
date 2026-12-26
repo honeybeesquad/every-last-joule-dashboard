@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { REGIONS } from "../../src/lib/regions.js";
 import type { RegionData } from "../../src/lib/types.js";
 import { REGION_ANCHOR_ALIAS } from "../../scripts/refresh-china.js";
 
@@ -46,6 +47,14 @@ describe("China anchor store coverage", () => {
 
   it("finds the 31 anchor-consuming loaders", () => {
     expect(consumers.length).toBe(31);
+  });
+
+  it("has a row on the site for the wind and the solar of every province in the store", () => {
+    // Until 2026-12-27 six provinces had a solar row only, though the store had the loss of their wind.
+    const own = new Set(REGIONS.map((r) => REGION_ANCHOR_ALIAS[r.id] ?? r.id));
+    const mixed = new Set(REGIONS.filter((r) => r.kind === "mixed").map((r) => r.id));
+    const without = store.map((a) => a.regionId).filter((id) => !own.has(id) && !mixed.has(id.replace(/-(wind|solar)$/, "")));
+    expect(without).toEqual([]);
   });
 
   it.each(consumers)("%s takes every wind/solar region from the committed store, not the fallback", async (file) => {
