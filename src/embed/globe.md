@@ -270,7 +270,7 @@ const regionData = {
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
   ...feeds.entsoe,
-  ...feeds.spainEsios,
+  ...feeds.spainGridCuts,
   ...feeds.polandCurtailment,
   ...feeds.gbWind,
   ...feeds.gbSolar,

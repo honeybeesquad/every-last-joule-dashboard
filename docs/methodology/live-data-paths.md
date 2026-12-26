@@ -26,7 +26,7 @@ Loader pattern:
 
 The validation question — "is the dataset's monthly rollup close to the publisher's annual figure?" — reduces to "did we sum the publisher's own data correctly?" The Δ% in Figure 2 of the paper is bounded by aggregation/timezone arithmetic, not by methodology.
 
-Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-esios.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
+Reference loaders: `src/data/germany-curtailment.json.ts` (netztransparenz measured volumes, divided between wind and solar by SMARD's output), `src/data/gb-wind.json.ts` (NESO accepted bids), `src/data/spain-grid-cuts.json.ts` (REE redispatch files), `src/data/poland-curtailment.json.ts` (PSE redispatch report), `src/data/ireland.json.ts` (EirGrid/SONI DD-HH workbook).
 
 ### Path B — live renewable-generation shape × external calibration rate
 

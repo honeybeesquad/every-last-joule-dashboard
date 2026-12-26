@@ -1016,23 +1016,22 @@ someone else before they were wired in.
 | Step | Half hour, wind farm | Quarter hour, technology | Quarter hour, wind and solar |
 | Delay | A few hours | 4 to 5 days | 1 day |
 | Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
-| Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
-| 2025, wind | 10,226 GWh | 6,922 GWh (1,166 grid, 5,757 balance) | 395 GWh |
-| 2025, solar | not published | 7,703 GWh (3,487 grid, 4,216 balance) | 982 GWh |
-| 2026 so far, wind | 12,552 GWh, to 24 December | 11,306 GWh, to 20 December | 547 GWh, to 23 December |
-| 2026 so far, solar | not published | 11,505 GWh, to 20 December | 1,264 GWh, to 23 December |
-| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.44, or 12.52 with the cuts to panels after dark, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+| Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `UPLPVP*` (sheet 03) and `UPLTROR` (sheet 08) are cuts for the grid. Codes `ECO*` are power that plants gave back for balance: not lost, and not counted. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
+| 2025, wind | 10,226 GWh | 1,171 GWh | 395 GWh |
+| 2025, solar | not published | 3,500 GWh | 982 GWh |
+| 2026 so far, wind | 12,552 GWh, to 24 December | 1,439 GWh, to 20 December | 547 GWh, to 23 December |
+| 2026 so far, solar | not published | 6,722 GWh, to 20 December | 1,264 GWh, to 23 December |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | REE's own, for all renewables, in [APPA's yearly report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf) (pp. 25 and 27): 3,518 GWh after the day-ahead market and 1,375 in real time; these files give 3,434 and 1,237 for wind and solar | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
 local networks. Spain: offers that found no buyer in the day-ahead
 market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
-Finland, Switzerland and Hungary" below), the islands, and 2 May and 5 August 2025, which REE filed as workbooks without the zip. Poland: cuts ordered by the
+Finland, Switzerland and Hungary" below) and the islands. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
 
-**Corrected on 2026-12-25.** This page set Spain's files, with hydro 18.6 TWh, against APPA's 19.69 TWh for 2025, as if both were cuts by the
-operator. APPA's figure is 12.50 TWh of those and 7.19 without a buyer, for wind and solar panels. The near match was a coincidence.
-The rows were right.
+**Corrected on 2026-12-26.** Until then Spain's rows also had what plants gave back for balance, and this page checked them against APPA's
+12.50 TWh for 2025. APPA adds up the same files, so that match only showed that they were read correctly. It did not show that the power was lost.
 
 **Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
 Each loader takes the feed for stopped once a spell is longer than its limit. In Great Britain the longest since
@@ -1054,22 +1053,46 @@ to 23 December 2026, the limits raise no false alarm.
 [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)
 that about a third of the wind farms it checked had overstated that output by at least 10%.
 
-**Why Spain counts cuts for balance.** REE turns some plants up to hold voltage and wind and solar down by as much
-to make room. Plants offer a price for this, so REE's own yearly figure leaves it out. The energy is lost all the
-same: in every month of 2026 the final programme for wind, and for solar, ended below the level that these cuts
-had left it at, so none of it was sold later in the day.
+**What Spain's plants give back for balance is not counted** (since 2026-12-26). REE turns some plants up to hold
+voltage, and then others have to give back as much: 10.1 TWh of wind and solar in 2025 (codes `ECO*`). The rows had it
+as lost, because little of it was sold again later in the day. That does not show that it was ever there, and three
+things say that most of it was not:
+
+- **REE does not call it lost.** Its monthly report on renewable output that could not be integrated has only the cuts
+  for the grid, and these files give the same volumes. In GWh:
+
+| | June 2025 | August 2025 | December 2025 | January 2026 | June 2026 | November 2026 |
+|---|---|---|---|---|---|---|
+| REE's report, all renewables | [192.6](https://api.esios.ree.es/documents/3552/download?locale=es) | [693.3](https://api.esios.ree.es/documents/3584/download?locale=es) | [51.2](https://api.esios.ree.es/documents/3752/download?locale=es) | [128.3](https://api.esios.ree.es/documents/3848/download?locale=es) | [1,111.6](https://api.esios.ree.es/documents/4245/download?locale=es) | [218.6](https://api.esios.ree.es/documents/3386/download?locale=es) |
+| Codes `UPLPVP*`, wind and solar | 187.0 | 697.1 | 51.0 | 126.2 | 1,132.9 | 221.6 |
+
+  For the whole of 2025 REE says that [96.6%](https://www.ree.es/sites/default/files/2026-07/2307_NP_RRTT_2026.pdf) of the renewable output scheduled in the markets was integrated. The cuts
+  for the grid, day-ahead and in real time, are 3.4% of the 136.8 TWh of wind, solar, hybrids and other renewables that
+  were sold day ahead (sheet 14). With what was given back for balance it would be 10.8%.
+- **Plants pay to give it back.** REE takes their offers from the highest price down
+  ([operating procedure 3.2](https://ree.es/sites/default/files/2025-04/PO_3_2_BOE-A-2025-5342.pdf), 6.2.2). In 2025 wind farms paid 58 EUR/MWh on average and solar panels 37 (sheet 09). In
+  the hours with a day-ahead price over 5 EUR/MWh, wind farms had sold at 73 and gave back at 67. A farm that has the wind
+  loses money by that. One that has sold more than it will make saves some.
+- **Some of it cannot have been there.** Panels sold 79 GWh for hours after dark in 2025 and gave it back this way.
+
+**What goes with it.** 1.9 of the 10.1 TWh was given back at a mean price of zero or below, so there the plants were paid
+to stop. Part of that was a real loss, and it is missing here now. Part was not: in the hours of 2025 with such a price, wind farms gave
+back 777 GWh and sold 364 GWh more in the intraday market that followed. For solar panels it was 885 and 73.
+
+**Others count all of it.** AEE has [9.2 TWh](https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415) of lost wind for 2025, and APPA [12.50 TWh](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf) of wind and solar panels that the
+operator turned down (chart 8.3).
 
 **Spain's solar panels after dark are left out** (since 2026-12-25). Panels sell some output for hours when the sun
-is down, and REE cuts most of it for balance: 81 GWh in 2025, which left 19 in the final programme, and 59 GWh in
-2026 to 20 December. They could not have made that energy, so nothing was lost. The loader counts panels as zero, in
-the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
+is down, and give most of it back for balance: 79 GWh in 2025, which left 19 in the final programme, and 54 GWh in
+2026 to 20 December. They could not have made that energy. The loader counts panels as zero, in the cuts for the grid
+and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
 thermal plants and solar plants with a battery do run after dark, and stay in.
 
 **Spain's hybrids are filed by name** (since 2026-12-25). `Híbrida renovable-almacenamiento` is solar with a
 battery: 160 to 190 MW by day in the 30 days to 20 December 2026, 230 in the hour after sunset and 20 at night. It
 counts as solar. `Híbrida renovable` has 160 to 190 MW at night and 270 at noon. It counts as wind. By least squares
 on the output of the wind and the solar fleet in 2026, 70% of it is wind. The first kind made 0.74 TWh in 2026 to 20
-December and the second 1.52; the cuts were 107 and 194 GWh. Until then both were solar whenever any solar was
+December and the second 1.52; the cuts for the grid were 91 and 71 GWh. Until then both were solar whenever any solar was
 running, and wind otherwise.
 
 **Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
@@ -1251,9 +1274,11 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 **Spain.**
 
 - **Not counted twice.** APPA's study, made by Deloitte, has 19.69 TWh of lost renewable output in 2025: 11.41 TWh of technical
-  cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files, which `spain-wind` and `spain-solar`
-  use, have 12.52 TWh for wind, solar panels and hybrids. That is the first two parts together (12.50), so the third is
-  not in those rows.
+  cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files have 12.61 TWh for wind, solar
+  panels and hybrids, for the grid and for balance. That is the first two parts together (12.50), so the third is not in them.
+  `spain-wind` and `spain-solar` have the part for the grid.
+- **A little may be sold later.** In the 780 hours of 2025 with a price of zero or below, the intraday market added 305 GWh to the programme
+  of wind and 89 GWh to that of solar panels.
 - **The split between wind and solar is uncertain.** AEE, the wind association, and APPA give 32% wind. A
   [count of the offers in the auction](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) has nearly 9 TWh
   for January to November 2025, 42% of it solar.
