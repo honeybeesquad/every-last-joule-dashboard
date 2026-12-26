@@ -313,28 +313,30 @@ export async function mountGlobe(canvas, initial) {
   const pillarBirthTimes = new Map(); // repId → DOMHighResTimeStamp
 
   /**
-   * What G1 draws for a pillar unit at an hour: waste bars, a dot without a
-   * pillar, or nothing. renderG1() and hitTestRegion() share it, so a hover or a
-   * click finds only pillars that are drawn. The ring is sized by the output. One
-   * without a pillar means that the grid has no waste figure, so a grid that
-   * wastes nothing at this hour has only its dot.
+   * What G1 draws for a pillar unit at an hour: waste bars, or a dot without a
+   * pillar. renderG1() and hitTestRegion() share it, so a hover or a click finds
+   * what is drawn. The ring is sized by the output. One without a pillar means
+   * that the grid has no waste figure, so a grid that wastes nothing at this
+   * hour, or too little for a bar, has only its dot. The paper figure leaves
+   * such a grid out when it has no output either.
    */
   function g1UnitAmounts(group, hour) {
-    const gwByRegion = group.map((r) => {
+    const waste = group.map((r) => {
       const data = state.regionData[r.id];
-      return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
+      const share = {};
+      for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
+      return { gw: data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0, share };
     });
-    const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
-    const genByRegion = group.map((r) => {
+    const bars = barsForUnit(waste);
+    const totalWasteGW = waste.reduce((s, { gw }) => s + gw, 0);
+    const totalGenGW = group.reduce((s, r) => {
       const data = state.regionData[r.id];
-      return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
-    });
-    const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
+      return data ? s + Math.max(0, generationGWAtHour(data, hour)) : s;
+    }, 0);
     const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
-    const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
-    const showGen = unpublished || totalGenGW > 0.01;
-    const showRing = unpublished || (showWaste && totalGenGW > 0.01);
-    return { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen, showRing };
+    const showDot = unpublished || totalGenGW > 0.01 || (C2 && group.some((r) => state.regionData[r.id]));
+    const showRing = unpublished || (bars.length > 0 && totalGenGW > 0.01);
+    return { bars, totalWasteGW, totalGenGW, unpublished, showDot, showRing };
   }
 
   /**
@@ -367,9 +369,9 @@ export async function mountGlobe(canvas, initial) {
       if (!point) continue;
       const away = Math.hypot(point[0] + unit.offsetPx - px, point[1] - py);
       if (away >= Math.max(...REACH_PX)) continue;
-      const { showWaste, showGen, totalGenGW } = g1UnitAmounts(unit.regions, hour);
-      if (!showWaste && !showGen) continue;
-      near.push({ unit, px: away, hasFigure: showWaste || totalGenGW > 0.01 });
+      const { bars, showDot, totalGenGW } = g1UnitAmounts(unit.regions, hour);
+      if (bars.length === 0 && !showDot) continue;
+      near.push({ unit, px: away, hasFigure: bars.length > 0 || totalGenGW > 0.01 });
     }
     const bestUnit = pickUnit(near);
     // Return single region for units of one; region array for stacked pillars.
@@ -1095,9 +1097,8 @@ export async function mountGlobe(canvas, initial) {
     for (const unit of pillarUnits) {
       const group = unit.regions;
       const rep = group[0];
-      const { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen, showRing } =
-        g1UnitAmounts(group, hour);
-      if (!showWaste && !showGen) continue;
+      const { bars, totalWasteGW, totalGenGW, unpublished, showDot, showRing } = g1UnitAmounts(group, hour);
+      if (bars.length === 0 && !showDot) continue;
 
       const dist = d3.geoDistance([rep.lon, rep.lat], center);
       if (dist > Math.PI / 2) continue;
@@ -1145,13 +1146,7 @@ export async function mountGlobe(canvas, initial) {
       if (len > 0.1) { dx /= len; dy /= len; } else { dx = 0; dy = -1; }
       const px = -dy, py = dx;
 
-      if (showWaste) {
-        const bars = barsForUnit(group.map((r, i) => {
-          const data = state.regionData[r.id];
-          const share = {};
-          for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
-          return { gw: gwByRegion[i], share };
-        }));
+      if (bars.length > 0) {
         const widths = bars.map((b) => Math.min(3.2, 1.2 + 0.75 * Math.sqrt(b.gw)) * Math.sqrt(k));
         const gap = Math.max(...widths, 1) * 2.1 + 1;
         bars.forEach((bar, bi) => {
@@ -1212,7 +1207,7 @@ export async function mountGlobe(canvas, initial) {
         });
         ctx.lineCap = "butt";
       } else {
-        // No waste figure, or no waste at this hour: base dot only.
+        // No waste figure, or too little waste at this hour for a bar: base dot only.
         ctx.globalAlpha = repAlpha * limbAlpha;
         drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
       }

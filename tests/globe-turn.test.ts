@@ -8,8 +8,9 @@ import { mountGlobe } from "../src/globe.js";
 // brought them back, and made the globe see-through, which Simon found
 // confusing (2026-12-24).
 
-/** The start and end of every line in the current picture. */
+/** The start and end of every line in the current picture, and the centre and radius of every circle. */
 let lines: Array<[number, number]> = [];
+let circles: Array<[number, number, number]> = [];
 let frame: ((now: number) => void) | null = null;
 let now = 1000;
 
@@ -19,8 +20,9 @@ function context() {
   return new Proxy(store, {
     get(target, name) {
       if (name in target) return target[name];
-      if (name === "clearRect") return () => { lines = []; };
+      if (name === "clearRect") return () => { lines = []; circles = []; };
       if (name === "lineTo") return (x: number, y: number) => { lines.push([x, y]); };
+      if (name === "arc") return (x: number, y: number, r: number) => { circles.push([x, y, r]); };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
       if (String(name).startsWith("create")) return () => gradient;
       return () => {};
@@ -42,6 +44,7 @@ beforeEach(() => {
 });
 afterEach(() => { document.body.innerHTML = ""; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+const hourly = (gw: number) => new Array<number>(24).fill(gw);
 // At 00:00 UTC the globe opens on longitude -140, so 40 is the far side.
 const region = (id: string, lon: number) => ({ id, name: id, country: "TST", lat: 0, lon, tier: "live", kind: "wind", source: "", sourceUrl: "" });
 const data = (id: string) => ({
@@ -124,9 +127,41 @@ describe("the home page's globe", () => {
     globe.destroy();
   });
 
-  it("opens a pillar's card, not that of an empty marker beside its foot", async () => {
+  it.each([
+    ["loses too little for a pillar", "wind", { profile: hourly(0.008) }],
+    ["loses too little of each fuel for a bar", "mixed",
+      { profile: hourly(0.016), fuelShare: { solar: 0.5, wind: 0.5, hydro: 0 }, generationProfile: hourly(0.5) }],
+    ["loses nothing at this hour", "wind", { profile: [...hourly(0).slice(12), ...hourly(1).slice(12)] }],
+    ["has a count of zero", "wind", { profile: hourly(0), totalTWh: 0, wasteStatus: "measured-zero" }],
+  ])("keeps the dot of a region that %s, and opens its card", async (_case, kind, own) => {
     const onRegionClick = vi.fn();
-    const empty = { ...data("m"), profile: new Array(24).fill(0), totalTWh: 0, peakGW: 0, wasteStatus: "unpublished" };
+    const { globe, canvas } = await mounted(-140, {
+      onRegionClick, regions: [{ ...region("r", -140), kind }], regionData: { r: { ...data("r"), ...own } },
+    });
+    still(globe);
+    // A dot, without the ring of a grid that has no waste figure.
+    const radii = circles.filter(([x, y]) => Math.hypot(x - 200, y - 247) < 1).map(([, , r]) => r);
+    expect(radii.length).toBeGreaterThan(0);
+    expect(Math.max(...radii)).toBeLessThan(4);
+    pointer(canvas, "pointerdown", 200, 247);
+    pointer(canvas, "pointerup", 200, 247);
+    expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+    globe.destroy();
+  });
+
+  it("leaves a region without a pillar or an output out of the paper's figure", async () => {
+    const { globe } = await mounted(-140, { look: undefined, regionData: { r: { ...data("r"), profile: hourly(0.008) } } });
+    still(globe);
+    expect(circles.filter(([, , r]) => r < 4)).toEqual([]);
+    globe.destroy();
+  });
+
+  it.each([
+    ["an empty marker", "unpublished"],
+    ["a region that loses nothing", "measured-zero"],
+  ])("opens a pillar's card, not that of %s beside its foot", async (_case, wasteStatus) => {
+    const onRegionClick = vi.fn();
+    const empty = { ...data("m"), profile: hourly(0), totalTWh: 0, peakGW: 0, wasteStatus };
     const { globe, canvas } = await mounted(-140, {
       onRegionClick, regions: [region("r", -140), { ...region("m", -140), lat: -0.5 }], regionData: { r: data("r"), m: empty },
     });

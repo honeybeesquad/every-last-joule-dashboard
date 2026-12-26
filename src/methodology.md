@@ -92,6 +92,8 @@ Hashrate sources disagree by low-single-digit percent. The 24-hour average is us
 
 **Last 24h** — the latest complete UTC day where the feed supports it. T3 regions, and some sparse T1 zones, keep the 30-day profile so the globe stays complete.
 
+**On the globe**, every region has a dot, and a pillar for each fuel of which it loses more than 10 MW at the hour shown. A wide ring is sized by the output. It stands around a pillar, or around the dot of a region without a loss figure, where it is small and dashed if the output is not known either. The dot shows the quality of the loss: solid if it is measured, with a thin ring if it is anchored, open if it is estimated or unknown. A dashed orange ring close to the dot means that the feed is stale.
+
 ## 5. Known limitations
 
 1. **Self-curtailment is mostly invisible.** Owners who throttle at low prices without an operator instruction appear only for nine European countries (France, Germany, Spain, Sweden, the Netherlands, Belgium, Finland, Switzerland and Hungary), as estimates from published volumes. Elsewhere they are missing, so true curtailment is higher than the sum here.
