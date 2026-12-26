@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 707,
+  "totalValidationDocs": 713,
   "docsCitingBadConversionCheck": 76,
-  "docsNotCiting": 631,
-  "pctCited": 10.75,
+  "docsNotCiting": 637,
+  "pctCited": 10.66,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -741,6 +741,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-beijing-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-beijing.md",
       "cited": false,
       "matchedPatterns": []
@@ -752,6 +757,11 @@
     },
     {
       "file": "china-chongqing-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-chongqing-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -782,6 +792,16 @@
     },
     {
       "file": "china-guizhou-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-guizhou-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-hainan-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -876,6 +896,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-jiangxi-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-jiangxi.md",
       "cited": false,
       "matchedPatterns": []
@@ -932,6 +957,11 @@
     },
     {
       "file": "china-shandong-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-shanghai-wind.md",
       "cited": false,
       "matchedPatterns": []
     },

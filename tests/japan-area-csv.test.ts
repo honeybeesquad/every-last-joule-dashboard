@@ -145,7 +145,7 @@ describe("fetchAreaWindow", () => {
 
   it("reads the current month and the one before", async () => {
     const { asked, fetchMonth } = area(["202611", "202612"], "2026-12-20T15:00:00Z");
-    const w = await fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), fetchMonth);
+    const w = await fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), undefined, fetchMonth);
     expect(asked).toEqual(["202612", "202611"]);
     expect(w).toHaveLength(30 * 48);
     expect(w.at(-1)!.utcTimestamp).toBe("2026-12-20T14:30:00.000Z");
@@ -153,24 +153,33 @@ describe("fetchAreaWindow", () => {
 
   it("reads one file when it holds the whole window", async () => {
     const { asked, fetchMonth } = area(["202612"], "2026-12-31T14:30:00Z");
-    expect(await fetchAreaWindow(CFG, new Date("2026-12-31T14:40:00Z"), fetchMonth)).toHaveLength(30 * 48);
+    expect(await fetchAreaWindow(CFG, new Date("2026-12-31T14:40:00Z"), undefined, fetchMonth)).toHaveLength(30 * 48);
     expect(asked).toEqual(["202612"]);
   });
 
   it("does without the file of a new month, and goes one month further back", async () => {
     // Hokkaido has no file for a month until its first weekly update.
     const { asked, fetchMonth } = area(["202609", "202610"], "2026-10-25T15:00:00Z");
-    const w = await fetchAreaWindow(CFG, new Date("2026-11-01T06:00:00Z"), fetchMonth);
+    const lastGood = "2026-10-25T14:30:00.000Z";
+    const w = await fetchAreaWindow(CFG, new Date("2026-11-01T06:00:00Z"), lastGood, fetchMonth);
     expect(asked).toEqual(["202611", "202610", "202609"]);
     expect(w).toHaveLength(30 * 48);
-    expect(w.at(-1)!.utcTimestamp).toBe("2026-10-25T14:30:00.000Z");
+    expect(w.at(-1)!.utcTimestamp).toBe(lastGood);
+  });
+
+  it("does not go back to the month before when the last-good copy has half hours of this month", async () => {
+    const { fetchMonth } = area(["202611", "202610"], "2026-12-20T15:00:00Z");
+    const window = (lastGood: string) => fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), lastGood, fetchMonth);
+    await expect(window("2026-12-20T14:30:00.000Z")).rejects.toThrow(/HTTP 404 .*202612/);
+    await expect(window("2026-11-30T15:00:00.000Z")).rejects.toThrow(/HTTP 404 .*202612/); // midnight in Japan
+    await expect(window("2026-11-30T14:30:00.000Z")).resolves.toHaveLength(30 * 48);
   });
 
   it("throws when a file that the window needs is missing, or when a fetch fails", async () => {
     const { fetchMonth } = area(["202612"], "2026-12-20T15:00:00Z");
     const now = new Date("2026-12-26T13:00:00Z");
-    await expect(fetchAreaWindow(CFG, now, fetchMonth)).rejects.toThrow(/HTTP 404 .*202611/);
-    await expect(fetchAreaWindow(CFG, now, async () => { throw new Error("timeout after 30000ms"); })).rejects.toThrow(/timeout/);
+    await expect(fetchAreaWindow(CFG, now, undefined, fetchMonth)).rejects.toThrow(/HTTP 404 .*202611/);
+    await expect(fetchAreaWindow(CFG, now, undefined, async () => { throw new Error("timeout after 30000ms"); })).rejects.toThrow(/timeout/);
   });
 });
 

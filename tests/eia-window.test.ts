@@ -11,8 +11,11 @@ import type { RegionData } from "../src/lib/types.js";
 
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-26T09:30:00Z");
-/** What the EIA sends of a fuel: MWh in each hour, up to the newest one, usually about 30 hours before NOW. */
-let feeds: Record<string, { mwh: number; newest: string; zerosFrom?: string; down?: boolean }>;
+/**
+ * What the EIA sends of a fuel: MWh in each hour, up to the newest one, usually
+ * about 30 hours before NOW. From `zeros[0]` up to `zeros[1]` it sends zeros.
+ */
+let feeds: Record<string, { mwh: number; newest: string; down?: boolean; zeros?: [string, string] }>;
 const config: EiaIsoConfig = { regionId: "test", respondent: "TEST", displayName: "Test", windRate: 0.05, solarRate: 0.02 };
 const hoursOf = (stamp: string) => Date.parse(`${stamp}:00:00Z`);
 
@@ -26,17 +29,15 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string) => {
     const params = new URL(url).searchParams;
     const fueltype = params.get("facets[fueltype][]")!;
-    const { mwh, newest, zerosFrom = "2099-01-01T00", down } = feeds[fueltype];
+    const { mwh, newest, down, zeros = ["2026-01-01T00", "2026-01-01T00"] } = feeds[fueltype];
     if (down) return new Response("", { status: 500 });
     const start = hoursOf(params.get("start")!);
     const end = Math.min(hoursOf(params.get("end")!), hoursOf(newest));
-    const data = Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => new Date(start + i * HOUR).toISOString().slice(0, 13))
-      .map((period) => ({
-        period,
-        respondent: params.get("facets[respondent][]"),
-        fueltype,
-        value: String(period < zerosFrom ? mwh : 0),
-      }));
+    const data = Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => {
+      const period = new Date(start + i * HOUR).toISOString().slice(0, 13);
+      const value = String(period >= zeros[0] && period < zeros[1] ? 0 : mwh);
+      return { period, respondent: params.get("facets[respondent][]"), fueltype, value };
+    });
     return Response.json({ response: { total: data.length, data } });
   });
 });
@@ -77,19 +78,30 @@ describe("the 30 days of a row from the EIA", () => {
   });
 });
 
-describe("zeros at the end of a large fleet's hours", () => {
-  it("are a gap when they last for a day, so the 30 days end before them", async () => {
-    feeds.SUN.zerosFrom = "2026-12-23T04";
+describe("days that the EIA fills with zeros", () => {
+  // An hour is stamped with its end, so 24 December runs from "2026-12-24T01" to "2026-12-25T00".
+  const newest = "2026-12-25T03";
+
+  it("end the window of a large fleet, which stays 30 days long", async () => {
+    feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-23T01", "2026-12-26T00"] };
     const { solar } = await buildEiaIsoRegionPerFuel(config).run();
-    expect(solar.lastUpdated).toBe("2026-12-23T02:00:00.000Z");
+    expect(solar.lastUpdated).toBe("2026-12-22T23:00:00.000Z");
     expect(GWh(solar.generationTotalTWh)).toBeCloseTo(360, 6);
+    expect(hoursAddUp(solar)).toBeCloseTo(GWh(solar.totalTWh), 6);
   });
 
-  it("are a night when they are fewer", async () => {
-    feeds.SUN.zerosFrom = "2026-12-24T12";
+  it("are missing from the window, and not a day without output", async () => {
+    feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     const { solar } = await buildEiaIsoRegionPerFuel(config).run();
     expect(solar.lastUpdated).toBe("2026-12-25T02:00:00.000Z");
-    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(352, 6);
+    expect(solar.generationProfile).toEqual(Array(24).fill(0.5));
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(28 * 24 * 0.5, 6);
+  });
+
+  it("count as they are for a small fleet, which can have such a day", async () => {
+    feeds.SUN = { mwh: 5, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
+    const { solar } = await buildEiaIsoRegionPerFuel({ ...config, wasteMode: "unpublished" }).run();
+    expect(solar.generationProfile![12]).toBeCloseTo((0.005 * 28) / 30, 9);
   });
 });
 
@@ -98,7 +110,8 @@ describe("a fuel that the EIA does not send", () => {
     ["no hour from the last four days", { mwh: 500, newest: "2026-12-12T03" }],
     ["no answer", { mwh: 500, newest: "2026-12-25T03", down: true }],
     ["only zeros", { mwh: 0, newest: "2026-12-25T03" }],
-    ["zeros for five days", { mwh: 500, newest: "2026-12-25T03", zerosFrom: "2026-12-20T04" }],
+    ["zeros for five days now", { mwh: 500, newest: "2026-12-25T03", zeros: ["2026-12-20T07", "2026-12-26T00"] as [string, string] }],
+    ["four days of zeros in the last 30", { mwh: 500, newest: "2026-12-25T03", zeros: ["2026-12-10T01", "2026-12-14T01"] as [string, string] }],
   ])("keeps its last good figures, and the other fuel stays fresh: %s", async (_case, solar) => {
     feeds.SUN = solar;
     const texas = await runErcot();
@@ -122,7 +135,7 @@ describe("a fuel that the EIA does not send", () => {
     feeds.WND.newest = "2026-12-12T03";
     feeds.SUN.newest = "2026-12-12T03";
     await expect(fetchEiaOutput("TEST")).resolves.toEqual({ wind: [], solar: [] });
-    await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("returned no wind or solar rows");
+    await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("gave no current wind or solar output");
     feeds.SUN.down = true;
     await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("HTTP 500");
   });

@@ -22,7 +22,7 @@ const config: EiaIsoConfig = {
   solarRate: 0.05,
 };
 
-/** The User-Agent of each request to the EIA, which answers with the rows of the last 24 hours. */
+/** The User-Agent of each request to the EIA, which answers with the rows of the last 30 days. */
 let names: (string | null)[];
 
 beforeEach(() => {
@@ -34,13 +34,13 @@ beforeEach(() => {
     if (new URL(url).hostname !== "api.eia.gov") return new Response("", { status: 404 });
     names.push(new Headers(init.headers).get("user-agent"));
     const fueltype = new URL(url).searchParams.get("facets[fueltype][]");
-    const data = Array.from({ length: 24 }, (_, h) => ({
-      period: new Date(Date.now() - (23 - h) * 3_600_000).toISOString().slice(0, 13),
+    const data = Array.from({ length: 720 }, (_, h) => ({
+      period: new Date(Date.now() - (719 - h) * 3_600_000).toISOString().slice(0, 13),
       respondent: "TEST",
       fueltype,
       value: "100",
     }));
-    return Response.json({ response: { total: 24, data } });
+    return Response.json({ response: { total: 720, data } });
   });
 });
 afterEach(() => {

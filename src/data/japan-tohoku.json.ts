@@ -62,6 +62,8 @@ export function isDnsFailure(err: unknown): boolean {
   return false;
 }
 
+const HALF_HOURS_A_DAY = 48;
+
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** One day's file, after up to `retries` more attempts. A file that is not there is not asked for again. */
@@ -87,36 +89,43 @@ async function fetchTohokuDay(
 }
 
 /**
- * The half hours of the window: today's file and those of the 30 days before,
- * and for the days without one their month's file. A day that neither has is
- * left out, and `windowedPoints` throws when too many are.
+ * The half hours of the window: today's file and those of the 30 days before.
+ * For a past day without a file, or with one that is not complete, their
+ * month's file is asked too. A half hour that neither has is left out, and
+ * `windowedPoints` throws when too many are.
  */
 export async function fetchTohokuWindow(
   now: Date,
   fetchDay: (yyyymmdd: string) => Promise<AreaParsed> = fetchTohokuDay,
   fetchMonth: (yyyymm: string) => Promise<AreaParsed> = (yyyymm) => fetchAreaMonth(CONFIG, yyyymm),
 ): Promise<AreaPoint[]> {
-  const points: AreaPoint[] = [];
-  const missing = new Set<string>();
+  const points = new Map<string, AreaPoint>();
+  const incomplete = new Set<string>();
   for (let daysAgo = 0; daysAgo <= 30; daysAgo++) {
     const day = jstDay(now.getTime() - daysAgo * 86_400_000);
     try {
-      points.push(...(await fetchDay(day)).points);
+      const inDay = (await fetchDay(day)).points;
+      for (const p of inDay) points.set(p.utcTimestamp, p);
+      if (daysAgo > 0 && inDay.length < HALF_HOURS_A_DAY) {
+        console.warn(`tohoku: the file for ${day} has ${inDay.length} of ${HALF_HOURS_A_DAY} half hours`);
+        incomplete.add(day);
+      }
     } catch (err) {
       if (isDnsFailure(err)) throw new Error(`Tohoku Electric host does not resolve (${(err as Error).message})`);
       console.warn(`tohoku: no file for ${day}: ${(err as Error).message}`);
-      missing.add(day);
+      incomplete.add(day);
     }
   }
-  for (const month of new Set([...missing].map((day) => day.slice(0, 6)))) {
+  for (const month of new Set([...incomplete].map((day) => day.slice(0, 6)))) {
     try {
-      const inMonth = (await fetchMonth(month)).points;
-      points.push(...inMonth.filter((p) => missing.has(jstDay(Date.parse(p.utcTimestamp)))));
+      for (const p of (await fetchMonth(month)).points) {
+        if (incomplete.has(jstDay(Date.parse(p.utcTimestamp)))) points.set(p.utcTimestamp, p);
+      }
     } catch (err) {
       console.warn(`tohoku: no file for ${month}: ${(err as Error).message}`);
     }
   }
-  return windowedPoints(points, now, CONFIG.regionId);
+  return windowedPoints([...points.values()], now, CONFIG.regionId);
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {

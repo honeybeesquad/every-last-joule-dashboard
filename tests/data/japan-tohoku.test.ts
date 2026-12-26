@@ -60,6 +60,28 @@ describe("fetchTohokuWindow", () => {
     expect(w.at(-1)!.utcTimestamp).toBe("2026-12-26T12:30:00.000Z");
   });
 
+  it.each([
+    ["is empty", 0],
+    ["stops at noon", 24],
+  ])("asks the month's file too when the file of a past day %s", async (_case, halfHoursThere) => {
+    const daily = daysFrom("20261101");
+    const short = async (day: string) => (day === "20261203" ? parsed((await daily(day)).points.slice(0, halfHoursThere)) : daily(day));
+    const december = async () => parsed(all.filter((p) => jstDay(Date.parse(p.utcTimestamp)).startsWith("202612")));
+    const w = await fetchTohokuWindow(NOW, short, december);
+    expect(w).toHaveLength(30 * 48);
+    expect(new Set(w.map((p) => p.utcTimestamp)).size).toBe(30 * 48);
+
+    // Without that file the day keeps the half hours it has.
+    const noMonth = async (month: string) => { throw notFound(month); };
+    expect(await fetchTohokuWindow(NOW, short, noMonth)).toHaveLength(29 * 48 + halfHoursThere);
+  });
+
+  it("does not ask the month's file for the half hours of today that are still to come", async () => {
+    const asked: string[] = [];
+    await fetchTohokuWindow(NOW, daysFrom("20261101"), async (month) => { asked.push(month); return parsed([]); });
+    expect(asked).toEqual([]);
+  });
+
   it("does without a day or two, but not without five", async () => {
     const noMonth = async (month: string) => { throw notFound(month); };
     await expect(fetchTohokuWindow(NOW, daysFrom("20261128"), noMonth)).resolves.not.toHaveLength(30 * 48);

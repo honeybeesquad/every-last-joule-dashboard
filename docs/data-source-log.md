@@ -200,8 +200,10 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
 - Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
-- When the EIA gives no answer for one of the two fuels, only zeros, or no hour from the last four days, that fuel keeps its last good figures,
-  marked as old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
+  old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- A day of 24 zeros is a day without data, because a fleet of this size never stands still for one. With fewer than 660 of the 720 hours left, the
+  fuel keeps its last good figures too. The small grids of `src/data/eia-vre-bas.json.ts` can have a day without output, so their zeros count.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**
@@ -314,8 +316,8 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
 - Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
 - Window: the 30 days up to the EIA's newest hour, as for Texas above. WND and SUN are fetched in parallel.
-- A fuel that the EIA does not send keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros (New York's in May 2026)
-  got a made-up series instead: the wind's hours times a ratio.
+- A fuel that the EIA does not send, or sends as zeros, keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros
+  (New York's for about 24 days in May 2026) got a made-up series instead: the wind's hours times a ratio.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 

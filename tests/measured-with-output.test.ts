@@ -45,6 +45,7 @@ describe("measuredWithOutput", () => {
   it.each([
     ["the EIA is two days behind", days(28, 12_000)],
     ["two days in the middle are zeros", [...days(10, 12_000), ...days(2, 0), ...days(18, 12_000)]],
+    ["its last day and the unfinished one after it are zeros", [...days(28, 12_000), ...days(1, 0), ...Array(6).fill(0)]],
   ])("brings the output to 30 days, as the loss is, when %s", async (_, mw) => {
     const { wind } = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, wind: hourly(mw) }));
     expect(wind.generationTotalTWh).toBeCloseTo(8.64, 9);
