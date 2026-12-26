@@ -75,8 +75,8 @@ describe("the 30 days of a row from the EIA", () => {
 
   it("hold for Texas and for the output beside a measured loss", async () => {
     const texas = await runErcot();
-    expect(GWh(texas["ercot-west-wind"].totalTWh)).toBeCloseTo(720 * 0.047 * 0.66, 6);
-    expect(GWh(texas["ercot-east-solar"].totalTWh)).toBeCloseTo(360 * 0.06 * 0.34, 6);
+    expect(GWh(texas["ercot-west-wind"].totalTWh)).toBeCloseTo(720 * (5.7 / 114.8) * 0.65, 6);
+    expect(GWh(texas["ercot-east-solar"].totalTWh)).toBeCloseTo(360 * (4.1 / 67.5) * 0.5, 6);
     for (const row of Object.values(texas)) expect(hoursAddUp(row)).toBeCloseTo(GWh(row.totalTWh), 6);
 
     const { wind, solar } = await fetchEiaOutput("TEST");
@@ -192,7 +192,7 @@ describe("a fuel that the EIA does not send", () => {
       expect(texas[id].totalTWh).toBeGreaterThan(0);
     }
     expect(texas["ercot-west-wind"].sourceStatus).toBeUndefined();
-    expect(GWh(texas["ercot-west-wind"].generationTotalTWh)).toBeCloseTo(720 * 0.66, 6);
+    expect(GWh(texas["ercot-west-wind"].generationTotalTWh)).toBeCloseTo(720 * 0.69, 6);
     // Wind's share of the loss cannot be told without the solar.
     expect(texas["ercot-west-wind"].sourceNote).not.toContain("observed 30d share");
   });

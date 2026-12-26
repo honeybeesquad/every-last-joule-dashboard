@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 450 of the 716 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 449 of the 716 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -43,7 +43,7 @@ CBECI remains the canonical academic benchmark for Bitcoin electricity consumpti
 
 ### 8. ERCOT remains on the EIA proxy after the B2 native attempt
 
-ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. v0.5 therefore keeps `ERCOT_NATIVE_ENABLED = false` and continues to use EIA hourly wind with calibrated wind/solar rates, split into ERCOT West and East. The 66/34 West/East split is illustrative and book-derived, not an ERCOT-published zonal curtailment statistic; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
+ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. The site therefore keeps `ERCOT_NATIVE_ENABLED = false` and takes the EIA's hourly wind and solar output times the share that was lost in 2025. ERCOT publishes no count by place either. How much of the loss is in West Texas comes from a university's study of 2023 for wind and from Berkeley Lab's model of 2025 for solar; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
 
 ### 9. Chile's daily reductions use the monthly hourly shape
 
@@ -105,7 +105,7 @@ Since 26 December 2026 every country and territory that makes any such power has
 - **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
 - **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
 - **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
-- **Pakistan's wind:** the regulator's count for the year to June 2025, quarter by quarter.
+- **Pakistan:** the regulator's counts for the year to June 2025. The one for solar is read from a think tank's chart, because the report could not be opened. It covers ten solar farms, and not the rooftops that make most of the country's solar power.
 
 All of them are T3, and each has a section in `docs/data-source-log.md`.
 

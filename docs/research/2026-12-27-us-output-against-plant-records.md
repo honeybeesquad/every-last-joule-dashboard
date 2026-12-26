@@ -51,6 +51,8 @@ The site's US rows rest on the EIA's hourly feed, which the grids fill in themse
 
 5. **New York's solar was zero for longer than the site said.** The feed had only zeros for it from 2018 until 23 November 2026, 13:00 UTC, and has real values since. The Southwest Power Pool's solar was zero for 26 days, from 19 February to 16 March 2026.
 
+6. **Texas was divided 66 to 34 in everything.** The site shows ERCOT's grid in two parts, and gave West Texas and the Panhandle 66% of the wind and of the solar, lost or used. In 2025 the plants there made 81.6 of 118.1 TWh of wind, 69%, but only 24.1 of 64.7 TWh of solar, 37%. `scripts/research/texas_west_and_east.py` adds them up. The loss has shares of its own now, from other sources ([source log](../data-source-log.md), "ERCOT").
+
 ## What is still missing
 
 - **The losses of the western grids.** The market monitor of the California ISO counts what the Western Energy Imbalance Market turns down: about 4.4 TWh of wind and solar in 2024 ([annual report](https://www.caiso.com/documents/2024-annual-report-on-market-issues-and-performance-aug-07-2025.pdf), p. 2) and 5.4 in 2025 ([annual report](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), p. 2). In its own area the ISO counted 3.4 and 3.8 TWh. So the other grids of the market lost about 0.9 and 1.6 TWh, which are in no row here. The report for 2025 has them by region and month on pages 62 to 64. Those pages could not be read for this note.

@@ -199,7 +199,7 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
-- Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
+- Output: the rows show it beside the loss (since 2026-12-27). West Texas and the Panhandle have 69% of the wind and 37% of the solar, see below.
 - When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
   old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
 - A day of 24 zeros is a day without data, because a fleet of this size never stands still for one. With fewer than 660 of the 720 hours left, the
@@ -226,7 +226,15 @@ curtailment_MW(h)  = wind_generation_MW(h) × 0.0615
 
 The 30-day time-of-day average of this series inherits the real diurnal shape of ERCOT wind (night-heavy output → night-heavy proxy curtailment), which matches the actual pattern of Texas curtailment (overnight low-demand + high-wind hours are when Generic Transmission Constraints bind most often).
 
-**Rates since 2026-12-24:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output. On potential output the rates would be about a twentieth higher.
+**Rates from 2026-12-24 to 2026-12-27:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output.
+
+**Rates since 2026-12-27:** 5.0% of wind and 6.1% of solar. S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article of 4 May 2026](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That is 5.7 TWh of wind and 4.1 of solar, over an output of 114.8 and 67.5 TWh (EIA-930).
+
+- The monitor's shares fit this count as shares of potential output: 5.7 of 120.5 TWh is 4.7%, and 4.1 of 71.6 TWh is 5.7%.
+- Over 2020 to 2025 the article has 5.4 to 8.0% of the potential output for solar and 4.0 to 4.9% for wind. The volume of 2025 is 98% above that of 2020.
+- On the output of 2025 the change adds 0.35 TWh a year.
+- Berkeley Lab has 6.9% for solar in 2025 ([slide 58](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf)), of all solar output including rooftops, which would be about 5 TWh.
+- Modo Energy counted "over 8 TWh" for 2024.
 
 **Methodology-page labelling:**
 
@@ -234,9 +242,22 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Source label: the rate, its year and its source (`src/lib/regions.ts`).
 - "Live observation" qualifier: **No** - this is a derived proxy, not a directly reported curtailment figure. Native ERCOT upgrade planned for v0.5.
 
-**v0.5 B1 split:** the single ERCOT series is emitted as two regions using a 66/34 West/East proportional split, matching the book's 2024 West+Panhandle share of ERCOT curtailment (5.3 TWh of ~8 TWh).
+**v0.5 B1 split, until 2026-12-27:** the single ERCOT series was emitted as two regions using a 66/34 West/East proportional split, matching the book's 2024 West+Panhandle share of ERCOT curtailment (5.3 TWh of ~8 TWh).
 
-**2026-04-24 defensibility audit:** no authoritative public ERCOT zonal curtailment allocation was found. Potomac Economics' 2024 State of the Market Report publishes ERCOT-wide wind and solar production/estimated curtailment, and ERCOT public pages publish current wind/solar generation, HSL/forecast/resource-potential concepts, aggregate HDL/LDL, and renewable capacity by zone. Those sources do not publish a citable 2024 West/East dispatched-down-energy split. The 66/34 split therefore remains in code only as an illustrative, book-derived allocation; it is now labelled as such in `src/data/ercot.json.ts` and `docs/methodology/flare-ercot-brazil.md#ercot`.
+**2026-04-24 defensibility audit:** no authoritative public ERCOT zonal curtailment allocation was found. Potomac Economics' 2024 State of the Market Report publishes ERCOT-wide wind and solar production/estimated curtailment, and ERCOT public pages publish current wind/solar generation, HSL/forecast/resource-potential concepts, aggregate HDL/LDL, and renewable capacity by zone. Those sources do not publish a citable 2024 West/East dispatched-down-energy split. The 66/34 split therefore stayed in the code as an illustrative, book-derived allocation, and was labelled as such.
+
+**West and East since 2026-12-27:** each fuel has its own share of the loss and of the output (`ERCOT_PARTS` in `src/data/ercot.json.ts`). West is West Texas and the Panhandle.
+
+| | West, loss | West, output | Source of the loss | Source of the output |
+|---|---:|---:|---|---|
+| Wind | 65% | 69% | 2023, [University of Massachusetts](https://doi.org/10.1145/3679240.3734627), table 1: 46.6% at ERCOT's West hub and 18.2% at the Panhandle hub | Plants' reports for 2025 (Form EIA-923): 81.6 of 118.1 TWh |
+| Solar | 50% | 37% | 2025, [Berkeley Lab](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf), slide 58: "approximately half" in West Texas by its model of the plants | Plants' reports for 2025: 24.1 of 64.7 TWh |
+
+- **Plants by place:** `scripts/research/texas_west_and_east.py` counts those west of 99° W and north of 30° N. With ERCOT's own zones West and Panhandle, by county ([capacity report of November 2022](https://www.ercot.com/files/docs/2022/11/29/CapacityDemandandReservesReport_Nov2022.pdf)), the shares of the output are 68 to 71% and 36 to 37%.
+- **The study's text differs from its table:** it says 53.2% for wind at the West hub, which is the table's share of the nodes. The table is used.
+- **Solar in other years:** West Texas had 82% of the lost solar in 2023 by the Massachusetts study, and about two thirds in 2024 by Berkeley Lab.
+- **The old 66%:** [FactSet](https://insight.factset.com/ercot-curtailments-persist-as-load-rises) has 3.1 TWh of wind and 2.2 of solar for 2024 in ERCOT's West zone, together the book's 5.3. The Panhandle is a zone of its own there, and the share was for both fuels together.
+- **Effect:** in the 30 days to 25 December 2026 the west's lost solar goes from 203 to 156 GWh, and the east's from 105 to 156.
 
 **v0.5 upgrade path:**
 
@@ -1953,16 +1974,18 @@ mainland's counts. They become public when members of the National Assembly ask 
 
 ---
 
-## Pakistan: wind — the regulator's count by quarter (used)
+## Pakistan — the regulator's counts for wind and solar (used)
 
-**Used for:** `pakistan-wind`, in `src/data/published-volumes.json.ts`.
+**Used for:** `pakistan-wind`, in `src/data/published-volumes.json.ts`, and `pakistan-solar`, in `src/data/statics.json.ts`.
 
-- **Count:** the regulator (NEPRA) publishes the output that wind farms could have made and the grid did not take, the "non-project missed volume". Its
+- **Wind:** the regulator (NEPRA) publishes the output that wind farms could have made and the grid did not take, the "non-project missed volume". Its
   [Performance Evaluation Report](https://nepra.org.pk/M&E/PER/Generation/2026/PER%20GENERATION%20FY%202024-25.pdf) for the year to June 2025 has 184, 89, 84 and 162 GWh by quarter (p. 9), 519 GWh in all, next to an
   output of 3,843 GWh from 36 plants. The plants were paid 13,197 million rupees for it (p. 13).
 - **The year before:** 1,337 GWh for the year to June 2024 (State of Industry Report 2024). Until 2026-12-25 the row served nine tenths of that figure.
-- **Cross-check:** the State of Industry Report 2025 has 492 GWh for wind and solar together, as quoted by [Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf) (slide 47).
-- **Solar:** no figure. Until 2026-12-25 `pakistan-solar` served the other tenth, 0.134 TWh a year. It is unpublished now.
+- **Cross-check:** the State of Industry Report 2025 has 491.89 GWh for wind and solar together ([Minute Mirror](https://minutemirror.com.pk/curtailing-clean-power-645668/)), which [Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf) charts as 488 GWh of wind and 3.9 of solar (slide 47). The report could not be opened.
+- **Solar:** 3.9 GWh in the year to June 2025, from that chart, after 2.1 the year before. The first of the two reports names ten solar farms (Annex I: 680 MW, 1,186 GWh delivered) and prints 18.4 GWh for them. One farm of 18 MW has 15.2 of it, at a fiftieth of the others' price per MWh. That is taken for a misprint: the other nine have 3.2 GWh.
+- **Before:** until 2026-12-25 `pakistan-solar` served the other tenth, 0.134 TWh a year. After that it was unpublished, until this figure was found.
+- **Rooftops:** nearly all of the country's solar output, 36.2 TWh in 2025 by Ember. No figure was found for what they lose.
 
 ---
 

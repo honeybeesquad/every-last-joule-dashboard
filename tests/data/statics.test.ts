@@ -6,7 +6,7 @@ import { REGIONS } from "../../src/lib/regions";
 const ROWS = [
   "argentina-hydro", "atacama-hydro", "cabo-verde-wind", "cyprus-wind", "faroe-islands-wind", "georgia",
   "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras", "iceland", "italy-hydro", "kenya-wind", "nepal",
-  "new-caledonia", "sichuan", "uruguay-hydro", "zimbabwe",
+  "new-caledonia", "pakistan-solar", "sichuan", "uruguay-hydro", "zimbabwe",
 ];
 const CANDIDATES = ["croatia", "moldova", "slovakia", "slovenia"];
 

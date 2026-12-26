@@ -46,6 +46,7 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   nepal: {},
   "netherlands-solar": {},
   "new-caledonia": {},
+  "pakistan-solar": {},
   "pakistan-wind": {},
   "south-korea-solar": {},
   "south-korea-wind": {},

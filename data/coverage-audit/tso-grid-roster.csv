@@ -422,7 +422,7 @@ UAE,ARE,solar,no-public-series,tso-grid-markers,unpublished,uae,Grid present; no
 Oman,OMN,solar,no-public-series,tso-grid-markers,unpublished,oman,Grid present; no public ops series wired.
 Israel,ISR,solar,not-collecting,statics,unpublished,israel,Country/T3 stub — Ember/IRENA is not TSO collection.
 Pakistan Wind,PAK,wind,not-collecting,published-volumes,legacy-unspecified,pakistan-wind,A named report has the volume; it is typed in. No feed.
-Pakistan Solar,PAK,solar,no-public-series,tso-grid-markers,unpublished,pakistan-solar,Grid present; no public ops series wired.
+Pakistan Solar,PAK,solar,not-collecting,statics,legacy-unspecified,pakistan-solar,A named report has the volume; it is typed in. No feed.
 Nepal,NPL,hydro,not-collecting,statics,legacy-unspecified,nepal,A named report has the volume; it is typed in. No feed.
 Iran,IRN,solar,no-public-series,tso-grid-markers,unpublished,iran,Grid present; no public ops series wired.
 Iraq,IRQ,solar,no-public-series,tso-grid-markers,unpublished,iraq-mainland,Grid present; no public ops series wired.
@@ -723,7 +723,7 @@ Taipower,TWN,mixed,not-collecting,tso-grid-markers,unpublished,taiwan,genary.txt
 EMA / SP PowerGrid,SGP,solar,not-collecting,,unpublished,singapore,EMA TES / wholesale half-hourly not a public JSON from this IP.
 IEMOP / NGCP,PHL,"solar,wind",live-tso,philippines,unpublished,philippines-solar;philippines-wind,WESM RTD SCHED_MW ZIP is public. No available-capacity column. Waste unpublished.
 EVN / NSMO / NLDC,VNM,solar,not-collecting,vietnam,unpublished,vietnam,nldc.evn.vn timed out from this IP. Waste unpublished since October 2026. 365 GWh 2020 is not T2.
-NTDC / NPCC,PAK,"wind,solar",not-collecting,published-volumes,legacy-unspecified,pakistan-wind,The regulator (NEPRA) publishes the wind farms' missed volume by quarter. No figure for solar.
+NTDC / NPCC,PAK,"wind,solar",not-collecting,published-volumes,legacy-unspecified,pakistan-wind;pakistan-solar,"The regulator (NEPRA) publishes the wind farms' missed volume by quarter, and the solar farms' by year."
 PGCB / BPDB,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped.
 PREPA / LUMA / Genera,PRI,"wind,solar",relay-tso,puerto-rico,unpublished,puerto-rico-wind;puerto-rico-solar,operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted.
 Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists.

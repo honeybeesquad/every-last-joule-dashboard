@@ -1,6 +1,6 @@
 # Validation — ERCOT West Wind (`ercot-west-wind`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: US output against plant records · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,14 +8,20 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** USA
 - **Tier:** live-domestic-anchored
 - **Kind:** wind
-- **Source:** EIA ERCO wind output × 4.7%, the share curtailed in 2025 (ERCOT market monitor). 66% goes to West and the Panhandle, an illustrative split.
+- **Source:** EIA ERCO wind output × 5.0%, the loss of 2025 (S&P Global, from ERCOT's data) over that year's output. West Texas and the Panhandle have 65% of the loss, as in 2023 (University of Massachusetts), and 69% of the output, as their plants reported for 2025.
 - **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
 - **Loader:** [`ercot.json.ts`](../../src/data/ercot.json.ts)
 - **Structural gap:** no
 
+<!-- BEGIN MANUAL -->
+- **Loss:** S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That leaves 5.7 TWh of wind, 5.0% of the 114.8 TWh of output that the EIA has for the year.
+- **Share of the loss:** 65%, as in 2023, when 46.6% of the lost wind was at ERCOT's West hub and 18.2% at the Panhandle hub ([University of Massachusetts](https://doi.org/10.1145/3679240.3734627), table 1).
+- **Share of the output:** 69%. The EIA's hourly feed has one figure for the whole grid. Of the 118.1 TWh of wind that the plants reported for 2025, those in West Texas and the Panhandle made 81.6.
+- **Where the two parts meet:** at 99° W and 30° N. West Texas and the Panhandle are the land west and north of these lines. `scripts/research/texas_west_and_east.py` adds up the plants on each side.
+<!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** [`docs/methodology/flare-ercot-brazil.md`](../methodology/flare-ercot-brazil.md#ercot) and [`docs/data-source-log.md`](../data-source-log.md), "ERCOT"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -29,15 +35,20 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **TSO annual curtailment (latest published):** —
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** —
+- **Other:** S&P Global, from ERCOT's data, 2025: 5.7 TWh of wind lost in the whole grid
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+Until 2026-12-27 the row had 66% of both the loss and the output of the grid, for wind and for solar alike. That split came from the book's research, without a source for each fuel. In the 30 days to 25 December 2026 it gave 318 GWh lost beside 6,765 made. It is 335 beside 7,164 now.
+
+The market monitor's "roughly 4.7%" for wind, used until then, fits S&P Global's count as a share of what the plants could have made: 5.7 of 120.5 TWh.
 
 ## Known limitations
 
-- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. The split into West and East is an illustration, not a count. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
+- The share of the loss is that of one year, 2023, the latest count found.
+- ERCOT publishes no count by place. The study, the model and the plants' reports each draw West Texas a little differently.
+- The shares are the same in every hour, so West and East have the same shape of day.
 
 ## Links
 

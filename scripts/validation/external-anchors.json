@@ -941,6 +941,9 @@
   "new-caledonia": {
     "tso_annual_latest": "Enercal, July 2024 to June 2025: 0.016 TWh of solar output not used"
   },
+  "pakistan-solar": {
+    "tso_annual_latest": "NEPRA, July 2024 to June 2025: 0.0039 TWh from ten solar farms, as charted by Renewables First"
+  },
   "nt-pilbara": {
     "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
   },
@@ -1204,6 +1207,12 @@
       "migrated_at": "2026-04-26"
     }
   },
+  "ercot-east-solar": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 4.1 TWh of solar lost in the whole grid"
+  },
+  "ercot-east-wind": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 5.7 TWh of wind lost in the whole grid"
+  },
   "ercot-west": {
     "tso_annual_latest": "ERCOT ~8 TWh wind + ~0.8 TWh solar (2024, Potomac Economics State of the Market)",
     "tso_annual_twh": {
@@ -1222,6 +1231,12 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "ercot-west-solar": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 4.1 TWh of solar lost in the whole grid"
+  },
+  "ercot-west-wind": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 5.7 TWh of wind lost in the whole grid"
   },
   "ethiopia": {
     "tso_annual_latest": "No published volume of lost output found (December 2026)."

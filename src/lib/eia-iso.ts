@@ -495,29 +495,30 @@ export async function measuredWithOutput(
   };
 }
 
-/** A part of a grid whose wind has a row of its own. */
-export interface WindPart {
+/** A part of a grid that has a row of its own for a fuel. */
+export interface GridPart {
   regionId: string;
-  /** Its part of the grid's wind waste, 0 to 1. */
+  /** Its part of the grid's waste of the fuel, 0 to 1. */
   wasteShare: number;
-  /** Its part of the grid's wind output, 0 to 1. */
+  /** Its part of the grid's output of the fuel, 0 to 1. */
   outputShare: number;
   /** What the two shares are. It ends the source note. */
   note: string;
 }
 
 /**
- * A grid's rows by region id, with its wind divided into parts. The loader does
- * this and not the page, so that the archive of the builds and the table of all
- * regions, which read the loaders' files, have every part too.
+ * A grid's rows by region id, with a fuel divided where it has parts. The loader
+ * does this and not the page, so that the archive of the builds and the table of
+ * all regions, which read the loaders' files, have every part too.
  */
-export function divideWind(
+export function divideGrid(
   grid: { wind: RegionData; solar: RegionData },
-  parts: readonly WindPart[],
+  parts: { wind?: readonly GridPart[]; solar?: readonly GridPart[] },
 ): Record<string, RegionData> {
-  const wind = parts.map((part) =>
-    splitRegion(grid.wind, part.regionId, part.wasteShare, part.note, part.outputShare));
-  return Object.fromEntries([...wind, grid.solar].map((row) => [row.regionId, row]));
+  const rows = (["wind", "solar"] as const).flatMap((fuel) =>
+    parts[fuel]?.map((part) => splitRegion(grid[fuel], part.regionId, part.wasteShare, part.note, part.outputShare))
+      ?? [grid[fuel]]);
+  return Object.fromEntries(rows.map((row) => [row.regionId, row]));
 }
 
 /**
