@@ -69,8 +69,9 @@ jobs:
               "data/historical/colombia-vertimientos-daily.csv": 4,
               # Grid-India's report comes out two to four days late, and some days have none.
               "data/historical/india-nldc-remc-vre-daily.csv": 10,
-              # One file a month. The source keeps about ten days, so this leaves four to mend it.
-              "data/historical/hydro-quebec/*.csv": 6,
+              # One file a month, written every second day. The source drops the northern
+              # stations' hours about five days after they came, so this leaves two to three.
+              "data/historical/hydro-quebec/*.csv": 4,
           }
           # ---------------------------------------------------------------------------
 
@@ -216,7 +217,7 @@ jobs:
           3. India CSVs stale — Britta-side; check \`~/code/elj-relay/logs/cron-*.log\` on Britta.
           4. SSH deploy key revoked — \`RELAY_DEPLOY_KEY\` secret here, \`abed-elj-relay-push\` / \`britta-cron-push\` keys on the relay repo.
           5. \`india-nldc-remc-vre-daily.csv\` stale — the Bangalore droplet (docs/ops/bangalore-nldc-relay.md), or the pull refuses its table: look for "header changed" in the log of colombia-relay-pull.yml.
-          6. A file in \`hydro-quebec/\` stale — open the last runs of hydro-quebec-capture.yml. The source keeps about ten days, so mend it before those hours are gone.
+          6. A file in \`hydro-quebec/\` stale — open the last runs of hydro-quebec-capture.yml. The source drops the northern stations' hours within days, so mend it soon.
 
           **How to verify:** SSH to Britta and run the relay script manually. The committed CSV at \`data/historical/colombia-vertimientos-daily.csv\` should update within minutes.
 

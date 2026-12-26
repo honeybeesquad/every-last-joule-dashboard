@@ -9,8 +9,8 @@
 
 - **Why.** Quebec's hydro made 15 TWh in the last 30 days, and its loss is unpublished on the site. Hydro-Québec publishes every dam's spilled flow and every station's turbined flow by the hour, but in a file that holds about ten days. What nobody reads in that time is gone.
 - **What.** `.github/workflows/hydro-quebec-capture.yml` reads the file every second day and merges it into `data/historical/hydro-quebec/<YYYY-MM>.csv` (`scripts/capture/hydro-quebec.ts`), about 10 MB a year. It lands by an auto-merge PR from `automation/hydro-quebec-capture`, which builds no preview and starts no production build.
-- **Alarm.** `relay-freshness.yml` opens an issue when the newest day kept is more than six days old.
-- **Licence.** The flows stay under Hydro-Québec's CC BY-NC 4.0, which bars commercial use. `dataset/LICENSE` and the folder's README say so.
+- **Alarm.** `relay-freshness.yml` opens an issue when the newest day kept is more than four days old. The job itself fails when far fewer series than usual have values.
+- **Licence.** The flows stay under Hydro-Québec's CC BY-NC 4.0, which bars commercial use. So does the output of `quebec` and `quebec-wind`, which the site has shown since November. `dataset/LICENSE`, the READMEs and the metadata for the next release say so now.
 - **Next.** With a month of hours, work out what turbines with room could have made of the spill. It needs each station's head and largest flow, see `docs/research/2026-11-18-hydro-quebec-spill-flows.md`. The figure may be small: the plants with the most output spilled little in November.
 
 ## The files that people download say what the site says (2026-12-26)

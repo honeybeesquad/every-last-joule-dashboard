@@ -21,11 +21,15 @@ const series = (type_point_donnee: string, Donnees: Hours | null, more = {}) => 
 
 const site = (identifiant: string, nom: string, Composition: unknown[] | null) => ({ CodeRegionQC: "09", Composition, identifiant, nom, zcoord: null });
 
-/** Enough other series for the file to look whole. */
-const OTHERS = Array.from({ length: 80 }, (_, i) =>
-  site(`9-${i}`, `Ouvrage ${i}`, [series(`Débit déversé - Ouvrage ${i}`, { "2026/12/15T15:00:00Z": "0.00" })]));
+/** Enough other series for the file to look whole: 80 spilled and 45 turbined. */
+const others = (turbined = "Débit turbiné", hours: Hours = { "2026/12/15T15:00:00Z": "0.00" }) => Array.from({ length: 80 }, (_, i) =>
+  site(`9-${i}`, `Ouvrage ${i}`, [
+    series(`Débit déversé - Ouvrage ${i}`, { "2026/12/15T15:00:00Z": "0.00" }),
+    ...(i < 45 ? [series(`${turbined} - Ouvrage ${i}`, hours)] : []),
+  ]));
 
-const payload = (...sites: unknown[]) => ({ Site: [...sites, ...OTHERS] });
+const NOW = "2026-12-26T06:20:00.000Z";
+const payload = (...sites: unknown[]) => ({ Site: [...sites, ...others()] });
 const of = (days: FlowDay[], siteId: string) => days.filter((day) => day.siteId === siteId);
 
 const ROMAINE = site("3-280", "Romaine-3", [
@@ -37,7 +41,7 @@ const ROMAINE = site("3-280", "Romaine-3", [
 
 describe("parseFlows", () => {
   it("keeps the hourly spilled and turbined flows, by UTC day", () => {
-    const days = of(parseFlows(payload(ROMAINE)), "3-280");
+    const days = of(parseFlows(payload(ROMAINE), NOW), "3-280");
     expect(days.map(({ date, site: name, flow, structure }) => [date, name, flow, structure])).toEqual([
       ["2026-12-15", "Romaine-3", "spilled", "Romaine-3"],
       ["2026-12-16", "Romaine-3", "spilled", "Romaine-3"],
@@ -47,17 +51,23 @@ describe("parseFlows", () => {
     expect(days[1].hours[0]).toBe("12.5");
     // Not published is blank, not zero.
     expect(days[0].hours.slice(0, 23)).toEqual(Array(23).fill(""));
+    expect(days[0].capturedAt).toBe(NOW);
   });
 
   it("refuses a file that is not what it was", () => {
-    const broken = (type: string, donnees: Hours, more = {}) => () => parseFlows(payload(site("1", "X", [series(type, donnees, more)])));
-    expect(() => parseFlows({ sites: [] })).toThrow("no Site list");
-    expect(() => parseFlows({ Site: [ROMAINE] })).toThrow("only 2 spilled and turbined series");
+    const broken = (type: string, donnees: Hours, more = {}) => () => parseFlows(payload(site("1", "X", [series(type, donnees, more)])), NOW);
+    expect(() => parseFlows({ sites: [] }, NOW)).toThrow("no Site list");
     expect(broken("Débit déversé - X", { "2026/12/15T15:00:00Z": "0" }, { nom_unite_mesure: "hm³" })).toThrow("got Horaire hm³");
     expect(broken("Débit déversé - X", { "2026/12/15T15:00:00Z": "0" }, { pas_temps: "Journalier" })).toThrow("got Journalier m³/s");
     expect(broken("Débit déversé - X", { "2026/12/15T15:30:00Z": "0" })).toThrow("is not an hour");
     expect(broken("Débit déversé - X", { "2026/12/15T15:00:00Z": "n/d" })).toThrow("n/d is not a flow");
-    expect(() => parseFlows(payload(ROMAINE, ROMAINE))).toThrow("two series are called Romaine-3, Débit déversé - Romaine-3");
+    expect(() => parseFlows(payload(ROMAINE, ROMAINE), NOW)).toThrow("two series are called Romaine-3, Débit déversé - Romaine-3");
+  });
+
+  it("notices when one of the two kinds goes missing, or loses its values", () => {
+    expect(() => parseFlows({ Site: [ROMAINE] }, NOW)).toThrow("only 1 spilled series with values in the file, expected 80 or more");
+    expect(() => parseFlows({ Site: others("Débit de turbine") }, NOW)).toThrow("only 0 turbined series");
+    expect(() => parseFlows({ Site: others("Débit turbiné", { "2026/12/15T15:00:00Z": null }) }, NOW)).toThrow("only 0 turbined series");
   });
 });
 
@@ -68,14 +78,25 @@ const day = (hours: Record<number, string>, more: Partial<FlowDay> = {}): FlowDa
   flow: "spilled",
   structure: "Romaine-3",
   hours: Array.from({ length: 24 }, (_, h) => hours[h] ?? ""),
+  capturedAt: NOW,
   ...more,
 });
+const EARLIER = "2026-12-24T06:20:00.000Z";
 
 describe("mergeFlows", () => {
   it("takes the later value of an hour, and never a blank for a value", () => {
-    const [merged, ...rest] = mergeFlows([day({ 0: "5", 1: "6" })], [day({ 1: "7", 2: "0" })]);
-    expect(rest).toEqual([]);
-    expect(merged.hours.slice(0, 4)).toEqual(["5", "7", "0", ""]);
+    const captures = [[day({ 0: "5", 1: "6" }, { capturedAt: EARLIER })], [day({ 1: "7", 2: "0" })]];
+    for (const order of [captures, [...captures].reverse()]) {
+      const [merged, ...rest] = mergeFlows(...order);
+      expect(rest).toEqual([]);
+      expect(merged.hours.slice(0, 4)).toEqual(["5", "7", "0", ""]);
+      expect(merged.capturedAt).toBe(NOW);
+    }
+  });
+
+  it("leaves a line alone when a later capture has nothing new", () => {
+    const line = day({ 0: "5", 1: "6" }, { capturedAt: EARLIER });
+    expect(mergeFlows([line], [day({ 1: "6" })])).toEqual([line]);
   });
 
   it("puts the days in order", () => {
@@ -98,10 +119,15 @@ describe("the month files", () => {
     expect(saveFlows([day({ 0: "1" }), day({ 0: "2" }, { date: "2027-01-01" })], dir)).toEqual([]);
     expect(saveFlows([day({ 1: "3" }, { date: "2027-01-01" })], dir)).toEqual(["2027-01.csv"]);
 
+    const kept = () => parseCsv(readFileSync(join(dir, "2026-12.csv"), "utf8"))[0].hours.slice(0, 6);
+    const pend = (hours: Record<number, string>, capturedAt: string) => writeFileSync(join(pending, "2026-12.csv"), toCsv([day(hours, { capturedAt })]));
     mkdirSync(pending);
-    writeFileSync(join(pending, "2026-12.csv"), toCsv([day({ 0: "9", 5: "4" })]));
-    expect(saveFlows([], dir, [pending, join(root, "no such folder")])).toEqual(["2026-12.csv"]);
-    expect(parseCsv(readFileSync(join(dir, "2026-12.csv"), "utf8"))[0].hours.slice(0, 6)).toEqual(["1", "", "", "", "", "4"]);
+    // A branch that merged long ago changes no value, a waiting one brings its later values.
+    pend({ 0: "9" }, EARLIER);
+    expect(saveFlows([], dir, [pending, join(root, "no such folder")])).toEqual([]);
+    pend({ 0: "9", 5: "4" }, "2026-12-28T06:20:00.000Z");
+    expect(saveFlows([], dir, [pending])).toEqual(["2026-12.csv"]);
+    expect(kept()).toEqual(["9", "", "", "", "", "4"]);
     expect(readdirSync(dir).sort()).toEqual(["2026-12.csv", "2027-01.csv"]);
   });
 });
@@ -119,6 +145,6 @@ describe("relay-freshness.yml", () => {
     };
     const file = (date: string) => `data/historical/hydro-quebec/${date.slice(0, 7)}.csv`;
     expect(check(ago(3))).toContain(`::notice::${file(ago(3))} is fresh: ${ago(3)}`);
-    expect(check(ago(9))).toContain(`::warning::${file(ago(9))} is stale: ${ago(9)}`);
+    expect(check(ago(5))).toContain(`::warning::${file(ago(5))} is stale: ${ago(5)}`);
   });
 });

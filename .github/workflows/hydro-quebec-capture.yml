@@ -7,17 +7,19 @@ name: Hydro-Québec flows capture
 # nicaragua-capture.yml does: a bot branch and an auto-merge PR, pushed with
 # AUTOMATION_TOKEN so `verify` runs (GITHUB_TOKEN events do not trigger it).
 #
-# A failed run loses nothing as long as a later one within the ten days works.
-# relay-freshness.yml opens an issue when the newest day kept is more than six
-# days old, which leaves some four days to mend it.
+# A failed run loses nothing as long as a later one works in time. The northern
+# stations are three to five days late in the file, so their hours leave it about
+# five days after they came. relay-freshness.yml opens an issue when the newest
+# day kept is more than four days old, which leaves two to three days to mend it.
 #
-# The bot branch is rebuilt from main on each run, so the files on the branch's
-# open PR (if any) are merged in first: a capture waiting on an unmerged PR is
-# never dropped by the next force-push.
+# The bot branch is rebuilt from main on each run, so what is on the branch goes
+# in as well: a capture waiting on an unmerged PR is never dropped by the next
+# force-push. Each line has the time of its capture, so a branch whose PR merged
+# long ago changes nothing.
 
 on:
   schedule:
-    - cron: "20 14 */2 * *"
+    - cron: "20 6 */2 * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -54,9 +56,17 @@ jobs:
       - name: Keep any capture still waiting on an unmerged PR
         run: |
           set -euo pipefail
+          BRANCH="automation/hydro-quebec-capture"
           mkdir -p "$RUNNER_TEMP/pending"
-          if git fetch --depth 1 origin automation/hydro-quebec-capture 2>/dev/null; then
-            git archive FETCH_HEAD data/historical/hydro-quebec | tar -x -C "$RUNNER_TEMP/pending" --strip-components=3 || true
+          # 2 means that there is no such branch. Any other failure stops the run:
+          # `publish` would replace a capture that nobody has read.
+          code=0
+          git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || code=$?
+          if [ "$code" -eq 0 ]; then
+            git fetch --depth 1 origin "$BRANCH"
+            git archive FETCH_HEAD data/historical/hydro-quebec | tar -x -C "$RUNNER_TEMP/pending" --strip-components=3
+          elif [ "$code" -ne 2 ]; then
+            exit "$code"
           fi
 
       - name: Capture Hydro-Québec's flows

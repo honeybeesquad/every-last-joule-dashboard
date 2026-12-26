@@ -17,6 +17,7 @@ Hydro-Québec publishes how much water each of its dams spills and each of its p
 | `flow` | `spilled` (débit déversé) or `turbined` (débit turbiné) |
 | `structure` | the dam, spillway or station that the series belongs to |
 | `h00` to `h23` | the mean flow of each UTC hour in m³/s |
+| `captured_at` | when the capture ran that last changed the line |
 
 ## Before you use them
 

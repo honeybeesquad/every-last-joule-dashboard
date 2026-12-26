@@ -5,17 +5,17 @@
  * Its open data file holds about ten days and has no archive, so
  * `.github/workflows/hydro-quebec-capture.yml` runs this every second day. It
  * merges the file into data/historical/hydro-quebec/<YYYY-MM>.csv: one line per
- * series and UTC day, with the 24 hourly means in m³/s as published. A later
- * capture of an hour replaces an earlier one, because Hydro-Québec revises
- * them. An hour that the file does not have stays blank, which is not zero.
+ * series and UTC day, with the 24 hourly means in m³/s as published and the
+ * time of the capture that last changed the line. A later capture of an hour
+ * replaces an earlier one, because Hydro-Québec revises them. An hour that the
+ * file does not have stays blank, which is not zero.
  *
  * No figure on the site uses these flows yet. What it takes to turn them into
  * lost energy is in docs/research/2026-11-18-hydro-quebec-spill-flows.md.
  *
  * Usage: hydro-quebec.ts [folder ...]
  *   Each folder holds captures from elsewhere, such as those on an automation
- *   branch whose PR has not merged yet. They fill the hours that nothing newer
- *   has, so a pending capture is never dropped.
+ *   branch whose PR has not merged yet, so that none of them is dropped.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,11 +32,11 @@ export const FLOWS_DIR = join("data", "historical", "hydro-quebec");
 /** The two kinds of series that are kept. The file also has total flows and daily inflows. */
 const KINDS = new Map([["Débit déversé", "spilled"], ["Débit turbiné", "turbined"]]);
 
-/** The file had 98 spilled and 59 turbined series in November 2026. Far fewer means that it has changed. */
-const MIN_SERIES = 80;
+/** The file had 98 spilled and 59 turbined series in November 2026. Far fewer with values means that it has changed. */
+const MIN_SERIES = { spilled: 80, turbined: 45 };
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
-const HEADER = ["date", "site_id", "site", "flow", "structure", ...HOURS.map((h) => `h${String(h).padStart(2, "0")}`)];
+const HEADER = ["date", "site_id", "site", "flow", "structure", ...HOURS.map((h) => `h${String(h).padStart(2, "0")}`), "captured_at"];
 
 /** One series on one UTC day. An hour without a published value is "". */
 export interface FlowDay {
@@ -46,6 +46,8 @@ export interface FlowDay {
   flow: string;
   structure: string;
   hours: string[];
+  /** When the capture ran that last changed this line, ISO UTC. */
+  capturedAt: string;
 }
 
 interface FlowSeries {
@@ -71,7 +73,7 @@ function flowText(raw: string | number, where: string): string {
 }
 
 /** The spilled and turbined series of one response, by UTC day. Throws when the file is not what it was. */
-export function parseFlows(payload: unknown): FlowDay[] {
+export function parseFlows(payload: unknown, capturedAt: string): FlowDay[] {
   const sites = (payload as { Site?: unknown } | null)?.Site;
   if (!Array.isArray(sites)) throw new Error("hydro-quebec: the file has no Site list");
   const days = new Map<string, FlowDay>();
@@ -94,23 +96,34 @@ export function parseFlows(payload: unknown): FlowDay[] {
         const at = /^(\d{4})[/-](\d{2})[/-](\d{2})T(\d{2}):00:00Z$/.exec(stamp);
         if (!at || Number(at[4]) > 23) throw new Error(`hydro-quebec: ${stamp} is not an hour (${name})`);
         if (raw === null || raw === "") continue;
-        const day: FlowDay = { date: `${at[1]}-${at[2]}-${at[3]}`, siteId, site, flow, structure, hours: HOURS.map(() => "") };
+        const day: FlowDay = { date: `${at[1]}-${at[2]}-${at[3]}`, siteId, site, flow, structure, hours: HOURS.map(() => ""), capturedAt };
         const kept = days.get(keyOf(day)) ?? day;
         kept.hours[Number(at[4])] = flowText(raw, `${name}, ${stamp}`);
         days.set(keyOf(kept), kept);
       }
     }
   }
-  if (series.size < MIN_SERIES) throw new Error(`hydro-quebec: only ${series.size} spilled and turbined series in the file`);
+  // By kind: one of the two under a new name would otherwise go missing unnoticed.
+  for (const [flow, least] of Object.entries(MIN_SERIES)) {
+    const found = new Set([...days.values()].filter((day) => day.flow === flow).map(({ siteId, structure }) => `${siteId}|${structure}`)).size;
+    if (found < least) throw new Error(`hydro-quebec: only ${found} ${flow} series with values in the file, expected ${least} or more`);
+  }
   return [...days.values()];
 }
 
-/** The same series and day in several captures become one line, hour by hour. A later capture wins, and a blank never does. */
+/**
+ * The same series and day in several captures become one line, hour by hour. The
+ * later capture wins, whatever the order of the arguments, and a blank never does.
+ */
 export function mergeFlows(...captures: FlowDay[][]): FlowDay[] {
   const merged = new Map<string, FlowDay>();
-  for (const day of captures.flat()) {
+  const inTime = captures.flat().sort((a, b) => Number(a.capturedAt > b.capturedAt) - Number(a.capturedAt < b.capturedAt));
+  for (const day of inTime) {
     const earlier = merged.get(keyOf(day));
-    merged.set(keyOf(day), earlier ? { ...day, hours: day.hours.map((value, h) => value || earlier.hours[h]) } : day);
+    const hours = day.hours.map((value, h) => value || (earlier?.hours[h] ?? ""));
+    // A capture that changes nothing leaves the line, and its time, as they are.
+    if (earlier && hours.every((value, h) => value === earlier.hours[h])) continue;
+    merged.set(keyOf(day), { ...day, hours });
   }
   return [...merged.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, day]) => day);
 }
@@ -118,8 +131,8 @@ export function mergeFlows(...captures: FlowDay[][]): FlowDay[] {
 const csvField = (text: string): string => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
 
 export function toCsv(days: FlowDay[]): string {
-  const lines = days.map(({ date, siteId, site, flow, structure, hours }) =>
-    [date, siteId, site, flow, structure, ...hours].map(csvField).join(","));
+  const lines = days.map(({ date, siteId, site, flow, structure, hours, capturedAt }) =>
+    [date, siteId, site, flow, structure, ...hours, capturedAt].map(csvField).join(","));
   return [HEADER.join(","), ...lines].join("\n") + "\n";
 }
 
@@ -127,9 +140,10 @@ export function parseCsv(text: string): FlowDay[] {
   const [header, ...lines] = text.trim().split(/\r?\n/);
   if (header !== HEADER.join(",")) throw new Error(`hydro-quebec: unexpected columns ${header.slice(0, 80)}`);
   return lines.map((line) => {
-    const [date, siteId, site, flow, structure, ...hours] = parseCsvLine(line);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || hours.length !== 24) throw new Error(`hydro-quebec: cannot read the line ${line.slice(0, 80)}`);
-    return { date, siteId, site, flow, structure, hours };
+    const [date, siteId, site, flow, structure, ...rest] = parseCsvLine(line);
+    const [hours, [capturedAt]] = [rest.slice(0, 24), rest.slice(24)];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || rest.length !== 25) throw new Error(`hydro-quebec: cannot read the line ${line.slice(0, 80)}`);
+    return { date, siteId, site, flow, structure, hours, capturedAt };
   });
 }
 
@@ -160,7 +174,7 @@ export function saveFlows(flows: FlowDay[], dir: string, pendingDirs: string[] =
 }
 
 async function main(pendingDirs: string[]): Promise<void> {
-  const flows = parseFlows(await fetchJSON<unknown>(FLOWS_URL, { timeoutMs: 60_000, retries: 3 }));
+  const flows = parseFlows(await fetchJSON<unknown>(FLOWS_URL, { timeoutMs: 60_000, retries: 3 }), new Date().toISOString());
   const dates = flows.map(({ date }) => date).sort();
   const changed = saveFlows(flows, FLOWS_DIR, pendingDirs);
   console.log(`hydro-quebec capture: ${flows.length} series-days from ${dates[0]} to ${dates.at(-1)}; changed: ${changed.join(", ") || "nothing"}`);

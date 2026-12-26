@@ -62,7 +62,7 @@ Machine-readable: [`dataset/CITATION.cff`](dataset/CITATION.cff).
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Data: CC-BY-4.0 (see [`dataset/LICENSE`](dataset/LICENSE)).
+Code: MIT (see `LICENSE`). Data: CC-BY-4.0, except Hydro-Québec's, which is CC BY-NC 4.0 (see [`dataset/LICENSE`](dataset/LICENSE)).
 
 ## Contact
 

@@ -1,6 +1,6 @@
 # Every Last Joule — Curtailment Dataset
 
-**Version:** v1.4.0 · **Licence (data):** CC-BY-4.0 · **Licence (code):** MIT (see repo root) · **DOI (this version):** [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934) · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
+**Version:** v1.4.0 · **Licence (data):** CC-BY-4.0, except Hydro-Québec's data (CC BY-NC 4.0, see [`LICENSE`](LICENSE)) · **Licence (code):** MIT (see repo root) · **DOI (this version):** [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934) · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
 
 A versioned, reproducible synthesis dataset of hourly renewable-electricity curtailment across **459 regions** in 191 countries and territories (solar, wind, hydro, geothermal). Built to support the Bitcoin-curtailment-matching hypothesis (the "Every Last Joule" thesis) but published as a general-purpose open resource.
 
