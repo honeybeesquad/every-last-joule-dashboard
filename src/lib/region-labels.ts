@@ -45,7 +45,7 @@ export const TIER_GLOSS: Record<RegionTier, string> = {
   live:
     "The grid operator's own figures show how much energy was lost, by the hour or by the day, and this site reads them live.",
   "live-domestic-anchored":
-    "The output or the prices are read live. How much is lost comes from a volume or a rate published for a longer period or a larger area, or the operator's count is split by an estimate or covers more than the loss.",
+    "The output or the prices are read live. How much is lost comes from a volume or a rate published for another period or a larger area, or the operator's count is split by an estimate or covers more than the loss.",
   "live-neighbour-anchored":
     "The operator publishes an hourly series, but no domestic rate is published, so the rate is extrapolated from a neighbouring zone.",
   anchored:

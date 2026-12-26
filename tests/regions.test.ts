@@ -248,10 +248,11 @@ describe("regions", () => {
     // published rate T1a→T1b (MISO, ERCOT, New York, New England, South Africa), and 13
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
+    // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(57);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(147);
+    expect(liveTotal).toBe(150);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -307,10 +308,11 @@ describe("regions", () => {
     // published rate T1a→T1b (MISO, ERCOT, New York, New England, South Africa), and 13
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
+    // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(57);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(147);
+    expect(liveTotal).toBe(150);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -427,10 +429,12 @@ describe("regions", () => {
     // The same day: 17 ENTSO-E rows without a published figure come in, Austria's two leave. 475 + 15 = 490.
     // The same day: so do Denmark's four and Türkiye's two, and Greece's two on monthly volumes. 490 + 8 = 498.
     // The same day: 11 rows with an assumed rate, and the hydro of Bosnia and Montenegro. 498 + 13 = 511.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(511);
+    // 2026-12-26: Spain's islands leave, on the grid operator's monthly figures. 511 − 3 = 508.
+    // 2026-12-26: Sweden's wind in four price areas goes to T2. 508 − 4 = 504.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(504);
   });
 
-  it("has 15 anchored regions", () => {
+  it("has 19 anchored regions", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -452,7 +456,8 @@ describe("regions", () => {
     // The same day: Portugal's two rows on an association's counts. 12 -> 14.
     // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
     // The three Indian states stay, all on Grid-India's daily count since that day.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(15);
+    // 2026-12-26: Sweden's wind in four price areas, on a study's volume for 2025. 15 -> 19.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(19);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {
@@ -808,7 +813,6 @@ describe("regions", () => {
   it("includes the 2026-04-24 Norway 5-zone split and Switzerland", () => {
     // Norway split into per-fuel entries (NO1–NO4 each get hydro+wind; NO5 stays hydro).
     // Phase 3c: norway-no1..no4 replaced by norway-no{1..4}-hydro + norway-no{1..4}-wind.
-    // 2026-06-07: norway-no5 reverted to estimated (Statnett does not publish A75 for this zone).
     for (const id of [
       "norway-no1-hydro", "norway-no1-wind",
       "norway-no2-hydro", "norway-no2-wind",
@@ -817,11 +821,10 @@ describe("regions", () => {
     ]) {
       const region = REGIONS.find(r => r.id === id);
       expect(region, `missing Norway zone ${id}`).toBeDefined();
-      // 2026-12-25: wind is on ACER's national share, hydro on an assumed rate.
+      // 2026-12-26: wind is on ACER's national share, hydro has no figure for its spill.
       expect(region?.tier).toBe(region?.kind === "wind" ? "live-domestic-anchored" : "estimated");
       expect(region?.country).toBe("NOR");
     }
-    // NO5 is now estimated (ENTSO-E A75 never submitted by Statnett for this zone)
     const no5 = REGIONS.find(r => r.id === "norway-no5");
     expect(no5, "missing norway-no5").toBeDefined();
     expect(no5?.tier).toBe("estimated");

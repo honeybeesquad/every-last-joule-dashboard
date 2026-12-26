@@ -3438,21 +3438,21 @@ main > h1:first-child {
   height: auto;
 }
 
-.hc-legend {
+.methodology-doc .hc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-  gap: 16px;
-  flex-wrap: wrap;
-  color: var(--ink-muted);
+  font-size: 13px;
 }
+.methodology-doc .hc-legend li { margin: 0; }
 .hc-swatch {
   display: inline-block;
   width: 11px;
   height: 11px;
   border-radius: 2px;
-  margin-right: 7px;
-  vertical-align: -1px;
 }
 .hc-swatch--band {
   background: rgba(var(--brand-rgb), 0.18);
@@ -3499,6 +3499,56 @@ main > h1:first-child {
   font: 600 11px/1 var(--font-mono);
 }
 
+/* Columns for a few years (yearColumns). A figure sets --hc-cols-height; a
+   column's own height is a share of it. */
+.hc-cols-plot,
+.hc-cols-years {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.hc-cols-plot {
+  height: var(--hc-cols-height, 200px);
+  padding-top: 18px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.hc-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+.hc-col-value {
+  margin-bottom: 5px;
+  font: 600 12px/1 var(--font-mono);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.hc-col-bar {
+  flex: none;
+  width: min(62%, 44px);
+  min-height: 1px;
+  border-radius: 4px 4px 0 0;
+  background: var(--data-renewable, var(--brand));
+}
+.hc-col:hover .hc-col-bar { background: var(--ink); }
+.hc-cols-years {
+  padding-top: 7px;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.hc-cols-years--ends {
+  display: flex;
+  justify-content: space-between;
+}
+.hc-figure--total { max-width: 640px; }
+.hc-card .hc-cols { --hc-cols-height: 118px; }
+.hc-card .hc-col-value,
+.hc-card .hc-cols-years { font-size: 10px; }
+.hc-card .hc-col-bar { border-radius: 3px 3px 0 0; }
+
 /* The capture-change rule on the archive figures. */
 .hc-rule {
   stroke: var(--quality-warning);
@@ -3512,6 +3562,51 @@ main > h1:first-child {
   text-transform: uppercase;
 }
 
+/* The hours and months of a grid (hourPanel). */
+.hc-hours {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hc-day {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.hc-day--latest {
+  stroke: var(--data-renewable, var(--brand));
+  stroke-width: 2.25;
+}
+/* Mixed, not see-through: where two bars share a row of pixels, see-through ones would show a line. */
+.hc-heat {
+  fill: color-mix(in oklab, var(--data-renewable, var(--brand)) var(--step), var(--surface-raised));
+  shape-rendering: crispEdges;
+}
+.hc-hit { fill: transparent; }
+.hc-hit:hover { fill: rgba(var(--brand-rgb), 0.16); }
+.hc-swatch--line {
+  width: 18px;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.55;
+}
+.hc-swatch--latest {
+  height: 3px;
+  background: var(--data-renewable, var(--brand));
+  opacity: 1;
+}
+.hc-swatch--heat {
+  width: 44px;
+  background: linear-gradient(90deg, transparent, var(--data-renewable, var(--brand)));
+}
+.hc-details { margin: 0 0 18px; }
+.hc-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
 /* Per-region small multiples. */
 .hc-cards {
   list-style: none;
@@ -3521,6 +3616,12 @@ main > h1:first-child {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
+.methodology-doc .hc-cards {
+  max-width: none;
+  padding: 0;
+}
+.hc-cards--years { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.hc-cards--hours { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
 .methodology-doc .hc-cards li {
   margin: 0;
   padding: 12px 13px 10px;
@@ -3575,15 +3676,54 @@ main > h1:first-child {
 .methodology-doc .hc-table td,
 .methodology-doc .hc-table th { white-space: nowrap; }
 .methodology-doc .hc-table tbody th { text-align: left; }
+.methodology-doc .hc-table--years { margin-bottom: 10px; }
+.methodology-doc .hc-table--years td,
+.methodology-doc .hc-table--years thead th:not(:first-child) {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.methodology-doc .hc-table--years tbody th[scope="row"] {
+  border-bottom-color: var(--hairline);
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.methodology-doc .hc-table-group th {
+  padding-top: 18px;
+  color: var(--ink);
+}
 .methodology-doc .hc-table-change td,
 .methodology-doc .hc-table-change th {
   border-top: 1px solid var(--hairline-strong);
   color: var(--ink-muted);
 }
 
+/* One entry for each count: who made it, what it takes in, and its reports. */
+.hc-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px 28px;
+  margin: 0 0 32px;
+}
+.hc-sources dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+.hc-sources dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: var(--lh-body);
+  color: var(--ink-muted);
+}
+
 @media (max-width: 640px) {
   .hc-figure { padding: 14px 12px 10px; }
   .hc-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .hc-cards--hours { grid-template-columns: 1fr; }
+  .methodology-doc .hc-table--years :is(td, th) { padding: 7px 4px; }
+  .methodology-doc .hc-table--years :is(td, tbody th[scope="row"]) { font-size: 11.5px; }
 }
 
 /* =========================================================================

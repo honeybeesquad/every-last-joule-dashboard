@@ -5,7 +5,8 @@
  * - Spain: 7.19 TWh in 2025 that was offered and found no buyer, by the association
  *   APPA ("Estudio del Impacto Macroeconómico de las Energías Renovables 2025",
  *   chart 8.3). 2.27 of it is wind: the association AEE counts 9.2 TWh of lost wind,
- *   and the grid operator cut 6.93 of that, which is in spain-esios.json.ts.
+ *   and the grid operator turned down 6.93 of that. What it cut for the grid is in
+ *   spain-grid-cuts.json.ts.
  * - The Netherlands: 5.5 PJ (1.53 TWh) in the first half of 2026 and 4.7 TWh in 2025,
  *   by Energieopwek.nl: what plants could have made less what they made. That has
  *   every kind of cut in it, so the country needs no other row. 59% is solar, the

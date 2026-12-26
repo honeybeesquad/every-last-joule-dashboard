@@ -117,7 +117,7 @@ describe("buildZoneData", () => {
 
   it("leaves the zones that have a loader of their own to it", () => {
     const ids = ZONES.map((z: any) => z.id);
-    for (const id of ["france-wind", "denmark-west-wind", "belgium-wind", "greece-wind", "greece-solar", "netherlands-wind", "netherlands-solar", "switzerland", "hungary-solar"]) {
+    for (const id of ["france-wind", "denmark-west-wind", "belgium-wind", "greece-wind", "greece-solar", "netherlands-wind", "netherlands-solar", "switzerland", "hungary-solar", "sweden-se2-wind", "sweden-north"]) {
       expect(ids).not.toContain(id);
     }
     expect(ids).toContain("hungary-wind");
@@ -148,8 +148,6 @@ describe("buildZoneData", () => {
     expect(ids).toEqual(expect.arrayContaining([
       "portugal-wind",
       "portugal-solar",
-      "sweden-north",
-      "sweden-south-wind",
       "sweden-south-solar"
     ]));
     expect(ids).not.toEqual(expect.arrayContaining(["turkey"]));

@@ -246,6 +246,9 @@ Last generated: 2026-08-20
 | Egypt Hydro | estimated | hydro | 0 | [egypt-hydro](./egypt-hydro.md) |
 | Egypt Wind | estimated | wind | 0 | [egypt-wind](./egypt-wind.md) |
 | Eritrea | estimated | solar | 0 | [eritrea](./eritrea.md) |
+| Balearic Islands Solar | live-domestic-anchored | solar | 0 | [balearic-islands-solar](./balearic-islands-solar.md) |
+| Canary Islands Solar | live-domestic-anchored | solar | 0 | [canary-islands-solar](./canary-islands-solar.md) |
+| Canary Islands Wind | live-domestic-anchored | wind | 0 | [canary-islands-wind](./canary-islands-wind.md) |
 | Spain Hydro | estimated | hydro | 0 | [spain-hydro](./spain-hydro.md) |
 | Spain Low Prices Solar | anchored | solar | 0 | [spain-low-prices-solar](./spain-low-prices-solar.md) |
 | Spain Low Prices Wind | anchored | wind | 0 | [spain-low-prices-wind](./spain-low-prices-wind.md) |
@@ -509,9 +512,11 @@ Last generated: 2026-08-20
 | Slovenia Solar | estimated | solar | 0 | [slovenia-solar](./slovenia-solar.md) |
 | Slovenia Wind | estimated | wind | 0 | [slovenia-wind](./slovenia-wind.md) |
 | Sweden Hydro | estimated | hydro | 0 | [sweden-hydro](./sweden-hydro.md) |
-| Sweden SE3 Wind | estimated | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden SE3 Wind | anchored | wind | 7 | [sweden-north](./sweden-north.md) |
+| Sweden SE1 Wind | anchored | wind | 0 | [sweden-se1-wind](./sweden-se1-wind.md) |
+| Sweden SE2 Wind | anchored | wind | 0 | [sweden-se2-wind](./sweden-se2-wind.md) |
 | Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
-| Sweden South Wind | estimated | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
+| Sweden South Wind | anchored | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |
 | Seychelles | estimated | solar | 0 | [seychelles](./seychelles.md) |
 | Syria | estimated | solar | 0 | [syria](./syria.md) |

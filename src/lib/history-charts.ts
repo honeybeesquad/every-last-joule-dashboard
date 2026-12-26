@@ -1,8 +1,9 @@
 /**
- * SVG chart builders for the `/history` page.
+ * Chart builders for the `/history` page.
  *
  * Pure string functions: each takes already-aggregated numbers and returns an
- * SVG fragment. No DOM, no d3, no canvas — which is deliberate on three counts.
+ * SVG fragment, or HTML in the case of `yearColumns`. No DOM, no d3, no canvas
+ * — which is deliberate on three counts.
  *
  * 1. **Both modes for free.** Every fill and stroke is a `var(--…)` reference,
  *    resolved by the browser against whichever of light or dark is active. There is nothing to re-read on `themechange`, so there is no
@@ -49,7 +50,7 @@ export const FUEL_LABEL: Record<HistoryFuel, string> = {
 };
 
 /** Confidence-tier colours for the coverage chart, in stack order. */
-const TIER_FILL: Record<string, string> = {
+export const TIER_FILL: Record<string, string> = {
   T1a: "var(--fuel-wind)",
   T1b: "var(--fuel-solar)",
   T1c: "var(--fuel-hydro)",
@@ -75,12 +76,11 @@ function n(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-/** A "nice" axis maximum: 1, 2, 2.5 or 5 x a power of ten, at or above `value`. */
-export function niceMax(value: number): number {
+/** A "nice" axis maximum: one of `steps` x a power of ten, at or above `value`. */
+export function niceMax(value: number, steps: readonly number[] = [1, 2, 2.5, 5]): number {
   if (!(value > 0)) return 1;
   const magnitude = 10 ** Math.floor(Math.log10(value));
-  const scaled = value / magnitude;
-  const step = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 2.5 ? 2.5 : scaled <= 5 ? 5 : 10;
+  const step = steps.find((step) => value / magnitude <= step) ?? 10;
   return step * magnitude;
 }
 
@@ -163,6 +163,153 @@ function yAxis(box: Box, max: number, format: (v: number) => string, unit: strin
   return (
     rows +
     `<text class="hc-axis-label" x="0" y="${n(box.padTop - 10)}" text-anchor="start">${esc(unit)}</text>`
+  );
+}
+
+/** Each month's name under its first day in the archive, which is not always the first of the month. */
+function monthLabels(days: string[], x: (index: number) => number, box: Box): string {
+  return days
+    .map((day, i) =>
+      i > 0 && day.slice(0, 7) !== days[i - 1].slice(0, 7)
+        ? `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`
+        : "",
+    )
+    .join("");
+}
+
+/** TWh from GWh, with a second decimal below 1 TWh: "10.2", "0.06". */
+export function twhLabel(gwh: number): string {
+  return (gwh / 1000).toFixed(gwh < 1000 ? 2 : 1);
+}
+
+/**
+ * Columns for a few years, in HTML rather than SVG: the text keeps its size on
+ * a phone, where an SVG would shrink it or have to scroll. The whole height of
+ * a column shows its value as a tooltip.
+ */
+export function yearColumns(options: {
+  years: number[];
+  /** GWh, one for each year. */
+  values: number[];
+  /** The value that fills the height. Charts that are meant to be compared share it. */
+  max: number;
+  /** What is drawn, for a reader who cannot see it. */
+  label: string;
+  /** The years whose value is printed above the column. In a narrow panel, the first and the last. */
+  labelled?: number[];
+}): string {
+  const { years, values, max, label, labelled = years } = options;
+  const columns = years.map((year, i) => {
+    const value = twhLabel(values[i]);
+    return (
+      `<span class="hc-col" title="${year}: ${value} TWh">` +
+      `<span class="hc-col-value">${labelled.includes(year) ? value : ""}</span>` +
+      `<span class="hc-col-bar" style="height: ${n((values[i] / max) * 100)}%"></span>` +
+      `</span>`
+    );
+  });
+  return (
+    `<div class="hc-cols" role="img" aria-label="${esc(label)}">` +
+    `<div class="hc-cols-plot">${columns.join("")}</div>` +
+    `<div class="hc-cols-years${labelled.length < years.length ? " hc-cols-years--ends" : ""}">` +
+    `${labelled.map((year) => `<span>${year}</span>`).join("")}</div>` +
+    `</div>`
+  );
+}
+
+/** GW, with a second decimal below 1 GW: "2.5", "0.34". */
+export function gwLabel(gw: number): string {
+  return gw.toFixed(gw < 1 ? 2 : 1);
+}
+
+/** "9:00 to 10:00", for the hour that starts at 9. */
+export function hourSpan(hour: number): string {
+  return `${hour}:00 to ${hour + 1}:00`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Steps of colour in the lower half of `hourPanel`. */
+const HEAT_STEPS = 8;
+
+/**
+ * When a grid turned power away. The upper half has the average day of each
+ * year as a line, the latest year in colour. The lower half has the latest year
+ * by month, on the same hours: the stronger the colour, the more. Both halves
+ * are scaled to the panel's own highest value.
+ */
+export function hourPanel(options: {
+  years: number[];
+  /** GW in each of the 24 hours of the day, one row for each year. */
+  averageDay: number[][];
+  /** GW in each of the 24 hours of the day, one row for each month of the latest year. */
+  months: number[][];
+  /** What is drawn, for a reader who cannot see it. */
+  label: string;
+}): string {
+  const { years, averageDay, months, label } = options;
+  const box: Box = { width: 300, height: 232, padTop: 10, padRight: 8, padBottom: 20, padLeft: 38 };
+  const dayHeight = 92;
+  const monthsTop = box.padTop + dayHeight + 12;
+  const rowHeight = (box.height - box.padBottom - monthsTop) / months.length;
+  const hourWidth = (box.width - box.padLeft - box.padRight) / 24;
+  const x = (hour: number) => box.padLeft + hour * hourWidth;
+
+  const max = niceMax(Math.max(...averageDay.flat()), [1, 1.5, 2, 3, 4, 5, 6, 8]);
+  const y = (gw: number) => box.padTop + dayHeight * (1 - gw / max);
+  const values = ticks(max, 2);
+  const format = tickFormatter(values);
+  const right = n(x(24));
+  const grid = values
+    .map(
+      (gw) =>
+        `<line class="hc-grid" x1="${n(x(0))}" y1="${n(y(gw))}" x2="${right}" y2="${n(y(gw))}"/>` +
+        `<text class="hc-tick" x="${n(x(0) - 6)}" y="${n(y(gw) + 3.5)}" text-anchor="end">${format(gw)}</text>`,
+    )
+    .join("");
+  const latest = years.length - 1;
+  const lines = averageDay
+    .map((day, i) => {
+      const points = day.map((gw, hour) => `${n(x(hour + 0.5))},${n(y(gw))}`).join(" ");
+      // The older a year, the fainter its line.
+      const attributes = i === latest ? 'class="hc-day hc-day--latest"' : `class="hc-day" stroke-opacity="${(0.2 + (0.5 * (i + 1)) / latest).toFixed(2)}"`;
+      return `<polyline ${attributes} points="${points}"/>`;
+    })
+    .join("");
+
+  // One path for each step of colour, with neighbours of the same step as one bar.
+  const highest = Math.max(...months.flat(), Number.EPSILON);
+  const bars = Array.from({ length: HEAT_STEPS + 1 }, () => "");
+  months.forEach((day, month) => {
+    const steps = day.map((gw) => Math.ceil((gw / highest) * HEAT_STEPS));
+    for (let from = 0, to = 1; from < 24; from = to++) {
+      while (to < 24 && steps[to] === steps[from]) to++;
+      const width = n((to - from) * hourWidth);
+      bars[steps[from]] += `M${n(x(from))} ${n(monthsTop + month * rowHeight)}h${width}v${n(rowHeight)}h-${width}z`;
+    }
+  });
+  const heat = bars
+    .map((d, step) => (step > 0 && d ? `<path class="hc-heat" style="--step: ${(step / HEAT_STEPS) * 100}%" d="${d}"/>` : ""))
+    .join("");
+  const monthNames = months
+    .map((_, month) =>
+      month % 3 === 0 ? `<text class="hc-tick" x="${n(x(0) - 6)}" y="${n(monthsTop + (month + 0.5) * rowHeight + 3.5)}" text-anchor="end">${MONTHS[month]}</text>` : "",
+    )
+    .join("");
+
+  const bottom = box.height - box.padBottom;
+  const hourNames = [0, 6, 12, 18, 24]
+    .map((hour) => {
+      const anchor = hour === 0 ? "start" : hour === 24 ? "end" : "middle";
+      return `<text class="hc-tick" x="${n(x(hour))}" y="${n(bottom + 15)}" text-anchor="${anchor}">${hour}:00</text>`;
+    })
+    .join("");
+  const hits = Array.from({ length: 24 }, (_, hour) => {
+    const byYear = years.map((year, i) => `${year}: ${gwLabel(averageDay[i][hour])} GW`).reverse();
+    return `<rect class="hc-hit" x="${n(x(hour))}" y="${box.padTop}" width="${n(hourWidth)}" height="${bottom - box.padTop}"><title>${hourSpan(hour)}&#10;${byYear.join("&#10;")}</title></rect>`;
+  }).join("");
+  return (
+    `<svg class="hc-hours" viewBox="0 0 ${box.width} ${box.height}" role="img" aria-label="${esc(label)}">` +
+    `${grid}${lines}${heat}${monthNames}${hourNames}${hits}</svg>`
   );
 }
 
@@ -372,22 +519,13 @@ export function coverageChart(options: {
       `<text class="hc-rule-label" x="${n(cx - 6)}" y="${n(box.padTop + 12)}" text-anchor="end">capture change</text>`;
   }
 
-  const xTicks = days
-    .map((day, i) => ({ day, i }))
-    .filter(({ day }) => day.endsWith("-01"))
-    .map(
-      ({ day, i }) =>
-        `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`,
-    )
-    .join("");
-
   return (
     openSvg(box, options.title, options.desc, "hc-coverage") +
     yAxis(box, max, tickFormatter(ticks(max)), "regions in the archive") +
     areas +
     rule +
     `<line class="hc-axis" x1="${n(box.padLeft)}" y1="${n(box.padTop + plotHeight)}" x2="${n(box.width - box.padRight)}" y2="${n(box.padTop + plotHeight)}"/>` +
-    xTicks +
+    monthLabels(days, x, box) +
     "</svg>"
   );
 }
@@ -427,22 +565,13 @@ export function archiveTotalChart(options: {
       `<text class="hc-rule-label" x="${n(cx - 6)}" y="${n(box.padTop + 12)}" text-anchor="end">capture change</text>`;
   }
 
-  const xTicks = days
-    .map((day, i) => ({ day, i }))
-    .filter(({ day }) => day.endsWith("-01"))
-    .map(
-      ({ day, i }) =>
-        `<text class="hc-tick" x="${n(x(i))}" y="${n(box.height - box.padBottom + 16)}" text-anchor="middle">${esc(day.slice(0, 7))}</text>`,
-    )
-    .join("");
-
   return (
     openSvg(box, options.title, options.desc, "hc-archive") +
     yAxis(box, max, tickFormatter(ticks(max)), "TWh / 30 d, summed") +
     line +
     rule +
     `<line class="hc-axis" x1="${n(box.padLeft)}" y1="${n(box.padTop + plotHeight)}" x2="${n(box.width - box.padRight)}" y2="${n(box.padTop + plotHeight)}"/>` +
-    xTicks +
+    monthLabels(days, x, box) +
     "</svg>"
   );
 }

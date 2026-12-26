@@ -5,7 +5,7 @@ import { REGIONS } from "../../src/lib/regions";
 /** The rows with one published figure a year. */
 const ROWS = [
   "argentina-hydro", "atacama-hydro", "georgia", "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras",
-  "iceland", "italy-hydro", "kenya-wind", "nepal", "norway-no5", "sichuan", "uruguay-hydro", "zimbabwe",
+  "iceland", "italy-hydro", "kenya-wind", "nepal", "sichuan", "uruguay-hydro", "zimbabwe",
 ];
 const CANDIDATES = ["croatia", "moldova", "slovakia", "slovenia"];
 

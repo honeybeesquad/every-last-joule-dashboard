@@ -48,7 +48,7 @@ export function inferFromPsrType(psrType: string): EntsoeFuel {
   return "solar";
 }
 
-function resolutionMs(resolution: string | undefined): number {
+export function resolutionMs(resolution: string | undefined): number {
   if (resolution === "PT15M") return 15 * 60 * 1000;
   if (resolution === "PT30M") return 30 * 60 * 1000;
   if (resolution === "PT60M" || resolution === "PT1H") return 60 * 60 * 1000;
@@ -59,13 +59,14 @@ function resolutionHours(resolution: string | undefined): number {
   return resolutionMs(resolution) / (60 * 60 * 1000);
 }
 
-interface A75Point {
+interface PeriodValue {
   position: number;
-  quantity: number;
+  value: number;
 }
 
 /**
- * The value of every interval of one Period. The platform's answers are curve
+ * The value of every interval of one Period. A Point has it under `valueTag`: "quantity"
+ * for output and "price.amount" for prices. The platform's answers are curve
  * type A03, which lists a position only where the value changes: a value holds
  * until the next position listed, and the last one until the end of the Period
  * (ENTSO-E, "The introduction of different time series possibilities", v1.4).
@@ -74,10 +75,10 @@ interface A75Point {
  * Slovakia's 30 days came out as 12 in December 2026. A real gap in the data
  * starts a new Period.
  */
-function periodValues(period: any, curveType: unknown): A75Point[] {
-  const listed: A75Point[] = (Array.isArray(period.Point) ? period.Point : [period.Point].filter(Boolean))
-    .map((p: any) => ({ position: parseInt(p.position, 10), quantity: parseFloat(p.quantity) }))
-    .filter((p: A75Point) => Number.isFinite(p.position) && Number.isFinite(p.quantity));
+export function periodValues(period: any, curveType: unknown, valueTag: "quantity" | "price.amount"): PeriodValue[] {
+  const listed: PeriodValue[] = (Array.isArray(period.Point) ? period.Point : [period.Point].filter(Boolean))
+    .map((p: any) => ({ position: parseInt(p.position, 10), value: parseFloat(p[valueTag]) }))
+    .filter((p: PeriodValue) => Number.isFinite(p.position) && Number.isFinite(p.value));
   if (curveType !== "A03") return listed;
 
   listed.sort((a, b) => a.position - b.position);
@@ -86,7 +87,7 @@ function periodValues(period: any, curveType: unknown): A75Point[] {
   return listed.flatMap((point, i) => {
     const next = listed[i + 1]?.position ?? intervals + 1;
     const held = Number.isFinite(next) ? Math.max(1, next - point.position) : 1;
-    return Array.from({ length: held }, (_, k) => ({ position: point.position + k, quantity: point.quantity }));
+    return Array.from({ length: held }, (_, k) => ({ position: point.position + k, value: point.value }));
   });
 }
 
@@ -111,11 +112,11 @@ export function parseEntsoeXml(xml: string): CurtailmentPoint[] {
       const stepMs = resolutionMs(period.resolution);
       const intervalHours = resolutionHours(period.resolution);
 
-      for (const { position, quantity } of periodValues(period, ts.curveType)) {
+      for (const { position, value } of periodValues(period, ts.curveType, "quantity")) {
         const timestamp = new Date(startTime + (position - 1) * stepMs).toISOString();
         const existing = pointsMap.get(timestamp);
         pointsMap.set(timestamp, {
-          mw: (existing?.mw ?? 0) + quantity,
+          mw: (existing?.mw ?? 0) + value,
           intervalHours: existing?.intervalHours ?? intervalHours,
         });
       }
@@ -239,40 +240,39 @@ function causeText(cause: Error): string | undefined {
   return (cause as { code?: string }).code;
 }
 
-export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData> {
+/** ENTSO-E's answer for a period, as XML. The error of a request that failed does not show the API token. */
+export async function requestEntsoe(query: Record<string, string>, start: Date, end: Date): Promise<string> {
   const token = process.env.ENTSOE_API_TOKEN;
   if (!token) throw new Error("ENTSOE_API_TOKEN not set");
+  const minute = (d: Date) => d.toISOString().replace(/[-:T]/g, "").slice(0, 12);
+  const params = new URLSearchParams({ securityToken: token, ...query, periodStart: minute(start), periodEnd: minute(end) });
+  try {
+    return await fetchText(`${API}?${params.toString()}`, {
+      timeoutMs: ENTSOE_TIMEOUT_MS,
+      retries: 1,
+      retryTimeouts: false, // a minute without an answer is enough
+    });
+  } catch (err) {
+    throw new Error(describeFailure(err));
+  }
+}
 
+export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData> {
   const now = new Date();
   const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000);
-  const fmt = (d: Date) => d.toISOString().replace(/[-:T]/g, "").slice(0, 12);
   const technologies = normalizeTechnologies(zone);
 
   type TechnologyResult = { technology: EntsoeTechnologySpec; points: CurtailmentPoint[]; error?: string };
   const series = await Promise.all(technologies.map(async (technology): Promise<TechnologyResult> => {
-    const params = new URLSearchParams({
-      securityToken: token,
-      documentType: "A75",
-      processType: "A16",
-      in_Domain: zone.domain,
-      psrType: technology.psrType,
-      periodStart: fmt(start),
-      periodEnd: fmt(now),
-    });
-
+    const query = { documentType: "A75", processType: "A16", in_Domain: zone.domain, psrType: technology.psrType };
     try {
-      const xml = await fetchText(`${API}?${params.toString()}`, {
-        timeoutMs: ENTSOE_TIMEOUT_MS,
-        retries: 1,
-        retryTimeouts: false, // a minute without an answer is enough; the loader's second pass may ask again
-      });
-      const points = parseEntsoeXml(xml);
+      const points = parseEntsoeXml(await requestEntsoe(query, start, now));
       if (points.length === 0) {
         console.warn(`ENTSO-E ${zone.id} ${technology.psrType} returned zero data; continuing`);
       }
       return { technology, points };
     } catch (err) {
-      return { technology, points: [], error: describeFailure(err) };
+      return { technology, points: [], error: (err as Error).message };
     }
   }));
 

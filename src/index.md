@@ -330,8 +330,7 @@ const regionData = {
   "italy-sud-solar": feeds.entsoe["italy-sud-solar"],
   "italy-calabria-wind": feeds.entsoe["italy-calabria-wind"],
   "italy-calabria-solar": feeds.entsoe["italy-calabria-solar"],
-  "sweden-north": feeds.entsoe["sweden-north"],
-  "sweden-south-wind": feeds.entsoe["sweden-south-wind"],
+  ...feeds.swedenLowPrices,
   "sweden-south-solar": feeds.entsoe["sweden-south-solar"],
   "hungary-wind": feeds.entsoe["hungary-wind"],
   "czech-republic-wind": feeds.entsoe["czech-republic-wind"],
@@ -358,7 +357,7 @@ const regionData = {
   "slovenia-wind": feeds.entsoe["slovenia-wind"],
   "slovenia-solar": feeds.entsoe["slovenia-solar"],
   ...feeds.entsoe,
-  ...feeds.spainEsios,
+  ...feeds.spainGridCuts,
   ...feeds.polandCurtailment,
   ...feeds.gbWind,
   ...feeds.gbSolar,
@@ -367,7 +366,7 @@ const regionData = {
   // Norway split (2026-04-24): 5 ENTSO-E bidding zones NO1-NO5. The
   // Norway loader emits a Record keyed by norway-no{1-4}-{hydro,wind} + norway-no5 (hydro only).
   ...feeds.norway,
-  ...feeds.ontario,
+  ...feeds.ontarioOutput,
   ...feeds.ireland,
   ...feeds.peruOutput,
   ...feeds.eskom,
@@ -398,7 +397,7 @@ const regionData = {
   vietnam: feeds.vietnam,
   ...feeds.india,
   cyprus: feeds.cyprusCurtailment,
-  ...feeds.waSwis,
+  ...feeds.waSwisOutput,
   malaysia: feeds.malaysiaOutput,
   jordan: feeds.jordan,
   israel: feeds.israel,
@@ -480,8 +479,8 @@ const regionData = {
   ...feeds.dominicanRepublic,
   // EDF SEI islands (Corsica, Réunion, Guadeloupe, Martinique, French Guiana): generation only, waste unpublished.
   ...feeds.edfSei,
-  // REE REData daily generation for the Canary and Balearic systems. Waste unpublished.
-  ...feeds.spanishIslands,
+  // Spain's islands: REE's daily output and its monthly figures of what the grids could not take.
+  ...feeds.spainIslandLosses,
 };
 
 // Finalize the assembled region data — non-fatal integrity check (#224),

@@ -1,0 +1,108 @@
+noviembre de 2026
+Energía renovable no integrable (ERNI) por restricciones de red:  Baleares
+ERNI (MWh) por nudo
+ERNI RR.TT. Total (MWh)  % ERNI /Prog cierre renovable Sistema Eléctrico
+4,000 %
+4,11 %
+2.000
+3,36 %
+3,000 %
+1.500
+2,000 %
+1.000
+1,52 %
+ERNI RR.TT. Total (MWh)
+1,000 %
+500
+% ERNI /Prog cierre renovable Sistema Eléctrico
+0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %
+0  0,000 %
+BIT 66
+INCA 66  ARTA 66
+RAFAL 66
+CALVIA 66
+LLATZER 66  ARENAL 66
+TORRENT 66
+SES VELES 66SANTANYI 66  SA POBLA 66  BUNYOLA 66
+SON REUS 66  MARRATXI 66
+MANACOR 66
+SA VINYETA 66  CAPDEPERA 66
+MERCADAL 132  LLUCMAJOR 66  CALA BLAVA 66
+CIUDADELA 132
+FORMENTERA 30  CALA MILLOR 66
+DRAGONERA 132  SANTA MARIA 66
+PORTO COLOM 66  CAN PICAFORT 66
+SANTA EULALIA 66
+POLIGONO BALEARES 66
+SAN MARTIN BALEARES 66
+Nudo tensión
+noviembre de 2026
+Energía renovable no integrable (ERNI) por restricciones de red:  Baleares
+Nudo tensión  Programa de cierre  ERNI RR.TT. (MWh)  % ERNI /Prog  % ERNI /Prog
+renovable total por nudo  cierre renovable  cierre renovable
+(MWh)  nudo  Sistema Eléctrico
+
+DRAGONERA 132  2.114,05  2.054,74  97,19 %  4,11 %
+CIUDADELA 132  2.264,12  1.682,34  74,30 %  3,36 %
+MERCADAL 132  1.208,96  762,65  63,08 %  1,52 %
+ARENAL 66  595,22  0,00  0,00 %  0,00 %
+ARTA 66  1.180,21  0,00  0,00 %  0,00 %
+BIT 66  1.293,58  0,00  0,00 %  0,00 %
+BUNYOLA 66  631,23  0,00  0,00 %  0,00 %
+CALA BLAVA 66  1.935,78  0,00  0,00 %  0,00 %
+CALA MILLOR 66  1.817,00  0,00  0,00 %  0,00 %
+CALVIA 66  383,43  0,00  0,00 %  0,00 %
+CAN PICAFORT 66  2.644,11  0,00  0,00 %  0,00 %
+CAPDEPERA 66  514,11  0,00  0,00 %  0,00 %
+FORMENTERA 30  199,86  0,00  0,00 %  0,00 %
+INCA 66  351,61  0,00  0,00 %  0,00 %
+LLATZER 66  54,98  0,00  0,00 %  0,00 %
+LLUCMAJOR 66  1.924,84  0,00  0,00 %  0,00 %
+MANACOR 66  2.758,18  0,00  0,00 %  0,00 %
+MARRATXI 66  488,97  0,00  0,00 %  0,00 %
+POLIGONO BALEARES 66  983,99  0,00  0,00 %  0,00 %
+PORTO COLOM 66  319,54  0,00  0,00 %  0,00 %
+RAFAL 66  35,77  0,00  0,00 %  0,00 %
+SA POBLA 66  380,90  0,00  0,00 %  0,00 %
+SA VINYETA 66  2.229,49  0,00  0,00 %  0,00 %
+SAN MARTIN BALEARES 66  1.446,36  0,00  0,00 %  0,00 %
+SANTA EULALIA 66  223,15  0,00  0,00 %  0,00 %
+SANTA MARIA 66  553,70  0,00  0,00 %  0,00 %
+SANTANYI 66  1.669,11  0,00  0,00 %  0,00 %
+SES VELES 66  2.180,35  0,00  0,00 %  0,00 %
+SON REUS 66  17.079,55  0,00  0,00 %  0,00 %
+noviembre de 2026
+TORRENT 66  434,68  0,00  0,00 %  0,00 %
+Energía renovable no integrable (ERNI) por restricciones de red:  Tenerife-La Gomera
+ERNI (MWh) por nudo
+ERNI RR.TT. Total (MWh)  % ERNI /Prog cierre renovable Sistema Eléctrico
+1,0  100,000 %
+0,8  80,000 %
+0,6  60,000 %
+0,4  40,000 %
+ERNI RR.TT. Total (MWh)
+% ERNI /Prog cierre renovable Sistema Eléctrico
+0,2  20,000 %
+0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %  0,00 %
+0,0  0,000 %
+ABONA 66 kV  ARICO 66 kV  ARICO2 66 kV  ARONA 66 kV  BUENAIRE 66  GIAISORA 66  PALGOMER 66  POGRANAD 66  POGUIMAR 66  PORIS 220 kV  PORIS 66 kV  TAGORO 66 kV
+kV  kV  kV  kV  kV
+Nudo tensión
+noviembre de 2026
+Energía renovable no integrable (ERNI) por restricciones de red:  Tenerife-La Gomera
+Nudo tensión  Programa de cierre  ERNI RR.TT. (MWh)  % ERNI /Prog  % ERNI /Prog
+renovable total por nudo  cierre renovable  cierre renovable
+(MWh)  nudo  Sistema Eléctrico
+
+ABONA 66 kV  9.935,93  0,00  0,00 %  0,00 %
+ARICO 66 kV  1.685,52  0,00  0,00 %  0,00 %
+ARICO2 66 kV  4.177,44  0,00  0,00 %  0,00 %
+ARONA 66 kV  258,43  0,00  0,00 %  0,00 %
+BUENAIRE 66 kV  384,67  0,00  0,00 %  0,00 %
+GIAISORA 66 kV  380,27  0,00  0,00 %  0,00 %
+PALGOMER 66 kV  1.051,57  0,00  0,00 %  0,00 %
+POGRANAD 66 kV  2.772,04  0,00  0,00 %  0,00 %
+POGUIMAR 66 kV  319,93  0,00  0,00 %  0,00 %
+PORIS 220 kV  6.521,34  0,00  0,00 %  0,00 %
+PORIS 66 kV  4.594,83  0,00  0,00 %  0,00 %
+TAGORO 66 kV  4.896,47  0,00  0,00 %  0,00 %

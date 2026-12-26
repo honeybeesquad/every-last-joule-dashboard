@@ -98,8 +98,9 @@ schema (SCHEMA.md, region-snapshot.schema.json), and record
   field that matches the region entry in `src/lib/regions.ts` (the files are
   named after the data loaders). The JSON Schema marks `regionId` as a
   required field.
-- Every row in `data/historical/curtailment_history.parquet` and
-  `data/historical/curtailment_backfill.parquet` contains a `region_id`
+- Every row in `data/historical/curtailment_history.parquet`,
+  `data/historical/curtailment_backfill.parquet` and
+  `data/historical/counted-by-hour.parquet` contains a `region_id`
   column (and timestamp) that together form a primary key.
 - `CITATION.cff` `repository-code:` and `url:` fields point to the exact
   GitHub repository and hosted dashboard the metadata describes.
@@ -293,6 +294,9 @@ No proprietary binary blobs, no closed schemas.
 - **Data licence:** `dataset/LICENSE` — Creative Commons Attribution
   4.0 International (CC-BY-4.0), with SPDX identifier and the canonical
   legal-code URL `https://creativecommons.org/licenses/by/4.0/legalcode`.
+- **Terms of the sources:** `dataset/LICENSE` says that it gives no more
+  rights in a source than the source does. For the hours that operators
+  counted, `docs/methodology/counted-by-hour.md` has each operator's terms.
 - **Code licence:** MIT at the repository root (separate, intentional;
   documented in `dataset/LICENSE` text).
 - **CITATION.cff** `license: CC-BY-4.0` and `license-url:` ensure
@@ -317,6 +321,8 @@ Scientific Data-accepted, and SPDX-registered.
 - `docs/methodology/historical-backfill.md` documents the reconstruction
   methodology (generation × calibrated rate, applied per-year uniformly)
   and the per-year calibration-rate evolution.
+- `docs/methodology/counted-by-hour.md` documents the hours that grid
+  operators counted themselves: source files, clocks, gaps and terms.
 - `docs/methodology/validation-discrepancies.md` (S3 deliverable)
   surveys every material gap between reconstruction and published
   TSO/IMM/SoM anchor, with diagnostic category and v1 recalibration

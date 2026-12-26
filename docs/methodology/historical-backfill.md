@@ -1,6 +1,6 @@
 # Historical backfill — methodology
 
-Last updated: 2026-04-25 (scaffold) · Sprint: HB · Paper section: Methods §3.4, Technical Validation §4.2
+Last updated: 2026-12-26 ("Against the counts"), 2026-04-25 (scaffold) · Sprint: HB · Paper section: Methods §3.4, Technical Validation §4.2
 
 ## Scope
 
@@ -46,7 +46,28 @@ The live loaders apply a single calibration rate per zone (e.g., Germany onshore
 2. Published annual curtailment totals are the calibration anchor, and the backfill is cross-checked against them per year in S1 Validation.
 3. Any year where the backfill-derived annual disagrees with the published annual by more than 25% is flagged in the per-region validation MD with the documented reason.
 
-The backfill therefore is NOT a claim that the calibration rate was identical in every year — it is a claim that, applied consistently to actual hourly generation, the rate produces annual totals that reconcile with published TSO figures year-by-year. Where it doesn't reconcile, the discrepancy is surfaced rather than hidden.
+The backfill therefore is NOT a claim that the calibration rate was identical in every year. In April 2026 this page claimed that the rate, applied to the actual hourly generation, gives annual totals that reconcile with published TSO figures year by year. For most regions it does not, as the next section shows.
+
+## Against the counts (December 2026)
+
+Seven of the 29 regions have a loss that the grid operator, the regulator or the market monitor counted by calendar year ([`counted-by-year.csv`](../../data/historical/counted-by-year.csv), [method](counted-by-year.md)). This is how far the backfill is from it:
+
+| Region | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---:|---:|---:|---:|---:|---:|
+| Germany | +46% | +38% | +8% | -14% | +0% | +2% |
+| California | +17% | +45% | -8% | -14% | -19% | -21% |
+| Spain (`iberia`) | +2650% | +1998% | +477% | +362% | +349% | +93% |
+| New York | +110% | +45% | -12% | -15% | +168% | +118% |
+| New England | - | +50% | +138% | +157% | +308% | +48% |
+| Netherlands | - | - | +402% | +23% | +5% | -12% |
+| Poland | - | - | - | - | +1% | -43% |
+
+- **Germany and California** are within about 20% since 2022, and up to 46% too high before that.
+- **Spain** is about twice the count in 2025 and 27 times in 2020. Its rates, 11% of wind and 5.5% of solar, were set to 10.6 TWh for 2024, which took in much more than cuts for the grid. The region's id says Iberia, but its source is the Spanish zone alone.
+- **New York and New England** mostly come out too high, by up to 4 times, on small volumes.
+- **The Netherlands and Poland** were close in 2024, the year their rates were set to.
+
+So the archive shows how the output grew, and at which hours and in which seasons it is high. It does not show how the share that is lost has changed, nor at which hours it is lost: for Spain in 2025 its hours and the [counted ones](counted-by-hour.md) have a correlation of 0.39. The history page leads with the counts for that reason. The other 22 regions have no count of the same area by calendar year in that file.
 
 ## Output schema
 

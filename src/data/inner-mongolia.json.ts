@@ -23,7 +23,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     const note = `Typical-shape fallback, used only because data/china-anchors.json has no Inner Mongolia row (live hourly feed unavailable: ${(err as Error).message}). Hardcoded ~8.0 TWh/yr wind + ~4.6 TWh/yr solar, with no recorded derivation; not an NEA figure.`;
     return {
       wind:  buildChinaRegionFromAnchor(
-        "inner-mongolia-wind", "wind", 15, 8.0,
+        "inner-mongolia-wind", "wind", 5, 8.0,
         note + " — wind (largest wind base in China)",
       ),
       solar: buildChinaRegionFromAnchor(

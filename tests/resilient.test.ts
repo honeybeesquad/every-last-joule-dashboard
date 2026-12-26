@@ -174,7 +174,7 @@ describe("withFallback", () => {
     );
 
     expect(result["norway-no2-hydro"]).toMatchObject({
-      confidenceTier: "T3-modelled", uncertaintyLowGW: 0.6, uncertaintyHighGW: 1.4, sourceProvenance: "modelled-fallback",
+      confidenceTier: "T3-modelled", uncertaintyLowGW: 0.6, uncertaintyHighGW: 1.4, sourceProvenance: "official-lead",
     });
     expect(result["miso-wind"]).toMatchObject({ confidenceTier: "T1b-live-domestic-anchored", uncertaintyLowGW: 0.5, uncertaintyHighGW: 1.5 });
     expect(result["caiso-wind"]).toMatchObject({ confidenceTier: "T1a-live-tso", uncertaintyLowGW: 0.85 });

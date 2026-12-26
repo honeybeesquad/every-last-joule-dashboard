@@ -18,6 +18,8 @@ A versioned, reproducible synthesis of hourly curtailment series, with **per-reg
 
 A seven-year hourly reconstruction (2020-01-01 → 2026-04-24, **2,590,195 rows × 29 regions**) is published alongside the live snapshots in [`data/historical/curtailment_backfill.parquet`](data/historical/). Methodology in [`docs/methodology/historical-backfill.md`](docs/methodology/historical-backfill.md).
 
+For Great Britain, Spain, Poland, eastern Australia and Brazil there are hours that the grid operators counted themselves, 2020 to 2025, in [`data/historical/counted-by-hour.parquet`](data/historical/). Methodology in [`docs/methodology/counted-by-hour.md`](docs/methodology/counted-by-hour.md).
+
 ## Develop
 
 Requires Node 20 (`nvm use`).
@@ -44,7 +46,7 @@ Live data loaders need free upstream API tokens (`EIA_API_KEY`, `ENTSOE_API_TOKE
 | `docs/validation/` | 468 per-region triangulation files vs. published anchors (plus a directory README and `_template.md`). |
 | `docs/figures/` | Five publication-grade figures (PDF + PNG) regeneratable from `scripts/validation/figure*.py`. |
 | `data/snapshots/last-good/` | One JSON per loader; the resilient-fetch fallback corpus. |
-| `data/historical/` | Rolling Parquet history + seven-year backfill + figure-2/3 source CSVs. |
+| `data/historical/` | Rolling Parquet history + seven-year backfill + counted losses by year and by hour + figure-2/3 source CSVs. |
 | `src/` | Observable Framework dashboard source (data loaders, lib, components, methodology page). |
 | `scripts/` | Validators, tier tally, backfill loaders, figure generators, append-history job. |
 

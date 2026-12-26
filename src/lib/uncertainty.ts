@@ -17,7 +17,7 @@
  *                                  variance (fallback ±15 % of peakGW when
  *                                  no backfill yet)
  *   T1b-live-domestic-anchored   live output or prices + a volume or rate
- *                                published for a longer period or a larger
+ *                                published for another period or a larger
  *                                area, or an operator's count that is split
  *                                by an estimate or covers more than the loss
  *                                — bounds: ±50 % of peakGW (empirical from
@@ -95,6 +95,10 @@ const REGION_FRACTION: Readonly<Record<string, number>> = {
   "portugal-wind": 0.5,
   "spain-low-prices-solar": 0.5,
   "spain-low-prices-wind": 0.5,
+  "sweden-north": 0.5,
+  "sweden-se1-wind": 0.5,
+  "sweden-se2-wind": 0.5,
+  "sweden-south-wind": 0.5,
   switzerland: 0.5,
 };
 

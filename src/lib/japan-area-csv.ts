@@ -246,7 +246,7 @@ export function isNotFoundError(err: unknown): boolean {
 
 /**
  * Extract one member's raw bytes from a ZIP archive via the system `unzip`
- * CLI — same pattern as the aemo/caiso/chile-cen-reductions/uruguay/wa-swis
+ * CLI — same pattern as the aemo/caiso/chile-cen-reductions/uruguay
  * loaders, so no zip-parsing dependency is introduced. Returns undefined
  * if the archive doesn't contain the member (rather than throwing), so
  * callers can produce a message naming both the member and the archive.
