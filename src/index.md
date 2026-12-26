@@ -135,7 +135,7 @@ document.getElementById("app-root").innerHTML = `
         <div class="c2-hero-copy">
           <h1 class="c2-pct num-tabular" id="pct-readout" aria-live="polite" aria-atomic="true">—%</h1>
           <p class="c2-lead" id="hero-lead">${windowWords().lead}</p>
-          <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: only published losses count.</b></p>
+          <p class="c2-sub" id="lead-copy">Curtailed, spilled, or zero-priced across <span id="region-count" aria-live="polite" aria-atomic="true">—</span> of the ${REGIONS.length} regions we track. <b>Lower bound: regions without a figure count as zero.</b></p>
           <p class="data-stale-notice c2-stale" id="data-stale-notice" role="status" hidden></p>
           <p class="data-stale-notice c2-stale" id="data-missing-notice" role="status" hidden></p>
         </div>

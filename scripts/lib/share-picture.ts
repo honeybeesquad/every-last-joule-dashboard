@@ -62,7 +62,7 @@ export function sharePictureWords(pct: number | null, date: Date): SharePictureW
       ? "of the Bitcoin network could run on renewable energy that grids wasted."
       : "How much of the Bitcoin network could run on renewable energy that grids waste?",
     site: "everylastjoule.com",
-    note: known ? "Lower bound: only published losses count." : null,
+    note: known ? "Lower bound: regions without a figure count as zero." : null,
   };
 }
 
