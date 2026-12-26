@@ -1896,6 +1896,24 @@ Switzerland, Türkiye, Ukraine and Vietnam.
 
 ---
 
+## Japan's areas — when each one fills its file in (used)
+
+All ten grid operators publish the same columns by the half hour: demand, output by source, and the wind and solar that they turned down. Seen in
+their files and pages on 26 December 2026, and in the site's archive since June:
+
+- **Hokkaido** writes the rows of the whole month in advance, with empty cells. On 26 December the [December file](https://www.hepco.co.jp/network/con_service/public_document/supply_demand_results/index.html)
+  had numbers to 23:30 on Sunday the 20th. The page gives no schedule. In the archive, `japan-hokkaido-solar` and `-wind` rise only on Mondays and Tuesdays, so the file seems to be
+  filled in once a week, up to Sunday. The file of a new month comes with the first update of that month: on 7 September, 5 October, 2 November and 7 December, all Mondays.
+- **Hokuriku** also writes the rows in advance, and [fills them in within an hour](https://www.rikuden.co.jp/nw/denki-yoho/results_jyukyu.html).
+- **Tohoku** has a file for each day, with empty rows for the half hours to come. It [puts a month into one file](https://setsuden.nw.tohoku-epco.co.jp/download.html) late in the next
+  one, and the daily files of that month go: August's were gone by 28 September and November's by 25 December.
+- **The other areas'** files end with the newest half hour, one or two hours old. Okinawa's server has refused the site's requests since 9 October.
+
+Until 27 December 2026 the site read the empty rows as half hours without a loss. On 18 October `japan-hokkaido-solar` had 0.7 GWh for 30 days, and 1.6 GWh a day later, when a
+week had been filled in.
+
+---
+
 ## South Korea — the power exchange's counts, through the National Assembly (used)
 
 **Used for:** `south-korea-solar`, `south-korea-wind` and `jeju`, in `src/data/published-volumes.json.ts`.

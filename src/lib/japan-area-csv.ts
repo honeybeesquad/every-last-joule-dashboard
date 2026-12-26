@@ -3,15 +3,17 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchHttp1Bytes } from "./fetch.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "./profile.js";
+import { thirtyDayWindow } from "./profile.js";
 import type { CurtailmentPoint, RegionData } from "./types.js";
+import { measuredWasteRegion } from "./waste-status.js";
 
 /** Japan Standard Time offset from UTC, hours. */
 const JST_OFFSET_HOURS = 9;
 /** 30-minute interval expressed as a fraction of an hour, for totalTWh30d. */
 const INTERVAL_HOURS = 0.5;
-/** Trailing window length, days — matches the Tohoku/other live-loader convention. */
-const WINDOW_DAYS = 30;
+const THIRTY_DAYS_MS = 30 * 86_400_000;
+/** Days without a new half hour before a region reads `degraded`. Nine of the ten areas publish within hours. */
+const STALE_AFTER_DAYS = 3;
 
 export type DateFormat = "slash" | "yyyymmdd";
 
@@ -31,6 +33,8 @@ export interface JapanAreaConfig {
   baseUrl: string;
   cadence: "monthly";
   dateFormat: DateFormat;
+  /** For an area that publishes later than the others: see STALE_AFTER_DAYS. */
+  staleAfterDays?: number;
 }
 
 /** A parsed 30-min sample carrying the solar/wind split for fuelShare. */
@@ -88,11 +92,20 @@ export function jstToIsoUtc(dateRaw: string, timeRaw: string, fmt: DateFormat): 
 }
 
 /**
+ * Whether the area has filled a row in. Hokkaido, Hokuriku and Tohoku write the
+ * rows of the coming half hours ahead, with empty cells, and Hokkaido fills them
+ * about once a week. An area's demand is never zero, so a row without any number
+ * is not a half hour without a loss.
+ */
+const isFilledIn = (cells: string[]): boolean => cells.slice(2).some((cell) => Number(cell));
+
+/**
  * Parse a decoded area-CSV. Locates the header by the presence of
  * 太陽光出力制御量, resolves both curtailment columns by name (robust to
  * 20- vs 22-col layouts and quoted fields), and accumulates 30-min samples.
  * Non-data rows (banners, blanks, footers) are skipped because their first
- * cell does not parse as a date.
+ * cell does not parse as a date, and rows the area has not filled in yet
+ * because they are not a measurement.
  */
 export function parseAreaCsv(decoded: string, cfg: { dateFormat: DateFormat }): AreaParsed {
   const lines = decoded.split(/\r?\n/);
@@ -120,12 +133,12 @@ export function parseAreaCsv(decoded: string, cfg: { dateFormat: DateFormat }): 
     const cells = lines[i].split(",").map(stripCell);
     if (cells.length < minCols) continue;
     const utcTimestamp = jstToIsoUtc(cells[0] ?? "", cells[1] ?? "", cfg.dateFormat);
-    if (!utcTimestamp) continue;
+    if (!utcTimestamp || !isFilledIn(cells)) continue;
     const solarMw = Math.max(0, Number(cells[solarCol]) || 0);
     const windMw = windCol >= 0 ? Math.max(0, Number(cells[windCol]) || 0) : 0;
     // Generation columns are resolved by name like the curtailment ones and are
-    // optional: a layout without them yields 0, which mergeWindowBuild reads as
-    // "no denominator" and declines to emit a basis for.
+    // optional: a layout without them yields 0, which buildAreaRegion reads as
+    // "no output known" and leaves out.
     const solarGenMw = solarGenCol >= 0 ? Math.max(0, Number(cells[solarGenCol]) || 0) : 0;
     const windGenMw = windGenCol >= 0 ? Math.max(0, Number(cells[windGenCol]) || 0) : 0;
     solarCurtMwSum += solarMw;
@@ -145,98 +158,53 @@ export function parseAreaCsv(decoded: string, cfg: { dateFormat: DateFormat }): 
 }
 
 /**
- * Keep only the points inside the trailing WINDOW_DAYS up to `now`, sorted
- * ascending. The lower bound drops months-old rows; the UPPER bound (`<= now`)
- * drops the future-dated placeholder rows the monthly eria_jukyu CSV pre-fills
- * for the rest of the calendar month — leaving them in pushes lastUpdated into
- * the future and dilutes the time-of-day profile with trailing zeros.
+ * The 30 days up to the newest half hour that the area has published, oldest
+ * first. Nothing later than `now` is a measurement, whatever a file holds
+ * there. Throws when too many half hours are missing for a 30-day total.
  */
-export function windowedPoints(months: AreaParsed[], now: Date): AreaPoint[] {
-  const cutoffMs = now.getTime() - WINDOW_DAYS * 24 * 3600 * 1000;
-  const nowMs = now.getTime();
-  return months
-    .flatMap((m) => m.points)
-    .filter((p) => {
-      const t = new Date(p.utcTimestamp).getTime();
-      return t >= cutoffMs && t <= nowMs;
-    })
-    .sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
+export function windowedPoints(points: AreaPoint[], now: Date, name: string): AreaPoint[] {
+  const published = points.filter((p) => Date.parse(p.utcTimestamp) <= now.getTime());
+  return thirtyDayWindow(published, name).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
 }
 
-/**
- * Build the measured-generation companion for a set of area points.
- *
- * `pick` selects which generation column(s) count towards this region — solar
- * only, wind only, or both for a combined area region. Returns `null` when the
- * window carries no generation at all, which happens for a layout without the
- * 発電実績 columns; the caller then emits no generation fields and no basis,
- * and the dashboard shows the region as having no denominator rather than a
- * zero one.
- *
- * The basis is "measured-independent" because the 出力制御量 (curtailment) and
- * 発電実績 (generation) columns are two separate measurements published on the
- * same row by the same TSO. Nothing here multiplies one by the other.
- */
-export function buildAreaGeneration(
-  windowed: AreaPoint[],
-  pick: (p: AreaPoint) => number,
-): Pick<RegionData, "generationProfile" | "generationTotalTWh" | "generationBasis"> | null {
-  const genPoints: CurtailmentPoint[] = windowed.map((p) => ({
-    utcTimestamp: p.utcTimestamp,
-    mw: pick(p),
-    intervalHours: p.intervalHours,
-  }));
-  const generationTotalTWh = totalTWh30d(genPoints);
-  if (!(generationTotalTWh > 0)) return null;
-  return {
-    generationProfile: timeOfDayAverageGW(genPoints),
-    generationTotalTWh,
-    generationBasis: "measured-independent",
-  };
-}
+export type AreaFuel = "solar" | "wind";
+type Mw = Record<AreaFuel, (p: AreaPoint) => number>;
+const LOSS: Mw = { solar: (p) => p.solarMw, wind: (p) => p.windMw };
+const OUTPUT: Mw = { solar: (p) => p.solarGenMw, wind: (p) => p.windGenMw };
 
 /**
- * Merge parsed months, keep the trailing WINDOW_DAYS, and build RegionData
- * with a data-driven fuelShare. Pure (no network) so it is unit-testable.
- * Throws when the window is empty — the loader relies on withFallback serving
- * the committed last-good snapshot rather than emitting a tier-incoherent
- * typical shape. `confidenceTier` is intentionally left unset so withFallback's
- * enrichWithTier stamps the canonical tier from REGIONS.
+ * One region's record from the window: the loss and the output of its fuels.
+ * The 出力制御量 (curtailment) and 発電実績 (generation) columns are two separate
+ * measurements that the area publishes on the same row, and nothing here
+ * multiplies one by the other, so the share between them is an observation. A
+ * layout without the output columns gets no output, not a zero one.
+ *
+ * `confidenceTier` is left unset, so that withFallback stamps the tier from
+ * REGIONS.
  */
-export function mergeWindowBuild(
-  months: AreaParsed[],
-  regionId: string,
-  sourceNote: string,
-  now: Date,
+export function buildAreaRegion(
+  points: AreaPoint[],
+  { regionId, sourceNote, fuels = ["solar", "wind"] }: { regionId: string; sourceNote: string; fuels?: AreaFuel[] },
+  { now, staleAfterDays = STALE_AFTER_DAYS }: { now: Date; staleAfterDays?: number },
 ): RegionData {
-  const windowed = windowedPoints(months, now);
-
-  if (windowed.length === 0) {
-    throw new Error(`${regionId}: no usable curtailment rows in the trailing ${WINDOW_DAYS} days`);
-  }
-
-  const solar = windowed.reduce((s, p) => s + p.solarMw, 0);
-  const wind = windowed.reduce((s, p) => s + p.windMw, 0);
-  const total = solar + wind;
-  const fuelShare = total > 0 ? { solar: solar / total, wind: wind / total } : { solar: 1, wind: 0 };
-  const lastTs = windowed.at(-1)?.utcTimestamp ?? now.toISOString();
-
+  const series = (mw: Mw): CurtailmentPoint[] =>
+    points.map((p) => ({
+      utcTimestamp: p.utcTimestamp,
+      mw: fuels.reduce((sum, fuel) => sum + mw[fuel](p), 0),
+      intervalHours: p.intervalHours,
+    }));
+  const generation = series(OUTPUT);
+  const lost = fuels.map((fuel) => points.reduce((sum, p) => sum + LOSS[fuel](p), 0));
+  const total = lost.reduce((sum, mw) => sum + mw, 0);
   return {
-    regionId,
-    profile: timeOfDayAverageGW(windowed),
-    latestProfile: latestCompleteUtcDayProfileGW(windowed),
-    totalTWh: totalTWh30d(windowed),
-    peakGW: peakGW(windowed),
-    lastUpdated: lastTs,
-    lastSuccessAt: lastTs,
-    sourceNote,
-    fuelShare,
-    ...(buildAreaGeneration(windowed, (p) => p.solarGenMw + p.windGenMw) ?? {}),
+    ...measuredWasteRegion(regionId, series(LOSS), sourceNote, {
+      now,
+      staleAfterDays,
+      ...(generation.some((p) => p.mw > 0) && { generation }),
+    }),
+    // Without a loss there is no split: the pillar takes the colour of the first fuel.
+    fuelShare: Object.fromEntries(fuels.map((fuel, i) => [fuel, total > 0 ? lost[i] / total : i === 0 ? 1 : 0])),
   };
-}
-
-function formatYyyyMm(d: Date): string {
-  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 /** True for the "HTTP 404 for <url>" shape thrown by fetchHttp1Bytes on a 404 response. */
@@ -248,8 +216,7 @@ export function isNotFoundError(err: unknown): boolean {
  * Extract one member's raw bytes from a ZIP archive via the system `unzip`
  * CLI — same pattern as the aemo/caiso/chile-cen-reductions/uruguay
  * loaders, so no zip-parsing dependency is introduced. Returns undefined
- * if the archive doesn't contain the member (rather than throwing), so
- * callers can produce a message naming both the member and the archive.
+ * if the archive doesn't contain the member (rather than throwing).
  */
 export function extractZipMember(zipBytes: Uint8Array, member: string): Uint8Array | undefined {
   const dir = mkdtempSync(join(tmpdir(), "japan-area-zip-"));
@@ -277,100 +244,89 @@ export function extractZipMember(zipBytes: Uint8Array, member: string): Uint8Arr
  * keeping two months standalone as it used to. Only tried when the
  * standalone fetch 404s, so it costs nothing for TSOs that still publish
  * two months standalone — any other fetch error there still propagates.
+ * Undefined when there is no archive for the year, or no such month in it.
  */
 async function fetchAreaMonthFromZip(
   cfg: JapanAreaConfig,
   yyyymm: string,
   timeoutMs: number,
-): Promise<AreaParsed> {
-  const year = yyyymm.slice(0, 4);
-  const zipUrl = `${cfg.baseUrl}/eria_jukyu_${year}.zip`;
-  const zipBytes = await fetchHttp1Bytes(zipUrl, timeoutMs);
-  const member = `eria_jukyu_${yyyymm}_${cfg.areaCode}.csv`;
-  const memberBytes = extractZipMember(zipBytes, member);
-  if (!memberBytes) {
-    throw new Error(`${member} not found inside ${zipUrl}`);
+): Promise<AreaParsed | undefined> {
+  let zipBytes: Uint8Array;
+  try {
+    zipBytes = await fetchHttp1Bytes(`${cfg.baseUrl}/eria_jukyu_${yyyymm.slice(0, 4)}.zip`, timeoutMs);
+  } catch (err) {
+    if (isNotFoundError(err)) return undefined;
+    throw err;
   }
-  return parseAreaCsv(decodeAreaCsv(memberBytes), cfg);
+  const memberBytes = extractZipMember(zipBytes, `eria_jukyu_${yyyymm}_${cfg.areaCode}.csv`);
+  return memberBytes && parseAreaCsv(decodeAreaCsv(memberBytes), cfg);
 }
 
-async function fetchAreaMonth(cfg: JapanAreaConfig, yyyymm: string, timeoutMs = 30000): Promise<AreaParsed> {
+/** One month's file. Its error satisfies `isNotFoundError` when the area has none for that month. */
+export async function fetchAreaMonth(cfg: JapanAreaConfig, yyyymm: string, timeoutMs = 30000): Promise<AreaParsed> {
   const url = `${cfg.baseUrl}/eria_jukyu_${yyyymm}_${cfg.areaCode}.csv`;
   try {
     const buf = await fetchHttp1Bytes(url, timeoutMs);
     return parseAreaCsv(decodeAreaCsv(buf), cfg);
   } catch (err) {
     if (!isNotFoundError(err)) throw err;
-    return fetchAreaMonthFromZip(cfg, yyyymm, timeoutMs);
+    const archived = await fetchAreaMonthFromZip(cfg, yyyymm, timeoutMs);
+    if (!archived) throw new Error(`HTTP 404 for ${url}, and no such month in the year's archive`);
+    return archived;
   }
 }
 
-/**
- * Refuse to build from an incomplete fetch. The trailing-30d window spans the
- * current AND previous calendar month, so if EITHER month CSV fails to fetch
- * the window silently shrinks to whatever parsed — a too-low magnitude served
- * as "live". Throwing instead routes withFallback to the complete last-good
- * snapshot (stampCached marks it cached/degraded by age → amber ring). Keyed
- * off fetch success, never curtailment magnitude, so a genuine seasonal-zero
- * month (both CSVs fetched, zero curtailment) still serves honestly as live.
- */
-export function assertMonthsFetched(
-  fetchFailures: number,
-  expectedMonths: number,
-  regionId: string,
-): void {
-  if (fetchFailures > 0) {
-    throw new Error(
-      `${regionId}: ${fetchFailures}/${expectedMonths} month CSV fetch(es) failed — ` +
-        `refusing to serve a shrunken trailing-${WINDOW_DAYS}d window; ` +
-        `withFallback will serve the last-good snapshot`,
-    );
-  }
+/** `YYYYMMDD` of the Japanese day that an instant falls in. */
+export function jstDay(ms: number): string {
+  return new Date(ms + JST_OFFSET_HOURS * 3_600_000).toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+/** The Japanese month `monthsBack` before the one `now` falls in: its `YYYYMM` and its first instant. */
+function jstMonth(now: Date, monthsBack: number): { yyyymm: string; startMs: number } {
+  const today = jstDay(now.getTime());
+  const month = Number(today.slice(4, 6)) - 1 - monthsBack;
+  const startMs = Date.UTC(Number(today.slice(0, 4)), month, 1, -JST_OFFSET_HOURS);
+  return { yyyymm: jstDay(startMs).slice(0, 6), startMs };
 }
 
 /**
- * Fetch the current and previous calendar month, merge, and build the trailing
- * 30-day RegionData. A month that fails to fetch makes the window incomplete,
- * so the whole run throws (→ withFallback serves last-good) rather than serving
- * a silently-shrunken window. Throws too if the merged window is empty.
+ * The half hours of the window, from as many monthly files as it spans: mostly
+ * two, three when the newest half hour is from the month before. The current
+ * month's file may be missing, because Hokkaido's comes with the first weekly
+ * update of the month. Any other file that cannot be read leaves a hole in the
+ * window, so the run throws and withFallback serves the last-good copy.
  */
-export async function runJapanAreaLoader(cfg: JapanAreaConfig, sourceNote: string): Promise<RegionData> {
-  const now = new Date();
-  const prevD = new Date(now);
-  prevD.setUTCDate(1);
-  prevD.setUTCMonth(prevD.getUTCMonth() - 1);
-  const months = [formatYyyyMm(prevD), formatYyyyMm(now)];
-
-  const parsed: AreaParsed[] = [];
-  let fetchFailures = 0;
-  for (const m of months) {
+export async function fetchAreaWindow(
+  cfg: JapanAreaConfig,
+  now: Date,
+  fetchMonth: (cfg: JapanAreaConfig, yyyymm: string) => Promise<AreaParsed> = fetchAreaMonth,
+): Promise<AreaPoint[]> {
+  const points: AreaPoint[] = [];
+  for (let monthsBack = 0; monthsBack < 3; monthsBack++) {
+    const { yyyymm, startMs } = jstMonth(now, monthsBack);
     try {
-      parsed.push(await fetchAreaMonth(cfg, m));
+      points.push(...(await fetchMonth(cfg, yyyymm)).points);
     } catch (err) {
-      fetchFailures++;
-      console.warn(`${cfg.regionId} ${m} fetch failed: ${(err as Error).message}`);
+      if (monthsBack > 0 || !isNotFoundError(err)) throw err;
+      console.warn(`${cfg.regionId}: no file for ${yyyymm} yet`);
     }
+    const newestMs = Math.max(...points.map((p) => Date.parse(p.utcTimestamp)));
+    if (startMs <= newestMs - THIRTY_DAYS_MS) break;
     await new Promise((r) => setTimeout(r, 200));
   }
-  assertMonthsFetched(fetchFailures, months.length, cfg.regionId);
-  return mergeWindowBuild(parsed, cfg.regionId, sourceNote, now);
+  return windowedPoints(points, now, cfg.regionId);
+}
+
+/** One region for an area, with its solar and its wind together. */
+export async function runJapanAreaLoader(cfg: JapanAreaConfig, sourceNote: string): Promise<RegionData> {
+  const now = new Date();
+  const points = await fetchAreaWindow(cfg, now);
+  return buildAreaRegion(points, { regionId: cfg.regionId, sourceNote }, { now, staleAfterDays: cfg.staleAfterDays });
 }
 
 /**
- * Per-fuel split builder for areas with material wind curtailment
- * (hokkaido ~16%, tohoku ~12%, hokuriku ~6.5%). Fetches the same two-month
- * window as `runJapanAreaLoader`, but returns TWO RegionData objects built
- * from the solar-only and wind-only per-point MW values respectively.
- *
- * Solar: uses `p.solarMw` — inherits the time-of-day average shape that
- *   reads near-zero at local night (JST), consistent with the solar mask.
- * Wind: uses `p.windMw` — 24-hour signal, no day/night mask.
- *
- * Both regionIds must be registered in `src/lib/regions.ts` as
- * `japan-<area>-solar` / `japan-<area>-wind` before this is called.
- * Throws if a month CSV fails to fetch (incomplete window) or the windowed
- * point set is empty — withFallback then serves the committed last-good
- * snapshot rather than a silently-shrunken window.
+ * A region for each fuel, for an area that loses a material amount of wind.
+ * Both region ids must be in `src/lib/regions.ts`.
  */
 export async function runJapanAreaLoaderSplit(
   cfg: JapanAreaConfig,
@@ -380,69 +336,10 @@ export async function runJapanAreaLoaderSplit(
   windSourceNote: string,
 ): Promise<{ solar: RegionData; wind: RegionData }> {
   const now = new Date();
-  const prevD = new Date(now);
-  prevD.setUTCDate(1);
-  prevD.setUTCMonth(prevD.getUTCMonth() - 1);
-  const months = [formatYyyyMm(prevD), formatYyyyMm(now)];
-
-  const parsed: AreaParsed[] = [];
-  let fetchFailures = 0;
-  for (const m of months) {
-    try {
-      parsed.push(await fetchAreaMonth(cfg, m));
-    } catch (err) {
-      fetchFailures++;
-      console.warn(`${cfg.regionId} ${m} fetch failed: ${(err as Error).message}`);
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  assertMonthsFetched(fetchFailures, months.length, cfg.regionId);
-
-  const windowed = windowedPoints(parsed, now);
-
-  if (windowed.length === 0) {
-    throw new Error(`${cfg.regionId}: no usable curtailment rows in the trailing ${WINDOW_DAYS} days`);
-  }
-
-  const lastTs = windowed.at(-1)?.utcTimestamp ?? now.toISOString();
-
-  // Build solar points — use solarMw per sample; profile naturally reads ~0 at night.
-  const solarPoints: AreaPoint[] = windowed.map((p) => ({
-    ...p,
-    mw: p.solarMw,
-  }));
-
-  // Build wind points — use windMw per sample; 24h signal.
-  const windPoints: AreaPoint[] = windowed.map((p) => ({
-    ...p,
-    mw: p.windMw,
-  }));
-
-  const solar: RegionData = {
-    regionId: solarRegionId,
-    profile: timeOfDayAverageGW(solarPoints),
-    latestProfile: latestCompleteUtcDayProfileGW(solarPoints),
-    totalTWh: totalTWh30d(solarPoints),
-    peakGW: peakGW(solarPoints),
-    lastUpdated: lastTs,
-    lastSuccessAt: lastTs,
-    sourceNote: solarSourceNote,
-    fuelShare: { solar: 1 },
-    ...(buildAreaGeneration(windowed, (p) => p.solarGenMw) ?? {}),
+  const points = await fetchAreaWindow(cfg, now);
+  const freshness = { now, staleAfterDays: cfg.staleAfterDays };
+  return {
+    solar: buildAreaRegion(points, { regionId: solarRegionId, sourceNote: solarSourceNote, fuels: ["solar"] }, freshness),
+    wind: buildAreaRegion(points, { regionId: windRegionId, sourceNote: windSourceNote, fuels: ["wind"] }, freshness),
   };
-
-  const wind: RegionData = {
-    regionId: windRegionId,
-    profile: timeOfDayAverageGW(windPoints),
-    latestProfile: latestCompleteUtcDayProfileGW(windPoints),
-    totalTWh: totalTWh30d(windPoints),
-    peakGW: peakGW(windPoints),
-    lastUpdated: lastTs,
-    lastSuccessAt: lastTs,
-    sourceNote: windSourceNote,
-    fuelShare: { wind: 1 },
-    ...(buildAreaGeneration(windowed, (p) => p.windGenMw) ?? {}),
-  };
-
-  return { solar, wind };
 }

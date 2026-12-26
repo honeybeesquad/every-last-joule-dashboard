@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { decodeAreaCsv, mergeWindowBuild, parseAreaCsv } from "../src/lib/japan-area-csv";
+import { buildAreaRegion, decodeAreaCsv, parseAreaCsv } from "../src/lib/japan-area-csv";
 import { curtailmentShare, hasIndependentGeneration } from "../src/lib/generation-share";
 import type { CurtailmentPoint } from "../src/lib/types";
 
@@ -52,7 +52,7 @@ describe("Japan OCCTO area CSV — measured curtailment over measured generation
   it("emits a measured-independent basis and a share that is NOT any fixed rate", () => {
     const parsed = parseAreaCsv(fixture("japan-area-22col.csv"), { dateFormat: "slash" });
     const now = new Date(parsed.points.at(-1)!.utcTimestamp);
-    const rd = mergeWindowBuild([parsed], "japan-test", "note", now);
+    const rd = buildAreaRegion(parsed.points, { regionId: "japan-test", sourceNote: "note" }, { now });
 
     expect(rd.generationBasis).toBe("measured-independent");
     expect(rd.generationProfile).toHaveLength(24);
@@ -70,7 +70,7 @@ describe("Japan OCCTO area CSV — measured curtailment over measured generation
   it("honours the schema invariant: generation >= curtailment", () => {
     const parsed = parseAreaCsv(fixture("japan-area-22col.csv"), { dateFormat: "slash" });
     const now = new Date(parsed.points.at(-1)!.utcTimestamp);
-    const rd = mergeWindowBuild([parsed], "japan-test", "note", now);
+    const rd = buildAreaRegion(parsed.points, { regionId: "japan-test", sourceNote: "note" }, { now });
     expect(rd.generationTotalTWh!).toBeGreaterThanOrEqual(rd.totalTWh);
   });
 
@@ -87,7 +87,7 @@ describe("Japan OCCTO area CSV — measured curtailment over measured generation
     expect(parsed.points).toHaveLength(2);
     expect(parsed.points[0].solarGenMw).toBe(0);
 
-    const rd = mergeWindowBuild([parsed], "japan-test", "note", new Date("2026-05-01T03:30:00.000Z"));
+    const rd = buildAreaRegion(parsed.points, { regionId: "japan-test", sourceNote: "note" }, { now: new Date("2026-05-01T03:30:00.000Z") });
     expect(rd.generationBasis).toBeUndefined();
     expect(rd.generationTotalTWh).toBeUndefined();
     expect(curtailmentShare(rd)).toBeNull();
