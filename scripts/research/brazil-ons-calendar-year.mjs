@@ -21,9 +21,11 @@
 //
 // Usage: node scripts/research/brazil-ons-calendar-year.mjs 2025
 // Env:   ONS_OUT_DIR overrides the output directory (default docs/research).
+//        OPERATOR_FILES_DIR keeps the downloads, some 0.6 GB for a year.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { openKept } from "../lib/kept-files.mjs";
 
 const ROOT = process.cwd();
 const OUT_DIR = process.env.ONS_OUT_DIR ?? path.join(ROOT, "docs/research");
@@ -52,6 +54,15 @@ const fmt = (v, d = 6) => (Number.isFinite(v) ? v.toFixed(d) : "");
 const num = (v) => { const s = (v ?? "").trim(); if (s === "") return null; const n = Number(s.replace(",", ".")); return Number.isFinite(n) ? n : null; };
 const monthUrl = (base, y, m) => `${base}${y}_${String(m).padStart(2, "0")}.csv`;
 
+/** The files of a year: one for each fuel and month that ONS has. */
+export const filesOf = (year) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const month = `${year}-${String(i + 1).padStart(2, "0")}`;
+    return [["wind", WIND_BASE], ["solar", SOLAR_BASE]]
+      .filter(([fuel]) => month >= SINCE[fuel])
+      .map(([fuel, base]) => ({ fuel, month, url: monthUrl(base, year, i + 1) }));
+  }).flat();
+
 function row(totals, regionId, fuel) {
   const key = `${regionId}-${fuel}`;
   let r = totals.get(key);
@@ -73,15 +84,19 @@ const settledTWh = { wind: 0, solar: 0 };
 const fieldsOf = (record) =>
   (record.includes('"') ? record.replace(/"[^"]*"/g, (text) => text.replaceAll(";", ",")) : record).split(";");
 
-/** Adds one month's file to `totals`. Stops at a file that is missing, lacks a half hour or ends within a record. */
-export async function parseRemoteCsv(url, fuel, month, totals, files) {
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+/**
+ * Adds one month's file to `totals`. Stops at a file that is missing, lacks a half hour or ends within a record.
+ * `onCut` gets each cut: the region, the start of the half hour as the file has it (Brasília time), and the MWh.
+ * @param {(region: string, halfHour: string, mwh: number) => void} [onCut]
+ */
+export async function parseRemoteCsv(url, fuel, month, totals, files, onCut = () => {}) {
+  const body = await openKept(url);
+  if (!body) throw new Error(`HTTP 404 for ${url}`);
   const info = { url, rows: 0, plants: NaN, gnra: false };
   const halfHours = new Set();
   files.push(info);
   const decoder = new TextDecoder("utf-8");
-  const reader = res.body.getReader();
+  const reader = body.getReader();
   let carry = "", idx = null, columns = 0, open = "";
   const handle = (line) => {
     // A description can hold a line break too. An odd number of quotes means that the record goes on.
@@ -121,7 +136,10 @@ export async function parseRemoteCsv(url, fuel, month, totals, files) {
     const twh = mw * HALF_HOUR / 1e6;
     r.curtailedTWh += twh;
     r.refMinusCapTWh += Math.max(0, (ref ?? 0) - lim) * HALF_HOUR / 1e6;
-    if (twh > 0) r.positiveRows++;
+    if (twh > 0) {
+      r.positiveRows++;
+      onCut(r.regionId, c[idx.din_instante], mw * HALF_HOUR);
+    }
     const reason = (c[idx.cod_razaorestricao] ?? "").trim().toUpperCase();
     if (REASONS.includes(reason)) r.byReason[reason] += twh; else r.otherReasonTWh += twh;
   };
@@ -157,13 +175,9 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const totals = new Map();
   const files = [];
-  for (let m = 1; m <= 12; m++) {
-    const month = `${YEAR}-${String(m).padStart(2, "0")}`;
-    await Promise.all([
-      month >= SINCE.wind && parseRemoteCsv(monthUrl(WIND_BASE, YEAR, m), "wind", month, totals, files),
-      month >= SINCE.solar && parseRemoteCsv(monthUrl(SOLAR_BASE, YEAR, m), "solar", month, totals, files),
-    ]);
-    console.error(`month ${m} done`);
+  for (const { url, fuel, month } of filesOf(YEAR)) {
+    await parseRemoteCsv(url, fuel, month, totals, files);
+    console.error(`${fuel} ${month} done`);
   }
   files.sort((a, b) => a.url.localeCompare(b.url));
   for (const base of [WIND_BASE, SOLAR_BASE]) checkPlants(files.filter((f) => f.url.startsWith(base)));

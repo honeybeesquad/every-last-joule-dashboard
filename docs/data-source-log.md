@@ -1035,7 +1035,7 @@ helps to make another year.
 - **Next:** Chile's hydro, from the same workbooks as its wind and solar (www.coordinador.cl). The US Plains for the calendar year, from SPP's own files (portal.spp.org). Uruguay, once its
   workbook is added up again.
 - **Earlier years,** since 2026-12-26: `data/historical/counted-by-year.csv` has 18 grids from 2020 on, for the history page. The rule, the breaks in each series and how to add a year are in [`docs/methodology/counted-by-year.md`](methodology/counted-by-year.md).
-  - The same script reads the operators' files back to 2020. NESO's begin in April 2018, REE's I3DIA archive is by the hour until 23 May 2022, AEMO's has wind and solar in one column until August 2020, and PSE's begins on 14 June 2024.
+  - The same script reads the operators' files back to 2020. NESO's begin in April 2018, REE's I3DIA archive is by the hour until 23 May 2022, AEMO's has wind and solar in one column until August 2020, and PSE's begins on 24 September 2024.
   - REE's archive has gaps: 8 January 2022 has no output, 4 to 6 January 2024 have an error in place of the real-time cuts, 31 March 2024 lacks an hour, and 9 November 2024 is not there. In 2019 a code occurs that the loader does not know (`UPLTRT`), so 2019 is not read.
   - California's December sheet of key statistics has the year's total only since 2022. For 2020 and 2021 the daily curtailment report of 31 December has the year to date.
   - China's energy regulator printed volumes for 2020, 16.6 TWh of wind and 5.26 of solar, and only the share used since. For 2021 an institute has [6.78 TWh of solar](https://paper.people.com.cn/zgnybwap/html/2022-06/27/content_25925794.htm), and for wind only the share was found.
