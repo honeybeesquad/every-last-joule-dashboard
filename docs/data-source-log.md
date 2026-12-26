@@ -2002,7 +2002,7 @@ Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Sin
 
 **Endpoint:** `https://www.hydroquebec.com/data/documents-donnees/donnees-ouvertes/json/Donnees_VUE_CENTRALES_ET_OUVRAGES.json`
 
-**Implementation:** `scripts/capture/hydro-quebec.ts`, run every second day by `hydro-quebec-capture.yml`, merges the hours into `data/historical/hydro-quebec/<YYYY-MM>.csv`. No region reads them yet: `quebec` shows its output, and its loss as unpublished.
+**Implementation:** `scripts/capture/hydro-quebec.ts`, run every day by `hydro-quebec-capture.yml`, merges the hours into `data/historical/hydro-quebec/<YYYY-MM>.csv`. No region reads them yet: `quebec` shows its output, and its loss as unpublished.
 
 **What it would take to use them:** each station's head and largest flow, and which spill passed by turbines that had room. See [the research note](research/2026-11-18-hydro-quebec-spill-flows.md).
 

@@ -2,7 +2,7 @@ name: Hydro-Québec flows capture
 
 # Hydro-Québec's open data file of spilled and turbined flows holds about ten
 # days and has no archive, so an hour is lost unless it is read in that time.
-# This reads the file every second day, merges it into
+# This reads the file every day, merges it into
 # data/historical/hydro-quebec/, and lands the change the way
 # nicaragua-capture.yml does: a bot branch and an auto-merge PR, pushed with
 # AUTOMATION_TOKEN so `verify` runs (GITHUB_TOKEN events do not trigger it).
@@ -11,6 +11,8 @@ name: Hydro-Québec flows capture
 # stations are three to five days late in the file, so their hours leave it about
 # five days after they came. relay-freshness.yml opens an issue when the newest
 # day kept is more than four days old, which leaves two to three days to mend it.
+# A run every second day would set that off for nothing: GitHub starts scheduled
+# runs up to twenty hours late.
 #
 # The bot branch is rebuilt from main on each run, so what is on the branch goes
 # in as well: a capture waiting on an unmerged PR is never dropped by the next
@@ -19,7 +21,7 @@ name: Hydro-Québec flows capture
 
 on:
   schedule:
-    - cron: "20 6 */2 * *"
+    - cron: "20 6 * * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -145,6 +147,6 @@ jobs:
           if [ "$state" != "OPEN" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "chore(data): capture Hydro-Québec's spilled and turbined flows" \
-              --body "Automated capture, every second day (\`.github/workflows/hydro-quebec-capture.yml\`). Auto-merges once \`verify\` passes."
+              --body "Automated daily capture (\`.github/workflows/hydro-quebec-capture.yml\`). Auto-merges once \`verify\` passes."
           fi
           gh pr merge "$BRANCH" --auto --squash

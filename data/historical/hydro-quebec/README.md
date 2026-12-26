@@ -1,6 +1,6 @@
 # Hydro-Québec's spilled and turbined flows, by the hour
 
-Hydro-Québec publishes how much water each of its dams spills and each of its power stations uses, by the hour, in one open data file. The file holds about ten days and has no archive. [`hydro-quebec-capture.yml`](../../../.github/workflows/hydro-quebec-capture.yml) reads it every second day since December 2026 and keeps the hours here, one file a month.
+Hydro-Québec publishes how much water each of its dams spills and each of its power stations uses, by the hour, in one open data file. The file holds about ten days and has no archive. [`hydro-quebec-capture.yml`](../../../.github/workflows/hydro-quebec-capture.yml) reads it every day since December 2026 and keeps the hours here, one file a month.
 
 **No figure on the site uses these files yet.** They are water, not energy. [The research note](../../../docs/research/2026-11-18-hydro-quebec-spill-flows.md) says what it takes to work out the lost energy: each station's head and largest flow, and which spill passed by turbines that had room.
 

@@ -3,8 +3,8 @@
  * Keep the hourly spilled and turbined flows that Hydro-Québec publishes.
  *
  * Its open data file holds about ten days and has no archive, so
- * `.github/workflows/hydro-quebec-capture.yml` runs this every second day. It
- * merges the file into data/historical/hydro-quebec/<YYYY-MM>.csv: one line per
+ * `.github/workflows/hydro-quebec-capture.yml` runs this every day. It merges
+ * the file into data/historical/hydro-quebec/<YYYY-MM>.csv: one line per
  * series and UTC day, with the 24 hourly means in m³/s as published and the
  * time of the capture that last changed the line. A later capture of an hour
  * replaces an earlier one, because Hydro-Québec revises them. An hour that the

@@ -69,7 +69,7 @@ jobs:
               "data/historical/colombia-vertimientos-daily.csv": 4,
               # Grid-India's report comes out two to four days late, and some days have none.
               "data/historical/india-nldc-remc-vre-daily.csv": 10,
-              # One file a month, written every second day. The source drops the northern
+              # One file a month, written every day. The source drops the northern
               # stations' hours about five days after they came, so this leaves two to three.
               "data/historical/hydro-quebec/*.csv": 4,
           }
