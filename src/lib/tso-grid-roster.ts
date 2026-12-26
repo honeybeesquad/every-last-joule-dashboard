@@ -128,8 +128,15 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   "denmark-east-solar",
   "turkey-wind",
   "turkey-solar",
+  "ontario-wind",
+  "ontario-solar",
+  "wa-swis-wind",
+  "wa-swis-solar",
   ...EDF_SEI_IDS,
 ]);
+
+/** Files named <start of the region's id>-output.json.ts. */
+const OUTPUT_FILES = ["denmark", "malaysia", "new-zealand", "ontario", "turkey", "wa-swis"];
 
 /** Waste from the operator's own measurements. */
 const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes">> = {
@@ -165,13 +172,9 @@ const ASSUMED_SHARE: Readonly<Record<string, string>> = {
   "norway-no2-hydro": "norway",
   "norway-no3-hydro": "norway",
   "norway-no4-hydro": "norway",
-  "ontario-solar": "ontario",
-  "ontario-wind": "ontario",
   "sweden-north": "entsoe",
   "sweden-south-solar": "entsoe",
   "sweden-south-wind": "entsoe",
-  "wa-swis-solar": "wa-swis",
-  "wa-swis-wind": "wa-swis",
 };
 
 /** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
@@ -267,27 +270,22 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "live-tso", loaderKey: "spanishIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
-    const loaderKey = id.startsWith("philippines")
-      ? "philippines"
-      : id.startsWith("dominican")
-        ? "dominicanRepublic"
-        : id.startsWith("quebec")
-          ? "quebec"
-          : id.startsWith("gb-")
-            ? "gb-solar"
-            : id.startsWith("denmark")
-              ? "denmark-output"
-              : id.startsWith("turkey")
-                ? "turkey-output"
-                : id.startsWith("new-zealand")
-                  ? "new-zealand-output"
-                  : id === "malaysia"
-                    ? "malaysia-output"
-                    : PERU_IDS.has(id)
-                      ? "peru-output"
-                      : EDF_SEI_IDS.has(id)
-                        ? "edf-sei"
-                        : id;
+    const outputFile = OUTPUT_FILES.find((start) => id.startsWith(start));
+    const loaderKey = outputFile
+      ? `${outputFile}-output`
+      : id.startsWith("philippines")
+        ? "philippines"
+        : id.startsWith("dominican")
+          ? "dominicanRepublic"
+          : id.startsWith("quebec")
+            ? "quebec"
+            : id.startsWith("gb-")
+              ? "gb-solar"
+              : PERU_IDS.has(id)
+                ? "peru-output"
+                : EDF_SEI_IDS.has(id)
+                  ? "edf-sei"
+                  : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
   if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {
