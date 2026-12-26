@@ -185,20 +185,21 @@ describe("fetchAreaWindow", () => {
     expect(await fetchAreaWindow(CFG, new Date("2027-03-01T13:00:00+09:00"), undefined, fetchMonth)).toHaveLength(28.5 * 48);
   });
 
-  it("throws when a missing file leaves a large hole", async () => {
-    const { fetchMonth } = area(["202610", "202612"], "2026-12-20T15:00:00Z");
-    await expect(fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), undefined, fetchMonth)).rejects.toThrow(/japan-test: 480 hours of data/);
+  it("throws when the month before is missing, also when the current one could fill most of the window", async () => {
+    const { fetchMonth } = area(["202610", "202612"], "2026-12-29T03:00:00Z");
+    await expect(fetchAreaWindow(CFG, new Date("2026-12-29T03:00:00Z"), undefined, fetchMonth)).rejects.toThrow(/HTTP 404 .*202611/);
   });
 
-  it("throws when the newest file cannot be read, and does not serve an older window", async () => {
-    const { fetchMonth } = area(["202610", "202611", "202612"], "2026-12-20T15:00:00Z");
-    const without = (month: string) => async (cfg: JapanAreaConfig, yyyymm: string) => {
-      if (yyyymm === month) throw new Error("timeout after 30000ms");
-      return fetchMonth(cfg, yyyymm);
-    };
-    await expect(fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), undefined, without("202612"))).rejects.toThrow(/timeout/);
-    // January has no file yet, so December's is the newest one.
-    await expect(fetchAreaWindow(CFG, new Date("2027-01-02T13:00:00Z"), undefined, without("202612"))).rejects.toThrow(/timeout/);
+  it("throws when any file fails to load, and does not serve an older or shorter window", async () => {
+    const { fetchMonth } = area(["202610", "202611", "202612"], "2026-12-29T03:00:00Z");
+    const window = (now: string, failing: string) =>
+      fetchAreaWindow(CFG, new Date(now), undefined, async (cfg, yyyymm) => {
+        if (yyyymm === failing) throw new Error("timeout after 30000ms");
+        return fetchMonth(cfg, yyyymm);
+      });
+    await expect(window("2026-12-29T03:00:00Z", "202612")).rejects.toThrow(/timeout/);
+    await expect(window("2026-12-29T03:00:00Z", "202611")).rejects.toThrow(/timeout/); // December alone has 28.5 days
+    await expect(window("2027-01-02T13:00:00Z", "202612")).rejects.toThrow(/timeout/); // January has no file yet
   });
 });
 

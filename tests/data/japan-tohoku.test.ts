@@ -88,6 +88,14 @@ describe("fetchTohokuWindow", () => {
     await expect(fetchTohokuWindow(NOW, daysFrom("20261201"), noMonth)).rejects.toThrow(/japan-tohoku: 6\d\d hours of data/);
   });
 
+  it("throws when a file fails to load, and does not serve a shorter window", async () => {
+    const timeout = async (): Promise<AreaParsed> => { throw new Error("timeout after 30000ms"); };
+    const daily = daysFrom("20261128");
+    const noMonth = async (month: string) => { throw notFound(month); };
+    await expect(fetchTohokuWindow(NOW, (day) => (day === "20261203" ? timeout() : daily(day)), noMonth)).rejects.toThrow(/timeout/);
+    await expect(fetchTohokuWindow(NOW, daily, timeout)).rejects.toThrow(/timeout/);
+  });
+
   it("stops at the first day when the host does not resolve", async () => {
     let asked = 0;
     const gone = async () => { asked += 1; throw Object.assign(new Error("getaddrinfo ENOTFOUND x"), { code: "ENOTFOUND" }); };

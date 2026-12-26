@@ -293,14 +293,15 @@ function jstMonth(now: Date, monthsBack: number): { yyyymm: string; startMs: num
 /**
  * The half hours of the window, from as many monthly files as it spans: mostly
  * two, but three on 1 March or when the newest half hour is from the month
- * before. `windowedPoints` throws when a file that cannot be read leaves too
- * large a hole.
+ * before.
  *
- * An older window must not take the place of a newer last-good copy, so the
- * newest file has to be there. The current month may have none yet, because
- * Hokkaido's comes with the first weekly update of the month. But when the copy
- * has half hours of that month (`publishedTo`, its newest one), the file is only
- * out of reach. The run throws then, and withFallback serves the copy.
+ * An older or shorter window must not take the place of a good last-good copy,
+ * so a file that cannot be read ends the run, and withFallback serves the copy.
+ * Two files may be missing (HTTP 404). The current month may have none yet,
+ * because Hokkaido's comes with the first weekly update of the month: not so
+ * when the copy already has half hours of that month (`publishedTo`, its newest
+ * one). And an area may have taken the third file away. Then `windowedPoints`
+ * decides whether the other two are enough, as on 1 March.
  */
 export async function fetchAreaWindow(
   cfg: JapanAreaConfig,
@@ -314,9 +315,10 @@ export async function fetchAreaWindow(
     try {
       points.push(...(await fetchMonth(cfg, yyyymm)).points);
     } catch (err) {
-      const maybeNotYetThere = monthsBack === 0 && isNotFoundError(err) && !(Date.parse(publishedTo ?? "") >= startMs);
-      if (points.length === 0 && !maybeNotYetThere) throw err;
-      console.warn(`${cfg.regionId}: no file for ${yyyymm}: ${(err as Error).message}`);
+      const notYetThere = monthsBack === 0 && !(Date.parse(publishedTo ?? "") >= startMs);
+      const takenAway = monthsBack === 2;
+      if (!isNotFoundError(err) || !(notYetThere || takenAway)) throw err;
+      console.warn(`${cfg.regionId}: no file for ${yyyymm}`);
     }
     const newestMs = Math.max(...points.map((p) => Date.parse(p.utcTimestamp)));
     if (startMs <= newestMs - THIRTY_DAYS_MS) break;

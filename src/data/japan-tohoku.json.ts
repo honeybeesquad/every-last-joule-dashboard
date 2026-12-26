@@ -92,7 +92,9 @@ async function fetchTohokuDay(
  * The half hours of the window: today's file and those of the 30 days before.
  * For a past day without a file, or with one that is not complete, their
  * month's file is asked too. A half hour that neither has is left out, and
- * `windowedPoints` throws when too many are.
+ * `windowedPoints` throws when too many are. A file that is there but fails to
+ * load ends the run, so that a shorter window does not take the place of the
+ * last-good copy.
  */
 export async function fetchTohokuWindow(
   now: Date,
@@ -112,7 +114,8 @@ export async function fetchTohokuWindow(
       }
     } catch (err) {
       if (isDnsFailure(err)) throw new Error(`Tohoku Electric host does not resolve (${(err as Error).message})`);
-      console.warn(`tohoku: no file for ${day}: ${(err as Error).message}`);
+      if (!isNotFoundError(err)) throw err;
+      console.warn(`tohoku: no file for ${day}`);
       incomplete.add(day);
     }
   }
@@ -122,7 +125,8 @@ export async function fetchTohokuWindow(
         if (incomplete.has(jstDay(Date.parse(p.utcTimestamp)))) points.set(p.utcTimestamp, p);
       }
     } catch (err) {
-      console.warn(`tohoku: no file for ${month}: ${(err as Error).message}`);
+      if (!isNotFoundError(err)) throw err;
+      console.warn(`tohoku: no file for ${month}`);
     }
   }
   return windowedPoints([...points.values()], now, CONFIG.regionId);
