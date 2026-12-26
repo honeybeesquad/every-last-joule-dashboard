@@ -60,12 +60,14 @@ export function parseFacilityScada(json: string): Record<Fuel, CurtailmentPoint[
   return { wind: output("wind"), solar: output("solar") };
 }
 
+/** The whole grid is never a day without wind, or without sun. A file that says so has new codes or columns, and is a gap. */
+const hasOutput = (day: readonly CurtailmentPoint[]) => day.some(({ mw }) => mw > 0);
+
+/** `days` has the points of each daily file. */
 export function buildWaSwisOutput(days: readonly Record<Fuel, CurtailmentPoint[]>[], now: Date): Record<string, RegionData> {
   return Object.fromEntries(FUELS.map((fuel) => {
     const regionId = `wa-swis-${fuel}`;
-    const points = thirtyDayWindow(hourlyAverage(days.flatMap((day) => day[fuel])), `AEMO WEM ${fuel}`);
-    // Any plant opens an interval at zero, so with new codes or columns the hours are all there, and empty.
-    if (!points.some(({ mw }) => mw > 0)) throw new Error(`AEMO WEM ${fuel}: no output in 30 days`);
+    const points = thirtyDayWindow(hourlyAverage(days.map((day) => day[fuel]).filter(hasOutput).flat()), `AEMO WEM ${fuel}`);
     const stopped = relayFreshness(points.at(-1)!.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded";
     return [regionId, {
       ...unpublishedGenerationRegion(

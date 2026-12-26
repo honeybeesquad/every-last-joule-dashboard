@@ -72,14 +72,28 @@ describe("buildWaSwisOutput", () => {
     expect(() => buildWaSwisOutput(days(20), now)).toThrow(/AEMO WEM wind: 480 hours of data in 30 days/);
   });
 
-  it("stops when AEMO has changed its codes or columns, and does not serve a month of zeros", () => {
-    const month = (interval: object) => Array.from({ length: 720 }, (_, hour) => parseFacilityScada(file([
-      { dispatchInterval: new Date(Date.parse("2026-12-23T23:00:00Z") - hour * 3_600_000).toISOString(), ...interval },
-    ])));
-    expect(buildWaSwisOutput([...month({ code: "ALBANY_WF1", quantity: 1 }), ...month({ code: "MERSOLAR_PV1", quantity: 1 })], now)).toBeDefined();
-    expect(() => buildWaSwisOutput(month({ code: "ALBANY-WIND", quantity: 1 }), now)).toThrow("AEMO WEM wind: no output in 30 days");
-    expect(() => buildWaSwisOutput(month({ code: "ALBANY_WF1", quantity: 1 }), now)).toThrow("AEMO WEM solar: no output in 30 days");
-    expect(() => buildWaSwisOutput(month({ code: "ALBANY_WF1", energyMWh: 1 }), now)).toThrow("AEMO WEM wind: no output in 30 days");
+  describe("when AEMO changes its codes or columns", () => {
+    const wind = { code: "ALBANY_WF1", quantity: 1 };
+    const solar = { code: "MERSOLAR_PV1", quantity: 1 };
+    /** Thirty daily files up to 23 December, with the plants that `plants` gives for the day in every hour. Day 0 is the newest. */
+    const month = (plants: (day: number) => object[]) => Array.from({ length: 30 }, (_, day) => parseFacilityScada(file(
+      Array.from({ length: 24 }, (_, hour) => new Date(Date.parse("2026-12-23T23:00:00Z") - (day * 24 + hour) * 3_600_000).toISOString())
+        .flatMap((dispatchInterval) => plants(day).map((plant) => ({ dispatchInterval, ...plant }))),
+    )));
+
+    it("does not serve a month of zeros", () => {
+      expect(buildWaSwisOutput(month(() => [wind, solar]), now)["wa-swis-wind"].generationTotalTWh).toBeCloseTo(0.00864, 9);
+      expect(() => buildWaSwisOutput(month(() => [{ ...wind, code: "ALBANY-WIND" }, solar]), now)).toThrow("AEMO WEM wind: 0 hours of data");
+      expect(() => buildWaSwisOutput(month(() => [wind, { ...solar, code: "MERREDIN-SOLAR" }]), now)).toThrow("AEMO WEM solar: 0 hours of data");
+      expect(() => buildWaSwisOutput(month(() => [{ code: "ALBANY_WF1", energyMWh: 1 }]), now)).toThrow("AEMO WEM wind: 0 hours of data");
+    });
+
+    it("takes the changed days as missing, so that the output does not shrink day by day", () => {
+      const changedFor = (days: number) => month((day) => (day < days ? [{ ...wind, code: "ALBANY-WIND" }, solar] : [wind, solar]));
+      // Two days are missing. The others still have 12 MW of wind in every hour.
+      for (const gw of buildWaSwisOutput(changedFor(2), now)["wa-swis-wind"].generationProfile!) expect(gw).toBeCloseTo(0.012, 9);
+      expect(() => buildWaSwisOutput(changedFor(3), now)).toThrow("AEMO WEM wind: 648 hours of data in 30 days");
+    });
   });
 
   it("says so when the files have stopped", () => {
