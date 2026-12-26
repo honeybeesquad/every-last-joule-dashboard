@@ -10,6 +10,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { NI_OFFSET_HOURS } from "../src/data/nicaragua.json";
+
 const ROOT = join(__dirname, "..");
 const workflow = (name: string) => readFileSync(join(ROOT, ".github/workflows", name), "utf8");
 
@@ -34,7 +36,22 @@ describe("relay-freshness.yml", () => {
     expect([...limits.matchAll(/"data\/historical\/(\S+)": (\d+),/g)].map(([, file, days]) => [file, Number(days)])).toEqual([
       ["colombia-vertimientos-daily.csv", 4],
       ["india-nldc-remc-vre-daily.csv", 10],
+      ["nicaragua-cndc-solar-hourly.csv", 4],
     ]);
+  });
+});
+
+describe("nicaragua-capture.yml", () => {
+  const text = workflow("nicaragua-capture.yml");
+
+  it("follows the refresh of the site by the name that workflow has", () => {
+    const followed = /workflow_run:\n +workflows: \["([^"]+)"\]/.exec(text)![1];
+    expect(workflow("data-refresh.yml")).toContain(`name: ${followed}\n`);
+  });
+
+  it("starts after a refresh only from 18:00 to 23:59 in Nicaragua", () => {
+    const utcHours = [...text.matchAll(/workflow_run\.updated_at, 'T(\d\d):'/g)].map((m) => Number(m[1]));
+    expect(utcHours.map((h) => (h + 24 + NI_OFFSET_HOURS) % 24)).toEqual([18, 19, 20, 21, 22, 23]);
   });
 });
 

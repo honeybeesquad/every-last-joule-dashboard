@@ -10,7 +10,7 @@ import {
   toCsv,
   type CapturedHour,
 } from "../../src/data/nicaragua.json";
-import { captureCsv } from "../../scripts/capture/nicaragua-cndc";
+import { captureCsv, captureDue } from "../../scripts/capture/nicaragua-cndc";
 
 const AT = "2026-11-19T05:40:00.000Z";
 
@@ -83,8 +83,8 @@ describe("nicaragua: CSV round trip and merge", () => {
 });
 
 describe("nicaragua: completeDays", () => {
-  it("needs local hours 00–19 and fills 20–23 with zero", () => {
-    const partial = parseCndcSolar(payload("2026-11-18", 19), AT);
+  it("needs local hours 00–18 and fills 19–23 with zero", () => {
+    const partial = parseCndcSolar(payload("2026-11-18", 18), AT);
     const { days, points } = completeDays(partial);
     expect(days).toEqual(["2026-11-18"]);
     expect(points).toHaveLength(24);
@@ -93,7 +93,7 @@ describe("nicaragua: completeDays", () => {
   });
 
   it("drops a day missing a daylight hour", () => {
-    expect(completeDays(parseCndcSolar(payload("2026-11-18", 14), AT)).days).toEqual([]);
+    expect(completeDays(parseCndcSolar(payload("2026-11-18", 17), AT)).days).toEqual([]);
   });
 
   it("keeps the latest 14 complete days", () => {
@@ -123,6 +123,26 @@ describe("nicaragua: buildNicaraguaRegion", () => {
 
   it("marks the series degraded once the capture stops", () => {
     expect(buildNicaraguaRegion(capturedDays(7), new Date("2026-12-10T12:00:00Z")).sourceStatus).toBe("degraded");
+  });
+});
+
+describe("nicaragua: captureDue", () => {
+  const due = (utc: string, kept: CapturedHour[]) => captureDue(new Date(utc), kept);
+  const firstOfDecember = (lastHour: number) => parseCndcSolar(payload("2026-12-01", lastHour), AT);
+
+  it("begins at 18:00 in Nicaragua and ends at midnight", () => {
+    expect(due("2026-12-01T23:59:59Z", [])).toBe(false);
+    expect(due("2026-12-02T00:00:00Z", [])).toBe(true);
+    expect(due("2026-12-02T05:59:59Z", [])).toBe(true);
+    expect(due("2026-12-02T06:00:00Z", [])).toBe(false);
+  });
+
+  it("ends once every daylight hour of that day is saved", () => {
+    const evening = "2026-12-02T03:00:00Z"; // 21:00 on 1 December
+    expect(due(evening, capturedDays(14))).toBe(true);
+    expect(due(evening, firstOfDecember(17))).toBe(true);
+    expect(due(evening, firstOfDecember(18).filter((r) => r.hourLocal !== 12))).toBe(true);
+    expect(due(evening, firstOfDecember(18))).toBe(false);
   });
 });
 

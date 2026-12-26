@@ -2,27 +2,35 @@ name: Nicaragua CNDC capture
 
 # CNDC Nicaragua's generation-by-type endpoint serves only the current
 # Nicaragua-time day (UTC−6, no daylight saving) and takes no date parameter,
-# so a day is lost unless it is read before local midnight. This captures the
-# day at 23:40 local (05:40 UTC), merges its hourly SOLAR rows into
-# data/historical/nicaragua-cndc-solar-hourly.csv, and lands the change the way
-# history-append.yml does: a bot branch and an auto-merge PR, pushed with
+# so a day is lost unless it is read between sunset and local midnight: 18:00
+# to 23:59 there, 00:00 to 05:59 UTC. This merges the day's hourly SOLAR rows
+# into data/historical/nicaragua-cndc-solar-hourly.csv, and lands the change the
+# way history-append.yml does: a bot branch and an auto-merge PR, pushed with
 # AUTOMATION_TOKEN so `verify` runs (GITHUB_TOKEN events do not trigger it).
 #
-# Three runs, because GitHub delays scheduled runs (often 10–60 minutes) and a
-# day cannot be fetched after local midnight: 02:40 UTC (20:40 local, once the
-# 19:00 row exists), 03:40 and 05:40. Any one of them carries every daylight
-# hour, which is all src/data/nicaragua.json.ts needs (00:00–19:00). A later
-# capture of the same hour replaces an earlier one.
+# It runs after each refresh of the site that ends in those hours, because
+# GitHub's scheduler is too late for them. With a schedule alone (02:40, 03:40
+# and 05:40 UTC) half the runs started more than 8 hours late, after local
+# midnight, and 3 of the first 38 days were saved whole. The refreshes do not
+# depend on that scheduler: abed starts one when production gets old
+# (docs/ops/abed-refresh-clock.md), and from 20 November to 25 December 2026
+# one ended in time on each of the 36 evenings. The schedule below is for when
+# abed is off, and early because of the delay.
+#
+# Runs outside those hours, or after the day is saved, do nothing
+# (scripts/capture/nicaragua-cndc.ts), so there is one PR an evening.
 #
 # The bot branch is rebuilt from main on each run, so the CSV on the branch's
-# open PR (if any) is merged in first: a night waiting on an unmerged PR is
-# never dropped by the next night's force-push.
+# open PR (if any) is merged in first: an evening waiting on an unmerged PR is
+# never dropped by the next one's force-push.
 
 on:
+  workflow_run:
+    workflows: ["Scheduled data refresh"]
+    types: [completed]
   schedule:
-    - cron: "40 2 * * *"
-    - cron: "40 3 * * *"
-    - cron: "40 5 * * *"
+    - cron: "40 20 * * *"
+    - cron: "40 23 * * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -34,6 +42,16 @@ jobs:
   # repository: it passes the CSV on, and `publish`, which installs nothing,
   # pushes it. tests/workflow-tokens.test.ts keeps the two apart.
   capture:
+    # A refresh that ended outside Nicaragua's evening needs no runner. Whether
+    # the refresh worked does not matter here.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      contains(github.event.workflow_run.updated_at, 'T00:') ||
+      contains(github.event.workflow_run.updated_at, 'T01:') ||
+      contains(github.event.workflow_run.updated_at, 'T02:') ||
+      contains(github.event.workflow_run.updated_at, 'T03:') ||
+      contains(github.event.workflow_run.updated_at, 'T04:') ||
+      contains(github.event.workflow_run.updated_at, 'T05:')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -59,8 +77,16 @@ jobs:
       - name: Keep any capture still waiting on an unmerged PR
         run: |
           set -euo pipefail
-          if git fetch --depth 1 origin automation/nicaragua-capture 2>/dev/null; then
-            git show FETCH_HEAD:data/historical/nicaragua-cndc-solar-hourly.csv > "$RUNNER_TEMP/pending.csv" || true
+          BRANCH="automation/nicaragua-capture"
+          # 2 means that there is no such branch. Any other failure stops the run:
+          # `publish` would replace a capture that nobody has read.
+          code=0
+          git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || code=$?
+          if [ "$code" -eq 0 ]; then
+            git fetch --depth 1 origin "$BRANCH"
+            git show FETCH_HEAD:data/historical/nicaragua-cndc-solar-hourly.csv > "$RUNNER_TEMP/pending.csv"
+          elif [ "$code" -ne 2 ]; then
+            exit "$code"
           fi
 
       - name: Capture today's CNDC solar hours
@@ -138,6 +164,6 @@ jobs:
           if [ "$state" != "OPEN" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "chore(data): capture CNDC Nicaragua solar hours" \
-              --body "Automated nightly capture (\`.github/workflows/nicaragua-capture.yml\`). Auto-merges once \`verify\` passes."
+              --body "Automated evening capture (\`.github/workflows/nicaragua-capture.yml\`). Auto-merges once \`verify\` passes."
           fi
           gh pr merge "$BRANCH" --auto --squash

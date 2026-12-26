@@ -1,6 +1,6 @@
 # Validation — Nicaragua (`nicaragua`)
 
-Last updated: 2026-11-18 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -37,7 +37,7 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-Generation only; waste is unpublished. CNDC serves the current Nicaragua-time day only, with no date parameter, so history exists only from the nightly capture, which began on 2026-11-18. A day counts when it has local hours 00:00–19:00; until seven such days exist the loader serves an empty unpublished record that says so. The 30-day figure is the window's diurnal profile × 30. If the capture workflow stops, the series goes stale and the loader marks it `degraded` after four days.
+Generation only; waste is unpublished. CNDC serves the current Nicaragua-time day only, with no date parameter, so history exists only from the evening capture, which began on 2026-11-18. GitHub started most of its runs after Nicaragua's midnight, so only 4 of the first 38 days have every daylight hour; since #2138 it follows the refreshes of the site instead. A day counts when it has local hours 00:00–18:00 (the sun sets by 18:20 all year); until seven such days exist the loader serves an empty unpublished record that says so. The 30-day figure is the window's diurnal profile × 30. If the capture workflow stops, the series goes stale and the loader marks it `degraded` after four days.
 
 See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
 

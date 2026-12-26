@@ -1,25 +1,27 @@
 /**
  * Nicaragua solar — CNDC (Centro Nacional de Despacho de Carga) hourly
- * generation by type, captured nightly.
+ * generation by type, captured each evening.
  *
  * MEASURED     hourly solar generation from CNDC's public chart endpoint
  *              `graficos/consultarGeneracionPorTipo`. It returns the current
  *              Nicaragua-time day only (UTC−6, no daylight saving), with no
- *              date parameter, so a day is lost unless someone reads it before
- *              local midnight. `.github/workflows/nicaragua-capture.yml` does
- *              that at 23:40 local and merges the day into
- *              `data/historical/nicaragua-cndc-solar-hourly.csv`; this loader
- *              reads the committed CSV.
+ *              date parameter, so a day is lost unless someone reads it
+ *              between sunset and local midnight.
+ *              `.github/workflows/nicaragua-capture.yml` does that and merges
+ *              the day into `data/historical/nicaragua-cndc-solar-hourly.csv`;
+ *              this loader reads the committed CSV.
  * UNPUBLISHED  waste. CNDC publishes generation, not curtailment. Missing ≠ zero.
  *
- * A captured day counts when it has local hours 00:00–19:00, which cover every
- * daylight hour; hours 20–23 may be absent and read as zero. Until seven such
- * days exist (the capture began 2026-11-18), the loader serves an empty
+ * A captured day counts when it has local hours 00:00–18:00. The sun sets by
+ * 18:20 all year, so hours 19–23 may be absent and read as zero. Until seven
+ * such days exist (the capture began 2026-11-18), the loader serves an empty
  * unpublished record that says so, as the grid marker it replaces did.
  *
- * Timestamp convention: a row for 04:00 appears about 20 minutes after 04:00,
- * so the stamp could mark either end of its hour. We read it as the start; a
- * one-hour shift does not change a day's solar energy.
+ * Timestamp convention: a row appears 5 to 15 minutes after its hour strikes,
+ * and in December 07:00 and 16:00, equally far from solar noon, have about the
+ * same value. So it is a reading at the stamp. We read it as the hour that
+ * starts there, which draws the day half an hour late and leaves its energy
+ * the same.
  *
  * Probe notes: docs/research/2026-11-18-no-public-series-probe.md.
  * Stays `tier: "estimated"` / T3 / official-lead. Not T1a.
@@ -40,10 +42,10 @@ export const CSV_PATH = join("data", "historical", "nicaragua-cndc-solar-hourly.
 export const CSV_HEADER = "date_local,hour_local,solar_mw,captured_at";
 
 /** Nicaragua is a flat UTC−6 with no daylight saving. */
-const NI_OFFSET_HOURS = -6;
+export const NI_OFFSET_HOURS = -6;
 
-/** Local hours 00–19 must be present: every hour that can carry daylight. */
-const REQUIRED_LOCAL_HOURS = 20;
+/** Local hours 00–18 must be present: every reading that can have daylight. */
+const REQUIRED_LOCAL_HOURS = 19;
 
 /** Days used for the profile, and the fewest that make it worth serving. */
 const WINDOW_DAYS = 14;
@@ -150,7 +152,7 @@ export function completeDays(rows: CapturedHour[], windowDays = WINDOW_DAYS): { 
     const [y, mo, dd] = d.split("-").map(Number);
     const hours = byDay.get(d)!;
     for (let h = 0; h < 24; h++) {
-      // Hours 20–23 may be absent: no sun, zero.
+      // Hours 19–23 may be absent: no sun, zero.
       points.push({ utcTimestamp: new Date(Date.UTC(y, mo - 1, dd, h - NI_OFFSET_HOURS)).toISOString(), mw: hours.get(h) ?? 0, intervalHours: 1 });
     }
   }
@@ -164,7 +166,7 @@ export function buildNicaraguaRegion(rows: CapturedHour[], now: Date = new Date(
     return {
       ...unpublishedEmptyRegion(
         REGION_ID,
-        `CNDC hourly solar generation is captured nightly from 2026-11-18; ${days.length} complete day(s) so far, ` +
+        `CNDC hourly solar generation is captured each evening from 2026-11-18; ${days.length} complete day(s) so far, ` +
           `${MIN_DAYS} needed before a profile is served. Waste unpublished: CNDC publishes generation, not curtailment.`,
         now.toISOString(),
       ),
