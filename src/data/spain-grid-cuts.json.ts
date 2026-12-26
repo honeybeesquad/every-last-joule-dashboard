@@ -85,9 +85,10 @@ const MAX_QUIET_DAYS = 1;
  */
 const MIN_PROGRAMME_MWH = 20_000;
 /**
- * In any 14 days in a row of 2025 and 2026 the grid cost wind and solar at least
- * 4 GWh after the day-ahead market and 1.3 GWh in real time. Much less of either
- * means that REE files it under another code.
+ * In any 14 days in a row of 2025 and 2026 at least 2.3 GWh of wind and 3.3 GWh
+ * of solar was cut for the grid, and of the two together at least 4.1 GWh after
+ * the day-ahead market and 1.3 GWh in real time. Much less of any of these means
+ * that REE files it under another code.
  */
 const RUN_DAYS = 14;
 const MIN_RUN_CUTS_MWH = 500;
@@ -261,12 +262,18 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
       throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh of ${fuel} turned down under codes that are not known, against ${Math.round(cuts)} cut for the grid`);
     }
   }
-  for (const [kind, when] of [["dayAhead", "after the day-ahead market"], ["realTime", "in real time"]] as const) {
-    const cuts = window.map((day) => total(day, kind, "wind") + total(day, kind, "solar"));
+  // Each fuel and each kind of cut by itself, so that one cannot hide that another is gone.
+  const parts: Record<string, (day: string) => number> = {
+    wind: (day) => total(day, "dayAhead", "wind") + total(day, "realTime", "wind"),
+    solar: (day) => total(day, "dayAhead", "solar") + total(day, "realTime", "solar"),
+    "day-ahead": (day) => total(day, "dayAhead", "wind") + total(day, "dayAhead", "solar"),
+    "real time": (day) => total(day, "realTime", "wind") + total(day, "realTime", "solar"),
+  };
+  for (const [part, cutOn] of Object.entries(parts)) {
     for (let i = 0; i + RUN_DAYS <= window.length; i++) {
-      const run = cuts.slice(i, i + RUN_DAYS).reduce((sum, mwh) => sum + mwh, 0);
-      if (run < MIN_RUN_CUTS_MWH) {
-        throw new Error(`ESIOS archive 32: only ${Math.round(run)} MWh cut for the grid ${when} in the ${RUN_DAYS} days from ${window[i]}, so a code may have changed`);
+      const cuts = window.slice(i, i + RUN_DAYS).reduce((sum, day) => sum + cutOn(day), 0);
+      if (cuts < MIN_RUN_CUTS_MWH) {
+        throw new Error(`ESIOS archive 32: only ${Math.round(cuts)} MWh cut for the grid (${part}) in the ${RUN_DAYS} days from ${window[i]}, so a code may have changed`);
       }
     }
   }

@@ -296,12 +296,20 @@ describe("30 days of Spanish cuts", () => {
     expect(() => buildSpain(days(30, unknown(510, few)), NOW)).toThrow(/510 MWh of wind turned down under codes that are not known, against 12000/);
   });
 
-  it("throws when one of the two kinds of cut for the grid has been gone for 14 days, though the other goes on", () => {
-    const gone = (kind: "dayAhead" | "realTime", count: number) => (date: string): Partial<SpanishDay> =>
-      date > addDays(DAY, -count) ? { [kind]: { wind: nothing, solar: nothing }, balance: { wind: first(30_000), solar: first(5_000) } } : {};
-    for (const kind of ["dayAhead", "realTime"] as const) expect(() => buildSpain(days(30, gone(kind, 13)), NOW)).not.toThrow();
-    expect(() => buildSpain(days(30, gone("dayAhead", 14)), NOW)).toThrow(/only 0 MWh cut for the grid after the day-ahead market in the 14 days from 2026-12-07/);
-    expect(() => buildSpain(days(30, gone("realTime", 14)), NOW)).toThrow(/only 0 MWh cut for the grid in real time in the 14 days from 2026-12-07/);
+  it("throws when one part of the cuts for the grid has been gone for 14 days, though all others go on", () => {
+    const none = { wind: nothing, solar: nothing };
+    const parts: Record<string, Partial<SpanishDay>> = {
+      wind: { dayAhead: { wind: nothing, solar: first(2_000) }, realTime: { wind: nothing, solar: first(1_000) } },
+      solar: { dayAhead: { wind: first(9_000), solar: nothing } },
+      "day-ahead": { dayAhead: none, realTime: { wind: first(1_000), solar: first(1_000) } },
+      "real time": { realTime: none },
+    };
+    for (const [part, change] of Object.entries(parts)) {
+      const gone = (count: number) => (date: string): Partial<SpanishDay> =>
+        date > addDays(DAY, -count) ? { balance: { wind: first(30_000), solar: first(5_000) }, ...change } : {};
+      expect(() => buildSpain(days(30, gone(13)), NOW)).not.toThrow();
+      expect(() => buildSpain(days(30, gone(14)), NOW)).toThrow(`only 0 MWh cut for the grid (${part}) in the 14 days from 2026-12-07`);
+    }
   });
 
   it("is not live once the newest file is more than ten days old", () => {
