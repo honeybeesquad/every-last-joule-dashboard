@@ -36,7 +36,7 @@ Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.1 TWh a year, 8.2 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The country's hydro output was 3 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 3% of it.
+The site's table of that time (Our World in Data) had 3 TWh of hydro output for the country in 2024, so the former figure came to 3% of it.
 
 The World Bank's [account of the two large dams](https://www.worldbank.org/en/news/feature/2025/10/23/guinea-electricity-surge-powering-local-small-businesses-and-communities), Kaleta and Souapiti, has their exports, about 1,174 GWh a year, but no output that went unused.
 

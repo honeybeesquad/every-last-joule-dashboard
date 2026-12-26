@@ -36,7 +36,7 @@ Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 1 TWh a year, 30 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. That figure had no source.
 
-The country's hydro output was 210.54 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 0.5% of it.
+The site's table of that time (Our World in Data) had 210.54 TWh of hydro output for the country in 2024, so the former figure came to 0.5% of it.
 
 The system operator's public pages (`so-ups.ru`) show no spill, and access from abroad has been limited since 2022. Until 2026-12-25 the row was called "Russia (European grid)" and stood near Moscow. The country's whole hydro fleet had no row of its own.
 

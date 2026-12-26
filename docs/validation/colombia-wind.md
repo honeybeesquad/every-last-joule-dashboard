@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** COL
 - **Tier:** estimated
 - **Kind:** wind
-- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 1.5 TWh/yr anchor (an IRENA-capacity × Ember-share split of XM's system-wide spill) was 10× Colombia's 2024 wind generation of 0.15 TWh (Our World in Data, from Ember and the Energy Institute), so it was dropped on 2026-09-29. XM's measured system-wide spill stays on the Colombia region.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 1.5 TWh/yr anchor (an IRENA-capacity × Ember-share split of XM's system-wide spill) was more than the 0.15 TWh of wind output that the site's table of that time (Our World in Data) had for Colombia in 2024, so it was dropped on 2026-09-29. XM's measured system-wide spill stays on the Colombia region.
 - **Source URL:** [https://servapibi.xm.com.co/daily](https://servapibi.xm.com.co/daily)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

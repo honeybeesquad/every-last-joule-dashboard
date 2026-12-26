@@ -36,7 +36,7 @@ Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.3 TWh a year, 25 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
-The country's solar output was 5.43 TWh in 2024 (Our World in Data, from Ember and the Energy Institute), so the former figure came to 6% of it.
+The site's table of that time (Our World in Data) had 5.43 TWh of solar output for the country in 2024, so the former figure came to 6% of it.
 
 ## Known limitations
 
