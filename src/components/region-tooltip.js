@@ -300,8 +300,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
       const { twh, year, partOfCountry, fuels = [r.kind] } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      const power = new Intl.ListFormat("en-GB").format(fuels.map((kind) => fuelName({ kind }, kind)?.toLowerCase() ?? "renewable"));
-      const title = `The ${partOfCountry ? "region" : "country"}'s output of ${power} power in the calendar year ${year}`;
+      const power = new Intl.ListFormat("en-GB").format(fuels.map((kind) => fuelName({ kind }, kind).toLowerCase()));
+      const title = `The ${partOfCountry ? "region" : "country"}'s output of ${power} power in ${year}`;
       return `<div class="region-tooltip-stat" title="${text(title)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");
   }
@@ -330,6 +330,12 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     if (ageSec < 3600) return `${Math.floor(ageSec / 60)}m ago`;
     if (ageSec < 86400) return `${Math.floor(ageSec / 3600)}h ago`;
     return `${Math.floor(ageSec / 86400)}d ago`;
+  }
+
+  /** What a record's note adds to its row's description: many rows have the same text in both. */
+  function newInNote(note, description) {
+    if (description.startsWith(note)) return "";
+    return note.startsWith(description) ? note.slice(description.length).replace(/^[\s.—-]+/, "") : note;
   }
 
   // Vintage label for non-live tiers. Prefers the YYYY-like prefix of
@@ -429,7 +435,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     } else {
       const region = currentGroup[0];
       const data = regionData[region.id];
-      const sourceNote = data?.sourceNote ?? "";
+      const sourceNote = newInNote(data?.sourceNote ?? "", region.source);
       const color = colorFor(region);
       const label = fuelLabel(region);
       const fuel = fuelOf(region);

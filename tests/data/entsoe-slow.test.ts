@@ -258,7 +258,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
         // `degraded`, not `cached`: a marker is not a fresh reading.
         expect(r.sourceStatus, zone.id).toBe("degraded");
         expect(r.sourceNote, zone.id).toMatch(/fetch failed with no last-good cache/);
-        expect(r.sourceNote, zone.id).not.toMatch(/empty in-window/);
+        expect(r.sourceNote, zone.id).not.toMatch(/no output of it for the last 30 days/);
       }
     });
 
@@ -496,7 +496,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       expect(row.generationTotalTWh).toBe(10);
       expect(row.sourceStatus).toBe("degraded");
-      expect(row.sourceNote).not.toMatch(/empty in-window/);
+      expect(row.sourceNote).not.toMatch(/no output of it for the last 30 days/);
     });
 
     it("makes an allowEmpty zone with no last-good record a marker that says the fetch failed", async () => {
@@ -508,7 +508,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       expect(result.malta.wasteStatus).toBe("unpublished");
       expect(result.malta.sourceNote).toMatch(/fetch failed with no last-good cache/);
       expect(result.malta.sourceStatus).toBe("degraded");
-      expect(result.malta.sourceNote).not.toMatch(/empty in-window/);
+      expect(result.malta.sourceNote).not.toMatch(/no output of it for the last 30 days/);
     });
 
     it("keeps the previous build's marker degraded when the zone fails again, however recent", async () => {
@@ -532,7 +532,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await (await runFor(60_000)).done;
 
       expect(result["kosovo-wind"].wasteStatus).toBe("unpublished");
-      expect(result["kosovo-wind"].sourceNote).toMatch(/A75 empty in-window/);
+      expect(result["kosovo-wind"].sourceNote).toMatch(/no output of it for the last 30 days/);
       expect(result["kosovo-wind"].sourceStatus).not.toBe("degraded"); // an answer, not a failure
       expect(said(warned)).not.toMatch(/zone kosovo-wind failed/);
     });

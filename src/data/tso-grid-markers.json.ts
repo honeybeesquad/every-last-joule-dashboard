@@ -17,7 +17,7 @@ function run(): Record<string, RegionData> {
     if (!region) throw new Error(`${marker.id} is not in REGIONS`);
     const annualGeneration = markerOutput(marker, region);
     out[marker.id] = applyUncertainty(
-      { ...unpublishedEmptyRegion(marker.id, marker.note), ...(annualGeneration && { annualGeneration }) },
+      { ...unpublishedEmptyRegion(marker.id, marker.note ?? region.source), ...(annualGeneration && { annualGeneration }) },
       { regionTier: "estimated", profileKind: marker.profileKind },
     );
   }

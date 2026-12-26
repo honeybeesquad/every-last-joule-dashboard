@@ -1,6 +1,6 @@
 # Validation — Alaska Railbelt (`alaska-railbelt`)
 
-Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,22 +8,22 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 - **Country:** USA
 - **Tier:** estimated
 - **Kind:** mixed
-- **Source:** Chugach/MEA/GVEA/HEA isolated Railbelt. No public hourly series. Grid present, ops unpublished.
-- **Source URL:** [https://rca.alaska.gov/](https://rca.alaska.gov/)
-- **Loader:** _(see region source / TSO-grid completeness loaders)_
+- **Source:** Output of its plants of 1 MW and more, from the EIA's yearly record of power plants (Form EIA-923): 625 GWh of hydro, 100 of wind and 7 of solar. The utilities (Chugach, MEA, GVEA, HEA) publish no hourly figures. No figure for curtailment or spill is collected, so the waste is unpublished.
+- **Source URL:** [https://www.eia.gov/electricity/data/eia923/](https://www.eia.gov/electricity/data/eia923/)
+- **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
-- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
+- **Waste status:** unpublished. The row shows the output. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no rate, the row has no waste figure
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -34,11 +34,14 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 
 ## Discrepancy analysis
 
-Grid-completeness row. Waste is unpublished unless a later loader adds a published series. Do not read a zero `profile` as a measured finding.
+The row shows the output of its hydro, wind and solar plants, 732 GWh. The plants of 1 MW and more on this grid reported 732 GWh for 2025: 625 of hydro, 100 of wind and 7 of solar ([Form EIA-923](https://www.eia.gov/electricity/data/eia923/)).
+
+No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
 ## Known limitations
 
-See `docs/methodology/historical-backfill.md` and STATUS.md TSO-grid completeness.
+- The output is that of one year, so it has no hours and no 30-day total.
+- Plants under 1 MW and panels on roofs are not in it.
 
 ## Links
 

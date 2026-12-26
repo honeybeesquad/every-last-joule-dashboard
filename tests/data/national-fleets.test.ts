@@ -101,8 +101,8 @@ describe("markers for a whole fleet", () => {
 
   it("show their own output or none when they are a part of the country's fleet", () => {
     const markerOf = (id: string) => TSO_GRID_MARKERS.find((m) => m.id === id)!;
-    expect(markerOf("nova-scotia").partOfCountry).toBe(true);
-    expect(markerOutput(markerOf("nova-scotia"), regionOf("nova-scotia"))).toBeUndefined();
+    expect(markerOf("kurdistan").partOfCountry).toBe(true);
+    expect(markerOutput(markerOf("kurdistan"), regionOf("kurdistan"))).toBeUndefined();
     expect(markerOutput(markerOf("kauai"), regionOf("kauai"))).toEqual({ twh: 0.133, year: 2025, partOfCountry: true });
   });
 

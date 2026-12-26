@@ -265,7 +265,7 @@ export interface RegionData {
 /** See `RegionData.annualGeneration`. */
 export interface AnnualGeneration {
   twh: number;
-  /** The calendar year that the figure covers. */
+  /** The calendar year that the figure covers, or the one in which its twelve months begin (April to March). */
   year: number;
   /** Set on the own figure of a state, an island or another part of a country. Without it the figure is the country's. */
   partOfCountry?: true;

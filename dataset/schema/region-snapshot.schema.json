@@ -133,8 +133,8 @@
       "type": "object",
       "description": "A year's output to go by where there is no series of it: on a grid whose output is not collected (its generationProfile is all zeros, which are not a finding), or beside a loss that is published without the output. It is the country's output of the region's fuel, from data/national-generation.json (Ember, yearly electricity data) or from the source that the region names, unless partOfCountry is set. The loss can be of fewer plants.",
       "properties": {
-        "twh": {"type": "number", "exclusiveMinimum": 0, "description": "Output in TWh over the calendar year."},
-        "year": {"type": "integer", "description": "The calendar year that the figure covers."},
+        "twh": {"type": "number", "exclusiveMinimum": 0, "description": "Output in TWh over that year."},
+        "year": {"type": "integer", "description": "The calendar year that the figure covers, or the one in which its twelve months begin where the source counts from April to March."},
         "partOfCountry": {"const": true, "description": "Set on the own figure of a state, an island or another part of a country (src/lib/yearly-output.ts)."},
         "fuels": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["wind", "solar", "hydro", "geo"]}, "description": "The fuels that it adds up. Without them it is of the region's own kind."}
       },

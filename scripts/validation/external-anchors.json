@@ -2507,8 +2507,7 @@
     "limitations": "Structural gap: no public hourly archive accessible post-2022."
   },
   "russia-murmansk-wind": {
-    "tso_annual_latest": "Structural gap",
-    "limitations": "Structural gap: no public hourly archive."
+    "tso_annual_latest": "SO UPS, 2025: 442.7 GWh of output and 2,248 hours held back, no lost energy. A study of September 2025: the output would have been 17.6% larger without the limits"
   },
   "s-iraq": {
     "tso_annual_latest": "GGFR 2024 South Iraq flaring ~20 Bcm ≈ 58 TWh equivalent",

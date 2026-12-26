@@ -172,7 +172,8 @@ export function buildNicaraguaRegion(rows: CapturedHour[], now: Date = new Date(
       ...unpublishedEmptyRegion(
         REGION_ID,
         `CNDC hourly solar generation is captured each evening from 2026-11-18; ${days.length} complete day(s) so far, ` +
-          `${MIN_DAYS} needed before a profile is served. Waste unpublished: CNDC publishes generation, not curtailment.`,
+          `${MIN_DAYS} needed before a profile is served. Until then the row has the country's yearly output (Ember). ` +
+          "Waste unpublished: CNDC publishes generation, not curtailment.",
         now.toISOString(),
       ),
       sourceStatus: "degraded",

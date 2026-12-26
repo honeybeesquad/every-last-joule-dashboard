@@ -1,6 +1,6 @@
 # Validation index
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 | Region | Tier | Kind | Backfill years | Validation doc |
 |---|---|---|---|---|
@@ -546,6 +546,7 @@ Last updated: 2026-12-26
 | TVA Wind | estimated | wind | 0 | [tva-wind](./tva-wind.md) |
 | TVA Solar | estimated | solar | 0 | [tva-solar](./tva-solar.md) |
 | Russia Solar | estimated | solar | 0 | [russia-solar](./russia-solar.md) |
+| Russia Wind | estimated | wind | 0 | [russia-wind](./russia-wind.md) |
 | Rwanda | estimated | mixed | 0 | [rwanda](./rwanda.md) |
 | Saudi Arabia (solar) | estimated | solar | 0 | [saudi-solar](./saudi-solar.md) |
 | Saudi Arabia (wind) | estimated | wind | 0 | [saudi-wind](./saudi-wind.md) |

@@ -3,7 +3,9 @@ import { parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from ".
 import { EIA_VRE_BA_CONFIGS, buildEiaVreBasData, rowsOf } from "../../src/data/eia-vre-bas.json";
 import { generationGWAtHour } from "../../src/lib/calc";
 import { REGIONS } from "../../src/lib/regions";
+import { rowSource } from "../../src/lib/source-provenance";
 import { isTsoCollected, showsWastePillar, unpublishedEmptyRegion } from "../../src/lib/waste-status";
+import { yearlyFleet } from "../../src/lib/yearly-output";
 
 function makeEia(value: number): EIAResponse {
   return {
@@ -59,6 +61,13 @@ describe("unpublished EIA-930 VRE BAs", () => {
     expect(rowsOf({ ...config, only: "solar" })).toEqual([["tva-solar", "solar"]]);
   });
 
+  it("says that a grid has no plant of a fuel that the EIA never shows there, or has the plant's yearly output", () => {
+    const never = EIA_VRE_BA_CONFIGS.flatMap(({ regionId, lacks }) => (lacks ? [`${regionId}-${lacks}`] : []));
+    expect(never).toHaveLength(14);
+    const withoutPlant = never.filter((id) => /(no|last) wind farm of 1 MW or more/.test(rowSource(id)));
+    expect(never.filter((id) => !yearlyFleet(id))).toEqual(withoutPlant);
+  });
+
   it("shows Avangrid's wind and solar farms in one row, because the EIA calls both wind", async () => {
     const fetchPair = async (ba: EiaIsoConfig) => parseEiaIsoRegionPerFuel(ba, makeEia(1000), makeEia(500));
     const rows = await buildEiaVreBasData({ fetchPair, lastGood: {} });
@@ -66,8 +75,11 @@ describe("unpublished EIA-930 VRE BAs", () => {
     expect(rows["avrn-solar"]).toBeUndefined();
     expect(rows.avrn.regionId).toBe("avrn");
     expect(rows.avrn.generationTotalTWh).toBe(rows["tva-wind"].generationTotalTWh);
-    expect(rows.avrn.sourceNote).toContain("wind and solar (one series, which the EIA calls wind) generation");
-    expect(rows["tva-wind"].sourceNote).toContain("EIA-930 TVA wind generation");
+    expect(rows.avrn.sourceNote).toContain(
+      "Hourly wind and solar output of Avangrid Renewables from the EIA (Form EIA-930, AVRN, which has both under wind)",
+    );
+    expect(rows["tva-wind"].sourceNote).toContain("Hourly wind output of");
+    expect(rows["tva-wind"].sourceNote).toContain("(Form EIA-930, TVA)");
     expect(REGIONS.find((r) => r.id === "avrn")!.kind).toBe("mixed");
   });
 });

@@ -26,19 +26,20 @@ describe("TSO grid markers", () => {
     expect(data["japan-geo"].annualGeneration).toEqual({ twh: 3.9, year: 2024 });
     // Part of its country's fleet, so the country's output would overstate it: its own, or none.
     expect(data["kauai"].annualGeneration).toEqual({ twh: 0.133, year: 2025, partOfCountry: true });
-    expect(data["nova-scotia"].annualGeneration).toBeUndefined();
+    expect(data["kurdistan"].annualGeneration).toBeUndefined();
     // The trailing 30 days stay empty: a year's output divided by twelve is no observation.
     expect(data["us-hydro"].generationTotalTWh).toBe(0);
     expect(data["us-hydro"].generationProfile).toEqual(Array(24).fill(0));
   });
 
-  it("names the fuels of the output on every mixed row", () => {
-    // The card and the page say whose output it is. "Mixed" is no fuel.
-    const data = buildTsoGridMarkers();
-    expect(data["curacao"].annualGeneration).toEqual({ twh: 0.34, year: 2025, fuels: ["wind", "solar"] });
-    const mixed = REGIONS.filter((r) => r.kind === "mixed" && data[r.id]?.annualGeneration);
-    expect(mixed.length).toBeGreaterThan(3);
-    for (const { id } of mixed) expect(data[id].annualGeneration!.fuels, id).toBeDefined();
+  it("show a year's output, or say why there is none", () => {
+    const without = Object.values(buildTsoGridMarkers()).filter((row) => !row.annualGeneration);
+    expect(without.map((row) => row.regionId).sort()).toEqual([
+      "east-timor", "guatemala-siepac", "iraq-mainland", "kurdistan", "malaysia-sabah", "northern-mariana-islands", "nt-pilbara", "nunavut",
+    ]);
+    for (const row of without) {
+      expect(row.sourceNote, row.regionId).toMatch(/No output to show|no renewable output|No figure for (its solar|their) output/);
+    }
   });
 
   it("includes Kauai, Railbelt, Maritimes, HK/Macau — PREPA and Grid-India are loaders now", () => {

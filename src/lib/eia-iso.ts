@@ -215,9 +215,12 @@ export function parseEiaIsoRegionPerFuel(
     const solarGenPoints = toGenPoints(solarRaw ?? { response: { total: 0, data: [] } });
     const windLast = windGenPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
     const solarLast = solarGenPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
-    const note = (fuel: string) =>
-      `EIA-930 ${config.respondent} ${fuel} generation collected; ${config.displayName} does not publish a curtailment/spill series. wasteStatus unpublished — missing ≠ zero.`;
-    const windNote = config.windHoldsSolar ? "wind and solar (one series, which the EIA calls wind)" : "wind";
+    const note = (fuel: string, code = config.respondent) =>
+      `Hourly ${fuel} output of ${config.displayName} from the EIA (Form EIA-930, ${code}). ` +
+      "No figure for curtailed output is collected, so the waste is unpublished.";
+    const windNote = config.windHoldsSolar
+      ? note("wind and solar", `${config.respondent}, which has both under wind`)
+      : note("wind");
     const wind: RegionData = {
       regionId: `${config.regionId}-wind`,
       profile: Array(24).fill(0),
@@ -226,7 +229,7 @@ export function parseEiaIsoRegionPerFuel(
       peakGW: 0,
       lastUpdated: windLast,
       lastSuccessAt: windLast,
-      sourceNote: note(windNote),
+      sourceNote: windNote,
       wasteStatus: "unpublished",
       generationProfile: timeOfDayAverageGW(windGenPoints),
       generationTotalTWh: totalTWh30d(windGenPoints),

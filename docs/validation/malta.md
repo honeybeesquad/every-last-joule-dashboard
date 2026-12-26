@@ -1,6 +1,6 @@
 # Validation — Malta (`malta`)
 
-Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,21 +8,22 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** MLT
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** IRENA 2024 (Enemalta; ENTSO-E A75 reports zero curtailment)
-- **Source URL:** [https://www.irena.org/publications/2024/Mar/Renewable-capacity-statistics-2024](https://www.irena.org/publications/2024/Mar/Renewable-capacity-statistics-2024)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Source:** ENTSO-E: the solar output that Enemalta reports, or Ember's for a year while it reports none. Waste unpublished: the zeros that the site once gave for it were unverified.
+- **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
+- **Loader:** [`entsoe.json.ts`](../../src/data/entsoe.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished. The row shows the output. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no rate, the row has no waste figure
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet — will be populated after HB fan-out completes)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -33,15 +34,14 @@ Last updated: 2026-08-20 · Sprint: S1 + HB integration · Paper section: Techni
 
 ## Discrepancy analysis
 
-_Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per-year totals for this region, this section will summarise the Δ vs TSO/Ember/IRENA and flag any year exceeding ±25%._
+The site asks ENTSO-E's table of actual output by type (A75) for the hourly output. In December 2026 it had none for the 30 days before. While that is so, the row shows Malta's solar output of a year, 355 GWh in 2025, from the [table of yearly outputs](../../data/national-generation.json) (Ember). No figure for lost output is collected here, so do not read the zero `profile` as a finding.
 
 ## Known limitations
 
-No region-specific limitations recorded. See `docs/methodology/historical-backfill.md` §"Known limitations" for cross-cutting notes.
+- The output is that of one year, so it has no hours and no 30-day total, until ENTSO-E has the hours.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
 - Backfill archive: `data/historical/backfill/*_malta_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

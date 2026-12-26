@@ -48,7 +48,8 @@ const DROPPED_2026_12_24 = [
  * Dropped on 2026-12-25, with the loaders that always fell back to such an
  * anchor: they rested on a country's capacity or output, or cited no document
  * that has them. Russia's hydro went too, and is a fleet marker with a fleet's
- * label. Pakistan's solar came back two days later with the regulator's figure.
+ * label. Two came back two days later: Pakistan's solar with the regulator's figure,
+ * and the wind farm near Murmansk with a study's.
  */
 const DROPPED_2026_12_25 = [
   "andorra", "antigua-and-barbuda", "armenia", "azerbaijan", "belarus-solar", "belize", "bhutan", "british-columbia",
@@ -58,7 +59,7 @@ const DROPPED_2026_12_25 = [
   "jamaica", "kazakhstan", "kurdistan", "kyrgyzstan", "lebanon", "lesotho", "liberia", "liechtenstein", "madagascar",
   "malawi", "maldives", "manitoba", "marshall-islands", "micronesia", "monaco", "morocco", "mozambique", "namibia",
   "nauru", "north-macedonia-solar", "nt-pilbara", "oman", "palau", "palestine", "panama",
-  "papua-new-guinea", "russia-murmansk-wind", "rwanda", "san-marino", "sao-tome", "saudi-solar",
+  "papua-new-guinea", "rwanda", "san-marino", "sao-tome", "saudi-solar",
   "serbia-solar", "seychelles", "sierra-leone", "singapore", "sri-lanka", "st-vincent", "taiwan", "tajikistan",
   "tanzania", "thailand", "turkmenistan", "tuvalu", "uae", "uganda", "ukraine", "uzbekistan", "yemen", "zambia",
 ];
@@ -104,7 +105,9 @@ describe("statics anchors against national generation", () => {
         expect(regions.get(id)?.source ?? "", `${id} label`).toMatch(/unpublished/i);
         continue;
       }
-      expect(markers.get(id)?.note, `${id} marker note`).toBe(regions.get(id)?.source);
+      const marker = markers.get(id);
+      expect(marker, `${id} has no marker`).toBeDefined();
+      expect(marker?.note ?? regions.get(id)?.source, `${id} marker note`).toBe(regions.get(id)?.source);
     }
   });
 

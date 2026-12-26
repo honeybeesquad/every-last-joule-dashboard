@@ -4,9 +4,11 @@ import { buildAllStatics } from "../src/data/statics.json";
 import { markerOutput, nationalOutput } from "../src/lib/national-generation";
 import { REGIONS } from "../src/lib/regions";
 import { withFallback } from "../src/lib/resilient";
+import { TSO_GRID_MARKER_IDS } from "../src/lib/tso-grid-markers";
 import type { RegionData } from "../src/lib/types";
 import { UNPUBLISHED_WASTE_IDS } from "../src/lib/unpublished-waste";
-import { FLEETS_WITH_LOSS, withYearlyOutput } from "../src/lib/yearly-output";
+import { unpublishedEmptyRegion } from "../src/lib/waste-status";
+import { FLEETS_WITH_LOSS, FLEETS_WITHOUT_FEED, withYearlyOutput } from "../src/lib/yearly-output";
 
 const loss = (regionId: string, over: Partial<RegionData> = {}): RegionData => ({
   regionId,
@@ -21,16 +23,18 @@ const loss = (regionId: string, over: Partial<RegionData> = {}): RegionData => (
 
 const outputOf = (id: string) => withYearlyOutput(loss(id)).annualGeneration;
 
-describe("the yearly output beside a loss", () => {
-  it("is known, and recent, for every row in the list", () => {
-    for (const id of Object.keys(FLEETS_WITH_LOSS)) {
+describe("the yearly output of a row without a series", () => {
+  it("is known, and recent, for every row in the lists", () => {
+    for (const id of [...Object.keys(FLEETS_WITH_LOSS), ...Object.keys(FLEETS_WITHOUT_FEED)]) {
       expect(outputOf(id)?.twh, id).toBeGreaterThan(0);
       expect(outputOf(id)?.year, id).toBeGreaterThanOrEqual(2023);
     }
   });
 
-  it("is only for rows that have a loss: a grid marker brings its own", () => {
+  it("stands in one list for rows with a loss and in the other for rows without: a grid marker brings its own", () => {
     expect(Object.keys(FLEETS_WITH_LOSS).filter((id) => UNPUBLISHED_WASTE_IDS.has(id))).toEqual([]);
+    expect(Object.keys(FLEETS_WITHOUT_FEED).filter((id) => !UNPUBLISHED_WASTE_IDS.has(id))).toEqual([]);
+    expect(Object.keys(FLEETS_WITHOUT_FEED).filter((id) => TSO_GRID_MARKER_IDS.has(id))).toEqual([]);
   });
 
   it("is the country's for a whole fleet, and its own for a part of one", () => {
@@ -43,7 +47,8 @@ describe("the yearly output beside a loss", () => {
 
   it("says so when it is of a part of the country only", () => {
     // Otherwise the page would call Scotland's wind the national output.
-    const own = Object.entries(FLEETS_WITH_LOSS).flatMap(([id, { annualGeneration }]) => (annualGeneration ? [{ id, annualGeneration }] : []));
+    const own = Object.entries({ ...FLEETS_WITH_LOSS, ...FLEETS_WITHOUT_FEED })
+      .flatMap(([id, { annualGeneration }]) => (annualGeneration ? [{ id, annualGeneration }] : []));
     expect(own.length).toBeGreaterThan(10);
     for (const { id, annualGeneration: { twh, year, partOfCountry, fuels } } of own) {
       expect(partOfCountry, id).toBe(true);
@@ -55,6 +60,13 @@ describe("the yearly output beside a loss", () => {
 
   it("gives way to a series of the output", () => {
     const measured = loss("chile-wind", { generationTotalTWh: 0.9 });
+    expect(withYearlyOutput(measured)).toBe(measured);
+  });
+
+  it("takes the place of a series of zeros, which says that there is no output to show", () => {
+    const empty = unpublishedEmptyRegion("malta", "No output.");
+    expect(withYearlyOutput(empty).annualGeneration).toEqual(nationalOutput("MLT", "solar"));
+    const measured = { ...empty, generationTotalTWh: 0.02 };
     expect(withYearlyOutput(measured)).toBe(measured);
   });
 

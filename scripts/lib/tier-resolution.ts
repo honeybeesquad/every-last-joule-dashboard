@@ -159,6 +159,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "south-korea-solar": "solar",
   "south-korea-wind": "flat",
   "pakistan-solar": "solar",
+  "russia-murmansk-wind": "flat",
   "pakistan-wind": "flat",
   "italy-hydro": "mixed",
   malaysia: "solar",

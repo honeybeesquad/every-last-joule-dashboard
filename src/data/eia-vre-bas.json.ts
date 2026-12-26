@@ -5,6 +5,7 @@ import { mapWithConcurrency } from "../lib/concurrency.js";
 import { buildEiaIsoRegionPerFuel, type EiaIsoConfig } from "../lib/eia-iso.js";
 import { UNKNOWN_TIME } from "../lib/freshness.js";
 import { withFallback } from "../lib/resilient.js";
+import { rowSource } from "../lib/source-provenance.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
 import type { RegionData } from "../lib/types.js";
 import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
@@ -83,7 +84,11 @@ type Pair = { wind: RegionData; solar: RegionData };
 type Fuel = "wind" | "solar";
 
 interface EiaVreBa extends EiaIsoConfig {
-  /** A fuel that the EIA never shows for the BA. Its row has no output. */
+  /**
+   * A fuel that the EIA never shows for the BA. It has no plant of 1 MW or more,
+   * or one that the feed leaves out: then the row shows that plant's yearly
+   * output (yearly-output.ts).
+   */
   lacks?: Fuel;
   /** The one fuel with a row, for a BA without plants of the other. */
   only?: Fuel;
@@ -167,9 +172,8 @@ function staleCopy(prev: RegionData, reason: string): RegionData {
  */
 function unavailable(regionId: string, respondent: string, reason: string): RegionData {
   const note =
-    `EIA-930 ${respondent}: fetch failed this build (${reason}) and there is no usable earlier copy of this record ` +
-    `(it needs a real series fetched in the last ${LAST_GOOD_MAX_AGE_DAYS} days), so no generation is shown. ` +
-    `wasteStatus unpublished — missing ≠ zero.`;
+    `The EIA's hourly feed (Form EIA-930, ${respondent}) gave nothing for this build (${reason}), and there is no copy ` +
+    `of the last ${LAST_GOOD_MAX_AGE_DAYS} days to show in its place, so no output is shown. The waste is unpublished.`;
   const { generationProfile: _series, generationTotalTWh: _total, ...noSeries } =
     unpublishedEmptyRegion(regionId, note, UNKNOWN_TIME);
   return { ...noSeries, sourceStatus: "degraded" };
@@ -192,19 +196,26 @@ function failedRecord(
   return prev ? staleCopy(prev, reason) : unavailable(regionId, respondent, reason);
 }
 
+/** The record of a fuel that the EIA never shows for the BA, whether the fetch works or not. */
+const withoutFeed = (id: string, fuel: Fuel, now: Date): RegionData =>
+  estimated(unpublishedEmptyRegion(id, rowSource(id), now.toISOString()), fuel);
+
+/** The records of a BA whose fetch failed. */
+function recordsWithoutFetch(config: EiaVreBa, reason: string, lastGood: Record<string, RegionData>, now: Date): RegionData[] {
+  return rowsOf(config).map(([id, fuel]) =>
+    fuel === config.lacks
+      ? withoutFeed(id, fuel, now)
+      : estimated(failedRecord(id, config.respondent, reason, lastGood, now), fuel));
+}
+
 const asRecord = (value: unknown): Record<string, RegionData> =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, RegionData>) : {};
 
 /** Every record of this loader built from `lastGood` alone: withFallback is serving its snapshot. */
 function fromLastGood(lastGood: Record<string, RegionData>, reason: string, now: Date): Record<string, RegionData> {
   const source = asRecord(lastGood);
-  const out: Record<string, RegionData> = {};
-  for (const config of EIA_VRE_BA_CONFIGS) {
-    for (const [id, fuel] of rowsOf(config)) {
-      out[id] = estimated(failedRecord(id, config.respondent, reason, source, now), fuel);
-    }
-  }
-  return out;
+  const records = EIA_VRE_BA_CONFIGS.flatMap((config) => recordsWithoutFetch(config, reason, source, now));
+  return Object.fromEntries(records.map((record) => [record.regionId, record]));
 }
 
 export interface EiaVreBasDeps {
@@ -247,9 +258,8 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
       const pair = await fetchPair(config);
       succeeded++;
       return rowsOf(config).map(([id, fuel]) => {
-        if (fuel === config.lacks || (pair[fuel].generationTotalTWh ?? 0) > 0) {
-          return estimated({ ...pair[fuel], regionId: id }, fuel);
-        }
+        if ((pair[fuel].generationTotalTWh ?? 0) > 0) return estimated({ ...pair[fuel], regionId: id }, fuel);
+        if (fuel === config.lacks) return withoutFeed(id, fuel, now());
         const reason = `EIA-930 gave no recent ${fuel} output for ${config.respondent}`;
         console.warn(`[${CACHE_NAME}] ${id}: ${reason}; its record is marked degraded.`);
         return estimated(failedRecord(id, config.respondent, reason, lastGood, now()), fuel);
@@ -265,9 +275,7 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
             `its records are marked degraded (last-good copy where one is usable, else no generation).`,
         );
       }
-      const at = now();
-      return rowsOf(config).map(([id, fuel]) =>
-        estimated(failedRecord(id, config.respondent, reason, lastGood, at), fuel));
+      return recordsWithoutFetch(config, reason, lastGood, now());
     }
   });
 

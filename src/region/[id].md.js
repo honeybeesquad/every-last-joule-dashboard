@@ -53,7 +53,7 @@ import {
   uncertaintyBandPercent,
 } from "../lib/region-labels.ts";
 import { TSO_GRID_MARKERS } from "../lib/tso-grid-markers.ts";
-import { FLEETS_WITH_LOSS } from "../lib/yearly-output.ts";
+import { yearlyFleet } from "../lib/yearly-output.ts";
 
 // Resolve the docs directory from this module's own location rather than the
 // process cwd, so the loader is indifferent to where Framework is invoked.
@@ -93,7 +93,7 @@ const bandCaveat = uncertaintyBandCaveat(region.tier, region.id);
 // describe something that does not exist.
 const unpublished = bucket === "none";
 const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
-const fleet = marker ?? FLEETS_WITH_LOSS[region.id];
+const fleet = marker ?? yearlyFleet(region.id);
 const output = fleet && markerOutput(fleet, region);
 const outputFuels = new Intl.ListFormat("en-GB").format(
   (output?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),

@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 449 of the 716 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 449 of the 717 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -105,6 +105,7 @@ Since 26 December 2026 every country and territory that makes any such power has
 - **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
 - **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
 - **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
+- **Russia's wind farm near Murmansk:** a study's estimate, 17.6% on top of the output, for the limits of the power lines. The system operator gives the hours and the power, not the energy. Russia's other wind farms have their output only.
 - **Pakistan:** the regulator's counts for the year to June 2025. The one for solar is read from a think tank's chart, because the report could not be opened. It covers ten solar farms, and not the rooftops that make most of the country's solar power.
 
 All of them are T3, and each has a section in `docs/data-source-log.md`.

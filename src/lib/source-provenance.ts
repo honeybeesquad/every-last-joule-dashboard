@@ -7,6 +7,15 @@ const SOURCE_PROVENANCE_BY_ID: ReadonlyMap<string, SourceProvenance> = new Map(
   ),
 );
 
+const SOURCE_BY_ID: ReadonlyMap<string, string> = new Map(REGIONS.map((region) => [region.id, region.source]));
+
+/** The row's own description (`source` in regions.ts), for a record that has nothing to add to it. */
+export function rowSource(regionId: string): string {
+  const source = SOURCE_BY_ID.get(regionId);
+  if (source === undefined) throw new Error(`${regionId} is not in REGIONS`);
+  return source;
+}
+
 function isRegionData(value: unknown): value is RegionData {
   return (
     typeof value === "object" &&

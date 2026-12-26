@@ -149,7 +149,8 @@ describe("regions", () => {
     // the wind of Cyprus, Cabo Verde and Ethiopia, and Kenya's solar. 673 + 19 = 692.
     // 2026-12-27: the wind of six Chinese provinces. 692 + 6 = 698.
     // The same day: the output of twelve US grids without a row. 698 + 18 = 716.
-    expect(REGIONS.length).toBe(716);
+    // The same day: Russia's wind farms, of which only the one near Murmansk had a row. 716 + 1 = 717.
+    expect(REGIONS.length).toBe(717);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -438,7 +439,8 @@ describe("regions", () => {
     // The same day: 14 countries and territories without a row, and four fleets. 504 + 19 = 523.
     // 2026-12-27: the wind of six Chinese provinces. 523 + 6 = 529.
     // The same day: the output of twelve US grids without a row. 529 + 18 = 547.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(547);
+    // The same day: Russia's wind farms. 547 + 1 = 548.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(548);
   });
 
   it("has 19 anchored regions", () => {

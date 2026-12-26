@@ -122,6 +122,10 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // The regulator's Performance Evaluation Report prints 18.4 GWh for the same ten farms, 15.2 of it
   // for one farm of 18 MW at a fiftieth of the others' price. That is taken as a misprint.
   "pakistan-solar": { annualTWh: 0.0039, kind: "solar", localSolarPeakUTC: 7.2, source: "NEPRA, Pakistan's regulator, State of Industry Report 2025, as charted by Renewables First: 3.9 GWh that ten solar farms could not deliver in the year to June 2025, because the grid did not take it. They delivered 1,186 (its Performance Evaluation Report). Rooftops are not in it. No months are given, and the hours follow a typical solar day", reportDate: "2025-06" },
+  // V. V. Elistratov and V. A. Antonov, SOK 9/2025, pp. 76-79. They also put the output since January
+  // 2023 at 17.6% below plan, which would be a larger loss, so this is the lower reading. The hours are
+  // those of the central control system; dispatchers held the farm back in 57 more.
+  "russia-murmansk-wind": { annualTWh: 0.078, kind: "flat", source: "Estimate: 78 GWh a year. A study at St Petersburg's Polytechnic University (September 2025) finds that the Kola wind farm would have made 17.6% more without the limits of the power lines to Karelia, and the system operator (SO UPS) counts 442.7 GWh for 2025. Its control system held the farm back in 2,248 hours of that year. No months are given, so it is spread evenly", reportDate: "2025" },
   // Candidates without a row of their own, for research checks only (includeCandidates).
   moldova: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Moldova 2024 (Moldelectrica); solar+gas; ENTSO-E continental sync 2022)", reportDate: "2024" },
   croatia: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Croatia 2024 (HOPS); solar+wind+hydro; HOPS publishes monthly wind PDF reports, not machine-readable A75; ENTSO-E A75 verification pending)", reportDate: "2024" },

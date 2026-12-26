@@ -1,25 +1,22 @@
 /**
- * Vietnam — EVN/NSMO daily dispatch is not machine-readable from this build.
- * Waste unpublished. The 4 TWh/yr literature shape is not an EVN series.
+ * Vietnam — the grid operator's daily reports are PDF files on a server that refuses
+ * the site's requests, and no count of the lost output was found. The row shows the
+ * country's yearly output (yearly-output.ts).
  */
 
 import { pathToFileURL } from "url";
 import { withFallback } from "../lib/resilient.js";
-import { stampRegionSourceProvenance } from "../lib/source-provenance.js";
+import { rowSource, stampRegionSourceProvenance } from "../lib/source-provenance.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
 import type { RegionData } from "../lib/types.js";
 import { unpublishedEmptyRegion } from "../lib/waste-status.js";
 
 const REGION_ID = "vietnam";
-const NOTE =
-  "EVN/NSMO PDF daily dispatch is not machine-readable from this build. " +
-  "Waste unpublished until a relay writes a CSV. A 2020 news quote and an Ember stub " +
-  "are not an EVN series. Missing waste is not zero.";
 
 function build(): RegionData {
   return stampRegionSourceProvenance(
     applyUncertainty(
-      unpublishedEmptyRegion(REGION_ID, NOTE),
+      unpublishedEmptyRegion(REGION_ID, rowSource(REGION_ID)),
       { regionTier: "estimated", profileKind: "solar" },
     ),
   );

@@ -456,7 +456,7 @@ Tampa Electric Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tec-wind,EIA-930 g
 Tampa Electric Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tec-solar,EIA-930 generation; BA publishes no curtailment rate.
 Austria Wind,AUT,wind,live-tso,,legacy-unspecified,austria-wind,Existing live waste or Path-B generation×rate.
 Austria Solar,AUT,solar,live-tso,,legacy-unspecified,austria-solar,Existing live waste or Path-B generation×rate.
-Russia (Murmansk),RUS,wind,no-public-series,tso-grid-markers,unpublished,russia-murmansk-wind,Grid present; no public ops series wired.
+Russia (Murmansk),RUS,wind,not-collecting,statics,legacy-unspecified,russia-murmansk-wind,A named report has the volume; it is typed in. No feed.
 TVA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tva-wind,EIA-930 generation; BA publishes no curtailment rate.
 TVA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tva-solar,EIA-930 generation; BA publishes no curtailment rate.
 Guatemala,GTM,solar,live-tso,guatemala,unpublished,guatemala,TSO generation collected; waste unpublished.
@@ -710,6 +710,7 @@ Costa Rica Wind,CRI,wind,not-collecting,tso-grid-markers,unpublished,costa-rica-
 Ethiopia Wind,ETH,wind,not-collecting,tso-grid-markers,unpublished,ethiopia-wind,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Argentina Solar,ARG,solar,not-collecting,tso-grid-markers,unpublished,argentina-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Russia Solar,RUS,solar,not-collecting,tso-grid-markers,unpublished,russia-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
+Russia Wind,RUS,wind,no-public-series,tso-grid-markers,unpublished,russia-wind,Grid present; no public ops series wired.
 DR Congo Solar,COD,solar,no-public-series,tso-grid-markers,unpublished,congo-drc-solar,Grid present; no public ops series wired.
 Kazakhstan Solar,KAZ,solar,not-collecting,tso-grid-markers,unpublished,kazakhstan-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
 Kenya Solar,KEN,solar,not-collecting,tso-grid-markers,unpublished,kenya-solar,"A country's whole fleet of one fuel, with its yearly output. Its operator may publish more; nothing else is read."
@@ -744,7 +745,7 @@ EETC,EGY,"solar,wind",no-public-series,tso-grid-markers,unpublished,egypt,Struct
 ONEE,MAR,"solar,wind",no-public-series,tso-grid-markers,unpublished,morocco,Structural dark.
 STEG,TUN,"solar,wind",no-public-series,,unpublished,tunisia,Structural dark.
 GRTE/Sonelgaz,DZA,solar,no-public-series,,unpublished,,Structural dark.
-SO UPS Siberia/Far East/Kaliningrad,RUS,"hydro,wind",no-public-series,,unpublished,,Post-2022 opacity. The former figures for Murmansk and European Russia had no source and were dropped on 2026-12-25.
+SO UPS Siberia/Far East/Kaliningrad,RUS,"hydro,wind",no-public-series,,unpublished,,"Monthly reports on wind and solar by region, with the hours in which plants were held back and no lost energy. No figure for spilled water. The former figure for European Russia had no source and was dropped on 2026-12-25."
 Ukrenergo,UKR,"wind,solar",conflict-blocked,,unpublished,ukraine;ukraine-wind,ENTSO absent post-war. Ember is not Ukrenergo.
 SEV,FRO,"wind,hydro",not-collecting,,unpublished,faroe-islands-wind;faroe-islands-hydro,The loss of wind is the Environment Agency's yearly figure. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP.
 DPRK,PRK,hydro,no-public-series,,unpublished,north-korea,Dark. Roster row so every grid is honest about darkness.
