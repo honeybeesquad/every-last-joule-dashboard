@@ -174,6 +174,7 @@ describe("the figures on a region's card", () => {
     // Without any figures, the line is that of the feed that failed.
     expect(footer([{ ...none, ...noOutput, source: "No wind farm" }, failed])).toBe("Hourly solar output ⚠ degraded");
     expect(footer([{ missing: true, source: "Guatemala's grid operator" }, { ...none, ...noOutput }])).toBe("Guatemala's grid operator ⚠ no data");
+    expect(footer([working, { missing: true }])).toBe("Hourly wind output ◆ output to 2026-12-24");
   });
 
   it("has the name of the first row on a shared card", () => {

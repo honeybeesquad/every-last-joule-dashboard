@@ -405,11 +405,15 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     if (currentGroup.length > 1) {
       // Composite multi-fuel pillar: aggregate stats across all members.
       const [first] = currentGroup;
-      // A failed feed shows, whichever member it is: the sums lack its part.
-      const failed = currentGroup.find((r) => !regionData[r.id] || regionData[r.id].sourceStatus === "degraded");
+      const failed = currentGroup.find((r) => regionData[r.id]?.sourceStatus === "degraded");
       // The source line is that of a member with figures: a grid can have a row for
-      // wind that only says that it has no wind farm.
-      const shown = currentGroup.find((r) => hasFigures(regionData[r.id])) ?? failed ?? first;
+      // wind that only says that it has no wind farm. Without any figures, it is that
+      // of the member whose feed failed, or whose file did not load.
+      const shown = currentGroup.find((r) => hasFigures(regionData[r.id]))
+        ?? failed
+        ?? currentGroup.find((r) => !regionData[r.id])
+        ?? first;
+      // A failed feed shows, whichever member it is: the sums lack its part.
       const dated = failed ?? shown;
       // Build a legend row per fuel member.
       const fuelRows = currentGroup
