@@ -18,7 +18,7 @@ describe("ercot parser (EIA proxy)", () => {
   });
 
   it("returns four split regions with 24-hour profiles", () => {
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     expect(result["ercot-west-wind"].profile.length).toBe(24);
     expect(result["ercot-west-solar"].profile.length).toBe(24);
     expect(result["ercot-east-wind"].profile.length).toBe(24);
@@ -26,7 +26,7 @@ describe("ercot parser (EIA proxy)", () => {
   });
 
   it("uses the expected per-fuel region ids", () => {
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     expect(result["ercot-west-wind"].regionId).toBe("ercot-west-wind");
     expect(result["ercot-west-solar"].regionId).toBe("ercot-west-solar");
     expect(result["ercot-east-wind"].regionId).toBe("ercot-east-wind");
@@ -34,7 +34,7 @@ describe("ercot parser (EIA proxy)", () => {
   });
 
   it("produces non-negative GW values", () => {
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     for (const gw of [
       ...result["ercot-west-wind"].profile,
       ...result["ercot-west-solar"].profile,
@@ -46,7 +46,7 @@ describe("ercot parser (EIA proxy)", () => {
   });
 
   it("peakGW equals max of profile for each region", () => {
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     expect(result["ercot-west-wind"].peakGW).toBeCloseTo(Math.max(...result["ercot-west-wind"].profile), 3);
     expect(result["ercot-west-solar"].peakGW).toBeCloseTo(Math.max(...result["ercot-west-solar"].profile), 3);
     expect(result["ercot-east-wind"].peakGW).toBeCloseTo(Math.max(...result["ercot-east-wind"].profile), 3);
@@ -64,15 +64,26 @@ describe("ercot parser (EIA proxy)", () => {
   });
 
   it("source notes mention the regional split", () => {
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     expect(result["ercot-west-wind"].sourceNote).toContain("66%");
     expect(result["ercot-east-wind"].sourceNote).toContain("34%");
+  });
+
+  it("puts the output beside the loss, divided like it", () => {
+    const result = parseErcotPerFuel(fixture, fixture);
+    for (const [id, rate] of [["ercot-west-wind", 0.047], ["ercot-west-solar", 0.06], ["ercot-east-wind", 0.047], ["ercot-east-solar", 0.06]] as const) {
+      expect(result[id].generationTotalTWh * rate).toBeCloseTo(result[id].totalTWh, 12);
+      expect(result[id].generationProfile).toHaveLength(24);
+      // The loss is a rate times this output, so the pair makes no share of its own.
+      expect(result[id].generationBasis).toBe("derived-from-generation");
+    }
+    expect(result["ercot-west-wind"].generationTotalTWh / result["ercot-east-wind"].generationTotalTWh).toBeCloseTo(66 / 34, 10);
   });
 
   it("does not attach a country-level fuelShare to per-fuel regions", () => {
     // Per-fuel regions must derive colour/attribution from region.kind, not
     // from a shared country mix — see tests/fuel-attribution.test.ts.
-    const result = parseErcotPerFuel(fixture);
+    const result = parseErcotPerFuel(fixture, fixture);
     expect(result["ercot-west-wind"].fuelShare).toBeUndefined();
     expect(result["ercot-west-solar"].fuelShare).toBeUndefined();
     expect(result["ercot-east-wind"].fuelShare).toBeUndefined();

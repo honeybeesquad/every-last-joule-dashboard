@@ -53,6 +53,7 @@ import {
   uncertaintyBandPercent,
 } from "../lib/region-labels.ts";
 import { TSO_GRID_MARKERS } from "../lib/tso-grid-markers.ts";
+import { FLEETS_WITH_LOSS } from "../lib/yearly-output.ts";
 
 // Resolve the docs directory from this module's own location rather than the
 // process cwd, so the loader is indifferent to where Framework is invoked.
@@ -92,10 +93,14 @@ const bandCaveat = uncertaintyBandCaveat(region.tier, region.id);
 // describe something that does not exist.
 const unpublished = bucket === "none";
 const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
-const output = marker && markerOutput(marker, region);
+const fleet = marker ?? FLEETS_WITH_LOSS[region.id];
+const output = fleet && markerOutput(fleet, region);
 const outputFuels = new Intl.ListFormat("en-GB").format(
-  (marker?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),
+  (output?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),
 );
+const outputLabel = output?.partOfCountry
+  ? `${outputFuels[0].toUpperCase()}${outputFuels.slice(1)} output`
+  : `National ${outputFuels} output`;
 
 const lat = `${Math.abs(region.lat).toFixed(2)}° ${region.lat >= 0 ? "N" : "S"}`;
 const lon = `${Math.abs(region.lon).toFixed(2)}° ${region.lon >= 0 ? "E" : "W"}`;
@@ -110,7 +115,7 @@ const facts = [
   fact("Country", escapeHtml(region.country)),
   fact("Waste modality", escapeHtml(KIND_LABEL[region.kind] ?? region.kind)),
   fact("Coordinates", `${escapeHtml(lat)}, ${escapeHtml(lon)}`),
-  ...(output ? [fact(`National ${outputFuels} output in ${output.year}`, escapeHtml(formatEnergy(output.twh)))] : []),
+  ...(output ? [fact(`${outputLabel} in ${output.year}`, escapeHtml(formatEnergy(output.twh)))] : []),
 ].join("\n  ");
 
 const out = `---

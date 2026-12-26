@@ -24,11 +24,12 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `waste_gwh_30d` | number | Energy lost in the last 30 days, in GWh. |
 | `peak_gw` | number | The highest of `profile_h00` to `profile_h23`, in GW. |
 | `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. |
-| `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
-| `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `anchor-implied`: the loss is a published volume, spread over the window. |
-| `waste_share_pct` | number | The loss as a percentage of the output, only where the two are counted apart. Elsewhere the quotient would only return the rate that went in. |
-| `national_output_twh` | number | The country's output of this fuel in one calendar year, where the grid's own output is not collected. |
-| `national_output_year` | number | That year. |
+| `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. In China's provinces it is a 30-day part of the output of the same calendar months. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
+| `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `split-by-output`: the loss of wind and solar is counted together, and divided between them by their output. `anchor-implied`: the loss is a published volume, spread over the window. |
+| `waste_share_pct` | number | The loss as a percentage of what the fleet could have produced, which is the loss plus the output. Only where the two are counted apart: elsewhere it would only return the rate that went in. |
+| `output_twh_year` | number | A year's output of this fuel, in TWh, where `output_gwh_30d` is blank. Of wind and solar together where the loss is of both. |
+| `output_year` | number | The calendar year. |
+| `output_year_area` | text | Whose output: `country`, or `region` for the own figure of a state, a province or an island. The loss can be of fewer plants, as `source` says. |
 | `source_status` | text | `live`: this build read the source. `cached`: an estimate, or a copy less than a day old. `degraded`: an older copy, or a source that has fallen behind. `missing`: this build has no data for the region. Blank: a yearly figure that was typed in. |
 | `last_updated` | text | The date of the newest data: `YYYY`, `YYYY-MM`, `YYYY-Q#` or ISO-8601. Blank where the row has no data, or its date is not known. |
 | `source_provenance` | text | As `sourceProvenance` below. |
@@ -37,7 +38,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `source_note` | text | What the last reading covered, and which rate or volume it used. |
 | `region_page` | text | The region's page on the site. |
 | `built_at` | text | When this table was made, ISO-8601 UTC. The same in every row. |
-| `profile_h00` … `profile_h23` | number | Average loss in GW in each UTC hour of the 30 days. |
+| `profile_h00` … `profile_h23` | number | Average loss in GW in each UTC hour of the 30 days. Times 30, their sum is `waste_gwh_30d`, or more where the source has hours missing. |
 
 ## Source-verified annual floor
 
@@ -116,7 +117,7 @@ These are the copies that the site falls back on when a source cannot be read. T
 | `generationProfile` | `number[24]` | 30-day trailing average **generation** in GW per UTC hour, when the loader emits it. Orthogonal to `profile` (waste). | Yes |
 | `generationTotalTWh` | `number` | 30-day trailing generation in TWh. | Yes |
 | `generationBasis` | `string` | How generation relates to waste for share publication. See `src/lib/generation-share.ts`. | Yes |
-| `annualGeneration` | `{ twh: number, year: number }` | The country's output of the region's fuel in one calendar year, for a grid whose output is not collected as a series. `generationProfile` and `generationTotalTWh` are zeros there and are not a finding. Mostly from Ember's yearly data. Since 2026-12-25. | Yes |
+| `annualGeneration` | `{ twh: number, year: number, partOfCountry?: true, fuels?: string[] }` | The country's output of the region's fuel in one calendar year, mostly from Ember's yearly data, where there is no series of the output. On a grid whose output is not collected, `generationProfile` and `generationTotalTWh` are zeros and are not a finding. A record of a loss that is published without the output has neither field. With `partOfCountry: true` it is the own figure of a state, a province or an island. `fuels` names the fuels that it adds up, where they are not the region's `kind`. Since 2026-12-25, beside a loss since 2026-12-27. | Yes |
 | `annualWasteTWh` | `number` | The year's waste in TWh, on an estimate whose waste changes with the time of year: hydro spill in a wet season, cuts at low prices, or a volume published by month or quarter. `totalTWh` is only what fell in the 30 days, so do not multiply it up to a year. Since 2026-12-25. | Yes |
 | `wasteStatus` | `"measured" \| "measured-zero" \| "unpublished"` | Whether `profile` is TSO-published waste. `unpublished` means the operator does not publish curtailment/spill — zeros on `profile` are not a finding. Required on TSO-collected grids whose waste is not a published series; those records must also emit `generationProfile`. The one exception is a record standing in for a fetch that failed with no usable earlier copy (`sourceStatus: "degraded"`, no `generationProfile`): it is published, but does not belong in a committed snapshot, and `scripts/validate-snapshots.ts` rejects it there. Absent on legacy snapshots. | Yes |
 

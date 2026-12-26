@@ -179,14 +179,16 @@ function validate(obj: unknown, ctx: string): string[] {
   }
 
   // annualGeneration is optional. It stands in for an output series, so it goes
-  // only with a record that has none.
+  // only with a record that has none. A record without a waste figure says so by
+  // zeros in its place.
   if ("annualGeneration" in r && r.annualGeneration !== undefined) {
-    const { twh, year } = (r.annualGeneration ?? {}) as { twh?: unknown; year?: unknown };
-    if (!isNonNegNumber(twh) || twh === 0 || !Number.isInteger(year)) {
-      errs.push(`annualGeneration = ${JSON.stringify(r.annualGeneration)} is not { twh > 0, year }`);
+    const { twh, year, partOfCountry = true, fuels = ["wind"] } = (r.annualGeneration ?? {}) as Record<string, unknown>;
+    const known = Array.isArray(fuels) && fuels.length > 0 && fuels.every((f) => ["wind", "solar", "hydro", "geo"].includes(f));
+    if (!isNonNegNumber(twh) || twh === 0 || !Number.isInteger(year) || partOfCountry !== true || !known) {
+      errs.push(`annualGeneration = ${JSON.stringify(r.annualGeneration)} is not { twh > 0, year, partOfCountry?: true, fuels? }`);
     }
-    if (r.wasteStatus !== "unpublished" || r.generationTotalTWh !== 0) {
-      errs.push("annualGeneration on a record that has a waste figure or an output series");
+    if (r.generationTotalTWh !== (r.wasteStatus === "unpublished" ? 0 : undefined)) {
+      errs.push("annualGeneration on a record that has an output series");
     }
   }
 

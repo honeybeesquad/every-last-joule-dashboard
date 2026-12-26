@@ -60,7 +60,7 @@ describe("buildBrazilRegions", () => {
     const { curtailmentShare } = await import("../../src/lib/generation-share.js");
     const region = (await build(onsFile(30, [["RN", () => ({ output: 300, cut: 60 })]])))["brazil-rn-wind"];
     expect(region.generationTotalTWh).toBeCloseTo(0.216, 9);
-    expect(curtailmentShare(region)).toBeCloseTo(0.2, 9);
+    expect(curtailmentShare(region)).toBeCloseTo(60 / 360, 9);
   });
 
   it("leaves the output out when the file has a blank in it", async () => {

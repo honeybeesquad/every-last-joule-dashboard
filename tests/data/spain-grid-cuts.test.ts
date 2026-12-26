@@ -261,8 +261,8 @@ describe("30 days of Spanish cuts", () => {
     expect(wind.generationTotalTWh).toBeCloseTo((30 * 100) / 1e3, 12);
     expect(wind.generationProfile![23]).toBeCloseTo(100, 9);
     expect(solar.generationTotalTWh).toBeCloseTo((30 * 50) / 1e3, 12);
-    expect(curtailmentShare(wind)).toBeCloseTo(0.1, 9);
-    expect(curtailmentShare(solar)).toBeCloseTo(0.04, 9);
+    expect(curtailmentShare(wind)).toBeCloseTo(10 / 110, 9);
+    expect(curtailmentShare(solar)).toBeCloseTo(2 / 52, 9);
   });
 
   it("throws when a day has hardly any output of one of the two", () => {

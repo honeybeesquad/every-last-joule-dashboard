@@ -126,15 +126,17 @@
     },
     "generationBasis": {
       "type": "string",
-      "enum": ["measured-independent", "derived-from-generation", "anchor-implied"],
-      "description": "How this record's generation relates to its curtailment, and therefore whether totalTWh / generationTotalTWh may be published as a share. \"measured-independent\": the source publishes curtailment as its own measured quantity alongside generation for the same window, so the ratio is an observation. \"derived-from-generation\": curtailment was computed AS generation x a calibration rate, so the ratio returns that rate — an input, never a finding. \"anchor-implied\": generation is measured but the curtailment magnitude is a published annual anchor spread across the window, so the ratio is an implied rate. Absent means the loader emits no generation. Only \"measured-independent\" is surfaced as a share; src/lib/generation-share.ts is the single gate."
+      "enum": ["measured-independent", "derived-from-generation", "split-by-output", "anchor-implied"],
+      "description": "How this record's generation relates to its curtailment, and therefore whether totalTWh / (totalTWh + generationTotalTWh) may be published as the share lost. \"measured-independent\": the source publishes curtailment as its own measured quantity alongside generation for the same window, so the ratio is an observation. \"derived-from-generation\": curtailment was computed AS generation x a calibration rate, so the ratio returns that rate — an input, never a finding. \"split-by-output\": the source counts the loss of wind and solar together and the loader divides it by their output, so the volume is measured and a fuel's part of it is an estimate. \"anchor-implied\": generation is measured but the curtailment magnitude is a published annual anchor spread across the window, so the ratio is an implied rate. Absent means the loader emits no generation. Only \"measured-independent\" is surfaced as a share; src/lib/generation-share.ts is the single gate."
     },
     "annualGeneration": {
       "type": "object",
-      "description": "A country's yearly output of the region's fuel, for a grid whose output is not collected as a series (its generationProfile is all zeros, which are not a finding). From data/national-generation.json (Ember, yearly electricity data), or from the source that the region names.",
+      "description": "A year's output to go by where there is no series of it: on a grid whose output is not collected (its generationProfile is all zeros, which are not a finding), or beside a loss that is published without the output. It is the country's output of the region's fuel, from data/national-generation.json (Ember, yearly electricity data) or from the source that the region names, unless partOfCountry is set. The loss can be of fewer plants.",
       "properties": {
         "twh": {"type": "number", "exclusiveMinimum": 0, "description": "Output in TWh over the calendar year."},
-        "year": {"type": "integer", "description": "The calendar year that the figure covers."}
+        "year": {"type": "integer", "description": "The calendar year that the figure covers."},
+        "partOfCountry": {"const": true, "description": "Set on the own figure of a state, an island or another part of a country (src/lib/yearly-output.ts)."},
+        "fuels": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["wind", "solar", "hydro", "geo"]}, "description": "The fuels that it adds up. Without them it is of the region's own kind."}
       },
       "required": ["twh", "year"],
       "additionalProperties": false

@@ -549,7 +549,7 @@ const now = new Date();
 const initialHour = now.getUTCHours() + now.getUTCMinutes() / 60;
 const clock = createClock(initialHour);
 const mode = typeof Mutable === "function" ? Mutable("avg30d") : { value: "avg30d" };
-// "absolute" (GW) | "share" (% of measured generation). See units-toggle.js.
+// "absolute" (GW) | "share" (% lost of what could have been generated). See units-toggle.js.
 const units = { value: "absolute" };
 
 // Display format: 2 decimals for sub-GW values so small-grid regions
@@ -682,7 +682,7 @@ function renderNow({ stamp, activeMode, gw, railEntries }) {
     `Peak ${profile[peakHour].toFixed(1)} GW at ${waveTime(peakHour)} · low ${profile[lowHour].toFixed(1)} GW at ${waveTime(lowHour)} UTC`);
 }
 
-// 03, cyan: the largest regions at this hour, or by share of what they generated.
+// 03, cyan: the largest regions at this hour, or by the share they lost.
 const shareRanking = rankByShare(REGIONS, regionData);
 // The list's first rows as it last drew them, for its Share this.
 let topRows = [];
@@ -698,8 +698,8 @@ function renderList({ stamp, railEntries }) {
   if (unitsNote) {
     unitsNote.hidden = !shareView;
     unitsNote.textContent = shareView
-      ? "Share of measured generation over the trailing 30 days — a window figure, so it does not "
-        + "move with the clock. Shown only where curtailment and generation are measured separately; "
+      ? "What was lost of all that the plants could have generated over the trailing 30 days — a window "
+        + "figure, so it does not move with the clock. Shown only where curtailment and generation are measured separately; "
         + "everywhere else a share would return the rate the loader assumed. Headline figures stay in GW and EH/s."
       : "";
   }
@@ -735,7 +735,7 @@ function renderList({ stamp, railEntries }) {
         return {
           rank: i + 1, region, fuel: dominantFuel(region, regionData[region.id]), ...quality(region),
           value: formatShare(share), unit: "",
-          title: `${(totalTWh * 1000).toFixed(2)} of ${(generationTotalTWh * 1000).toFixed(0)} GWh over 30 days`,
+          title: `${(totalTWh * 1000).toFixed(2)} GWh lost and ${(generationTotalTWh * 1000).toFixed(0)} GWh generated over 30 days`,
         };
       }),
       ...(unavailable.length

@@ -197,7 +197,11 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - Response: `{ response: { total: N, data: [{ period: "YYYY-MM-DDTHH", respondent: "ERCO", fueltype: "WND", value: "<MWh>", ... }] } }`
 - `value` is hourly wind generation in MWh (= average MW over that hour).
 - `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
-- Cadence: hourly, published on a 1-2 day lag.
+- Cadence: hourly. The newest hour is 29 to 31 hours old.
+- Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
+- Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
+- When the EIA gives no answer for one of the two fuels, only zeros, or no hour from the last four days, that fuel keeps its last good figures,
+  marked as old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**
@@ -261,11 +265,14 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 **v1b change:** upgraded from intermittent-generation proxy to direct semi-scheduled dispatch-down measurement.
 
 - Cadence: one ZIP per market day, published shortly after 04:00 AEST.
-- Payload used: `DISPATCH_UNIT_SOLUTION` rows per DUID.
-- Window: latest 30 daily ZIPs from the directory listing.
+- Payload used: `DISPATCH_UNIT_SOLUTION` rows per DUID. A file unpacks to 128 MB, and these rows are at its start, so `src/lib/aemo-reports.ts` unpacks only the first part.
+- Window: the newest 30 market days in the directory listing. A day can be issued twice, as 28 October 2026 was, and then its later file counts. Until 2026-12-27 the loader took the newest 30 files, and counted that day twice for a month.
+- Second runs: an interval that AEMO dispatched again (`INTERVENTION` 1) counts once, by the second run. There were 12 in 2024 and 2025.
 - Split logic: DUIDs mapped to NSW/VIC/QLD/SA/TAS via a checked-in unit map derived primarily from OpenNEM's published station metadata, with a small supplement for newer units cross-checked against public AESOP listings.
 
 **Curtailment method:** direct measurement. When `SEMIDISPATCHCAP=1`, the semi-scheduled unit is actively capped; the loader estimates curtailed MW as `max(0, UIGF - TOTALCLEARED)` and aggregates by NEM state.
+
+**Output (since 2026-12-27):** `TOTALCLEARED` of the same farms in every interval, which is within 0.4% of their metered output. Loss and output are counted apart, so these rows show the share lost: from 0.5% for Queensland's wind (2.5 GWh lost, 490 delivered) to 48% for South Australia's solar farms (68 and 72 GWh) in the 30 days to 25 December 2026.
 
 **Methodology note:** "NEMWEB DISPATCHIS/Next Day Dispatch SEMIDISPATCHCAP direct curtailment per state".
 
@@ -306,7 +313,9 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
 - Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
-- Window: trailing 30 days, WND and SUN fetched in parallel.
+- Window: the 30 days up to the EIA's newest hour, as for Texas above. WND and SUN are fetched in parallel.
+- A fuel that the EIA does not send keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros (New York's in May 2026)
+  got a made-up series instead: the wind's hours times a ratio.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
@@ -846,7 +855,9 @@ took the output at the moment of the build, repeated it over 30 days and multipl
   has the month in it, so the loader reads the link from the page and also tries the last months' paths. It is filled with zeros up to the end
   of the month. It disappears for hours now and then: it answered 404 on 22 December 2026, and again from the afternoon
   of 24 December (UTC) into the next day. So the committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
-  on 24 December, up to the 22nd, with the rate below in place of the old one.
+  on 24 December, up to the 22nd, with the rate below in place of the old one. Since 2026-12-27 the rows show it beside the loss.
+- **After dark:** 3% of the solar output comes after 19:00 solar time, from the solar thermal plants with stored heat. The daylight rule for solar
+  leaves this row alone (since 2026-12-27), so the loss is 18.7% of the output in every hour.
 - **Rate, 18.7%:** the grid company (NTCSA) counts "excess energy", renewable energy that the system could not absorb: 2,580 GWh from January to
   September 2026 ([Medium-Term System Adequacy Outlook 2027-2036](https://www.ntcsa.co.za/wp-content/uploads/2026/10/Medium-Term-System-Adequacy-Outlook-2027-2036.pdf), pp. 18 and 66).
   The loader divides it by nine twelfths of the 18,405 GWh that wind (11,624) and solar (6,781) produced in Eskom's year to March 2026
@@ -1207,6 +1218,12 @@ output of 2025, and the volumes stay as measured. The rates are the regulator's
 (3,351, 3,225 and 2,704 GWh) less the distribution grids' part (none, 1,623 and 1,661 GWh; next section), over the
 [output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
 (26.1, 106.5 and 74.1 TWh). The volumes are measured; the split is an estimate, which is why these rows are T1b.
+
+**Output (since 2026-12-27).** SMARD's wind, onshore and offshore, and its solar in the control area stand beside the losses. Because the split
+follows from that output, a share lost would mostly return the rates above. So only wind shows one, and only while the split gives it at least nine
+tenths of the operator's cuts: 99% at TenneT and 95% at 50Hertz in the 30 days to 23 December 2026. Amprion and TransnetBW cut nothing then.
+The other rows have `split-by-output` as their `generationBasis`, and so has wind while cuts may be missing from the file. Without SMARD's answer
+the rows have no output.
 
 **What the feed leaves out.** The cuts for limits in the distribution grids. In 2023 the operators' platform listed 6,062 GWh of
 renewable cuts, by the count in a [study of redispatch power](https://arxiv.org/pdf/2508.06500) (its supplement), where the
@@ -1827,6 +1844,32 @@ have taken.
 - **Which fleets have a marker:** every solar, wind, hydro or geothermal fleet of 1 TWh a year or more, with a figure from 2020 or later, in a
   country that has no other row of that kind. `tests/data/national-fleets.test.ts` checks it. It also checks that every country and territory in the
   table has a row. Until 2026-12-26 it looked only at countries that had one, so that nobody saw that 14 had none.
+
+---
+
+## Yearly output beside a loss (used)
+
+**Used for:** the 43 rows in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
+It is of another period, so it makes no share.
+
+- **The whole country, 28 rows:** the table of the section above. Honduras and Uruguay take wind and solar together, because their losses are of both.
+  Some losses are of fewer plants than the output: Argentina's and Uruguay's hydro rows count one dam, Italy's run-of-river plants, Nepal's 18 private
+  plants, and Cyprus's the plants on the distribution grid. So the site calls the figure the country's output, not the output of these plants.
+- **A part of a country, 15 rows:** its own figure, with `partOfCountry` set. They follow below.
+- **Cabo Verde, 2025:** the 89.2 GWh of Cabeólica's four wind farms, whose loss the row has (see "Small grids and missing territories").
+- **Great Britain, 2025:** 25.16 TWh from the wind farms on Scotland's main grid and 43.53 TWh in England and Wales, all 17,520 half hours of NESO's
+  [metered wind output](https://api.neso.energy/api/3/action/package_show?id=monthly-operational-metered-wind-output) (NESO Open Data Licence). The file for this year cannot stand
+  beside the loss of the last 30 days: on 26 December 2026 it ended on the 14th.
+- **Northern Ireland, 2025:** 4,073 GWh of renewable output, 72% of it wind and 6% solar
+  ([Department for the Economy](https://www.economy-ni.gov.uk/news/electricity-consumption-and-renewable-generation-northern-ireland-year-ending-december-2025)).
+- **Alberta, 2025:** 14,393 GWh of wind and 3,464 of solar (AESO, [Annual Market Statistics](https://www.aeso.ca/assets/Annual-Market-Stats-2025.pdf), tables 6 and 8).
+- **Ontario's hydro, 2025:** 38.1 TWh (Ontario Energy Board, [supply mix](https://www.oeb.ca/sites/default/files/2025-supply-mix-data-update.pdf)).
+- **Sichuan's hydro, 2025:** 382.8 TWh, from Ember's [monthly file by province](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_chn_subnational_generation_monthly.csv).
+- **Gujarat, Maharashtra and Rajasthan, 2025:** 61.5, 18.1 and 64.3 TWh of wind and solar, from Ember's
+  [monthly file by state](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_ind_subnational_generation_monthly.csv).
+- **Hawaii, 2025:** wind farms and large solar plants, 905 GWh on Oahu, 306 in Maui County and 276 on Hawaii Island (Hawaiian Electric,
+  [report on the renewable portfolio standard](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2025.pdf), p. 4).
+- **To update:** once a year, when the reports for the last year are out.
 
 ---
 

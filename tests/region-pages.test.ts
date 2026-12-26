@@ -197,6 +197,14 @@ describe("pages of regions without a waste figure", () => {
     expect(renderRegionPage("montserrat")).toMatch(/National solar output in 2024[\s\S]*?2\.0 GWh/);
     expect(renderRegionPage("kauai")).not.toContain("output in 20");
   });
+
+  it("give the yearly output beside a loss, and call it national only where it is", () => {
+    expect(renderRegionPage("iceland")).toMatch(/National hydro output in 20\d\d[\s\S]*?\d TWh/);
+    expect(renderRegionPage("gb-scotland-wind")).toMatch(/<dt>Wind output in 2025<\/dt>[\s\S]*?25\.16 TWh/);
+    expect(renderRegionPage("hawaii-oahu")).toContain("<dt>Wind and solar output in 2025</dt>");
+    // Its output of the last 30 days is on the site, which this page cannot read.
+    expect(renderRegionPage("caiso-wind")).not.toContain("output in 20");
+  });
 });
 
 describe("uncertainty band labels", () => {
