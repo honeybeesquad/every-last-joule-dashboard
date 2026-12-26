@@ -4,8 +4,8 @@
  *
  * Runs as part of `postbuild`, on the data files that the pages of this build
  * read, and takes the place of src/og-image.png in dist. That copy has no
- * figure, so a build that cannot draw its own shows nothing out of date. Never
- * fails the build.
+ * figure, so a build that lacks the hashrate or a region's data, or cannot draw
+ * at all, shows nothing wrong. Never fails the build.
  *
  * `npm run brand:share-picture` draws src/og-image.png anew from the last local
  * build. Run it after a change of the picture's design.
@@ -33,6 +33,9 @@ export async function publishSharePicture(
   const payloads = builtData(root);
   if (!payloads) return `no data files in ${join(root, "dist")} (did the build run?)`;
   const regionData = siteData(recordsById(payloads), regions);
+  // A region without its data would count as nothing lost, in a picture that feeds keep for days.
+  const missing = regions.filter(({ id }) => !regionData[id]).map(({ id }) => id);
+  if (withFigure && missing.length > 0) return `no data for ${missing.join(", ")}: kept the picture without a figure`;
   const network = payloads.find(isNetwork);
   const pct = withFigure && network ? averageDayPct(regionData, network) : null;
   if (withFigure && pct === null) return "no hashrate in this build: kept the picture without a figure";

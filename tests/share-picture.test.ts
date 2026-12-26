@@ -115,6 +115,13 @@ describe("publishSharePicture", () => {
     expect(picture(root).toString()).toBe("the copy without a figure");
   });
 
+  it("keeps it when a region has no data, which would make the figure too low", async () => {
+    const root = siteWith({ "gansu.1a2b3c4d.json": record, "cbeci.5e6f7a8b.json": network(125) });
+    const regions = [region, { ...region, id: "gansu-wind" }];
+    expect(await publishSharePicture(root, { regions, now: NOW })).toBe("no data for gansu-wind: kept the picture without a figure");
+    expect(picture(root).toString()).toBe("the copy without a figure");
+  });
+
   it("draws nothing without a build", async () => {
     expect(await publishSharePicture(mkdtempSync(join(tmpdir(), "elj-share-")))).toMatch(/did the build run/);
   });
