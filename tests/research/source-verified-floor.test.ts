@@ -46,7 +46,7 @@ describe("source-verified annual floor", () => {
   const twh = (match: (row: Record<string, string>) => boolean) => sum(rows.filter(match), "curtailed_energy_twh");
 
   it("has only positive, sourced rows for 2025, each region once", () => {
-    expect(rows).toHaveLength(71);
+    expect(rows).toHaveLength(72);
     expect([...new Set(rows.map((row) => row.country))].sort()).toEqual([
       "AUS", "BRA", "CAN", "CHL", "CYP", "DEU", "ESP", "FRA", "GBR", "IRL", "ITA", "KEN", "NLD", "POL", "PRY", "USA",
     ]);
@@ -65,18 +65,18 @@ describe("source-verified annual floor", () => {
 
   it("uses ONS's GNRa definition for Brazil's wind and solar, never referenciafinal or the cap as energy", () => {
     const brazilRows = rows.filter((row) => row.source_type === "direct_constrained_off" && row.country === "BRA");
-    expect(brazilRows).toHaveLength(16);
+    expect(brazilRows).toHaveLength(17);
     expect(brazilRows.every((row) => row.source_field_formula.includes("val_geracaoreferencia - val_geracao"))).toBe(true);
     expect(brazilRows.every((row) => !row.source_field_formula.includes("val_geracaoreferenciafinal"))).toBe(true);
     expect(brazilRows.every((row) => !row.region_id.startsWith("brazil-other"))).toBe(true);
-    expect(brazilRows.every((row) => row.research_artifact.includes("2026-09-10-brazil-ons-calendar-year"))).toBe(true);
+    expect(brazilRows.every((row) => row.research_artifact.includes("2026-12-26-brazil-ons-calendar-year"))).toBe(true);
     // The rows must equal the calendar-year research artifact they are derived
-    // from (minus the brazil-other residual bucket), and sit where ONS's
-    // definition puts 2025 — ~37 TWh, not the 3.8 TWh of the REL-only column.
-    const research = parseCsv(read("docs/research/2026-09-10-brazil-ons-calendar-year-2025.csv"))
+    // from (minus the brazil-other residual bucket). ONS's files had 37.2 TWh for
+    // 2025 until it rewrote them in December 2026.
+    const research = parseCsv(read("docs/research/2026-12-26-brazil-ons-calendar-year-2025.csv"))
       .filter((row) => !row.region_id.startsWith("brazil-other"));
     expect(sum(brazilRows, "curtailed_energy_twh")).toBeCloseTo(sum(research, "curtailed_energy_twh"), 6);
-    expect(sum(brazilRows, "curtailed_energy_twh")).toBeCloseTo(37.18, 1);
+    expect(sum(brazilRows, "curtailed_energy_twh")).toBeCloseTo(28.52, 2);
   });
 
   it("counts Brazil's usable hydro spill once, with Itaipu in halves", () => {
@@ -152,9 +152,9 @@ describe("source-verified annual floor", () => {
 
   it("has the same total in all three files", () => {
     const total = twh(() => true);
-    expect(total).toBeCloseTo(111.236965, 6);
+    expect(total).toBeCloseTo(102.575252, 6);
     expect(JSON.parse(read(`${FLOOR}/2025.json`)).total_twh).toBeCloseTo(total, 6);
-    expect(read(`${FLOOR}/2025.md`)).toContain("**111.2 TWh in 16 countries, 89.1 of it wind and solar.**");
+    expect(read(`${FLOOR}/2025.md`)).toContain("**102.6 TWh in 16 countries, 80.4 of it wind and solar.**");
   });
 });
 

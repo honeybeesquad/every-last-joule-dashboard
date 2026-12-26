@@ -10,9 +10,9 @@ const BRAZIL_VALIDATION_DOC = "docs/validation/brazil-ons-annual-floor-2025.md";
 const URUGUAY_ANNUAL_CSV = path.join(RESEARCH_DIR, "2026-05-08-uruguay-adme-annual-floor.csv");
 
 // Produced by scripts/research/brazil-ons-calendar-year.mjs — ONS's own
-// frustrated-generation definition (GNRa). The earlier 2026-05-06 artifact used
-// val_geracaoreferenciafinal, a REL-only settlement column, and is superseded.
-const BRAZIL_STAMP = "2026-09-10";
+// frustrated-generation definition (GNRa). The table of 2026-09-10 has 37.2 TWh for
+// 2025. ONS has rewritten its files since, and they now have a quarter less.
+const BRAZIL_STAMP = "2026-12-26";
 const BRAZIL_ANNUAL_CSV = path.join(
   RESEARCH_DIR,
   `${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.csv`,
@@ -109,7 +109,7 @@ function brazilRows() {
         definition_status: "source_fields_locked",
         validation_doc: BRAZIL_VALIDATION_DOC,
         research_artifact: `docs/research/${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.md`,
-        notes: `ONS GNRa definition per the dataset dictionary. Reason split: ENE ${fmt(num(row.ene_twh), 3)} / CNF ${fmt(num(row.cnf_twh), 3)} / REL ${fmt(num(row.rel_twh), 3)} TWh. val_geracaoreferenciafinal (REL-only settlement column) and the val_geracaolimitada cap are not used as energy.`,
+        notes: `ONS GNRa definition per the dataset dictionary. Reason split: ENE ${fmt(num(row.ene_twh), 3)} / CNF ${fmt(num(row.cnf_twh), 3)} / REL ${fmt(num(row.rel_twh), 3)} TWh. ONS's reference leaves out plants without valid wind, sun or availability data, so this is low. The settlement's reference (val_geracaoreferenciafinal) and the limit itself (val_geracaolimitada) are not used.`,
       };
     })
     .filter((row) => row.curtailed_energy_twh > 0)

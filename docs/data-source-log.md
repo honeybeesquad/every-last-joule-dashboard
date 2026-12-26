@@ -949,7 +949,7 @@ half-hours, mean absolute difference between the recomputation and ONS's column 
 `max(0, referencia − limitada)` formula (2026-05-17, eabf8e5) is ~4% low on the same files (3.869 vs 4.022
 TWh wind; 1.546 vs 1.595 solar) because the cap binds within 1 MW in only 37–42% of limited half-hours.
 
-Calendar-2025 across all 24 monthly files (`scripts/research/brazil-ons-calendar-year.mjs 2025`): **37.2 TWh**
+Calendar-2025 across all 24 monthly files, as they were on 2026-09-10 (`scripts/research/brazil-ons-calendar-year.mjs 2025`): **37.2 TWh**
 (wind 26.2, solar 11.0); by reason ENE 20.0 / CNF 12.4 / REL 4.8; under the old formula 35.4. Public
 reporting puts 2025 curtailment above 20% of wind+solar generation, consistent with this magnitude. The
 per-region `sourceNote` now carries the 30-day reason split.
@@ -964,6 +964,20 @@ limit, and are complete to about a day ago. The loader now takes the 30 days up 
 files, and counts a half hour without a limit as zero. Before, the 30 days ended at the time of the build, so
 one or two of them were empty, and each hour's average was an average over the half hours with a limit, 1.4
 times too high for the country. The same rows give the plants' output, so each state can show the share it lost.
+
+**2026-12-26, ONS has rewritten its files.** All of them, back to October 2021, are dated 2026-12-23, and version 1.6 of the
+dictionary is of 2026-12-18. Every file now has GNRa, and a second figure beside it, `val_geracaonaorealizadaapuradafinal`: what goes
+to CCEE for the settlement, cut to the declared availability and with a tolerance. For a group of plants the reference is the sum of
+those with valid wind (or sun) and availability data, and the others count as zero.
+
+- **Older months are lower than they were.** 2025 comes to **28.5 TWh** (wind 22.5, solar 6.0) where the same files had 37.2 in September. August
+  2026 has 3.41 TWh of wind and 1.02 of solar where it had 4.02 and 1.60.
+- **How much is missing** shows in the half hours without a limit, where the reference should be about what the plants made. For 2025 it covers 89% of
+  the wind and 62% of the solar output, for January to September 2026 96% and 72%, and since October 2026 106% and 97%.
+- **The 30 days on the site** are of the last kind. But from 22 to 24 December it was 92% and about 80%, so the new rule may have reached the
+  current month too. If it has, Brazil's rows will come out too low.
+- **It will change again.** ONS is calculating September 2023 to 10 February 2025 anew and publishes the result by March 2027
+  ([Madrona](https://madronaadvogados.com.br/publicacoes/conhecimento-em-foco/ons-inicia-recebimento-de-dados-para-recalculo-da-apuracao-de-constrained-off-de-usinas-eolicas-e-fotovoltaicas/)).
 
 ## Global source-elevation closeout (research pass 2026-05-07, landed 2026-09-10)
 
@@ -986,7 +1000,7 @@ val_geracao, 0)`. ONS's dictionary defines that column as computed only for REL 
 half-hours, for CCEE settlement; it was empty in 97% of 2025 rows and gave 3.8 TWh. The floor now uses ONS's
 own frustrated-generation definition (`val_geracaonaorealizadaapurada`: `max(0, referencia − geracao)` on
 limited half-hours), verified to reproduce ONS's published column to the MW on 2026-08. **Brazil 2025 =
-37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9). The 2025 floor was 43.2 TWh over 18
+37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9), and 28.5 since ONS rewrote its files (see above). The 2025 floor was 43.2 TWh over 18
 rows until 2026-12-26 (see the next section). The dashboard loader's alignment to the same definition is PR #960.
 
 Layer discipline is unchanged: source-verified floor, measured-feed annualisation backlog, source-derived
@@ -1007,7 +1021,7 @@ are unreconciled; rows are marked `production_ready=no`. Since then the country'
 
 ## Energy lost in a calendar year: the official counts for 2025 (used)
 
-**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 71 rows, 111.2 TWh in 16 countries. The rule for what counts is in the README beside it.
+**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 72 rows, 102.6 TWh in 16 countries. The rule for what counts is in the README beside it.
 Each source, what it counts and the check against someone else's count is in [`docs/validation/annual-floor-2025.md`](validation/annual-floor-2025.md). This section has what
 helps to make another year.
 
