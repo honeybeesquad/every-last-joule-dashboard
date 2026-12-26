@@ -138,7 +138,7 @@ History of the formula, because each step was a real bug class:
 
 A May-2026 research branch tried `max(0, referenciafinal − geracao)` on all rows; per the dictionary that column exists only for REL half-hours, so it captured ~13% of curtailment (2025: 3.8 TWh vs 37.2 TWh). It was never merged.
 
-Calendar-2025 totals under the GNRa definition (all 24 monthly files; `scripts/research/brazil-ons-calendar-year.mjs`): wind 26.2 TWh, solar 11.0 TWh, total **37.2 TWh** — ENE 20.0 / CNF 12.4 / REL 4.8. Under `referencia − limitada` the same files give 35.4 TWh. Public reporting for 2025 puts curtailment above 20% of wind+solar generation (ENGIE), consistent with this magnitude.
+Calendar-2025 totals under the GNRa definition (all 24 monthly files; `scripts/research/brazil-ons-calendar-year.mjs`): wind 22.5 TWh, solar 6.0 TWh, total **28.5 TWh** in the files as they are since 2026-12-23. In September 2026 the same files came to 37.2 TWh (wind 26.2, solar 11.0), with ENE 20.0 / CNF 12.4 / REL 4.8. ONS now leaves plants without valid data out of the reference: see [the source log](../data-source-log.md), "Brazil ONS". Under `referencia − limitada` the files of September gave 35.4 TWh. Public reporting for 2025 puts curtailment above 20% of wind+solar generation (ENGIE), consistent with this magnitude.
 
 ONS also publishes a supervised wind/solar plant table stating that it lists wind and photovoltaic plants under centralized ONS dispatch control, with subsystem, state, connection point, plant set, installed capacity, operating dates, location, and ANEEL code. The ONS Open Data Portal on AWS identifies the S3 source and provides the installed-generation-capacity dataset used for the state capacity cross-check.
 

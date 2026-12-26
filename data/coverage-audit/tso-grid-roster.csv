@@ -47,8 +47,8 @@ Tasmania Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-tas-wind,Existing live 
 Tasmania Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-tas-solar,Existing live waste or Path-B generation×rate.
 Belgium Wind,BEL,wind,live-tso,belgium-low-prices,legacy-unspecified,belgium-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Belgium Solar,BEL,solar,live-tso,belgium-low-prices,legacy-unspecified,belgium-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
-Spain Wind,ESP,wind,live-tso,spain-esios,measured,spain-wind,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
-Spain Solar,ESP,solar,live-tso,spain-esios,measured,spain-solar,"REE I3DIA files: cuts for grid limits and for balance, and the final programme as generation, per quarter hour. Needs no token."
+Spain Wind,ESP,wind,live-tso,spain-grid-cuts,measured,spain-wind,"REE I3DIA files: cuts for grid limits, and the final programme as generation, per quarter hour. Needs no token."
+Spain Solar,ESP,solar,live-tso,spain-grid-cuts,measured,spain-solar,"REE I3DIA files: cuts for grid limits, and the final programme as generation, per quarter hour. Needs no token."
 Spain Low Prices Wind,ESP,wind,live-tso,europe-low-prices,legacy-unspecified,spain-low-prices-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Spain Low Prices Solar,ESP,solar,live-tso,europe-low-prices,legacy-unspecified,spain-low-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Portugal Wind,PRT,wind,not-collecting,statics,legacy-unspecified,portugal-wind,T2 annual waste anchor. Not hourly TSO collection.
@@ -174,8 +174,8 @@ Norway NO4 Hydro (Tromsø),NOR,hydro,live-tso,norway,legacy-unspecified,norway-n
 Norway NO4 Wind (Tromsø),NOR,wind,live-tso,,legacy-unspecified,norway-no4-wind,Existing live waste or Path-B generation×rate.
 Norway NO5 (Bergen),NOR,hydro,not-collecting,statics,unpublished,norway-no5,Country/T3 stub — Ember/IRENA is not TSO collection.
 Switzerland,CHE,solar,live-tso,europe-low-prices,legacy-unspecified,switzerland,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
-Ontario Wind,CAN,wind,live-tso,ontario,legacy-unspecified,ontario-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
-Ontario Solar,CAN,solar,live-tso,ontario,legacy-unspecified,ontario-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
+Ontario Wind,CAN,wind,live-tso,ontario-output,unpublished,ontario-wind,TSO generation collected; waste unpublished.
+Ontario Solar,CAN,solar,live-tso,ontario-output,unpublished,ontario-solar,TSO generation collected; waste unpublished.
 Alberta Wind,CAN,wind,not-collecting,published-volumes,legacy-unspecified,alberta-wind,A named report has the volume; it is typed in. No feed.
 Alberta Solar,CAN,solar,not-collecting,published-volumes,legacy-unspecified,alberta-solar,A named report has the volume; it is typed in. No feed.
 Ontario Hydro,CAN,hydro,not-collecting,published-volumes,legacy-unspecified,ontario-hydro,A named report has the volume; it is typed in. No feed.
@@ -397,8 +397,8 @@ Cambodia,KHM,solar,no-public-series,tso-grid-markers,unpublished,cambodia,Grid p
 Myanmar,MMR,solar,no-public-series,tso-grid-markers,unpublished,myanmar,Grid present; no public ops series wired.
 Honduras,HND,solar,not-collecting,statics,legacy-unspecified,honduras,A named report has the volume; it is typed in. No feed.
 Jeju (S. Korea),KOR,wind,not-collecting,published-volumes,legacy-unspecified,jeju,A named report has the volume; it is typed in. No feed.
-Western Australia Solar (SWIS),AUS,solar,live-tso,wa-swis,legacy-unspecified,wa-swis-solar,"Output by the hour. The waste is a share of it that is assumed, not published."
-Western Australia Wind (SWIS),AUS,wind,live-tso,wa-swis,legacy-unspecified,wa-swis-wind,"Output by the hour. The waste is a share of it that is assumed, not published."
+Western Australia Solar (SWIS),AUS,solar,live-tso,wa-swis-output,unpublished,wa-swis-solar,TSO generation collected; waste unpublished.
+Western Australia Wind (SWIS),AUS,wind,live-tso,wa-swis-output,unpublished,wa-swis-wind,TSO generation collected; waste unpublished.
 NT & Pilbara,AUS,solar,no-public-series,tso-grid-markers,unpublished,nt-pilbara,Grid present; no public ops series wired.
 Indonesia,IDN,solar,no-public-series,tso-grid-markers,unpublished,indonesia,Grid present; no public ops series wired.
 Malaysia,MYS,solar,live-tso,malaysia-output,unpublished,malaysia,TSO generation collected; waste unpublished.

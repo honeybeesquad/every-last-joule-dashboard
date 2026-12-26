@@ -7,6 +7,8 @@ export interface ZipEntry {
   stored?: boolean;
   /** Write the sizes after the data, as a server that streams a ZIP does (bit 3). */
   streamed?: boolean;
+  /** Write the sizes and the offset in a ZIP64 extra field of the directory, as some tools do for files of any size. */
+  zip64?: boolean;
 }
 
 /** A small ZIP for tests. Checksums are left at zero: nothing here reads them. */
@@ -14,7 +16,7 @@ export function makeZip(entries: ZipEntry[], comment = ""): Buffer {
   const files: Buffer[] = [];
   const directory: Buffer[] = [];
   let offset = 0;
-  for (const { name, data, stored = false, streamed = false } of entries) {
+  for (const { name, data, stored = false, streamed = false, zip64 = false } of entries) {
     const raw = Buffer.from(data as Uint8Array);
     const body = stored ? raw : deflateRawSync(raw);
     const flags = streamed ? 0x8 : 0;
@@ -46,7 +48,18 @@ export function makeZip(entries: ZipEntry[], comment = ""): Buffer {
     central.writeUInt32LE(raw.length, 24);
     central.writeUInt16LE(nameBytes.length, 28);
     central.writeUInt32LE(offset, 42);
-    directory.push(central, nameBytes);
+    const extra = Buffer.alloc(zip64 ? 40 : 0);
+    if (zip64) {
+      for (const at of [20, 24, 42]) central.writeUInt32LE(0xffffffff, at);
+      central.writeUInt16LE(extra.length, 30);
+      // Another tool's field of 8 bytes first, then the ZIP64 field: id 1, 24 bytes.
+      extra.writeUInt16LE(0x5455, 0);
+      extra.writeUInt16LE(8, 2);
+      extra.writeUInt16LE(1, 12);
+      extra.writeUInt16LE(24, 14);
+      [raw.length, body.length, offset].forEach((value, i) => extra.writeBigUInt64LE(BigInt(value), 16 + i * 8));
+    }
+    directory.push(central, nameBytes, extra);
 
     const written = Buffer.concat(file);
     files.push(written);

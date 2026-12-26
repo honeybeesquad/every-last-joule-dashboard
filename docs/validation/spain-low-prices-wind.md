@@ -14,8 +14,8 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **What it counts:** wind power that was offered in the day-ahead auction and found no buyer, because the price was zero or below. What the grid operator cuts is in [`spain-wind`](spain-wind.md).
-- **Volume:** 2.27 TWh in 2025. The wind association AEE counts [9.2 TWh of lost wind](https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415), and the grid operator cut 6.93 of it.
+- **What it counts:** wind power that was offered in the day-ahead auction and found no buyer, because the price was zero or below. What the grid could not take is in [`spain-wind`](spain-wind.md).
+- **Volume:** 2.27 TWh in 2025. The wind association AEE counts [9.2 TWh of lost wind](https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415), and the grid operator turned down 6.93 of that, for the grid and for balance.
 - **Loss:** 2.8 GWh in every hour with a day-ahead price of zero or below, and nothing in any other hour. It is that volume over the 800 such hours of 2025.
 - **A zero:** means that no hour of the 30 days had such a price. The record's note says so.
 - **Output:** not shown here. [`spain-wind`](spain-wind.md) has it.
@@ -55,7 +55,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 For 2024 the same rule gives 6.4 TWh for the two rows together, where APPA counts 6.10.
 
-Nothing is counted twice. The grid operator's files, which `spain-wind` and `spain-solar` use, have 12.52 TWh of cuts for wind and solar panels in 2025. APPA has 12.50 for the operator's cuts, and the 7.19 TWh without a buyer on top.
+Nothing is counted twice. `spain-wind` and `spain-solar` have what the grid could not take, 4.67 TWh in 2025. APPA has 12.50 TWh of wind and solar panels turned down by the operator, for the grid and for balance, and the 7.19 TWh without a buyer on top.
 <!-- END MANUAL -->
 
 ## Known limitations
