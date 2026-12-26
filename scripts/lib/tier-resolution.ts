@@ -146,14 +146,10 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "alberta-solar": "solar",
   "ontario-hydro": "flat",
   // Live output × an assumed share. The shape is the output's own.
-  "ontario-wind": "wind",
-  "ontario-solar": "solar",
   "norway-no1-hydro": "hydro-seasonal",
   "norway-no2-hydro": "hydro-seasonal",
   "norway-no3-hydro": "hydro-seasonal",
   "norway-no4-hydro": "hydro-seasonal",
-  "wa-swis-solar": "solar",
-  "wa-swis-wind": "wind",
   jeju: "flat",
   "south-korea-solar": "solar",
   "south-korea-wind": "flat",
@@ -224,6 +220,10 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "denmark-east-solar": "solar",
   "turkey-wind": "wind",
   "turkey-solar": "solar",
+  "ontario-wind": "wind",
+  "ontario-solar": "solar",
+  "wa-swis-wind": "wind",
+  "wa-swis-solar": "solar",
   "bulgaria-wind": "wind",
   "bulgaria-solar": "solar",
   "czech-republic-wind": "wind",
@@ -314,11 +314,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // NESO solar generation; waste unpublished (gb-solar.json.ts).
   "gb-scotland-solar": "solar",
   "gb-england-wales-solar": "solar",
-  // REE REData daily generation; waste estimated for the Canaries, unpublished for
-  // the Balearics (spanish-islands.json.ts).
-  "canary-islands-wind": "wind",
-  "canary-islands-solar": "solar",
-  "balearic-islands-solar": "solar",
   yukon: "hydro-seasonal",
   reunion: "mixed",
   martinique: "mixed",

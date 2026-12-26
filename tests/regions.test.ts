@@ -248,10 +248,11 @@ describe("regions", () => {
     // published rate T1a→T1b (MISO, ERCOT, New York, New England, South Africa), and 13
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
+    // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(57);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(147);
+    expect(liveTotal).toBe(150);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -307,10 +308,11 @@ describe("regions", () => {
     // published rate T1a→T1b (MISO, ERCOT, New York, New England, South Africa), and 13
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
+    // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(57);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(147);
+    expect(liveTotal).toBe(150);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -427,8 +429,9 @@ describe("regions", () => {
     // The same day: 17 ENTSO-E rows without a published figure come in, Austria's two leave. 475 + 15 = 490.
     // The same day: so do Denmark's four and Türkiye's two, and Greece's two on monthly volumes. 490 + 8 = 498.
     // The same day: 11 rows with an assumed rate, and the hydro of Bosnia and Montenegro. 498 + 13 = 511.
-    // 2026-12-26: Sweden's wind in four price areas goes to T2. 511 − 4 = 507.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(507);
+    // 2026-12-26: Spain's islands leave, on the grid operator's monthly figures. 511 − 3 = 508.
+    // 2026-12-26: Sweden's wind in four price areas goes to T2. 508 − 4 = 504.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(504);
   });
 
   it("has 19 anchored regions", () => {

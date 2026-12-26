@@ -6,7 +6,7 @@ Published artifacts: per-region JSON snapshots (one file per region, overwritten
 
 Location: `data/source-verified-floor/<year>.csv`
 
-This is the conservative annual floor layer: official measured curtailment energy only. A missing row is not a zero; it means that region has not cleared the source-verified annual gate.
+The renewable energy lost in a calendar year, as counted by grid operators, regulators and official market monitors. The rule for what counts is in `data/source-verified-floor/README.md`. A missing row is not a zero: it means that no such count is known.
 
 ### Fields
 
@@ -15,21 +15,39 @@ This is the conservative annual floor layer: official measured curtailment energ
 | `year` | `int16` | Calendar year of the annual sum. |
 | `region_id` | `string` | Stable ID matching `src/lib/regions.ts` where applicable; floor-only IDs are allowed when an official annual source has a wider geography than an existing dashboard region. |
 | `country` | `string` | ISO-3 country code. |
-| `kind` | `string` | Renewable technology/fuel bucket, e.g. `wind` or `solar`. |
+| `kind` | `string` | `wind`, `solar`, `hydro`, `geo`, or `mixed` for wind and solar that the source does not split. |
 | `curtailed_energy_twh` | `float64` | Annual source-verified curtailed or constrained-off energy in TWh. |
 | `curtailed_energy_mwh` | `float64` | Same annual value in MWh. |
 | `source_tier` | `string` | Currently `source_verified_annual_floor`. |
-| `source_type` | `string` | Source method class, e.g. `direct_constrained_off`. |
+| `source_type` | `string` | `direct_constrained_off`, `direct_operator_workbook` and `operator_interval_files`: added up from the operator's files. `official_published_total`: a yearly total that an official body printed. |
 | `source_name` | `string` | Human-readable official source label. |
 | `source_url` | `string` | Public source or dataset landing URL. |
-| `source_dataset` | `string` | Machine-readable dataset/table identifier where available. |
-| `source_field_formula` | `string` | Formula used to transform source fields into curtailed energy. |
-| `interval_hours` | `float64` | Source interval length used in energy conversion. |
+| `source_dataset` | `string` | Machine-readable dataset/table identifier where available. For a published total, the page. |
+| `source_field_formula` | `string` | Formula used to transform source fields into curtailed energy. For a published total, `as printed` or its parts. |
+| `interval_hours` | `float64` | Source interval length used in energy conversion. Empty for a published total. |
 | `calendar_coverage` | `string` | Calendar period and file coverage. |
-| `definition_status` | `string` | Source-definition gate status. |
+| `definition_status` | `string` | `source_fields_locked`: the source's fields and what they mean are checked. `published_total`: taken as printed. |
 | `validation_doc` | `string` | Validation note that documents source, formula, caveats, and exclusions. |
 | `research_artifact` | `string` | Reconciliation artifact used to produce the floor row. |
 | `notes` | `string` | Caveats and exclusions. |
+
+### What is not counted
+
+Location: `data/source-verified-floor/<year>-outside.csv`
+
+What is known about other places, and why it is not in the count. Do not add these up: the periods and the definitions differ.
+
+| Field | Type | Description |
+|---|---|---|
+| `place` | `string` | Country or grid, with the kind of loss where the rest of the country is in the count. |
+| `country` | `string` | ISO-3 country code. |
+| `kind` | `string` | As above. |
+| `twh` | `float64` | Energy in TWh, for the period in the next field. |
+| `period` | `string` | The year, or the months that the figure covers. |
+| `counted_by` | `string` | Who counted or estimated it. |
+| `source_url` | `string` | Where the figure is. |
+| `page` | `string` | Its page, where there is one. |
+| `why_outside` | `string` | Which part of the rule it does not meet. |
 
 ## Per-region JSON snapshot
 
@@ -139,6 +157,28 @@ df = pd.read_parquet("data/historical/curtailment_history.parquet")
 recent = df[df.build_timestamp >= (pd.Timestamp.utcnow() - pd.Timedelta(days=90)).isoformat()]
 recent.groupby("region_id")["peak_gw"].mean().sort_values(ascending=False).head(20)
 ```
+
+## Counted losses by year
+
+Location: `data/historical/counted-by-year.csv`
+
+One row per grid and calendar year, 2020 to 2025: the wind, solar and water power that the grid operator, the regulator, the market monitor or the producer counted as lost. Made by `scripts/research/counted-by-year.ts`, method in `docs/methodology/counted-by-year.md`. A year that nobody counted has no row. That is missing, not zero.
+
+| Column | Type | Description |
+|---|---|---|
+| `system` | `string` | Id of the grid. Not a `region_id`: most cover several regions of the site. |
+| `name` | `string` | Name of the grid. |
+| `energy` | `string` | `"wind"`, `"wind and solar"`, `"renewables"` (wind and solar with a little biomass, gas and hydro that the count does not split off) or `"hydro"`. |
+| `year` | `int` | Calendar year. |
+| `curtailed_gwh` | `float` | Energy lost in the year, in GWh. |
+| `sum_of` | `string` | The parts that were added up, in GWh, where the source prints them one by one. |
+| `counted_by` | `string` | The body that counted. |
+| `source_name`, `source_url`, `page` | `string` | Where the figure or the file is. `page` is empty for files and for sources of a page or two. |
+| `research_table` | `string` | The table in this repository from which the figure comes. |
+| `counts` | `string` | What the count takes in and leaves out. The same for all years of a grid. |
+| `notes` | `string` | What is particular about this year. |
+
+Compare a grid with itself, not with another: each body counts by its own rule.
 
 ## Parquet hourly backfill
 

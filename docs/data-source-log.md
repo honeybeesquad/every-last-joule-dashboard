@@ -41,6 +41,10 @@ Per-source notes on status, API quirks, and access. One section per feed.
 
 **Implementation note:** the per-province fallback loaders for Inner Mongolia, Gansu, Qinghai, Ningxia, Yunnan, and Tibet are intentionally untouched; the task forbids editing those loader files. Their annual anchors are overridden in `src/lib/typical-profiles.ts` via `CHINA_PROVINCE_CALIBRATIONS`, with source notes appended at build time. Xinjiang lives in `src/data/statics.json.ts` and is updated there directly.
 
+**Hours of the day (since 2026-12-26).** Searched on 26 December 2026 in Chinese and English for the hours at which wind and solar power is lost. One figure was found: more than 70% of the year's loss falls between 10:00 and 17:00, and two thirds of it in spring and autumn, says Dai Hongcai of the State Grid Energy Research Institute ([Yicai, 6 February 2026](https://www.yicai.com/news/103043431.html)). The institute's director, Wei Bin, expects 74% around midday in 2030 ([Sina, 10 August 2026](https://finance.sina.com.cn/tech/roll/2026-08-10/doc-inimvxcf8048396.shtml)). No report splits it by fuel or province.
+
+**An independent estimate, not used.** [CREA and Global Energy Monitor](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) (August 2026): about 360 TWh of wind and solar lost from January to June 2026, 26.1%, from weather and output by province. The official rates give 119 TWh. See `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
+
 **Limitations:** no public hourly curtailment feed was found for these provincial grids. NEA utilisation rates count system-caused limits under NEA's monitoring rules, not asset-owner self-curtailment or market self-scheduling.
 
 Detailed methodology: `docs/methodology/china-provinces.md`.
@@ -364,6 +368,7 @@ hours with a negative day-ahead price, times the loss per MWh that gives RTE's v
 - **Perhaps too low since April 2026.** From the middle of that month plants under a purchase obligation can be told to
   stop too, 7.4 GW of them by June. The first half of 2026 has only eleven weeks of that.
 - **A year.** The 30 days say little about a year, so `annualWasteTWh` has RTE's count for 2025, the latest whole year.
+- **RTE's volumes for 2025 take in what it ordered down itself** (pp. 36 and 41 of the report), about 0.1 TWh of wind and solar (p. 43). Wind at sea is not in the 1.3: RTE ordered 63.8 GWh of it down (p. 45).
 - **Not in the rows:** the cuts that RTE orders to keep the grid in balance. It gives no dates for them. They were
   [18 GWh in 2024](https://assets.rte-france.com/prod/public/2025-09/04092025-Bilan-electrique-2024-rapport-complet.pdf) and 0.15 to 0.2 TWh in the first half of 2026.
 - **To renew,** when RTE has a new half-year (July, and February or March): put its volumes and the output from
@@ -708,39 +713,50 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 ---
 
-## Ontario — IESO's output by plant × an assumed share (estimated)
+## Ontario — IESO's output by plant (used), and no count of the loss
 
-**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario.json.ts`.
+**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario-output.json.ts`.
 
 **Feed used:** `https://reports-public.ieso.ca/public/GenOutputCapability/PUB_GenOutputCapability*.xml`
 
-- Cadence: daily XML, hourly per-unit output and capability
-- Window: current rolling XML plus 29 dated daily files
-- Method: the hourly output of all units with `FuelType` `WIND` × 4%, and of all with `SOLAR` × 2%
-- The shares are assumed, so the rows are T3 ("Estimated") since 2026-12-25. Until then this entry gave "~1.5 TWh / 35 TWh" as the ground for the 4%.
-  No document has it, and the wind plants of this feed made 1.5 TWh in the 30 days to 25 December 2026 alone
-- What is published: the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
-  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (p. 25). The 4% comes to about 0.5
-- The feed's hourly forecast for each wind plant follows its output by an hour, so forecast less output does not show the cuts. IESO itself adds the
-  lost energy back only for plants that it knows were cut
-  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3)
-- Clock: hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC
+- **What it has:** a file for each day, renewed every hour, with the hourly output, forecast and available capacity of every plant of 20 MW or more.
+- **Method:** the output of all plants with `FuelType` `WIND`, and of all with `SOLAR`, over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 4% of the wind and 2% of the solar as lost, 63 GWh together in the 30 days to 25 December 2026. No document has these
+  shares.
+- **What is published:** the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
+  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (pp. 24 and 25), a tenth of the output. It is the IESO's forecasts less the output.
+  It would be too high for today, because the surplus behind it has shrunk: the water that Ontario Power Generation spilled for the same reason came to 2,191 GWh a
+  year in 2020 to 2023, 350 in 2024 and 751 in 2025 (see "Ontario's hydro" below). So it is in the note of the wind row and not in the total.
+- **Why this feed does not show the cuts:** its forecast for a plant follows the output by an hour. In the 30 days to 25 December 2026 the forecasts added
+  up to 0.8% less than the output, so forecast less output is not a loss. IESO itself adds the lost energy back only for plants that it knows were cut
+  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3).
+- **Idea for a count:** plant by plant, the forecast less the output only where a plant falls far short of its forecast within the hour. The dated files go back
+  about three months.
+- **Read in December 2026, without a volume for 2024 or later:** the yearly [State of the Market reports](https://oeb.ca/node/521) of the Market Surveillance Panel
+  for 2022 to 2025, the IESO's year-end data for 2025, and the Auditor General's reports of 2022 and 2024 on the sector.
+- **Clock:** hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC.
 
 ---
 
-## Western Australia — AEMO's output by plant × an assumed share (estimated)
+## Western Australia — AEMO's output by plant (used), and no count of the loss
 
-**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis.json.ts`.
+**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis-output.json.ts`.
 
-- **Feed:** a zip for each day with the energy of every plant in five-minute steps,
-  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. The wind and solar plants are picked by their codes.
-- **Method:** the output × 8%. The share is assumed, so the rows are T3 ("Estimated") since 2026-12-25. It was credited to a figure of AEMO's for 2024,
-  about 0.4 TWh lost, and no document with that figure was found.
-- **Read in December 2026, without a figure for lost wind or solar:** the text of AEMO's 2026 WEM Electricity Statement of Opportunities as far as it
-  could be read (sections 1 and 2), the WEM Operation Effectiveness Report 2025, and the papers of the Market Advisory Committee of 18 June and
-  3 December 2026.
-- **Where it may be:** the part on Western Australia in AEMO's Quarterly Energy Dynamics, and the dispatch files beside the feed above, which have the
-  limits on each plant.
+- **Feed:** a zip for each day, a day or two later, with the energy of every plant in five-minute steps,
+  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. Wind farms have a code that ends in `WF` and a number, and solar farms one that ends in
+  `PV` and a number. Merredin's (`NAMKKN_MERR_SG1`) is the exception.
+- **Method:** the output over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 8% of the output as lost, 34 GWh in the 30 days to 23 December 2026. That share was credited to a figure of AEMO's for 2024, about
+  0.4 TWh lost, and no document with that figure was found.
+- **There are cuts.** AEMO says that wind made 22 MW more in the second quarter of 2025 than a year before "mainly due to less curtailment"
+  ([WA Electricity Consultative Forum, 7 August 2025](https://www.aemo.com.au/-/media/files/stakeholder_consultation/working_groups/wa_meetings/waecf/2025/waecf-meeting-papers-7-august-2025.pdf), slide 31).
+  It gives no volume.
+- **Read in December 2026, without a volume:** sections 1 and 2 of AEMO's 2026 WEM Electricity Statement of Opportunities, the WEM Operation Effectiveness Report 2025,
+  five papers of the Market Advisory Committee from February to December 2026, those of the Electricity Consultative Forum of August and November 2025, and the slides of five
+  [Real-Time Market Insights Forums](https://www.aemo.com.au/consultations/industry-forums-and-working-groups/list-of-industry-forums-and-working-groups/real-time-market-insights-forum)
+  from April 2025 to August 2026.
+- **Not read:** the part on Western Australia at the end of AEMO's Quarterly Energy Dynamics, which our reader cut off.
+- **Idea for a count:** AEMO's dispatch files, in the folders beside the feed above, have the limits on each plant.
 
 ---
 
@@ -807,7 +823,10 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Window: loader fetches the latest complete month and emits the latest 30 complete days from the workbook.
 - Method: parse the hourly "Restricciones Operativas" XLSX, match renewable plant columns against `info_consignas.php` plus a fallback renewable plant registry, and sum hourly MWh directly.
 - Calibration rationale: no rate calibration is applied; ADME workbook values are already hourly MWh of energy not supplied from operating restrictions.
-- Cross-check: the workbook adds up to 0.407 TWh for 2024 and 0.204 for 2025 (`docs/research/2026-05-08-uruguay-adme-annual-floor.md`). Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) has 0.49 TWh of wind and solar that were not used in 2024. Until 2026-12-25 this line had ~0.108 and ~0.0055 TWh, which nothing in the repository reproduces.
+- What it holds: ADME's annual reports ([2025](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual2025_ADME_2026.pdf), annex II, pp. 25 and 26, and [2021](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual_2021.pdf), p. 26) call it wind and solar energy not supplied because of operational restrictions.
+- Cross-check: the Catholic University's monthly monitor has ADME's figure for each month of 2025, in GWh: [January 36.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5276/Monitor-Enero-2025.pdf), [February 8.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5919/Monitor-Febrero-2025.pdf), [March 3.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5920/Monitor-Marzo-2025.pdf), [April 16.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5918/Monitor-Abril-2025.pdf), [May 42.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6059/Monitor-Mayo-2025.pdf), [June 18.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6058/Monitor-Junio-2025.pdf), [July 5.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6670/Monitor-Julio-2025.pdf), [August 4.8](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6669/Monitor-Agosto-2025.pdf), [September 23.0](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6671/Monitor-Setiembre-2025.pdf), [October 12.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7085/Monitor-Octubre-2025.pdf), [November 76.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7084/Monitor-Noviembre-2025.pdf), [December 19.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf). That is 267 GWh. It defines the figure as what the plants could have made, but did not because the dispatch centre asked.
+- **Our own sums are too low:** 0.407 TWh for 2024 and 0.204 for 2025 (`docs/research/2026-05-08-uruguay-adme-annual-floor.md`). Until 2026-11-21 the code turned "Peralta" into "ralta" and never found those plants, and its list lacked Juan Pablo Terra. They have to be made again, from a network that reaches adme.com.uy. The restrictions by wind farm on p. 30 of [UTE's report for 2025](https://portal.ute.com.uy/sites/default/files/memorias/Memoria%20anual%202025_0.pdf) are a check: 13.1 GWh at Juan Pablo Terra, 18.1 at Pampa, 12.1 at Arias, 10.8 at Valentines and 7.6 at Artilleros.
+- Uruguay's [energy balance](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/45-energia/4513-balance) has 0.49 TWh of wind and solar that were not used in 2024. Until 2026-12-25 this line had ~0.108 and ~0.0055 TWh, which nothing in the repository reproduces.
 - Quirk: source is measured TSO data but monthly-fresh, not real-time; if the workbook or plant matching fails, `withFallback` serves the last-good snapshot.
 
 ---
@@ -911,6 +930,7 @@ and the energy that the plants lost: the output expected of them less what their
   "Αποκοπής" are another thing: when small rooftop systems were switched off.
 - **Check:** January to May 2026 add up to 163.8 GWh, and [CyprusGrid](https://cybermediacreations.com/cyprus-curtails-65-of-solar-generation-in-january-may-2026/) has about 162. The
   reports also estimate what the rooftop systems lost (RIPPLE and IoT). That is not added, because the two counts agree without it.
+- **2025:** 356 daily reports add up to 306.9 GWh. An industry estimate in the [Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix) has 306.
 - **Months of 2026, GWh:** January 14.1, February 24.4, March 35.0, April 40.9, May 49.4, June 40.1, July 25.7, August 23.5, September 30.0, October 34.9,
   November 26.9: 345 in all. Every day from June to September has a cut. June's report says that its figures can be incomplete, because the operator was
   changing its system.
@@ -944,7 +964,7 @@ half-hours, mean absolute difference between the recomputation and ONS's column 
 `max(0, referencia − limitada)` formula (2026-05-17, eabf8e5) is ~4% low on the same files (3.869 vs 4.022
 TWh wind; 1.546 vs 1.595 solar) because the cap binds within 1 MW in only 37–42% of limited half-hours.
 
-Calendar-2025 across all 24 monthly files (`scripts/research/brazil-ons-calendar-year.mjs 2025`): **37.2 TWh**
+Calendar-2025 across all 24 monthly files, as they were on 2026-09-10 (`scripts/research/brazil-ons-calendar-year.mjs 2025`): **37.2 TWh**
 (wind 26.2, solar 11.0); by reason ENE 20.0 / CNF 12.4 / REL 4.8; under the old formula 35.4. Public
 reporting puts 2025 curtailment above 20% of wind+solar generation, consistent with this magnitude. The
 per-region `sourceNote` now carries the 30-day reason split.
@@ -959,6 +979,20 @@ limit, and are complete to about a day ago. The loader now takes the 30 days up 
 files, and counts a half hour without a limit as zero. Before, the 30 days ended at the time of the build, so
 one or two of them were empty, and each hour's average was an average over the half hours with a limit, 1.4
 times too high for the country. The same rows give the plants' output, so each state can show the share it lost.
+
+**2026-12-26, ONS has rewritten its files.** All of them, back to October 2021, are dated 2026-12-23, and version 1.6 of the
+dictionary is of 2026-12-18. Every file now has GNRa, and a second figure beside it, `val_geracaonaorealizadaapuradafinal`: what goes
+to CCEE for the settlement, cut to the declared availability and with a tolerance. For a group of plants the reference is the sum of
+those with valid wind (or sun) and availability data, and the others count as zero.
+
+- **Older months are lower than they were.** 2025 comes to **28.5 TWh** (wind 22.5, solar 6.0) where the same files had 37.2 in September. August
+  2026 has 3.41 TWh of wind and 1.02 of solar where it had 4.02 and 1.60.
+- **How much is missing** shows in the half hours without a limit, where the reference should be about what the plants made. For 2025 it covers 89% of
+  the wind and 62% of the solar output, for January to September 2026 96% and 72%, and since October 2026 106% and 97%.
+- **The 30 days on the site** are of the last kind. But from 22 to 24 December it was 92% and about 80%, so the new rule may have reached the
+  current month too. If it has, Brazil's rows will come out too low.
+- **It will change again.** ONS is calculating September 2023 to 10 February 2025 anew and publishes the result by March 2027
+  ([Madrona](https://madronaadvogados.com.br/publicacoes/conhecimento-em-foco/ons-inicia-recebimento-de-dados-para-recalculo-da-apuracao-de-constrained-off-de-usinas-eolicas-e-fotovoltaicas/)).
 
 ## Global source-elevation closeout (research pass 2026-05-07, landed 2026-09-10)
 
@@ -981,8 +1015,8 @@ val_geracao, 0)`. ONS's dictionary defines that column as computed only for REL 
 half-hours, for CCEE settlement; it was empty in 97% of 2025 rows and gave 3.8 TWh. The floor now uses ONS's
 own frustrated-generation definition (`val_geracaonaorealizadaapurada`: `max(0, referencia − geracao)` on
 limited half-hours), verified to reproduce ONS's published column to the MW on 2026-08. **Brazil 2025 =
-37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9). The 2025 floor is 43.2 TWh over 18
-rows. The dashboard loader's alignment to the same definition is PR #960.
+37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9), and 28.5 since ONS rewrote its files (see above). The 2025 floor was 43.2 TWh over 18
+rows until 2026-12-26 (see the next section). The dashboard loader's alignment to the same definition is PR #960.
 
 Layer discipline is unchanged: source-verified floor, measured-feed annualisation backlog, source-derived
 research candidates, modelled envelope, excluded/missing. Do not publish a single undifferentiated global
@@ -991,11 +1025,36 @@ Paraguay, Yunnan, Shandong, Inner Mongolia, Vietnam, Guangdong, and Rajasthan's 
 (≈6.3 TWh/yr on `main` as of 2026-08; the official-PDF research sample is 0.052 TWh for Jan–May 2026 and
 remains research-only pending QA).
 
-**Uruguay stays out of the floor.** `scripts/research/uruguay-adme-annual-floor.ts` sums the ADME
+**Uruguay stays out of the floor** (updated 2026-12-26: what the columns hold is settled, but our sums miss some plants; see
+"Uruguay ADME restriction workbook" above). `scripts/research/uruguay-adme-annual-floor.ts` sums the ADME
 `ro_excel.php` workbook's renewable plant columns to 0.407 TWh (2024) / 0.204 TWh (2025), while the
 dashboard loader reads the same workbook family as zero for 2026-07 (STATUS 2026-09-05). Column semantics
 are unreconciled; rows are marked `production_ready=no`. Since then the country's energy balance has turned up
 0.49 TWh of wind and solar not used in 2024, which supports the sums (see `docs/validation/uruguay.md`).
+
+---
+
+## Energy lost in a calendar year: the official counts for 2025 (used)
+
+**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 72 rows, 102.6 TWh in 16 countries. The rule for what counts is in the README beside it.
+Each source, what it counts and the check against someone else's count is in [`docs/validation/annual-floor-2025.md`](validation/annual-floor-2025.md). This section has what
+helps to make another year.
+
+- **Operators' files.** `scripts/research/operator-calendar-year.ts` reads Great Britain, Spain, Poland and Australia, some 150 MB for a year, with the loaders' own code where a loader reads the same files.
+  Australia's loader works from a list of plants. The script takes AEMO's totals by state instead (`DISPATCHREGIONSUM`: `SS_WIND_UIGF` less `SS_WIND_CLEAREDMW`, and the same for solar).
+- **Spain's archive.** Until September 2026 a day's file is an Excel 97 workbook, which `scripts/lib/xls.ts` reads. For 2025 the archive has every day, 2 October twice, and 2 May and 5 August
+  as bare workbooks instead of zips. Until October 2025 sheet 08 has a column with the unit's name before the code.
+- **Cyprus.** EAC's reports for 2025 are PDFs with one page for every day with a cut. The days were read by hand into `docs/research/2026-12-26-cyprus-curtailment-days-2025.csv`.
+- **Published totals** are typed into `docs/research/2026-12-26-published-volumes-2025.csv`, with their pages. RTE's report for 2025 came out in March 2026, TenneT's in April, and EPRA's second half of 2025 in March.
+- **Looked for, and not found:** an official volume for 2025 in Argentina (whole year), Belgium, Denmark, Finland, and for Germany's stops at negative prices.
+- **Next:** Chile's hydro, from the same workbooks as its wind and solar (www.coordinador.cl). The US Plains for the calendar year, from SPP's own files (portal.spp.org). Uruguay, once its
+  workbook is added up again.
+- **Earlier years,** since 2026-12-26: `data/historical/counted-by-year.csv` has 18 grids from 2020 on, for the history page. The rule, the breaks in each series and how to add a year are in [`docs/methodology/counted-by-year.md`](methodology/counted-by-year.md).
+  - The same script reads the operators' files back to 2020. NESO's begin in April 2018, REE's I3DIA archive is by the hour until 23 May 2022, AEMO's has wind and solar in one column until August 2020, and PSE's begins on 14 June 2024.
+  - REE's archive has gaps: 8 January 2022 has no output, 4 to 6 January 2024 have an error in place of the real-time cuts, 31 March 2024 lacks an hour, and 9 November 2024 is not there. In 2019 a code occurs that the loader does not know (`UPLTRT`), so 2019 is not read.
+  - California's December sheet of key statistics has the year's total only since 2022. For 2020 and 2021 the daily curtailment report of 31 December has the year to date.
+  - China's energy regulator printed volumes for 2020, 16.6 TWh of wind and 5.26 of solar, and only the share used since. For 2021 an institute has [6.78 TWh of solar](https://paper.people.com.cn/zgnybwap/html/2022-06/27/content_25925794.htm), and for wind only the share was found.
+- **Not made again:** `docs/research/2026-09-10-public-release-layer-manifest.*` still has the 18 rows of September. Its other rows are the reconciliation of May 2026, which the site has left behind.
 
 ---
 
@@ -1012,23 +1071,22 @@ someone else before they were wired in.
 | Step | Half hour, wind farm | Quarter hour, technology | Quarter hour, wind and solar |
 | Delay | A few hours | 4 to 5 days | 1 day |
 | Unit | Average MW, negative for a cut | MWh | Average MW, negative for a cut |
-| Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `ECO*` are cuts for balance, the other codes are cuts for the grid. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
-| 2025, wind | 10,226 GWh | 6,922 GWh (1,166 grid, 5,757 balance) | 395 GWh |
-| 2025, solar | not published | 7,703 GWh (3,487 grid, 4,216 balance) | 982 GWh |
-| 2026 so far, wind | 12,552 GWh, to 24 December | 11,306 GWh, to 20 December | 547 GWh, to 23 December |
-| 2026 so far, solar | not published | 11,505 GWh, to 20 December | 1,264 GWh, to 23 December |
-| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | 12.50 TWh of wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3); these files give 12.44, or 12.52 with the cuts to panels after dark, and 2.2 of solar thermal | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
+| Easy to get wrong | Several rows for one half hour are parts: add them. A half hour without a row is zero. | Codes `UPLPVP*` (sheet 03) and `UPLTROR` (sheet 08) are cuts for the grid. Codes `ECO*` are power that plants gave back for balance: not lost, and not counted. | `dtime_utc` is the end of the quarter hour. A day's rows are made the day before, empty, so a month without a cut looks like a report that has stopped. |
+| 2025, wind | 10,226 GWh | 1,171 GWh | 395 GWh |
+| 2025, solar | not published | 3,500 GWh | 982 GWh |
+| 2026 so far, wind | 12,552 GWh, to 24 December | 1,439 GWh, to 20 December | 547 GWh, to 23 December |
+| 2026 so far, solar | not published | 6,722 GWh, to 20 December | 1,264 GWh, to 23 December |
+| Someone else's count for 2025 | 10.2 TWh, over 98% in Scotland ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)); these rows give 98.3% | REE's own, for all renewables, in [APPA's yearly report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf) (pp. 25 and 27): 3,518 GWh after the day-ahead market and 1,375 in real time; these files give 3,434 and 1,237 for wind and solar | 1,376 GWh ([Forum Energii](https://www.gramwzielone.pl/energia-sloneczna/20369542/wylaczenia-fotowoltaiki-w-polsce-przybieraja-na-sile)); these rows give 1,377 |
 
 **What the files leave out.** Great Britain: solar, wind farms outside the balancing mechanism, and cuts by the
 local networks. Spain: offers that found no buyer in the day-ahead
 market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
-Finland, Switzerland and Hungary" below), the islands, and 2 May and 5 August 2025, which REE filed as workbooks without the zip. Poland: cuts ordered by the
+Finland, Switzerland and Hungary" below) and the islands. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
 themselves at negative prices.
 
-**Corrected on 2026-12-25.** This page set Spain's files, with hydro 18.6 TWh, against APPA's 19.69 TWh for 2025, as if both were cuts by the
-operator. APPA's figure is 12.50 TWh of those and 7.19 without a buyer, for wind and solar panels. The near match was a coincidence.
-The rows were right.
+**Corrected on 2026-12-26.** Until then Spain's rows also had what plants gave back for balance, and this page checked them against APPA's
+12.50 TWh for 2025. APPA adds up the same files, so that match only showed that they were read correctly. It did not show that the power was lost.
 
 **Quiet spells.** In the British and the Polish feed a day without a cut looks the same as a day nobody filled in.
 Each loader takes the feed for stopped once a spell is longer than its limit. In Great Britain the longest since
@@ -1050,22 +1108,46 @@ to 23 December 2026, the limits raise no false alarm.
 [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637)
 that about a third of the wind farms it checked had overstated that output by at least 10%.
 
-**Why Spain counts cuts for balance.** REE turns some plants up to hold voltage and wind and solar down by as much
-to make room. Plants offer a price for this, so REE's own yearly figure leaves it out. The energy is lost all the
-same: in every month of 2026 the final programme for wind, and for solar, ended below the level that these cuts
-had left it at, so none of it was sold later in the day.
+**What Spain's plants give back for balance is not counted** (since 2026-12-26). REE turns some plants up to hold
+voltage, and then others have to give back as much: 10.1 TWh of wind and solar in 2025 (codes `ECO*`). The rows had it
+as lost, because little of it was sold again later in the day. That does not show that it was ever there, and three
+things say that most of it was not:
+
+- **REE does not call it lost.** Its monthly report on renewable output that could not be integrated has only the cuts
+  for the grid, and these files give the same volumes. In GWh:
+
+| | June 2025 | August 2025 | December 2025 | January 2026 | June 2026 | November 2026 |
+|---|---|---|---|---|---|---|
+| REE's report, all renewables | [192.6](https://api.esios.ree.es/documents/3552/download?locale=es) | [693.3](https://api.esios.ree.es/documents/3584/download?locale=es) | [51.2](https://api.esios.ree.es/documents/3752/download?locale=es) | [128.3](https://api.esios.ree.es/documents/3848/download?locale=es) | [1,111.6](https://api.esios.ree.es/documents/4245/download?locale=es) | [218.6](https://api.esios.ree.es/documents/3386/download?locale=es) |
+| Codes `UPLPVP*`, wind and solar | 187.0 | 697.1 | 51.0 | 126.2 | 1,132.9 | 221.6 |
+
+  For the whole of 2025 REE says that [96.6%](https://www.ree.es/sites/default/files/2026-07/2307_NP_RRTT_2026.pdf) of the renewable output scheduled in the markets was integrated. The cuts
+  for the grid, day-ahead and in real time, are 3.4% of the 136.8 TWh of wind, solar, hybrids and other renewables that
+  were sold day ahead (sheet 14). With what was given back for balance it would be 10.8%.
+- **Plants pay to give it back.** REE takes their offers from the highest price down
+  ([operating procedure 3.2](https://ree.es/sites/default/files/2025-04/PO_3_2_BOE-A-2025-5342.pdf), 6.2.2). In 2025 wind farms paid 58 EUR/MWh on average and solar panels 37 (sheet 09). In
+  the hours with a day-ahead price over 5 EUR/MWh, wind farms had sold at 73 and gave back at 67. A farm that has the wind
+  loses money by that. One that has sold more than it will make saves some.
+- **Some of it cannot have been there.** Panels sold 79 GWh for hours after dark in 2025 and gave it back this way.
+
+**What goes with it.** 1.9 of the 10.1 TWh was given back at a mean price of zero or below, so there the plants were paid
+to stop. Part of that was a real loss, and it is missing here now. Part was not: in the hours of 2025 with such a price, wind farms gave
+back 777 GWh and sold 364 GWh more in the intraday market that followed. For solar panels it was 885 and 73.
+
+**Others count all of it.** AEE has [9.2 TWh](https://www.energias-renovables.com/eolica/estos-son-los-retos-e-licos-de-20260415) of lost wind for 2025, and APPA [12.50 TWh](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf) of wind and solar panels that the
+operator turned down (chart 8.3).
 
 **Spain's solar panels after dark are left out** (since 2026-12-25). Panels sell some output for hours when the sun
-is down, and REE cuts most of it for balance: 81 GWh in 2025, which left 19 in the final programme, and 59 GWh in
-2026 to 20 December. They could not have made that energy, so nothing was lost. The loader counts panels as zero, in
-the cuts and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
+is down, and give most of it back for balance: 79 GWh in 2025, which left 19 in the final programme, and 54 GWh in
+2026 to 20 December. They could not have made that energy. The loader counts panels as zero, in the cuts for the grid
+and in the output, while the sun is more than 4 degrees below the horizon on the whole mainland. Solar
 thermal plants and solar plants with a battery do run after dark, and stay in.
 
 **Spain's hybrids are filed by name** (since 2026-12-25). `Híbrida renovable-almacenamiento` is solar with a
 battery: 160 to 190 MW by day in the 30 days to 20 December 2026, 230 in the hour after sunset and 20 at night. It
 counts as solar. `Híbrida renovable` has 160 to 190 MW at night and 270 at noon. It counts as wind. By least squares
 on the output of the wind and the solar fleet in 2026, 70% of it is wind. The first kind made 0.74 TWh in 2026 to 20
-December and the second 1.52; the cuts were 107 and 194 GWh. Until then both were solar whenever any solar was
+December and the second 1.52; the cuts for the grid were 91 and 71 GWh. Until then both were solar whenever any solar was
 running, and wind otherwise.
 
 **Output next to the cuts.** The site shows what share is lost where the operator also gives output for the same
@@ -1081,8 +1163,7 @@ answers `{"Status":403,"message":"Forbidden"}`.
 **Replaced.** Elexon generation × 6.9%, split 70/30 between Scotland and the rest; ENTSO-E × 6.7% and × 3.9% for
 Spain, × 2% and × 1% for Poland.
 
-**The Spanish islands** are separate systems and are not in these files. The Canary Islands have an estimate; see "Canary Islands" below. The
-waste of the Balearic Islands stays unpublished.
+**The Spanish islands** are separate systems and are not in these files. See "Spain's islands" below.
 
 ---
 
@@ -1247,9 +1328,11 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 **Spain.**
 
 - **Not counted twice.** APPA's study, made by Deloitte, has 19.69 TWh of lost renewable output in 2025: 11.41 TWh of technical
-  cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files, which `spain-wind` and `spain-solar`
-  use, have 12.52 TWh for wind, solar panels and hybrids. That is the first two parts together (12.50), so the third is
-  not in those rows.
+  cuts, 1.09 in real time and 7.19 that the market did not take. The operator's files have 12.61 TWh for wind, solar
+  panels and hybrids, for the grid and for balance. That is the first two parts together (12.50), so the third is not in them.
+  `spain-wind` and `spain-solar` have the part for the grid.
+- **A little may be sold later.** In the 780 hours of 2025 with a price of zero or below, the intraday market added 305 GWh to the programme
+  of wind and 89 GWh to that of solar panels.
 - **The split between wind and solar is uncertain.** AEE, the wind association, and APPA give 32% wind. A
   [count of the offers in the auction](https://alexandredanthine.substack.com/p/five-years-of-spanish-curtailment) has nearly 9 TWh
   for January to November 2025, 42% of it solar.
@@ -1260,7 +1343,7 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 **The Netherlands.**
 
 - **There are two counts for 2025.** The state's [Monitor Zon-PV 2026](https://www.solar365.nl/365-nl/_sitefiles/file/zon-pv-2026-monitoring-rvo.pdf) (p. 18) gives both and calls
-  the subject very uncertain: about 1 TWh by TenneT, from the bids in the auction, and about 4.7 TWh by Entrance, which makes
+  the subject very uncertain: about 1 TWh by TenneT, from the bids in the auction (1,026 GWh in its [Annual Market Update 2025](https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2026-04/Annual%20Market%20Update%202025.pdf), p. 26), and about 4.7 TWh by Entrance, which makes
   Energieopwek.nl: what the plants could have made less what they made. The rows use the second. It is the same kind of
   count as Germany's and RTE's, and bids only show part of what stops. If the first is right, the rows are over four times too high.
 - **It has every kind of cut in it,** those by the grid operators too, so the country has no other row. ACER has 62 GWh of those
@@ -1639,16 +1722,41 @@ produced less what the grid took, and that the workbook is updated every quarter
 
 ---
 
-## Canary Islands — REE's output × the share that the government gives as lost (estimated)
+## Spain's islands — the grid operator's monthly figures of what their grids could not take (used)
 
-**Used for:** `canary-islands-wind` and `canary-islands-solar`, by `src/data/spanish-islands.json.ts`.
+**Used for:** `canary-islands-wind`, `canary-islands-solar` and `balearic-islands-solar`, by `src/data/spain-island-losses.json.ts`.
 
-- **Output:** REE's REData, daily, for the islands' electric system. The region pages describe it.
-- **Share lost, 15%:** on 13 October 2026 the islands' government said that
-  [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627) of renewable output is lost, without a method or a period. The loader takes 15% of what could have been
-  produced, so 15/85 of the output, for wind and solar alike.
-- **Check:** a study for Gran Canaria's island council has
-  [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918), 19.2% of what that island could have produced.
+Red Eléctrica (REE) runs the islands' grids. It publishes how much renewable output they could not take (*energía renovable no integrable*, ERNI): by its
+[definition](https://api.esios.ree.es/documents/3916/download?locale=es) (p. 3) the available output less the real output, over the periods for which it told a plant to
+produce less. The available output is its own best estimate for now. Wind, solar, biogas and renewable waste count. There are two kinds of document:
+
+- **By grid node, in MWh, each month.** Only what was lost to the limits of the grid. [The newest month](https://api.esios.ree.es/documents/3387/download?locale=es) was November 2026 on 26 December. The older ones have addresses of their own:
+  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es). The months between were not found.
+- **As a share of what could have been produced, by island system.** What was lost to the grid's limits and to the balance of supply and demand, as charts without figures. Three editions were
+  found, each with 13 months: [May 2024 to May 2025](https://api.esios.ree.es/documents/3254/download?locale=es), [January 2025 to January 2026](https://api.esios.ree.es/documents/3850/download?locale=es) and [February 2025 to February 2026](https://api.esios.ree.es/documents/3916/download?locale=es).
+  `scripts/calibration/ree-island-shares.py` measures the bars. The months that are in more than one edition agree to 0.03 points.
+
+**Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
+build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 31 GWh, twice the 15.5 of the six
+months that were found from December 2025 to November 2026.
+
+**Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2024 | | | | | 10.0 | 10.3 | 7.4 | 6.7 | 8.1 | 6.4 | 2.6 | 5.7 |
+| 2025 | 10.9 | 10.6 | 13.3 | 19.4 | 18.3 | 19.0 | 17.7 | 13.7 | 15.8 | 14.3 | 11.3 | 9.8 |
+| 2026 | 13.1 | 17.9 | | | | | | | | | | |
+
+- **Use:** each day of REE's output (REData) takes the share of its month in the latest year with a figure, for wind and solar alike. The loss is output × share / (100 − share).
+- **Check:** a study for Gran Canaria's island council has [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
+  19.2% of what that island could have produced. The average of REE's twelve months for Gran Canaria is 19.2% too.
+- **A year:** with [REData's](https://apidatos.ree.es/en/datos/generacion/estructura-generacion) output of each month (1,373 GWh of wind and 462 of solar), the shares of 2025 come to 325 GWh, 244 of
+  wind and 81 of solar. The rows state these for the year, since their 30 days have the share of one or two months.
+- **Used until 2026-12-26:** 15% on every day, after the islands' government said in October 2026 that [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627)
+  is lost, without a method or a period. The twelve shares in use come to 15.3% on average.
+- **To renew:** measure the next edition of the charts. REE's API may have newer shares, but it needs a [token](https://www.esios.ree.es/en/token), which is free.
 
 ---
 

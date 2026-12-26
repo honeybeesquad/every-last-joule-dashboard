@@ -35,7 +35,7 @@ import { endOfOverlongQuiet, measuredWasteRegion } from "../lib/waste-status.js"
 import { addDays, zonedDay, zonedDayStartMs } from "../lib/zoned-days.js";
 import { ENGLAND_WALES_WIND_UNITS, SCOTLAND_WIND_UNITS } from "./gb-wind-units.js";
 
-const PACKAGE_URL = "https://api.neso.energy/api/3/action/package_show?id=wind-bmu-boa-volumes";
+export const WIND_BOA_PACKAGE_URL = "https://api.neso.energy/api/3/action/package_show?id=wind-bmu-boa-volumes";
 const UK = "Europe/London";
 const WINDOW_DAYS = 30;
 const HALF_HOUR_MS = 30 * 60_000;
@@ -106,6 +106,26 @@ export function parseBoaCsv(csv: string): BoaRow[] {
   });
 }
 
+/** What each unit was cut in each half hour, as rows with a positive average MW. */
+export function netCuts(rows: BoaRow[]): BoaRow[] {
+  // One unit's rows for one half hour are parts of one total.
+  const net = new Map<string, BoaRow>();
+  for (const row of rows) {
+    const key = `${row.day} ${row.period} ${row.unit}`;
+    const total = net.get(key);
+    if (total) total.mw -= row.mw;
+    else net.set(key, { ...row, mw: -row.mw });
+  }
+  return [...net.values()].filter((row) => row.mw > 0);
+}
+
+/** Where a unit connects to the grid. Null if gb-wind-units.ts does not list its farm. */
+export function placeOf(unit: string): "Scotland" | "England or Wales" | null {
+  const farm = unit.split("-")[0];
+  if (ENGLAND_WALES_WIND_UNITS.has(farm)) return "England or Wales";
+  return SCOTLAND_WIND_UNITS.has(farm) ? "Scotland" : null;
+}
+
 export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<string, RegionData> {
   const firstDay = addDays(lastDay, 1 - WINDOW_DAYS);
   const inWindow = rows.filter((row) => row.day >= firstDay && row.day <= lastDay);
@@ -116,33 +136,25 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
     throw new Error(`NESO wind BOA volumes: newest row is ${[...daysWithRows].sort().at(-1) ?? "missing"}, expected data to ${lastDay}`);
   }
 
-  // One unit's rows for one half hour are parts of one total.
-  const netMw = new Map<string, number>();
-  for (const row of inWindow) {
-    const key = `${row.day} ${row.period} ${row.unit}`;
-    netMw.set(key, (netMw.get(key) ?? 0) + row.mw);
-  }
-
   const scotland = new Map<number, number>();
   const englandWales = new Map<number, number>();
   const unplaced = new Set<string>();
   let totalMw = 0;
   let unplacedMw = 0;
   const dayStart = new Map<string, number>();
-  for (const [key, mw] of netMw) {
-    if (mw >= 0) continue;
-    const [day, period, unit] = key.split(" ");
+  for (const { day, period, unit, mw } of netCuts(inWindow)) {
     const start = dayStart.get(day) ?? zonedDayStartMs(day, UK);
     dayStart.set(day, start);
-    const t = start + (Number(period) - 1) * HALF_HOUR_MS;
-    const farm = unit.split("-")[0];
-    const area = ENGLAND_WALES_WIND_UNITS.has(farm) ? englandWales : scotland;
-    if (area === scotland && !SCOTLAND_WIND_UNITS.has(farm)) {
+    const t = start + (period - 1) * HALF_HOUR_MS;
+    const place = placeOf(unit);
+    if (!place) {
       unplaced.add(unit);
-      unplacedMw -= mw;
+      unplacedMw += mw;
     }
-    totalMw -= mw;
-    area.set(t, (area.get(t) ?? 0) - mw);
+    // A farm whose place is not known yet counts as Scotland, where 98% of the cuts are.
+    const area = place === "England or Wales" ? englandWales : scotland;
+    totalMw += mw;
+    area.set(t, (area.get(t) ?? 0) + mw);
   }
   if (unplacedMw > MAX_UNPLACED_SHARE * totalMw) {
     throw new Error(
@@ -176,7 +188,7 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
 }
 
 export async function loadGbWind(now = new Date()): Promise<Record<string, RegionData>> {
-  const listing = await fetchJSON<{ result?: { resources?: NesoResource[] } }>(PACKAGE_URL);
+  const listing = await fetchJSON<{ result?: { resources?: NesoResource[] } }>(WIND_BOA_PACKAGE_URL);
   const years = boaYears(listing.result?.resources ?? []);
   const newest = years.at(-1);
   if (!newest) throw new Error("NESO wind BOA volumes: no yearly file listed");

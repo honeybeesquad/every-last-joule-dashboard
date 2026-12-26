@@ -62,7 +62,6 @@ GGFR `_provenance` entries:
 Where none of the above three classes yield a defensible number, we cite a regulator filing, a news report, or a single academic paper. These are the weakest anchors and are flagged with `method: "estimated"` in the v2 schema. Examples:
 
 - Dominican Republic: the coordinator's monthly volumes, as the press quotes them (2026).
-- Canary Islands: a statement by the islands' government (October 2026).
 - Spain and Portugal: the counts of the renewables associations APPA, AEE and APREN (2025 and 2026).
 - Belgium, Finland, Switzerland and Hungary: Montel's count of wind and solar offers that did not sell at prices down to zero (2025 and 2026).
 - Saudi Arabia solar: SEC/ECRA capacity-additions reports (2024).

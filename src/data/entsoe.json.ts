@@ -34,7 +34,7 @@ const ITALY = {
 
 export const ZONES = [
   // Spain, Poland and Greece are not here: the volumes cut there are published
-  // (spain-esios.json.ts, poland-curtailment.json.ts, greece.json.ts). Nor are the Netherlands,
+  // (spain-grid-cuts.json.ts, poland-curtailment.json.ts, greece.json.ts). Nor are the Netherlands,
   // Switzerland, Hungary's solar and Sweden's wind: what they lose goes by the price, not by
   // the output (europe-low-prices.json.ts, sweden-low-prices.json.ts).
   {

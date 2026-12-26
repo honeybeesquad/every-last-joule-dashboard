@@ -28,8 +28,8 @@ const WITH_A_LOADER: readonly string[] = [
   ]),
   "albania", "hungary-wind", "malta", "north-macedonia-wind", "serbia-wind",
   "sweden-se1-solar", "sweden-se2-solar", "sweden-south-solar",
-  // denmark-output.json.ts, turkey-output.json.ts
-  ...windAndSolar(["denmark-east", "denmark-west", "turkey"]),
+  // denmark-output.json.ts, ontario-output.json.ts, turkey-output.json.ts, wa-swis-output.json.ts
+  ...windAndSolar(["denmark-east", "denmark-west", "ontario", "turkey", "wa-swis"]),
   // edf-sei.json.ts
   "corsica", "french-guiana", "guadeloupe", "martinique", "reunion",
   // gb-solar.json.ts, mexico.json.ts, philippines.json.ts, puerto-rico.json.ts, quebec.json.ts
@@ -42,8 +42,8 @@ const WITH_A_LOADER: readonly string[] = [
   "peru-hydro", ...windAndSolar(["peru"]),
   "solar-sunny", "solar-san-martin", "solar-rubi", "solar-clemesi", "solar-intipampa", "solar-matarani", "solar-majes",
   "wind-punta-lomitas", "wind-wayra", "wind-san-juan", "wind-tres-hermanas", "wind-cupisnique",
-  // spanish-islands.json.ts, dominican-republic.json.ts
-  "balearic-islands-solar", "dominican-republic-wind",
+  // dominican-republic.json.ts
+  "dominican-republic-wind",
   // china-hydro.json.ts: the provinces without a river of the regulator's table
   ...["anhui", "fujian", "guangdong", "heilongjiang", "henan", "hunan", "jiangxi", "jilin", "liaoning", "shaanxi", "shanxi", "zhejiang"]
     .map((province) => `china-${province}-hydro`),
