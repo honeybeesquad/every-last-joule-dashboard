@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { parseStateCuts, spanishSheets } from "../../scripts/research/operator-calendar-year";
+import { describe, expect, it, vi } from "vitest";
+import { monthlyCuts, parseStateCuts, spanishSheets, sumStates, type OperatorYear } from "../../scripts/research/operator-calendar-year";
 import { parseSpanishDay } from "../../src/data/spain-grid-cuts.json";
 import { makeXls, type TestCell } from "../lib/make-xls";
 import { makeZip } from "../lib/make-zip";
@@ -104,5 +104,40 @@ describe("AEMO's dispatch by state", () => {
 
   it("stops when a column has gone", () => {
     expect(() => parseStateCuts(HEADER.replace("SS_WIND_UIGF", "WIND"))).toThrow("no column SS_WIND_UIGF");
+  });
+
+  it("takes a day as read only if no state lacks an interval", () => {
+    const states = ["NSW1", "VIC1", "QLD1", "SA1", "TAS1"];
+    const day = (date: string) =>
+      states.flatMap((region) =>
+        Array.from({ length: 288 }, (_, i) => ({ start: new Date(Date.parse(`${date}T00:00Z`) + i * 300_000).toISOString().slice(0, 19), region, wind: 12, solar: 0 })),
+      );
+    const { mwh, days } = sumStates([...day("2025-06-01"), ...day("2025-06-02").slice(0, -1)]);
+    expect([...days]).toEqual(["2025-06-01"]);
+    expect(mwh.get("nem-sa-wind")!.get("2025-06-01")).toBeCloseTo(288, 9);
+    expect(() => sumStates([{ start: "2025-06-01T00:00:00", region: "WA1", wind: 1, solar: 0 }])).toThrow("unknown region WA1");
+  });
+});
+
+describe("the table of a year by region and month", () => {
+  const year = (mwh: Record<string, Record<string, number>>): OperatorYear => ({
+    regions: Object.keys(mwh).map((id) => ({ id, country: "AUS", kind: "solar" })),
+    mwh: new Map(Object.entries(mwh).map(([id, days]) => [id, new Map(Object.entries(days))])),
+    days: new Set(["2024-12-31", "2025-01-01", "2025-01-02"]),
+  });
+
+  it("adds up the days of each month, and none of another year", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const months = monthlyCuts(2025, year({ "nem-sa-solar": { "2024-12-31": 7, "2025-01-01": 10, "2025-01-02": 5, "2025-12-31": 1 } }));
+    expect(months).toHaveLength(12);
+    expect(months[0]).toEqual({ id: "nem-sa-solar", country: "AUS", kind: "solar", month: "2025-01", mwh: 15, daysRead: 2 });
+    expect(months[11]).toMatchObject({ month: "2025-12", mwh: 1, daysRead: 0 });
+    expect(warn.mock.calls.flat().join()).toMatch(/nem-sa-solar: no cut in 2025-02, 2025-03/);
+    warn.mockRestore();
+  });
+
+  it("throws when a region has no cut all year, but for Tasmania, which has no large solar plant", () => {
+    expect(() => monthlyCuts(2025, year({ "poland-solar": { "2024-12-31": 7 } }))).toThrow("poland-solar: no cut in all of 2025");
+    expect(monthlyCuts(2025, year({ "nem-tas-solar": { "2025-01-01": 0 } }))).toEqual([]);
   });
 });

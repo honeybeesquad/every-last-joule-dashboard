@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { boaYears, inEnglandOrWales, netCuts, parseBoaCsv, WIND_BOA_PACKAGE_URL, type NesoResource } from "../../src/data/gb-wind.json.js";
+import { boaYears, netCuts, parseBoaCsv, placeOf, WIND_BOA_PACKAGE_URL, type NesoResource } from "../../src/data/gb-wind.json.js";
 import { cutMw, fetchRedispatch, quarterStart, type RedispatchRow } from "../../src/data/poland-curtailment.json.js";
 import { fetchArchive, parseSpanishDay, sheetText } from "../../src/data/spain-grid-cuts.json.js";
 import { fetchBytes } from "../../src/lib/fetch.js";
@@ -48,7 +48,7 @@ interface Region {
   country: string;
   kind: Fuel;
 }
-interface OperatorYear {
+export interface OperatorYear {
   regions: Region[];
   /** MWh cut, by region id and day. */
   mwh: Map<string, Map<string, number>>;
@@ -89,7 +89,10 @@ async function greatBritain(year: number): Promise<OperatorYear> {
     if (file.lastDay < `${year}-01-01` || file.firstDay > `${year}-12-31`) continue;
     const csv = await kept(`gb-${file.firstDay}.csv`, () => fetchBytes(file.url, { timeoutMs: DOWNLOAD_TIMEOUT_MS }));
     for (const { day, unit, mw } of netCuts(parseBoaCsv(csv.toString("utf8")))) {
-      add(mwh, inEnglandOrWales(unit) ? "gb-england-wales-wind" : "gb-scotland-wind", day, mw / 2);
+      if (!day.startsWith(`${year}-`)) continue;
+      const place = placeOf(unit);
+      if (!place) throw new Error(`Great Britain, ${day}: gb-wind-units.ts does not say where ${unit} is`);
+      add(mwh, place === "Scotland" ? "gb-scotland-wind" : "gb-england-wales-wind", day, mw / 2);
     }
     const writtenOn = zonedDay(file.modifiedMs, UK);
     for (let day = file.firstDay; day <= file.lastDay && day < writtenOn; day = addDays(day, 1)) days.add(day);
@@ -150,6 +153,7 @@ async function spain(year: number): Promise<OperatorYear> {
     const archive = await kept(`es-${month}.zip`, () => fetchArchive(`https://api.esios.ree.es/archives/32/download?${query}`));
     for (const [name, file] of unzipFiles(archive, (entry) => /^I3DIA_\d{8}(\.xls)?\.zip$/.test(entry))) {
       const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3");
+      if (days.has(day)) throw new Error(`Spain, ${day}: the archive has two files`);
       const { dayAhead, realTime, unknown } = parseSpanishDay(day, spanishSheets(file));
       for (const fuel of ["wind", "solar"] as const) {
         const sum = (cuts: { wind: number[]; solar: number[] }) => cuts[fuel].reduce((total, value) => total + value, 0);
@@ -248,9 +252,24 @@ export function parseStateCuts(csv: string): StateInterval[] {
   return [...byInterval.values()].map(({ interval }) => interval);
 }
 
-async function australia(year: number): Promise<OperatorYear> {
+/** MWh cut by region and day, and the days with every interval of every state. */
+export function sumStates(intervals: StateInterval[]): Pick<OperatorYear, "mwh" | "days"> {
   const mwh: OperatorYear["mwh"] = new Map();
-  const starts = new Map<string, Set<string>>();
+  const seen = new Map<string, number>();
+  for (const { start, region, wind, solar } of intervals) {
+    const state = AUSTRALIAN_STATES[region as keyof typeof AUSTRALIAN_STATES];
+    if (!state) throw new Error(`AEMO DISPATCHREGIONSUM: unknown region ${region}`);
+    const day = start.slice(0, 10);
+    seen.set(day, (seen.get(day) ?? 0) + 1);
+    add(mwh, `${state}-wind`, day, wind / 12);
+    add(mwh, `${state}-solar`, day, solar / 12);
+  }
+  const wholeDay = INTERVALS_A_DAY * Object.keys(AUSTRALIAN_STATES).length;
+  return { mwh, days: new Set([...seen].filter(([, count]) => count === wholeDay).map(([day]) => day)) };
+}
+
+async function australia(year: number): Promise<OperatorYear> {
+  const intervals: StateInterval[] = [];
   for (const month of monthsOf(year)) {
     const [y, m] = month.split("-");
     const url =
@@ -258,47 +277,59 @@ async function australia(year: number): Promise<OperatorYear> {
       `PUBLIC_ARCHIVE%23DISPATCHREGIONSUM%23FILE01%23${y}${m}010000.zip`;
     const zip = await kept(`au-${month}.zip`, () => fetchBytes(url, { timeoutMs: DOWNLOAD_TIMEOUT_MS }));
     for (const csv of unzipFiles(zip, (name) => /\.csv$/i.test(name)).values()) {
-      for (const { start, region, wind, solar } of parseStateCuts(csv.toString("latin1"))) {
-        const state = AUSTRALIAN_STATES[region as keyof typeof AUSTRALIAN_STATES];
-        if (!state) throw new Error(`AEMO DISPATCHREGIONSUM: unknown region ${region}`);
-        const day = start.slice(0, 10);
-        const seen = starts.get(day) ?? new Set();
-        starts.set(day, seen.add(start));
-        add(mwh, `${state}-wind`, day, wind / 12);
-        add(mwh, `${state}-solar`, day, solar / 12);
-      }
+      for (const interval of parseStateCuts(csv.toString("latin1"))) intervals.push(interval);
     }
   }
   return {
     regions: Object.values(AUSTRALIAN_STATES).flatMap((state) =>
       (["wind", "solar"] as const).map((kind) => ({ id: `${state}-${kind}`, country: "AUS", kind })),
     ),
-    mwh,
-    days: new Set([...starts].filter(([, seen]) => seen.size === INTERVALS_A_DAY).map(([day]) => day)),
+    ...sumStates(intervals),
   };
+}
+
+interface RegionMonth extends Region {
+  month: string;
+  mwh: number;
+  daysRead: number;
+}
+
+/** What each region lost in each month. A region without any cut in the year means that a name in the files has changed. */
+export function monthlyCuts(year: number, { regions, mwh, days }: OperatorYear): RegionMonth[] {
+  return regions.flatMap((region) => {
+    const cuts = [...(mwh.get(region.id) ?? [])];
+    const months = monthsOf(year).map((month) => ({
+      ...region,
+      month,
+      mwh: cuts.reduce((sum, [day, value]) => sum + (day.startsWith(month) ? value : 0), 0),
+      daysRead: [...days].filter((day) => day.startsWith(month)).length,
+    }));
+    const quiet = months.filter((month) => month.mwh === 0).map(({ month }) => month);
+    if (quiet.length < 12) {
+      if (quiet.length > 0) console.warn(`${region.id}: no cut in ${quiet.join(", ")}. Check that no name in the files has changed`);
+      return months;
+    }
+    if (region.id === "nem-tas-solar") return []; // Tasmania has no large solar plant
+    throw new Error(`${region.id}: no cut in all of ${year}, so a name in the files may have changed`);
+  });
 }
 
 async function main(): Promise<void> {
   const year = Number(process.argv[2]);
   if (!Number.isInteger(year)) throw new Error("usage: operator-calendar-year.ts <year>");
+  // PSE lists a day before it is over, with empty cells, and a month that is kept too early would never be read again.
+  if (new Date().toISOString() < `${year + 1}-01-02`) throw new Error(`${year} is not over yet`);
   const operators = await Promise.all([greatBritain(year), spain(year), poland(year), australia(year)]);
 
-  const rows: string[] = [];
-  const table: string[] = [];
-  for (const { regions, mwh, days } of operators) {
-    for (const { id, country, kind } of regions) {
-      const cuts = [...(mwh.get(id) ?? [])].filter(([day]) => day.startsWith(`${year}-`));
-      const total = cuts.reduce((sum, [, value]) => sum + value, 0);
-      if (total === 0) continue; // Tasmania has no large solar plant
-      for (const month of monthsOf(year)) {
-        const cut = cuts.reduce((sum, [day, value]) => sum + (day.startsWith(month) ? value : 0), 0);
-        const read = [...days].filter((day) => day.startsWith(month)).length;
-        rows.push([id, country, kind, month, cut.toFixed(1), read, Number(lastDayOf(month).slice(8))].join(","));
-      }
-      const read = [...days].filter((day) => day.startsWith(`${year}-`)).length;
-      table.push(`| \`${id}\` | ${(total / 1000).toFixed(1)} | ${read} |`);
-    }
-  }
+  const months = operators.flatMap((operator) => monthlyCuts(year, operator));
+  const rows = months.map(({ id, country, kind, month, mwh, daysRead }) =>
+    [id, country, kind, month, mwh.toFixed(1), daysRead, Number(lastDayOf(month).slice(8))].join(","),
+  );
+  const table = [...new Set(months.map(({ id }) => id))].map((id) => {
+    const own = months.filter((month) => month.id === id);
+    const gwh = own.reduce((sum, { mwh }) => sum + mwh, 0) / 1000;
+    return `| \`${id}\` | ${gwh.toFixed(1)} | ${own.reduce((sum, { daysRead }) => sum + daysRead, 0)} |`;
+  });
   mkdirSync(OUT_DIR, { recursive: true });
   const path = join(OUT_DIR, `${STAMP}-operator-calendar-year-${year}.csv`);
   writeFileSync(path, ["region_id,country,kind,month,curtailed_mwh,days_read,days_in_month", ...rows].join("\n") + "\n");

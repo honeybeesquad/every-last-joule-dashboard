@@ -119,9 +119,12 @@ export function netCuts(rows: BoaRow[]): BoaRow[] {
   return [...net.values()].filter((row) => row.mw > 0);
 }
 
-const farmOf = (unit: string) => unit.split("-")[0];
-/** A farm whose place is not known yet counts as Scotland, where 98% of the cuts are. */
-export const inEnglandOrWales = (unit: string) => ENGLAND_WALES_WIND_UNITS.has(farmOf(unit));
+/** Where a unit connects to the grid. Null if gb-wind-units.ts does not list its farm. */
+export function placeOf(unit: string): "Scotland" | "England or Wales" | null {
+  const farm = unit.split("-")[0];
+  if (ENGLAND_WALES_WIND_UNITS.has(farm)) return "England or Wales";
+  return SCOTLAND_WIND_UNITS.has(farm) ? "Scotland" : null;
+}
 
 export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<string, RegionData> {
   const firstDay = addDays(lastDay, 1 - WINDOW_DAYS);
@@ -143,11 +146,13 @@ export function buildGbWind(rows: BoaRow[], lastDay: string, now: Date): Record<
     const start = dayStart.get(day) ?? zonedDayStartMs(day, UK);
     dayStart.set(day, start);
     const t = start + (period - 1) * HALF_HOUR_MS;
-    const area = inEnglandOrWales(unit) ? englandWales : scotland;
-    if (area === scotland && !SCOTLAND_WIND_UNITS.has(farmOf(unit))) {
+    const place = placeOf(unit);
+    if (!place) {
       unplaced.add(unit);
       unplacedMw += mw;
     }
+    // A farm whose place is not known yet counts as Scotland, where 98% of the cuts are.
+    const area = place === "England or Wales" ? englandWales : scotland;
     totalMw += mw;
     area.set(t, (area.get(t) ?? 0) + mw);
   }
