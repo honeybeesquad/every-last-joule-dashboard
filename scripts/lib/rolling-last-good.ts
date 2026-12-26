@@ -52,22 +52,22 @@ function timeOf(value: unknown): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-/**
- * The newest fetch time a snapshot records: the latest `lastSuccessAt` (or,
- * failing that, `lastUpdated`) of any object in it, at the top level or one
- * level down, the two shapes `withFallback` writes. Null when it records none.
- */
-export function newestStamp(parsed: unknown): number | null {
+interface Stamps {
+  lastSuccessAt?: unknown;
+  lastUpdated?: unknown;
+}
+
+/** The latest time that `read` finds in any object of a snapshot, at the top level or one level down, the two shapes `withFallback` writes. */
+function newest(parsed: unknown, read: (record: Stamps) => number | null): number | null {
   const candidates: unknown[] = [parsed];
   if (typeof parsed === "object" && parsed !== null) candidates.push(...Object.values(parsed));
-  let newest: number | null = null;
-  for (const c of candidates) {
-    if (typeof c !== "object" || c === null) continue;
-    const o = c as { lastSuccessAt?: unknown; lastUpdated?: unknown };
-    const t = timeOf(o.lastSuccessAt) ?? timeOf(o.lastUpdated);
-    if (t !== null && (newest === null || t > newest)) newest = t;
-  }
-  return newest;
+  const times = candidates.flatMap((c) => (typeof c === "object" && c !== null ? read(c) ?? [] : []));
+  return times.length > 0 ? Math.max(...times) : null;
+}
+
+/** The newest fetch time a snapshot records: `lastSuccessAt` or, failing that, `lastUpdated`. Null when it records none. */
+export function newestStamp(parsed: unknown): number | null {
+  return newest(parsed, (record) => timeOf(record.lastSuccessAt) ?? timeOf(record.lastUpdated));
 }
 
 /**
@@ -128,7 +128,14 @@ export function decide(input: {
   // An hour of clock skew, as scripts/lib/deploy-freshness.ts allows.
   if (remoteAt > now.getTime() + 3_600_000) return { take: false, reason: "fetch time in the future" };
   const localAt = local === undefined ? null : newestStamp(local);
-  if (localAt !== null && remoteAt < localAt) return { take: false, reason: "older than the local copy" };
-  if (localAt !== null && remoteAt === localAt) return { take: false, reason: "same as the local copy" };
+  if (localAt !== null && remoteAt <= localAt) {
+    // A record that is `degraded` because its data is old keeps the data's own time
+    // as its fetch time (`stampLive` in src/lib/resilient.ts). So data can be newer
+    // than the local copy's though the fetch looks older.
+    const dataAt = (snapshot: unknown) => newest(snapshot, (record) => timeOf(record.lastUpdated)) ?? -Infinity;
+    if (dataAt(remote) <= dataAt(local)) {
+      return { take: false, reason: remoteAt < localAt ? "older than the local copy" : "same as the local copy" };
+    }
+  }
   return { take: true, reason: local === undefined ? "new file" : "newer" };
 }

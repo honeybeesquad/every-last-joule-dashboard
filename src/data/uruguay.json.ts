@@ -280,17 +280,13 @@ export function isUnpublishedAdmeMonth(prefix: string): boolean {
 }
 
 /**
- * True when every plant cell in the workbook is zero or blank: the shape of a
- * month ADME has not filled in (all 127 columns, all 744 hours, for 2026-10).
- * A published month has non-zero cells somewhere (1,219 in 2026-09), so this
- * backs up the `$valores` signal should ADME turn its warnings off.
+ * Whether any wind or solar farm lost energy in the month. ADME serves a month
+ * that it has not filled in as zeros (all 127 plants, all 744 hours, for 2026-10),
+ * and each month of 2025 had a loss, so this backs up the `$valores` signal
+ * should ADME turn its warnings off.
  */
-export function isEmptyAdmeWorkbook(zipBytes: Uint8Array): boolean {
-  for (const [rowNumber, row] of readWorkbook(zipBytes)) {
-    if (rowNumber === 1) continue;
-    for (const [col, value] of row) if (col > 0 && parseNumber(value) !== 0) return false;
-  }
-  return true;
+export function hasLosses({ wind, solar }: { wind: CurtailmentPoint[]; solar: CurtailmentPoint[] }): boolean {
+  return [...wind, ...solar].some(({ mw }) => mw > 0);
 }
 
 /** The energy that the wind farms and the solar farms among `renewablePlants` were kept from making, by the hour. */
@@ -418,14 +414,12 @@ async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now()
     const mm = String(month.month).padStart(2, "0");
     const url = `${RESTRICTIONS_URL}?anod=${month.year}&mesd=${mm}&anoh=${month.year}&mesh=${mm}`;
     const { xlsx, prefix } = splitAdmeWorkbookResponse(await fetchWorkbook(url, deadline));
-    if (isUnpublishedAdmeMonth(prefix) || isEmptyAdmeWorkbook(xlsx)) {
+    const lost = isUnpublishedAdmeMonth(prefix) ? null : parseAdmeRestrictionsXlsx(xlsx, plants);
+    if (!lost || !hasLosses(lost)) {
       console.warn(`ADME ${month.year}-${mm} not published yet; trying the month before`);
       continue;
     }
-    return buildUruguayRegions(
-      parseAdmeRestrictionsXlsx(xlsx, plants),
-      `${month.year}-${mm}, the newest month that is out: ${url}`,
-    );
+    return buildUruguayRegions(lost, `${month.year}-${mm}, the newest month that is out: ${url}`);
   }
   throw new Error(`ADME has published no Restricciones Operativas month from ${latest.year}-${String(latest.month).padStart(2, "0")} back four months`);
 }

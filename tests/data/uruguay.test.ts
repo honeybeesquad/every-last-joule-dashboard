@@ -7,7 +7,7 @@ import {
   admeWalkDeadline,
   buildUruguayRegions,
   FALLBACK_RENEWABLE_PLANTS,
-  isEmptyAdmeWorkbook,
+  hasLosses,
   isUnpublishedAdmeMonth,
   normalizePlantName,
   parseAdmeConsignaPlantNames,
@@ -147,11 +147,14 @@ describe("uruguay loader", () => {
     expect(normalizePlantName("P.E.Valentines")).toBe("valentines");
   });
 
-  it("tells an unpublished month's all-zero workbook from a published one", () => {
+  it("tells an unpublished month's workbook from a published one", () => {
     // 2026-10 as served on 2026-11-21: all 127 plants zero for all 744 hours.
     const oct = new Uint8Array(readFileSync(join(__dirname, "../fixtures/adme/ro_2026-10_unpublished.xlsx")));
-    expect(isEmptyAdmeWorkbook(oct)).toBe(true);
-    expect(isEmptyAdmeWorkbook(SEPT_XLSX)).toBe(false);
+    expect(hasLosses(parseAdmeRestrictionsXlsx(oct, fallbackPlants()))).toBe(false);
+    expect(hasLosses(parseAdmeRestrictionsXlsx(SEPT_XLSX, fallbackPlants()))).toBe(true);
+    // The -11000 of a farm without data and the output of a thermal plant are no loss.
+    const noLoss = workbook([["Fecha", "Pampa", "La Jacinta", "UPM"], ["01-11-2026 01:00", "-11000", "0", "50"]]);
+    expect(hasLosses(parseAdmeRestrictionsXlsx(noLoss, new Set(["pampa", "la jacinta"])))).toBe(false);
   });
 });
 

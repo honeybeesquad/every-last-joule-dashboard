@@ -37,6 +37,15 @@ describe("decide", () => {
     expect(decide({ ...base, remote: fresh, local: fresh }).take).toBe(false);
   });
 
+  it("takes newer data whose fetch time looks older, as that of a record of old data does", () => {
+    // Uruguay: the committed copy has September, read in November. Production has
+    // October, and in February that is `degraded` with the data's own time as its fetch time.
+    const september = { regionId: "x", lastUpdated: "2026-10-01T02:00:00Z", lastSuccessAt: "2026-11-22T11:00:00Z" };
+    const october = rec("x", "2026-11-01T02:00:00Z");
+    expect(decide({ ...base, remote: { x: october }, local: { x: september } })).toEqual({ take: true, reason: "newer" });
+    expect(decide({ ...base, remote: { x: september }, local: { x: { ...september, lastSuccessAt: "2026-11-23T11:00:00Z" } } }).take).toBe(false);
+  });
+
   it("refuses an unknown name, a changed shape, no stamp, a future stamp and a non-object", () => {
     expect(decide({ ...base, knownName: false, remote: fresh, local: undefined }).take).toBe(false);
     expect(decide({ ...base, remote: [fresh], local: old }).reason).toMatch(/shape changed/);
