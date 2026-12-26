@@ -1,5 +1,5 @@
 import { fetchJSON } from "./fetch.js";
-import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
+import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW, trailingDays } from "./profile.js";
 import { withFallback } from "./resilient.js";
 import { splitRegion } from "./split-region.js";
 import type { CurtailmentPoint, RegionData } from "./types.js";
@@ -39,6 +39,18 @@ export function fetchEia(url: string): Promise<EIAResponse> {
  */
 export function eiaHourStartUtc(period: string): string {
   return new Date(Date.parse(`${period}:00:00Z`) - 3_600_000).toISOString();
+}
+
+/**
+ * Days asked of the EIA. Its newest hour is a day old or more, so 30 days up to
+ * now held 29 days of data, and every 30-day total was 3 to 4% short.
+ */
+const REQUEST_DAYS = 45;
+
+/** The rows of the 30 days up to the newest hour that the EIA has. */
+export function lastThirtyDays(raw: EIAResponse): EIAResponse {
+  const rows = raw.response.data.map((row) => ({ row, utcTimestamp: eiaHourStartUtc(row.period) }));
+  return { ...raw, response: { ...raw.response, data: trailingDays(rows).map(({ row }) => row) } };
 }
 
 /** One value for the whole year, or twelve, January to December. */
@@ -304,14 +316,15 @@ export function parseEiaIsoRegion(
   };
 }
 
-async function fetchFueltype(
+/** One fuel's hourly output in one balancing authority, over the last 30 days that the EIA has. */
+export async function fetchFueltype(
   apiKey: string,
   respondent: string,
   fueltype: "WND" | "SUN",
 ): Promise<EIAResponse> {
   const now = new Date();
   const end = now.toISOString().slice(0, 13);
-  const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000)
+  const start = new Date(now.getTime() - REQUEST_DAYS * 24 * 3600 * 1000)
     .toISOString()
     .slice(0, 13);
   const params = new URLSearchParams({
@@ -326,7 +339,7 @@ async function fetchFueltype(
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  return fetchEia(`${API_BASE}?${params.toString()}`);
+  return lastThirtyDays(await fetchEia(`${API_BASE}?${params.toString()}`));
 }
 
 export function buildEiaIsoRegion(config: EiaIsoConfig) {

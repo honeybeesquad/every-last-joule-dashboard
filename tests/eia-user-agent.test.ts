@@ -71,9 +71,7 @@ describe("EIA requests", () => {
         .map((file) => ({ file: join(dir, file), source: readFileSync(join(dir, file), "utf8") }))
         .filter(({ source }) => source.includes("https://api.eia.gov/v2")),
     );
-    expect(files.map(({ file }) => file)).toEqual(
-      expect.arrayContaining(["src/data/ercot.json.ts", "src/lib/eia-iso.ts"]),
-    );
+    expect(files.map(({ file }) => file)).toContain("src/lib/eia-iso.ts");
     for (const { file, source } of files) {
       // fetchEia itself holds the one fetchJSON call.
       const direct = source.match(/\bfetchJSON\s*[<(]/g) ?? [];

@@ -28,9 +28,10 @@ function isUniformProfile(profile: readonly number[]): boolean {
  *   2. Solar-night masking — zero out sub-horizon hours for `kind: "solar"`
  *      regions. Several grid feeds (CAISO, PJM, MISO, SPP, NYISO, ERCOT, BPA)
  *      report a non-zero "solar" floor at local night; curtailment outside
- *      daylight is physically impossible for a panel. A row with the
- *      operator's own cut volumes keeps its nights: they can hold solar
- *      thermal, which runs after dark from stored heat.
+ *      daylight is physically impossible for a panel. The daylight hours get
+ *      what the night held, so that the hours still add up to the total. A row
+ *      with the operator's own count keeps its hours as they are: see
+ *      solarSleepsAtNight.
  *   3. Defensive uncertainty back-fill — for any region a loader left without a
  *      `confidenceTier`.
  *

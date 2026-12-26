@@ -88,12 +88,13 @@ describe("regionsTable", () => {
     });
   });
 
-  it("shows what the site shows: no solar loss at night, and the records stay as they are", () => {
-    const profile = Array.from({ length: 24 }, (_, hour) => (hour === 0 ? 0.9 : 0.1));
-    const solar = record("e-solar", { profile, peakGW: 0.9 });
-    const { rows } = table([region("e-solar", { kind: "solar" })], [solar]);
-    expect(rows[0]).toMatchObject({ peak_gw: "0.1", profile_h00: "0", profile_h12: "0.1" });
-    expect(solar.peakGW).toBe(0.9);
+  it("shows what the site shows: an estimate has no solar loss at night, and the records stay as they are", () => {
+    // 2.6 GWh a day, of which the 13 daylight hours have half.
+    const profile = Array.from({ length: 24 }, (_, hour) => (hour === 0 ? 0.3 : 0.1));
+    const solar = record("e-solar", { profile, peakGW: 0.3, confidenceTier: "T3-modelled" });
+    const { rows } = table([region("e-solar", { kind: "solar", tier: "estimated" })], [solar]);
+    expect(rows[0]).toMatchObject({ peak_gw: "0.2", profile_h00: "0", profile_h12: "0.2" });
+    expect(solar.peakGW).toBe(0.3);
   });
 
   it("keeps the row of a region without data, and names it", () => {

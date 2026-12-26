@@ -35,7 +35,7 @@ describe("EIA hour stamps", () => {
     expect(hoursOf(perFuel.wind.generationProfile)).toEqual([18]);
     expect(hoursOf(perFuel.solar.generationProfile)).toEqual([18]);
     expect(hoursOf(parseEiaIsoRegion(config, row("WND"), row("SUN")).profile)).toEqual([18]);
-    expect(hoursOf(parseErcotPerFuel(row("WND"))["ercot-west-wind"].profile)).toEqual([18]);
+    expect(hoursOf(parseErcotPerFuel(row("WND"), row("SUN"))["ercot-west-wind"].profile)).toEqual([18]);
   });
 
   it("put a month of Californian solar around solar noon", () => {

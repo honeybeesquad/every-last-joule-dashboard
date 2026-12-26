@@ -24,6 +24,8 @@ import { regionFromSeries } from "../lib/waste-status.js";
 const DAY_MS = 86_400_000;
 /** The newest hour is up to a day old when SMARD is up to date. */
 const STALE_AFTER_DAYS = 3;
+/** More than 30, because SMARD's solar can be a day behind its wind. Each row then keeps the 30 days up to its newest hour. */
+const REQUEST_DAYS = 45;
 
 const FUELS = ["wind", "solar"] as const;
 type Fuel = (typeof FUELS)[number];
@@ -105,10 +107,10 @@ export function buildDistributionRegions(
   }));
 }
 
-/** The 30 days up to yesterday. */
+/** The 30 days up to yesterday, or up to the newest hour that SMARD has. */
 export async function loadGermanyDistribution(now = new Date()): Promise<Record<string, RegionData>> {
   const endMs = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
-  const startMs = endMs - 30 * DAY_MS;
+  const startMs = endMs - REQUEST_DAYS * DAY_MS;
   const [wind, solar] = await Promise.all([
     fetchSmardHourly(SMARD_SERIES.onshoreWind, "DE", startMs, endMs),
     fetchSmardHourly(SMARD_SERIES.solar, "DE", startMs, endMs),

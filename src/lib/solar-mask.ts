@@ -15,6 +15,9 @@
  * where every labeled solar region in the dataset sits; high-latitude
  * winter would need a seasonal sunrise/sunset model.
  *
+ * What the mask takes from the night goes to the daylight hours, because the
+ * row's total counts it. The hours of a row must add up to its total.
+ *
  * Applied as a post-processing step in src/index.md after regionData
  * is built — does not modify the source data loaders, so live and
  * snapshot fallback paths both inherit the correction automatically.
@@ -44,11 +47,13 @@ export function isSolarNight(utcHour: number, lon: number): boolean {
 
 /**
  * Whether the night rule holds for a region's solar. Not where the operator
- * publishes the volume cut per technology: Spain's solar thermal plants run
- * after dark from stored heat, and REE cuts them then too.
+ * counts what it cuts, because its hours are then the real ones. In December
+ * the sun is up before 05:00 solar time in New South Wales, and Spain's solar
+ * thermal plants run after dark from stored heat.
  */
 export function solarSleepsAtNight(region: Region, data?: RegionData): boolean {
-  return !(region.kind === "solar" && data?.wasteStatus === "measured");
+  if (region.kind !== "solar") return true;
+  return region.tier !== "live" && data?.wasteStatus !== "measured";
 }
 
 /** Sun altitude counted as dark. Far enough below the horizon (16 minutes or
@@ -74,6 +79,14 @@ export function sunIsDown(date: Date, points: ReadonlyArray<{ lat: number; lon: 
   return points.every(({ lat, lon }) => solarAltitude(date, lat, lon) < DARK_ALTITUDE_DEG);
 }
 
+/**
+ * A day with nothing at night. What the night held is shared among the daylight
+ * hours in proportion, so that the day keeps its sum. A day with no daylight
+ * hour of its own to share it among becomes all zeros.
+ */
 export function maskSolarNight(profile: readonly number[], lon: number): number[] {
-  return profile.map((value, utcHour) => (isSolarNight(utcHour, lon) ? 0 : value));
+  const sum = (hours: readonly number[]) => hours.reduce((total, value) => total + value, 0);
+  const lit = profile.map((value, utcHour) => (isSolarNight(utcHour, lon) ? 0 : value));
+  const factor = sum(profile) / sum(lit);
+  return Number.isFinite(factor) ? lit.map((value) => value * factor) : lit;
 }
