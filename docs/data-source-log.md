@@ -342,10 +342,11 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **Two codes for a fuel.** Since July 2024 the EIA lists the plants with a battery by themselves, as `SNB` and `WNB`: their output less what charges the battery ([instructions of July 2026](https://docs.catalyst.coop/pudl/en/v2026.4.0/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf)).
   Until 2026-12-27 the site asked for `SUN` and `WND` only, which left out 5.8 TWh of solar a year in eleven grids. A
   series that is negative on balance is left out: the batteries of the Salt River Project charge from the grid. No grid has a row under `WNB` yet.
-- **When an hour counts.** Each code can stop or send zeros by itself, and the other one alone is only a part of the fuel. So an hour needs both, with two exceptions: before the battery
-  code's first hour, because its plants were under the other code then, and where the plants with a battery make less than a tenth. In the 29 months to November 2026 one code paused while the other went on
-  just once: Southern Company's plants with a battery, 7% of its solar, from 9 July 2024 to 6 January 2025. For the large grids a day of zeros under either code is a day without data. A few plants with a battery
-  can have such a day, as New England's did under snow on 25 and 26 January 2026.
+- **When an hour counts.** Each code can stop by itself, and the feed does not say so. In the 29 months to November 2026 that happened just once: Southern Company's plants with a battery, 7% of its solar, from
+  9 July 2024 to 6 January 2025. In six grids the plants with a battery make a tenth of the solar or more: `BPAT` 13%, `EPE` 18%, `LDWP` 33%, `TEC` 13%, `TVA` 34% and `WALC` 78%, December 2025 to November 2026. There an
+  hour needs both codes, and the row keeps its last good figures when one of them has stopped (`NEED_BOTH_SOLAR_CODES` in `src/lib/eia-iso.ts`; look at the shares again each spring). In the others an hour counts without them.
+- **A day of zeros under `SNB` is real.** New England's plants had such days under snow on 25 and 26 January 2026. Los Angeles had 19 of them in April 2025, and the two codes together still came to 1.2 times
+  what its plants reported for that month, as in the months around it.
 - **Impossible hours.** The EIA corrects most faults, but not all: 35,545 MW on 18 September 2026 from the Tennessee Valley's solar plants with batteries, which reach 550. Since 2026-12-27 an hour above twice the top
   of the fourth best day of the 45 that the loader asks for is left out.
 - **Checked against the plants** on 2026-12-27: `docs/research/2026-12-27-us-output-against-plant-records.md`. The feed had 100% of the wind and 92% of the solar that plants of 1 MW and more reported for 2025.

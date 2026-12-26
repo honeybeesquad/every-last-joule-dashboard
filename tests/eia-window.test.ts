@@ -102,46 +102,35 @@ describe("the plants with a battery, which the EIA lists by themselves since Jul
     expect(GWh((await buildEiaIsoRegionPerFuel(config).run()).solar.totalTWh)).toBeCloseTo(720 * 0.6 * 0.02, 6);
   });
 
-  it("are all there is in a grid without other plants", async () => {
-    feeds = { WND: feeds.WND, SNB: { mwh: 100, newest } };
-    expect(GWh((await solarOf()).generationTotalTWh)).toBeCloseTo(72, 6);
-  });
-
-  it("do not make an hour that only one of the two has", async () => {
-    feeds.SNB = { mwh: 100, newest, odd: { "2026-12-10T12": null } };
-    feeds.SUN.odd = { "2026-12-11T15": null };
-    expect((await fetchEiaOutput("TEST")).solar).toHaveLength(718);
-    expect((await solarOf()).generationProfile).toEqual(Array(24).fill(0.6));
-  });
-
-  it("count from their first hour on: before it they were under the other code", async () => {
-    feeds.SNB = { mwh: 100, oldest: "2026-12-10T04", newest };
+  it("count in the hours that they have, before and after which the others stand alone", async () => {
+    feeds.SNB = { mwh: 40, oldest: "2026-12-05T04", newest: "2026-12-10T03", odd: { "2026-12-07T12": null } };
     const { solar } = await fetchEiaOutput("TEST");
     expect(solar).toHaveLength(720);
-    expect(solar.filter(({ mw }) => mw === 600)).toHaveLength(360);
-    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(360);
+    expect(solar.filter(({ mw }) => mw === 540)).toHaveLength(119);
+    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(601);
   });
 
-  it("end the fuel when they stop, as the others do", async () => {
-    for (const code of ["SNB", "SUN"]) {
-      feeds.SNB = { mwh: 100, newest };
-      feeds.SUN = { mwh: 500, newest };
-      feeds[code].newest = "2026-12-23T10";
-      const { solar } = await fetchEiaOutput("TEST");
+  describe("make a large part of the solar in the Tennessee Valley and five more grids, so there", () => {
+    const solarOfTva = async (own: Partial<Record<"SUN" | "SNB", Partial<Feed>>>) => {
+      feeds = { WND: feeds.WND, SUN: { mwh: 500, newest, ...own.SUN }, SNB: { mwh: 250, newest, ...own.SNB } };
+      return (await fetchEiaOutput("TVA")).solar;
+    };
+
+    it("an hour needs both codes", async () => {
+      const solar = await solarOfTva({ SUN: { odd: { "2026-12-11T15": null } }, SNB: { odd: { "2026-12-10T12": null } } });
+      expect(solar).toHaveLength(718);
+      expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([750]));
+    });
+
+    it.each(["SUN", "SNB"])("the fuel ends when %s stops, however long ago that was", async (code) => {
+      const solar = await solarOfTva({ [code]: { newest: "2026-12-23T10" } });
       expect(solar).toHaveLength(720);
-      expect(solar.at(-1)).toEqual({ utcTimestamp: "2026-12-23T09:00:00.000Z", mw: 600 });
+      expect(solar.at(-1)).toEqual({ utcTimestamp: "2026-12-23T09:00:00.000Z", mw: 750 });
       // After four days there is no fuel. Its loader keeps the last good figures then.
-      feeds[code].newest = "2026-12-21T10";
-      expect((await fetchEiaOutput("TEST")).solar).toEqual([]);
-    }
-  });
-
-  it("do not end it where they are a small part", async () => {
-    feeds.SNB = { mwh: 40, newest: "2026-12-10T03", odd: { "2026-12-01T12": null } };
-    const { solar } = await fetchEiaOutput("TEST");
-    expect(solar).toHaveLength(720);
-    expect(solar.filter(({ mw }) => mw === 540)).toHaveLength(359);
-    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(361);
+      for (const stopped of ["2026-12-21T10", "2026-11-13T10", "2026-10-01T10"]) {
+        expect(await solarOfTva({ [code]: { newest: stopped } }), stopped).toEqual([]);
+      }
+    });
   });
 
   it("are left out when they take more than they give", async () => {
@@ -157,7 +146,7 @@ describe("an hour that the plants cannot have made", () => {
     // The solar plants with batteries of the Tennessee Valley Authority, 18 September 2026.
     feeds.SNB = { mwh: 550, newest, odd: { "2026-12-10T12": 35_545, "2026-12-11T12": -1_200 } };
     feeds.SUN.odd = { "2026-12-12T12": 1_001 };
-    const { solar } = await fetchEiaOutput("TEST");
+    const { solar } = await fetchEiaOutput("TVA");
     expect(solar).toHaveLength(717);
     expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([1_050]));
   });
@@ -192,18 +181,15 @@ describe("days that the EIA fills with zeros", () => {
     expect(GWh(solar.totalTWh)).toBeCloseTo(360 * 0.02, 6);
   });
 
-  it("are missing under either code, when the other one has output", async () => {
-    const zeros: [string, string] = ["2026-12-10T01", "2026-12-12T01"];
-    for (const [sun, snb] of [[zeros, undefined], [undefined, zeros]]) {
-      feeds.SUN = { mwh: 500, newest, zeros: sun };
-      feeds.SNB = { mwh: 100, newest, zeros: snb };
-      const { solar } = await fetchEiaOutput("TEST", true);
-      expect(solar).toHaveLength(28 * 24);
-      expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([600]));
-    }
+  it("are missing too when the plants with a battery have output", async () => {
+    feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
+    feeds.SNB = { mwh: 10, newest };
+    const { solar } = await fetchEiaOutput("TEST", true);
+    expect(solar).toHaveLength(28 * 24);
+    expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([510]));
   });
 
-  it("are real for a few plants with a battery, as on New England's snow days", async () => {
+  it("are real for the plants with a battery alone, as on New England's snow days", async () => {
     feeds.SNB = { mwh: 10, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     const { solar } = await fetchEiaOutput("TEST", true);
     expect(solar.filter(({ mw }) => mw === 510)).toHaveLength(28 * 24);

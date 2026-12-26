@@ -67,8 +67,13 @@ type Hour = Row & CurtailmentPoint;
 const FUEL_CODES = { WND: ["WND", "WNB"], SUN: ["SUN", "SNB"] } as const;
 type FuelCode = keyof typeof FUEL_CODES;
 
-/** Plants with a battery are a small part when they make less than this for each MWh of the others. */
-const SMALL_PART = 0.1;
+/**
+ * Grids whose solar plants with a battery made a tenth or more of the solar
+ * output in the twelve months to November 2026. Either code alone is only a part
+ * of it. The feed cannot say so by itself: a code that has stopped looks like one
+ * that never was.
+ */
+const NEED_BOTH_SOLAR_CODES = new Set(["BPAT", "EPE", "LDWP", "TEC", "TVA", "WALC"]);
 
 /** An hour above FAULT_FACTOR times the top of the best day but three is a fault in the feed. */
 const FAULT_FACTOR = 2;
@@ -111,31 +116,26 @@ function withoutEmptyDays(hours: Hour[]): Hour[] {
 
 /**
  * The hours of a fuel: its plants without a battery and those with one, added up.
- * An hour that one of the two lacks is left out, because the other one is only a
- * part. So the fuel ends where the first of them ends. Hours without the plants
- * with a battery count in two cases: before their first row, when they were
- * under the other code, and where they are a small part.
+ * Every grid has some without, so the fuel ends where their hours end. An hour
+ * without the plants with a battery counts, unless the grid needs both codes.
  */
-function addUpCodes(rows: Row[], fueltype: FuelCode, largeFleet: boolean): Hour[] {
+function addUpCodes(rows: Row[], respondent: string, fueltype: FuelCode, largeFleet: boolean): Hour[] {
   const hours = rows
     .map((row) => ({ ...row, utcTimestamp: eiaHourStartUtc(row.period), mw: Number.parseFloat(row.value) }))
     .filter(({ mw }) => Number.isFinite(mw));
   const [others, battery] = FUEL_CODES[fueltype].map((code) => withoutFaults(hours.filter((hour) => hour.fueltype === code)));
-  const total = (own: Hour[]) => own.reduce((sum, { mw }) => sum + mw, 0);
   const plain = largeFleet ? withoutEmptyDays(others) : others;
+  const needsBoth = fueltype === "SUN" && NEED_BOTH_SOLAR_CODES.has(respondent);
   // The Salt River Project's take more than they give: a battery that charges from the grid.
-  if (total(battery) <= 0) return plain;
-  // A large fleet always has other plants, and is not known without them.
-  if (others.length === 0 && !largeFleet) return battery;
+  if (!needsBoth && battery.reduce((sum, { mw }) => sum + mw, 0) <= 0) return plain;
 
-  const isSmall = total(battery) < SMALL_PART * total(plain);
-  const added = new Map((largeFleet && !isSmall ? withoutEmptyDays(battery) : battery).map(({ period, mw }) => [period, mw]));
-  return plain.flatMap((hour) => {
-    const more = added.get(hour.period) ?? (isSmall || hour.period < battery[0].period ? 0 : undefined);
-    if (more === undefined) return [];
-    const mw = hour.mw + more;
-    return [{ ...hour, mw, value: String(mw) }];
-  });
+  const added = new Map(battery.map(({ period, mw }) => [period, mw]));
+  return plain
+    .filter(({ period }) => added.has(period) || !needsBoth)
+    .map((hour) => {
+      const mw = hour.mw + (added.get(hour.period) ?? 0);
+      return { ...hour, mw, value: String(mw) };
+    });
 }
 
 /**
@@ -370,7 +370,7 @@ async function fetchFueltype(
   });
   for (const code of FUEL_CODES[fueltype]) params.append("facets[fueltype][]", code);
   const { response } = await fetchEia(`${API_BASE}?${params.toString()}`);
-  const window = trailingDays(addUpCodes(response.data, fueltype, largeFleet));
+  const window = trailingDays(addUpCodes(response.data, respondent, fueltype, largeFleet));
   const newest = window.at(-1);
   if (newest && relayFreshness(newest.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded") {
     console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest.period}`);
