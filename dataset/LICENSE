@@ -27,6 +27,11 @@ The terms of its five sources, and the credit that they ask for, are in
 ../docs/methodology/counted-by-hour.md. Read them before any commercial use: the
 website of Spain's operator allows publication for information only.
 
+Hydro-Québec's data stays under its own licence, CC BY-NC 4.0, which bars
+commercial use (https://creativecommons.org/licenses/by-nc/4.0/). That is the
+flows in ../data/historical/hydro-quebec/, which are only laid out anew here, and
+the output of the regions quebec and quebec-wind.
+
 Suggested attribution:
   Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-
   electricity curtailment. Dataset version and DOI: <see CITATION.cff>.
