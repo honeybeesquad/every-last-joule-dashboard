@@ -250,12 +250,14 @@ export function parseEiaIsoRegion(
 /**
  * One fuel's hourly output in one balancing authority, over the last 30 days
  * that the EIA has. A fuel that has stopped gives no rows, so that its old hours
- * are not taken for current ones.
+ * are not taken for current ones. The EIA can also stop by sending zeros, which
+ * a large fleet never makes for days.
  */
 async function fetchFueltype(
   apiKey: string,
   respondent: string,
   fueltype: "WND" | "SUN",
+  largeFleet = false,
 ): Promise<EIAResponse> {
   const now = new Date();
   const end = now.toISOString().slice(0, 13);
@@ -275,9 +277,10 @@ async function fetchFueltype(
     length: "5000",
   });
   const window = lastThirtyDays(await fetchEia(`${API_BASE}?${params.toString()}`));
-  const newest = window.response.data.at(-1)?.period;
+  const hours = window.response.data;
+  const newest = (largeFleet ? hours.filter(({ value }) => Number(value) > 0) : hours).at(-1)?.period;
   if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
-    console.warn(`EIA ${respondent} ${fueltype} has stopped: nothing newer than ${newest}`);
+    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest}`);
     return NO_ROWS;
   }
   return window;
@@ -287,12 +290,15 @@ async function fetchFueltype(
  * The hourly output of both fuels. One that gives no answer has no rows, so that
  * the other one can still be shown. Throws when that leaves nothing.
  */
-async function fetchBothFuels(respondent: string): Promise<{ wind: EIAResponse; solar: EIAResponse }> {
+async function fetchBothFuels(
+  respondent: string,
+  largeFleets = false,
+): Promise<{ wind: EIAResponse; solar: EIAResponse }> {
   const apiKey = process.env.EIA_API_KEY;
   if (!apiKey) throw new Error("EIA_API_KEY not set");
   const answers = await Promise.allSettled([
-    fetchFueltype(apiKey, respondent, "WND"),
-    fetchFueltype(apiKey, respondent, "SUN"),
+    fetchFueltype(apiKey, respondent, "WND", largeFleets),
+    fetchFueltype(apiKey, respondent, "SUN", largeFleets),
   ]);
   const [wind, solar] = answers.map((answer) => (answer.status === "fulfilled" ? answer.value : NO_ROWS));
   const failed = answers.find((answer) => answer.status === "rejected");
@@ -424,8 +430,8 @@ export function divideWind(
 
 /**
  * The rows of a loader, with the last good one in place of each without output:
- * the EIA has sent nothing for its fuel, or only zeros, as for New York's solar
- * in May 2026. No whole fleet stands still for a month.
+ * the EIA has sent nothing for its fuel for days, or only zeros, as for New
+ * York's solar in May 2026 (see fetchFueltype).
  */
 export function keepStoppedFuels<T extends Record<string, RegionData>>(cacheName: string, rows: T): T {
   const lastGood = readLastGood(cacheName);
@@ -440,9 +446,12 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
 
-  /** Both fuels of the grid. One without output reads zero: see keepStoppedFuels. */
+  /**
+   * Both fuels of the grid. One without output reads zero: see keepStoppedFuels.
+   * The grids with a rate are large. Some of the others can stand still for days.
+   */
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-    const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent);
+    const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent, config.wasteMode !== "unpublished");
 
     // Dead respondent: EIA returned NO rows for either fuel across the whole
     // window. That is categorically different from "rows arrived and they are
