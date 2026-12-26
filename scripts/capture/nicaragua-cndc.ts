@@ -10,7 +10,8 @@
  *
  * Usage: nicaragua-cndc.ts [extra.csv ...]
  *   Each extra CSV (e.g. the copy on an automation branch whose PR has not
- *   merged yet) is merged in too, so a pending evening is never dropped.
+ *   merged yet) is merged in on every run, so a pending evening is never
+ *   dropped, also when its PR could not be opened.
  *
  * Exit 1 when it is evening and the day cannot be saved: nothing is written then.
  */
@@ -86,13 +87,13 @@ export async function saveEvening(
 async function main(extraPaths: string[]): Promise<void> {
   const path = join(process.cwd(), CSV_PATH);
   const texts = [path, ...extraPaths].filter((p) => existsSync(p)).map((p) => readFileSync(p, "utf-8"));
-  const csv = await saveEvening(texts, () => fetchJSON<unknown>(CNDC_URL, { timeoutMs: 30000, retries: 3 }));
-  if (csv === null) {
-    console.warn("nicaragua capture: nothing to do, because it is before 18:00 in Nicaragua or today is saved already");
-    return;
-  }
-  writeFileSync(path, csv);
-  console.warn(`nicaragua capture: saved the day; the file has ${parseCsv(csv).length} rows`);
+  const saved = await saveEvening(texts, () => fetchJSON<unknown>(CNDC_URL, { timeoutMs: 30000, retries: 3 }));
+  console.warn(
+    saved === null
+      ? "nicaragua capture: not asked, because it is before 18:00 in Nicaragua or today is saved already"
+      : "nicaragua capture: saved the day",
+  );
+  writeFileSync(path, saved ?? toCsv(mergeCaptures(texts.flatMap((text) => parseCsv(text)), [])));
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
