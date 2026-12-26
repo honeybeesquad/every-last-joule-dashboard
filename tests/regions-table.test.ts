@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { publishRegionsTable } from "../scripts/build/publish-regions-table.js";
 import { recordsById, REGIONS_TABLE_COLUMNS, regionsTable } from "../scripts/lib/regions-table.js";
 import { parseCsvLine } from "../src/lib/csv.js";
+import { UNKNOWN_TIME } from "../src/lib/freshness.js";
 import type { Region, RegionData } from "../src/lib/types.js";
 
 const NOW = new Date("2026-12-26T06:00:00Z");
@@ -43,7 +44,7 @@ describe("regionsTable", () => {
       region_id: "a-wind", name: "A Wind", country: "ESP", latitude: "40", longitude: "0", kind: "wind",
       data_quality: "measured", confidence_tier: "T1a-live-tso", uncertainty_pct: "15",
       waste_gwh_30d: "82.8", peak_gw: "0.23", waste_twh_year: "", output_gwh_30d: "1440",
-      output_basis: "measured-independent", waste_share_pct: "5.75", source_status: "live", last_success_at: FETCHED,
+      output_basis: "measured-independent", waste_share_pct: "5.75", source_status: "live", last_updated: FETCHED,
       source_note: 'Counted by the operator, "as is"', region_page: "https://everylastjoule.com/region/a-wind",
       built_at: "2026-12-26T06:00:00.000Z", profile_h00: "0", profile_h23: "0.23",
     });
@@ -62,6 +63,15 @@ describe("regionsTable", () => {
     expect(table([unpublished], [marker]).rows[0]).toMatchObject({
       output_gwh_30d: "", output_basis: "", national_output_twh: "155.4", national_output_year: "2025",
     });
+  });
+
+  it("gives no date to a row without data, nor the stand-in for a date that is not known", () => {
+    const nothing = { profile: Array(24).fill(0), peakGW: 0, totalTWh: 0, wasteStatus: "unpublished", confidenceTier: "T3-modelled", generationTotalTWh: 0 } as const;
+    const dateOf = (over: Partial<RegionData>) => table([region("h-hydro", { tier: "estimated", kind: "hydro" })], [record("h-hydro", over)]).rows[0].last_updated;
+    expect(dateOf(nothing)).toBe("");
+    expect(dateOf({ ...nothing, generationTotalTWh: 4.2, lastUpdated: "2026-11" })).toBe("2026-11");
+    expect(dateOf({ confidenceTier: "T3-modelled", lastUpdated: UNKNOWN_TIME, lastSuccessAt: UNKNOWN_TIME })).toBe("");
+    expect(dateOf({ confidenceTier: "T3-modelled", lastUpdated: "2010", lastSuccessAt: "2010-01-01T00:00:00.000Z" })).toBe("2010");
   });
 
   it("keeps a counted zero", () => {

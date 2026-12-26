@@ -9,6 +9,7 @@
  * (scripts/append_history.py) keeps its name.
  */
 
+import { UNKNOWN_TIME } from "../../src/lib/freshness.js";
 import { curtailmentShare } from "../../src/lib/generation-share.js";
 import { finalizeRegionData } from "../../src/lib/region-data-finalize.js";
 import { pageQuality } from "../../src/lib/region-labels.js";
@@ -42,6 +43,17 @@ const gwh = (twh?: number) => (twh === undefined ? undefined : twh * 1000);
 /** The output over the 30 days. A grid whose output is not collected has zeros there, which are no finding. */
 const outputTWh = (data?: RegionData) => ((data?.generationTotalTWh ?? 0) > 0 ? data!.generationTotalTWh : undefined);
 
+/**
+ * The date of the newest data. Without a figure and without an output there is
+ * no data: such a record's date is the build's own. `lastSuccessAt` is not in
+ * the table, because it is not always a reading: where a figure comes from a
+ * document, it is the document's date or the build's.
+ */
+function dataDate(region: Region, data?: RegionData): string | undefined {
+  if (!withFigure(region, data) && outputTWh(data) === undefined) return undefined;
+  return data?.lastUpdated === UNKNOWN_TIME ? undefined : data?.lastUpdated;
+}
+
 type Column = [name: string, value: (region: Region, data: RegionData | undefined, builtAt: string) => Cell];
 
 const COLUMNS: Column[] = [
@@ -66,8 +78,7 @@ const COLUMNS: Column[] = [
   ["national_output_twh", (_, d) => d?.annualGeneration?.twh],
   ["national_output_year", (_, d) => d?.annualGeneration?.year],
   ["source_status", (_, d) => (d ? d.sourceStatus : "missing")],
-  ["last_updated", (_, d) => d?.lastUpdated],
-  ["last_success_at", (_, d) => d?.lastSuccessAt],
+  ["last_updated", (r, d) => dataDate(r, d)],
   ["source_provenance", (r, d) => d?.sourceProvenance ?? r.sourceProvenance],
   ["source", (r) => r.source],
   ["source_url", (r) => r.sourceUrl],

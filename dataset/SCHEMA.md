@@ -30,8 +30,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `national_output_twh` | number | The country's output of this fuel in one calendar year, where the grid's own output is not collected. |
 | `national_output_year` | number | That year. |
 | `source_status` | text | `live`: this build read the source. `cached`: an estimate, or a copy less than a day old. `degraded`: an older copy, or a source that has fallen behind. `missing`: this build has no data for the region. Blank: a yearly figure that was typed in. |
-| `last_updated` | text | The date of the newest data: `YYYY`, `YYYY-MM`, `YYYY-Q#` or ISO-8601. |
-| `last_success_at` | text | When the source was last read, ISO-8601 UTC. |
+| `last_updated` | text | The date of the newest data: `YYYY`, `YYYY-MM`, `YYYY-Q#` or ISO-8601. Blank where the row has no data, or its date is not known. |
 | `source_provenance` | text | As `sourceProvenance` below. |
 | `source` | text | Where the figure comes from. |
 | `source_url` | text | Its address. |
