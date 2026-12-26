@@ -932,7 +932,7 @@ export async function mountGlobe(canvas, initial) {
     rows.sort((a, b) => b[1] - a[1]);
     const hh = String(Math.floor(hour)).padStart(2, "0");
     const mm = String(Math.floor((hour % 1) * 60)).padStart(2, "0");
-    const top = rows.slice(0, 3).map(([name, gw]) => `${name} ${fmtGW(gw)} GW`).join(", ");
+    const top = rows.slice(0, 3).map(([name, gw]) => `${name} ${fmtGW(gw)}`).join(", ");
     canvas.setAttribute(
       "aria-label",
       `Globe of curtailed renewable energy at ${hh}:${mm} UTC: ${total.toFixed(1)} GW in all.` +
