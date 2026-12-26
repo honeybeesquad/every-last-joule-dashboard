@@ -1,6 +1,6 @@
 # Validation — NYISO (rest) Wind (`nyiso-rest-wind`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -37,7 +37,7 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to these zones is the operator's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to these zones is the operator's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a. There is no output by zone, so the output shown is 48% of the state's, their share of its wind capacity at the end of 2025 (1,376 of 2,861 MW, slides 6 and 7).
 
 ## Links
 

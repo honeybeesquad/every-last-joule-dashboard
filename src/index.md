@@ -37,7 +37,6 @@ import { REGIONS } from "./lib/regions.js";
 import { DATA_LOADERS, loadDataFiles, missingFilesNotice } from "./lib/data-loaders.js";
 import { FUEL_ORDER, FUEL_LABEL, dominantFuel, fuelShareAtHour, isRenewable } from "./lib/fuel.js";
 import { curtailmentShare, shareUnavailable, formatShare, rankByShare } from "./lib/generation-share.js";
-import { splitRegion } from "./lib/split-region.js";
 import { finalizeRegionData } from "./lib/region-data-finalize.js";
 import { countByQuality, countPublishedWasteRegions } from "./lib/waste-status.js";
 import { deployFreshness, formatAge, formatUtcStamp } from "./lib/freshness.js";
@@ -275,7 +274,7 @@ const regionData = {
   "ercot-east-solar":  feeds.ercot["ercot-east-solar"],
   "ercot-west-wind":   feeds.ercot["ercot-west-wind"],
   "ercot-west-solar":  feeds.ercot["ercot-west-solar"],
-  // CAISO/MISO/SPP/NYISO/ISO-NE loaders return shape {wind, solar}
+  // CAISO/MISO/SPP loaders return shape {wind, solar}
   // (unlike ERCOT which returns {<zone>-<fuel>} keys). regionId is set inside
   // the loader payload, so we just pass through the per-fuel children.
   "caiso-wind":  feeds.caiso.wind,
@@ -286,17 +285,10 @@ const regionData = {
   "spp-solar":   feeds.spp.solar,
   "swpw-wind":   feeds.swpw.wind,
   "swpw-solar":  feeds.swpw.solar,
-  // NYISO — zones D+E (wind-only carve-out) take 34% of the wind component;
-  // the rest stays in nyiso-rest-wind. NYISO's "2025 NYCA Renewables" gives
-  // 25.1 of 74.4 GWh (it was about 75% in 2023; the Central zone has 64% now).
-  "nyiso-zones-d-e":  splitRegion(feeds.nyiso.wind, "nyiso-zones-d-e", 0.34, "Zones D+E share (34% of the state's wind curtailment in 2025, NYISO)"),
-  "nyiso-rest-wind":  splitRegion(feeds.nyiso.wind, "nyiso-rest-wind", 0.66, "Remainder of NYISO wind"),
-  "nyiso-rest-solar": feeds.nyiso.solar,
-  // ISO-NE — Maine/Vermont (wind-only carve-out) takes 93% of the wind
-  // component; remaining 7% stays in iso-ne-rest-wind. ISO-NE IMM 2024.
-  "iso-ne-maine-vermont": splitRegion(feeds.isoNe.wind, "iso-ne-maine-vermont", 0.93, "ME+VT share (93% of NE wind curtailment per ISO-NE IMM)"),
-  "iso-ne-rest-wind":     splitRegion(feeds.isoNe.wind, "iso-ne-rest-wind", 0.07, "Remainder of ISO-NE wind"),
-  "iso-ne-rest-solar":    feeds.isoNe.solar,
+  // NYISO and ISO-NE: wind in two parts (zones D+E and the rest, Maine with
+  // Vermont and the rest) and solar. The loaders divide it, not this page.
+  ...feeds.nyiso,
+  ...feeds.isoNe,
   ...feeds.aemo,
   ...feeds.aemoPerPlant,
   ...feeds.belgiumLowPrices,

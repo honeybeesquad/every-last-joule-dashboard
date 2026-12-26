@@ -38,6 +38,28 @@ describe("splitRegion", () => {
     expect(child2.uncertaintyHighGW).not.toBeCloseTo(4.6, 12);
   });
 
+  it("divides the output too, by a share of its own where one is given", () => {
+    const parent: RegionData = {
+      regionId: "parent",
+      profile: new Array(24).fill(10),
+      latestProfile: null,
+      totalTWh: 7.2,
+      peakGW: 10,
+      lastUpdated: "2026-04-25T00:00:00.000Z",
+      lastSuccessAt: "2026-04-25T00:00:00.000Z",
+      generationProfile: new Array(24).fill(100),
+      generationTotalTWh: 72,
+      generationBasis: "derived-from-generation",
+    };
+
+    const windy = splitRegion(parent, "child-1", 0.25, undefined, 0.5);
+    expect(windy).toMatchObject({ totalTWh: 1.8, generationTotalTWh: 36, generationBasis: "derived-from-generation" });
+    expect(windy.generationProfile).toEqual(new Array(24).fill(50));
+    expect(splitRegion(parent, "child-2", 0.25).generationTotalTWh).toBe(18);
+    const { generationProfile: _, generationTotalTWh: __, ...withoutOutput } = parent;
+    expect(splitRegion(withoutOutput, "child-3", 0.25)).not.toHaveProperty("generationTotalTWh");
+  });
+
   it("uses canonical child provenance when available and otherwise preserves parent provenance", () => {
     const parent: RegionData = {
       regionId: "parent",

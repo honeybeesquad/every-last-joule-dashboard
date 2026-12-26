@@ -11,11 +11,10 @@
  * The page is deliberately static. It carries provenance, tier, uncertainty
  * band, and the validation record — everything that is fixed for a region —
  * and no live curtailment figures. Those live in `RegionData`, which the
- * dashboard composes in the browser out of the `src/data/` loaders plus
- * `splitRegion()` arithmetic; several region ids exist only as the output of
- * that arithmetic and are in no single JSON file. Rendering a snapshot next to a
- * live globe would be exactly the quiet divergence the CI gates exist to
- * prevent, so the "live figures" block is a link to the globe instead.
+ * dashboard composes in the browser out of the `src/data/` loaders. Rendering a
+ * snapshot next to a live globe would be exactly the quiet divergence the CI
+ * gates exist to prevent, so the "live figures" block is a link to the globe
+ * instead.
  *
  * This file is `.js` rather than `.ts` on purpose: Framework spawns one
  * interpreter process per page, and the `.js` interpreter is `node` itself

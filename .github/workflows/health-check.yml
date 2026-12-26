@@ -66,7 +66,6 @@ jobs:
               "north-macedonia-solar",
               "uruguay",
               "italy-north-zone-wind",
-              "nyiso-rest-solar",
               # Japan (OCCTO eria_jukyu): curtailment is strongly seasonal —
               # spring peak, near-zero across the mid-year. These areas read ~0
               # every July-August and held issue #207 open for six weeks,

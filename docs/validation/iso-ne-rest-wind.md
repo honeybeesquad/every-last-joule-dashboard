@@ -1,6 +1,6 @@
 # Validation — ISO-NE (rest) Wind (`iso-ne-rest-wind`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -10,7 +10,7 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Kind:** wind
 - **Source:** EIA ISO-NE wind output × 2.1%, the share curtailed in 2025 (ISO-NE market monitor), less the 93% in Maine and Vermont
 - **Source URL:** [https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf)
-- **Loader:** _(no single-file loader — see multi-region source)_
+- **Loader:** [`iso-ne.json.ts`](../../src/data/iso-ne.json.ts)
 - **Structural gap:** no
 
 ## Calibration
@@ -39,11 +39,11 @@ The rate is the share of New England's wind output curtailed in 2025: 94 GWh in 
 
 ## Known limitations
 
-- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to Maine and Vermont is the market monitor's share for the same year. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
+- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. Which part belongs to Maine and Vermont is the market monitor's share of the curtailed capacity in 2020 to 2024. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a. The output shown is 28% of the grid's. Maine and Vermont made 3.26 TWh of wind in 2025 ([the EIA's output by state, in Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)), 72% of the 4.53 TWh in EIA-930. The two EIA surveys do not cover quite the same plants.
 
 ## Links
 
-- Loader source: _(no single-file loader — see multi-region source)_
+- Loader source: [`iso-ne.json.ts`](../../src/data/iso-ne.json.ts)
 - Backfill archive: `data/historical/backfill/*_iso-ne-rest-wind_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)
