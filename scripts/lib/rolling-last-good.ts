@@ -75,15 +75,19 @@ export function newestStamp(parsed: unknown): number | null {
 }
 
 /**
- * The end of the data in a snapshot that says of every record that its data is old.
- * Such a record keeps the data's own time as its fetch time (`stampLive` in
- * src/lib/resilient.ts), so when it was fetched is not known. Null for any other.
+ * The end of the data in a snapshot that does not say when it was fetched, or null.
+ * A run that finds old data, or that reads a relay's copy, marks the record
+ * `degraded` or `cached` and gives it a fetch time no later than the end of its
+ * data. `stampLive` (src/lib/resilient.ts) leaves both as they are.
  */
-function endOfOldData(parsed: unknown): number | null {
+function endOfUndatedData(parsed: unknown): number | null {
   const records = datedRecords(parsed);
-  return records.every((r) => r.sourceStatus === "degraded" && r.lastSuccessAt === r.lastUpdated)
-    ? newestOf(records.map((r) => timeOf(r.lastUpdated)))
-    : null;
+  const undated = records.every((r) => {
+    const fetchedAt = timeOf(r.lastSuccessAt);
+    const end = timeOf(r.lastUpdated);
+    return (r.sourceStatus === "degraded" || r.sourceStatus === "cached") && fetchedAt !== null && end !== null && fetchedAt <= end;
+  });
+  return undated ? newestOf(records.map((r) => timeOf(r.lastUpdated))) : null;
 }
 
 /**
@@ -146,7 +150,7 @@ export function decide(input: {
   const localAt = local === undefined ? null : newestStamp(local);
   if (localAt !== null && remoteAt <= localAt) {
     const localEnd = newestOf(datedRecords(local).map((r) => timeOf(r.lastUpdated)));
-    const remoteEnd = endOfOldData(remote);
+    const remoteEnd = endOfUndatedData(remote);
     if (localEnd !== null && remoteEnd !== null && remoteEnd > localEnd) return { take: true, reason: "newer data" };
     return { take: false, reason: remoteAt < localAt ? "older than the local copy" : "same as the local copy" };
   }

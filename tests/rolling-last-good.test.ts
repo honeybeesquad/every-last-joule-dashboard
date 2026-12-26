@@ -46,6 +46,14 @@ describe("decide", () => {
     expect(decide({ ...base, remote: { x: { ...october, ...rec("x", "2026-09-01T02:00:00Z") } }, local: { x: september } }).take).toBe(false);
   });
 
+  it("takes newer data of a relay's copy too, with a date without an hour, or a row fetched before its counts end", () => {
+    // Colombia's record from the relay is `cached`. India's national row ends with its last count, but its fetch is that of the oldest sheet.
+    const local = { a: { regionId: "a", lastUpdated: "2026-12-12", lastSuccessAt: "2026-12-16T03:00:00Z" } };
+    const colombia = { regionId: "a", lastUpdated: "2026-12-15", lastSuccessAt: "2026-12-15T00:00:00.000Z", sourceStatus: "cached" };
+    const india = { regionId: "b", lastUpdated: "2026-11-30T18:30:00Z", lastSuccessAt: "2026-10-15T18:30:00Z", sourceStatus: "degraded" };
+    expect(decide({ ...base, remote: { a: colombia, b: india }, local }).reason).toBe("newer data");
+  });
+
   it("goes by the fetch when a record says when it was, whatever the end of its data", () => {
     // The marker of a zone that failed has the time of the build as `lastUpdated`, and
     // a file with rows written in advance can name an hour that has not come yet.
