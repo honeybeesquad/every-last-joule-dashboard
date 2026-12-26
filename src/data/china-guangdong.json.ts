@@ -22,7 +22,6 @@ async function run({ probe = true } = {}): Promise<RegionData> {
       3.2,
       note,
       4,
-      15,
     );
   }
 }
