@@ -92,6 +92,7 @@ jobs:
                   continue
 
               max_date = None
+              hours = {}
               try:
                   with open(csv_path, newline="", encoding="utf-8") as fh:
                       reader = csv.DictReader(fh)
@@ -99,6 +100,12 @@ jobs:
                           d = (row.get("date") or row.get("date_local") or "").strip()
                           if not d:
                               continue
+                          # Nicaragua's days are saved by the hour, some of them in
+                          # part. The loader needs every hour to 18:00.
+                          if row.get("hour_local"):
+                              hours.setdefault(d, set()).add(int(row["hour_local"]))
+                              if not hours[d].issuperset(range(19)):
+                                  continue
                           try:
                               parsed = datetime.fromisoformat(d).replace(tzinfo=timezone.utc)
                           except ValueError:

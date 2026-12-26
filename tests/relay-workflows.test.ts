@@ -4,7 +4,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -38,6 +38,22 @@ describe("relay-freshness.yml", () => {
       ["india-nldc-remc-vre-daily.csv", 10],
       ["nicaragua-cndc-solar-hourly.csv", 4],
     ]);
+  });
+
+  it("counts a day of Nicaragua only when it is whole, as the loader does", () => {
+    const script = /python3 <<'PY'\n([\s\S]*?)\n {10}PY\n/.exec(workflow("relay-freshness.yml"))![1].replace(/^ {10}/gm, "");
+    const dir = mkdtempSync(join(tmpdir(), "relay-freshness-"));
+    mkdirSync(join(dir, "data/historical"), { recursive: true });
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+    const save = (name: string, lines: string[]) => writeFileSync(join(dir, "data/historical", name), `${lines.join("\n")}\n`);
+    const hours = (day: string, last: number) => Array.from({ length: last + 1 }, (_, h) => `${day},${h},1,x`);
+    for (const name of ["colombia-vertimientos-daily.csv", "india-nldc-remc-vre-daily.csv"]) save(name, ["date,x", `${daysAgo(1)},1`]);
+    const check = (lines: string[]) => {
+      save("nicaragua-cndc-solar-hourly.csv", ["date_local,hour_local,solar_mw,captured_at", ...lines]);
+      return execFileSync("python3", ["-"], { cwd: dir, input: script, encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: join(dir, "output") } });
+    };
+    expect(check(hours(daysAgo(1), 18))).toContain("nicaragua-cndc-solar-hourly.csv is fresh");
+    expect(check([...hours(daysAgo(9), 23), ...hours(daysAgo(1), 17)])).toContain(`nicaragua-cndc-solar-hourly.csv is stale: ${daysAgo(9)}`);
   });
 });
 
