@@ -16,9 +16,9 @@ const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
 const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
 
 function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind", tier = "live") {
-  const regions = rows.map((_, i) => ({
+  const regions = rows.map(({ source = "A source" }, i) => ({
     id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
-    tier, source: "A source", sourceUrl: "https://example.test/",
+    tier, source, sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
   const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
@@ -146,6 +146,18 @@ describe("the figures on a region's card", () => {
     tick.hour = 6;
     tick.run!();
     expect(stats(card)).toMatchObject({ "Waste now": "6.00 GW", "Gen now": "60.00 GW" });
+  });
+
+  it("names the source of the figures on a shared card, not that of a row without any", () => {
+    // Eleven US grids have a row for wind that only says that they have no wind farm.
+    const nothing = { ...none, ...noOutput, source: "No wind farm" };
+    const source = (rows: Row[]) => {
+      document.body.innerHTML = "";
+      return setup(rows).querySelector(".region-tooltip-footer a")!.textContent;
+    };
+    expect(source([nothing, { ...none, ...output, source: "Hourly solar output" }])).toBe("Hourly solar output");
+    expect(source([{ ...waste, source: "The wind's loss" }, { ...waste, ...output, source: "The sun's" }])).toBe("The wind's loss");
+    expect(source([nothing, { ...nothing, source: "No solar farm" }])).toBe("No wind farm");
   });
 
   it("adds up the regions of a shared card", () => {

@@ -309,6 +309,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   /** Whether any region of the card has a waste figure, which may be zero. */
   const hasWaste = (group) => group.some((r) => showsWastePillar(regionData[r.id]));
 
+  /** Whether a region has anything to show, a loss or an output. */
+  const hasFigures = (data) =>
+    showsWastePillar(data) || data?.generationTotalTWh > 0 || Boolean(data?.annualGeneration);
+
   function wasteStats(group) {
     if (!hasWaste(group)) return "";
     return `<div class="region-tooltip-stat"><span>Waste now</span><span class="num-tabular" data-now="waste">${nowText.waste(group)}</span></div>
@@ -399,8 +403,12 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     currentGroup = Array.isArray(regionOrGroup) ? regionOrGroup : [regionOrGroup];
 
     if (currentGroup.length > 1) {
-      // Composite multi-fuel pillar: aggregate stats across all members.
-      const rep = currentGroup[0];
+      // Composite multi-fuel pillar: aggregate stats across all members. The source
+      // line is that of a member with figures: a grid can have a row for wind that
+      // only says that it has no wind farm.
+      const rep = currentGroup.find((r) => hasFigures(regionData[r.id]))
+        ?? currentGroup.find((r) => regionData[r.id])
+        ?? currentGroup[0];
       // Build a legend row per fuel member.
       const fuelRows = currentGroup
         .map((r) => {
@@ -409,8 +417,6 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
           return `<span class="region-tooltip-fuel-swatch" style="background:${c};"></span>${lbl}`;
         })
         .join(" · ");
-      const anyData = currentGroup.find((r) => regionData[r.id]);
-      const badge = anyData ? freshnessBadge(anyData, regionData[anyData.id]) : freshnessBadge(rep, null);
 
       el.innerHTML = `
         <button class="region-tooltip-close" aria-label="Close">&times;</button>
@@ -428,7 +434,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
         ${wasteCaption(regionData[rep.id])}
         <div class="region-tooltip-footer">
           ${rep.sourceUrl ? `<a href="${text(rep.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(rep.source)}</a>` : `<span>${text(rep.source)}</span>`}
-          ${badge}
+          ${freshnessBadge(rep, regionData[rep.id])}
         </div>
       `;
       el.dataset.fuel = fuelOf(rep);
