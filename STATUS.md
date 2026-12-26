@@ -5,7 +5,7 @@
 
 ## The hours in which grids turn power away, as counted (2026-12-26)
 
-**#XXXX.** No region, tier or total on the site changes, and no golden count. The dataset's hourly archive is output times one rate, and has nothing for Great Britain, Australia and Brazil. Beside it there are now the hours that five grid operators counted themselves. Merged with the owner's sign-off.
+**#2124.** No region, tier or total on the site changes, and no golden count. The dataset's hourly archive is output times one rate, and has nothing for Great Britain, Australia and Brazil. Beside it there are now the hours that five grid operators counted themselves. Merged with the owner's sign-off.
 
 - **New file:** `data/historical/counted-by-hour.parquet`, **1,776,508 hours in 50 regions of Great Britain, Spain, Poland, eastern Australia and Brazil, 2020 to 2025**, 2.2 MB. Sources, clocks, gaps, the operators' terms and how to add a year: [`docs/methodology/counted-by-hour.md`](docs/methodology/counted-by-hour.md).
 - **`/history` has a new section, "At which hours":** for each grid the average day of every year, and the latest year month by month. In 2025 the six hours from 10:00 to 16:00 had 73% of Poland's loss, 66% of eastern Australia's and 59% of Spain's. Great Britain loses wind around the clock.
