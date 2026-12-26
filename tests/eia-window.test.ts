@@ -90,18 +90,19 @@ describe("days that the EIA fills with zeros", () => {
     expect(hoursAddUp(solar)).toBeCloseTo(GWh(solar.totalTWh), 6);
   });
 
-  it("are missing from the window, and not a day without output", async () => {
+  it("are missing from the window, and make neither the hours nor the total smaller", async () => {
     feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     const { solar } = await buildEiaIsoRegionPerFuel(config).run();
     expect(solar.lastUpdated).toBe("2026-12-25T02:00:00.000Z");
     expect(solar.generationProfile).toEqual(Array(24).fill(0.5));
-    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(28 * 24 * 0.5, 6);
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(360, 6);
+    expect(GWh(solar.totalTWh)).toBeCloseTo(360 * 0.02, 6);
   });
 
   it("count as they are for a small fleet, which can have such a day", async () => {
     feeds.SUN = { mwh: 5, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     const { solar } = await buildEiaIsoRegionPerFuel({ ...config, wasteMode: "unpublished" }).run();
-    expect(solar.generationProfile![12]).toBeCloseTo((0.005 * 28) / 30, 9);
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(28 * 24 * 0.005, 9);
   });
 });
 

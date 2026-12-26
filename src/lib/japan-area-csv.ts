@@ -292,13 +292,15 @@ function jstMonth(now: Date, monthsBack: number): { yyyymm: string; startMs: num
 
 /**
  * The half hours of the window, from as many monthly files as it spans: mostly
- * two, three when the newest half hour is from the month before. The current
- * month may have no file yet, because Hokkaido's comes with the first weekly
- * update of the month. When the last-good copy already has half hours of that
- * month (`publishedTo`, its newest one), the file is only out of reach, and an
- * older window must not take the place of the copy. So the run throws then, as
- * it does for any other file that cannot be read, and withFallback serves the
- * copy.
+ * two, but three on 1 March or when the newest half hour is from the month
+ * before. `windowedPoints` throws when a file that cannot be read leaves too
+ * large a hole.
+ *
+ * An older window must not take the place of a newer last-good copy, so the
+ * newest file has to be there. The current month may have none yet, because
+ * Hokkaido's comes with the first weekly update of the month. But when the copy
+ * has half hours of that month (`publishedTo`, its newest one), the file is only
+ * out of reach. The run throws then, and withFallback serves the copy.
  */
 export async function fetchAreaWindow(
   cfg: JapanAreaConfig,
@@ -313,8 +315,8 @@ export async function fetchAreaWindow(
       points.push(...(await fetchMonth(cfg, yyyymm)).points);
     } catch (err) {
       const maybeNotYetThere = monthsBack === 0 && isNotFoundError(err) && !(Date.parse(publishedTo ?? "") >= startMs);
-      if (!maybeNotYetThere) throw err;
-      console.warn(`${cfg.regionId}: no file for ${yyyymm} yet`);
+      if (points.length === 0 && !maybeNotYetThere) throw err;
+      console.warn(`${cfg.regionId}: no file for ${yyyymm}: ${(err as Error).message}`);
     }
     const newestMs = Math.max(...points.map((p) => Date.parse(p.utcTimestamp)));
     if (startMs <= newestMs - THIRTY_DAYS_MS) break;

@@ -203,7 +203,9 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
   old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
 - A day of 24 zeros is a day without data, because a fleet of this size never stands still for one. With fewer than 660 of the 720 hours left, the
-  fuel keeps its last good figures too. The small grids of `src/data/eia-vre-bas.json.ts` can have a day without output, so their zeros count.
+  fuel keeps its last good figures too. With more, the total is 30 times the mean day, so that the gap does not make it smaller.
+- The small grids of `src/data/eia-vre-bas.json.ts` can have a day without output, so their zeros count. For Colorado (`PSCO`) the EIA
+  lacked an eighth of the hours on 24 and 26 December 2026.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**

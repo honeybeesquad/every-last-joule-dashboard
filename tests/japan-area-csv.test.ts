@@ -175,11 +175,30 @@ describe("fetchAreaWindow", () => {
     await expect(window("2026-11-30T14:30:00.000Z")).resolves.toHaveLength(30 * 48);
   });
 
-  it("throws when a file that the window needs is missing, or when a fetch fails", async () => {
-    const { fetchMonth } = area(["202612"], "2026-12-20T15:00:00Z");
-    const now = new Date("2026-12-26T13:00:00Z");
-    await expect(fetchAreaWindow(CFG, now, undefined, fetchMonth)).rejects.toThrow(/HTTP 404 .*202611/);
-    await expect(fetchAreaWindow(CFG, now, undefined, async () => { throw new Error("timeout after 30000ms"); })).rejects.toThrow(/timeout/);
+  it("does without the end of January on 1 March, when the files of two months hold 28 days", async () => {
+    const all = halfHours("2027-02-01T00:00:00+09:00", "2027-03-01T12:00:00+09:00");
+    const fetchMonth = async (_cfg: JapanAreaConfig, yyyymm: string): Promise<AreaParsed> => {
+      if (yyyymm === "202701") throw new Error("HTTP 404 for https://example.test/eria_jukyu_202701.csv");
+      const points = all.filter((p) => jstDay(Date.parse(p.utcTimestamp)).startsWith(yyyymm));
+      return { points, solarCurtMwSum: 0, windCurtMwSum: 0, sampleCount: points.length };
+    };
+    expect(await fetchAreaWindow(CFG, new Date("2027-03-01T13:00:00+09:00"), undefined, fetchMonth)).toHaveLength(28.5 * 48);
+  });
+
+  it("throws when a missing file leaves a large hole", async () => {
+    const { fetchMonth } = area(["202610", "202612"], "2026-12-20T15:00:00Z");
+    await expect(fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), undefined, fetchMonth)).rejects.toThrow(/japan-test: 480 hours of data/);
+  });
+
+  it("throws when the newest file cannot be read, and does not serve an older window", async () => {
+    const { fetchMonth } = area(["202610", "202611", "202612"], "2026-12-20T15:00:00Z");
+    const without = (month: string) => async (cfg: JapanAreaConfig, yyyymm: string) => {
+      if (yyyymm === month) throw new Error("timeout after 30000ms");
+      return fetchMonth(cfg, yyyymm);
+    };
+    await expect(fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), undefined, without("202612"))).rejects.toThrow(/timeout/);
+    // January has no file yet, so December's is the newest one.
+    await expect(fetchAreaWindow(CFG, new Date("2027-01-02T13:00:00Z"), undefined, without("202612"))).rejects.toThrow(/timeout/);
   });
 });
 

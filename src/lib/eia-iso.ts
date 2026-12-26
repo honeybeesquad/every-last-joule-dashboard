@@ -469,6 +469,15 @@ export function keepStoppedFuels<T extends Record<string, RegionData>>(cacheName
   ])) as T;
 }
 
+/**
+ * A row with 30 times its mean day as the total. That is the sum of the window
+ * when every hour is there, and an hour that is missing does not make it smaller.
+ */
+function overThirtyDays(row: RegionData): RegionData {
+  const total = (profile: number[] = []) => (profile.reduce((sum, gw) => sum + gw, 0) * 30) / 1000;
+  return { ...row, totalTWh: total(row.profile), generationTotalTWh: total(row.generationProfile) };
+}
+
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
@@ -507,7 +516,8 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
       );
     }
 
-    return parsePerFuel(windRaw, solarRaw);
+    const { wind, solar } = parsePerFuel(windRaw, solarRaw);
+    return { wind: overThirtyDays(wind), solar: overThirtyDays(solar) };
   };
 
   const runCli = async (): Promise<void> => {
