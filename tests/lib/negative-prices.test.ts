@@ -88,6 +88,17 @@ describe("lowPriceRegion", () => {
     expect(region.sourceNote).toBe("No hour of these 30 days had a price of zero or below, so nothing was cut for that reason. A note.");
   });
 
+  it("goes by the limit it is given, where plants stop at a price above zero", () => {
+    const region = lowPriceRegion(
+      "somewhere-wind",
+      { price: month((hour) => (hour === 12 ? 2.99 : hour === 13 ? 3 : 60)), under: 3, lostMWh: () => 300, annualWasteTWh: 2 },
+      "A note.",
+      { now: NOW, staleAfterDays: 3 },
+    );
+    expect(region.totalTWh).toBeCloseTo((30 * 300) / 1e6, 12);
+    expect(region.sourceNote).toBe("30 of the 720 hours had a price under 3 EUR/MWh. A note.");
+  });
+
   it("claims no output, so it is no share of one", () => {
     const region = build(month(() => -5));
     expect(region.generationTotalTWh).toBeUndefined();

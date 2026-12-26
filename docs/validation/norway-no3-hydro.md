@@ -1,6 +1,6 @@
 # Validation — Norway NO3 Hydro (Trondheim) (`norway-no3-hydro`)
 
-Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,14 +8,15 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** NOR
 - **Tier:** estimated
 - **Kind:** hydro
-- **Source:** ENTSO-E NO3 hydro output × 4%. The share is assumed, not published.
+- **Source:** ENTSO-E NO3 hydro output. No figure for its spill is published.
 - **Source URL:** [https://transparency.entsoe.eu/](https://transparency.entsoe.eu/)
 - **Loader:** [`norway.json.ts`](../../src/data/norway.json.ts)
 - **Structural gap:** no
+- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** nowhere: the rate is assumed
+- **Rate source documented in:** n/a: no waste is counted
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -37,8 +38,8 @@ _Pending: no backfill parquet yet for this region. Once HB.1 / HB.2 land the per
 
 ## Known limitations
 
-- The rate is assumed: no document has it. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at [about 14 TWh a year](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf) (report 29/2013, p. 21, mean of 1981 to 2010). It gives no split by zone, year or month, and says nothing of how much of it the turbines could have used.
-- The hours follow the output. Water is spilled in floods, mostly from May to October, and not in step with it.
+- No figure for the spill of this zone was found. The regulator NVE puts the water that goes past the country's turbines, in floods and for minimum flows, at [about 14 TWh a year](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf) (report 29/2013, p. 21, mean of 1981 to 2010). It gives no split by zone, year or month, and says nothing of how much of it the turbines could have used.
+- Until 2026-12-26 the row counted 4% of the output as lost. No document has that share.
 
 ## Links
 

@@ -117,11 +117,10 @@ export function isRenewable(_region: Region): boolean {
  * real observed mix instead of being pigeonholed into a single kind.
  */
 export function fuelShare(region: Region, fuel: Fuel, regionData?: RegionData): number {
-  // A single-kind row is already one fuel. Zones that are split into
-  // per-fuel rows (Norway NO1-NO4, Belgium) still carry the PARENT zone's
-  // combined fuelShare on every child, because the split rows are derived
-  // from one series. Applying that combined share to a child re-splits an
-  // already-split row: `norway-no1-wind` was being credited 74.6% hydro, so
+  // A single-kind row is already one fuel. Rows made by splitting a zone's
+  // one series carried the PARENT zone's combined fuelShare on every child
+  // (Norway's until December 2026). Applying that combined share to a child
+  // re-splits an already-split row: `norway-no1-wind` was being credited 74.6% hydro, so
   // a wind row appeared in the hydro column at three quarters of its value,
   // and the same volume was counted twice across the two columns.
   if (region.kind === "solar" || region.kind === "wind" || region.kind === "hydro") {

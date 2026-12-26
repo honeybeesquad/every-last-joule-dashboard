@@ -1,8 +1,8 @@
 {
   "totalValidationDocs": 688,
-  "docsCitingBadConversionCheck": 69,
-  "docsNotCiting": 619,
-  "pctCited": 10.03,
+  "docsCitingBadConversionCheck": 76,
+  "docsNotCiting": 612,
+  "pctCited": 11.05,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -275,8 +275,10 @@
     },
     {
       "file": "balearic-islands-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "banc-solar.md",
@@ -666,13 +668,17 @@
     },
     {
       "file": "canary-islands-solar.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "canary-islands-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "central-african-republic.md",
@@ -3192,8 +3198,10 @@
     },
     {
       "file": "sweden-north.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "sweden-se1-solar.md",
@@ -3202,8 +3210,10 @@
     },
     {
       "file": "sweden-se1-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "sweden-se2-solar.md",
@@ -3212,8 +3222,10 @@
     },
     {
       "file": "sweden-se2-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "sweden-south-solar.md",
@@ -3222,8 +3234,10 @@
     },
     {
       "file": "sweden-south-wind.md",
-      "cited": false,
-      "matchedPatterns": []
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "switzerland-hydro.md",

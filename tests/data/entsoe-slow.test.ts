@@ -247,7 +247,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
       const result = await (await runFor(181_000)).done;
 
       const markers = ZONES.filter(isNew);
-      expect(markers).toHaveLength(16);
+      expect(markers).toHaveLength(14);
       for (const zone of markers) {
         const r = result[zone.id];
         expect(r, zone.id).toBeDefined();
@@ -271,7 +271,7 @@ describe("the ENTSO-E loader when ENTSO-E is slow", () => {
 
       const notes = ZONES.filter(isAllowEmpty).map((zone) => result[zone.id].sourceNote ?? "");
       expect(notes.filter((note) => /fetch failed with no last-good cache/.test(note))).toHaveLength(12);
-      expect(notes.filter((note) => /not fetched before the loader's time budget ran out/.test(note))).toHaveLength(4);
+      expect(notes.filter((note) => /not fetched before the loader's time budget ran out/.test(note))).toHaveLength(2);
     });
 
     it("starts no request after the stop, and leaves none open", async () => {

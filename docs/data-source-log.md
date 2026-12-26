@@ -467,19 +467,25 @@ that it does not have. Energy Link is a consultancy, and the report needs no acc
 
 ---
 
-## Norway — four price areas via ENTSO-E (used)
+## Norway — five price areas via ENTSO-E (used)
 
 **Feed used:** ENTSO-E Transparency API `A75` actual generation per type, for the price areas NO1 (`10YNO-1--------2`), NO2
-(`10YNO-2--------T`), NO3 (`10YNO-3--------J`) and NO4 (`10YNO-4--------9`), a hydro row (`B12`) and a wind row (`B19`) for each. NO5 has no data there.
-Its row has 0.11 TWh a year in `src/data/statics.json.ts`, which is assumed.
+(`10YNO-2--------T`), NO3 (`10YNO-3--------J`), NO4 (`10YNO-4--------9`) and NO5 (`10Y1001A1001A48H`): a hydro row (`B11` and `B12`) for
+each, and a wind row (`B19`) for all but NO5.
 
 - **Wind** counts 0.12% of the output, ACER's share for Norway in 2024: see "Europe — ACER's yearly shares of curtailed output" below. Until
   2026-12-25 it had the hydro's rates.
-- **Hydro** counts 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4. These rates have no source, so the four rows are T3
-  ("Estimated") since 2026-12-25.
+- **Hydro** shows its output and no waste since 2026-12-26. Until then it counted 1.5% of the output in NO1, 8% in NO2, 4% in NO3 and 6% in NO4,
+  and 0.11 TWh a year in NO5, about 6 TWh a year in all. No document has these rates.
 - **What is published on the hydro:** the regulator NVE puts the water that goes past the turbines, in floods and for minimum flows, at about
-  14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010). It has no split by zone,
-  month or year, and does not say how much of it idle turbines could have used, which is what this site counts.
+  14 TWh a year ([report 29/2013](https://publikasjoner.nve.no/rapport/2013/rapport2013_29.pdf), p. 21, mean of 1981 to 2010). It does not say how much of
+  it idle turbines could have used, which is what this site counts. Some 20 reports of NVE, the grid operator Statnett and the broadcaster NRK had
+  no volume by zone, month or year.
+- **NO5's code.** The loader and the archive asked for `10YNO-5--------8`, which does not exist. ENTSO-E answers a code it does not know as it does an
+  area without data, so in June 2026 the zone was taken for one that is not reported, and the loader stopped asking. The right code is in ENTSO-E's
+  [list of areas](https://transparencyplatform.zendesk.com/hc/en-us/articles/15885757676308). Lithuania (`10YLT-1001A0008Q`) and Kosovo
+  (`10Y1001C--00100H`) had wrong codes from September 2026, when their rows were added, and the south of Italy (`10Y1001A1001A788`) had one in the archive
+  only. All are corrected since 2026-12-26. `tests/eic-codes.test.ts` checks the last character of every code, which follows from the ones before it.
 
 ---
 
@@ -541,19 +547,19 @@ This remains a direct curtailment feed, not a calibrated proxy. See `docs/method
 
 ## ENTSO-E regional expansion (used)
 
-What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENTSO-E has (2026-12-25):
+What `src/data/entsoe.json.ts` counts as lost, as a share of the output that ENTSO-E has (2026-12-26):
 
 | Zones | Share | Where it is from |
 |---|---|---|
 | Finland, Croatia, Romania, Austria | 0.01% to 0.87% | ACER's figure for 2024: see "Europe — ACER's yearly shares of curtailed output" below |
 | Portugal | 0.5% | APREN's bulletins: see "Portugal" there |
 | Italy, 14 rows | 0.26% to 6.3% | The regulator's volumes for 2025: see "Italy's wind and solar" below |
-| Sweden, SE3 and SE4 | 1% and 2% of wind, 7% of SE4's solar | No source, so T3 |
-| Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia | none | No published figure: output only |
-| Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; Sweden's SE1 and SE2 | none | Output only |
+| Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia, Slovenia; wind in Hungary, North Macedonia and Serbia; solar in Sweden's SE4 | none | No published figure: output only |
+| Albania, Bosnia and Herzegovina, Kosovo, Latvia, Lithuania, Malta, Montenegro; solar in Sweden's SE1 and SE2 | none | Output only |
 
 Not here any more: Denmark and France since v1b, Germany, Spain and Poland, which publish what is cut, and the Netherlands, Switzerland, Hungary's
-solar and Greece. The first three go by the price since 2026-12-25 and Greece by monthly volumes, and they only take their output from ENTSO-E.
+solar, Sweden's wind and Greece. The first four go by the price since December 2026 and Greece by monthly volumes, and they only take their output
+from ENTSO-E. Sweden's loader takes the prices from there too.
 
 **Held values (2026-12-25).** The platform answers with curve type A03, which lists a position only where the value changes: a value holds until the next position listed, and the last one until the end of the period ([ENTSO-E, version 1.4](https://eepublicdownloads.entsoe.eu/clean-documents/EDI/Library/cim_based/Introduction_of_different_Timeseries_possibilities__curvetypes__with_ENTSO-E_electronic_document_v1.4.pdf)). The parser used to read the listed positions as if they were all there were. Zones with small fleets, reported in whole MW, lost up to 18 of their 30 days (Slovakia's wind), and solar lost most of its night hours. Since most of what was lost held a low or zero output, the totals hardly change; the averages by hour do, at dawn and dusk.
 
@@ -713,39 +719,50 @@ The existing South Korea mainland loader remains a conservative typical solar pr
 
 ---
 
-## Ontario — IESO's output by plant × an assumed share (estimated)
+## Ontario — IESO's output by plant (used), and no count of the loss
 
-**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario.json.ts`.
+**Used for:** `ontario-wind` and `ontario-solar`, by `src/data/ontario-output.json.ts`.
 
 **Feed used:** `https://reports-public.ieso.ca/public/GenOutputCapability/PUB_GenOutputCapability*.xml`
 
-- Cadence: daily XML, hourly per-unit output and capability
-- Window: current rolling XML plus 29 dated daily files
-- Method: the hourly output of all units with `FuelType` `WIND` × 4%, and of all with `SOLAR` × 2%
-- The shares are assumed, so the rows are T3 ("Estimated") since 2026-12-25. Until then this entry gave "~1.5 TWh / 35 TWh" as the ground for the 4%.
-  No document has it, and the wind plants of this feed made 1.5 TWh in the 30 days to 25 December 2026 alone
-- What is published: the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
-  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (p. 25). The 4% comes to about 0.5
-- The feed's hourly forecast for each wind plant follows its output by an hour, so forecast less output does not show the cuts. IESO itself adds the
-  lost energy back only for plants that it knows were cut
-  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3)
-- Clock: hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC
+- **What it has:** a file for each day, renewed every hour, with the hourly output, forecast and available capacity of every plant of 20 MW or more.
+- **Method:** the output of all plants with `FuelType` `WIND`, and of all with `SOLAR`, over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 4% of the wind and 2% of the solar as lost, 63 GWh together in the 30 days to 25 December 2026. No document has these
+  shares.
+- **What is published:** the [Macdonald-Laurier Institute](https://macdonaldlaurier.ca/wp-content/uploads/2024/09/20240724_Wind-power-Sepulveda_PAPER-v13-FINAL.pdf)
+  has 1.3 TWh of wind cut a year, the average of 2020 to 2023 (pp. 24 and 25), a tenth of the output. It is the IESO's forecasts less the output.
+  It would be too high for today, because the surplus behind it has shrunk: the water that Ontario Power Generation spilled for the same reason came to 2,191 GWh a
+  year in 2020 to 2023, 350 in 2024 and 751 in 2025 (see "Ontario's hydro" below). So it is in the note of the wind row and not in the total.
+- **Why this feed does not show the cuts:** its forecast for a plant follows the output by an hour. In the 30 days to 25 December 2026 the forecasts added
+  up to 0.8% less than the output, so forecast less output is not a loss. IESO itself adds the lost energy back only for plants that it knows were cut
+  ([Reliability Outlook Methodology](https://ieso.ca/-/media/Files/IESO/Document-Library/planning-forecasts/reliability-outlook/ReliabilityOutlookMethodology2025Dec.pdf), 4.5.3).
+- **Idea for a count:** plant by plant, the forecast less the output only where a plant falls far short of its forecast within the hour. The dated files go back
+  about three months.
+- **Read in December 2026, without a volume for 2024 or later:** the yearly [State of the Market reports](https://oeb.ca/node/521) of the Market Surveillance Panel
+  for 2022 to 2025, the IESO's year-end data for 2025, and the Auditor General's reports of 2022 and 2024 on the sector.
+- **Clock:** hour 1 is 00:00 to 01:00 Eastern Standard Time, all year ([gridstatus](https://opensource.gridstatus.io/en/v0.29.1/_modules/gridstatus/ieso.html) documents this for the IESO's reports). Until 2026-12-24 the hours were read as UTC.
 
 ---
 
-## Western Australia — AEMO's output by plant × an assumed share (estimated)
+## Western Australia — AEMO's output by plant (used), and no count of the loss
 
-**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis.json.ts`.
+**Used for:** `wa-swis-wind` and `wa-swis-solar`, by `src/data/wa-swis-output.json.ts`.
 
-- **Feed:** a zip for each day with the energy of every plant in five-minute steps,
-  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. The wind and solar plants are picked by their codes.
-- **Method:** the output × 8%. The share is assumed, so the rows are T3 ("Estimated") since 2026-12-25. It was credited to a figure of AEMO's for 2024,
-  about 0.4 TWh lost, and no document with that figure was found.
-- **Read in December 2026, without a figure for lost wind or solar:** the text of AEMO's 2026 WEM Electricity Statement of Opportunities as far as it
-  could be read (sections 1 and 2), the WEM Operation Effectiveness Report 2025, and the papers of the Market Advisory Committee of 18 June and
-  3 December 2026.
-- **Where it may be:** the part on Western Australia in AEMO's Quarterly Energy Dynamics, and the dispatch files beside the feed above, which have the
-  limits on each plant.
+- **Feed:** a zip for each day, a day or two later, with the energy of every plant in five-minute steps,
+  `https://data.wa.aemo.com.au/public/market-data/wemde/facilityScada/previous/`. Wind farms have a code that ends in `WF` and a number, and solar farms one that ends in
+  `PV` and a number. Merredin's (`NAMKKN_MERR_SG1`) is the exception.
+- **Method:** the output over 30 days. The rows count no waste.
+- **Until 2026-12-26** they counted 8% of the output as lost, 34 GWh in the 30 days to 23 December 2026. That share was credited to a figure of AEMO's for 2024, about
+  0.4 TWh lost, and no document with that figure was found.
+- **There are cuts.** AEMO says that wind made 22 MW more in the second quarter of 2025 than a year before "mainly due to less curtailment"
+  ([WA Electricity Consultative Forum, 7 August 2025](https://www.aemo.com.au/-/media/files/stakeholder_consultation/working_groups/wa_meetings/waecf/2025/waecf-meeting-papers-7-august-2025.pdf), slide 31).
+  It gives no volume.
+- **Read in December 2026, without a volume:** sections 1 and 2 of AEMO's 2026 WEM Electricity Statement of Opportunities, the WEM Operation Effectiveness Report 2025,
+  five papers of the Market Advisory Committee from February to December 2026, those of the Electricity Consultative Forum of August and November 2025, and the slides of five
+  [Real-Time Market Insights Forums](https://www.aemo.com.au/consultations/industry-forums-and-working-groups/list-of-industry-forums-and-working-groups/real-time-market-insights-forum)
+  from April 2025 to August 2026.
+- **Not read:** the part on Western Australia at the end of AEMO's Quarterly Energy Dynamics, which our reader cut off.
+- **Idea for a count:** AEMO's dispatch files, in the folders beside the feed above, have the limits on each plant.
 
 ---
 
@@ -1153,8 +1170,7 @@ answers `{"Status":403,"message":"Forbidden"}`.
 **Replaced.** Elexon generation × 6.9%, split 70/30 between Scotland and the rest; ENTSO-E × 6.7% and × 3.9% for
 Spain, × 2% and × 1% for Poland.
 
-**The Spanish islands** are separate systems and are not in these files. The Canary Islands have an estimate; see "Canary Islands" below. The
-waste of the Balearic Islands stays unpublished.
+**The Spanish islands** are separate systems and are not in these files. See "Spain's islands" below.
 
 ---
 
@@ -1384,6 +1400,51 @@ rates still gave 127 GWh. Spain and Finland had no row for these cuts.
 
 ---
 
+## Sweden — wind that stops at prices under 3 EUR/MWh (estimated)
+
+**Used for:** `sweden-se1-wind`, `sweden-se2-wind`, `sweden-north` and `sweden-south-wind`, by `src/data/sweden-low-prices.json.ts`. They are the
+wind of the price areas SE1 to SE4, from north to south. `sweden-north` is SE3, in the middle of the country, whatever its id says.
+
+**The volume** is from [a degree project with the grid operator Svenska kraftnät](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf):
+Olivia Lundbergh, "Estimation of daily wind power potential in Sweden's bidding areas" (UPTEC STS 26031, June 2026). It sets the output of 2025
+against what a model makes of the weather, and finds 2.90 TWh that was not made: 64.77% in SE2, 23.16% in SE1 and the rest in SE3 and SE4.
+2.53 TWh of it, 87%, fell in hours with a day-ahead price under 3 EUR/MWh (table 7). Nobody publishes the loss of a day or a month.
+
+**The rows** work like those of the countries above: every hour with such a price loses the amount that gives the volume of 2025.
+
+| Row | Price area | Volume, GWh | Hours under 3 EUR/MWh in 2025 | Lost per hour, MWh |
+|---|---|---:|---:|---:|
+| `sweden-se1-wind` | SE1 | 586 | 2,148 | 273 |
+| `sweden-se2-wind` | SE2 | 1,639 | 2,626 | 624 |
+| `sweden-north` | SE3 | 202 | 983 | 205 |
+| `sweden-south-wind` | SE4 | 103 | 920 | 112 |
+
+- **Volume by area:** the study's shares are of the 2.90 TWh. The rows apply them to the 2.53. SE3 and SE4 have one share together, divided here
+  by their output (10.78 and 5.51 TWh).
+- **Hours:** 8,760 less the hours that were left when the study took out those under 3 EUR/MWh (table 6).
+- **Check:** the mean of the four losses per hour is 304 MWh. The study has 302 (table 7).
+- **Left out:** the 0.37 TWh at prices of 3 to 10 EUR/MWh, because the study does not say in how many hours they fell. Above 10 it counts no loss.
+- **Likely a little high.** Below 10 EUR/MWh the study takes the larger of the output and the model as what was possible, so an error of the model
+  can only add to the loss. What stopped for another reason in such an hour, for example by order of the grid operator, is in the volume too.
+- **Why 3 EUR/MWh:** it is the limit that the study has a volume for. SE2 had [679 hours with a negative price](https://www.solarplaza.com/resource/13528/article-how-congestion-and-negative-prices-affect-nordic-project-revenues-2026/)
+  in 2025, and 2,626 under 3 EUR/MWh.
+- **Other counts:** the same article has 2.4% of the wind lost in "South Sweden" from January to September 2025, and does not say whose count that is. The
+  study's 0.35 TWh for SE3 and SE4 are 2.1% of their output. ACER has 1 GWh of curtailed output for all of Sweden
+  [in 2023](https://aegis.acer.europa.eu/chest/dataitems/567/view), and does not say what it counts.
+- **Prices:** ENTSO-E's day-ahead prices by area (document type A44, contract type A01, which leaves out intraday prices). They are set by the
+  quarter-hour since October 2025, and an hour has the mean of its four, as in the study. The output beside the loss is from ENTSO-E too, and does not enter the loss.
+- **Not seen yet:** a real answer with prices. There is no key for ENTSO-E where this was written or in previews, so the reader goes by the documented
+  form, and the first production build is its first test. Until then, and after a failed fetch, the rows keep an earlier copy.
+- **The first copy** has the 30 days to 25 December 2026, with the prices of [elprisetjustnu.se](https://www.elprisetjustnu.se/elpris-api), which takes them from
+  ENTSO-E. SE2 had 41 hours under 3 EUR/MWh and SE1 five, all from 4 to 7 December, and SE3 and SE4 had none.
+- **A year:** `annualWasteTWh` has the volume of 2025.
+- **To renew,** when a newer count is published: put its volumes and hours into `AREAS` in the loader.
+
+**Changed on 2026-12-26.** Until then SE3 counted 1% of its wind as lost, and SE4 2% of its wind and 7% of its solar, 0.24 TWh a year, without a
+source. SE1 and SE2 had no figure. SE4's solar shows its output only now: two searches found no volume for the solar that Sweden loses.
+
+---
+
 ## Europe — ACER's yearly shares of curtailed output (used)
 
 **Used for:** wind and solar in Finland, Romania, Croatia and Austria (`src/data/entsoe.json.ts`) and the wind of Norway's zones
@@ -1445,18 +1506,11 @@ cuts of wind and solar practically zero.
 
 ### Rows without a published figure
 
-For 17 rows no volume and no share was found: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and
-Slovenia, and wind in Hungary, North Macedonia and Serbia. They keep their output from ENTSO-E, and their waste is unpublished.
-Until 2026-12-25 they had rates of 1% to 3% without a source, 26 GWh in the 30 days to 24 December 2026. For Moldova
+For 18 rows no volume and no share was found: wind and solar in Bulgaria, Czechia, Estonia, Luxembourg, Moldova, Slovakia and
+Slovenia, wind in Hungary, North Macedonia and Serbia, and solar in the south of Sweden (SE4). They keep their output from ENTSO-E, and their waste
+is unpublished. Sweden's solar had a rate of 7% without a source until 2026-12-26, 0.3 GWh in the 30 days to the day before. The others had
+1% to 3% until 2026-12-25, without a source too, 26 GWh in the 30 days to 24 December 2026. For Moldova
 [a study of July 2026](https://watchdog.md/wp-content/uploads/2026/07/Studiu-energia-regenerabila.pdf) (section 6.3) says that no statistics exist.
-
-### Sweden
-
-`sweden-north` is the price area SE3, in the middle of the country (`10Y1001A1001A46L`), not the north. It is called "Sweden SE3 Wind" since
-2026-12-25. Its rate of 1%, and the 2% and 7% of SE4, still have no source, so the three rows are T3. For 2025 there is one:
-[a degree project with the grid operator](https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf)
-has 2.90 TWh of wind that was cut, 65% of it in SE2, 23% in SE1 and 12% in SE3 and SE4 together, and 87% in hours with a price
-under 3 EUR/MWh. Using it needs the prices of each area.
 
 ---
 
@@ -1675,16 +1729,41 @@ produced less what the grid took, and that the workbook is updated every quarter
 
 ---
 
-## Canary Islands — REE's output × the share that the government gives as lost (estimated)
+## Spain's islands — the grid operator's monthly figures of what their grids could not take (used)
 
-**Used for:** `canary-islands-wind` and `canary-islands-solar`, by `src/data/spanish-islands.json.ts`.
+**Used for:** `canary-islands-wind`, `canary-islands-solar` and `balearic-islands-solar`, by `src/data/spain-island-losses.json.ts`.
 
-- **Output:** REE's REData, daily, for the islands' electric system. The region pages describe it.
-- **Share lost, 15%:** on 13 October 2026 the islands' government said that
-  [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627) of renewable output is lost, without a method or a period. The loader takes 15% of what could have been
-  produced, so 15/85 of the output, for wind and solar alike.
-- **Check:** a study for Gran Canaria's island council has
-  [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918), 19.2% of what that island could have produced.
+Red Eléctrica (REE) runs the islands' grids. It publishes how much renewable output they could not take (*energía renovable no integrable*, ERNI): by its
+[definition](https://api.esios.ree.es/documents/3916/download?locale=es) (p. 3) the available output less the real output, over the periods for which it told a plant to
+produce less. The available output is its own best estimate for now. Wind, solar, biogas and renewable waste count. There are two kinds of document:
+
+- **By grid node, in MWh, each month.** Only what was lost to the limits of the grid. [The newest month](https://api.esios.ree.es/documents/3387/download?locale=es) was November 2026 on 26 December. The older ones have addresses of their own:
+  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es). The months between were not found.
+- **As a share of what could have been produced, by island system.** What was lost to the grid's limits and to the balance of supply and demand, as charts without figures. Three editions were
+  found, each with 13 months: [May 2024 to May 2025](https://api.esios.ree.es/documents/3254/download?locale=es), [January 2025 to January 2026](https://api.esios.ree.es/documents/3850/download?locale=es) and [February 2025 to February 2026](https://api.esios.ree.es/documents/3916/download?locale=es).
+  `scripts/calibration/ree-island-shares.py` measures the bars. The months that are in more than one edition agree to 0.03 points.
+
+**Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
+build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 31 GWh, twice the 15.5 of the six
+months that were found from December 2025 to November 2026.
+
+**Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
+
+| | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2024 | | | | | 10.0 | 10.3 | 7.4 | 6.7 | 8.1 | 6.4 | 2.6 | 5.7 |
+| 2025 | 10.9 | 10.6 | 13.3 | 19.4 | 18.3 | 19.0 | 17.7 | 13.7 | 15.8 | 14.3 | 11.3 | 9.8 |
+| 2026 | 13.1 | 17.9 | | | | | | | | | | |
+
+- **Use:** each day of REE's output (REData) takes the share of its month in the latest year with a figure, for wind and solar alike. The loss is output × share / (100 − share).
+- **Check:** a study for Gran Canaria's island council has [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918),
+  19.2% of what that island could have produced. The average of REE's twelve months for Gran Canaria is 19.2% too.
+- **A year:** with [REData's](https://apidatos.ree.es/en/datos/generacion/estructura-generacion) output of each month (1,373 GWh of wind and 462 of solar), the shares of 2025 come to 325 GWh, 244 of
+  wind and 81 of solar. The rows state these for the year, since their 30 days have the share of one or two months.
+- **Used until 2026-12-26:** 15% on every day, after the islands' government said in October 2026 that [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627)
+  is lost, without a method or a period. The twelve shares in use come to 15.3% on average.
+- **To renew:** measure the next edition of the charts. REE's API may have newer shares, but it needs a [token](https://www.esios.ree.es/en/token), which is free.
 
 ---
 

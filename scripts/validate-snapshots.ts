@@ -195,8 +195,7 @@ function validate(obj: unknown, ctx: string): string[] {
     if (!isNonNegNumber(r.annualWasteTWh)) {
       errs.push(`annualWasteTWh = ${JSON.stringify(r.annualWasteTWh)} is not a non-negative number`);
     }
-    const isEstimate =
-      r.confidenceTier === "T3-modelled" || r.generationBasis === "anchor-implied" || r.generationBasis === undefined;
+    const isEstimate = r.confidenceTier === "T3-modelled" || r.generationBasis !== "measured-independent";
     if (!isEstimate || r.wasteStatus !== undefined) {
       errs.push("annualWasteTWh on a record that is not an estimate of waste");
     }

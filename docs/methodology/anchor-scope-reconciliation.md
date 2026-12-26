@@ -162,6 +162,11 @@ domain 10Y1001A1001A86H is empty, (b) the backfiller filtered the rows
 out, or (c) the loader's two psrTypes return zero series. This is a
 **data-pipeline issue separate from anchor scope**.
 
+**Found 2026-12-26:** the backfill asked for a code that does not exist. ENTSO-E answers
+such a code as it does an area without data. The zone's code is `10Y1001A1001A788`,
+which the live loader uses. `scripts/backfill/zones.json` has it now, but the archive
+has not been filled again.
+
 **Action:**
 
 1. Add a one-off diagnostic: `python3

@@ -684,7 +684,7 @@
       "source_url": "https://www.svk.se/4a4e5c/siteassets/5.jobba-har/dokument-exjobb/estimation-of-daily-wind-power-potential-in-swedens-bidding-areas.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%."
+      "notes": "2.90 TWh of wind curtailed in 2025: SE2 64.77%, SE1 23.16%, SE3 and SE4 together 12.07%. 2.53 TWh of it in hours with a day-ahead price under 3 EUR/MWh (table 7). Table 6 has the hours of each area that are left without those: 6,612 in SE1, 6,134 in SE2, 7,777 in SE3 and 7,840 in SE4."
     },
     "green-tank-2026-bulletins": {
       "title": "Trends in electricity production, monthly bulletins, November 2025 to October 2026",
@@ -919,11 +919,14 @@
   "brazil-xingu-hydro": {
     "tso_annual_latest": "ONS, 2025: 4.69 TWh of usable spill"
   },
+  "balearic-islands-solar": {
+    "tso_annual_latest": "REE, by month: 4.5 GWh in November 2026, 3.9 in October, 5.2 in June, 1.4 in February and 0.4 in January; 0.2 in December 2025 and 0.1 in June 2025"
+  },
   "canary-islands-solar": {
-    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+    "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "canary-islands-wind": {
-    "tso_annual_latest": "Canary Islands' government, October 2026: over 15% of renewable output lost"
+    "tso_annual_latest": "REE's charts, March 2025 to February 2026: 9.8% to 19.4% of the possible renewable output lost by month, 15.3% on average"
   },
   "dominican-republic": {
     "tso_annual_latest": "OC: 0.55 TWh from January to September 2026 and 0.20 TWh in 2025, wind and solar together"
@@ -2228,7 +2231,14 @@
     ]
   },
   "norway-no5": {
-    "tso_annual_latest": "Statnett NO5 hydro spring spill only (not in A75)"
+    "tso_annual_latest": "None found for the hydro of NO5 (December 2026)",
+    "other_anchor": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+    "other_anchors": [
+      {
+        "label": "NVE, report 29/2013: about 14 TWh a year of the water of all Norway goes past the turbines, in floods and for minimum flows (mean of 1981 to 2010). No split by zone",
+        "provenance_id": "nve-2013-inflow"
+      }
+    ]
   },
   "nyiso": {
     "tso_annual_latest": "NYISO 2023 statewide wind curtailment ~0.162 TWh (NYISO Power Trends 2024). Solar curtailment not separately reported.",
@@ -2570,7 +2580,25 @@
       }
     ]
   },
-  "sweden-south": {
+  "sweden-se1-wind": {
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.67 TWh of wind curtailed in SE1 in 2025, 10.3% of its output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 0.67 TWh of wind curtailed in SE1 in 2025, 10.3% of its output",
+        "provenance_id": "svk-2026-lost-wind"
+      }
+    ]
+  },
+  "sweden-se2-wind": {
+    "other_anchor": "Degree project with Svenska kraftnät, 2026: 1.88 TWh of wind curtailed in SE2 in 2025, 11.6% of its output",
+    "other_anchors": [
+      {
+        "label": "Degree project with Svenska kraftnät, 2026: 1.88 TWh of wind curtailed in SE2 in 2025, 11.6% of its output",
+        "provenance_id": "svk-2026-lost-wind"
+      }
+    ]
+  },
+  "sweden-south-wind": {
     "other_anchor": "Degree project with Svenska kraftnät, 2026: 0.35 TWh of wind curtailed in SE3 and SE4 together in 2025, 2.15% of their output",
     "other_anchors": [
       {

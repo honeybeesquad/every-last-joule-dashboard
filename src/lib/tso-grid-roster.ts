@@ -52,16 +52,20 @@ const ENTSO_UNPUBLISHED = new Set([
   "latvia-solar",
   "lithuania-wind",
   "lithuania-solar",
-  "sweden-se1-wind",
   "sweden-se1-solar",
-  "sweden-se2-wind",
   "sweden-se2-solar",
+  "sweden-south-solar",
   "bosnia-wind",
   "bosnia-solar",
   "montenegro-wind",
   "montenegro-solar",
   "kosovo-wind",
   "kosovo-solar",
+  "norway-no1-hydro",
+  "norway-no2-hydro",
+  "norway-no3-hydro",
+  "norway-no4-hydro",
+  "norway-no5",
 ]);
 
 const RELAY_TSO = new Set([
@@ -128,8 +132,15 @@ const LIVE_UNPUBLISHED_GEN = new Set([
   "denmark-east-solar",
   "turkey-wind",
   "turkey-solar",
+  "ontario-wind",
+  "ontario-solar",
+  "wa-swis-wind",
+  "wa-swis-solar",
   ...EDF_SEI_IDS,
 ]);
+
+/** Files named <start of the region's id>-output.json.ts. */
+const OUTPUT_FILES = ["denmark", "malaysia", "new-zealand", "ontario", "turkey", "wa-swis"];
 
 /** Waste from the operator's own measurements. */
 const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes">> = {
@@ -156,25 +167,16 @@ const PRICE_CUTS: Readonly<Record<string, string>> = {
   "netherlands-solar": "europe-low-prices",
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
+  "sweden-north": "sweden-low-prices",
+  "sweden-se1-wind": "sweden-low-prices",
+  "sweden-se2-wind": "sweden-low-prices",
+  "sweden-south-wind": "sweden-low-prices",
   switzerland: "europe-low-prices",
 };
 
-/** Live output × a share that no document has, with the loader that reads the output. */
-const ASSUMED_SHARE: Readonly<Record<string, string>> = {
-  "norway-no1-hydro": "norway",
-  "norway-no2-hydro": "norway",
-  "norway-no3-hydro": "norway",
-  "norway-no4-hydro": "norway",
-  "ontario-solar": "ontario",
-  "ontario-wind": "ontario",
-  "sweden-north": "entsoe",
-  "sweden-south-solar": "entsoe",
-  "sweden-south-wind": "entsoe",
-  "wa-swis-solar": "wa-swis",
-  "wa-swis-wind": "wa-swis",
-};
 
-/** REE REData daily generation for Spain's island systems (spanish-islands.json.ts). */
+
+/** Spain's island systems: REE's daily output and monthly figures of the loss (spain-island-losses.json.ts). */
 const SPAIN_ISLANDS = new Set([
   "canary-islands-wind",
   "canary-islands-solar",
@@ -236,7 +238,8 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "live-tso", loaderKey: "eia-vre-bas", wasteStatus: "unpublished", notes: "EIA-930 generation; BA publishes no curtailment rate." };
   }
   if (ENTSO_UNPUBLISHED.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "entsoe", wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
+    const loaderKey = id.startsWith("norway") ? "norway" : "entsoe";
+    return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "ENTSO-E A75 generation; waste unpublished." };
   }
   if (CHINA_HYDRO_IDS.has(id)) {
     return { collectStatus: "not-collecting", loaderKey: "chinaHydro", wasteStatus: "unpublished", notes: "Ember's monthly output by province, after the statistics bureau. No operator publishes a series. A spill figure, where there is one, is estimated from the regulator's yearly utilisation of a river." };
@@ -264,30 +267,25 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spanishIslands", wasteStatus: "unpublished", notes: "REE REData daily generation by technology, token-free. Daily totals only, no hourly series, so the 24-hour shape is not measured. REE publishes no waste for the islands: the Canaries' is estimated from the share their government gives, and no rate is applied to the Balearics." };
+    return { collectStatus: "live-tso", loaderKey: "spainIslandLosses", wasteStatus: "legacy-unspecified", notes: "REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
-    const loaderKey = id.startsWith("philippines")
-      ? "philippines"
-      : id.startsWith("dominican")
-        ? "dominicanRepublic"
-        : id.startsWith("quebec")
-          ? "quebec"
-          : id.startsWith("gb-")
-            ? "gb-solar"
-            : id.startsWith("denmark")
-              ? "denmark-output"
-              : id.startsWith("turkey")
-                ? "turkey-output"
-                : id.startsWith("new-zealand")
-                  ? "new-zealand-output"
-                  : id === "malaysia"
-                    ? "malaysia-output"
-                    : PERU_IDS.has(id)
-                      ? "peru-output"
-                      : EDF_SEI_IDS.has(id)
-                        ? "edf-sei"
-                        : id;
+    const outputFile = OUTPUT_FILES.find((start) => id.startsWith(start));
+    const loaderKey = outputFile
+      ? `${outputFile}-output`
+      : id.startsWith("philippines")
+        ? "philippines"
+        : id.startsWith("dominican")
+          ? "dominicanRepublic"
+          : id.startsWith("quebec")
+            ? "quebec"
+            : id.startsWith("gb-")
+              ? "gb-solar"
+              : PERU_IDS.has(id)
+                ? "peru-output"
+                : EDF_SEI_IDS.has(id)
+                  ? "edf-sei"
+                  : id;
     return { collectStatus: "live-tso", loaderKey, wasteStatus: "unpublished", notes: "TSO generation collected; waste unpublished." };
   }
   if (id === "paraguay" || /^brazil-.+-hydro$/.test(id)) {
@@ -300,10 +298,6 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   const priceCuts = PRICE_CUTS[id];
   if (priceCuts) {
     return { collectStatus: "live-tso", loaderKey: priceCuts, wasteStatus: "legacy-unspecified", notes: "Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price." };
-  }
-  const assumedShareIn = ASSUMED_SHARE[id];
-  if (assumedShareIn) {
-    return { collectStatus: "live-tso", loaderKey: assumedShareIn, wasteStatus: "legacy-unspecified", notes: "Output by the hour. The waste is a share of it that is assumed, not published." };
   }
   if (tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored") {
     return { collectStatus: "live-tso", loaderKey: "", wasteStatus: "legacy-unspecified", notes: "Existing live waste or Path-B generation×rate." };
