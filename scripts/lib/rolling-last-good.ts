@@ -52,22 +52,38 @@ function timeOf(value: unknown): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-interface Stamps {
+interface DatedRecord {
   lastSuccessAt?: unknown;
   lastUpdated?: unknown;
+  sourceStatus?: unknown;
 }
 
-/** The latest time that `read` finds in any object of a snapshot, at the top level or one level down, the two shapes `withFallback` writes. */
-function newest(parsed: unknown, read: (record: Stamps) => number | null): number | null {
-  const candidates: unknown[] = [parsed];
-  if (typeof parsed === "object" && parsed !== null) candidates.push(...Object.values(parsed));
-  const times = candidates.flatMap((c) => (typeof c === "object" && c !== null ? read(c) ?? [] : []));
-  return times.length > 0 ? Math.max(...times) : null;
+/** The objects of a snapshot with a date, at the top level or one level down, the two shapes `withFallback` writes. */
+function datedRecords(parsed: unknown): DatedRecord[] {
+  if (typeof parsed !== "object" || parsed === null) return [];
+  return [parsed, ...Object.values(parsed)].filter((v: unknown): v is DatedRecord =>
+    typeof v === "object" && v !== null && ("lastSuccessAt" in v || "lastUpdated" in v));
+}
+
+function newestOf(times: Array<number | null>): number | null {
+  return times.reduce((newest, t) => (t !== null && (newest === null || t > newest) ? t : newest), null);
 }
 
 /** The newest fetch time a snapshot records: `lastSuccessAt` or, failing that, `lastUpdated`. Null when it records none. */
 export function newestStamp(parsed: unknown): number | null {
-  return newest(parsed, (record) => timeOf(record.lastSuccessAt) ?? timeOf(record.lastUpdated));
+  return newestOf(datedRecords(parsed).map((r) => timeOf(r.lastSuccessAt) ?? timeOf(r.lastUpdated)));
+}
+
+/**
+ * The end of the data in a snapshot that says of every record that its data is old.
+ * Such a record keeps the data's own time as its fetch time (`stampLive` in
+ * src/lib/resilient.ts), so when it was fetched is not known. Null for any other.
+ */
+function endOfOldData(parsed: unknown): number | null {
+  const records = datedRecords(parsed);
+  return records.every((r) => r.sourceStatus === "degraded" && r.lastSuccessAt === r.lastUpdated)
+    ? newestOf(records.map((r) => timeOf(r.lastUpdated)))
+    : null;
 }
 
 /**
@@ -129,13 +145,10 @@ export function decide(input: {
   if (remoteAt > now.getTime() + 3_600_000) return { take: false, reason: "fetch time in the future" };
   const localAt = local === undefined ? null : newestStamp(local);
   if (localAt !== null && remoteAt <= localAt) {
-    // A record that is `degraded` because its data is old keeps the data's own time
-    // as its fetch time (`stampLive` in src/lib/resilient.ts). So data can be newer
-    // than the local copy's though the fetch looks older.
-    const dataAt = (snapshot: unknown) => newest(snapshot, (record) => timeOf(record.lastUpdated)) ?? -Infinity;
-    if (dataAt(remote) <= dataAt(local)) {
-      return { take: false, reason: remoteAt < localAt ? "older than the local copy" : "same as the local copy" };
-    }
+    const localEnd = newestOf(datedRecords(local).map((r) => timeOf(r.lastUpdated)));
+    const remoteEnd = endOfOldData(remote);
+    if (localEnd !== null && remoteEnd !== null && remoteEnd > localEnd) return { take: true, reason: "newer data" };
+    return { take: false, reason: remoteAt < localAt ? "older than the local copy" : "same as the local copy" };
   }
   return { take: true, reason: local === undefined ? "new file" : "newer" };
 }

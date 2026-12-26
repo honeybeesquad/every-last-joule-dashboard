@@ -41,9 +41,19 @@ describe("decide", () => {
     // Uruguay: the committed copy has September, read in November. Production has
     // October, and in February that is `degraded` with the data's own time as its fetch time.
     const september = { regionId: "x", lastUpdated: "2026-10-01T02:00:00Z", lastSuccessAt: "2026-11-22T11:00:00Z" };
-    const october = rec("x", "2026-11-01T02:00:00Z");
-    expect(decide({ ...base, remote: { x: october }, local: { x: september } })).toEqual({ take: true, reason: "newer" });
-    expect(decide({ ...base, remote: { x: september }, local: { x: { ...september, lastSuccessAt: "2026-11-23T11:00:00Z" } } }).take).toBe(false);
+    const october = { ...rec("x", "2026-11-01T02:00:00Z"), sourceStatus: "degraded" };
+    expect(decide({ ...base, remote: { x: october }, local: { x: september } })).toEqual({ take: true, reason: "newer data" });
+    expect(decide({ ...base, remote: { x: { ...october, ...rec("x", "2026-09-01T02:00:00Z") } }, local: { x: september } }).take).toBe(false);
+  });
+
+  it("goes by the fetch when a record says when it was, whatever the end of its data", () => {
+    // The marker of a zone that failed has the time of the build as `lastUpdated`, and
+    // a file with rows written in advance can name an hour that has not come yet.
+    const local = { a: { regionId: "a", lastUpdated: "2026-12-18T07:00:00Z", lastSuccessAt: "2026-12-18T10:00:00Z" } };
+    const remote = { a: { regionId: "a", lastUpdated: "2026-12-18T09:00:00Z", lastSuccessAt: "2026-12-18T09:00:00Z", sourceStatus: "live" } };
+    expect(decide({ ...base, remote, local })).toEqual({ take: false, reason: "older than the local copy" });
+    const partlyOld = { ...remote, b: { ...rec("b", "2026-12-18T08:00:00Z"), sourceStatus: "degraded" } };
+    expect(decide({ ...base, remote: partlyOld, local }).take).toBe(false);
   });
 
   it("refuses an unknown name, a changed shape, no stamp, a future stamp and a non-object", () => {
