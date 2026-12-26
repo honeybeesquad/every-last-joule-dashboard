@@ -264,7 +264,7 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "spainIslandLosses", wasteStatus: "legacy-unspecified", notes: "REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month a year earlier for the Canaries, the newest month's count for the Balearics." };
+    return { collectStatus: "live-tso", loaderKey: "spainIslandLosses", wasteStatus: "legacy-unspecified", notes: "REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics." };
   }
   if (LIVE_UNPUBLISHED_GEN.has(id)) {
     const loaderKey = id.startsWith("philippines")

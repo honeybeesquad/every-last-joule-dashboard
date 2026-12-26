@@ -215,6 +215,14 @@ describe("the output of Spain's islands", () => {
   });
 });
 
+/** Each row's status at `now`, with output up to that day. */
+function statuses(now: Date, count = COUNT) {
+  const stamps = days(now.toISOString().slice(0, 10), 41);
+  const included = [REDATA_WIND_ID, REDATA_SOLAR_PV_ID, REDATA_TOTAL_ID].map((id) => series(id, id, stamps, 1000));
+  const data = buildSpainIslandLosses({ canarias: { included }, baleares: { included } }, count, now);
+  return Object.fromEntries(Object.values(data).map((region) => [region.regionId, region.sourceStatus]));
+}
+
 describe("what the islands' grids could not take", () => {
   it("has a share for the Canaries in every month of the year", () => {
     const months = Object.keys(CANARY_SHARE).map((month) => Number(month.slice(5)));
@@ -242,6 +250,20 @@ describe("what the islands' grids could not take", () => {
     expect(wind.totalTWh).toBeCloseTo((0.06 * (11 * (14.33 / 85.67) + 16 * (11.35 / 88.65))) / 27, 12);
   });
 
+  it("marks the Canaries as degraded once a share is more than a year old, and only them", () => {
+    // The newest share for March is that of 2025, and the newest for February that of 2026.
+    expect(statuses(new Date("2027-02-28T10:30:00Z"), { month: "2027-01", lostMWh: 1000 })).toEqual({
+      "canary-islands-wind": "live",
+      "canary-islands-solar": "live",
+      "balearic-islands-solar": "live",
+    });
+    expect(statuses(new Date("2027-03-03T10:30:00Z"), { month: "2027-02", lostMWh: 1000 })).toEqual({
+      "canary-islands-wind": "degraded",
+      "canary-islands-solar": "degraded",
+      "balearic-islands-solar": "live",
+    });
+  });
+
   it("holds the Balearics at the daily average of the newest month", () => {
     const region = buildSpainIslandLosses(bodies(), COUNT, NOW)["balearic-islands-solar"];
     expect(region.totalTWh).toBeCloseTo((3_877.44 / 31) * 30 / 1e6, 12);
@@ -254,13 +276,6 @@ describe("what the islands' grids could not take", () => {
 
   it("marks the Balearics as degraded once the newest month is two months old, and only them", () => {
     const daysAfterOctober = (n: number) => new Date(Date.UTC(2026, 10, 1 + n, 1));
-    const output = (now: Date) => {
-      const stamps = days(now.toISOString().slice(0, 10), 41);
-      const included = [REDATA_WIND_ID, REDATA_SOLAR_PV_ID, REDATA_TOTAL_ID].map((id) => series(id, id, stamps, 1000));
-      return { canarias: { included }, baleares: { included } };
-    };
-    const statuses = (now: Date) =>
-      Object.fromEntries(Object.values(buildSpainIslandLosses(output(now), COUNT, now)).map((r) => [r.regionId, r.sourceStatus]));
     expect(statuses(daysAfterOctober(STALE_COUNT_DAYS - 1))["balearic-islands-solar"]).toBe("live");
     expect(statuses(daysAfterOctober(STALE_COUNT_DAYS))).toEqual({
       "canary-islands-wind": "live",
@@ -278,9 +293,20 @@ describe("REE's count by grid node", () => {
     expect(parseBalearicCount(cutOnTenerife).lostMWh).toBeCloseTo(4_499.73, 6);
   });
 
+  it("reads columns with a single space between them", () => {
+    const narrow = NOVEMBER.replace("DRAGONERA 132  2.114,05  2.054,74  97,19 %  4,11 %", "DRAGONERA 132 2.114,05 2.054,74 97,19 % 4,11 %");
+    expect(narrow).not.toBe(NOVEMBER);
+    expect(parseBalearicCount(narrow).lostMWh).toBeCloseTo(4_499.73, 6);
+  });
+
   it("refuses a document that it cannot read in full", () => {
     expect(() => parseBalearicCount(NOVEMBER.replaceAll("noviembre", "November"))).toThrow(/no month/);
     expect(() => parseBalearicCount(NOVEMBER.replaceAll("Baleares", "Illes Balears"))).toThrow(/0 Balearic nodes in 2026-11/);
+    // A row has another form, or is not there.
+    const dragonera = "DRAGONERA 132  2.114,05  2.054,74  97,19 %  4,11 %\n";
+    expect(() => parseBalearicCount(NOVEMBER.replace(dragonera, dragonera.replace("2.054,74", "2.054,7")))).toThrow(/cannot read the row "DRAGONERA 132/);
+    expect(() => parseBalearicCount(NOVEMBER.replace(dragonera, dragonera.replace("2.054,74", "-")))).toThrow(/cannot read the row "DRAGONERA 132/);
+    expect(() => parseBalearicCount(NOVEMBER.replace(dragonera, ""))).toThrow(/29 Balearic nodes/);
     // The lost energy and the schedule change places.
     expect(() => parseBalearicCount(NOVEMBER.replace("2.114,05  2.054,74", "2.054,74  2.114,05"))).toThrow(/DRAGONERA 132.*columns/);
   });

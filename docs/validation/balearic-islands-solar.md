@@ -44,7 +44,7 @@ Last updated: 2026-12-26 · Sprint: Spain's islands on the grid operator's own f
 | 1 | DSM / deviation values used as curtailment | no | The document counts output that the grid could not take |
 | 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The figures are energy, by node |
 | 3 | Instruction percentage without a generation denominator | no | The energy is read, not the per cent. The loader uses the per cent only to check that the columns are the ones it expects |
-| 4 | Blank or dash treated as zero | no | A document with fewer than 20 Balearic nodes is refused. It has had 30 |
+| 4 | Blank or dash treated as zero | no | A document with a row that cannot be read is refused, and so is one with fewer than the 30 Balearic nodes that every month has had |
 | 5 | Modelled fallback labelled as verified measurement | no | If the document cannot be read, the last good record is kept; there is no modelled fallback |
 <!-- END MANUAL -->
 

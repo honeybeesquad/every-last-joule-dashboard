@@ -86,14 +86,15 @@ export const NODE_COUNT_URL = "https://api.esios.ree.es/documents/3387/download?
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 /** A month is out within weeks of its end. If the newest one ended longer ago than this, the row reads `degraded`. */
 export const STALE_COUNT_DAYS = 62;
-/** The Balearic table has had 30 nodes. Far fewer means that it was not read in full. */
-const MIN_NODES = 20;
+/** Every month's Balearic table has had 30 nodes. Fewer means that it was not read in full. */
+const MIN_NODES = 30;
 
 /**
  * What the Canary Islands' grids could not take, in per cent of the renewable
  * output that was possible: the latest figure for each month. REE publishes them
  * as charts (https://api.esios.ree.es/documents/3916/download?locale=es), and
- * scripts/calibration/ree-island-shares.py measures the bars.
+ * scripts/calibration/ree-island-shares.py measures the bars. The rows read
+ * `degraded` once a month's figure is more than a year old.
  */
 export const CANARY_SHARE: Readonly<Record<string, number>> = {
   "2025-03": 13.3, "2025-04": 19.35, "2025-05": 18.27, "2025-06": 19.01, "2025-07": 17.74, "2025-08": 13.7,
@@ -241,13 +242,16 @@ export function parseBalearicCount(text: string): MonthlyCount {
   const month = `${heading[2]}-${String(MONTHS.indexOf(heading[1]) + 1).padStart(2, "0")}`;
 
   const figure = "([\\d.]+,\\d\\d)";
-  const node = new RegExp(`^(.+?)  ${figure}  ${figure}  ${figure} %  ${figure} %$`);
+  const node = new RegExp(`^(.+?)\\s+${figure}\\s+${figure}\\s+${figure} %\\s+${figure} %$`);
+  // Only the rows of the table have energy. The chart beside it has per cents and whole numbers.
+  const energy = /,\d+(?!\d*\s*%)/;
   const lost: number[] = [];
   let system = "";
   for (const line of text.split("\n")) {
     system = /por restricciones de red:\s*(\S.*)$/.exec(line)?.[1].trim() ?? system;
-    const row = system === "Baleares" ? node.exec(line.trim()) : null;
-    if (!row) continue;
+    if (system !== "Baleares" || !energy.test(line)) continue;
+    const row = node.exec(line.trim());
+    if (!row) throw new Error(`REE's count by grid node: cannot read the row "${line.trim()}"`);
     const [scheduled, cut, share] = row.slice(2, 5).map(spanishNumber);
     if (scheduled > 0 && Math.abs((100 * cut) / scheduled - share) > 0.1) {
       throw new Error(`REE's count by grid node: ${row[1]} has ${cut} of ${scheduled} MWh and ${share}%, so the columns have changed`);
@@ -264,14 +268,15 @@ interface LostEnergy {
   totalTWh30d: number;
   basis: GenerationBasis;
   note: string;
-  /** Older than REE's usual delay. */
-  late?: boolean;
+  /** The figure is older than it should be. */
+  late: boolean;
 }
 
 /** Each day's output with the share that was lost in its month, in the latest year with a figure. */
 function lostByShare({ days, mwh }: IslandWindow): LostEnergy {
   const months = days.map((day) =>
     Object.keys(CANARY_SHARE).filter((month) => month.slice(5) === day.slice(5, 7)).sort().at(-1)!);
+  const yearOf = (date: string) => Number(date.slice(0, 4));
   const lostMWh = sum(months.map((month, i) => (mwh[i] * CANARY_SHARE[month]) / (100 - CANARY_SHARE[month])));
   const shares = [...new Set(months)].map((month) => `${CANARY_SHARE[month].toFixed(1)}% in ${monthName(month)}`).join(" and ");
   return {
@@ -280,6 +285,7 @@ function lostByShare({ days, mwh }: IslandWindow): LostEnergy {
     note:
       `REE's monthly share of possible renewable output that the islands' grids could not take: ${shares}, ` +
       "the latest found for this time of year. An estimate: wind and solar are given the same share",
+    late: days.some((day, i) => yearOf(day) - yearOf(months[i]) > 1),
   };
 }
 

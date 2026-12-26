@@ -64,7 +64,7 @@ Asked for a range ending on the fetch date, REData returns a full-day figure for
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- **The share is that of a year ago.** From May 2024 to February 2025 the months had 2.6% to 10.9%. A year later each was 1.2 to 4.4 times as high, so last year's share may be too low.
+- **The share is that of a year ago.** From May 2024 to February 2025 the months had 2.6% to 10.9%. A year later each was 1.2 to 4.4 times as high, so last year's share may be too low. From March 2027 on, the row reads `degraded` until there are newer shares.
 - **Wind and solar get the same share.** REE's figure is for wind, solar, biogas and renewable waste together. How it divides between them is not published.
 - **REE's figure is an estimate too.** The available output is its best guess until the plants' own signals are good enough ([p. 3](https://api.esios.ree.es/documents/3916/download?locale=es)).
 - **To renew it:** measure the next edition of the charts with the script. Editions after the one of February 2026 were not found on 2026-12-26. REE's API may have newer shares, but it needs a [token](https://www.esios.ree.es/en/token), which is free.
