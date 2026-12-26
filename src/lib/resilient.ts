@@ -4,6 +4,7 @@ import type { RegionData, RegionTier, SourceStatus } from "./types.js";
 import { REGIONS } from "./regions.js";
 import { applyUncertainty, deriveTier, type ConfidenceTier } from "./uncertainty.js";
 import { stampSourceProvenance, sourceProvenanceForRegion } from "./source-provenance.js";
+import { withYearlyOutput } from "./yearly-output.js";
 import { abortInflightFetches } from "./fetch.js";
 import { loaderDeadlineMs } from "./loader-deadline.js";
 
@@ -315,6 +316,9 @@ function stampCached<T>(value: T, now: Date, thresholdHours: number): T {
   });
 }
 
+const stampYearlyOutput = <T>(value: T): T =>
+  mapSnapshotLike(value, (record) => (isRegionData(record) ? { ...withYearlyOutput(record) } : record));
+
 export async function withFallback<T>(
   cacheName: string,
   fetchFn: (budget: LoaderBudget) => Promise<T>,
@@ -337,6 +341,7 @@ export async function withFallback<T>(
     if (opts.regionTier) tagged = enrichWithTier(tagged, opts.regionTier);
     tagged = stampLive(tagged, now.toISOString());
     tagged = stampSourceProvenance(tagged);
+    tagged = stampYearlyOutput(tagged);
 
     // Whole or not at all: the build's prefetch can stop a loader mid-write,
     // and a truncated snapshot would break the next run's fallback.
@@ -372,6 +377,6 @@ export async function withFallback<T>(
     if (opts.regionTier) tagged = enrichWithTier(tagged, opts.regionTier);
     tagged = stampCached(tagged, now, stalenessThresholdHours);
     tagged = stampSourceProvenance(tagged);
-    return tagged;
+    return stampYearlyOutput(tagged);
   }
 }

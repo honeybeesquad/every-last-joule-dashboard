@@ -288,9 +288,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   }
 
   /**
-   * Output over the trailing 30 days. A grid whose output is not collected has
-   * zeros there, which are no finding: it shows its country's yearly output, or
-   * nothing.
+   * Output over the trailing 30 days. Where it is not collected, the output of
+   * a year, or nothing. Zeros in its place are no finding.
    */
   function generationStats(group) {
     const genTWh = sumOver(group, (d) => d.generationTotalTWh ?? 0);
@@ -301,8 +300,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
       const { twh, year } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      const fuels = r.kind === "mixed" ? "these fuels" : "this fuel";
-      return `<div class="region-tooltip-stat" title="The country's output of ${fuels} in ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
+      return `<div class="region-tooltip-stat" title="Output of these plants in the calendar year ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");
   }
 

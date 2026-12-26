@@ -9,6 +9,7 @@ import { applyUncertainty } from "../lib/uncertainty.js";
 import { coerceLastSuccessAt } from "../lib/freshness.js";
 import { REGIONS } from "../lib/regions.js";
 import { stampRegionSourceProvenance } from "../lib/source-provenance.js";
+import { withYearlyOutput } from "../lib/yearly-output.js";
 import { pathToFileURL } from "url";
 
 /**
@@ -146,12 +147,12 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
   const region = REGIONS.find((r) => r.id === id);
   const regionTier = region?.tier ?? "estimated";
   const profileKind = spec.kind === "hydro" ? "mixed" : (spec.kind ?? "flat");
-  return stampRegionSourceProvenance(
+  return withYearlyOutput(stampRegionSourceProvenance(
     applyUncertainty(
       base,
       { regionTier, profileKind },
     ),
-  );
+  ));
 }
 
 const CANONICAL_REGION_IDS = new Set(REGIONS.map((region) => region.id));

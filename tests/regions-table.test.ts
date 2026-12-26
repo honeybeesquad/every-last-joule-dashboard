@@ -61,7 +61,7 @@ describe("regionsTable", () => {
     // The zero of a grid whose output is not collected is no finding either.
     const marker = record("b-hydro", { ...zeros, generationTotalTWh: 0, annualGeneration: { twh: 155.4, year: 2025 } });
     expect(table([unpublished], [marker]).rows[0]).toMatchObject({
-      output_gwh_30d: "", output_basis: "", national_output_twh: "155.4", national_output_year: "2025",
+      output_gwh_30d: "", output_basis: "", output_twh_year: "155.4", output_year: "2025",
     });
   });
 

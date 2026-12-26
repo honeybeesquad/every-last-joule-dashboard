@@ -230,9 +230,10 @@ export interface RegionData {
    */
   generationBasis?: GenerationBasis;
   /**
-   * A country's yearly output of the region's fuel, for a grid whose output is
-   * not collected as a series. `generationProfile` is all zeros there, and those
-   * zeros are not a finding.
+   * What the region's plants produced in one calendar year, where there is no
+   * series of it: a grid whose output is not collected, or a loss that is
+   * published without the output. The first has zeros in `generationProfile`,
+   * and those are not a finding.
    */
   annualGeneration?: AnnualGeneration;
   /**

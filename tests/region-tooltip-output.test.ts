@@ -103,13 +103,15 @@ describe("the figures on a region's card", () => {
     expect(badge({ ...waste, sourceStatus: "degraded" })).toMatch(/^⚠ degraded · /);
   });
 
-  it("has the country's yearly output where only that is known", () => {
+  it("has the output of a year where only that is known, beside a loss too", () => {
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 237.04, year: 2024 } }]))).toEqual({ "Gen 2024": "237.0 TWh" });
     document.body.innerHTML = "";
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
     document.body.innerHTML = "";
-    const mixed = setup([{ ...none, ...noOutput, annualGeneration: { twh: 25.23, year: 2024 } }], { hour: 9 }, "mixed");
-    expect(mixed.querySelector(".region-tooltip-stat")!.getAttribute("title")).toBe("The country's output of these fuels in 2024");
+    const scotland = setup([{ ...waste, annualGeneration: { twh: 25.16, year: 2025 } }]);
+    expect(stats(scotland)).toEqual({ "Waste now": "1.00 GW", "24h peak": "1.50 GW", "30d waste": "0.72 TWh", "Gen 2025": "25.2 TWh" });
+    const output = [...scotland.querySelectorAll(".region-tooltip-stat")].find((el) => el.textContent?.startsWith("Gen 2025"))!;
+    expect(output.getAttribute("title")).toBe("Output of these plants in the calendar year 2025");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {
