@@ -142,11 +142,11 @@ Nineteen additional provinces anchored to NEA 2024 provincial RE monitoring bull
 
 ## Limitations
 
-Coverage is now near-complete. The 27 regions cover the large majority of Chinese provinces with published NEA curtailment signals. Remaining unlisted provinces (e.g., Hebei, Jilin, Heilongjiang) either have curtailment below the dashboard's inclusion threshold or are subsumed into neighbouring grid accounts in the NEA data.
+Every province has its wind and its solar since 2026-12-27: 27 rows for each, and four that hold both (Guangdong, Zhejiang, Fujian and Tianjin). Twenty-four provinces have a row for hydro, nine of them with a figure for the spill and 15 with the output only: see "Hydro by province" below.
 
 Temporal resolution is synthetic. NEA reports utilisation rates, not hourly curtailed energy. The dashboard maps the energy into wind, solar, mixed, or hydro-seasonal typical profiles, so it should not be read as measured hourly China curtailment. One published figure ties the day down: see "The hours of the day" below.
 
-Hydro spill is the weakest source chain. Public 2024 data is by major river basin, not by provincial dispatch event. Sichuan, Yunnan, and Tibet therefore have wider uncertainty ranges than wind/PV provinces.
+Hydro spill is the weakest source chain. The regulator gives a rate for each of eight big rivers and none for a province, so the nine figures are less certain than those for wind and solar.
 
 Province-to-grid mismatch remains. Inner Mongolia is reported by NEA as Monxi and Mongdong utilisation rates, but public generation data is more commonly provincial. The model uses a province-level central value because the dashboard region is province-level.
 

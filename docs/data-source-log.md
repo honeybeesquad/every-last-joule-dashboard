@@ -1574,6 +1574,12 @@ is unpublished. Sweden's solar had a rate of 7% without a source until 2026-12-2
 1% to 3% until 2026-12-25, without a source too, 26 GWh in the 30 days to 24 December 2026. For Moldova
 [a study of July 2026](https://watchdog.md/wp-content/uploads/2026/07/Studiu-energia-regenerabila.pdf) (section 6.3) says that no statistics exist.
 
+**The Baltic countries' wind,** looked for again on 26 December 2026, has the count of one producer. Enefit Green, with wind farms in Estonia, Lithuania and Finland, kept 86 GWh of 2024 off the
+market because the price was too low, beside 1,681 GWh of wind output ([report for the fourth quarter of 2024](https://public-docs.enefitgreen.ee/investorile/2024/Q4/vahearuanne-ENG.pdf), pp. 8 and 26). It does not divide them by country.
+Its farms were limited for 960 hours in Finland, 349 in Estonia and 339 in Lithuania. No monthly figure of the company after May 2025 was found. The monthly
+[overview by Lithuania's energy agency](https://www.ena.lt/uploads/NEL-generacija/2026/NEL-2026-05-generacija-20260603.pdf), the market report for 2025 by Lithuania's regulator (VERT) and the
+[review of 2025 by Estonia's grid operator](https://elering.ee/sites/default/files/2026-02/2025%20turu%20kokkuv%C3%B5te.pdf) have no count. So the three countries' wind stays unpublished.
+
 ---
 
 ## Greece — the Green Tank's monthly volumes (used)
@@ -1971,11 +1977,21 @@ spilled. The pages of these countries in `docs/validation/` point here.
 - **Panama:** the regulator's [statistics for 2025](https://asep.gob.pa/wp-content/uploads/electricidad/estadisticas/2025/segundo_semestre/oferta.pdf).
 - **Albania:** the regulator's [report for 2025](https://mail.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf), its first 100,000 characters of about 120,000.
 - **Costa Rica:** the operator's [report for 2025](https://apps.grupoice.com/CenceWeb/documentos/3/3008/28/Informe%20Anual%202025.pdf).
+- **Romania:** Hidroelectrica's [report for 2023](https://bvb.ro/infocont/infocont24/H2O_20240430120503_H2O-RO-Raport-anual-2023.pdf), its first 100,000 characters of more than 120,000.
+- **Portugal:** EDP's [statement for 2025](https://edp.com/sites/default/files/document/2026-07/Declaracao_Ambiental_2025_C%C3%A1vado-Lima.pdf.pdf) on its dams on the Cávado and the Lima, likewise.
+- **Uganda** has the most to go on, and still no volume. In the year to June 2025 the dam at Isimba declared 165 MW on average and was called for 121, and Karuma declared 500 and later 300 MW and was called for
+  69 to 294 ([the utility's report](https://uegcl.com/wp-content/uploads/2026/01/UEGCL-Annual-Report-2025-Print-web.pdf), pp. 31-32), which its head puts down to low demand. The Auditor General has
+  [30% and 72%](https://uegcl.com/uegcl-in-press/auditor-general-raises-red-flags-over-power-stations/) of what Karuma and Isimba declared. But [floating weeds, faults and repairs](https://www.monitor.co.ug/uganda/business/markets/electricity-sector-takes-two-steps-back-for-one-in-front-5445124)
+  held both dams back too, and nobody says how much each of these did. In 2026 there was no surplus left: in November the country's firm capacity was
+  [9.5 MW above its peak](https://nilepost.co.ug/news/384715/parliament-raises-alarm-over-180mw-karuma-capacity-offline). In the year to June 2026 the utility sold
+  [4.83 TWh](https://businesstimesug.com/uegcl-profit-jumps-274-to-shs93-billion-as-electricity-sales-surge/), a third more than the year before. Look at its next report.
+- **Venezuela:** Guri's spillways opened in July 2026, because turbines were out of service ([a column](https://lapatilla.com/2026/07/12/nelson-hernandez-que-nos-dice-la-cota-del-embalse-guri-en-2026/)). It gives no volume, and water that no working turbine could
+  have used does not count here.
 
-**Web searches without a usable result:** Angola, Australia (Tasmania), Austria, Bolivia, Finland, Guatemala, Japan, Mexico, Pakistan, Portugal,
-Switzerland, Türkiye, Ukraine and Vietnam.
+**Web searches without a usable result:** Angola, Australia (Tasmania), Austria, Bolivia, Bosnia and Herzegovina, Bulgaria, Croatia, Finland, Ghana, Guatemala, Honduras,
+India's NHPC, Japan, Kazakhstan, Latvia, Mexico, Pakistan, Portugal, South Korea, Spain, Sudan, Switzerland, Türkiye, Ukraine and Vietnam. Nor for the geothermal plants of Indonesia.
 
-**Not looked for yet:** all the others, among them El Salvador, Ghana, Honduras, Kazakhstan, Nigeria and South Korea. More countries with hydro are in the next sections.
+**Not looked for yet:** all the others, among them Iran. More countries with hydro are in the next sections.
 
 ---
 
