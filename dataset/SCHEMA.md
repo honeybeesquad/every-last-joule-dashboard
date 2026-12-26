@@ -24,7 +24,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `waste_gwh_30d` | number | Energy lost in the last 30 days, in GWh. |
 | `peak_gw` | number | The highest of `profile_h00` to `profile_h23`, in GW. |
 | `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. |
-| `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
+| `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. In China's provinces it is a 30-day part of the output of the same calendar months. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
 | `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `anchor-implied`: the loss is a published volume, spread over the window. |
 | `waste_share_pct` | number | The loss as a percentage of the output, only where the two are counted apart. Elsewhere the quotient would only return the rate that went in. |
 | `output_twh_year` | number | What the fleet produced in one calendar year, in TWh, where `output_gwh_30d` is blank. Of wind and solar together for a row whose loss is of both. |
@@ -37,7 +37,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `source_note` | text | What the last reading covered, and which rate or volume it used. |
 | `region_page` | text | The region's page on the site. |
 | `built_at` | text | When this table was made, ISO-8601 UTC. The same in every row. |
-| `profile_h00` … `profile_h23` | number | Average loss in GW in each UTC hour of the 30 days. |
+| `profile_h00` … `profile_h23` | number | Average loss in GW in each UTC hour of the 30 days. Times 30, their sum is `waste_gwh_30d`, or more where the source has hours missing. |
 
 ## Source-verified annual floor
 

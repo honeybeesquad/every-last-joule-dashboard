@@ -26,9 +26,13 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
  *   - the 10 Japanese OCCTO area CSVs (12 region ids) — the same 30-minute row
  *     carries measured curtailment (太陽光/風力出力制御量) and measured
  *     generation (太陽光/風力発電実績);
- *   - the 10 AEMO per-plant DUIDs — NEMWEB dispatch publishes UIGF (available)
- *     and TOTALCLEARED (dispatched) per unit; curtailment is the shortfall on
- *     SEMIDISPATCHCAP intervals, generation is TOTALCLEARED across all of them;
+ *   - the 10 AEMO per-plant DUIDs and the rows of the five states — NEMWEB
+ *     dispatch publishes UIGF (available) and TOTALCLEARED (dispatched) per unit;
+ *     curtailment is the shortfall on SEMIDISPATCHCAP intervals, generation is
+ *     TOTALCLEARED across all of them;
+ *   - wind in Germany's four control areas — the grid operators count their cuts
+ *     of renewable output, nearly all of it wind, and the regulator the output.
+ *     Solar has no share, because its part of the cuts follows from its output;
  *   - the Brazil hydro basins and the two halves of Itaipu — the same hourly ONS
  *     row carries usable spill (val_energiavertidaturbinavel) and generation
  *     (val_geracao) for each plant;
