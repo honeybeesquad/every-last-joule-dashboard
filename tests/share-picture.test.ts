@@ -31,10 +31,6 @@ describe("the figure on the shared picture", () => {
     expect(averageDayPct({ [region.id]: record }, network(125))).toBeCloseTo(50, 6);
   });
 
-  it("is missing without a hashrate, never 0% or infinite", () => {
-    expect(averageDayPct({ [region.id]: record }, network(0))).toBeNull();
-  });
-
   it("is what the pillars show: each region at its own day's average", () => {
     const flat = atDayAverage({ ...record, generationProfile: midday, fuelProfiles: { solar: midday } });
     expect(flat.profile).toEqual(new Array(24).fill(1));
@@ -109,16 +105,17 @@ describe("publishSharePicture", () => {
     expect(pngSize(picture(root))).toEqual([SHARE_PICTURE_WIDTH, SHARE_PICTURE_HEIGHT]);
   });
 
-  it("keeps the copy without a figure when the hashrate is missing", async () => {
-    const root = siteWith({ "gansu.1a2b3c4d.json": record });
-    expect(await publishSharePicture(root, { regions: [region], now: NOW })).toMatch(/kept the picture without a figure/);
-    expect(picture(root).toString()).toBe("the copy without a figure");
-  });
-
-  it("keeps it when a region has no data, which would make the figure too low", async () => {
-    const root = siteWith({ "gansu.1a2b3c4d.json": record, "cbeci.5e6f7a8b.json": network(125) });
+  const stopped = { ...record, regionId: "gansu-wind", sourceStatus: "degraded" as const };
+  it.each<[flaw: string, files: Record<string, unknown>]>([
+    ["no current hashrate", { "gansu.1a2b3c4d.json": [record, stopped] }],
+    ["no current hashrate", { "gansu.1a2b3c4d.json": [record, stopped], "cbeci.5e6f7a8b.json": network(0) }],
+    ["no current hashrate", { "gansu.1a2b3c4d.json": [record, stopped], "cbeci.5e6f7a8b.json": { ...network(125), sourceStatus: "degraded" } }],
+    ["no data for gansu-wind", { "gansu.1a2b3c4d.json": record, "cbeci.5e6f7a8b.json": network(125) }],
+    ["50% of the lost energy is from feeds that have stopped", { "gansu.1a2b3c4d.json": [record, stopped], "cbeci.5e6f7a8b.json": network(125) }],
+  ])("keeps the copy without a figure: %s", async (flaw, files) => {
+    const root = siteWith(files);
     const regions = [region, { ...region, id: "gansu-wind" }];
-    expect(await publishSharePicture(root, { regions, now: NOW })).toBe("no data for gansu-wind: kept the picture without a figure");
+    expect(await publishSharePicture(root, { regions, now: NOW })).toBe(`kept the picture without a figure: ${flaw}`);
     expect(picture(root).toString()).toBe("the copy without a figure");
   });
 

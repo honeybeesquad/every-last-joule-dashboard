@@ -23,12 +23,18 @@ import { dashboardToken, drawGlobe, SRC } from "./headless-globe.js";
 export const SHARE_PICTURE_WIDTH = 1200;
 export const SHARE_PICTURE_HEIGHT = 630;
 
-/** The share of the Bitcoin network that the average hour's lost energy could run. Null without a hashrate. */
-export function averageDayPct(regionData: Record<string, RegionData>, network: CBECIData): number | null {
-  if (!(network.hashrateEHps > 0)) return null;
+/** The share of the Bitcoin network that the average hour's lost energy could run. */
+export function averageDayPct(regionData: Record<string, RegionData>, network: CBECIData): number {
   const hours = perHourAggregate(regionData, network);
   const gw = hours.reduce((sum, { totalGW }) => sum + totalGW, 0) / hours.length;
   return (ehsFromGW(gw) / network.hashrateEHps) * 100;
+}
+
+/** The part of the lost energy that comes from feeds that have stopped: records that the site marks "degraded". */
+export function staleShare(regionData: Record<string, RegionData>): number {
+  const lost = (records: RegionData[]) => records.reduce((sum, { totalTWh }) => sum + totalTWh, 0);
+  const records = Object.values(regionData);
+  return lost(records.filter(({ sourceStatus }) => sourceStatus === "degraded")) / lost(records);
 }
 
 /** The same record with every hour at the day's average, so that the pillars show what the figure says. */
