@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { fetchHttp1Bytes } from "../lib/fetch.js";
+import { readLastGood } from "../lib/last-good.js";
 import {
   type AreaParsed,
   type AreaPoint,
@@ -10,6 +11,7 @@ import {
   type JapanAreaConfig,
   jstDay,
   parseAreaCsv,
+  newestHalfHour,
   windowedPoints,
 } from "../lib/japan-area-csv.js";
 import { withFallback } from "../lib/resilient.js";
@@ -98,6 +100,7 @@ async function fetchTohokuDay(
  */
 export async function fetchTohokuWindow(
   now: Date,
+  publishedTo?: string,
   fetchDay: (yyyymmdd: string) => Promise<AreaParsed> = fetchTohokuDay,
   fetchMonth: (yyyymm: string) => Promise<AreaParsed> = (yyyymm) => fetchAreaMonth(CONFIG, yyyymm),
 ): Promise<AreaPoint[]> {
@@ -129,12 +132,12 @@ export async function fetchTohokuWindow(
       console.warn(`tohoku: no file for ${month}`);
     }
   }
-  return windowedPoints([...points.values()], now, CONFIG.regionId);
+  return windowedPoints([...points.values()], now, CONFIG.regionId, publishedTo);
 }
 
 const run = async (): Promise<Record<string, RegionData>> => {
   const now = new Date();
-  const points = await fetchTohokuWindow(now);
+  const points = await fetchTohokuWindow(now, newestHalfHour(readLastGood("japan-tohoku")["japan-tohoku-solar"]));
   return {
     "japan-tohoku-solar": buildAreaRegion(points, {
       regionId: "japan-tohoku-solar",

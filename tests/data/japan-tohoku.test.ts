@@ -50,7 +50,7 @@ describe("fetchTohokuWindow", () => {
   it("takes the days whose own file has gone from their month's file", async () => {
     // Tohoku posted November as one file about 25 December and took its daily files away.
     const asked: string[] = [];
-    const w = await fetchTohokuWindow(NOW, daysFrom("20261201"), async (month) => {
+    const w = await fetchTohokuWindow(NOW, undefined, daysFrom("20261201"), async (month) => {
       asked.push(month);
       return parsed(all.filter((p) => jstDay(Date.parse(p.utcTimestamp)).startsWith(month)));
     });
@@ -67,39 +67,47 @@ describe("fetchTohokuWindow", () => {
     const daily = daysFrom("20261101");
     const short = async (day: string) => (day === "20261203" ? parsed((await daily(day)).points.slice(0, halfHoursThere)) : daily(day));
     const december = async () => parsed(all.filter((p) => jstDay(Date.parse(p.utcTimestamp)).startsWith("202612")));
-    const w = await fetchTohokuWindow(NOW, short, december);
+    const w = await fetchTohokuWindow(NOW, undefined, short, december);
     expect(w).toHaveLength(30 * 48);
     expect(new Set(w.map((p) => p.utcTimestamp)).size).toBe(30 * 48);
 
     // Without that file the day keeps the half hours it has.
     const noMonth = async (month: string) => { throw notFound(month); };
-    expect(await fetchTohokuWindow(NOW, short, noMonth)).toHaveLength(29 * 48 + halfHoursThere);
+    expect(await fetchTohokuWindow(NOW, undefined, short, noMonth)).toHaveLength(29 * 48 + halfHoursThere);
   });
 
   it("does not ask the month's file for the half hours of today that are still to come", async () => {
     const asked: string[] = [];
-    await fetchTohokuWindow(NOW, daysFrom("20261101"), async (month) => { asked.push(month); return parsed([]); });
+    await fetchTohokuWindow(NOW, undefined, daysFrom("20261101"), async (month) => { asked.push(month); return parsed([]); });
     expect(asked).toEqual([]);
   });
 
   it("does without a day or two, but not without five", async () => {
     const noMonth = async (month: string) => { throw notFound(month); };
-    await expect(fetchTohokuWindow(NOW, daysFrom("20261128"), noMonth)).resolves.not.toHaveLength(30 * 48);
-    await expect(fetchTohokuWindow(NOW, daysFrom("20261201"), noMonth)).rejects.toThrow(/japan-tohoku: 6\d\d hours of data/);
+    await expect(fetchTohokuWindow(NOW, undefined, daysFrom("20261128"), noMonth)).resolves.not.toHaveLength(30 * 48);
+    await expect(fetchTohokuWindow(NOW, undefined, daysFrom("20261201"), noMonth)).rejects.toThrow(/japan-tohoku: 6\d\d hours of data/);
   });
 
   it("throws when a file fails to load, and does not serve a shorter window", async () => {
     const timeout = async (): Promise<AreaParsed> => { throw new Error("timeout after 30000ms"); };
     const daily = daysFrom("20261128");
     const noMonth = async (month: string) => { throw notFound(month); };
-    await expect(fetchTohokuWindow(NOW, (day) => (day === "20261203" ? timeout() : daily(day)), noMonth)).rejects.toThrow(/timeout/);
-    await expect(fetchTohokuWindow(NOW, daily, timeout)).rejects.toThrow(/timeout/);
+    await expect(fetchTohokuWindow(NOW, undefined, (day) => (day === "20261203" ? timeout() : daily(day)), noMonth)).rejects.toThrow(/timeout/);
+    await expect(fetchTohokuWindow(NOW, undefined, daily, timeout)).rejects.toThrow(/timeout/);
+  });
+
+  it("throws when today's file has lost the half hours that the last-good copy has", async () => {
+    const daily = daysFrom("20261126");
+    const emptyToday = (day: string) => (day === "20261226" ? Promise.resolve(parsed([])) : daily(day));
+    const noMonth = async (month: string) => { throw notFound(month); };
+    await expect(fetchTohokuWindow(NOW, "2026-12-26T09:30:00.000Z", emptyToday, noMonth)).rejects.toThrow(/last-good copy has them up to 2026-12-26T09:30/);
+    await expect(fetchTohokuWindow(NOW, "2026-12-25T14:30:00.000Z", emptyToday, noMonth)).resolves.toHaveLength(30 * 48);
   });
 
   it("stops at the first day when the host does not resolve", async () => {
     let asked = 0;
     const gone = async () => { asked += 1; throw Object.assign(new Error("getaddrinfo ENOTFOUND x"), { code: "ENOTFOUND" }); };
-    await expect(fetchTohokuWindow(NOW, gone)).rejects.toThrow(/does not resolve/);
+    await expect(fetchTohokuWindow(NOW, undefined, gone)).rejects.toThrow(/does not resolve/);
     expect(asked).toBe(1);
   });
 });

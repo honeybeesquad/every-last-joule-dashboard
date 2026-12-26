@@ -11,6 +11,7 @@ import {
   isNotFoundError,
   extractZipMember,
   jstDay,
+  newestHalfHour,
   type AreaParsed,
   type AreaPoint,
   type JapanAreaConfig,
@@ -126,6 +127,25 @@ describe("windowedPoints", () => {
     expect(() => windowedPoints(points.slice(48), NOW, "japan-test")).toThrow(/japan-test: 648 hours of data/);
     expect(() => windowedPoints([], NOW, "japan-test")).toThrow(/japan-test/);
   });
+
+  it("refuses a window that ends before the last-good copy", () => {
+    const points = halfHours("2026-05-01T00:00:00Z", "2026-06-10T00:00:00Z");
+    expect(() => windowedPoints(points, NOW, "japan-test", "2026-06-10T00:00:00.000Z")).toThrow(/up to 2026-06-09T23:30:00.000Z only/);
+    expect(windowedPoints(points, NOW, "japan-test", "2026-06-09T23:30:00.000Z")).toHaveLength(30 * 48);
+  });
+});
+
+describe("newestHalfHour", () => {
+  const lastUpdated = "2026-12-31T14:30:00.000Z";
+
+  it("is the newest half hour of the last-good copy", () => {
+    expect(newestHalfHour({ wasteStatus: "measured-zero", lastUpdated })).toBe(lastUpdated);
+  });
+
+  it("is unknown without a copy, and for one from when empty rows counted", () => {
+    expect(newestHalfHour(undefined)).toBeUndefined();
+    expect(newestHalfHour({ lastUpdated })).toBeUndefined();
+  });
 });
 
 describe("fetchAreaWindow", () => {
@@ -169,10 +189,14 @@ describe("fetchAreaWindow", () => {
 
   it("does not go back to the month before when the last-good copy has half hours of this month", async () => {
     const { fetchMonth } = area(["202611", "202610"], "2026-12-20T15:00:00Z");
-    const window = (lastGood: string) => fetchAreaWindow(CFG, new Date("2026-12-26T13:00:00Z"), lastGood, fetchMonth);
-    await expect(window("2026-12-20T14:30:00.000Z")).rejects.toThrow(/HTTP 404 .*202612/);
-    await expect(window("2026-11-30T15:00:00.000Z")).rejects.toThrow(/HTTP 404 .*202612/); // midnight in Japan
-    await expect(window("2026-11-30T14:30:00.000Z")).resolves.toHaveLength(30 * 48);
+    const now = new Date("2026-12-26T13:00:00Z");
+    // The file is out of reach, or the server sends a page without a half hour in its place.
+    const page = async (cfg: JapanAreaConfig, yyyymm: string) =>
+      yyyymm === "202612" ? parseAreaCsv("<html>maintenance</html>", { dateFormat: "slash" }) : fetchMonth(cfg, yyyymm);
+    for (const fetchFile of [fetchMonth, page]) {
+      await expect(fetchAreaWindow(CFG, now, "2026-12-20T14:30:00.000Z", fetchFile)).rejects.toThrow(/up to 2026-11-30T14:30:00.000Z only/);
+      await expect(fetchAreaWindow(CFG, now, "2026-11-30T14:30:00.000Z", fetchFile)).resolves.toHaveLength(30 * 48);
+    }
   });
 
   it("does without the end of January on 1 March, when the files of two months hold 28 days", async () => {
@@ -187,7 +211,7 @@ describe("fetchAreaWindow", () => {
 
   it("throws when the month before is missing, also when the current one could fill most of the window", async () => {
     const { fetchMonth } = area(["202610", "202612"], "2026-12-29T03:00:00Z");
-    await expect(fetchAreaWindow(CFG, new Date("2026-12-29T03:00:00Z"), undefined, fetchMonth)).rejects.toThrow(/HTTP 404 .*202611/);
+    await expect(fetchAreaWindow(CFG, new Date("2026-12-29T03:00:00Z"), undefined, fetchMonth)).rejects.toThrow(/no half hours for 202611/);
   });
 
   it("throws when any file fails to load, and does not serve an older or shorter window", async () => {

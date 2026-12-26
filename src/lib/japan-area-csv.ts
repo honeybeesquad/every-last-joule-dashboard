@@ -159,13 +159,29 @@ export function parseAreaCsv(decoded: string, cfg: { dateFormat: DateFormat }): 
 }
 
 /**
+ * The newest half hour in the last-good copy of an area, from its record. A copy
+ * without a `wasteStatus` is from before 27 December 2026, when `lastUpdated`
+ * could be that of a row that the area had not filled in.
+ */
+export function newestHalfHour(lastGood: Partial<RegionData> | undefined): string | undefined {
+  return lastGood?.wasteStatus && lastGood.lastUpdated;
+}
+
+/**
  * The 30 days up to the newest half hour that the area has published, oldest
  * first. Nothing later than `now` is a measurement, whatever a file holds
- * there. Throws when too many half hours are missing for a 30-day total.
+ * there. Throws when too many half hours are missing for a 30-day total, and
+ * when the window ends before the last-good copy does (`publishedTo`): a file
+ * is out of reach or broken then, and withFallback serves the copy.
  */
-export function windowedPoints(points: AreaPoint[], now: Date, name: string): AreaPoint[] {
+export function windowedPoints(points: AreaPoint[], now: Date, name: string, publishedTo?: string): AreaPoint[] {
   const published = points.filter((p) => Date.parse(p.utcTimestamp) <= now.getTime());
-  return thirtyDayWindow(published, name).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
+  const window = thirtyDayWindow(published, name).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
+  const newest = window[window.length - 1].utcTimestamp;
+  if (publishedTo && Date.parse(newest) < Date.parse(publishedTo)) {
+    throw new Error(`${name}: half hours up to ${newest} only, and the last-good copy has them up to ${publishedTo}`);
+  }
+  return window;
 }
 
 export type AreaFuel = "solar" | "wind";
@@ -293,15 +309,13 @@ function jstMonth(now: Date, monthsBack: number): { yyyymm: string; startMs: num
 /**
  * The half hours of the window, from as many monthly files as it spans: mostly
  * two, but three on 1 March or when the newest half hour is from the month
- * before.
+ * before. A file that fails to load ends the run, so that a shorter window does
+ * not take the place of the last-good copy.
  *
- * An older or shorter window must not take the place of a good last-good copy,
- * so a file that cannot be read ends the run, and withFallback serves the copy.
- * Two files may be missing (HTTP 404). The current month may have none yet,
- * because Hokkaido's comes with the first weekly update of the month: not so
- * when the copy already has half hours of that month (`publishedTo`, its newest
- * one). And an area may have taken the third file away. Then `windowedPoints`
- * decides whether the other two are enough, as on 1 March.
+ * Two files may be missing, or without a half hour. The current month may have
+ * none yet, because Hokkaido's comes with the first weekly update of the month.
+ * And an area may have taken the third file away. `windowedPoints` decides
+ * whether the others are enough.
  */
 export async function fetchAreaWindow(
   cfg: JapanAreaConfig,
@@ -312,19 +326,20 @@ export async function fetchAreaWindow(
   const points: AreaPoint[] = [];
   for (let monthsBack = 0; monthsBack < 3; monthsBack++) {
     const { yyyymm, startMs } = jstMonth(now, monthsBack);
-    try {
-      points.push(...(await fetchMonth(cfg, yyyymm)).points);
-    } catch (err) {
-      const notYetThere = monthsBack === 0 && !(Date.parse(publishedTo ?? "") >= startMs);
-      const takenAway = monthsBack === 2;
-      if (!isNotFoundError(err) || !(notYetThere || takenAway)) throw err;
-      console.warn(`${cfg.regionId}: no file for ${yyyymm}`);
+    const inMonth = await fetchMonth(cfg, yyyymm).then((file) => file.points, (err) => {
+      if (isNotFoundError(err)) return [];
+      throw err;
+    });
+    if (inMonth.length === 0) {
+      if (monthsBack === 1) throw new Error(`${cfg.regionId}: no half hours for ${yyyymm}`);
+      console.warn(`${cfg.regionId}: no half hours for ${yyyymm}`);
     }
+    points.push(...inMonth);
     const newestMs = Math.max(...points.map((p) => Date.parse(p.utcTimestamp)));
     if (startMs <= newestMs - THIRTY_DAYS_MS) break;
     await new Promise((r) => setTimeout(r, 200));
   }
-  return windowedPoints(points, now, cfg.regionId);
+  return windowedPoints(points, now, cfg.regionId, publishedTo);
 }
 
 /** One region for an area, with its solar and its wind together. */
@@ -332,7 +347,7 @@ export async function runJapanAreaLoader(cfg: JapanAreaConfig, sourceNote: strin
   const now = new Date();
   // The snapshot of a loader with one region is that region's record.
   const lastGood = readLastGood(cfg.regionId) as unknown as Partial<RegionData>;
-  const points = await fetchAreaWindow(cfg, now, lastGood.lastUpdated);
+  const points = await fetchAreaWindow(cfg, now, newestHalfHour(lastGood));
   return buildAreaRegion(points, { regionId: cfg.regionId, sourceNote }, { now, staleAfterDays: cfg.staleAfterDays });
 }
 
@@ -348,7 +363,7 @@ export async function runJapanAreaLoaderSplit(
   windSourceNote: string,
 ): Promise<{ solar: RegionData; wind: RegionData }> {
   const now = new Date();
-  const points = await fetchAreaWindow(cfg, now, readLastGood(cfg.regionId)[solarRegionId]?.lastUpdated);
+  const points = await fetchAreaWindow(cfg, now, newestHalfHour(readLastGood(cfg.regionId)[solarRegionId]));
   const freshness = { now, staleAfterDays: cfg.staleAfterDays };
   return {
     solar: buildAreaRegion(points, { regionId: solarRegionId, sourceNote: solarSourceNote, fuels: ["solar"] }, freshness),
