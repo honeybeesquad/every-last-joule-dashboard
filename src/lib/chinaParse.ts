@@ -27,6 +27,8 @@ import {
   buildTypicalHydroRegion,
   buildTypicalMixedRegion,
   seasonalScaleFactor,
+  solarProfile,
+  windProfile,
 } from "./typical-profiles.js";
 import { applyUncertainty } from "./uncertainty.js";
 
@@ -205,6 +207,20 @@ export function latestAnnualGenerationFromFile(
   return latestAnnualGeneration(readFileSync(path, "utf-8"), province, fuel, months);
 }
 
+/** A region's row of the refreshed store, as the loaders use it. */
+export interface ChinaAnchor {
+  /** Curtailed energy of the newest twelve months. */
+  annualTWh: number;
+  /** The same by calendar month, January first. */
+  monthlyTWh: number[];
+  /** The generation it was worked out from, by calendar month. */
+  monthlyGenerationTWh?: number[];
+  floorMonths: number[];
+  latestMonth: string;
+  source: string;
+  rateFloored: boolean;
+}
+
 /**
  * Read a curtailment anchor for a region id from the refreshed store
  * (data/china-anchors.json). Returns null if the store is absent or the region
@@ -214,15 +230,23 @@ export function latestAnnualGenerationFromFile(
 export function chinaAnchor(
   regionId: string,
   storePath = join(process.cwd(), "data", "china-anchors.json"),
-): { annualTWh: number; monthlyTWh: number[]; floorMonths: number[]; latestMonth: string; source: string; rateFloored: boolean } | null {
+): ChinaAnchor | null {
   if (!existsSync(storePath)) return null;
   try {
     const store = JSON.parse(readFileSync(storePath, "utf-8")) as {
-      anchors: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[]; floorMonths?: number[]; latestMonth: string; source: string; rateFloored?: boolean; curtailmentRate?: number }>;
+      anchors: Array<Omit<ChinaAnchor, "floorMonths" | "rateFloored"> & { regionId: string; floorMonths?: number[]; rateFloored?: boolean; curtailmentRate?: number }>;
     };
     const row = store.anchors.find((a) => a.regionId === regionId);
     return row
-      ? { annualTWh: row.annualTWh, monthlyTWh: row.monthlyTWh, floorMonths: row.floorMonths ?? [], latestMonth: row.latestMonth, source: row.source, rateFloored: isAnchorFloored(row) }
+      ? {
+          annualTWh: row.annualTWh,
+          monthlyTWh: row.monthlyTWh,
+          monthlyGenerationTWh: row.monthlyGenerationTWh,
+          floorMonths: row.floorMonths ?? [],
+          latestMonth: row.latestMonth,
+          source: row.source,
+          rateFloored: isAnchorFloored(row),
+        }
       : null;
   } catch {
     return null;
@@ -230,6 +254,34 @@ export function chinaAnchor(
 }
 
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** The energy of the 30 days to `now`, in TWh a day times 365, from the energy of twelve calendar months. */
+function yearlyPace(monthlyTWh: readonly number[], now: Date): number {
+  // Per day, not per month: February's energy falls in 28 days.
+  return seasonalScaleFactor(monthlyTWh.map((v, m) => ((v / DAYS_IN_MONTH[m]) * 365) / 12), now);
+}
+
+/**
+ * The output fields of a wind or solar row: the generation that its loss was worked
+ * out from, for the same 30 days. No province publishes hours, so the day is the
+ * typical one. Nothing for a store without generation by month.
+ */
+function chinaOutput(
+  anchor: ChinaAnchor,
+  fuel: "wind" | "solar" | "hydro",
+  solarNoonUtc: number,
+  now: Date,
+): Pick<RegionData, "generationProfile" | "generationTotalTWh" | "generationBasis"> {
+  if (!anchor.monthlyGenerationTWh || fuel === "hydro") return {};
+  const pace = yearlyPace(anchor.monthlyGenerationTWh, now);
+  return {
+    generationProfile: fuel === "wind" ? windProfile(WIND_PEAK_UTC, pace) : solarProfile(solarNoonUtc, pace),
+    generationTotalTWh: (pace * 30) / 365,
+    generationBasis: "derived-from-generation",
+  };
+}
+
+const OUTPUT_NOTE = "; output from the same months of Ember's file, over a typical day";
 
 /**
  * Build a China RegionData that consumes the refreshed anchor store when
@@ -271,12 +323,9 @@ export function buildChinaRegionFromAnchor(
   // Fresher anchor present -> rebuild with the refreshed annualTWh, but keep the
   // region honestly T3-modelled (typical shape, published anchor). The envelope is
   // recomputed by applyUncertainty so peakGW stays within [low, high].
-  const season = seasonalScaleFactor(
-    // Per day, not per month: February's energy falls in 28 days.
-    anchor.monthlyTWh.map((v, m) => ((v / DAYS_IN_MONTH[m]) * 365) / 12 / anchor.annualTWh),
-    now,
-  );
-  const annualTWh = anchor.annualTWh * season;
+  const annualTWh = yearlyPace(anchor.monthlyTWh, now);
+  const season = annualTWh / anchor.annualTWh;
+  const output = chinaOutput(anchor, fuel, solarNoonUtc, now);
   const refreshed = buildTypicalRegionByFuel(regionId, fuel, solarNoonUtc, annualTWh, anchor.source);
   const enriched: RegionData = {
     ...refreshed,
@@ -284,13 +333,15 @@ export function buildChinaRegionFromAnchor(
     latestProfile: null,
     totalTWh: (annualTWh * 30) / 365,
     peakGW: Math.max(...refreshed.profile),
+    ...output,
     lastUpdated: anchor.latestMonth,
     lastSuccessAt: new Date(`${anchor.latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
     sourceStatus: "cached",
     sourceNote:
       `${anchor.source} — current 30-day seasonal factor ${season.toFixed(2)}×` +
-      (fuel === "wind" ? LOST_WIND_HOURS_NOTE : ""),
+      (fuel === "wind" ? LOST_WIND_HOURS_NOTE : "") +
+      (output.generationTotalTWh ? OUTPUT_NOTE : ""),
   };
   return applyUncertainty(enriched, { regionTier: "estimated", profileKind: fuel === "hydro" ? "hydro-seasonal" : fuel });
 }
@@ -377,6 +428,13 @@ export function buildChinaMixedRegionFromAnchors(
   const wind = buildChinaRegionFromAnchor(`${regionId}-wind`, "wind", solarNoonUtc, fallbackAnnualTWh * (fuelShare.wind ?? 0), fallbackNote, storePath, now);
   const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarNoonUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath, now);
   const profile = wind.profile.map((v, h) => v + solar.profile[h]);
+  const output = wind.generationProfile && solar.generationProfile
+    ? {
+        generationProfile: wind.generationProfile.map((v, h) => v + solar.generationProfile![h]),
+        generationTotalTWh: wind.generationTotalTWh! + solar.generationTotalTWh!,
+        generationBasis: wind.generationBasis,
+      }
+    : {};
   const latestMonth = windAnchor.latestMonth >= solarAnchor.latestMonth ? windAnchor.latestMonth : solarAnchor.latestMonth;
   const source = `Ember China subnational generation (trailing 12mo) at monitoring-centre and NEA curtailment rates, month by month, curtailed = generation × rate / (1 − rate) — combined wind+solar anchor`;
   const base: RegionData = {
@@ -385,6 +443,7 @@ export function buildChinaMixedRegionFromAnchors(
     latestProfile: null,
     totalTWh: wind.totalTWh + solar.totalTWh,
     peakGW: Math.max(...profile),
+    ...output,
     lastUpdated: latestMonth,
     lastSuccessAt: new Date(`${latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
@@ -394,7 +453,8 @@ export function buildChinaMixedRegionFromAnchors(
       floorCaveat(windAnchor.rateFloored, solarAnchor.rateFloored) +
       (windAnchor.rateFloored ? "" : floorMonthsCaveat(windAnchor.floorMonths, "wind")) +
       (solarAnchor.rateFloored ? "" : floorMonthsCaveat(solarAnchor.floorMonths, "solar")) +
-      LOST_WIND_HOURS_NOTE,
+      LOST_WIND_HOURS_NOTE +
+      (output.generationTotalTWh ? OUTPUT_NOTE : ""),
     // Anchor-based split; hours are attributed from the per-fuel profiles.
     fuelShare: anchoredFuelShare(wind.totalTWh, solar.totalTWh, fuelShare),
     fuelProfiles: { wind: wind.profile, solar: solar.profile },

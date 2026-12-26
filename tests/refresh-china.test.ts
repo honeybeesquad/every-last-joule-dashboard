@@ -182,6 +182,7 @@ describe("refresh-china buildAnchors", () => {
     const C = xjWind.monthlyTWh.reduce((a, b) => a + b, 0);
     expect(xjWind.annualTWh).toBeCloseTo(C, 3);
     expect(xjWind.annualGenerationTWh).toBe(12);
+    expect(xjWind.monthlyGenerationTWh).toEqual(Array(12).fill(1));
     // rate = C / (G + C), so G × rate / (1 − rate) recovers C.
     expect(xjWind.curtailmentRate).toBe(Math.round((C / (12 + C)) * 10000) / 10000);
     expect(xjWind.source).toContain("国能发电力〔2024〕44号");

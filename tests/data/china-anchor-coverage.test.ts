@@ -36,8 +36,8 @@ async function anchoredRegions(file: string): Promise<RegionData[]> {
   return regions.filter((r) => !r.regionId.endsWith("-hydro"));
 }
 
-const store: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[] }> = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf8")).anchors;
-const june = (id: string) => store.find((a) => a.regionId === id)?.monthlyTWh[5];
+const store: Array<{ regionId: string; annualTWh: number; monthlyTWh: number[]; monthlyGenerationTWh: number[] }> = JSON.parse(readFileSync(join(process.cwd(), "data", "china-anchors.json"), "utf8")).anchors;
+const june = (id: string, of: "monthlyTWh" | "monthlyGenerationTWh" = "monthlyTWh") => store.find((a) => a.regionId === id)?.[of][5];
 
 describe("China anchor store coverage", () => {
   // The 30 days to 30 June are June, so each region must serve its anchor's June energy.
@@ -54,8 +54,10 @@ describe("China anchor store coverage", () => {
     for (const r of anchored) {
       expect(r.sourceNote, r.regionId).not.toMatch(/Typical-shape fallback/);
       expect(r.sourceNote, r.regionId).toMatch(/monitoring-centre/);
-      const expected = june(REGION_ANCHOR_ALIAS[r.regionId] ?? r.regionId) ?? june(`${r.regionId}-wind`)! + june(`${r.regionId}-solar`)!;
-      expect(r.totalTWh, r.regionId).toBeCloseTo(expected, 5);
+      const inJune = (of?: "monthlyGenerationTWh") =>
+        june(REGION_ANCHOR_ALIAS[r.regionId] ?? r.regionId, of) ?? june(`${r.regionId}-wind`, of)! + june(`${r.regionId}-solar`, of)!;
+      expect(r.totalTWh, r.regionId).toBeCloseTo(inJune(), 5);
+      expect(r.generationTotalTWh, r.regionId).toBeCloseTo(inJune("monthlyGenerationTWh"), 5);
     }
   });
 

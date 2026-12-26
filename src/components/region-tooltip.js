@@ -296,7 +296,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     const genTWh = sumOver(group, (d) => d.generationTotalTWh ?? 0);
     if (genTWh > 0) {
       return `<div class="region-tooltip-stat"><span>Gen now</span><span class="num-tabular" data-now="generation">${nowText.generation(group)}</span></div>
-          <div class="region-tooltip-stat" title="Trailing 30-day generation when the operator publishes it"><span>Gen 30d</span><span class="num-tabular">${formatEnergy(genTWh)}</span></div>`;
+          <div class="region-tooltip-stat" title="Output of the same plants over the trailing 30 days"><span>Gen 30d</span><span class="num-tabular">${formatEnergy(genTWh)}</span></div>`;
     }
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
       const { twh, year } = regionData[r.id].annualGeneration;
