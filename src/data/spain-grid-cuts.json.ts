@@ -85,13 +85,15 @@ const MAX_QUIET_DAYS = 1;
  */
 const MIN_PROGRAMME_MWH = 20_000;
 /**
- * No 28 days in a row of 2025 and 2026 had less than 10 GWh of wind or of solar
- * cut for the grid. So much less than that means that REE files these cuts in
- * another way.
+ * In any 14 days in a row of 2025 and 2026 the grid cost wind and solar at least
+ * 4 GWh after the day-ahead market and 1.3 GWh in real time. Much less of either
+ * means that REE files it under another code.
  */
-const MIN_WINDOW_CUTS_MWH = 3_000;
-/** What is turned down under codes that are not known yet, as a share of the cuts, that can be left out. */
+const RUN_DAYS = 14;
+const MIN_RUN_CUTS_MWH = 500;
+/** What is turned down under codes that are not known yet can be left out up to 1% of the cuts, or 500 MWh. */
 const MAX_UNKNOWN_SHARE = 0.01;
+const MAX_UNKNOWN_MWH = 500;
 /** ESIOS's firewall refuses about a third of requests at random, at once. */
 const REFUSED_RETRIES = 6;
 /** Any other failure can take the whole time limit, so ask only once more. */
@@ -100,8 +102,8 @@ const RETRY_WAIT_MS = 2_000;
 /** The 2 MB took 5 seconds in December 2026. The build allows 15 by default. */
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 
-/** Only "grid" is counted. "balance" is in the note, and shows that the files are read as they should be. */
-type CutKind = "grid" | "balance" | "unknown";
+/** The first two are cuts for the grid, and only they are counted. "balance" is in the note, and in a check on the names. */
+type CutKind = "dayAhead" | "realTime" | "balance" | "unknown";
 type Kind = CutKind | "programme";
 
 /**
@@ -110,10 +112,10 @@ type Kind = CutKind | "programme";
  */
 function kindOf(sheet: string, code: string): CutKind | null {
   if (sheet === "03") {
-    if (code.startsWith("UPLPVP")) return "grid"; // UPLPVPV, UPLPVPCBN, UPLPVPA
+    if (code.startsWith("UPLPVP")) return "dayAhead"; // UPLPVPV, UPLPVPCBN, UPLPVPA
     return code.startsWith("ECO") ? "balance" : "unknown"; // ECO, ECOCB, ECOBSO, ECOBCBSO
   }
-  if (code === "UPLTROR") return "grid";
+  if (code === "UPLTROR") return "realTime";
   return /^(DESCOM\d|INDIS|UPLMER)$/.test(code) ? null : "unknown";
 }
 
@@ -206,7 +208,13 @@ export function parseSpanishDay(day: string, sheets: Record<Sheet, string>): Spa
     const neverThere = (i: number) => dark[i] && kind !== "balance";
     return { wind: byFuel("wind"), solar: byFuel("stored").map((mwh, i) => mwh + (neverThere(i) ? 0 : panels[i])) };
   };
-  return { programme: sum("programme"), grid: sum("grid"), balance: sum("balance"), unknown: sum("unknown") };
+  return {
+    programme: sum("programme"),
+    dayAhead: sum("dayAhead"),
+    realTime: sum("realTime"),
+    balance: sum("balance"),
+    unknown: sum("unknown"),
+  };
 }
 
 /** The sheets are in Latin-1. Read as UTF-8 if REE changes that, "Eólica" would match nothing in the other. */
@@ -239,8 +247,7 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
   const total = (day: string, kind: Kind, fuel: "wind" | "solar") => days.get(day)![kind][fuel].reduce((sum, mwh) => sum + mwh, 0);
   const windowTotal = (kind: Kind, fuel: "wind" | "solar") => window.reduce((sum, day) => sum + total(day, kind, fuel), 0);
   for (const fuel of ["wind", "solar"] as const) {
-    const turnedDown = window.map((day) => total(day, "grid", fuel) + total(day, "balance", fuel));
-    const quiet = window.filter((_, i) => turnedDown[i] < QUIET_DAY_MWH);
+    const quiet = window.filter((day) => total(day, "dayAhead", fuel) + total(day, "realTime", fuel) + total(day, "balance", fuel) < QUIET_DAY_MWH);
     if (quiet.length > MAX_QUIET_DAYS) {
       throw new Error(`ESIOS archive 32: hardly any ${fuel} was turned down on ${quiet.join(", ").slice(0, 120)}, so a name may have changed`);
     }
@@ -248,13 +255,19 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
     if (idle) {
       throw new Error(`ESIOS archive 32: hardly any ${fuel} in the final programme of ${idle}, so a name may have changed`);
     }
-    const cuts = windowTotal("grid", fuel);
-    if (cuts < MIN_WINDOW_CUTS_MWH) {
-      throw new Error(`ESIOS archive 32: only ${Math.round(cuts)} MWh of ${fuel} cut for the grid in ${window.length} days, so a code may have changed`);
-    }
+    const cuts = windowTotal("dayAhead", fuel) + windowTotal("realTime", fuel);
     const unknown = windowTotal("unknown", fuel);
-    if (unknown > MAX_UNKNOWN_SHARE * cuts) {
+    if (unknown > Math.max(MAX_UNKNOWN_MWH, MAX_UNKNOWN_SHARE * cuts)) {
       throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh of ${fuel} turned down under codes that are not known, against ${Math.round(cuts)} cut for the grid`);
+    }
+  }
+  for (const [kind, when] of [["dayAhead", "after the day-ahead market"], ["realTime", "in real time"]] as const) {
+    const cuts = window.map((day) => total(day, kind, "wind") + total(day, kind, "solar"));
+    for (let i = 0; i + RUN_DAYS <= window.length; i++) {
+      const run = cuts.slice(i, i + RUN_DAYS).reduce((sum, mwh) => sum + mwh, 0);
+      if (run < MIN_RUN_CUTS_MWH) {
+        throw new Error(`ESIOS archive 32: only ${Math.round(run)} MWh cut for the grid ${when} in the ${RUN_DAYS} days from ${window[i]}, so a code may have changed`);
+      }
     }
   }
 
@@ -262,11 +275,11 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
     const cuts: CurtailmentPoint[] = [];
     const generation: CurtailmentPoint[] = [];
     for (const day of window) {
-      const { grid, programme } = days.get(day)!;
+      const { dayAhead, realTime, programme } = days.get(day)!;
       const start = zonedDayStartMs(day, SPAIN);
-      grid[fuel].forEach((mwh, i) => {
+      dayAhead[fuel].forEach((mwh, i) => {
         const at = { utcTimestamp: new Date(start + i * QUARTER_HOUR_MS).toISOString(), intervalHours: 0.25 };
-        cuts.push({ ...at, mw: mwh * 4 });
+        cuts.push({ ...at, mw: (mwh + realTime[fuel][i]) * 4 });
         generation.push({ ...at, mw: programme[fuel][i] * 4 });
       });
     }
