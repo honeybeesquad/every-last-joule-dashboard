@@ -1,0 +1,53 @@
+#!/usr/bin/env tsx
+/**
+ * Draw the picture that a shared link shows (og:image), with this build's figure.
+ *
+ * Runs as part of `postbuild`, on the data files that the pages of this build
+ * read, and takes the place of src/og-image.png in dist. That copy has no
+ * figure, so a build that cannot draw its own shows nothing out of date. Never
+ * fails the build.
+ *
+ * `npm run brand:share-picture` draws src/og-image.png anew from the last local
+ * build. Run it after a change of the picture's design.
+ */
+
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { REGIONS } from "../../src/lib/regions.js";
+import type { CBECIData, Region } from "../../src/lib/types.js";
+import { builtData } from "../lib/built-data.js";
+import { recordsById, siteData } from "../lib/regions-table.js";
+import { averageDayPct, drawSharePicture } from "../lib/share-picture.js";
+
+const FILE = "og-image.png";
+
+const isNetwork = (payload: unknown): payload is CBECIData =>
+  typeof (payload as Partial<CBECIData> | null)?.hashrateEHps === "number";
+
+export async function publishSharePicture(
+  root: string,
+  { withFigure = true, regions = REGIONS, now = new Date() }: { withFigure?: boolean; regions?: readonly Region[]; now?: Date } = {},
+): Promise<string> {
+  const payloads = builtData(root);
+  if (!payloads) return `no data files in ${join(root, "dist")} (did the build run?)`;
+  const regionData = siteData(recordsById(payloads), regions);
+  const network = payloads.find(isNetwork);
+  const pct = withFigure && network ? averageDayPct(regionData, network) : null;
+  if (withFigure && pct === null) return "no hashrate in this build: kept the picture without a figure";
+  const canvas = await drawSharePicture({ pct, date: now, regions, regionData });
+  const target = join(withFigure ? "dist" : "src", FILE);
+  writeFileSync(join(root, target), canvas.toBuffer("image/png"));
+  return pct === null ? `drew ${target}, without a figure` : `drew ${target} with ${pct.toFixed(0)}%`;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const withFigure = !process.argv.includes("--without-figure");
+    console.log(`publish-share-picture: ${await publishSharePicture(process.cwd(), { withFigure })}`);
+  } catch (err) {
+    console.warn(`publish-share-picture: failed, shared links show the picture without a figure: ${(err as Error).message}`);
+  }
+  process.exit(0);
+}

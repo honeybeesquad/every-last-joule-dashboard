@@ -106,19 +106,27 @@ export interface RegionsTable {
 }
 
 /**
+ * The regions' records as the site shows them: the loaders' records by region
+ * id, after the site's own last steps. The given records stay as they are.
+ */
+export function siteData(records: ReadonlyMap<string, RegionData>, regions: readonly Region[]): Record<string, RegionData> {
+  return finalizeRegionData(
+    Object.fromEntries(regions.flatMap(({ id }) => (records.has(id) ? [[id, { ...records.get(id)! }]] : []))),
+    regions,
+  );
+}
+
+/**
  * The table, in the order of the site's list of regions: by country, then name.
- * `records` holds the loaders' records by region id. They get the site's own
- * last steps first, so that a row has the figures the site shows.
+ * `records` holds the loaders' records by region id. A row has the figures that
+ * the site shows.
  */
 export function regionsTable(
   records: ReadonlyMap<string, RegionData>,
   regions: readonly Region[],
   builtAt: Date,
 ): RegionsTable {
-  const data = finalizeRegionData(
-    Object.fromEntries(regions.flatMap(({ id }) => (records.has(id) ? [[id, { ...records.get(id)! }]] : []))),
-    regions,
-  );
+  const data = siteData(records, regions);
   const lines = [...regions]
     .sort((a, b) => a.country.localeCompare(b.country, "en") || a.name.localeCompare(b.name, "en"))
     .map((region) => COLUMNS.map(([, value]) => cellText(value(region, data[region.id], builtAt.toISOString()))).join(","));
