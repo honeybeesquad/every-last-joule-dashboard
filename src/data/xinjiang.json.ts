@@ -18,7 +18,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): ${(err as Error).message}; Xinjiang mixed wind+solar curtailment ~8.2 TWh/yr; NEA 2024 renewable monitoring evaluation.`;
     return {
       wind:  buildChinaRegionFromAnchor(
-        "xinjiang-wind", "wind", 15, 5.0,
+        "xinjiang-wind", "wind", 6.33, 5.0,
         note + " — wind share (~5.0 TWh/yr, Xinjiang wind utilisation 93.4%; Huaon 70.79 TWh gen)",
       ),
       solar: buildChinaRegionFromAnchor(
