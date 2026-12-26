@@ -14,8 +14,8 @@ more of those years into the dataset, in place of what it had for them:
     python3 scripts/build_counted_by_hour.py --check    # verify, write nothing
 
 It stops if a grid lacks a part of a year, other than the one in which its files
-begin, or if a year does not add up to the figure for the same grid and year in
-`counted-by-year.csv`. Run `counted-by-year.ts` for the new year first. A few
+begin (`FIRST_WHOLE_YEAR`), or if a year does not add up to the figure for the
+same grid and year in `counted-by-year.csv`. Run `counted-by-year.ts` for the new year first. A few
 days for which an operator's file lacks a part are in the yearly figure and not
 in the hours, so the hours may come to a little less.
 
@@ -51,6 +51,17 @@ TIME_ZONES = {
     "brazil-wind": "America/Sao_Paulo",
     "brazil-solar": "America/Sao_Paulo",
     "brazil-hydro": "America/Sao_Paulo",
+}
+# The first year that has to be whole. PSE's table begins in September 2024 and
+# ONS's files in October 2021 for wind and in April 2024 for solar.
+FIRST_WHOLE_YEAR = {
+    "great-britain": 2020,
+    "spain": 2020,
+    "poland": 2025,
+    "eastern-australia": 2020,
+    "brazil-wind": 2022,
+    "brazil-solar": 2025,
+    "brazil-hydro": 2020,
 }
 # Brazil's solar has one whole year, so it is not in counted-by-year.csv.
 NOT_BY_YEAR = {"brazil-solar"}
@@ -94,7 +105,7 @@ def check(hours: pd.DataFrame) -> None:
         own = hours[hours.system == system]
         if own.empty:
             fail(f"no hours of {system}")
-        for year in range(own.year.min() + 1, latest + 1):
+        for year in range(FIRST_WHOLE_YEAR[system], latest + 1):
             if not is_whole(own[own.year == year], year):
                 fail(f"{system} lacks a part of {year}")
 

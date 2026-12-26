@@ -24,7 +24,7 @@
  * `scripts/research/counted-by-year.ts`. The total is drawn for the grids that
  * have a count for every year, never for a set of grids that changes.
  *
- * Five of the operators publish it by the hour or finer. Their hours are in
+ * For five of the operators there are counts by the hour too, in
  * `data/historical/counted-by-hour.parquet`; the page reads the summary beside
  * it, `counted-by-hour.json`, built by `scripts/build_counted_by_hour.py`.
  *
@@ -488,7 +488,7 @@ ${countedSources}
 
 ## At which hours
 
-${capitalised(operatorCount)} of the operators publish what they turn away by the hour or finer. Added up from their own files, that shows when it happens.
+The files of ${operatorCount} operators are added up here by the hour, to show when power is turned away. Germany's, California's and Chile's operators publish hours too, and theirs are not added up yet.
 
 <p class="hc-figcaption"><strong>Figure 3.</strong> Power turned away by hour of the day, in GW. Above, the average day of each year. Below, ${latestHours} month by month. Each panel has its own scale, so compare the shapes.</p>
 

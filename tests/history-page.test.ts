@@ -279,7 +279,7 @@ describe("the counted hours on the history page", () => {
       "Great Britain", "Spain", "Poland", "Eastern Australia", "Brazil, wind", "Brazil, hydro",
     ]);
     expect(section.match(/<svg class="hc-hours"/g)).toHaveLength(6);
-    expect(section).toContain("Five of the operators publish");
+    expect(section).toContain("The files of five operators are added up here by the hour");
     for (const { years } of systems) expect(years.at(-1)).toBe(2025);
   });
 
