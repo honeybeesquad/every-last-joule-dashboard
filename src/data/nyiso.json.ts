@@ -12,7 +12,6 @@ const state = buildEiaIsoRegionPerFuel({
   windRate: 0.011,
   solarRate: 0.021,
   rateSource: "NYISO, 2025 NYCA Renewables",
-  fallbackSplit: { wind: 0.79, solar: 0.21 },
 });
 
 // The same presentation has the wind by zone. Curtailed in 2025 (slide 30): 25.1

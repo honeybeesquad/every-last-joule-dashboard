@@ -13,7 +13,6 @@ const grid = buildEiaIsoRegionPerFuel({
   windRate: 94 / 4_531,
   solarRate: 19 / 1_577,
   rateSource: "GWh curtailed in 2025 (ISO-NE market monitor) over output (EIA-930)",
-  fallbackSplit: { wind: 0.83, solar: 0.17 },
 });
 
 // Maine and Vermont had 93% of the curtailed renewable capacity of 2020 to 2024

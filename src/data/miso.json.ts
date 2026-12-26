@@ -19,12 +19,6 @@ const MONTHS = [winter, winter, spring, spring, spring, summer, summer, summer, 
 
 const byMonth = (fuel: "wind" | "solar") => MONTHS.map((quarter) => quarter[fuel].cut / quarter[fuel].output);
 
-/** How a quarter's curtailment divides between wind and solar. */
-const split = ({ wind, solar }: Quarter) => ({
-  wind: wind.cut / (wind.cut + solar.cut),
-  solar: solar.cut / (wind.cut + solar.cut),
-});
-
 const loader = buildEiaIsoRegionPerFuel({
   regionId: "miso",
   respondent: "MISO",
@@ -32,11 +26,9 @@ const loader = buildEiaIsoRegionPerFuel({
   windRate: byMonth("wind"),
   solarRate: byMonth("solar"),
   rateSource: "curtailed over actual output in the same quarter, MISO market monitor's reports for fall 2025 to summer 2026",
-  fallbackSplit: MONTHS.map(split),
 });
 
 export const parseMiso = loader.parsePerFuel;
-export const runMiso = loader.run;
 
 if (loader.isMain(import.meta.url)) {
   loader.runCli().catch((err) => {

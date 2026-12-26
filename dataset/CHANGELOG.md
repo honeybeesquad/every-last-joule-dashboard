@@ -33,7 +33,8 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 
 ### Fixed
 - **The hours of a row make up its total**, 2026-12-27 ([#2140](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2140)). In 40 of the 220 rows with a loss, 30 days of `profile` came to another sum than `totalTWh`. No tier changes. The total of all rows rises by about 0.045 TWh per 30 days, 0.15%.
-  - **29 days in a 30-day total.** `ercot-*`, `miso-*`, `nyiso-*`, `iso-ne-*` and `germany-distribution-solar` asked for the 30 days up to now, from feeds whose newest hour is about a day old. They have the 30 days up to that hour now, 3 to 4% more. Wind or solar that a US grid has not sent for four days keeps its last good figures, which read as old.
+  - **29 days in a 30-day total.** `ercot-*`, `miso-*`, `nyiso-*`, `iso-ne-*` and `germany-distribution-solar` asked for the 30 days up to now, from feeds whose newest hour is about a day old. They have the 30 days up to that hour now, 3 to 4% more.
+  - **Made-up solar.** While the EIA sent only zeros for the solar of `miso-*`, `nyiso-*` or `iso-ne-*`, as for New York in May 2026, the row showed the wind's hours times a ratio, as if live. Wind or solar that the EIA does not send for one of these grids or for Texas keeps its last good figures now, marked as old.
   - **Solar at night.** The rule that takes solar losses out of the night left them in the total. They go to the daylight hours of the same row now. Rows whose operator counts the loss keep their own hours, because the sun is up before 05:00 solar time in an Australian December: `aemo-nsw-solar` had lost 2%. So does `south-africa-solar`, which had lost 7%: its solar thermal plants run into the evening.
   - **A day counted twice.** Australia's market operator issued the report for 28 October 2026 two times, and the `aemo-*` rows had that day double from 29 October to 28 November.
   - **`south-africa-*`** cover 720 hours, not 721.

@@ -252,7 +252,7 @@ describe("a month without any output", () => {
     expect(out["pjm-solar"].sourceStatus).toBe("degraded");
     expect(out["pjm-solar"].lastSuccessAt).toBe(iso(3 * HOUR_MS));
     expect(out["pjm-solar"].generationTotalTWh).toBe(lastGood["pjm-solar"].generationTotalTWh);
-    expect(out["pjm-solar"].sourceNote).toContain("EIA-930 has no recent solar output for PJM");
+    expect(out["pjm-solar"].sourceNote).toContain("EIA-930 gave no recent solar output for PJM");
     expect(out["pjm-wind"].sourceStatus).not.toBe("degraded");
     expect(warned()).toContain("pjm-solar");
   });

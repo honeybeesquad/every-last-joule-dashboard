@@ -1,4 +1,4 @@
-import { fetchFueltype, keepStoppedFuels, parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, keepStoppedFuels, type EIAResponse } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import { splitRegion } from "../lib/split-region.js";
 import type { RegionData } from "../lib/types.js";
@@ -6,22 +6,21 @@ import { pathToFileURL } from "url";
 
 // The rates are the share of each fuel's output curtailed in 2025, from the
 // ERCOT market monitor's State of the Market report: "roughly 4.7%" and "roughly 6%".
-const ERCOT: EiaIsoConfig = {
+const grid = buildEiaIsoRegionPerFuel({
   regionId: "ercot",
   respondent: "ERCO",
   displayName: "ERCOT",
   windRate: 0.047,
   solarRate: 0.06,
   rateSource: "2025 State of the Market report for ERCOT, Potomac Economics",
-};
+});
 const ERCOT_WEST_SHARE = 0.66;
 const ERCOT_EAST_SHARE = 0.34;
 
 const CACHE_NAME = "ercot";
 
-/** Both halves of Texas from the EIA's hourly output. */
-export function parseErcotPerFuel(windRaw: EIAResponse, solarRaw: EIAResponse): ErcotPerFuel {
-  const { wind, solar } = parseEiaIsoRegionPerFuel(ERCOT, windRaw, solarRaw);
+/** Both halves of Texas. */
+function halves({ wind, solar }: Record<"wind" | "solar", RegionData>): ErcotPerFuel {
   const west = "illustrative 66% West/Panhandle split";
   const east = "illustrative 34% East/Central split";
   return {
@@ -32,15 +31,10 @@ export function parseErcotPerFuel(windRaw: EIAResponse, solarRaw: EIAResponse): 
   };
 }
 
-export const run = async (): Promise<ErcotPerFuel> => {
-  const apiKey = process.env.EIA_API_KEY;
-  if (!apiKey) throw new Error("EIA_API_KEY not set");
-  const [wind, solar] = await Promise.all([
-    fetchFueltype(apiKey, ERCOT.respondent, "WND"),
-    fetchFueltype(apiKey, ERCOT.respondent, "SUN"),
-  ]);
-  return keepStoppedFuels(CACHE_NAME, parseErcotPerFuel(wind, solar));
-};
+export const parseErcotPerFuel = (windRaw: EIAResponse, solarRaw: EIAResponse): ErcotPerFuel =>
+  halves(grid.parsePerFuel(windRaw, solarRaw));
+
+export const run = async (): Promise<ErcotPerFuel> => keepStoppedFuels(CACHE_NAME, halves(await grid.run()));
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 

@@ -279,9 +279,12 @@ describe("buildGermanyRegions", () => {
     expect(isPublishedZero(solar)).toBe(true);
   });
 
-  it("does not call the zero measured once the operator has been quiet for ten days", () => {
-    const wind = build([...daily("TenneT DE"), other("TransnetBW", "2026-12-05")])["germany-transnetbw-wind"];
+  it("does not call the zero measured once the operator has been quiet for ten days, and shows no share", () => {
+    const measures = [...daily("TenneT DE"), other("TransnetBW", "2026-12-05")];
+    const wind = build(measures, { transnetbw: steadyOutput(0, 1000, 8000) })["germany-transnetbw-wind"];
     expect(wind).toMatchObject({ totalTWh: 0, sourceStatus: "degraded" });
+    expect(wind.generationTotalTWh).toBeGreaterThan(0);
+    expect(curtailmentShare(wind)).toBeNull();
     expect(wind.sourceNote).toContain("The file lists none. It has published no measure of any kind for 10 days");
     expect(isPublishedZero(wind)).toBe(false);
   });

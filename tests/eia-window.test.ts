@@ -11,27 +11,30 @@ import type { RegionData } from "../src/lib/types.js";
 
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-26T09:30:00Z");
-/** The hour that the EIA's newest row of a fuel ends, usually about 30 hours before NOW. */
-let newest: Record<string, number>;
+/** What the EIA sends of a fuel: MWh in each hour, up to the newest one, usually about 30 hours before NOW. */
+let feeds: Record<string, { mwh: number; newest: string; down?: boolean }>;
 const config: EiaIsoConfig = { regionId: "test", respondent: "TEST", displayName: "Test", windRate: 0.05, solarRate: 0.02 };
 const hoursOf = (stamp: string) => Date.parse(`${stamp}:00:00Z`);
 
 beforeEach(() => {
-  newest = { WND: hoursOf("2026-12-25T03"), SUN: hoursOf("2026-12-25T03") };
+  feeds = { WND: { mwh: 1000, newest: "2026-12-25T03" }, SUN: { mwh: 500, newest: "2026-12-25T03" } };
   resetFetchDeadlineForTests();
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubEnv("EIA_API_KEY", "test-dummy");
-  // 1,000 MWh of wind and 500 of solar in each hour that was asked for and that the EIA has.
+  vi.stubEnv("LOADER_FETCH_RETRIES", "0");
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string) => {
     const params = new URL(url).searchParams;
     const fueltype = params.get("facets[fueltype][]")!;
+    const { mwh, newest, down } = feeds[fueltype];
+    if (down) return new Response("", { status: 500 });
     const start = hoursOf(params.get("start")!);
-    const end = Math.min(hoursOf(params.get("end")!), newest[fueltype]);
+    const end = Math.min(hoursOf(params.get("end")!), hoursOf(newest));
     const data = Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => ({
       period: new Date(start + i * HOUR).toISOString().slice(0, 13),
       respondent: params.get("facets[respondent][]"),
       fueltype,
-      value: fueltype === "WND" ? "1000" : "500",
+      value: String(mwh),
     }));
     return Response.json({ response: { total: data.length, data } });
   });
@@ -67,25 +70,36 @@ describe("the 30 days of a row from the EIA", () => {
     expect(wind[0].utcTimestamp).toBe("2026-11-25T03:00:00.000Z");
   });
 
-  it("are none for a fuel whose newest hour is over four days old, and the other fuel stays", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    newest.SUN = hoursOf("2026-12-23T03");
+  it("are still those of a feed whose newest hour is three days old", async () => {
+    feeds.SUN.newest = "2026-12-23T10";
     expect((await fetchEiaOutput("TEST")).solar).toHaveLength(720);
-    newest.SUN = hoursOf("2026-12-12T03");
-    const { wind, solar } = await fetchEiaOutput("TEST");
-    expect([wind.length, solar.length]).toEqual([720, 0]);
+  });
+});
 
-    // Texas keeps the last good figures of its solar, which read `degraded` once they are a day old.
+describe("a fuel that the EIA does not send", () => {
+  it.each([
+    ["no hour from the last four days", { mwh: 500, newest: "2026-12-12T03" }],
+    ["no answer", { mwh: 500, newest: "2026-12-25T03", down: true }],
+    ["only zeros", { mwh: 0, newest: "2026-12-25T03" }],
+  ])("keeps its last good figures, and the other fuel stays fresh: %s", async (_case, solar) => {
+    feeds.SUN = solar;
     const texas = await runErcot();
+    for (const id of ["ercot-west-solar", "ercot-east-solar"] as const) {
+      expect(["cached", "degraded"]).toContain(texas[id].sourceStatus);
+      expect(texas[id].totalTWh).toBeGreaterThan(0);
+    }
+    expect(texas["ercot-west-wind"].sourceStatus).toBeUndefined();
     expect(GWh(texas["ercot-west-wind"].generationTotalTWh)).toBeCloseTo(720 * 0.66, 6);
-    expect(texas["ercot-west-wind"].sourceNote).not.toContain("100%");
-    expect(["cached", "degraded"]).toContain(texas["ercot-west-solar"].sourceStatus);
-    expect(texas["ercot-west-solar"].totalTWh).toBeGreaterThan(0);
+    // Wind's share of the loss cannot be told without the solar.
+    expect(texas["ercot-west-wind"].sourceNote).not.toContain("observed 30d share");
   });
 
-  it("are an error for a grid that has stopped sending both", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    newest = { WND: hoursOf("2026-12-12T03"), SUN: hoursOf("2026-12-12T03") };
+  it("is an error when the other one is not there either", async () => {
+    feeds.WND.newest = "2026-12-12T03";
+    feeds.SUN.newest = "2026-12-12T03";
+    await expect(fetchEiaOutput("TEST")).resolves.toEqual({ wind: [], solar: [] });
     await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("returned no wind or solar rows");
+    feeds.SUN.down = true;
+    await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("HTTP 500");
   });
 });

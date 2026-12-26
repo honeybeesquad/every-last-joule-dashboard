@@ -219,7 +219,7 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
       const orLastGood = (fuel: Fuel): RegionData => {
         if (fuel === config.lacks || (pair[fuel].generationTotalTWh ?? 0) > 0) return estimated(pair[fuel], fuel);
         const id = `${config.regionId}-${fuel}`;
-        const reason = `EIA-930 has no recent ${fuel} output for ${config.respondent}`;
+        const reason = `EIA-930 gave no recent ${fuel} output for ${config.respondent}`;
         console.warn(`[${CACHE_NAME}] ${id}: ${reason}; its record is marked degraded.`);
         return estimated(failedRecord(id, config.respondent, reason, lastGood, now()), fuel);
       };

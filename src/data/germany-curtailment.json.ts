@@ -346,7 +346,7 @@ export function buildGermanyRegions(
       ...doubts,
     ].join(" ");
 
-    const countsWind = sumMwh(wind) >= NEARLY_ALL * total;
+    const countsWind = doubts.length === 0 && sumMwh(wind) >= NEARLY_ALL * total;
     for (const [fuel, series] of [["wind", wind], ["solar", solar]] as const) {
       const id = ids[fuel];
       regions[id] = {
