@@ -22,6 +22,19 @@ describe("unzipFiles", () => {
     expect(text(unzipFiles(zip, () => true))).toEqual({ "a.csv": "one", "b.csv": "two" });
   });
 
+  it("reads ZIP64, with the sizes, the offset and the place of the directory in the longer fields", () => {
+    const streamed = makeZip([{ name: "first.csv", data: "skip me" }, { name: "a.csv", data: "one\n".repeat(50), zip64: true }, { name: "b.csv", data: "two" }]);
+    expect(text(unzipFiles(streamed, (name) => name !== "first.csv"))).toEqual({ "a.csv": "one\n".repeat(50), "b.csv": "two" });
+    // printf '{"data":{"facilityScadaDispatchIntervals":[]}}' | zip -fz day.zip -
+    const byInfoZip = Buffer.from(
+      "UEsDBC0AAAAAANkUml0F1b7Y//////////8BABQALQEAEAAuAAAAAAAAAC4AAAAAAAAAeyJkYXRhIjp7ImZhY2lsaXR5U2NhZGFEaXNwYXRjaEludGVydmFscyI6W119fVBLAQIeAy0A" +
+      "AAAAANkUml0F1b7YLgAAAP////8BAAwAAAAAAAEAAACAEQAAAAAtAQAIAC4AAAAAAAAAUEsGBiwAAAAAAAAAHgMtAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAADsAAAAAAAAAYQAAAAAA" +
+      "AABQSwYHAAAAAJwAAAAAAAAAAQAAAFBLBQYAAAAAAQABADsAAAD/////AAA=",
+      "base64",
+    );
+    expect(text(unzipFiles(byInfoZip, () => true))).toEqual({ "-": '{"data":{"facilityScadaDispatchIntervals":[]}}' });
+  });
+
   it("reads a ZIP inside a ZIP, and one that ends in a comment", () => {
     const inner = makeZip([{ name: "sheet.csv", data: "x;y" }], "made by hand");
     const outer = makeZip([{ name: "day.zip", data: inner, streamed: true }]);
