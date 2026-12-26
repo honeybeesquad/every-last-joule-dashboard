@@ -13,6 +13,7 @@
 - **The archive says which zeros are no finding.** `scripts/append_history.py` writes a new column `waste_status`. In each build 411 rows are zero because nobody publishes the loss, and until now the file could not tell.
 - **The dataset's README and schema** gave examples that failed and described one file per region. `tests/dataset-docs.test.ts` checks that the regions, files and fields they name exist.
 - **Small losses.** The region card wrote 71 of the 227 losses as "0.00 TWh". Below 0.1 TWh it now uses GWh or MWh, and below 0.1 GW MW or kW (`src/lib/format-energy.ts`).
+- **Norway's four wind rows said "Hydro"**, in the card, in the label and in the colour of their pillars. Their records carry the split of the whole price zone, which is mostly hydro, and `dominantFuel` (`src/lib/fuel.ts`) let it win over the row's own fuel.
 - **Searched again** for a published loss on islands and in 14 more fleets: one find, New Caledonia's solar, which is not used yet ([`docs/data-source-log.md`](docs/data-source-log.md), "Islands and a few more fleets").
 - **Open.** The released dataset is still v1.4.0 of September, with 459 regions. The button "Download the data" on the front page leads there.
 

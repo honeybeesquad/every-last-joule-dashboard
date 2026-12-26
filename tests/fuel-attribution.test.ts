@@ -36,6 +36,11 @@ describe("dominantFuel — canonical kinds", () => {
   test("kind=geo → hydro (geo folds into the hydro bucket)", () => {
     expect(dominantFuel(r("nz-geo", "geo"))).toBe("hydro");
   });
+  test("a row of one fuel keeps it, though it carries its whole zone's split", () => {
+    const zone = { fuelShare: { hydro: 0.92, wind: 0.08 } } as unknown as RegionData;
+    expect(dominantFuel(r("norway-no2-wind", "wind"), zone)).toBe("wind");
+    expect(dominantFuel(r("norway-no2-hydro", "hydro"), zone)).toBe("hydro");
+  });
 });
 
 describe("fuelShare — canonical kinds attribute 100% to their bucket", () => {
