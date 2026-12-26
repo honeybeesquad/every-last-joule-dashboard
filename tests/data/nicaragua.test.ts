@@ -10,7 +10,7 @@ import {
   toCsv,
   type CapturedHour,
 } from "../../src/data/nicaragua.json";
-import { captureCsv, captureDue } from "../../scripts/capture/nicaragua-cndc";
+import { captureCsv, captureDue, saveEvening } from "../../scripts/capture/nicaragua-cndc";
 
 const AT = "2026-11-19T05:40:00.000Z";
 
@@ -161,5 +161,40 @@ describe("nicaragua: captureCsv", () => {
     expect(() => captureCsv({ GeneracionTipo: [] }, [""], evening)).toThrow(/not whole yet/);
     // Asked before midnight and answered after it.
     expect(() => captureCsv(payload("2026-11-19", 0), [""], evening)).toThrow(/not whole yet/);
+  });
+});
+
+describe("nicaragua: saveEvening", () => {
+  /** Runs it from a made-up time on; each answer is a last hour, or "down". */
+  async function evening(startUtc: string, answers: (number | "down")[]) {
+    let time = Date.parse(startUtc);
+    let tries = 0;
+    const result = await saveEvening(
+      [""],
+      async () => {
+        const answer = answers[Math.min(tries++, answers.length - 1)];
+        if (answer === "down") throw new Error("down");
+        return payload("2026-12-01", answer);
+      },
+      { clock: () => new Date(time), pause: async (ms) => void (time += ms) },
+    ).then((csv) => csv && completeDays(parseCsv(csv)).days, (err: Error) => err.message);
+    return { result, tries };
+  }
+
+  it("asks nothing outside the evening", async () => {
+    expect(await evening("2026-12-01T12:00:00Z", ["down"])).toEqual({ result: null, tries: 0 });
+  });
+
+  it("asks again when the operator's site is down or has no row for 18:00 yet", async () => {
+    expect(await evening("2026-12-02T00:03:00Z", ["down", 17, 18])).toEqual({ result: ["2026-12-01"], tries: 3 });
+  });
+
+  it("fails after six tries", async () => {
+    expect(await evening("2026-12-02T01:00:00Z", ["down"])).toEqual({ result: "down", tries: 6 });
+  });
+
+  it("fails when midnight comes before the day is saved", async () => {
+    // 23:35 on 1 December: tries at 23:35, 23:45 and 23:55.
+    expect(await evening("2026-12-02T05:35:00Z", ["down"])).toEqual({ result: "down", tries: 3 });
   });
 });

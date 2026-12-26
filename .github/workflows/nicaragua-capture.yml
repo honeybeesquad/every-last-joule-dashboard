@@ -20,7 +20,8 @@ name: Nicaragua CNDC capture
 # Runs outside those hours, or after the day is saved, do nothing
 # (scripts/capture/nicaragua-cndc.ts), so there is one PR an evening. CNDC
 # refuses connections now and then, 5 of 113 runs so far, and a quarter of the
-# evenings has one refresh only, so a run asks again for up to an hour.
+# evenings has one refresh only, so a run asks again for up to an hour. It
+# fails when the evening ends without the day.
 #
 # The bot branch is rebuilt from main on each run, so the CSV on the branch's
 # open PR (if any) is merged in first: an evening waiting on an unmerged PR is
@@ -92,12 +93,7 @@ jobs:
           fi
 
       - name: Capture today's CNDC solar hours
-        run: |
-          for attempt in 1 2 3 4 5 6; do
-            if [ "$attempt" -gt 1 ]; then sleep 600; fi
-            if npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"; then exit 0; fi
-          done
-          exit 1
+        run: npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"
 
       - name: See whether the file changed
         id: diff
