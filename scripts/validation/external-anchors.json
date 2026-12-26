@@ -197,7 +197,7 @@
       "source_url": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content",
       "retrieved_at": "2026-12-26",
       "retrieved_by": "claude",
-      "notes": "Page 25, from CAMMESA's daily reports (Partes Post-Operativos): 403 GWh of renewable output restricted in 2023, the most of 2022 to 2024. A box in the same article has 445 GWh for 2023, 415 of it wind, and does not say why the two differ."
+      "notes": "Page 25, from CAMMESA's daily reports (Partes Post-Operativos): 403 GWh of renewable output restricted in 2023, by the text the most of 2022 to 2024. The table with the three years is a picture and was not read. A box in the same article has 445 GWh for 2023, 415 of it wind, and does not say why the two differ."
     },
     "litgrid-2024-annual": {
       "title": "Litgrid Annual Report 2024",

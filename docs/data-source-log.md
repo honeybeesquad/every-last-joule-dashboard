@@ -1955,8 +1955,8 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 The grid operator, CAMMESA, counts what wind and solar plants could not deliver because the grid was full. Its page on variable renewables has [a report and a database for each month](https://cammesaweb.cammesa.com/2020/09/15/informe-mensual-generacion-renovable-variable/) that anyone can download, up to August 2026 on that day ([2025](https://cammesaweb.cammesa.com/informe-generacion-renovable-variable-2025/)).
 The files are on `microfe.cammesa.com`, a server that this work could not reach. So the figures come from others who print them.
 
-- **The year 2023: 403 GWh,** the highest of 2022 to 2024. Argentina's atomic energy commission (CNEA) added it up from the operator's daily reports ([Boletín Energético 56](https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content), January 2026, p. 25). A box in the same article (p. 21) has 445 GWh, 415 of it wind, and does not say why the two differ.
-  The row uses the lower one. Patagonia had most of it. Since 2024 the solar plants of Cuyo, in the west, have been cut more and more.
+- **The year 2023: 403 GWh.** Argentina's atomic energy commission (CNEA) has it from the operator's daily reports ([Boletín Energético 56](https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content), January 2026, p. 25). A box in the same article (p. 21) has 445 GWh, 415 of it wind, and does not say why the two differ.
+  The row uses the lower one. Patagonia had most of it. Since 2024 the solar plants of Cuyo, in the west, have been cut more and more. The text calls 2023 the highest year of 2022 to 2024. The table with the three years is a picture, which could not be read.
 - **Months,** as [EconoJournal](https://econojournal.com.ar/renovables-te/cuales-son-los-parques-eolicos-y-solares-que-redujeron-despacho-de-energia-por-falta-de-transporte-electrico/) quoted the operator in June 2026, and as [GAPP](https://gapp-oil.com.ar/2026/06/17/curtailment-se-agudiza-la-reduccion-de-despacho-desde-parques-eolicos-y-solares-por-falta-de-transporte-electrico/), [El Semiárido](https://www.elsemiarido.com/cuyo-la-region-mas-afectada-por-las-restricciones-para-transportar-energia-solar-y-eolica/) and [Dinamicarg](https://dinamicarg.com/curtailment-energias-renovables-argentina/) copied it:
 
 | Month | GWh lost | In Cuyo |
@@ -1972,7 +1972,7 @@ The files are on `microfe.cammesa.com`, a server that this work could not reach.
 | March 2026 | 91.6 | 60.2 |
 
   For September and November 2025 and February 2026 they print Cuyo's volume and its share, and the total is worked out from the two. May and June 2025 had the least of the year. No volume is printed for the other months. [An overview of 25 December 2026](https://www.shale24.com/renovables/las-renovables-sumaron-1200-mw-2026-genneia-ypf-luz-aluar-pcr-aes-coral-energia-estrenaron-parques-o-ampliaciones-industria-argentina-n2397) still has March as the latest.
-- **What they show.** The six known months from September 2025 to March 2026 add up to 308 GWh, so the level of 2023 still fits. Cuyo had 132.4 of the 244.1 GWh in the five months with a figure for it. The plants there are solar, so solar has at least 54%.
+- **What they show.** The six known months from September 2025 to March 2026 add up to 308 GWh, so the loss is no lower than in 2023. Cuyo had 132.4 of the 244.1 GWh in the five months with a figure for it. The plants there are solar, so solar has at least 54%.
 - **Next:** with the operator's own files the row can have each month's volume, by region and fuel.
 
 **Searched on the same day, without finding a volume:** the wind and solar of Mexico, and the solar of Colombia.

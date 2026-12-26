@@ -3,9 +3,10 @@
  * and a yearly figure for what the grid could not take.
  *
  * CAMMESA counts the lost energy in its monthly report on variable renewables,
- * without a feed. The last year with a total in print is 2023. Its monthly counts
- * since then are only known where the press quotes them. docs/data-source-log.md,
- * "Argentina", has the figures and where the reports are.
+ * without a feed. The one yearly total that could be read is that of 2023. The
+ * monthly counts since then are only known where the press quotes them, and show the
+ * same level. docs/data-source-log.md, "Argentina", has the figures and where the
+ * reports are.
  */
 
 import { readFileSync } from "fs";
@@ -28,16 +29,18 @@ const LOST_TWH_A_YEAR = 0.403;
 /**
  * Cuyo's part of the 244.1 GWh lost in September, November and December 2025 and
  * February and March 2026, the months that the press splits by region. The plants
- * there are solar, so solar has at least this part.
+ * there are solar, so solar has at least this part. In 2023 solar had some 7%, by
+ * CNEA's figures. Solar plants have been cut much more since.
  */
 const SOLAR_SHARE = 132.4 / 244.1;
 /** In San Juan and Mendoza. */
 const SOLAR_NOON_UTC = 16.6;
 const LOSS_NOTE =
   "Argentina's atomic energy commission (CNEA), from the daily reports of the grid operator CAMMESA: the grid could not take " +
-  "403 GWh of wind and solar output in 2023, the last year with a total in print. It is spread evenly over the year. " +
-  "CAMMESA's monthly counts, as the press quotes them, add up to 308 GWh for six of the seven months from September 2025 to " +
-  "March 2026. The division is an estimate: Cuyo, where the plants are solar, had 54% of the loss in five of these months.";
+  "403 GWh of wind and solar output in 2023, the one yearly total that could be read. It is spread evenly over the year. " +
+  "The monthly counts that the press quotes show no lower level since: 308 GWh in six of the seven months from September 2025 to " +
+  "March 2026. The division into wind and solar is an estimate from five of these months, in which Cuyo, where the plants are " +
+  "solar, had 54% of the loss. In 2023 nearly all of it was wind.";
 
 /** CAMMESA cdsrenovables rows are 5-minute MW. Omitting this made each row an hour (12×). */
 export const CAMMESA_INTERVAL_HOURS = 5 / 60;

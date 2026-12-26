@@ -14,7 +14,7 @@ Last updated: 2026-12-26 · Sprint: Small grids and missing territories · Paper
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **Lost energy:** 403 GWh in 2023, the last year with a total in print (CNEA, *Boletín Energético* 56, January 2026, p. 25). It was the highest of 2022 to 2024. The row has the same share of it on every day.
+- **Lost energy:** 403 GWh in 2023 (CNEA, *Boletín Energético* 56, January 2026, p. 25), the one yearly total that could be read. The row has the same share of it on every day, and divides it into wind and solar as in the months since September 2025.
 - **Output:** CAMMESA's wind and solar output by 5 minutes, for the last 30 days. Its feed answers only in Argentina, so a relay writes it to [`argentina-cammesa.csv`](../../data/historical/argentina-cammesa.csv) every day.
 <!-- END MANUAL -->
 ## Calibration
@@ -39,7 +39,7 @@ Last updated: 2026-12-26 · Sprint: Small grids and missing territories · Paper
 
 Until 2026-12-26 this row was the country's wind and said that its waste is unpublished, because the operator's restrictions need a registered agent. That was wrong. CAMMESA has them in a [monthly report and a database](https://cammesaweb.cammesa.com/2020/09/15/informe-mensual-generacion-renovable-variable/) that anyone can download, up to August 2026 on the day of writing. The files are on a server that this work could not reach, so the row uses the figures that others print from them.
 
-**The level still fits.** The [trade press](https://econojournal.com.ar/renovables-te/cuales-son-los-parques-eolicos-y-solares-que-redujeron-despacho-de-energia-por-falta-de-transporte-electrico/) gives CAMMESA's count for some months, in GWh:
+**The level.** The bulletin says that 2023 was the highest of 2022 to 2024. Its table with the three years is a picture, which could not be read. The row keeps the figure of 2023, because the months since then are no lower. The [trade press](https://econojournal.com.ar/renovables-te/cuales-son-los-parques-eolicos-y-solares-que-redujeron-despacho-de-energia-por-falta-de-transporte-electrico/) gives CAMMESA's count for some months, in GWh:
 
 | Sep 2025 | Oct | Nov | Dec | Jan 2026 | Feb | Mar |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -47,7 +47,7 @@ Until 2026-12-26 this row was the country's wind and said that its waste is unpu
 
 The six add up to 308 GWh. The other six months of the year to March 2026 are not printed, except that May and June 2025 were the lowest.
 
-**Wind or solar.** In 2023 nearly all of it was wind, in Patagonia. Since then solar plants in Cuyo, in the west, have been cut more and more. Cuyo had 132 of the 244 GWh in the five months that are split by region. Its plants are solar, so solar has at least 54%, and the row uses that.
+**Wind or solar.** In 2023 nearly all of it was wind, in Patagonia. Since then solar plants in Cuyo, in the west, have been cut more and more. Cuyo had 132 of the 244 GWh in the five months that are split by region. Its plants are solar, so solar had at least 54% there. The row shows the last 30 days, so it uses this division and not that of 2023.
 
 **Another figure for 2023.** A box in the same article of the bulletin has 445 GWh, 415 of it wind. It does not say why the two differ. The row uses the lower one.
 

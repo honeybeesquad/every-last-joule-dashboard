@@ -29,6 +29,7 @@ describe("argentina loader", () => {
     expect(data.wasteStatus).toBeUndefined();
     expect(data.generationBasis).toBe("anchor-implied");
     expect(data.sourceNote).toMatch(/403 GWh of wind and solar output in 2023/);
+    expect(data.sourceNote).toMatch(/In 2023 nearly all of it was wind/);
     expect(data.generationProfile).toHaveLength(24);
     expect(data.confidenceTier).toBe("T3-modelled");
     expect(data.lastUpdated).toBe(win.last);
