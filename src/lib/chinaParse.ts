@@ -56,6 +56,27 @@ export function isAnchorFloored(row: { rateFloored?: boolean; curtailmentRate?: 
   return typeof row.curtailmentRate === "number" && row.curtailmentRate <= RATE_FLOOR;
 }
 
+/** The hour at which the wind blows most, in the typical day used here: 23:00 in Beijing. */
+const WIND_PEAK_UTC = 15;
+
+/**
+ * Share of China's lost wind that is lost around solar noon. The rest is lost when the wind blows.
+ *
+ * No hourly count is published, but the State Grid Energy Research Institute says that more than
+ * 70% of the wind and solar power that China loses in a year is lost between 10:00 and 17:00
+ * (https://www.yicai.com/news/103043431.html, 6 February 2026). In these hours the rows have 85%
+ * of their lost solar power, and a wind that is lost only when it blows would have 25%, which
+ * makes 54% together. 0.55 is the smallest share, in steps of 0.05, that brings all rows together
+ * above 70%. It puts 57% of the lost wind there. The checks are in
+ * docs/methodology/china-provinces.md, "The hours of the day".
+ */
+export const NOON_SHARE_OF_LOST_WIND = 0.55;
+
+const LOST_WIND_HOURS_NOTE =
+  `; no hourly count is public, so the hours are modelled: ${(NOON_SHARE_OF_LOST_WIND * 100).toFixed(0)}% of the lost wind around ` +
+  "solar noon and the rest when the wind blows, because more than 70% of China's lost wind and solar falls between " +
+  "10:00 and 17:00 (State Grid Energy Research Institute, February 2026)";
+
 export interface ProvinceFuelAnnual {
   province: string;
   fuel: Fuel;
@@ -231,17 +252,20 @@ const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
  * The only things the store improves are the freshness of the annual anchor
  * (2026 trailing-12mo generation instead of the 2024 NEA press release) and its
  * season — a genuine data-quality gain, but not a tier promotion.
+ *
+ * `solarNoonUtc` is the middle of the lost solar power, and of the part of the lost
+ * wind that falls around noon (NOON_SHARE_OF_LOST_WIND).
  */
 export function buildChinaRegionFromAnchor(
   regionId: string,
   fuel: "wind" | "solar" | "hydro",
-  peakHourUtc: number,
+  solarNoonUtc: number,
   fallbackAnnualTWh: number,
   fallbackNote: string,
   storePath?: string,
   now: Date = new Date(),
 ): RegionData {
-  const fallback = buildTypicalRegionByFuel(regionId, fuel, peakHourUtc, fallbackAnnualTWh, fallbackNote);
+  const fallback = buildTypicalRegionByFuel(regionId, fuel, solarNoonUtc, fallbackAnnualTWh, fallbackNote);
   const anchor = chinaAnchor(regionId, storePath);
   if (!anchor) return fallback;
   // Fresher anchor present -> rebuild with the refreshed annualTWh, but keep the
@@ -253,7 +277,7 @@ export function buildChinaRegionFromAnchor(
     now,
   );
   const annualTWh = anchor.annualTWh * season;
-  const refreshed = buildTypicalRegionByFuel(regionId, fuel, peakHourUtc, annualTWh, anchor.source);
+  const refreshed = buildTypicalRegionByFuel(regionId, fuel, solarNoonUtc, annualTWh, anchor.source);
   const enriched: RegionData = {
     ...refreshed,
     regionId,
@@ -264,7 +288,9 @@ export function buildChinaRegionFromAnchor(
     lastSuccessAt: new Date(`${anchor.latestMonth}-01T00:00:00.000Z`).toISOString(),
     sourceProvenance: "modelled-fallback",
     sourceStatus: "cached",
-    sourceNote: `${anchor.source} — current 30-day seasonal factor ${season.toFixed(2)}×`,
+    sourceNote:
+      `${anchor.source} — current 30-day seasonal factor ${season.toFixed(2)}×` +
+      (fuel === "wind" ? LOST_WIND_HOURS_NOTE : ""),
   };
   return applyUncertainty(enriched, { regionTier: "estimated", profileKind: fuel === "hydro" ? "hydro-seasonal" : fuel });
 }
@@ -272,12 +298,15 @@ export function buildChinaRegionFromAnchor(
 function buildTypicalRegionByFuel(
   regionId: string,
   fuel: "wind" | "solar" | "hydro",
-  peakHourUtc: number,
+  solarNoonUtc: number,
   annualTWh: number,
   note: string,
 ): RegionData {
-  if (fuel === "wind") return buildTypicalWindRegion(regionId, peakHourUtc, annualTWh, note);
-  if (fuel === "solar") return buildTypicalSolarRegion(regionId, peakHourUtc, annualTWh, note);
+  if (fuel === "wind") {
+    const noon = { hourUtc: solarNoonUtc, share: NOON_SHARE_OF_LOST_WIND };
+    return buildTypicalWindRegion(regionId, WIND_PEAK_UTC, annualTWh, note, "2024", noon);
+  }
+  if (fuel === "solar") return buildTypicalSolarRegion(regionId, solarNoonUtc, annualTWh, note);
   return buildTypicalHydroRegion(regionId, annualTWh, note);
 }
 
@@ -334,20 +363,19 @@ export function buildChinaMixedRegionFromAnchors(
   fuelShare: { wind: number; solar: number },
   fallbackAnnualTWh: number,
   fallbackNote: string,
-  solarPeakHourUtc = 7,
-  windPeakHourUtc = 15,
+  solarNoonUtc: number,
   storePath?: string,
   now: Date = new Date(),
 ): RegionData {
   const fallback = buildTypicalMixedRegion(
-    regionId, fallbackAnnualTWh, fuelShare, fallbackNote, "2024", solarPeakHourUtc, windPeakHourUtc,
+    regionId, fallbackAnnualTWh, fuelShare, fallbackNote, "2024", solarNoonUtc, WIND_PEAK_UTC, NOON_SHARE_OF_LOST_WIND,
   );
   const windAnchor = chinaAnchor(`${regionId}-wind`, storePath);
   const solarAnchor = chinaAnchor(`${regionId}-solar`, storePath);
   if (!windAnchor || !solarAnchor) return fallback;
 
-  const wind = buildChinaRegionFromAnchor(`${regionId}-wind`, "wind", windPeakHourUtc, fallbackAnnualTWh * (fuelShare.wind ?? 0), fallbackNote, storePath, now);
-  const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarPeakHourUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath, now);
+  const wind = buildChinaRegionFromAnchor(`${regionId}-wind`, "wind", solarNoonUtc, fallbackAnnualTWh * (fuelShare.wind ?? 0), fallbackNote, storePath, now);
+  const solar = buildChinaRegionFromAnchor(`${regionId}-solar`, "solar", solarNoonUtc, fallbackAnnualTWh * (fuelShare.solar ?? 0), fallbackNote, storePath, now);
   const profile = wind.profile.map((v, h) => v + solar.profile[h]);
   const latestMonth = windAnchor.latestMonth >= solarAnchor.latestMonth ? windAnchor.latestMonth : solarAnchor.latestMonth;
   const source = `Ember China subnational generation (trailing 12mo) at monitoring-centre and NEA curtailment rates, month by month, curtailed = generation × rate / (1 − rate) — combined wind+solar anchor`;
@@ -365,7 +393,8 @@ export function buildChinaMixedRegionFromAnchors(
       `${source}; combined ${wind.totalTWh.toFixed(4)} (wind) + ${solar.totalTWh.toFixed(4)} (solar) TWh/30d` +
       floorCaveat(windAnchor.rateFloored, solarAnchor.rateFloored) +
       (windAnchor.rateFloored ? "" : floorMonthsCaveat(windAnchor.floorMonths, "wind")) +
-      (solarAnchor.rateFloored ? "" : floorMonthsCaveat(solarAnchor.floorMonths, "solar")),
+      (solarAnchor.rateFloored ? "" : floorMonthsCaveat(solarAnchor.floorMonths, "solar")) +
+      LOST_WIND_HOURS_NOTE,
     // Anchor-based split; hours are attributed from the per-fuel profiles.
     fuelShare: anchoredFuelShare(wind.totalTWh, solar.totalTWh, fuelShare),
     fuelProfiles: { wind: wind.profile, solar: solar.profile },

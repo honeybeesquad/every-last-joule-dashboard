@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   solarProfile,
+  windLossProfile,
   windProfile,
   hydroProfile,
   buildTypicalSolarRegion,
@@ -37,6 +38,18 @@ describe("typical profiles", () => {
     const hydro = hydroProfile(10);
     expect((wind.reduce((sum, gw) => sum + gw, 0) * 365) / 1000).toBeCloseTo(0.5, 6);
     expect((hydro.reduce((sum, gw) => sum + gw, 0) * 365) / 1000).toBeCloseTo(10, 6);
+  });
+
+  it("puts a share of the lost wind around solar noon and the rest when the wind blows", () => {
+    const year = (profile: number[]) => (profile.reduce((sum, gw) => sum + gw, 0) * 365) / 1000;
+    const day = windLossProfile(15, 5, 0.55, 2);
+    expect(year(day)).toBeCloseTo(2, 10);
+    // Noon at 05:00 is the edge of two hours, and the wind is weakest at 03:00.
+    expect(day.indexOf(Math.max(...day))).toBe(5);
+    // At night only the part that follows the wind is left.
+    expect(day[15]).toBeCloseTo(0.45 * windProfile(15, 2)[15], 10);
+    expect(windLossProfile(15, 5, 0, 2)).toEqual(windProfile(15, 2));
+    expect(windLossProfile(15, 5, 1, 2)).toEqual(solarProfile(5, 2));
   });
 
   it("builds wind and hydro RegionData payloads with null latest profiles", () => {
