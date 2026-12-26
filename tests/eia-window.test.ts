@@ -77,6 +77,22 @@ describe("the 30 days of a row from the EIA", () => {
   });
 });
 
+describe("zeros at the end of a large fleet's hours", () => {
+  it("are a gap when they last for a day, so the 30 days end before them", async () => {
+    feeds.SUN.zerosFrom = "2026-12-23T04";
+    const { solar } = await buildEiaIsoRegionPerFuel(config).run();
+    expect(solar.lastUpdated).toBe("2026-12-23T02:00:00.000Z");
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(360, 6);
+  });
+
+  it("are a night when they are fewer", async () => {
+    feeds.SUN.zerosFrom = "2026-12-24T12";
+    const { solar } = await buildEiaIsoRegionPerFuel(config).run();
+    expect(solar.lastUpdated).toBe("2026-12-25T02:00:00.000Z");
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(352, 6);
+  });
+});
+
 describe("a fuel that the EIA does not send", () => {
   it.each([
     ["no hour from the last four days", { mwh: 500, newest: "2026-12-12T03" }],

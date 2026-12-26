@@ -59,6 +59,16 @@ export function lastThirtyDays(raw: EIAResponse): EIAResponse {
   return { ...raw, response: { ...raw.response, data: trailingDays(rows).map(({ row }) => row) } };
 }
 
+/**
+ * The rows without a day or more of zeros at their end. The EIA can stop a fuel
+ * that way, as it did with New York's solar in May 2026, and no large fleet
+ * stands still for a day. A night is shorter.
+ */
+function withoutZerosAtEnd(rows: EIAResponse["response"]["data"]): EIAResponse["response"]["data"] {
+  const end = rows.map(({ value }) => Number(value) > 0).lastIndexOf(true) + 1;
+  return rows.length - end < 24 ? rows : rows.slice(0, end);
+}
+
 /** Waste as a share of output: one rate for the whole year, or twelve, January to December. */
 export type CurtailmentRate = number | readonly number[];
 
@@ -250,8 +260,7 @@ export function parseEiaIsoRegion(
 /**
  * One fuel's hourly output in one balancing authority, over the last 30 days
  * that the EIA has. A fuel that has stopped gives no rows, so that its old hours
- * are not taken for current ones. The EIA can also stop by sending zeros, which
- * a large fleet never makes for days.
+ * are not taken for current ones.
  */
 async function fetchFueltype(
   apiKey: string,
@@ -276,9 +285,10 @@ async function fetchFueltype(
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  const window = lastThirtyDays(await fetchEia(`${API_BASE}?${params.toString()}`));
-  const hours = window.response.data;
-  const newest = (largeFleet ? hours.filter(({ value }) => Number(value) > 0) : hours).at(-1)?.period;
+  const { response } = await fetchEia(`${API_BASE}?${params.toString()}`);
+  const data = largeFleet ? withoutZerosAtEnd(response.data) : response.data;
+  const window = lastThirtyDays({ response: { ...response, data } });
+  const newest = window.response.data.at(-1)?.period;
   if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
     console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest}`);
     return NO_ROWS;
