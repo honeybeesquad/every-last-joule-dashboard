@@ -5,6 +5,8 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 ## [Unreleased]
 
 ### Added
+- **Counted losses by year**, 2026-12-26 ([#2121](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2121)). New file `data/historical/counted-by-year.csv`: 86 yearly figures for 18 grids, 2020 to 2025, each counted by a grid operator, a regulator, a market monitor or the producer. Eight grids have a count for every year. Their loss of wind and solar went from 15.7 to 38.7 TWh. See `SCHEMA.md`.
+  - **`curtailment_backfill.parquet` does not change, but one claim about it does.** Its method page said that the yearly sums reconcile with the published figures year by year. For the seven regions with a count, they are between 0.6 and 27 times the count. Spain, as `iberia`, is the furthest off. The rise of 37% from 2020 to 2025 is a rise in output, not in the share that is lost.
 - **The counted total for 2025 covers 16 countries**, 2026-12-26 ([#2115](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2115)). `data/source-verified-floor/2025.csv` goes from 18 rows and 43.2 TWh to 72 rows and 102.6 TWh, 80.4 of it wind and solar. No region, tier or snapshot changes.
   - Added up from the operators' files: Brazil's hydro (with Paraguay's half of Itaipu), Spain, Great Britain, Australia's eastern market, Poland and Cyprus.
   - Yearly totals that an official body printed: Germany, California, New York, New England, France, Ireland and Northern Ireland, Alberta, Ontario's hydro, the Netherlands, Italy and Kenya.
