@@ -85,8 +85,8 @@ The repo's tiers (`src/lib/types.ts`) and the honesty rules in `CLAUDE.md`:
 
 **Recommendation (for your decision):** treat it as **anchored-equivalent at best**. Wire it only once (a) a few months of the rolling file have been archived, (b) the spill classes are separated using turbined flow, and (c) only discretionary spill at generating stations is counted, with control-works spill excluded unless the cascade logic is in place. Until then, `quebec` stays `estimated` with waste unpublished, as shipped on 2026-11-18.
 
-## Follow-ups (not done)
+## Follow-ups
 
-- Add a scheduled job that archives `Donnees_VUE_CENTRALES_ET_OUVRAGES.json` every two to three days. Without it there is no history to build on, because the file only covers about ten days.
+- **Done on 26 December 2026.** A scheduled job, [`hydro-quebec-capture.yml`](../../.github/workflows/hydro-quebec-capture.yml), keeps the hourly spilled and turbined flows in [`data/historical/hydro-quebec/`](../../data/historical/hydro-quebec/README.md). Without it there would be no history to build on, because the file only covers about ten days.
 - Build a per-station table: spill series → station → gross head from `centrales.html` → inferred maximum turbined flow.
-- Ask Hydro-Québec (or check its Régie de l'énergie filings) whether it publishes annual spilled-energy figures (*énergie déversée*). A published annual total would be a true T2 anchor for the converted series to reconcile against.
+- Ask Hydro-Québec (or check its Régie de l'énergie filings) whether it publishes annual spilled-energy figures (*énergie déversée*). A published annual total would be a true T2 anchor for the converted series to reconcile against. Looked for on 26 December 2026: only a round figure for 2018 was found, about 10 TWh. See "Hydro-Québec" in [the source log](../data-source-log.md).

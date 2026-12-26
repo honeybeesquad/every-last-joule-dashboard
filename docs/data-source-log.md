@@ -1996,6 +1996,23 @@ Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Sin
 
 ---
 
+## Hydro-Québec — hourly spilled and turbined flows (kept, not used yet)
+
+**Feed status:** open data, updated twice a day, about ten days in one JSON file and no archive. [Données Québec](https://www.donneesquebec.ca/recherche/fr/dataset/donnees-hydrometriques), CC BY-NC 4.0.
+
+**Endpoint:** `https://www.hydroquebec.com/data/documents-donnees/donnees-ouvertes/json/Donnees_VUE_CENTRALES_ET_OUVRAGES.json`
+
+**Implementation:** `scripts/capture/hydro-quebec.ts`, run every second day by `hydro-quebec-capture.yml`, merges the hours into `data/historical/hydro-quebec/<YYYY-MM>.csv`. No region reads them yet: `quebec` shows its output, and its loss as unpublished.
+
+**What it would take to use them:** each station's head and largest flow, and which spill passed by turbines that had room. See [the research note](research/2026-11-18-hydro-quebec-spill-flows.md).
+
+**A yearly figure** was looked for on 26 December 2026. In November 2018 Hydro-Québec's head put the spill of that year at about 10 TWh, worth some 500 million Canadian dollars ([La Presse](https://www.lapresse.ca/affaires/economie/energie-et-ressources/201811/27/01-5205776-surplus-delectricite-hydro-laisse-filer-un-demi-milliard-de-revenus.php)). The reservoirs were full then, so it says nothing about the dry years since 2023. No volume is in:
+
+- Hydro-Québec's sustainability reports for [2018](https://pannes.hydroquebec.com/data/documents-donnees/pdf/sustainability-report-2018.pdf) and [2025](https://pannes.hydroquebec.com/data/documents-donnees/pdf/sustainability-report-2025.pdf) and its [annual report for 2025](https://pannes.hydroquebec.com/data/documents-donnees/pdf/hq-rapport-annuel-2025-anglais.pdf), each read up to character 100,000 of some 120,000. The report for 2018 names the eight stations that spilled.
+- Its [filing on reserves](https://www.regie-energie.qc.ca/storage/app/media/Suivis/Suivi%20D-2022-062/Annexe%20A%20-%20Hydro-Qu%C3%A9bec%20(Producteur)%20-%20%C3%89tat%20des%20r%C3%A9serves%20et%20de%20la%20fiabilit%C3%A9%20au%2031%20mai%202022%20-%20jg.pdf) with the energy regulator, May 2022.
+
+---
+
 ## Islands and a few more fleets
 
 Looked for on 26 December 2026.

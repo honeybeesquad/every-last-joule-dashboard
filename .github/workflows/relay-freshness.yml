@@ -1,7 +1,8 @@
 name: Relay CSV freshness check
 
 # Checks that the committed relay CSVs (written by crons on abed and on the
-# Bangalore droplet) are fresh.
+# Bangalore droplet) and Hydro-Québec's flows (hydro-quebec-capture.yml) are
+# fresh.
 # Runs daily at 20:00 UTC — 45 minutes after colombia-relay-pull.yml (19:15 UTC)
 # so a same-day pull has had time to land.  Also triggerable manually.
 #
@@ -56,6 +57,7 @@ jobs:
           set -euo pipefail
           python3 <<'PY'
           import csv
+          import glob
           import os
           import sys
           from datetime import datetime, timezone, timedelta
@@ -67,6 +69,8 @@ jobs:
               "data/historical/colombia-vertimientos-daily.csv": 4,
               # Grid-India's report comes out two to four days late, and some days have none.
               "data/historical/india-nldc-remc-vre-daily.csv": 10,
+              # One file a month. The source keeps about ten days, so this leaves four to mend it.
+              "data/historical/hydro-quebec/*.csv": 6,
           }
           # ---------------------------------------------------------------------------
 
@@ -82,7 +86,8 @@ jobs:
           stale_items = []
           all_fresh = True
 
-          for csv_path, max_age_days in RELAY_CSV_MAX_AGE_DAYS.items():
+          for pattern, max_age_days in RELAY_CSV_MAX_AGE_DAYS.items():
+              csv_path = max(glob.glob(pattern), default=pattern)  # the newest month's file
               if not os.path.exists(csv_path):
                   print(f"::warning::{csv_path} not found — treating as stale")
                   stale_items.append(f"- {csv_path}: file not found")
@@ -211,6 +216,7 @@ jobs:
           3. India CSVs stale — Britta-side; check \`~/code/elj-relay/logs/cron-*.log\` on Britta.
           4. SSH deploy key revoked — \`RELAY_DEPLOY_KEY\` secret here, \`abed-elj-relay-push\` / \`britta-cron-push\` keys on the relay repo.
           5. \`india-nldc-remc-vre-daily.csv\` stale — the Bangalore droplet (docs/ops/bangalore-nldc-relay.md), or the pull refuses its table: look for "header changed" in the log of colombia-relay-pull.yml.
+          6. A file in \`hydro-quebec/\` stale — open the last runs of hydro-quebec-capture.yml. The source keeps about ten days, so mend it before those hours are gone.
 
           **How to verify:** SSH to Britta and run the relay script manually. The committed CSV at \`data/historical/colombia-vertimientos-daily.csv\` should update within minutes.
 

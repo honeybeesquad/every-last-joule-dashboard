@@ -1,0 +1,140 @@
+name: Hydro-Québec flows capture
+
+# Hydro-Québec's open data file of spilled and turbined flows holds about ten
+# days and has no archive, so an hour is lost unless it is read in that time.
+# This reads the file every second day, merges it into
+# data/historical/hydro-quebec/, and lands the change the way
+# nicaragua-capture.yml does: a bot branch and an auto-merge PR, pushed with
+# AUTOMATION_TOKEN so `verify` runs (GITHUB_TOKEN events do not trigger it).
+#
+# A failed run loses nothing as long as a later one within the ten days works.
+# relay-freshness.yml opens an issue when the newest day kept is more than six
+# days old, which leaves some four days to mend it.
+#
+# The bot branch is rebuilt from main on each run, so the files on the branch's
+# open PR (if any) are merged in first: a capture waiting on an unmerged PR is
+# never dropped by the next force-push.
+
+on:
+  schedule:
+    - cron: "20 14 */2 * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: hydro-quebec-capture
+  cancel-in-progress: false
+
+jobs:
+  # This job runs packages from npm, so it holds nothing that can write to the
+  # repository: it passes the files on, and `publish`, which installs nothing,
+  # pushes them. tests/workflow-tokens.test.ts keeps the two apart.
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      base: ${{ steps.diff.outputs.base }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Keep any capture still waiting on an unmerged PR
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pending"
+          if git fetch --depth 1 origin automation/hydro-quebec-capture 2>/dev/null; then
+            git archive FETCH_HEAD data/historical/hydro-quebec | tar -x -C "$RUNNER_TEMP/pending" --strip-components=3 || true
+          fi
+
+      - name: Capture Hydro-Québec's flows
+        run: npx tsx scripts/capture/hydro-quebec.ts "$RUNNER_TEMP/pending"
+
+      - name: See whether a file changed
+        id: diff
+        run: |
+          set -euo pipefail
+          DIR="data/historical/hydro-quebec"
+          # `git status` and not `git diff`: a new month's file is not tracked yet.
+          if [ -z "$(git status --porcelain -- "$DIR")" ]; then
+            echo "No change in $DIR — nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pass the files to the publish job
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydro-quebec-capture
+          path: data/historical/hydro-quebec/*.csv
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: capture
+    if: needs.capture.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The commit the files were built on. On a later main, this push would
+          # quietly undo whatever had merged into them since; from here, a clash
+          # shows up as a conflict on the PR.
+          ref: ${{ needs.capture.outputs.base }}
+          fetch-depth: 1
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+
+      - name: Take the captured files
+        uses: actions/download-artifact@v4
+        with:
+          name: hydro-quebec-capture
+          path: data/historical/hydro-quebec
+
+      - name: Open / refresh auto-merge PR
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="automation/hydro-quebec-capture"
+          DIR="data/historical/hydro-quebec"
+
+          git switch -C "$BRANCH"
+          git add "$DIR"
+          if git diff --cached --quiet; then
+            echo "No change in $DIR — nothing to do."
+            exit 0
+          fi
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "chore(data): capture Hydro-Québec's spilled and turbined flows"
+          git push --force origin "$BRANCH"
+
+          state="$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null || echo NONE)"
+          if [ "$state" != "OPEN" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(data): capture Hydro-Québec's spilled and turbined flows" \
+              --body "Automated capture, every second day (\`.github/workflows/hydro-quebec-capture.yml\`). Auto-merges once \`verify\` passes."
+          fi
+          gh pr merge "$BRANCH" --auto --squash
