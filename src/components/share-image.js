@@ -169,7 +169,7 @@ export async function composePost({ pct, stamp, lead, gw, gwWords, globe = null,
   ctx.font = `700 19px ${display}`;
   spacing(ctx, 0);
   ctx.textAlign = "right";
-  ctx.fillText("Lower bound: what operators publish.", W - X, foot);
+  ctx.fillText("Lower bound: regions without a figure count as zero.", W - X, foot);
   ctx.textAlign = "left";
   return canvas;
 }

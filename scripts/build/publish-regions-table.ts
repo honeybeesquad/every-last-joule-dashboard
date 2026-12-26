@@ -11,24 +11,20 @@
  * record keeps its row, with blank figures, and is named in the log.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REGIONS } from "../../src/lib/regions.js";
 import type { Region } from "../../src/lib/types.js";
+import { builtData } from "../lib/built-data.js";
 import { recordsById, REGIONS_TABLE_PATH, regionsTable } from "../lib/regions-table.js";
 
 export function publishRegionsTable(root: string, regions: readonly Region[] = REGIONS, now = new Date()): string {
-  const dist = join(root, "dist");
-  const dataDir = join(dist, "_file", "data");
-  if (!existsSync(dataDir)) return `no ${dataDir} (did the build run?)`;
-  const payloads = readdirSync(dataDir)
-    .filter((name) => name.endsWith(".json"))
-    .sort()
-    .map((name) => JSON.parse(readFileSync(join(dataDir, name), "utf8")) as unknown);
+  const payloads = builtData(root);
+  if (!payloads) return `no data files in ${join(root, "dist")} (did the build run?)`;
   const { csv, rows, missing } = regionsTable(recordsById(payloads), regions, now);
-  writeFileSync(join(dist, REGIONS_TABLE_PATH), csv);
+  writeFileSync(join(root, "dist", REGIONS_TABLE_PATH), csv);
   const gaps = missing.length > 0 ? `; no data for ${missing.join(", ")}` : "";
   return `published ${rows} regions to dist/${REGIONS_TABLE_PATH}${gaps}`;
 }
