@@ -94,10 +94,10 @@ schema (SCHEMA.md, region-snapshot.schema.json), and record
 
 **Evidence:**
 
-- Every per-region snapshot contains a `regionId` field that matches the
-  snapshot filename (`data/snapshots/last-good/<regionId>.json`) and the
-  region entry in `src/lib/regions.ts`. The JSON Schema marks `regionId`
-  as a required field.
+- Every record in `data/snapshots/last-good/*.json` contains a `regionId`
+  field that matches the region entry in `src/lib/regions.ts` (the files are
+  named after the data loaders). The JSON Schema marks `regionId` as a
+  required field.
 - Every row in `data/historical/curtailment_history.parquet` and
   `data/historical/curtailment_backfill.parquet` contains a `region_id`
   column (and timestamp) that together form a primary key.
@@ -229,8 +229,8 @@ No proprietary binary blobs, no closed schemas.
 - **Confidence tier** — controlled enum `{T1-live-TSO, T2-annual-calibrated,
   T3-modelled, T4-structural-gap}` defined in
   `docs/methodology/uncertainty.md` and enforced by schema.
-- **Source status** — `{live, cached}` two-valued enum.
-- **Country / continent** — ISO-3166-1 alpha-2 country codes where
+- **Source status** — `{live, cached, degraded}` enum.
+- **Country / continent** — ISO-3166-1 alpha-3 country codes where
   regions align to countries (`src/lib/regions.ts` `country:` field).
 - **Licence URI** — `https://creativecommons.org/licenses/by/4.0/`
   (resolvable SPDX-registered identifier).

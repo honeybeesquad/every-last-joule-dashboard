@@ -8,9 +8,10 @@ Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864]
 
 ## What's in it
 
-- **`data/snapshots/last-good/*.json`** — the current committed snapshot for each region. One JSON per region. Schema in [`SCHEMA.md`](SCHEMA.md).
+- **<https://everylastjoule.com/regions.csv>** — one table of all regions as the site shows them now: the loss of the last 30 days, its hours, its quality and its source. Opens in Excel. Each build of the site writes it again, about every three hours, so it is not in the repository or in a release. Columns in [`SCHEMA.md`](SCHEMA.md).
+- **`data/snapshots/last-good/*.json`** — the records that the site falls back on when a source cannot be read. One file per data loader, with one region or several in it. Schema in [`SCHEMA.md`](SCHEMA.md).
 - **`data/source-verified-floor/<year>.csv`** — conservative annual floor rows that have cleared source verification. As of 2026-09-10, `2025.csv` holds 18 rows / 43.2 TWh — Brazil ONS state/fuel constrained-off (ONS's own frustrated-generation definition) and Chile CEN SEN-wide wind/solar reductions; absence from this file is missing/not-yet-verified, not zero.
-- **`data/historical/curtailment_history.parquet`** — a rolling Parquet time-series appended after each successful scheduled data refresh (~every 6 hours). One row per region per build. Use DuckDB or pandas. Schema in [`SCHEMA.md`](SCHEMA.md).
+- **`data/historical/curtailment_history.parquet`** — a rolling Parquet time-series appended after each successful data refresh (about every 3 hours). One row per region per build. Use DuckDB or pandas. Schema in [`SCHEMA.md`](SCHEMA.md).
 - **`data/historical/curtailment_backfill.parquet`** — seven-year hourly reconstruction (2020-01-01 → 2026-04-24) for 29 regions whose upstream archive supports multi-year history. 2,590,195 rows × 7 columns, Snappy-compressed (~20 MB). Built by `scripts/backfill/`; methodology in `docs/methodology/historical-backfill.md`.
 - **`data/historical/per_region_annual.parquet`** — annual rollup derived from the backfill (203 rows = 29 regions × 7 years); feeds Figures 2 and 5.
 - **`data/historical/figure2_validation_scatter.csv`** — 23 region-year anchor pairs with published TSO / ISO / IMM / SoM / GGFR / IRENA / Ember annual curtailment totals vs. our backfill reconstruction. Machine-readable evidence table for Figure 2.
@@ -24,7 +25,18 @@ Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864]
 
 ## How to use it
 
-### Python
+### All regions, now
+
+```python
+import pandas as pd
+regions = pd.read_csv("https://everylastjoule.com/regions.csv")
+counted = regions[regions.data_quality == "measured"]
+counted.nlargest(10, "waste_gwh_30d")[["name", "country", "waste_gwh_30d", "waste_share_pct"]]
+```
+
+A blank `waste_gwh_30d` means that nobody publishes what that grid loses. It is not a zero.
+
+### One region over time
 
 ```python
 import pandas as pd
@@ -33,7 +45,7 @@ df = pd.read_parquet(
     "every-last-joule-dashboard/main/data/historical/"
     "curtailment_history.parquet"
 )
-df.query("region_id == 'caiso'").plot(x="build_timestamp", y="peak_gw")
+df.query("region_id == 'caiso-solar'").plot(x="build_timestamp", y="total_twh_30d")
 ```
 
 ### DuckDB
@@ -46,14 +58,16 @@ GROUP BY region_id
 ORDER BY mean_twh DESC;
 ```
 
-### Snapshot JSON (single region, latest)
+### One region's record in JSON
 
 ```python
 import json, urllib.request
-url = "https://raw.githubusercontent.com/honeybeesquad/every-last-joule-dashboard/main/data/snapshots/last-good/caiso-wind.json"
-snap = json.load(urllib.request.urlopen(url))
-print(snap["peakGW"], snap["sourceStatus"], snap["lastUpdated"])
+url = "https://raw.githubusercontent.com/honeybeesquad/every-last-joule-dashboard/main/data/snapshots/last-good/caiso-daily-reports.json"
+snap = json.load(urllib.request.urlopen(url))["solar"]
+print(snap["regionId"], snap["totalTWh"], snap["lastUpdated"], snap["sourceNote"])
 ```
+
+This is the copy in the repository, which can be weeks older than the site.
 
 ## Citation
 
@@ -65,11 +79,11 @@ Machine-readable citation metadata in [`CITATION.cff`](CITATION.cff).
 
 ## Reproducibility
 
-Every figure on the live dashboard (https://everylastjoule.com) and every row in the Parquet archive is regenerable from:
+The figures on the live dashboard (https://everylastjoule.com) and in the Parquet archive are made from:
 1. A tagged commit of this repository
 2. The relevant upstream public-source API keys (see [`../README.md`](../README.md) for env var list — ENTSO-E, EIA, ERCOT; all are free with registration)
 
-No proprietary data. No manual post-processing. The loaders in `src/data/*.json.ts` are deterministic given the upstream responses.
+No proprietary data. No manual post-processing. The loaders in `src/data/*.json.ts` are deterministic given the upstream responses. Some sources keep only recent days, or revise them later, so a past row of the archive cannot always be made again.
 
 ## Versioning
 
@@ -116,7 +130,7 @@ The short version:
 - **Live HEAD** (`npm run tally:tiers`): **T1a 90, T1b 57, T1c 0, T2 15, T3 511 — total 673**, matching `scripts/ci/golden/tier-counts.json`. No flare bucket. T1a is only for a loss that the grid operator's own figures show. Live output × a published rate is T1b, and × an assumed rate T3. T2 is three Indian states with a daily count, Portugal’s wind and solar (live output, an association’s rate), nine rows for European plants that stop at low prices (live prices, a published volume) and New Zealand’s hydro spill (a weekly report). Grids and national fleets without a waste figure sit in T3 too: 411 of the 511, with `wasteStatus: "unpublished"` and the output where it is known. The archived **v1.4.0** deposit predates this expansion.
 - **In the archived v1.3.2 deposit**, <!-- tier-counts:ignore --> the 385 regions break down by confidence tier as **158 T1-live-TSO** (148 T1a own-jurisdiction, 9 T1b domestic-anchored, 1 T1c neighbour-anchored), **6 T2-annual-calibrated** (flat-base statics on a published annual), and **213 T3-modelled**. Those three figures sum to 377, not 385: the remainder is the T2-flare bucket, which that sentence never named. `STATUS.md` records the adjacent 2026-06-10 golden as `T1a=149, T1b=10, T1c=1, T2=6, T2-flare=8, T3=211 (total 385)`.
 - Every region carries `confidenceTier` so consumers can filter by precision; see [`../docs/methodology/uncertainty.md`](../docs/methodology/uncertainty.md), [`../docs/methodology/tier-classification-guide.md`](../docs/methodology/tier-classification-guide.md) and [`../docs/known-limitations.md`](../docs/known-limitations.md).
-- Some jurisdictions (Mexico CENACE, much of sub-Saharan Africa) have no public hourly source and are documented as **structural gaps** rather than filled with fiction.
+- Many grids publish no figure for what they lose. They keep their row, with `wasteStatus: "unpublished"` and the output where it is known, rather than a figure that nobody published.
 
 Full caveat list: [`../docs/known-limitations.md`](../docs/known-limitations.md).
 

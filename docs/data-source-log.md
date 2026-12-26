@@ -1840,3 +1840,27 @@ and lost a flat rate, 1.3%, 2% and 1%.
 Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Singapore, Sri Lanka, Taiwan, Tajikistan ([nothing after 2017](https://akipress.com/news:602877:Tajikistan_plans_to_reduce_volume_of_water_discharge_by_increasing_electricity_export)), Tanzania, Thailand, Uganda and Ukraine.
 
 **Not looked for one by one:** Belarus, the Republic of Congo, Gabon, Iraq and its Kurdistan Region, Lebanon, Palestine, Papua New Guinea, Turkmenistan, Yemen, and the smallest countries and islands.
+
+---
+
+## Islands and a few more fleets
+
+Looked for on 26 December 2026.
+
+**Found, and not used yet**
+
+- **New Caledonia:** the utility's [report for 2024-2025](https://www.enercal.nc/wp-content/uploads/2026/01/Enercal-Rapport-dactivite-2024-2025.pdf) (p. 7) has 16 GWh of solar power "produced and not consumed" in the financial year to 30 June 2025.
+  Solar made about 250 GWh. The 53.5 GWh sold to the nickel smelter (p. 23) are not waste.
+
+**Reports read, without a volume of lost output**
+
+- **Corsica and France's overseas islands:** the energy regulator's [annex of July 2026](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-149_CSPE_2026-2027_annexe_3.pdf) on the cost of the island grids, its decision on those of EDF for 2026 to 2029, and EDF's outlook for Corsica of 2024.
+- **Greek islands:** the grid operator's (HEDNO) bulletin for December 2025, and the energy regulator's slides of June 2026.
+- **Jordan:** the grid operator's (NEPCO) report for 2024, and the national energy strategy for 2025 to 2035. The report for 2025 was only found in Arabic and was not read.
+- **Madeira and the Azores:** the report for 2024 of Madeira's utility (EEM), and slides of May 2025 by that of the Azores (EDA).
+- **Newfoundland and Labrador:** the utility's reports for 2025 and for the first quarter of 2026.
+- **Puerto Rico:** the grid operator's (LUMA) report on April to June 2026.
+- **Tasmania:** the government's energy security review for 2024-25, and the web page of Hydro Tasmania's report for 2025.
+- **Vietnam:** EnergyTag's report of October 2026 on certificates by the hour.
+
+**Web searches without a usable result:** Cabo Verde, Kauai, Laos, Mongolia, the Philippines and Yacyretá.

@@ -1,6 +1,44 @@
 # Schema
 
-Published artifacts: per-region JSON snapshots (one file per region, overwritten on each build), the rolling and historical Parquet time-series, and — from 2026-09 — source-verified annual floor tables (calendar-year sums from official measured sources; a different axis from the 30-day snapshot window).
+Published artifacts: one table of all regions, the JSON snapshots behind the site (one file per data loader), the rolling and historical Parquet time-series, and — from 2026-09 — source-verified annual floor tables (calendar-year sums from official measured sources; a different axis from the 30-day snapshot window).
+
+## Table of all regions
+
+Location: <https://everylastjoule.com/regions.csv>
+
+One row per region: what the site shows for it now, how good that figure is and where it comes from. Each build of the site writes the table again, about every three hours, from the data files of its own pages (`scripts/lib/regions-table.ts`). It is not in the repository, and it has no history: for that, use the Parquet archive below.
+
+A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the accents. **A blank cell is not a zero.** It means that a figure is not published, not collected or does not apply.
+
+| Column | Type | Description |
+|---|---|---|
+| `region_id` | text | Stable ID, as in `src/lib/regions.ts` and in the Parquet archive. |
+| `name` | text | The name on the site. |
+| `country` | text | ISO-3 country code. |
+| `latitude` | number | Where the marker stands on the globe. It is one point for a whole grid or fleet. |
+| `longitude` | number | The same. |
+| `kind` | text | `solar`, `wind`, `hydro`, `geo` or `mixed`. |
+| `data_quality` | text | `measured`: the grid operator's own figures show the loss, by the hour or by the day. `anchored`: a published total, count or rate sets the level. `estimated`: modelled from a published or an assumed volume or rate. `unpublished`: there is no figure for the loss. |
+| `confidence_tier` | text | The finer class behind it, as `confidenceTier` below. |
+| `uncertainty_pct` | number | The margin on `peak_gw`: ± this many percent. |
+| `waste_gwh_30d` | number | Energy lost in the last 30 days, in GWh. |
+| `peak_gw` | number | The highest of `profile_h00` to `profile_h23`, in GW. |
+| `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. |
+| `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
+| `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `anchor-implied`: the loss is a published volume, spread over the window. |
+| `waste_share_pct` | number | The loss as a percentage of the output, only where the two are counted apart. Elsewhere the quotient would only return the rate that went in. |
+| `national_output_twh` | number | The country's output of this fuel in one calendar year, where the grid's own output is not collected. |
+| `national_output_year` | number | That year. |
+| `source_status` | text | `live`: this build read the source. `cached`: an estimate, or a copy less than a day old. `degraded`: an older copy, or a source that has fallen behind. `missing`: this build has no data for the region. Blank: a yearly figure that was typed in. |
+| `last_updated` | text | The date of the newest data: `YYYY`, `YYYY-MM`, `YYYY-Q#` or ISO-8601. |
+| `last_success_at` | text | When the source was last read, ISO-8601 UTC. |
+| `source_provenance` | text | As `sourceProvenance` below. |
+| `source` | text | Where the figure comes from. |
+| `source_url` | text | Its address. |
+| `source_note` | text | What the last reading covered, and which rate or volume it used. |
+| `region_page` | text | The region's page on the site. |
+| `built_at` | text | When this table was made, ISO-8601 UTC. The same in every row. |
+| `profile_h00` … `profile_h23` | number | Average loss in GW in each UTC hour of the 30 days. |
 
 ## Source-verified annual floor
 
@@ -33,9 +71,11 @@ This is the conservative annual floor layer: official measured curtailment energ
 
 ## Per-region JSON snapshot
 
-Location: `data/snapshots/last-good/<regionId>.json`
+Location: `data/snapshots/last-good/<name>.json`
 
-One file per region. Overwritten on each scheduled build. Historical values accessible via the Parquet archive or Zenodo-archived tags.
+One file per data loader, named after the loader and not after the region. A file holds one region's record, or an object with several: under their region IDs (`entsoe.json`), or under `wind`, `solar`, `hydro` and `geo` (`caiso-daily-reports.json`). Each record names its region in `regionId`.
+
+These are the copies that the site falls back on when a source cannot be read. The ones in the repository change only when somebody commits them, so they can be weeks older than the site. For today's figures use the table above, and for past ones the Parquet archive or a tagged release.
 
 ### Fields
 
@@ -44,8 +84,8 @@ One file per region. Overwritten on each scheduled build. Historical values acce
 | `regionId` | `string` | Stable ID matching `src/lib/regions.ts`. Kebab-case. E.g. `caiso-wind`, `ercot-west-wind`, `brazil-ceara-wind`. | No |
 | `profile` | `number[24]` | 30-day trailing **average** curtailment in GW per UTC hour. Index 0 = 00:00–01:00 UTC. | No |
 | `latestProfile` | `number[24] \| null` | Single-day latest snapshot in GW per UTC hour. Null when the loader cannot pin a complete recent UTC day. | No |
-| `totalTWh` | `number` | 30-day trailing total curtailment in TWh: `sum(profile GW) × 30 / 1000`. | No |
-| `peakGW` | `number` | 30-day trailing peak hourly GW. | No |
+| `totalTWh` | `number` | 30-day trailing total curtailment in TWh, over the hours that the source has: `sum(profile GW) × 30 / 1000` where none is missing. | No |
+| `peakGW` | `number` | The highest value of `profile`, in GW: the peak of the average day, not the highest single hour of the 30 days. | No |
 | `lastUpdated` | `string` | Calibration-anchor date. Format varies by source: `YYYY` (annual anchor), `YYYY-Q#` (quarterly), or ISO-8601 (live). | No |
 | `lastSuccessAt` | `string` | ISO-8601 UTC timestamp when the snapshot was last successfully refreshed. | No |
 | `sourceNote` | `string` | Optional human-readable provenance. E.g. `"EIA CISO wind curtailment 2026-03-25 → 2026-04-23"`. | Yes |
@@ -63,30 +103,29 @@ One file per region. Overwritten on each scheduled build. Historical values acce
 | `annualWasteTWh` | `number` | The year's waste in TWh, on an estimate whose waste changes with the time of year: hydro spill in a wet season, cuts at low prices, or a volume published by month or quarter. `totalTWh` is only what fell in the 30 days, so do not multiply it up to a year. Since 2026-12-25. | Yes |
 | `wasteStatus` | `"measured" \| "measured-zero" \| "unpublished"` | Whether `profile` is TSO-published waste. `unpublished` means the operator does not publish curtailment/spill — zeros on `profile` are not a finding. Required on TSO-collected grids whose waste is not a published series; those records must also emit `generationProfile`. The one exception is a record standing in for a fetch that failed with no usable earlier copy (`sourceStatus: "degraded"`, no `generationProfile`): it is published, but does not belong in a committed snapshot, and `scripts/validate-snapshots.ts` rejects it there. Absent on legacy snapshots. | Yes |
 
+Records of single Australian plants (`aemo-per-plant.json`) also have `duid` (the operator's identifier of the plant), `fueltech`, `lat` and `lon`.
+
 ### Example
+
+The record under `wind` in `caiso-daily-reports.json`, with the hours cut short:
 
 ```json
 {
   "regionId": "caiso-wind",
-  "profile": [0.671, 0.590, 0.304, 0.140, ...24 values],
-  "latestProfile": [0.82, 0.71, 0.35, 0.18, ...24 values],
-  "totalTWh": 0.2699,
-  "peakGW": 0.729,
-  "lastUpdated": "2026-04-23T14:15:00Z",
-  "lastSuccessAt": "2026-04-23T14:20:00Z",
-  "sourceNote": "EIA CISO wind curtailment 2026-03-25 → 2026-04-23",
+  "profile": [0.2049, 0.1464, 0.1057, 0.1051, ...24 values],
+  "latestProfile": [0.2843, 0.0478, 0.0380, 0.0568, ...24 values],
+  "totalTWh": 0.1076,
+  "peakGW": 0.448,
+  "lastUpdated": "2026-12-24T07:00:00.000Z",
+  "lastSuccessAt": "2026-12-25T14:08:18.136Z",
+  "sourceNote": "CAISO Daily Renewable Report hourly curtailment, measured (economic, self-schedule and operator-instruction; local and system), 30 days 2026-11-24 to 2026-12-23; observed split solar 55% / wind 45%",
   "sourceStatus": "live",
   "sourceProvenance": "verified",
-  "fuelShare": {"solar": 0.88, "wind": 0.12},
   "confidenceTier": "T1a-live-tso",
-  "uncertaintyLowGW": 0.620,
-  "uncertaintyHighGW": 0.838
+  "uncertaintyLowGW": 0.381,
+  "uncertaintyHighGW": 0.515
 }
 ```
-
-### Multi-region snapshots
-
-Six loaders (`aemo`, `brazil-ne`, `entsoe`, `ercot`, `ercot-native`, `norway`) emit a single JSON file containing a `Record<regionId, RegionData>` rather than a single record. The keys are stable region IDs from `src/lib/regions.ts`; each value matches the per-region schema above.
 
 ### JSON Schema
 
@@ -114,8 +153,8 @@ Every row is tagged by the nullable `capture_source` column with which capture r
 |---|---|---|
 | `build_timestamp` | `string` (ISO-8601 UTC, sortable) | Time the row was written. Equivalent to tag timestamp for tagged builds. |
 | `region_id` | `string` | Matches `regionId` in the JSON snapshot. |
-| `peak_gw` | `float32` | 30-day trailing peak hourly GW at build time. |
-| `total_twh_30d` | `float32` | 30-day trailing total curtailment in TWh at build time. |
+| `peak_gw` | `float32` | The highest of the 24 `profile` columns, in GW: the peak of the average day at build time. |
+| `total_twh_30d` | `float32` | 30-day trailing total curtailment in TWh at build time. Zero where `waste_status` is `"unpublished"`. |
 | `source_status` | `string` | `"live"`, `"cached"`, `"degraded"`, or null. |
 | `last_updated` | `string` | Calibration-anchor date. |
 | `last_success_at` | `string` | ISO-8601 UTC timestamp when the snapshot was last successfully refreshed. |
@@ -123,11 +162,16 @@ Every row is tagged by the nullable `capture_source` column with which capture r
 | `uncertainty_low_gw` | `float32` | Lower bound of the per-tier envelope on `peak_gw` (`max(0, peak_gw − δ)`). |
 | `uncertainty_high_gw` | `float32` | Upper bound of the per-tier envelope on `peak_gw` (`peak_gw + δ`). |
 | `capture_source` | `string`, nullable | `"committed-snapshot"` or `"deployed-build"` - see "Capture source and the committed-snapshot discontinuity" above. |
+| `waste_status` | `string`, nullable | `"unpublished"`: the zeros of this row are no finding, because nobody publishes what the grid loses. `"measured"` or `"measured-zero"`: the operator's count. Null: the loader does not say, and in every row written before the column existed. |
 | `profile_h00` … `profile_h23` | `float32` × 24 | Average curtailment in GW per UTC hour, matching JSON `profile`. |
 
 The three confidence-tier columns were added by the S2 uncertainty sprint (2026-04-24). Rows written before that date carry null values in those columns; `pyarrow.concat_tables(promote_options="default")` fills them on the next append, so the committed Parquet may contain a mix of pre-S2 and post-S2 rows depending on when it was last refreshed.
 
 The confidence tier is derived deterministically from `Region.tier` by `src/lib/uncertainty.ts::deriveTier`. The envelope half-width δ is per-tier (2σ from backfill where available for T1a, otherwise ±15% / ±50% / ±35.5% / ±20% / ±40% of `peak_gw` for T1a/T1b/T1c/T2/T3). Eleven T2 rows have ±50%: `germany-negative-prices-*`, `spain-low-prices-*`, `belgium-*`, `portugal-wind`, `portugal-solar`, `finland-low-prices-wind`, `switzerland` and `hungary-solar`. Full methodology in `docs/methodology/uncertainty.md`.
+
+### Rows that changed their meaning
+
+`nyiso-rest-wind` and `iso-ne-rest-wind` hold the wind of the whole grid in every build that has no row for `nyiso-zones-d-e` and `iso-ne-maine-vermont`. In later builds each of the four rows has only its own part.
 
 ### Example query
 
