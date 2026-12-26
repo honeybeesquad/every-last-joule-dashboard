@@ -5,7 +5,7 @@
 
 ## A row's hours, total and output belong together (2026-12-27)
 
-**#2140.** No tier or golden-count change. The 30-day total rises by about 0.045 TWh, 0.15%, because twelve US rows had 29 days of data in it. Merged with the owner's sign-off.
+**#2141.** No tier or golden-count change. The 30-day total rises by about 0.045 TWh, 0.15%, because twelve US rows had 29 days of data in it. Merged with the owner's sign-off.
 
 - **Hours.** In 40 of the 220 rows with a loss, 30 days of the 24 hours came to another sum than the total. The EIA and SMARD are asked for 45 days and the rows keep the 30 up to the newest hour (`lastThirtyDays` in `src/lib/eia-iso.ts`). The daylight rule for solar (`src/lib/solar-mask.ts`) shares what it takes from the night among the daylight hours. It leaves rows alone whose operator counts the loss, and South Africa's, whose solar thermal plants run into the evening.
 - **Output beside the loss, 114 rows.** 75 have the output of the same 30 days: Texas, South Africa, Australia's states, China's 52 wind and solar rows and Germany's four control areas. 39 have a year's output from `src/lib/yearly-output.ts`, which `withFallback` and `statics.json.ts` put on the record. Where a loader brings a series of the output, the series counts. The site says whether a year's output is the country's or the region's own, because a loss can be of fewer plants: Argentina's and Uruguay's hydro rows count one dam.
