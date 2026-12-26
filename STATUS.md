@@ -13,6 +13,7 @@
 - **What goes with it.** 1.9 of the 10.1 TWh of 2025 was given back at a mean price of zero or below. Part of that was a real loss. No row has it now.
 - **The associations** APPA and AEE count all of it. The 12.50 TWh of APPA, against which these rows were checked, is a sum of the same files.
 - **One loader, new name.** `src/data/spain-grid-cuts.json.ts` was `spain-esios.json.ts`. The new cache name keeps an old copy from coming back. The note on each row says how much was given back for balance.
+- **Guards.** The loader also stops now when 28 to 30 days have hardly any cut for the grid, and it holds a volume under a new code against the cuts of the same fuel. So a change in REE's codes cannot pass for a quiet month.
 - **Evidence and sums:** [`docs/data-source-log.md`](docs/data-source-log.md), "Great Britain, Spain and Poland".
 - **Open.** The history page has its own rates for Spain, 11% of wind and 5.5% of solar, which are older and have no source.
 

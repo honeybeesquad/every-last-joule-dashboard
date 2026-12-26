@@ -84,7 +84,13 @@ const MAX_QUIET_DAYS = 1;
  * So a day with much less means the same.
  */
 const MIN_PROGRAMME_MWH = 20_000;
-/** What is turned down under codes that are not known yet, as a share of the rest, that can be left out. */
+/**
+ * No 28 days in a row of 2025 and 2026 had less than 10 GWh of wind or of solar
+ * cut for the grid. So much less than that means that REE files these cuts in
+ * another way.
+ */
+const MIN_WINDOW_CUTS_MWH = 3_000;
+/** What is turned down under codes that are not known yet, as a share of the cuts, that can be left out. */
 const MAX_UNKNOWN_SHARE = 0.01;
 /** ESIOS's firewall refuses about a third of requests at random, at once. */
 const REFUSED_RETRIES = 6;
@@ -231,8 +237,7 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
   if (window.length < MIN_DAYS) throw new Error(`ESIOS archive 32: ${window.length} daily files, need ${MIN_DAYS}`);
   const [firstDay, lastDay] = [window[0], window[window.length - 1]];
   const total = (day: string, kind: Kind, fuel: "wind" | "solar") => days.get(day)![kind][fuel].reduce((sum, mwh) => sum + mwh, 0);
-  let known = 0;
-  let unknown = 0;
+  const windowTotal = (kind: Kind, fuel: "wind" | "solar") => window.reduce((sum, day) => sum + total(day, kind, fuel), 0);
   for (const fuel of ["wind", "solar"] as const) {
     const turnedDown = window.map((day) => total(day, "grid", fuel) + total(day, "balance", fuel));
     const quiet = window.filter((_, i) => turnedDown[i] < QUIET_DAY_MWH);
@@ -243,11 +248,14 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
     if (idle) {
       throw new Error(`ESIOS archive 32: hardly any ${fuel} in the final programme of ${idle}, so a name may have changed`);
     }
-    known += turnedDown.reduce((sum, mwh) => sum + mwh, 0);
-    unknown += window.reduce((sum, day) => sum + total(day, "unknown", fuel), 0);
-  }
-  if (unknown > MAX_UNKNOWN_SHARE * known) {
-    throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh turned down under codes that are not known, against ${Math.round(known)}`);
+    const cuts = windowTotal("grid", fuel);
+    if (cuts < MIN_WINDOW_CUTS_MWH) {
+      throw new Error(`ESIOS archive 32: only ${Math.round(cuts)} MWh of ${fuel} cut for the grid in ${window.length} days, so a code may have changed`);
+    }
+    const unknown = windowTotal("unknown", fuel);
+    if (unknown > MAX_UNKNOWN_SHARE * cuts) {
+      throw new Error(`ESIOS archive 32: ${Math.round(unknown)} MWh of ${fuel} turned down under codes that are not known, against ${Math.round(cuts)} cut for the grid`);
+    }
   }
 
   const region = (id: string, fuel: "wind" | "solar") => {
@@ -262,12 +270,11 @@ export function buildSpain(days: Map<string, SpanishDay>, now: Date): Record<str
         generation.push({ ...at, mw: programme[fuel][i] * 4 });
       });
     }
-    const balanceGWh = window.reduce((sum, day) => sum + total(day, "balance", fuel), 0) / 1000;
     return measuredWasteRegion(
       id,
       cuts,
       `REE I3DIA (ESIOS archive 32): ${fuel} that the grid could not take, turned down by the system operator, ` +
-        `per quarter hour, ${firstDay} to ${lastDay}. Not counted: ${Math.round(balanceGWh)} GWh that plants gave ` +
+        `per quarter hour, ${firstDay} to ${lastDay}. Not counted: ${Math.round(windowTotal("balance", fuel) / 1000)} GWh that plants gave ` +
         `back for balance, at prices they had offered, and offers the market did not buy. ` +
         `Generation is REE's final programme (P48) for the same days, about 5% above metered output.`,
       { now, staleAfterDays: STALE_AFTER_DAYS, generation },

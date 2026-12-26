@@ -282,8 +282,17 @@ describe("30 days of Spanish cuts", () => {
   it("leaves out a small volume under new codes, and throws on a large one", () => {
     const unknown = (mwh: number) => (date: string): Partial<SpanishDay> =>
       date === DAY ? { unknown: { wind: [mwh, ...nothing.slice(1)], solar: nothing } } : {};
-    expect(buildSpain(days(30, unknown(12_000)), NOW)["spain-wind"].totalTWh).toBeCloseTo((30 * 10) / 1e3, 12);
-    expect(() => buildSpain(days(30, unknown(13_000)), NOW)).toThrow(/13000 MWh turned down under codes that are not known, against 1260000/);
+    expect(buildSpain(days(30, unknown(2_900)), NOW)["spain-wind"].totalTWh).toBeCloseTo((30 * 10) / 1e3, 12);
+    // Against the wind that is counted, not against what was given back for balance or against the solar.
+    expect(() => buildSpain(days(30, unknown(3_100)), NOW)).toThrow(/3100 MWh of wind turned down under codes that are not known, against 300000 cut for the grid/);
+  });
+
+  it("throws when there are no cuts for the grid any more, though plants still give power back", () => {
+    const first = (mwh: number) => [mwh, ...nothing.slice(1)];
+    const moved = (solarMWh: number) => (): Partial<SpanishDay> =>
+      ({ grid: { wind: first(10_000), solar: first(solarMWh) }, balance: { wind: first(30_000), solar: first(5_000) } });
+    expect(() => buildSpain(days(28, moved(0)), NOW)).toThrow(/only 0 MWh of solar cut for the grid in 28 days/);
+    expect(() => buildSpain(days(28, moved(390)), NOW)).not.toThrow(); // 10.9 GWh, the least in any 28 days of 2025 and 2026
   });
 
   it("is not live once the newest file is more than ten days old", () => {
