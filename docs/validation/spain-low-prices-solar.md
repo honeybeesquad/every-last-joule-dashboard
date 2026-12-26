@@ -14,7 +14,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **What it counts:** solar power that was offered in the day-ahead auction and found no buyer, because the price was zero or below. What the grid operator cuts is in [`spain-solar`](spain-solar.md).
+- **What it counts:** solar power that was offered in the day-ahead auction and found no buyer, because the price was zero or below. What the grid could not take is in [`spain-solar`](spain-solar.md).
 - **Volume:** 4.92 TWh in 2025. The association APPA counts [7.19 TWh without a buyer](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf) (chart 8.3), and 2.27 of it is wind.
 - **Loss:** up to 8.5 GWh in an hour with a day-ahead price of zero or below, by the height of the sun, and nothing in any other hour. It is that volume over the 800 such hours of 2025, which count as 578 hours of full sun.
 - **A zero:** means that no hour of the 30 days had such a price. The record's note says so.
@@ -55,7 +55,7 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 <!-- BEGIN MANUAL -->
 For 2024 the same rule gives 6.4 TWh for the two rows together, where APPA counts 6.10.
 
-Nothing is counted twice. The grid operator's files, which `spain-wind` and `spain-solar` use, have 12.53 TWh of cuts for wind and solar panels in 2025. APPA has 12.50 for the operator's cuts, and the 7.19 TWh without a buyer on top.
+Nothing is counted twice. `spain-wind` and `spain-solar` have what the grid could not take, 4.67 TWh in 2025. APPA has 12.50 TWh of wind and solar panels turned down by the operator, for the grid and for balance, and the 7.19 TWh without a buyer on top.
 <!-- END MANUAL -->
 
 ## Known limitations

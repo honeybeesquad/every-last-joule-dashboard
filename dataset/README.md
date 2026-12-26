@@ -9,7 +9,7 @@ Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864]
 ## What's in it
 
 - **`data/snapshots/last-good/*.json`** — the current committed snapshot for each region. One JSON per region. Schema in [`SCHEMA.md`](SCHEMA.md).
-- **`data/source-verified-floor/<year>.csv`** — the renewable energy lost in a calendar year, as counted by grid operators, regulators and official market monitors. As of 2026-12-26, `2025.csv` holds 71 rows / 121.3 TWh in 16 countries, 99.1 of it wind and solar. Absence from this file is missing, not zero: `<year>-outside.csv` lists what is known but not counted, with the reason.
+- **`data/source-verified-floor/<year>.csv`** — the renewable energy lost in a calendar year, as counted by grid operators, regulators and official market monitors. As of 2026-12-26, `2025.csv` holds 71 rows / 111.2 TWh in 16 countries, 89.1 of it wind and solar. Absence from this file is missing, not zero: `<year>-outside.csv` lists what is known but not counted, with the reason.
 - **`data/historical/curtailment_history.parquet`** — a rolling Parquet time-series appended after each successful scheduled data refresh (~every 6 hours). One row per region per build. Use DuckDB or pandas. Schema in [`SCHEMA.md`](SCHEMA.md).
 - **`data/historical/curtailment_backfill.parquet`** — seven-year hourly reconstruction (2020-01-01 → 2026-04-24) for 29 regions whose upstream archive supports multi-year history. 2,590,195 rows × 7 columns, Snappy-compressed (~20 MB). Built by `scripts/backfill/`; methodology in `docs/methodology/historical-backfill.md`.
 - **`data/historical/per_region_annual.parquet`** — annual rollup derived from the backfill (203 rows = 29 regions × 7 years); feeds Figures 2 and 5.

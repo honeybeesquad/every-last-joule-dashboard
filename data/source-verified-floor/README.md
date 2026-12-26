@@ -4,7 +4,7 @@ How much renewable energy was lost in a calendar year, as counted by the bodies 
 
 A row is in the count when all of this is true:
 
-- **It is energy lost.** Output that was turned down or switched off, for a limit in the grid, for balance or because the price was too low. Or water that went past turbines which had room for it.
+- **It is energy lost.** Output that was turned down or switched off, for a limit in the grid, because there was more of it than demand, or because the price was too low. Or water that went past turbines which had room for it.
 - **An official body counted it:** the grid operator, the regulator or the official market monitor. A plant owner's own figure counts if the owner reports it to the regulator (Ontario's hydro).
 - **It covers the calendar year,** all twelve months.
 - **Anyone can check it.** The operator's files can be added up again with a script here, or the total is printed in a public report whose page the row names. The validation page has the source, the formula and what is left out.
@@ -13,6 +13,7 @@ These are not in the count:
 
 - Sums made by think tanks, trade bodies, firms, studies and newspapers, unless an official body has the same figure.
 - Settled deviations from a schedule, orders without a volume, capacity at risk, and a rate times the output.
+- Power that a plant had sold and then bought back. In Spain, wind and solar plants do that when others are turned up for the grid (10.1 TWh in 2025). The grid operator does not call it lost, and most of it was never there.
 - Fiscal years, and years with missing months.
 
 **A missing row is not a zero.** It means that no such count is known. That is why this is a floor, and why it cannot be compared with the site's 30-day total: the site also shows estimates.

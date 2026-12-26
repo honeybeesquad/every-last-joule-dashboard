@@ -193,9 +193,9 @@ const OPERATORS = {
     source_name: "REE: redispatch by technology (I3DIA)",
     source_url: "https://www.esios.ree.es/en/downloads",
     source_dataset: "ESIOS archive 32, sheets I3DIA03 and I3DIA08",
-    source_field_formula: "sum(MWh turned down for limits in the grid or for balance), without solar panels after dark",
+    source_field_formula: "sum(MWh turned down for limits in the grid, after the day-ahead market or in real time), without solar panels after dark",
     interval_hours: 0.25,
-    notes: "Mainland Spain. Offers that found no buyer in the day-ahead market are not in it.",
+    notes: "Mainland Spain. What plants gave back for balance is not in it, nor are offers that found no buyer in the day-ahead market.",
   },
   POL: {
     source_name: "PSE: non-market redispatch of wind farms and solar plants",

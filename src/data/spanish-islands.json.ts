@@ -38,7 +38,7 @@
  * added to Canary wind.
  *
  * Measured curtailment for these systems has not been found. REE's open files
- * of the cuts it orders (spain-esios.json.ts) cover the mainland only, and the
+ * of the cuts it orders (spain-grid-cuts.json.ts) cover the mainland only, and the
  * ESIOS indicator list answers 403 without a token, so it has not been
  * searched. The government's figure for the Canary Islands came without a method
  * or a period. A study for Gran Canaria's island council bears it out: 215 GWh in

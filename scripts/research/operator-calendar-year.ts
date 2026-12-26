@@ -31,7 +31,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { boaYears, inEnglandOrWales, netCuts, parseBoaCsv, WIND_BOA_PACKAGE_URL, type NesoResource } from "../../src/data/gb-wind.json.js";
 import { cutMw, fetchRedispatch, quarterStart, type RedispatchRow } from "../../src/data/poland-curtailment.json.js";
-import { fetchArchive, parseSpanishDay, sheetText } from "../../src/data/spain-esios.json.js";
+import { fetchArchive, parseSpanishDay, sheetText } from "../../src/data/spain-grid-cuts.json.js";
 import { fetchBytes } from "../../src/lib/fetch.js";
 import { unzipFiles } from "../../src/lib/unzip.js";
 import { addDays, zonedDay, zonedDayStartMs } from "../../src/lib/zoned-days.js";
@@ -150,11 +150,11 @@ async function spain(year: number): Promise<OperatorYear> {
     const archive = await kept(`es-${month}.zip`, () => fetchArchive(`https://api.esios.ree.es/archives/32/download?${query}`));
     for (const [name, file] of unzipFiles(archive, (entry) => /^I3DIA_\d{8}(\.xls)?\.zip$/.test(entry))) {
       const day = name.replace(/^I3DIA_(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3");
-      const { grid, balance, unknown } = parseSpanishDay(day, spanishSheets(file));
+      const { dayAhead, realTime, unknown } = parseSpanishDay(day, spanishSheets(file));
       for (const fuel of ["wind", "solar"] as const) {
         const sum = (cuts: { wind: number[]; solar: number[] }) => cuts[fuel].reduce((total, value) => total + value, 0);
         if (sum(unknown) > 0) throw new Error(`Spain, ${day}: ${sum(unknown)} MWh of ${fuel} under a code that the loader does not know`);
-        add(mwh, `spain-${fuel}`, day, sum(grid) + sum(balance));
+        add(mwh, `spain-${fuel}`, day, sum(dayAhead) + sum(realTime));
       }
       days.add(day);
     }

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-26
 
-[`data/source-verified-floor/2025.csv`](../../data/source-verified-floor/2025.csv) has 71 rows: 121.3 TWh in 16 countries, of which 99.1 is wind and solar, 21.8 hydro and 0.4 geothermal. The rule for what counts is in the [README](../../data/source-verified-floor/README.md) beside it. 98.3 TWh are added up from the operators' own files. The other 23.0 are yearly totals that an official body printed.
+[`data/source-verified-floor/2025.csv`](../../data/source-verified-floor/2025.csv) has 71 rows: 111.2 TWh in 16 countries, of which 89.1 is wind and solar, 21.8 hydro and 0.4 geothermal. The rule for what counts is in the [README](../../data/source-verified-floor/README.md) beside it. 88.2 TWh are added up from the operators' own files. The other 23.0 are yearly totals that an official body printed.
 
 ## Added up from the operators' files
 
@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 | Brazil, wind and solar | 37.18 | ONS, constrained-off | See [the page on Brazil](brazil-ons-annual-floor-2025.md) | | |
 | Brazil, hydro | 20.94 | ONS, [Energia Vertida Turbinável](https://dados.ons.org.br/dataset/energia-vertida-turbinavel) | Water spilled that idle turbines could have used, by plant and hour, with half of Itaipu | Water that full turbines could not have used | 2.4 GW on average ([CNN Brasil](https://www.cnnbrasil.com.br/infra/brasil-desperdica-energia-hidreletrica-equivalente-a-uma-jirau-por-ano/)). The file gives 2.39 |
 | Paraguay, hydro | 0.03 | The same | The other half of Itaipu | The country's other dams | |
-| Spain, mainland | 14.73 | REE, [I3DIA](https://www.esios.ree.es/en/downloads), sheets 03 and 08 | Wind, solar and hybrids turned down for limits in the grid (4.67) or for balance (10.06) | Offers that found no buyer, solar panels after dark | 12.50 for wind and solar panels ([APPA](https://www.appa.es/wp-content/uploads/2026/10/Estudio-del-Impacto-Macroeconomico-de-las-Energias-Renovables-2025.pdf), chart 8.3). The files give 12.53 |
+| Spain, mainland | 4.67 | REE, [I3DIA](https://www.esios.ree.es/en/downloads), sheets 03 and 08 | Wind, solar and hybrids turned down for limits in the grid, after the day-ahead market (3.43) or in real time (1.24) | What plants gave back for balance (see below), offers that found no buyer, solar panels after dark | 3.52 and 1.38 for all renewables (REE, in [APPA's yearly report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf), pp. 25 and 27) |
 | Great Britain, wind | 10.23 | NESO, [Wind BOA Volumes](https://www.neso.energy/data-portal/wind-bmu-boa-volumes) | Bids and offers that NESO accepted, net, by farm and half hour | Solar, cuts by the local networks, stops at negative prices | 10.2 ([Montel](https://theenergyst.com/record-wasted-wind-could-have-powered-every-home-in-london-in-2025/)) |
 | Australia, eastern market | 7.43 | AEMO, [DISPATCHREGIONSUM](https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/) | What the weather allowed less what the dispatch set, by state and five minutes | Western Australia, the Northern Territory, rooftops | About 7, 52% of it solar ([Rystad, in PV Tech](https://www.pv-tech.org/utility-scale-solar-wind-curtailment-exceeds-7twh-nem-2025/)). The files give 52.0% |
 | Chile | 6.03 | Coordinador Eléctrico Nacional | See [the page on Chile](chile-cen-annual-floor-2025.md) | Hydro | |
@@ -19,6 +19,7 @@ Last updated: 2026-12-26
 | Cyprus, solar | 0.31 | EAC, [daily reports](https://www.eac.com.cy/EL/RegulatedActivities/Distribution/DistributionSystemOperation/Pages/res-e_curtailments.aspx) | The curtailed energy of each day's report | Rooftop systems, plants on the transmission grid | 306 GWh ([Cyprus Mail](https://cyprus-mail.com/2026/03/19/why-cyprus-wastes-nearly-half-its-solar-energy-and-what-battery-storage-could-fix)). The reports give 307 |
 
 - **Great Britain, Spain, Poland and Australia:** [`scripts/research/operator-calendar-year.ts`](../../scripts/research/operator-calendar-year.ts) reads the files and writes a [table by region and month](../research/2026-12-26-operator-calendar-year-2025.csv). It covers all 365 days of each. The year is in the operator's own time.
+- **Spain:** when REE turns gas plants up for the grid, other plants buy back power that they had sold: 10.14 TWh of wind and solar in 2025. The trade bodies APPA and AEE count that as lost. REE does not, and wind farms paid 58 EUR/MWh on average for it, which only pays for power that they would not have made. The evidence is in the [source log](../data-source-log.md), under "Great Britain, Spain and Poland".
 - **Brazil's hydro:** [`scripts/research/brazil-ons-hydro-spill.ts`](../../scripts/research/brazil-ons-hydro-spill.ts), with [its own note](../research/2026-12-24-brazil-ons-usable-hydro-spill.md). Every hour of 2025 has rows for every basin, but not for every plant. ONS's files lack Santo Antônio do Jari and Cachoeira Caldeirão, on the lower Amazon, from 23 to 29 October, and Juruena, on the Teles Pires, until 3 September. So these two basins may have lost a little more.
 - **Cyprus:** 356 daily reports, typed into [a table](../research/2026-12-26-cyprus-curtailment-days-2025.csv). Each report gives the lost energy and its share of what the plants could have made. From these two follows a likely output for every day, so no digit was misread by much. There is no report for 22 and 23 January, 17, 22 and 25 July, and 6, 9, 10 and 15 December. These days count as zero.
 
@@ -54,7 +55,7 @@ The five in the [tier guide](../methodology/tier-classification-guide.md#bad-con
 
 | # | Item | Verdict | Reason |
 |---|------|---------|--------|
-| 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled |
+| 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled. What Spain's plants bought back of their own schedule is not in it |
 | 2 | Capacity at risk used as energy | no | Every volume is energy |
 | 3 | A percentage without the output | no | No row is a percentage, not even one with the output known |
 | 4 | Blank treated as zero | no | The scripts stop at a missing day or month. For ONS's spill they allow two days in a year for a basin, and 2025 lacks none. The plants that ONS's files lack are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
@@ -62,8 +63,8 @@ The five in the [tier guide](../methodology/tier-classification-guide.md#bad-con
 
 ## The size, checked against the IEA
 
-The IEA puts the technical curtailment of wind and solar in key markets at almost 200 TWh in 2025 ([Renewables 2026](https://www.iea.org/files/5a08feca-f5fe-4754-87b6-24860baca9c7/Renewables2026.pdf), p. 11). China's 132 by its official rates, and the 71 here for Brazil, Spain, Great Britain and Germany, come to about 204. That only shows that the size is right: we have no volumes by country from the IEA.
+The IEA puts the technical curtailment of wind and solar in key markets at almost 200 TWh in 2025 ([Renewables 2026](https://www.iea.org/files/5a08feca-f5fe-4754-87b6-24860baca9c7/Renewables2026.pdf), p. 11). China's 132 by its official rates, and the 61 here for Brazil, Great Britain, Germany and Spain, come to about 194. That only shows that the size is right: we have no volumes by country from the IEA.
 
 ## Changes
 
-**2026-12-26.** From 18 rows and 43.2 TWh, which were Brazil's wind and solar and Chile, to 71 rows and 121.3 TWh. Those 18 rows did not change.
+**2026-12-26.** From 18 rows and 43.2 TWh, which were Brazil's wind and solar and Chile, to 71 rows and 111.2 TWh. Those 18 rows did not change.

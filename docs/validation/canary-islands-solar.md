@@ -45,7 +45,7 @@ Asked for a range ending on the fetch date, REData returns a full-day figure for
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- **Better, if it opens:** measured curtailment for this system, which would sit in ESIOS behind a token. REE's open files of the cuts it orders ([`spain-esios.json.ts`](../../src/data/spain-esios.json.ts)) cover the mainland only. The ESIOS indicator list answered 403 without a token on 2026-11-18 and on 2026-12-24, so no island curtailment indicator has been looked for.
+- **Better, if it opens:** measured curtailment for this system, which would sit in ESIOS behind a token. REE's open files of the cuts it orders ([`spain-grid-cuts.json.ts`](../../src/data/spain-grid-cuts.json.ts)) cover the mainland only. The ESIOS indicator list answered 403 without a token on 2026-11-18 and on 2026-12-24, so no island curtailment indicator has been looked for.
 - **The share lost rests on one statement.** The Canary Islands' government said on 13 October 2026 that [more than 15%](https://www3.gobiernodecanarias.org/noticias/?p=201627) of renewable output is lost, without a method or a period. The row takes 15%, for wind and solar alike and for every hour. A study for Gran Canaria's island council bears out the size: [215 GWh in 2025](https://www.energias-renovables.com/almacenamiento/gran-canaria-no-podr--aprovechar-la-20260918) on that island, 19.2% of what it could have produced.
 - Until 2026-12-25 the waste was marked unpublished.
 - `apidatos.ree.es` sits behind an Incapsula bot wall. From a datacentre address on 2026-11-18 it answered 403 to about a third of requests. A 403 is retried three times; a build still blocked serves the last-good snapshot, which reads `degraded` once it is over 24 hours old.

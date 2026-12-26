@@ -104,8 +104,8 @@ describe("source-verified annual floor", () => {
   it("adds up what the four operators' files hold", () => {
     const files = parseCsv(read(OPERATOR_FILE));
     expect(files.every((row) => row.days_read === row.days_in_month)).toBe(true);
-    // Great Britain 10.2 (Montel), Poland 1.38 (Forum Energii), Australia about 7 (Rystad): the counts of others.
-    for (const [country, expected] of [["GBR", 10.226], ["ESP", 14.733], ["POL", 1.377], ["AUS", 7.432]] as const) {
+    // Great Britain 10.2 (Montel), Spain 4.89 for all renewables (REE), Poland 1.38 (Forum Energii), Australia about 7 (Rystad): the counts of others.
+    for (const [country, expected] of [["GBR", 10.226], ["ESP", 4.671], ["POL", 1.377], ["AUS", 7.432]] as const) {
       const file = sum(files.filter((row) => row.country === country), "curtailed_mwh") / 1e6;
       expect(file, country).toBeCloseTo(expected, 3);
       expect(twh((row) => row.country === country && row.source_type === "operator_interval_files"), country).toBeCloseTo(file, 6);
@@ -152,9 +152,9 @@ describe("source-verified annual floor", () => {
 
   it("has the same total in all three files", () => {
     const total = twh(() => true);
-    expect(total).toBeCloseTo(121.299055, 6);
+    expect(total).toBeCloseTo(111.236965, 6);
     expect(JSON.parse(read(`${FLOOR}/2025.json`)).total_twh).toBeCloseTo(total, 6);
-    expect(read(`${FLOOR}/2025.md`)).toContain("**121.3 TWh in 16 countries, 99.1 of it wind and solar.**");
+    expect(read(`${FLOOR}/2025.md`)).toContain("**111.2 TWh in 16 countries, 89.1 of it wind and solar.**");
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseStateCuts, spanishSheets } from "../../scripts/research/operator-calendar-year";
-import { parseSpanishDay } from "../../src/data/spain-esios.json";
+import { parseSpanishDay } from "../../src/data/spain-grid-cuts.json";
 import { makeXls, type TestCell } from "../lib/make-xls";
 import { makeZip } from "../lib/make-zip";
 
@@ -35,8 +35,8 @@ function workbook({ namedCodes = true, dayAhead = true }): Buffer {
 }
 
 const read = (file: Uint8Array) => {
-  const { grid, balance, programme, unknown } = parseSpanishDay(DAY, spanishSheets(file));
-  return { wind: sum(grid.wind), solar: sum(balance.solar), output: sum(programme.wind), unknown: sum(unknown.wind) + sum(unknown.solar) };
+  const { dayAhead, realTime, balance, programme, unknown } = parseSpanishDay(DAY, spanishSheets(file));
+  return { wind: sum(dayAhead.wind) + sum(realTime.wind), solar: sum(balance.solar), output: sum(programme.wind), unknown: sum(unknown.wind) + sum(unknown.solar) };
 };
 
 describe("one day of REE's file, in the forms it has had", () => {

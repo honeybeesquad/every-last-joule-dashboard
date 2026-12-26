@@ -45,7 +45,7 @@ Asked for a range ending on the fetch date, REData returns a full-day figure for
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- Measured curtailment for this system, if REE publishes it, would sit in ESIOS behind a token. REE's open files of the cuts it orders ([`spain-esios.json.ts`](../../src/data/spain-esios.json.ts)) cover the mainland only. The ESIOS indicator list answered 403 without a token on 2026-11-18 and on 2026-12-24, so no island curtailment indicator has been looked for.
+- Measured curtailment for this system, if REE publishes it, would sit in ESIOS behind a token. REE's open files of the cuts it orders ([`spain-grid-cuts.json.ts`](../../src/data/spain-grid-cuts.json.ts)) cover the mainland only. The ESIOS indicator list answered 403 without a token on 2026-11-18 and on 2026-12-24, so no island curtailment indicator has been looked for.
 - `apidatos.ree.es` sits behind an Incapsula bot wall. From a datacentre address on 2026-11-18 it answered 403 to about a third of requests. A 403 is retried three times; a build still blocked serves the last-good snapshot, which reads `degraded` once it is over 24 hours old.
 - The REData documentation page was blocked by the same wall, so the geo ids and series ids were confirmed from successful responses, not from the documentation.
 <!-- END MANUAL -->
