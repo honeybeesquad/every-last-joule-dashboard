@@ -150,16 +150,16 @@ describe("nicaragua: captureCsv", () => {
   it("merges the response with the committed file and a pending branch copy", () => {
     const committed = toCsv(parseCndcSolar(payload("2026-11-16", 23), "2026-11-17T05:40:00.000Z"));
     const pending = toCsv(parseCndcSolar(payload("2026-11-17", 23), "2026-11-18T05:40:00.000Z"));
-    const out = captureCsv(payload("2026-11-18", 23), [committed, pending], AT);
-    expect(out.day).toBe("2026-11-18");
+    const out = captureCsv(payload("2026-11-18", 23), [committed, pending], new Date(AT));
     expect(out.rows).toBe(72);
     expect(completeDays(parseCsv(out.csv)).days).toEqual(["2026-11-16", "2026-11-17", "2026-11-18"]);
   });
 
-  it("keeps existing rows and reports no day when the response has no SOLAR rows yet", () => {
-    const committed = toCsv(parseCndcSolar(payload("2026-11-16", 23), AT));
-    const out = captureCsv({ GeneracionTipo: [] }, [committed, ""], AT);
-    expect(out.day).toBeNull();
-    expect(out.csv).toBe(committed);
+  it("refuses an answer without every daylight hour of the evening's day", () => {
+    const evening = new Date(AT); // 23:40 on 18 November in Nicaragua
+    expect(() => captureCsv(payload("2026-11-18", 17), [""], evening)).toThrow(/not whole yet/);
+    expect(() => captureCsv({ GeneracionTipo: [] }, [""], evening)).toThrow(/not whole yet/);
+    // Asked before midnight and answered after it.
+    expect(() => captureCsv(payload("2026-11-19", 0), [""], evening)).toThrow(/not whole yet/);
   });
 });

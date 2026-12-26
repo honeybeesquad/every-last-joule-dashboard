@@ -18,7 +18,9 @@ name: Nicaragua CNDC capture
 # abed is off, and early because of the delay.
 #
 # Runs outside those hours, or after the day is saved, do nothing
-# (scripts/capture/nicaragua-cndc.ts), so there is one PR an evening.
+# (scripts/capture/nicaragua-cndc.ts), so there is one PR an evening. CNDC
+# refuses connections now and then, 5 of 113 runs so far, and a quarter of the
+# evenings has one refresh only, so a run asks again for up to an hour.
 #
 # The bot branch is rebuilt from main on each run, so the CSV on the branch's
 # open PR (if any) is merged in first: an evening waiting on an unmerged PR is
@@ -53,7 +55,7 @@ jobs:
       contains(github.event.workflow_run.updated_at, 'T04:') ||
       contains(github.event.workflow_run.updated_at, 'T05:')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 80
     permissions:
       contents: read
     outputs:
@@ -90,7 +92,12 @@ jobs:
           fi
 
       - name: Capture today's CNDC solar hours
-        run: npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if [ "$attempt" -gt 1 ]; then sleep 600; fi
+            if npx tsx scripts/capture/nicaragua-cndc.ts "$RUNNER_TEMP/pending.csv"; then exit 0; fi
+          done
+          exit 1
 
       - name: See whether the file changed
         id: diff
