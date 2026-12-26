@@ -1,4 +1,4 @@
-import { chileUtcOffsetHours, fetchBytes, parseCenNumber } from "./chile-cen-reductions.js";
+import { chileDayStartMs, fetchBytes, parseCenNumber } from "./chile-cen-reductions.js";
 import { pdfToText } from "../lib/pdf-text.js";
 import type { CurtailmentPoint } from "../lib/types.js";
 
@@ -122,9 +122,9 @@ export function dailyReductionsToHourlyPoints(
 ): CurtailmentPoint[] {
   const fractions = hourlyShapeFractions(monthlyShapePoints);
   return reductions.flatMap(({ date, reductionMwh }) => {
-    const [year, month, day] = date.split("-").map(Number);
+    const startMs = chileDayStartMs(date);
     return fractions.map((_, localHour) => {
-      const time = new Date(Date.UTC(year, month - 1, day, localHour + chileUtcOffsetHours(month)));
+      const time = new Date(startMs + localHour * 3_600_000);
       return { utcTimestamp: time.toISOString(), mw: reductionMwh * fractions[time.getUTCHours()] };
     });
   });

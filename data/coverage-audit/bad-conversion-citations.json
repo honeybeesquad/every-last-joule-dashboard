@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 735,
+  "totalValidationDocs": 736,
   "docsCitingBadConversionCheck": 79,
-  "docsNotCiting": 656,
-  "pctCited": 10.75,
+  "docsNotCiting": 657,
+  "pctCited": 10.73,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -3669,6 +3669,11 @@
     },
     {
       "file": "uruguay-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "uruguay-solar.md",
       "cited": false,
       "matchedPatterns": []
     },

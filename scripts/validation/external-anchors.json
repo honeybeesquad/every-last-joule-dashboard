@@ -2715,10 +2715,20 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     },
-    "other_anchor": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+    "other_anchor": "Uruguay's energy balance for 2024: 0.47 TWh of wind not used",
     "other_anchors": [
       {
-        "label": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+        "label": "Uruguay's energy balance for 2024: 0.47 TWh of wind not used",
+        "provenance_id": "uruguay-ben-2024"
+      }
+    ]
+  },
+  "uruguay-solar": {
+    "tso_annual_latest": "ADME's yearly figures are of wind and solar together: 0.267 TWh in 2025",
+    "other_anchor": "Uruguay's energy balance for 2024: 0.017 TWh of solar not used",
+    "other_anchors": [
+      {
+        "label": "Uruguay's energy balance for 2024: 0.017 TWh of solar not used",
         "provenance_id": "uruguay-ben-2024"
       }
     ]

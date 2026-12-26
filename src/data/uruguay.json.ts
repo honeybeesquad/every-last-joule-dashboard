@@ -1,18 +1,19 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { pathToFileURL } from "url";
 import { fetchBytes as fetchBytesWithAbort, fetchText } from "../lib/fetch.js";
 import { softStopMs } from "../lib/loader-deadline.js";
-import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d, trailingDays } from "../lib/profile.js";
+import { thirtyDayWindow } from "../lib/profile.js";
 import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import { unzipFiles } from "../lib/unzip.js";
+import { measuredWasteRegion } from "../lib/waste-status.js";
 
-const REGION_ID = "uruguay";
+// Not "uruguay": the live site's copy of that name is one record of wind and solar together.
+const CACHE_NAME = "uruguay-wind-and-solar";
 const CONTROL_PANEL_URL = "https://adme.com.uy/controlpanel.php";
 const INFO_CONSIGNAS_URL = "https://www.adme.com.uy/info_consignas.php";
 const RESTRICTIONS_URL = "https://www.adme.com.uy/panelControl/ro_excel.php";
+/** ADME fills in a month about six weeks after its end, so the newest hour is up to 75 days old. */
+const STALE_AFTER_DAYS = 90;
 
 /**
  * Fallback list of ADME renewable plants for cases where `info_consignas.php`
@@ -22,14 +23,17 @@ const RESTRICTIONS_URL = "https://www.adme.com.uy/panelControl/ro_excel.php";
  * this set only kicks in on parse failure. Refresh by:
  *   curl https://www.adme.com.uy/info_consignas.php | grep -oE 'consignas_[a-z0-9_-]+' | sort -u
  * and reconciling against this set. Last refreshed: 2026-04-29; Juan Pablo Terra and
- * El Naranjal added 2026-11-21 from the 2026-09 workbook's header.
+ * El Naranjal added 2026-11-21, and five more solar farms 2026-12-27, from the 2026-09
+ * workbook's header.
  */
 export const FALLBACK_RENEWABLE_PLANTS = new Set([
   "18 de julio",
+  "abril",
   "albisu",
   "alto cielo",
   "arapey solar",
   "artilleros",
+  "asahi",
   "caracoles i",
   "caracoles ii",
   "carape i",
@@ -47,6 +51,7 @@ export const FALLBACK_RENEWABLE_PLANTS = new Set([
   "florida ii",
   "juan pablo terra", // UTE wind, Artigas; second-largest restricted plant in 2026-09, missing from the 2026-04-29 list
   "julieta",
+  "kahiros",
   "kiyu",
   "la jacinta",
   "libertad",
@@ -73,12 +78,50 @@ export const FALLBACK_RENEWABLE_PLANTS = new Set([
   "solis de mataojo",
   "talas de maciel ii",
   "talas del maciel i",
+  "ts",
   "ute pta fv",
   "valentines",
   "ventus i",
   "villa rodriguez",
+  "vingano",
   "yarnel",
 ]);
+
+/**
+ * The solar farms by name, as in the workbook's header. ADME's other renewable
+ * plants are wind farms. From its forecast of what each plant would make in 2025
+ * (https://adme.com.uy/db-docs/Docs_secciones/nid_1594/Complemento_informe_PES_nov24_2025_.pdf,
+ * tables 1 and 2), and Kahirós, whose "PF" is short for parque fotovoltaico. In
+ * September 2026 these lost energy by day only, and every wind farm that lost any
+ * also lost some at night.
+ */
+const SOLAR_PLANTS = new Set([
+  "Abril",
+  "Albisu",
+  "Alto Cielo",
+  "Arapey Solar",
+  "Asahi",
+  "Casalko",
+  "Del Litoral",
+  "DICANO",
+  "El Naranjal",
+  "FENIMA",
+  "La Jacinta",
+  "Menafra Solar",
+  "Natelu",
+  "PETILCORAN",
+  "PF KAHIROS",
+  "Raditon",
+  "TS",
+  "UTE PTA FV",
+  "VINGANO",
+  "Yarnel",
+].map(normalizePlantName));
+
+/** The list, or a name that says so, as a new plant's may. */
+function isSolarPlant(name: string): boolean {
+  return SOLAR_PLANTS.has(normalizePlantName(name)) || /\b(solar|fv|p\.?\s*f)\b/i.test(name);
+}
 
 function decodeHtml(value: string): string {
   return value
@@ -149,15 +192,13 @@ export function parseAdmeConsignaPlantNames(html: string): Set<string> {
   return names;
 }
 
-function unzipText(zipBytes: Uint8Array, member: string): string {
-  const dir = mkdtempSync(join(tmpdir(), "adme-xlsx-"));
-  const zipPath = join(dir, "source.xlsx");
-  try {
-    writeFileSync(zipPath, zipBytes);
-    return execFileSync("unzip", ["-p", zipPath, member], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+/** The cells of the workbook's one sheet, by row number and then by column. */
+function readWorkbook(zipBytes: Uint8Array): Map<number, Map<number, string>> {
+  const files = unzipFiles(zipBytes, (name) => name === "xl/sharedStrings.xml" || name === "xl/worksheets/sheet1.xml");
+  const strings = files.get("xl/sharedStrings.xml");
+  const sheet = files.get("xl/worksheets/sheet1.xml");
+  if (!strings || !sheet) throw new Error("ADME restrictions workbook without its sheet or its strings");
+  return parseWorksheet(sheet.toString("utf8"), parseSharedStrings(strings.toString("utf8")));
 }
 
 function parseSharedStrings(xml: string): string[] {
@@ -192,6 +233,7 @@ function parseWorksheet(xml: string, sharedStrings: string[]): Map<number, Map<n
   return rows;
 }
 
+/** Start of the hour that a row names by its end: September's rows run from "01-09-2026 01:00" to "01-10-2026 00:00". */
 function parseUruguayLocalHour(value: string): string | null {
   const match = value.match(/^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})$/);
   if (!match) return null;
@@ -201,7 +243,7 @@ function parseUruguayLocalHour(value: string): string | null {
     Number(yyyy),
     Number(mm) - 1,
     Number(dd),
-    Number(hh) + 3,
+    Number(hh) - 1 + 3,
     Number(min),
   )).toISOString();
 }
@@ -244,40 +286,47 @@ export function isUnpublishedAdmeMonth(prefix: string): boolean {
  * backs up the `$valores` signal should ADME turn its warnings off.
  */
 export function isEmptyAdmeWorkbook(zipBytes: Uint8Array): boolean {
-  const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
-  const rows = parseWorksheet(unzipText(zipBytes, "xl/worksheets/sheet1.xml"), sharedStrings);
-  for (const [rowNumber, row] of rows) {
+  for (const [rowNumber, row] of readWorkbook(zipBytes)) {
     if (rowNumber === 1) continue;
     for (const [col, value] of row) if (col > 0 && parseNumber(value) !== 0) return false;
   }
   return true;
 }
 
-export function parseAdmeRestrictionsXlsx(zipBytes: Uint8Array, renewablePlants: Set<string>): CurtailmentPoint[] {
-  const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
-  const rows = parseWorksheet(unzipText(zipBytes, "xl/worksheets/sheet1.xml"), sharedStrings);
+/** The energy that the wind farms and the solar farms among `renewablePlants` were kept from making, by the hour. */
+export function parseAdmeRestrictionsXlsx(
+  zipBytes: Uint8Array,
+  renewablePlants: Set<string>,
+): { wind: CurtailmentPoint[]; solar: CurtailmentPoint[] } {
+  const rows = readWorkbook(zipBytes);
   const header = rows.get(1);
   if (!header) throw new Error("ADME restrictions workbook missing header row");
 
-  const selectedColumns = Array.from(header.entries())
-    .filter(([col, name]) => col > 0 && renewablePlants.has(normalizePlantName(name)))
-    .map(([col]) => col);
+  const plants = Array.from(header.entries())
+    .filter(([col, name]) => col > 0 && renewablePlants.has(normalizePlantName(name)));
+  const solarColumns = plants.filter(([, name]) => isSolarPlant(name)).map(([col]) => col);
+  const windColumns = plants.filter(([, name]) => !isSolarPlant(name)).map(([col]) => col);
 
-  if (selectedColumns.length === 0) {
-    throw new Error("ADME restrictions workbook had no renewable plant columns after name matching");
+  if (solarColumns.length === 0 || windColumns.length === 0) {
+    throw new Error(
+      `ADME restrictions workbook: ${windColumns.length} wind and ${solarColumns.length} solar columns after name matching`,
+    );
   }
 
-  const points: CurtailmentPoint[] = [];
+  const wind: CurtailmentPoint[] = [];
+  const solar: CurtailmentPoint[] = [];
   for (const rowNumber of Array.from(rows.keys()).sort((a, b) => a - b)) {
     if (rowNumber === 1) continue;
     const row = rows.get(rowNumber);
     const timestamp = parseUruguayLocalHour(row?.get(0) ?? "");
     if (!row || !timestamp) continue;
-    const mw = selectedColumns.reduce((sum, col) => sum + Math.max(0, parseNumber(row.get(col))), 0);
-    points.push({ utcTimestamp: timestamp, mw });
+    const lost = (columns: number[]) => columns.reduce((sum, col) => sum + Math.max(0, parseNumber(row.get(col))), 0);
+    wind.push({ utcTimestamp: timestamp, mw: lost(windColumns) });
+    solar.push({ utcTimestamp: timestamp, mw: lost(solarColumns) });
   }
 
-  return points.sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
+  const byTime = (a: CurtailmentPoint, b: CurtailmentPoint) => a.utcTimestamp.localeCompare(b.utcTimestamp);
+  return { wind: wind.sort(byTime), solar: solar.sort(byTime) };
 }
 
 function previousMonth({ year, month }: { year: number; month: number }): { year: number; month: number } {
@@ -299,21 +348,20 @@ function latestCompleteMonth(controlPanelHtml: string): { year: number; month: n
   return pairs.sort((a, b) => (b.year - a.year) || (b.month - a.month))[0];
 }
 
-export function buildUruguayRegionData(points: CurtailmentPoint[], sourceNote: string): RegionData {
-  const window = trailingDays(points, 30);
-  if (window.length === 0) throw new Error("ADME restrictions workbook contained no parseable hourly rows");
-  const lastUpdated = window.at(-1)?.utcTimestamp ?? new Date().toISOString();
-  return {
-    regionId: REGION_ID,
-    profile: timeOfDayAverageGW(window),
-    latestProfile: latestCompleteUtcDayProfileGW(window),
-    totalTWh: totalTWh30d(window),
-    peakGW: peakGW(window),
-    lastUpdated,
-    lastSuccessAt: lastUpdated,
-    sourceNote,
-    fuelShare: { wind: 0.96, solar: 0.04 },
-  };
+/** The two rows, from the last 30 days of a month's workbook. `source` is the workbook's month and address. */
+export function buildUruguayRegions(
+  { wind, solar }: { wind: CurtailmentPoint[]; solar: CurtailmentPoint[] },
+  source: string,
+  now = new Date(),
+): Record<string, RegionData> {
+  const row = (regionId: string, fuel: string, points: CurtailmentPoint[]) =>
+    measuredWasteRegion(
+      regionId,
+      thirtyDayWindow(points, `ADME ${fuel}`),
+      `Energy that ADME's dispatch centre kept the ${fuel} farms from making, hour by hour, in its workbook of operating restrictions (${source})`,
+      { now, staleAfterDays: STALE_AFTER_DAYS },
+    );
+  return { uruguay: row("uruguay", "wind", wind), "uruguay-solar": row("uruguay-solar", "solar", solar) };
 }
 
 /**
@@ -352,7 +400,7 @@ async function fetchWorkbook(url: string, deadline: number): Promise<Uint8Array>
   return bytes;
 }
 
-async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() }): Promise<RegionData> {
+async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now() }): Promise<Record<string, RegionData>> {
   const [controlPanelHtml, consignasHtml] = await Promise.all([
     fetchText(CONTROL_PANEL_URL, { timeoutMs: 30000, retries: 1, headers: { "user-agent": "Mozilla/5.0" } }),
     fetchText(INFO_CONSIGNAS_URL, { timeoutMs: 30000, retries: 1, headers: { "user-agent": "Mozilla/5.0" } }),
@@ -374,8 +422,10 @@ async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now()
       console.warn(`ADME ${month.year}-${mm} not published yet; trying the month before`);
       continue;
     }
-    const points = parseAdmeRestrictionsXlsx(xlsx, plants);
-    return buildUruguayRegionData(points, `ADME control-panel hourly Restricciones Operativas workbook (${month.year}-${mm}, the newest month ADME has published); renewable plant columns matched from info_consignas.php and fallback plant registry. Source: ${url}`);
+    return buildUruguayRegions(
+      parseAdmeRestrictionsXlsx(xlsx, plants),
+      `${month.year}-${mm}, the newest month that is out: ${url}`,
+    );
   }
   throw new Error(`ADME has published no Restricciones Operativas month from ${latest.year}-${String(latest.month).padStart(2, "0")} back four months`);
 }
@@ -383,10 +433,8 @@ async function run(budget: LoaderBudget = { deadlineMs: 0, startedAt: Date.now()
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  withFallback<RegionData>(REGION_ID, run, {
+  withFallback<Record<string, RegionData>>(CACHE_NAME, run, {
     regionTier: "live" as const,
-    tagLive: (r) => ({ ...r, sourceStatus: "live" as const }),
-    tagCached: (c) => ({ ...c, sourceStatus: "cached" as const }),
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

@@ -55,9 +55,9 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   "south-korea-wind": {},
   "spain-low-prices-solar": {},
   "spain-low-prices-wind": {},
-  // Its loss is of both, though the row is drawn as wind.
-  uruguay: { fuels: WIND_AND_SOLAR },
+  uruguay: {},
   "uruguay-hydro": {},
+  "uruguay-solar": {},
   zimbabwe: {},
 
   // NESO's metered output of the wind farms on the grid of Great Britain, all half hours of 2025.

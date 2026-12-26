@@ -76,11 +76,11 @@ Peru and South Africa were recorded here as passing all three tests on 2026-04-2
 
 ## Catalogue — the live tiers by path
 
-The 90 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) are all on Path A. The 60 <!-- tier-counts:T1b --> in `T1b-live-domestic-anchored` split into five:
+The 91 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) are all on Path A. The 60 <!-- tier-counts:T1b --> in `T1b-live-domestic-anchored` split into five:
 
 | Path | Tier | Count | Regions | Where the volume is from |
 |---|---|---|---|---|
-| **Path A — measured** | T1a | 90 | Brazil, AEMO states and plants, Japan's ten areas, Ireland and Northern Ireland, Spain, Poland, Chile, California, the two SPP balancing authorities, wind in Great Britain, Cyprus, Uruguay | The operator's own count, by the hour or the day |
+| **Path A — measured** | T1a | 91 | Brazil, AEMO states and plants, Japan's ten areas, Ireland and Northern Ireland, Spain, Poland, Chile, California, the two SPP balancing authorities, wind in Great Britain, Cyprus, Uruguay | The operator's own count, by the hour or the day |
 | **A measured count, split by an estimate** | T1b | 10 | Germany's four transmission grids (a count without a split by fuel), the two halves of Itaipu | The operator's own count |
 | **A measured count of more than the loss** | T1b | 1 | Colombia (all the water spilled, also what the turbines could not have used) | The operator's own count |
 | **Path B — live output × a rate** | T1b | 44 | Italy's zones, ERCOT, MISO, New York, New England, Germany's distribution grids, Finland, Romania, Croatia, Austria, Norway's wind, South Africa, the Canary Islands | A regulator's, market monitor's, operator's or ACER's count for a month, a quarter or a year |

@@ -347,4 +347,12 @@ describe("South Africa's rows", () => {
     expect(row.generationProfile![23] * 1000).toBeCloseTo(140, 9);
     expect(curtailmentShare(row)).toBeNull();
   });
+
+  it("are live over a long weekend, and not when the newest file is of a month that has passed", () => {
+    const { windPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
+    const status = (now: string) =>
+      buildRegion("south-africa-wind", windPoints, "wind", "2026-12-23T21:00:00.000Z", new Date(now)).sourceStatus;
+    expect(status("2026-12-28T06:00:00Z")).toBe("live");
+    expect(status("2027-01-05T06:00:00Z")).toBe("degraded");
+  });
 });

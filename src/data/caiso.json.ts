@@ -1,12 +1,18 @@
 import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
+import { relayFreshness } from "../lib/freshness.js";
+import { notOlderThan, readLastGood } from "../lib/last-good.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import type { RegionData, CurtailmentPoint } from "../lib/types.js";
 import { pathToFileURL } from "url";
 
+// Not "caiso": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
+const CACHE_NAME = "caiso-daily-reports";
 const DAILY_REPORT_BASE = "https://www.caiso.com/documents/daily-renewable-report";
+/** A day's report appears the morning after, so the newest hour is at most two days old. */
+const STALE_AFTER_DAYS = 4;
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 /** Curtailment categories in the report: economic, self-schedule, operator instruction; local and system. */
@@ -105,6 +111,7 @@ const MIN_REPORT_DAYS = 20;
 
 export function buildCaisoMeasuredRegions(
   days: { date: CaisoDay; solar: CurtailmentPoint[]; wind: CurtailmentPoint[] }[],
+  now = new Date(),
 ): { wind: RegionData; solar: RegionData } {
   const solarPoints = days.flatMap((d) => d.solar).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
   const windPoints = days.flatMap((d) => d.wind).sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
@@ -132,6 +139,7 @@ export function buildCaisoMeasuredRegions(
       peakGW: peakGW(points),
       lastUpdated: last,
       lastSuccessAt: last,
+      sourceStatus: relayFreshness(last, now, STALE_AFTER_DAYS),
       sourceNote: note,
     };
   };
@@ -143,14 +151,18 @@ export function buildCaisoMeasuredRegions(
  * to 33 days from yesterday (the report for a day appears the morning after;
  * a day CAISO skipped is left out, not zero-filled).
  */
-async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionData; solar: RegionData }> {
+export async function fetchCaisoDailyReports(
+  now = new Date(),
+  lastGood = readLastGood(CACHE_NAME),
+): Promise<{ wind: RegionData; solar: RegionData }> {
   const today = pacificToday(now);
   const candidates = Array.from({ length: 33 }, (_, i) => daysBefore(today, i + 1));
-  // Eight at a time, no retry, the build's per-request timeout: an unreachable
-  // caiso.com costs about five timeouts, well inside withFallback's deadline.
+  // caiso.com often refuses the first connections of eight, so each request gets
+  // a second try, but not after a timeout: an unreachable site then costs about
+  // five timeouts, well inside withFallback's deadline.
   const results = await mapWithConcurrency(candidates, 8, async (date) => {
     try {
-      const html = await fetchText(caisoDailyReportUrl(date), { retries: 0 });
+      const html = await fetchText(caisoDailyReportUrl(date), { retries: 1, retryTimeouts: false });
       return { date, ...parseCaisoDailyRenewableReport(html, date) };
     } catch (err) {
       console.warn(`CAISO daily report ${caisoDailyReportUrl(date)} skipped: ${(err as Error).message}`);
@@ -161,7 +173,8 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
   if (days.length < MIN_REPORT_DAYS) {
     throw new Error(`CAISO Daily Renewable Report: only ${days.length} of the last 33 days parsed (need ${MIN_REPORT_DAYS})`);
   }
-  return buildCaisoMeasuredRegions(days);
+  const { wind, solar } = buildCaisoMeasuredRegions(days, now);
+  return { wind: notOlderThan(lastGood.wind, wind), solar: notOlderThan(lastGood.solar, solar) };
 }
 
 /**
@@ -172,8 +185,7 @@ async function fetchCaisoDailyReports(now = new Date()): Promise<{ wind: RegionD
 const run = () => measuredWithOutput("CAISO", fetchCaisoDailyReports(), fetchEiaOutput("CISO", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Not "caiso": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
-  withFallback<{ wind: RegionData; solar: RegionData }>("caiso-daily-reports", run, {
+  withFallback<{ wind: RegionData; solar: RegionData }>(CACHE_NAME, run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
     tagCached: (c) => c,

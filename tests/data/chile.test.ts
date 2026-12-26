@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAtacamaRegion } from "../../src/data/atacama-chile.json";
-import { reductionPoints } from "../../src/data/chile-cen-reductions";
+import { chileDayStartMs, reductionPoints } from "../../src/data/chile-cen-reductions";
 import { dailyReductionsToHourlyPoints, parseDailyReductionText } from "../../src/data/chile-daily-summary";
 import { buildChileWindRegion } from "../../src/data/chile-wind.json";
 import { thirtyDayWindow } from "../../src/lib/profile";
@@ -57,11 +57,13 @@ describe("Chile's daily summaries", () => {
 describe("Chile's monthly workbook", () => {
   /** 1 November 2026 as an Excel date. */
   const november = 46327;
+  /** 4 April 2026, the last day of summer time. */
+  const april = 46116;
   /** One sheet row: a plant's code in column B and its hours from column E. */
   const plant = (code: string, hours: Record<number, number>) =>
     new Map<number, string>([[1, code], ...Object.entries(hours).map(([hour, mwh]): [number, string] => [4 + Number(hour), String(mwh)])]);
-  const sheet = (days: Array<Map<number, string>[]>) => {
-    const rows = days.flatMap((plants, day) => [new Map([[0, String(november + day)]]), ...plants]);
+  const sheet = (days: Array<Map<number, string>[]>, firstDay = november) => {
+    const rows = days.flatMap((plants, day) => [new Map([[0, String(firstDay + day)]]), ...plants]);
     return new Map(rows.map((row, i): [number, Map<number, string>] => [i + 1, row]));
   };
 
@@ -75,6 +77,13 @@ describe("Chile's monthly workbook", () => {
     expect(points[12].mw).toBe(12);
     expect(points.filter((p) => p.mw > 0)).toHaveLength(2);
     expect(reductionPoints(sheet([]), "PE-")).toEqual([]);
+  });
+
+  it("goes by Chile's clock, which changes early in April and in September (regression: April was an hour early)", () => {
+    const points = reductionPoints(sheet([[plant("PFV-A", { 12: 100 })], [plant("PFV-A", { 12: 100 })]], april), "PFV-");
+    expect(points.filter((p) => p.mw > 0).map((p) => p.utcTimestamp)).toEqual(["2026-04-04T15:00:00.000Z", "2026-04-05T16:00:00.000Z"]);
+    const second = (day: string) => new Date(chileDayStartMs(day) + 3_600_000).toISOString();
+    expect(["2026-09-05", "2026-09-06"].map(second)).toEqual(["2026-09-05T05:00:00.000Z", "2026-09-06T04:00:00.000Z"]);
   });
 
   it("averages over the days without a cut as well (regression: the profile was 13% too high for the total)", () => {

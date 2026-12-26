@@ -1,6 +1,6 @@
-# Validation — Uruguay (`uruguay`)
+# Validation — Uruguay Wind (`uruguay`)
 
-Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: S1 + HB integration · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** URY
 - **Tier:** live
 - **Kind:** wind
-- **Source:** ADME hourly Restricciones Operativas workbook
+- **Source:** ADME, the grid operator: the energy that its dispatch centre kept each wind farm from making, by the hour, from its workbook of operating restrictions
 - **Source URL:** [https://www.adme.com.uy/panelControl/ro_excel.php](https://www.adme.com.uy/panelControl/ro_excel.php)
 - **Loader:** [`uruguay.json.ts`](../../src/data/uruguay.json.ts)
 - **Structural gap:** no
@@ -29,7 +29,7 @@ Last updated: 2026-12-26 · Sprint: S1 + HB integration · Paper section: Techni
 - **TSO annual curtailment (latest published):** 0.267 TWh of wind and solar in 2025, ADME's data in the Catholic University's monthly reports. Our own sum of ADME's workbook has 0.407 TWh for 2024, without some plants
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used
+- **Other:** Uruguay's energy balance for 2024: 0.47 TWh of wind not used
 
 ## Discrepancy analysis
 
@@ -39,12 +39,14 @@ In May 2026 ADME's hourly workbook was added up to 0.407 TWh of wind and solar c
 - **Corrected on 2026-12-25.** This page gave about 0.108 TWh for 2024 and almost nothing for 2025. Nothing in the repository reproduces those figures, and the workbook and the balance both contradict them, so they were dropped.
 - **Why they are too low.** Until 2026-11-21 the code turned "Peralta" into "ralta", so the plants of that name were never found, and its list lacked Juan Pablo Terra. The dashboard's loader has both now.
 - **A better figure for 2025: 267 GWh.** The Catholic University's monthly monitor has ADME's figure for every month of 2025 ([December](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf), p. 8), and they add up to that. The months are in the [source log](../data-source-log.md).
+- **Wind farms only since 2026-12-27.** Until then the row held the solar farms too. They have a row of their own now, [`uruguay-solar`](./uruguay-solar.md), which says how the plants are told apart. In September 2026 the wind farms lost 12.7 GWh and the solar farms 0.5.
+- **An hour earlier since 2026-12-27.** The workbook names each hour by its end, and the site took that for the start.
 - **What the workbook holds is settled.** ADME's annual report calls it wind and solar energy not supplied because of operational restrictions ([2025](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual2025_ADME_2026.pdf), annex II, pp. 25 and 26). The monitor defines it as what the plants could have made, but did not because the dispatch centre asked.
 - **Still open.** The country stays out of the counted total for 2025 (`data/source-verified-floor/`) until the workbook is added up again with all plants. That needs a network that reaches adme.com.uy.
 
 ## Known limitations
 
-ADME publishes the current restriction-status table in quasi-real time, but the control-panel restriction workbook is month-complete DTE data. This is measured TSO data, not a modelled shape, but freshness is monthly rather than sub-hourly.
+ADME publishes the current restriction-status table in quasi-real time, but the control-panel restriction workbook is month-complete DTE data. This is measured TSO data, not a modelled shape, but freshness is monthly rather than sub-hourly. A month comes about six weeks after its end.
 
 ## Links
 

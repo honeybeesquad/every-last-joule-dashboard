@@ -293,6 +293,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Payload used: `DISPATCH_UNIT_SOLUTION` rows per DUID. A file unpacks to 128 MB, and these rows are at its start, so `src/lib/aemo-reports.ts` unpacks only the first part.
 - Window: the newest 30 market days in the directory listing. A day can be issued twice, as 28 October 2026 was, and then its later file counts. Until 2026-12-27 the loader took the newest 30 files, and counted that day twice for a month.
 - Second runs: an interval that AEMO dispatched again (`INTERVENTION` 1) counts once, by the second run. There were 12 in 2024 and 2025.
+- Age: since 2026-12-27 the rows are `degraded` when the newest interval is more than three days old. Until then every successful fetch was `live`.
 - Split logic: DUIDs mapped to NSW/VIC/QLD/SA/TAS via a checked-in unit map derived primarily from OpenNEM's published station metadata, with a small supplement for newer units cross-checked against public AESOP listings.
 
 **Curtailment method:** direct measurement. When `SEMIDISPATCHCAP=1`, the semi-scheduled unit is actively capped; the loader estimates curtailed MW as `max(0, UIGF - TOTALCLEARED)` and aggregates by NEM state.
@@ -314,6 +315,9 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **Output:** EIA-930, respondent `CISO`, since 2026-12-25. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 it served the EIA output × 4.25% (solar)
   and 4.2% (wind) under the label "Measured".
+- **Refused requests:** the site refuses some of the first connections. Since 2026-12-27 a refused day is asked for once more, and when the newest days still fail, the last measured
+  copy stays. Until then older days took their place. In 11 of the 91 builds from 18 to 26 December 2026 the 30 days ended one to four days earlier than in the build before, and
+  the total moved by up to 16%. The rows are `degraded` when the newest day is more than four days old.
 - **Dead end:** `SLD_REN_CURTAIL` on CAISO's OASIS answers "Invalid Parameters" (tried on 2026-11-21).
 
 ---
@@ -329,6 +333,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **Output:** EIA-930, respondents `SWPP` and `SWPW`. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 the two `spp-*` rows were then the EIA
   output × 4% (wind) and 3% (solar), under the label "Measured".
+- **Refused requests and old data:** as for California above, since 2026-12-27.
 
 ---
 
@@ -874,8 +879,17 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 
 - Auth: none; public control-panel workbook.
 - Cadence: month-complete DTE/control-panel publication, with latest available month advertised in `controlpanel.php`.
+- **Used for:** `uruguay` (wind) and `uruguay-solar`, by `src/data/uruguay.json.ts`.
 - Window: loader fetches the latest complete month and emits the latest 30 complete days from the workbook.
 - Method: parse the hourly "Restricciones Operativas" XLSX, match renewable plant columns against `info_consignas.php` plus a fallback renewable plant registry, and sum hourly MWh directly.
+- **Wind and solar** have a row each since 2026-12-27. The solar farms are the ones that ADME names in its [forecast for 2025](https://adme.com.uy/db-docs/Docs_secciones/nid_1594/Complemento_informe_PES_nov24_2025_.pdf)
+  (tables 1 and 2), and Kahirós, whose "PF" in the workbook is short for *parque fotovoltaico*. In September 2026 they lost 0.5 GWh of the 13.2. The workbook bears the list out:
+  these plants lost energy by day only, and every wind farm that lost any also lost some at night. In the energy balance for 2024, below, 3.6% was solar. A new plant counts as solar
+  when its name has PF, FV or Solar in it, and else as wind.
+- **Hours:** a row of the workbook has the end of its hour, from 01:00 on the first of a month to 00:00 on the first of the next. Until 2026-12-27 the site took it for the start, so every
+  hour was one late.
+- **Age:** ADME fills in a month about six weeks after its end: October 2026 came about 13 December. The rows are `degraded` when the newest hour is more than 90 days old. Until
+  2026-12-27 they were `live` at any age.
 - Calibration rationale: no rate calibration is applied; ADME workbook values are already hourly MWh of energy not supplied from operating restrictions.
 - What it holds: ADME's annual reports ([2025](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual2025_ADME_2026.pdf), annex II, pp. 25 and 26, and [2021](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual_2021.pdf), p. 26) call it wind and solar energy not supplied because of operational restrictions.
 - Cross-check: the Catholic University's monthly monitor has ADME's figure for each month of 2025, in GWh: [January 36.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5276/Monitor-Enero-2025.pdf), [February 8.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5919/Monitor-Febrero-2025.pdf), [March 3.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5920/Monitor-Marzo-2025.pdf), [April 16.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5918/Monitor-Abril-2025.pdf), [May 42.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6059/Monitor-Mayo-2025.pdf), [June 18.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6058/Monitor-Junio-2025.pdf), [July 5.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6670/Monitor-Julio-2025.pdf), [August 4.8](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6669/Monitor-Agosto-2025.pdf), [September 23.0](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6671/Monitor-Setiembre-2025.pdf), [October 12.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7085/Monitor-Octubre-2025.pdf), [November 76.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7084/Monitor-Noviembre-2025.pdf), [December 19.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf). That is 267 GWh. It defines the figure as what the plants could have made, but did not because the dispatch centre asked.
@@ -893,7 +907,8 @@ took the output at the moment of the build, repeated it over 30 days and multipl
   [renewables page](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/): hourly MW of wind, PV and CSP. Its path
   has the month in it, so the loader reads the link from the page and also tries the last months' paths. It is filled with zeros up to the end
   of the month. It disappears for hours now and then: it answered 404 on 22 December 2026, and again from the afternoon
-  of 24 December (UTC) into the next day. So the committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
+  of 24 December (UTC) into the next day. It seems to be renewed on working days only: on Sunday 13 December it was 4.0 days old. Since 2026-12-27 the rows are
+  `degraded` when its newest hour is more than six days old. The committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
   on 24 December, up to the 22nd, with the rate below in place of the old one. Since 2026-12-27 the rows show it beside the loss.
 - **After dark:** 3% of the solar output comes after 19:00 solar time, from the solar thermal plants with stored heat. The daylight rule for solar
   leaves this row alone (since 2026-12-27), so the loss is 18.7% of the output in every hour.
@@ -935,6 +950,7 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Implementation decision: use daily Resumen Ejecutivo solar-reduction MWh as the primary recent-volume source, apportioned across the 24 UTC hours using the measured hourly shape from the monthly XLSX. This reduces freshness from monthly to daily without replacing CEN-measured curtailment with a typical shape. If the daily PDF path or its text extraction fails, the loader returns the monthly XLSX result. If both live paths fail, `withFallback` serves the last-good snapshot.
 - 2026-11-22: text extraction moved from poppler `pdftotext` (absent from Vercel's build image, so production had always fallen back to the monthly XLSX) to pdf.js in `src/lib/pdf-text.ts`. On 33 daily reports (18 Oct to 20 Nov 2026) the parsed solar reduction matched `pdftotext -layout` on every one.
 - 2026-12-25: `chile-wind` reads the wind row (`Eólica`) of the same daily summaries, spread over the day in the proportions of the workbook's wind sheet. Until then it averaged each hour of the workbook over the days that had a cut in that hour. Both regions add up the newest 30 summaries that can be read, at least 28; the floor used to be 7. With fewer, the last workbook's own hours stand in and read `degraded`.
+- 2026-12-27: the hours go by Chile's own clock (`America/Santiago`). Until then all of April and the first days of September had summer time, so their hours were an hour early. The volumes were right.
 - Ember / OWID / IEA cross-checks: Ember and OWID publish annual or monthly Chile electricity-generation datasets rather than public daily/hourly Chile curtailment. IEA's VRE curtailment chart cites CEN's `Reducciones de energía eólica y solar en el SEN` workbooks and includes 2025 partial-year points, useful as annual cross-check only. These are not better primary feeds for the dashboard.
 
 ---
@@ -1931,10 +1947,10 @@ have taken.
 
 ## Yearly output beside a loss (used)
 
-**Used for:** the 45 rows of `FLEETS_WITH_LOSS` in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
+**Used for:** the 49 rows of `FLEETS_WITH_LOSS` in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
 It is of another period, so it makes no share.
 
-- **The whole country, 29 rows:** the table of the section above. Honduras and Uruguay take wind and solar together, because their losses are of both.
+- **The whole country, 33 rows:** the table of the section above. Honduras takes wind and solar together, because its loss is of both.
   Some losses are of fewer plants than the output: Argentina's and Uruguay's hydro rows count one dam, Italy's run-of-river plants, Nepal's 18 private
   plants, and Cyprus's the plants on the distribution grid. So the site calls the figure the country's output, not the output of these plants.
 - **A part of a country, 16 rows:** its own figure, with `partOfCountry` set. They follow below.

@@ -152,6 +152,7 @@
     "spp-wind": 0.402626,
     "swpw-solar": 0.021005,
     "swpw-wind": 0.001742,
-    "uruguay": 0.013176
+    "uruguay": 0.012659,
+    "uruguay-solar": 0.000517
   }
 }

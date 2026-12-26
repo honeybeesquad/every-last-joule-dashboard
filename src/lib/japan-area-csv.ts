@@ -231,8 +231,7 @@ export function isNotFoundError(err: unknown): boolean {
 
 /**
  * Extract one member's raw bytes from a ZIP archive via the system `unzip`
- * CLI — same pattern as the aemo/caiso/chile-cen-reductions/uruguay
- * loaders, so no zip-parsing dependency is introduced. Returns undefined
+ * CLI, as the chile-cen-reductions loader does. Returns undefined
  * if the archive doesn't contain the member (rather than throwing).
  */
 export function extractZipMember(zipBytes: Uint8Array, member: string): Uint8Array | undefined {

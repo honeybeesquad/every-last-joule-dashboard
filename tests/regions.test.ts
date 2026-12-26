@@ -151,7 +151,8 @@ describe("regions", () => {
     // The same day: the output of twelve US grids without a row. 698 + 18 = 716.
     // The same day: Russia's wind farms, of which only the one near Murmansk had a row. 716 + 1 = 717.
     // The same day: plants that stop at low prices in Great Britain, Poland and Austria. 717 + 3 = 720.
-    expect(REGIONS.length).toBe(720);
+    // The same day: Uruguay's solar farms, which its wind row held until then. 720 + 1 = 721.
+    expect(REGIONS.length).toBe(721);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -255,10 +256,11 @@ describe("regions", () => {
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
+    // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(150);
+    expect(liveTotal).toBe(151);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -315,10 +317,11 @@ describe("regions", () => {
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
+    // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(150);
+    expect(liveTotal).toBe(151);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {

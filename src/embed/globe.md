@@ -282,7 +282,7 @@ const regionData = {
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
   argentina: feeds.argentina,
-  uruguay: feeds.uruguay,
+  ...feeds.uruguay, // wind and solar
   "mexico-solar": feeds.mexico.solar,
   "mexico-wind": feeds.mexico.wind,
   "japan-chubu":    feeds.japanChubu,

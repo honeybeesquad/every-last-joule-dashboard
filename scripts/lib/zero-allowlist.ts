@@ -114,6 +114,10 @@ export const ZERO_ALLOWLIST: readonly ZeroAllowlistEntry[] = [
  * Cyprus's operator has a report for every month, with a block for each day with a
  * cut; the loader wants the newest one, and stops when it finds no block in it
  * (`src/data/cyprus-curtailment.json.ts`).
+ * Uruguay's workbook has a cell for every plant and hour of a month, and a month
+ * that is not out yet is all zeros. The loader wants a loss somewhere in it, so
+ * when only the wind farms or only the solar farms have none, that is a reading
+ * (`src/data/uruguay.json.ts`).
  * `health-check.yml` has the same list.
  */
 export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
@@ -129,6 +133,8 @@ export const LOADER_CHECKED_ZERO: ReadonlySet<string> = new Set([
   "germany-transnetbw-wind",
   "germany-transnetbw-solar",
   "northern-ireland-solar",
+  "uruguay",
+  "uruguay-solar",
 ]);
 
 /**

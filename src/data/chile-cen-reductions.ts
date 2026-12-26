@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fetchText } from "../lib/fetch.js";
 import { zeroFilledPoints } from "../lib/profile.js";
 import type { CurtailmentPoint } from "../lib/types.js";
+import { zonedDayStartMs } from "../lib/zoned-days.js";
 
 const PAGE_URLS = [
   "https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/reducciones-erv-2026/",
@@ -43,10 +44,13 @@ function excelSerialToDate(serial: number): Date {
   return new Date(Date.UTC(1899, 11, 30) + serial * 24 * 3600 * 1000);
 }
 
-export function chileUtcOffsetHours(month: number): number {
-  // Chile generally observes UTC-3 in summer and UTC-4 in winter. Monthly
-  // reduction files are coarse enough that this heuristic is sufficient.
-  return month >= 5 && month <= 8 ? 4 : 3;
+/**
+ * When the first hour of a day (YYYY-MM-DD) starts in Chile, in ms. The clocks
+ * change at midnight. On the day in September that has no first hour, this is an
+ * hour before the second, so all the others are right.
+ */
+export function chileDayStartMs(day: string): number {
+  return zonedDayStartMs(day, "America/Santiago");
 }
 
 export function parseCenNumber(value: string): number {
@@ -163,12 +167,7 @@ export function reductionPoints(rows: Map<number, Map<number, string>>, plantPre
 
     const plant = row.get(1) ?? "";
     if (!currentDate || !plant.startsWith(plantPrefix)) continue;
-    const midnightMs = Date.UTC(
-      currentDate.getUTCFullYear(),
-      currentDate.getUTCMonth(),
-      currentDate.getUTCDate(),
-      chileUtcOffsetHours(currentDate.getUTCMonth() + 1),
-    );
+    const midnightMs = chileDayStartMs(currentDate.toISOString().slice(0, 10));
     startMs = Math.min(startMs, midnightMs);
     endMs = Math.max(endMs, midnightMs + 24 * 3_600_000);
     for (let col = 4; col <= 27; col++) {

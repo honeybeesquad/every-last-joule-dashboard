@@ -64,7 +64,6 @@ jobs:
               "brazil-rs-solar",
               "serbia-solar",
               "north-macedonia-solar",
-              "uruguay",
               "italy-north-zone-wind",
               # Japan (OCCTO eria_jukyu): curtailment is strongly seasonal —
               # spring peak, near-zero across the mid-year. These areas read ~0
@@ -136,6 +135,8 @@ jobs:
               "germany-transnetbw-wind",
               "germany-transnetbw-solar",
               "northern-ireland-solar",
+              "uruguay",
+              "uruguay-solar",
           }
 
           def is_quiet_reading(record):

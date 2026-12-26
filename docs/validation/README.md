@@ -661,8 +661,9 @@ Last updated: 2026-12-27
 | Ukraine | estimated | solar | 0 | [ukraine](./ukraine.md) |
 | Ukraine Hydro | estimated | hydro | 0 | [ukraine-hydro](./ukraine-hydro.md) |
 | Ukraine Wind | estimated | wind | 0 | [ukraine-wind](./ukraine-wind.md) |
-| Uruguay | live | wind | 0 | [uruguay](./uruguay.md) |
 | Uruguay Hydro | estimated | hydro | 0 | [uruguay-hydro](./uruguay-hydro.md) |
+| Uruguay Solar | live | solar | 0 | [uruguay-solar](./uruguay-solar.md) |
+| Uruguay Wind | live | wind | 0 | [uruguay](./uruguay.md) |
 | Arizona Public Service Solar | estimated | solar | 0 | [azps-solar](./azps-solar.md) |
 | Arizona Public Service Wind | estimated | wind | 0 | [azps-wind](./azps-wind.md) |
 | BPA Solar | estimated | solar | 0 | [bpa-solar](./bpa-solar.md) |
