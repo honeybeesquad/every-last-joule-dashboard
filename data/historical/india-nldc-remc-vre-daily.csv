@@ -26595,3 +26595,45 @@ date,layout,entity_kind,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,sol
 2026-12-23,mw_mu,re_state,Tamil Nadu,india-tamil-nadu,0,0.0000,0,0.0000
 2026-12-23,mw_mu,re_state,Telengana,india-telangana,0,0.0000,0,0.0000
 2026-12-23,mw_mu,re_state,UP,india-uttar-pradesh,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,BHADLA3,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bachau,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bhadla,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bhadla2,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bhuj,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bhuj_2,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Bikaner,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,FATEHGARH4,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Fatehgarh,,2,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Fatehgarh1,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,GADAG,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,GANDHAR,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,HIRIYUR,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,ISTS RE station Total Curtailment,,154,0.1100,1637,1.3700
+2026-12-24,mw_mu,ists_station,Indore,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,KAWAS,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,KOPPAL,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Karur,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Khandwa,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Khavda,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Kurnool,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,NPKunta,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Neemuch,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Pachora,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Pavagada,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Pugalur,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,RAMGARH,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Radhaneshda,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Raipur,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,ists_station,Rewa,,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Andhra Pradesh,india-andhra-pradesh,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Chattisgarh,india-chhattisgarh,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Gujarat,india-gujarat,154,0.1100,1400,0.9100
+2026-12-24,mw_mu,re_state,Karnataka,india-karnataka,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Kerala,india-kerala,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Madhya Pradesh,india-madhya-pradesh,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Maharashtra,india-maharashtra,0,0.0000,237,0.4600
+2026-12-24,mw_mu,re_state,Punjab,india-punjab,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Rajasthan,india-rajasthan,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Tamil Nadu,india-tamil-nadu,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,Telengana,india-telangana,0,0.0000,0,0.0000
+2026-12-24,mw_mu,re_state,UP,india-uttar-pradesh,0,0.0000,0,0.0000

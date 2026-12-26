@@ -75,8 +75,9 @@ const COLUMNS: Column[] = [
     const share = curtailmentShare(withFigure(r, d));
     return share === null ? undefined : share * 100;
   }],
-  ["national_output_twh", (_, d) => d?.annualGeneration?.twh],
-  ["national_output_year", (_, d) => d?.annualGeneration?.year],
+  ["output_twh_year", (_, d) => d?.annualGeneration?.twh],
+  ["output_year", (_, d) => d?.annualGeneration?.year],
+  ["output_year_area", (_, d) => d?.annualGeneration && (d.annualGeneration.partOfCountry ? "region" : "country")],
   ["source_status", (_, d) => (d ? d.sourceStatus : "missing")],
   ["last_updated", (r, d) => dataDate(r, d)],
   ["source_provenance", (r, d) => d?.sourceProvenance ?? r.sourceProvenance],

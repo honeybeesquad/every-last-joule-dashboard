@@ -8,7 +8,7 @@ Last updated: 2026-12-24 · Sprint: S1 + HB integration · Paper section: Techni
 - **Country:** AFG
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.1 TWh/yr anchor (IRENA Afghanistan 2024) was 91% of Afghanistan's 2024 solar generation of 0.11 TWh (Our World in Data, from Ember and the Energy Institute) and cited no curtailment figure, so it was dropped on 2026-12-24.
+- **Source:** No curtailment series collected; grid present, waste unpublished. Its former 0.1 TWh/yr anchor (IRENA Afghanistan 2024) cited no curtailment figure, so it was dropped on 2026-12-24.
 - **Source URL:** [https://www.irena.org/Data/Downloads/IRENASTAT](https://www.irena.org/Data/Downloads/IRENASTAT)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

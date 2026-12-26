@@ -210,14 +210,20 @@ export interface RegionData {
    *   "measured-independent"     the upstream source publishes curtailment as
    *                              its OWN quantity, measured separately from
    *                              generation, and publishes generation for the
-   *                              same window. `totalTWh / generationTotalTWh`
-   *                              is an OBSERVATION.
+   *                              same window. The share lost, `totalTWh /
+   *                              (totalTWh + generationTotalTWh)`, is an
+   *                              OBSERVATION.
    *   "derived-from-generation"  curtailment was computed AS
    *                              `generation x rate`. `totalTWh /
    *                              generationTotalTWh` returns `rate` — the
    *                              input, not a finding. Never publish it as a
    *                              share. Also for spill that is counted up to
    *                              capacity less generation (New Zealand).
+   *   "split-by-output"          the source counts the loss of wind and solar
+   *                              together, and the loader divides it between
+   *                              them by their output. The volume is measured
+   *                              and a fuel's part of it is an estimate, so
+   *                              neither has a share.
    *   "anchor-implied"           generation is measured but the curtailment
    *                              magnitude is a published annual anchor spread
    *                              across the window, not a measurement of it.
@@ -230,9 +236,12 @@ export interface RegionData {
    */
   generationBasis?: GenerationBasis;
   /**
-   * A country's yearly output of the region's fuel, for a grid whose output is
-   * not collected as a series. `generationProfile` is all zeros there, and those
-   * zeros are not a finding.
+   * A year's output to go by where there is no series of it: on a grid whose
+   * output is not collected, or beside a loss that is published without the
+   * output. It is the country's output of the region's fuel, unless
+   * `partOfCountry` is set. The loss can be of fewer plants. A grid whose output
+   * is not collected has zeros in `generationProfile`, and those are not a
+   * finding.
    */
   annualGeneration?: AnnualGeneration;
   /**
@@ -258,12 +267,17 @@ export interface AnnualGeneration {
   twh: number;
   /** The calendar year that the figure covers. */
   year: number;
+  /** Set on the own figure of a state, an island or another part of a country. Without it the figure is the country's. */
+  partOfCountry?: true;
+  /** The fuels that it adds up. Without them it is of the region's own `kind`. */
+  fuels?: readonly RegionKind[];
 }
 
 /** See `RegionData.generationBasis`. */
 export type GenerationBasis =
   | "measured-independent"
   | "derived-from-generation"
+  | "split-by-output"
   | "anchor-implied";
 
 

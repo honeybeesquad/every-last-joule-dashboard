@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTsoGridMarkers, TSO_GRID_MARKERS } from "../../src/data/tso-grid-markers.json";
+import { REGIONS } from "../../src/lib/regions";
 import { showsWastePillar } from "../../src/lib/waste-status";
 
 describe("TSO grid markers", () => {
@@ -18,14 +19,25 @@ describe("TSO grid markers", () => {
 
   it("puts the country's yearly output on the markers of whole fleets, and on no other figure", () => {
     const data = buildTsoGridMarkers();
-    expect(data["us-hydro"].annualGeneration).toEqual({ twh: 237.04, year: 2024 });
-    // The table's last figure for this fleet is of 1999, so the marker brings its own.
+    expect(data["us-hydro"].annualGeneration).toEqual({ twh: 241.7, year: 2025 });
+    // Two gigawatt-hours. Two decimals of a terawatt-hour would leave none.
+    expect(data["montserrat"].annualGeneration).toEqual({ twh: 0.002, year: 2024 });
+    // The table has no figure for this fleet, so the marker brings its own.
     expect(data["japan-geo"].annualGeneration).toEqual({ twh: 3.9, year: 2024 });
     // Part of its country's fleet, so the country's output would overstate it.
     expect(data["kauai"].annualGeneration).toBeUndefined();
     // The trailing 30 days stay empty: a year's output divided by twelve is no observation.
     expect(data["us-hydro"].generationTotalTWh).toBe(0);
     expect(data["us-hydro"].generationProfile).toEqual(Array(24).fill(0));
+  });
+
+  it("names the fuels of the output on every mixed row", () => {
+    // The card and the page say whose output it is. "Mixed" is no fuel.
+    const data = buildTsoGridMarkers();
+    expect(data["curacao"].annualGeneration).toEqual({ twh: 0.34, year: 2025, fuels: ["wind", "solar"] });
+    const mixed = REGIONS.filter((r) => r.kind === "mixed" && data[r.id]?.annualGeneration);
+    expect(mixed.length).toBeGreaterThan(3);
+    for (const { id } of mixed) expect(data[id].annualGeneration!.fuels, id).toBeDefined();
   });
 
   it("includes Kauai, Railbelt, Maritimes, HK/Macau — PREPA and Grid-India are loaders now", () => {

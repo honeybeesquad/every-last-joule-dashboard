@@ -5,6 +5,7 @@ import {
   peakGW,
   timeOfDayAverageGW,
   totalTWh30d,
+  trailingDays,
 } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -33,10 +34,8 @@ import { pathToFileURL } from "url";
  * Per-fuel split (Pattern-PF, PR #19): the CSV has separate Wind and
  * PV+CSP columns. These are tracked independently so south-africa-solar
  * (PV + CSP) and south-africa-wind (Wind) appear at distinct centroids
- * and in the correct hotspot columns. CSP is grouped with PV as solar
- * (both are solar thermal technologies). The rate is applied to each
- * fuel's generation before summing into the curtailment proxy, preserving
- * the correct proportional split between solar and wind curtailment.
+ * and in the correct hotspot columns. CSP is grouped with PV as solar.
+ * Each row shows its output beside the loss that the rate gives.
  */
 
 const ESKOM_PAGE_URL = "https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/";
@@ -99,19 +98,17 @@ function parseNumber(value: string | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** The output by hour (MW), oldest first. */
 export interface EskomParsed {
   windPoints: CurtailmentPoint[];
+  /** PV and CSP. */
   solarPoints: CurtailmentPoint[];
-  windMwhTotal: number;
-  solarMwhTotal: number;
 }
 
 export function parseEskomTotalHourlyGeneration(csv: string): EskomParsed {
   const rows = parseDelimitedRows(csv);
   const windByTs = new Map<string, number>();
   const solarByTs = new Map<string, number>();
-  let windMwhTotal = 0;
-  let solarMwhTotal = 0;
 
   for (const row of rows) {
     const timestamp = row["Date Time Hour Beginning"];
@@ -124,13 +121,8 @@ export function parseEskomTotalHourlyGeneration(csv: string): EskomParsed {
 
     if (windMw <= 0 && pvMw <= 0 && cspMw <= 0) continue;
 
-    const windCurtMw = windMw * CURTAILMENT_RATE;
-    const solarCurtMw = (pvMw + cspMw) * CURTAILMENT_RATE;
-
-    windByTs.set(utcTimestamp, (windByTs.get(utcTimestamp) ?? 0) + windCurtMw);
-    solarByTs.set(utcTimestamp, (solarByTs.get(utcTimestamp) ?? 0) + solarCurtMw);
-    windMwhTotal += windCurtMw;
-    solarMwhTotal += solarCurtMw;
+    windByTs.set(utcTimestamp, (windByTs.get(utcTimestamp) ?? 0) + windMw);
+    solarByTs.set(utcTimestamp, (solarByTs.get(utcTimestamp) ?? 0) + pvMw + cspMw);
   }
 
   const windPoints: CurtailmentPoint[] = Array.from(windByTs.entries())
@@ -141,7 +133,7 @@ export function parseEskomTotalHourlyGeneration(csv: string): EskomParsed {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw, intervalHours: 1 }));
 
-  return { windPoints, solarPoints, windMwhTotal, solarMwhTotal };
+  return { windPoints, solarPoints };
 }
 
 /**
@@ -266,26 +258,23 @@ export async function scrapeEskomCsvUrl(
   }
 }
 
-function trailingPoints(points: CurtailmentPoint[], days = 30): CurtailmentPoint[] {
-  const sorted = [...points].sort((a, b) => a.utcTimestamp.localeCompare(b.utcTimestamp));
-  const latest = sorted.at(-1);
-  if (!latest) return [];
-  const cutoff = new Date(new Date(latest.utcTimestamp).getTime() - days * 24 * 3600 * 1000);
-  return sorted.filter((point) => new Date(point.utcTimestamp) >= cutoff);
-}
-
-function buildRegion(
+/** A row from its fleet's output by hour: the loss is the output times the rate. */
+export function buildRegion(
   regionId: "south-africa-solar" | "south-africa-wind",
-  points: CurtailmentPoint[],
+  output: CurtailmentPoint[],
   fuel: "solar" | "wind",
   lastUpdated: string,
 ): RegionData {
+  const points = output.map((point) => ({ ...point, mw: point.mw * CURTAILMENT_RATE }));
   return {
     regionId,
     profile: timeOfDayAverageGW(points),
     latestProfile: latestCompleteUtcDayProfileGW(points),
     totalTWh: totalTWh30d(points),
     peakGW: peakGW(points),
+    generationProfile: timeOfDayAverageGW(output),
+    generationTotalTWh: totalTWh30d(output),
+    generationBasis: "derived-from-generation",
     lastUpdated,
     lastSuccessAt: lastUpdated,
     sourceNote:
@@ -302,8 +291,8 @@ const run = async (): Promise<Record<string, RegionData>> => {
   console.warn(`eskom loader: resolved CSV at ${resolvedUrl} (newest point ${newestTimestamp}; ${candidates.length} candidate(s) considered)`);
   const { windPoints, solarPoints } = parsed;
 
-  const wind30d = trailingPoints(windPoints);
-  const solar30d = trailingPoints(solarPoints);
+  const wind30d = trailingDays(windPoints);
+  const solar30d = trailingDays(solarPoints);
 
   if (wind30d.length === 0 && solar30d.length === 0) {
     throw new Error("Eskom Total_Hourly_Generation CSV contained no renewable points");

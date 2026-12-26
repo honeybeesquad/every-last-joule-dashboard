@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 688,
+  "totalValidationDocs": 707,
   "docsCitingBadConversionCheck": 76,
-  "docsNotCiting": 612,
-  "pctCited": 11.05,
+  "docsNotCiting": 631,
+  "pctCited": 10.75,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -205,6 +205,11 @@
     },
     {
       "file": "armenia.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "aruba.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -607,6 +612,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "british-virgin-islands.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "brunei.md",
       "cited": false,
       "matchedPatterns": []
@@ -633,6 +643,11 @@
     },
     {
       "file": "burundi.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "cabo-verde-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -679,6 +694,16 @@
       "matchedPatterns": [
         "bad[\\s-]conversions?\\s+check"
       ]
+    },
+    {
+      "file": "caribbean-netherlands.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "cayman-islands.md",
+      "cited": false,
+      "matchedPatterns": []
     },
     {
       "file": "central-african-republic.md",
@@ -981,6 +1006,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "cook-islands.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "corsica.md",
       "cited": false,
       "matchedPatterns": []
@@ -1047,6 +1077,16 @@
     },
     {
       "file": "cuba.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "curacao.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "cyprus-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1223,7 +1263,27 @@
       "matchedPatterns": []
     },
     {
+      "file": "ethiopia-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "ethiopia.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "falkland-islands.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "faroe-islands-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "faroe-islands-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1517,6 +1577,11 @@
     },
     {
       "file": "guinea.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "guyana.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2086,6 +2151,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "kenya-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "kenya-wind.md",
       "cited": false,
       "matchedPatterns": []
@@ -2296,6 +2366,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "mayotte.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "mexico-geo.md",
       "cited": false,
       "matchedPatterns": []
@@ -2362,6 +2437,11 @@
     },
     {
       "file": "montenegro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "montserrat.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3192,6 +3272,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "suriname.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "sweden-hydro.md",
       "cited": false,
       "matchedPatterns": []
@@ -3347,6 +3432,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "trinidad-and-tobago.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "tunisia.md",
       "cited": false,
       "matchedPatterns": []
@@ -3373,6 +3463,11 @@
     },
     {
       "file": "turkmenistan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "turks-and-caicos.md",
       "cited": false,
       "matchedPatterns": []
     },

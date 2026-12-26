@@ -63,6 +63,14 @@ const DROPPED_2026_12_25 = [
   "tanzania", "thailand", "turkmenistan", "tuvalu", "uae", "uganda", "ukraine", "uzbekistan", "yemen", "zambia",
 ];
 
+/** Shares of a quarter or more that a published figure supports. Its source is in statics.json.ts. */
+const PUBLISHED_THIS_HIGH = [
+  // The wind farms' yearly report: 27 GWh between available and made, against 80 GWh of output in 2024.
+  "cabo-verde-wind: 34%",
+  // The Environment Agency's 72 GWh, against 90 GWh of output in 2023.
+  "faroe-islands-wind: 80%",
+];
+
 describe("statics anchors against national generation", () => {
   it("no anchor claims as much curtailment as the country recorded generating from that fuel", () => {
     const contradicted = groups
@@ -76,12 +84,10 @@ describe("statics anchors against national generation", () => {
   });
 
   it("no anchor claims a quarter or more of that generation without a published figure", () => {
-    // Should an operator publish a figure this high, use it and exempt the
-    // region here with its source.
     const large = groups
       .filter(needsAFigure)
       .map((g) => `${g.regionIds.join(" + ")}: ${Math.round((g.anchorTWh / g.generationTWh!) * 100)}%`);
-    expect(large).toEqual([]);
+    expect(large).toEqual(PUBLISHED_THIS_HIGH);
   });
 
   it("has output on record to test every anchor against", () => {
@@ -139,7 +145,7 @@ describe("the rules behind the check", () => {
     expect(pickValue(lesotho)).toEqual({ twh: 0.48, year: 2022 });
     const alwaysZero = new Map<number, number | null>([[2016, 0], [2024, 0]]);
     expect(pickValue(alwaysZero)).toEqual({ twh: 0, year: 2024 });
-    const lateGap = new Map<number, number | null>([[2022, 0.3], [2023, 0.4], [2024, null], [2025, 0.9]]);
+    const lateGap = new Map<number, number | null>([[2022, 0.3], [2023, 0.4], [2024, null], [2026, 0.9]]);
     expect(pickValue(lateGap)).toEqual({ twh: 0.4, year: 2023 });
   });
 });

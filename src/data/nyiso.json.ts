@@ -1,4 +1,4 @@
-import { buildEiaIsoRegionPerFuel, divideWind, type EIAResponse, type WindPart } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, divideWind, keepStoppedFuels, type EIAResponse, type WindPart } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 
@@ -12,7 +12,6 @@ const state = buildEiaIsoRegionPerFuel({
   windRate: 0.011,
   solarRate: 0.021,
   rateSource: "NYISO, 2025 NYCA Renewables",
-  fallbackSplit: { wind: 0.79, solar: 0.21 },
 });
 
 // The same presentation has the wind by zone. Curtailed in 2025 (slide 30): 25.1
@@ -38,10 +37,12 @@ export function parseNyiso(windRaw: EIAResponse, solarRaw?: EIAResponse): Record
   return divideWind(state.parsePerFuel(windRaw, solarRaw), NYISO_WIND_PARTS);
 }
 
+const CACHE_NAME = "nyiso-by-zone";
+
 async function main(): Promise<void> {
   const data = await withFallback<Record<string, RegionData>>(
-    "nyiso-by-zone",
-    async () => divideWind(await state.run(), NYISO_WIND_PARTS),
+    CACHE_NAME,
+    async () => keepStoppedFuels(CACHE_NAME, divideWind(await state.run(), NYISO_WIND_PARTS)),
     { regionTier: "live-domestic-anchored" },
   );
   process.stdout.write(JSON.stringify(data));

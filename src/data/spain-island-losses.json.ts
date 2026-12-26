@@ -139,8 +139,8 @@ export const ISLAND_SYSTEMS: IslandSystem[] = [
     geoId: 8743,
     solarNoonUtc: 11.8,
     lost: "count",
-    // December 2025 to November 2026: twice the 15.5 GWh of the six months that were found.
-    fuels: [{ regionId: "balearic-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar", annualWasteTWh: 0.031 }],
+    // December 2025 to November 2026: the sum of REE's twelve monthly counts.
+    fuels: [{ regionId: "balearic-islands-solar", redataId: REDATA_SOLAR_PV_ID, kind: "solar", annualWasteTWh: 0.0277 }],
   },
 ];
 

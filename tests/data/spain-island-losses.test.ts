@@ -248,7 +248,7 @@ describe("what the islands' grids could not take", () => {
     expect(Object.fromEntries(Object.values(data).map((region) => [region.regionId, region.annualWasteTWh]))).toEqual({
       "canary-islands-wind": 0.244,
       "canary-islands-solar": 0.081,
-      "balearic-islands-solar": 0.031,
+      "balearic-islands-solar": 0.0277,
     });
   });
 

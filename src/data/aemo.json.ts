@@ -1,247 +1,111 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { fetchText } from "../lib/fetch.js";
+import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports } from "../lib/aemo-reports.js";
 import { hourlyAverage } from "../lib/csv.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { AEMO_UNIT_MAP, PER_PLANT_DUIDS } from "./aemo-unit-map.js";
 
-const DIRECTORY_URL = "https://nemweb.com.au/Reports/Current/Next_Day_Dispatch/";
-
 type AemoStateId = "aemo-nsw" | "aemo-vic" | "aemo-qld" | "aemo-sa" | "aemo-tas";
 type AemoFuel = "wind" | "solar";
 type AemoRegionId = `${AemoStateId}-${AemoFuel}`;
 
-const REGION_CODE_TO_ID: Record<string, AemoStateId> = {
+const REGION_CODE_TO_ID = {
   NSW1: "aemo-nsw",
   VIC1: "aemo-vic",
   QLD1: "aemo-qld",
   SA1: "aemo-sa",
   TAS1: "aemo-tas",
-};
+} as const satisfies Record<string, AemoStateId>;
+
+const REGION_IDS = Object.values(REGION_CODE_TO_ID).flatMap((stateId) => [`${stateId}-wind`, `${stateId}-solar`] as const);
+
+/** What the farms of one row lost and made. Each series has a point for every interval, zero where there was nothing. */
+export interface FarmSeries {
+  /** MW that AEMO held back. */
+  cut: CurtailmentPoint[];
+  /** MW that AEMO dispatched. */
+  output: CurtailmentPoint[];
+}
 
 /**
- * Start of a 5-minute dispatch interval, in UTC. SETTLEMENTDATE is its end, in
- * market time (UTC+10 all year).
+ * The row that a farm counts towards. The farms that aemo-per-plant.json.ts shows
+ * as rows of their own count towards none here, or the headline total would hold
+ * them twice.
  */
-function parseAemoDate(localAest: string): string | null {
-  const match = localAest.match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-  if (!match) return null;
-  const [, year, month, day, hour, minute, second] = match;
-  const utcMs = Date.UTC(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hour) - 10,
-    Number(minute) - 5,
-    Number(second),
-  );
-  return new Date(utcMs).toISOString();
+function rowOf(duid: string): AemoRegionId | undefined {
+  if (PER_PLANT_DUIDS.has(duid) || !Object.hasOwn(AEMO_UNIT_MAP, duid)) return undefined;
+  const { region, fueltech } = AEMO_UNIT_MAP[duid as keyof typeof AEMO_UNIT_MAP];
+  return `${REGION_CODE_TO_ID[region]}-${fueltech}`;
 }
 
-/** Every series has one point per dispatch interval in the file, zero where nothing was cut. */
-export interface AemoParsed {
-  /** Total (wind+solar) curtailment points per state. */
-  points: Record<AemoStateId, CurtailmentPoint[]>;
-  /** Wind-only curtailment points per state. */
-  windPoints: Record<AemoStateId, CurtailmentPoint[]>;
-  /** Solar-only curtailment points per state. */
-  solarPoints: Record<AemoStateId, CurtailmentPoint[]>;
-  /** Per-state 30-day-window wind MWh total, for fuelShare derivation. */
-  windMwhTotal: Record<AemoStateId, number>;
-  /** Per-state 30-day-window solar MWh total. */
-  solarMwhTotal: Record<AemoStateId, number>;
-}
-
-function emptyAemoMap<T>(factory: () => T): Record<AemoStateId, T> {
-  return {
-    "aemo-nsw": factory(),
-    "aemo-vic": factory(),
-    "aemo-qld": factory(),
-    "aemo-sa": factory(),
-    "aemo-tas": factory(),
-  };
-}
-
-export function parseAemoDispatchCsv(csv: string): AemoParsed {
-  const totals = new Map<AemoStateId, Map<string, number>>();
-  const windTotals = new Map<AemoStateId, Map<string, number>>();
-  const solarTotals = new Map<AemoStateId, Map<string, number>>();
-  const windMwh = emptyAemoMap<number>(() => 0);
-  const solarMwh = emptyAemoMap<number>(() => 0);
-  const settlementDates = new Set<string>();
-  let headers: string[] = [];
-  let sawDataRow = false;
-  const lines = csv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
-
-  for (const line of lines) {
-    if (line.startsWith("I,DISPATCH,UNIT_SOLUTION,")) {
-      headers = line.split(",").slice(4);
-      continue;
+/** The loss and the output of each state's wind and solar farms in one daily report. */
+export function parseAemoDispatchCsv(csv: string): Record<AemoRegionId, FarmSeries> {
+  const sums = new Map<string, { cut: number; output: number }>();
+  const intervals = new Set<string>();
+  for (const { duid, utcTimestamp, cutMw, outputMw } of farmIntervals(csv, (duid) => rowOf(duid) !== undefined)) {
+    intervals.add(utcTimestamp);
+    const key = `${rowOf(duid)} ${utcTimestamp}`;
+    const sum = sums.get(key);
+    if (sum) {
+      sum.cut += cutMw;
+      sum.output += outputMw;
+    } else {
+      sums.set(key, { cut: cutMw, output: outputMw });
     }
-    if (!line.startsWith("D,DISPATCH,UNIT_SOLUTION,")) continue;
-    sawDataRow = true;
-    if (!headers.length) continue;
-
-    const cells = line.split(",");
-    const values = cells.slice(4);
-    const get = (name: string) => values[headers.indexOf(name)]?.replace(/^"|"$/g, "");
-    const localTimestamp = get("SETTLEMENTDATE");
-    if (localTimestamp) settlementDates.add(localTimestamp);
-    const duid = get("DUID");
-    const totalCleared = Number(get("TOTALCLEARED") || 0);
-    const availability = Number(get("AVAILABILITY") || 0);
-    const semidispatchCap = Number(get("SEMIDISPATCHCAP") || 0);
-    const uigf = Number(get("UIGF") || 0);
-
-    if (!duid || semidispatchCap !== 1) continue;
-    // Skip DUIDs that are emitted as first-class per-plant regions in
-    // aemo-per-plant.json.ts — they must not also appear in the state aggregate
-    // or they get double-counted in the headline total.
-    if (PER_PLANT_DUIDS.has(duid)) continue;
-    const unit = AEMO_UNIT_MAP[duid as keyof typeof AEMO_UNIT_MAP];
-    if (!unit) continue;
-    const regionId = REGION_CODE_TO_ID[unit.region];
-    const utcTimestamp = localTimestamp ? parseAemoDate(localTimestamp) : null;
-    if (!regionId || !utcTimestamp) continue;
-
-    const unconstrained = Number.isFinite(uigf) && uigf > 0 ? uigf : availability;
-    const curtailedMw = Math.max(0, unconstrained - (Number.isFinite(totalCleared) ? totalCleared : 0));
-    if (curtailedMw <= 0) continue;
-
-    let bucket = totals.get(regionId);
-    if (!bucket) totals.set(regionId, (bucket = new Map<string, number>()));
-    bucket.set(utcTimestamp, (bucket.get(utcTimestamp) ?? 0) + curtailedMw);
-
-    // Accumulate per-fuel totals for observed wind/solar split.
-    const tech = (unit as { fueltech?: string }).fueltech;
-    if (tech === "wind") {
-      let windBucket = windTotals.get(regionId);
-      if (!windBucket) windTotals.set(regionId, (windBucket = new Map<string, number>()));
-      windBucket.set(utcTimestamp, (windBucket.get(utcTimestamp) ?? 0) + curtailedMw);
-      windMwh[regionId] += curtailedMw;
-    } else if (tech === "solar") {
-      let solarBucket = solarTotals.get(regionId);
-      if (!solarBucket) solarTotals.set(regionId, (solarBucket = new Map<string, number>()));
-      solarBucket.set(utcTimestamp, (solarBucket.get(utcTimestamp) ?? 0) + curtailedMw);
-      solarMwh[regionId] += curtailedMw;
-    }
-  }
-
-  // Silent-zero guard: a CSV with `D,DISPATCH,UNIT_SOLUTION,` rows but no
-  // matching `I,DISPATCH,UNIT_SOLUTION,` header means AEMO changed the
-  // file format. We were about to silently drop every row; throw so the
-  // loader falls back to last-good cache and the failure is visible.
-  if (sawDataRow && !headers.length) {
-    throw new Error(
-      "AEMO CSV: data rows present but no I,DISPATCH,UNIT_SOLUTION, header line found — upstream format may have changed.",
-    );
   }
 
   // An interval without a cut is a zero, not a gap. Averaged without it, an hour
   // with one cut interval in twelve counted as a full hour of that cut.
-  const intervals = [...settlementDates].flatMap((date) => parseAemoDate(date) ?? []).sort();
-  const pointsFrom = (source: Map<AemoStateId, Map<string, number>>) => Object.fromEntries(
-    Object.values(REGION_CODE_TO_ID).map((stateId) => [
-      stateId,
-      intervals.map((utcTimestamp) => ({ utcTimestamp, mw: source.get(stateId)?.get(utcTimestamp) ?? 0 })),
-    ]),
-  ) as Record<AemoStateId, CurtailmentPoint[]>;
+  const times = [...intervals].sort();
+  const series = (regionId: AemoRegionId, of: keyof FarmSeries): CurtailmentPoint[] =>
+    times.map((utcTimestamp) => ({
+      utcTimestamp,
+      mw: sums.get(`${regionId} ${utcTimestamp}`)?.[of] ?? 0,
+      intervalHours: DISPATCH_INTERVAL_HOURS,
+    }));
+  return Object.fromEntries(
+    REGION_IDS.map((regionId) => [regionId, { cut: series(regionId, "cut"), output: series(regionId, "output") }]),
+  ) as Record<AemoRegionId, FarmSeries>;
+}
 
-  const points = pointsFrom(totals);
-
+/** A state's row from its farms' series over the 30 days. */
+export function stateRegion(regionId: AemoRegionId, { cut, output }: FarmSeries): RegionData {
+  const [, state, fuel] = regionId.split("-");
+  const hourly = hourlyAverage(cut);
   return {
-    points,
-    windPoints: pointsFrom(windTotals),
-    solarPoints: pointsFrom(solarTotals),
-    windMwhTotal: windMwh,
-    solarMwhTotal: solarMwh,
+    regionId,
+    profile: timeOfDayAverageGW(hourly),
+    latestProfile: latestCompleteUtcDayProfileGW(hourly),
+    totalTWh: totalTWh30d(cut),
+    peakGW: peakGW(hourly),
+    ...measuredOutput(output),
+    lastUpdated: hourly.at(-1)?.utcTimestamp ?? new Date().toISOString(),
+    lastSuccessAt: hourly.at(-1)?.utcTimestamp ?? new Date().toISOString(),
+    sourceNote: `NEMWEB SEMIDISPATCHCAP direct ${fuel} curtailment (${state.toUpperCase()})`,
   };
 }
 
-export const parseAemoIntermittentCsv = parseAemoDispatchCsv;
-
-/** Backwards-compat helper for tests: returns just the per-state points. */
-export function parseAemoDispatchCsvPoints(csv: string): Record<AemoStateId, CurtailmentPoint[]> {
-  return parseAemoDispatchCsv(csv).points;
-}
-
-function unzipCsv(zipBytes: Uint8Array): string {
-  const dir = mkdtempSync(join(tmpdir(), "aemo-"));
-  const zipPath = join(dir, "report.zip");
-  try {
-    writeFileSync(zipPath, zipBytes);
-    return execFileSync("unzip", ["-p", zipPath], { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-function listRecentZips(html: string, limit = 30): string[] {
-  const matches = Array.from(
-    html.matchAll(/HREF="([^"]*PUBLIC_NEXT_DAY_DISPATCH_[^"]+\.zip)"/gi),
-  ).map((m) => m[1]);
-  return matches.slice(-limit).map((href) => new URL(href, DIRECTORY_URL).toString());
-}
-
 const run = async (): Promise<Record<AemoRegionId, RegionData>> => {
-  const listing = await fetchText(DIRECTORY_URL);
-  const urls = listRecentZips(listing, 30);
-  if (!urls.length) throw new Error("AEMO directory listing returned no daily dispatch zips");
-
-  const windPoints: Record<AemoStateId, CurtailmentPoint[]> = emptyAemoMap(() => []);
-  const solarPoints: Record<AemoStateId, CurtailmentPoint[]> = emptyAemoMap(() => []);
-
-  for (const url of urls) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    const csv = unzipCsv(new Uint8Array(await res.arrayBuffer()));
-    const parsed = parseAemoDispatchCsv(csv);
-    for (const stateId of Object.values(REGION_CODE_TO_ID)) {
-      windPoints[stateId].push(...parsed.windPoints[stateId]);
-      solarPoints[stateId].push(...parsed.solarPoints[stateId]);
-    }
-  }
+  const days = await readNewestReports(parseAemoDispatchCsv);
+  const regions = REGION_IDS.map((regionId) =>
+    stateRegion(regionId, {
+      cut: days.flatMap((day) => day[regionId].cut),
+      output: days.flatMap((day) => day[regionId].output),
+    }),
+  );
 
   // Silent-zero guard at the loader level: if 30 days of dispatch CSVs
   // produced no curtailment in any state or fuel, the upstream is almost
   // certainly broken (Australia curtails wind/solar somewhere on the NEM most
   // days). Throw so withFallback degrades to the last-good snapshot rather
   // than emitting flat-zero pillars.
-  const anyCut = [...Object.values(windPoints), ...Object.values(solarPoints)]
-    .some((points) => points.some((point) => point.mw > 0));
-  if (!anyCut) {
+  if (!regions.some((region) => region.totalTWh > 0)) {
     throw new Error(
       "AEMO: 30 days of NEMWEB dispatch CSVs produced zero curtailment across all states — upstream outage or format change. Falling back to last-good snapshot.",
     );
   }
-
-  const out = {} as Record<AemoRegionId, RegionData>;
-  const buildRegion = (stateId: AemoStateId, fuel: AemoFuel, rawPoints: CurtailmentPoint[]): RegionData => {
-    const points = hourlyAverage(rawPoints);
-    const regionId = `${stateId}-${fuel}` as AemoRegionId;
-    return {
-      regionId,
-      profile: timeOfDayAverageGW(points),
-      latestProfile: latestCompleteUtcDayProfileGW(points),
-      totalTWh: totalTWh30d(points),
-      peakGW: peakGW(points),
-      lastUpdated: points.at(-1)?.utcTimestamp ?? new Date().toISOString(),
-      lastSuccessAt: points.at(-1)?.utcTimestamp ?? new Date().toISOString(),
-      sourceNote: `NEMWEB SEMIDISPATCHCAP direct ${fuel} curtailment (${stateId.replace("aemo-", "").toUpperCase()})`,
-    };
-  };
-
-  for (const stateId of Object.values(REGION_CODE_TO_ID)) {
-    out[`${stateId}-wind` as AemoRegionId] = buildRegion(stateId, "wind", windPoints[stateId]);
-    out[`${stateId}-solar` as AemoRegionId] = buildRegion(stateId, "solar", solarPoints[stateId]);
-  }
-
-  return out;
+  return Object.fromEntries(regions.map((region) => [region.regionId, region])) as Record<AemoRegionId, RegionData>;
 };
 
 function splitLegacyAemoCache(

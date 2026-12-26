@@ -6,9 +6,11 @@ import {
   parseEskomDataPortal,
   parseEskomTotalHourlyGeneration,
   buildEskomCsvCandidates,
+  buildRegion,
   resolveEskomCsv,
   scrapeEskomCsvUrl,
 } from "../../src/data/eskom.json";
+import { curtailmentShare } from "../../src/lib/generation-share.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = readFileSync(join(__dirname, "../fixtures/south-africa-sample.html"), "utf8");
@@ -250,10 +252,13 @@ describe("parseEskomTotalHourlyGeneration", () => {
     expect(result.solarPoints).toHaveLength(0);
   });
 
-  it("counts 18.7% of the output as lost: 2,580 GWh over nine twelfths of 18,405 GWh", () => {
+  it("gives the output of each fuel, PV and CSP together", () => {
     const { windPoints, solarPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
-    expect(windPoints[0].mw).toBeCloseTo(120 * 0.1869, 1);
-    expect(solarPoints[1].mw).toBeCloseTo(5 * 0.1869, 2);
+    expect(windPoints).toEqual([
+      { utcTimestamp: "2026-07-31T22:00:00.000Z", mw: 120, intervalHours: 1 },
+      { utcTimestamp: "2026-07-31T23:00:00.000Z", mw: 140, intervalHours: 1 },
+    ]);
+    expect(solarPoints.map((p) => p.mw)).toEqual([0, 5]);
   });
 
   it("emits points for rows with non-zero generation", () => {
@@ -320,5 +325,26 @@ describe("scrapeEskomCsvUrl", () => {
     const { url, parsed } = await resolveEskomCsv(candidates, csvFetchFn);
     expect(url).toContain("2026/08");
     expect(parsed.windPoints.length).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildRegion
+// ---------------------------------------------------------------------------
+
+describe("South Africa's rows", () => {
+  it("count 18.7% of the output as lost: 2,580 GWh over nine twelfths of 18,405 GWh", () => {
+    const { windPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
+    const row = buildRegion("south-africa-wind", windPoints, "wind", windPoints[1].utcTimestamp);
+    expect(row.totalTWh * 1e6).toBeCloseTo(260 * 0.1869, 1);
+    expect(row.profile[22] * 1000).toBeCloseTo(120 * 0.1869, 1);
+  });
+
+  it("show the output beside the loss, but no share, which would only be the rate again", () => {
+    const { windPoints } = parseEskomTotalHourlyGeneration(SAMPLE_CSV);
+    const row = buildRegion("south-africa-wind", windPoints, "wind", windPoints[1].utcTimestamp);
+    expect(row.generationTotalTWh! * 1e6).toBeCloseTo(260, 9);
+    expect(row.generationProfile![23] * 1000).toBeCloseTo(140, 9);
+    expect(curtailmentShare(row)).toBeNull();
   });
 });

@@ -65,6 +65,52 @@ describe("buildChinaRegionFromAnchor", () => {
   });
 });
 
+describe("the output of China's rows", () => {
+  const path = join(dir, "output.json");
+  const monthlyGenerationTWh = monthlyTWh.map((twh) => twh * 10);
+  const row = { annualTWh: 78, monthlyTWh, monthlyGenerationTWh, latestMonth: "2026-06", source: "x" };
+  const now = new Date("2027-02-28T00:00:00Z");
+  writeFileSync(path, JSON.stringify({
+    anchors: ["gansu-wind", "gansu-solar", "china-tianjin-wind", "china-tianjin-solar"].map((regionId) => ({ ...row, regionId })),
+  }));
+  const daily = (profile?: number[]) => profile!.reduce((a, b) => a + b, 0);
+
+  it("covers the same 30 days as the loss, and shows no share, which would only be the rate", () => {
+    const wind = buildChinaRegionFromAnchor("gansu-wind", "wind", 5, 1, "note", path, now);
+    // All of February's 20 TWh, and 2 of January's 31 days.
+    expect(wind.generationTotalTWh).toBeCloseTo(20 + (10 * 2) / 31, 10);
+    expect(wind.generationTotalTWh! / wind.totalTWh).toBeCloseTo(10, 10);
+    expect((daily(wind.generationProfile) * 30) / 1000).toBeCloseTo(wind.generationTotalTWh!, 6);
+    expect(wind.generationBasis).toBe("derived-from-generation");
+    expect(wind.sourceNote).toContain("output from the same months of Ember's file, over a typical day");
+  });
+
+  it("follows the sun for solar and the wind for wind, whatever hours the loss has", () => {
+    const [wind, solar] = (["wind", "solar"] as const).map((fuel) => buildChinaRegionFromAnchor(`gansu-${fuel}`, fuel, 5, 1, "note", path, now));
+    const peak = (profile?: number[]) => profile!.indexOf(Math.max(...profile!));
+    expect([14, 15]).toContain(peak(wind.generationProfile)); // around 23:00 in Beijing
+    expect([4, 5]).toContain(peak(wind.profile)); // most of the lost wind is lost at noon
+    expect([4, 5]).toContain(peak(solar.generationProfile));
+    expect(solar.generationProfile![17]).toBe(0);
+  });
+
+  it("adds wind and solar up on a mixed row", () => {
+    const mixed = buildChinaMixedRegionFromAnchors("china-tianjin", { wind: 0.5, solar: 0.5 }, 1, "note", 4, path, now);
+    expect(mixed.generationTotalTWh).toBeCloseTo(2 * (20 + (10 * 2) / 31), 10);
+    expect((daily(mixed.generationProfile) * 30) / 1000).toBeCloseTo(mixed.generationTotalTWh!, 6);
+    expect(mixed.generationBasis).toBe("derived-from-generation");
+    expect(mixed.sourceNote).toContain("output from the same months of Ember's file");
+  });
+
+  it("is left out for a store that has no generation by month", () => {
+    const old = join(dir, "no-output.json");
+    writeFileSync(old, JSON.stringify({ anchors: [{ ...row, regionId: "gansu-wind", monthlyGenerationTWh: undefined }] }));
+    const wind = buildChinaRegionFromAnchor("gansu-wind", "wind", 5, 1, "note", old, now);
+    expect(wind).not.toHaveProperty("generationTotalTWh");
+    expect(wind.sourceNote).not.toContain("output");
+  });
+});
+
 describe("floorCaveat", () => {
   it("labels placeholder-floor rates on mixed regions", () => {
     expect(floorCaveat(true, true)).toContain("not published rates");

@@ -1,5 +1,5 @@
 /**
- * Units toggle — absolute GW vs curtailment as a share of measured generation.
+ * Units toggle — absolute GW vs the share lost of what the plants could have generated.
  *
  * Deliberately a sibling of `mode-toggle.js` rather than an extension of it:
  * that one switches the TIME WINDOW (30-day average vs last 24h), this one
@@ -7,14 +7,14 @@
  * compose, so they render as two separate groups.
  *
  * Absolute magnitude rewards large grids — it cannot tell you which grid wastes
- * the largest fraction of what it generates. The share view answers that, but
+ * the largest fraction of what it could generate. The share view answers that, but
  * only where the maths is not circular; see `src/lib/generation-share.ts`.
  */
 export function mountUnitsToggle(container, { initial = "absolute", onChange }) {
   // [unit, label, short label for the dark dock, title]
   const units = [
     ["absolute", "GW", "GW", "Show curtailment as absolute power"],
-    ["share", "% of generation", "% gen", "Show curtailment as a share of measured generation, 30-day window"],
+    ["share", "% lost", "% lost", "Show how much of what the plants could have generated was lost, 30-day window"],
   ];
   let active = initial;
 

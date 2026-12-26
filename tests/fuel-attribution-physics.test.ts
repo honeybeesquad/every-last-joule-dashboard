@@ -20,9 +20,9 @@ describe("fuel attribution cannot state the impossible", () => {
   const isDark = (utc: number, lon: number) =>
     localHour(utc, lon) < 6 || localHour(utc, lon) >= 19;
 
-  it("never attributes solar curtailment while the sun is down", () => {
+  it("never attributes solar curtailment while the sun is down, unless the operator counted it then or it has solar thermal plants", () => {
     const offenders: string[] = [];
-    for (const region of REGIONS) {
+    for (const region of REGIONS.filter((r) => r.tier !== "live" && r.id !== "south-africa-solar")) {
       for (let utc = 0; utc < 24; utc += 1) {
         if (!isDark(utc, region.lon)) continue;
         if (fuelShareAtHour(region, "solar", utc) > 0) {
@@ -31,6 +31,13 @@ describe("fuel attribution cannot state the impossible", () => {
       }
     }
     expect(offenders).toEqual([]);
+    // Counted hours are real ones: in December the sun is up at 04:50 solar time in New South Wales.
+    // South Africa's solar thermal plants run after dark from stored heat.
+    for (const [id, utc] of [["aemo-nsw-solar", 19], ["south-africa-solar", 18]] as const) {
+      const region = REGIONS.find((r) => r.id === id)!;
+      expect(isDark(utc, region.lon), id).toBe(true);
+      expect(fuelShareAtHour(region, "solar", utc), id).toBe(1);
+    }
   });
 
   it("leaves wind and hydro alone — they do run at night", () => {
