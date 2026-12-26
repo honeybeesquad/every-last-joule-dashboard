@@ -18,7 +18,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
     const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): Ember GER 2025 / NEA quarterly statistics unavailable as hourly feed (${(err as Error).message}); Ningxia wind+solar curtailment anchored at ~1.0 TWh/yr.`;
     return {
       wind:  buildChinaRegionFromAnchor(
-        "ningxia-wind", "wind", 15, 1.0 * 0.5,
+        "ningxia-wind", "wind", 4.5, 1.0 * 0.5,
         note + " — wind share (50%)",
       ),
       solar: buildChinaRegionFromAnchor(

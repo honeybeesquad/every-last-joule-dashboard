@@ -70,7 +70,9 @@ Where a loader sees more than one technology, `fuelShare = { solar, wind, hydro 
 
 **Kenya geothermal venting** is a raised-cosine bump centred on UTC 23:30 (EPRA’s 0000–0500 local window, UTC+3), scaled by EPRA’s monthly totals.
 
-**China’s wind and solar** get the curtailment of the calendar months that the 30 days fall in, not a twelfth of the year. Each month is its latest generation (Ember) at its latest curtailment rate: provincial tables to March 2026, then the NEA’s national rate shared out between the provinces. The months run from 9.0 TWh (July) to 25.7 TWh (February).
+**China’s wind and solar** get the curtailment of the calendar months that the 30 days fall in, not a twelfth of the year. Each month is its latest generation (Ember) at its latest curtailment rate: provincial tables to March 2026, then the NEA’s national rate shared out between the provinces. The months run from 9.0 TWh (July) to 25.7 TWh (February). No hours are published. More than 70% of the lost wind and solar falls between 10:00 and 17:00, [says the State Grid Energy Research Institute](https://www.yicai.com/news/103043431.html), so 55% of the lost wind is put around solar noon and the rest when the wind blows.
+
+The official rates count only what the power system could not take. The research groups CREA and Global Energy Monitor [estimate](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) from the weather that China lost about 360 TWh from January to June 2026, three times the 119 TWh here.
 
 Other solar and wind rows have no extra seasonal layer.
 
