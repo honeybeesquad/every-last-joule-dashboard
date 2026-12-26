@@ -122,11 +122,15 @@ describe("the Norway loader", () => {
     expect(hydro.sourceNote).toMatch(/^ENTSO-E hydro output of NO2, .*\. No figure for the water/);
   });
 
-  it("puts a marker for Bergen when it does not answer and has no earlier record of its output", async () => {
-    vi.stubGlobal("fetch", async (url: unknown) =>
-      (String(url).includes(BERGEN) ? new Response("", { status: 503 }) : new Response(xml)));
+  it.each([
+    ["Bergen does not answer", async (url: unknown) =>
+      (String(url).includes(BERGEN) ? new Response("", { status: 503 }) : new Response(xml))],
+    ["no zone answers", async () => new Response("", { status: 503 })],
+  ])("puts a marker without a time for Bergen when %s, as long as there is no record of its output", async (_when, answer) => {
+    vi.stubGlobal("fetch", answer);
     const { "norway-no5": bergen, "norway-no1-hydro": oslo } = await loadWithin(2_000);
-    expect(bergen).toMatchObject({ regionId: "norway-no5", totalTWh: 0, generationTotalTWh: 0, wasteStatus: "unpublished", sourceStatus: "degraded" });
+    expect(bergen).toMatchObject({ regionId: "norway-no5", totalTWh: 0, generationTotalTWh: 0, wasteStatus: "unpublished" });
+    expect(bergen).toMatchObject({ sourceStatus: "degraded", lastSuccessAt: "1970-01-01T00:00:00.000Z" });
     expect(oslo.generationTotalTWh).toBeGreaterThan(0);
   });
 

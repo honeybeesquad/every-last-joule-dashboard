@@ -1,6 +1,7 @@
 import { pathToFileURL } from "url";
 import { acerNote, atTodaysRate, fetchEntsoeZone, noteWithRate, type EntsoeMultiZoneSpec } from "../lib/entsoe.js";
 import { abortInflightFetches } from "../lib/fetch.js";
+import { UNKNOWN_TIME } from "../lib/freshness.js";
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { softStopMs } from "../lib/loader-deadline.js";
 import { withFallback, type LoaderBudget } from "../lib/resilient.js";
@@ -45,14 +46,14 @@ const ROWS: readonly EntsoeMultiZoneSpec[] = ZONES.flatMap(({ id, domain, place 
   return hasWindRow ? [hydro, wind] : [hydro];
 });
 
-/** An earlier build's records at today's rates. A hydro row without a record of its output is a marker. */
+/** An earlier build's records at today's rates. A hydro row without a record of its output is a marker, without a time: nothing was fetched. */
 function asOfToday(records: Readonly<Record<string, RegionData>>): Record<string, RegionData> {
   const out: Record<string, RegionData> = {};
   for (const row of ROWS) {
     const sourceNote = noteWithRate(row);
     const record = records[row.id];
     if (row.wasteStatus === "unpublished" && !record?.generationTotalTWh) {
-      out[row.id] = { ...unpublishedEmptyRegion(row.id, sourceNote), sourceStatus: "degraded" };
+      out[row.id] = { ...unpublishedEmptyRegion(row.id, sourceNote, UNKNOWN_TIME), sourceStatus: "degraded" };
     } else if (record) {
       out[row.id] = atTodaysRate(record, { rate: row.technologies[0].rate, sourceNote, wasteStatus: row.wasteStatus });
     }

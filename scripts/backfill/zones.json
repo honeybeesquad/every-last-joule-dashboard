@@ -387,24 +387,6 @@
         }
       ],
       "sourceNote": "Norway NO4 Tromsø / North hydro+wind (export-constrained)"
-    },
-    {
-      "source": "entsoe",
-      "id": "norway-no5",
-      "domain": "10Y1001A1001A48H",
-      "technologies": [
-        {
-          "psrType": "B12",
-          "fuel": "hydro",
-          "rate": 0.025
-        },
-        {
-          "psrType": "B19",
-          "fuel": "wind",
-          "rate": 0.025
-        }
-      ],
-      "sourceNote": "Norway NO5 Bergen / West reservoir hydro (spring-spill only)"
     }
   ]
 }
