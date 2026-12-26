@@ -61,6 +61,7 @@ import type { GenerationBasis, Region, RegionData } from "./types.js";
 /** Why a region cannot show a share. Ordered most- to least-specific. */
 export type ShareUnavailableCode =
   | "circular"
+  | "split-by-output"
   | "anchor-implied"
   | "modelled"
   | "no-generation";
@@ -79,6 +80,12 @@ const UNAVAILABLE: Record<ShareUnavailableCode, Omit<ShareUnavailable, "code">> 
     reason:
       "This loader computes curtailment from generation, by a calibrated rate or as the capacity " +
       "left idle, so a share would return that assumption rather than an observation.",
+  },
+  "split-by-output": {
+    label: "n/a — split estimated",
+    reason:
+      "The grid operator counts its cuts of wind and solar together. They are divided between the two by " +
+      "their output, so a share would mostly return that division rather than an observation.",
   },
   "anchor-implied": {
     label: "n/a — anchored",
@@ -136,6 +143,7 @@ export function curtailmentShare(data?: RegionData | null): number | null {
 export function shareUnavailable(region: Region, data?: RegionData | null): ShareUnavailable {
   const basis: GenerationBasis | undefined = data?.generationBasis;
   if (basis === "derived-from-generation") return describe("circular");
+  if (basis === "split-by-output") return describe("split-by-output");
   if (basis === "anchor-implied") return describe("anchor-implied");
   // "measured-independent" that still failed the arithmetic above (zero or
   // missing denominator, e.g. a last-good snapshot predating the generation

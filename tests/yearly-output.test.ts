@@ -35,18 +35,19 @@ describe("the yearly output beside a loss", () => {
 
   it("is the country's for a whole fleet, and its own for a part of one", () => {
     expect(outputOf("iceland")).toEqual(nationalOutput("ISL", "hydro"));
-    expect(outputOf("gb-scotland-wind")).toEqual({ twh: 25.16, year: 2025 });
-    const { twh } = outputOf("honduras")!;
+    expect(outputOf("gb-scotland-wind")).toEqual({ twh: 25.16, year: 2025, partOfCountry: true });
+    const { twh, fuels } = outputOf("honduras")!;
     expect(twh).toBeCloseTo(nationalOutput("HND", "solar")!.twh + nationalOutput("HND", "wind")!.twh, 2);
+    expect(fuels).toEqual(["wind", "solar"]);
   });
 
-  it("is of a part of the country wherever the country has more of the fuel", () => {
+  it("says so when it is of a part of the country only", () => {
     // Otherwise the page would call Scotland's wind the national output.
-    for (const [id, fleet] of Object.entries(FLEETS_WITH_LOSS).filter(([, f]) => f.annualGeneration)) {
-      expect(fleet.partOfCountry, id).toBe(true);
-      const region = REGIONS.find((r) => r.id === id)!;
-      const national = markerOutput({ fuels: fleet.fuels }, region)!;
-      expect(fleet.annualGeneration!.twh, id).toBeLessThan(national.twh);
+    const own = Object.entries(FLEETS_WITH_LOSS).flatMap(([id, { annualGeneration }]) => (annualGeneration ? [{ id, annualGeneration }] : []));
+    expect(own.length).toBeGreaterThan(10);
+    for (const { id, annualGeneration: { twh, partOfCountry, fuels } } of own) {
+      expect(partOfCountry, id).toBe(true);
+      expect(twh, id).toBeLessThan(markerOutput({ fuels }, REGIONS.find((r) => r.id === id)!)!.twh);
     }
   });
 
@@ -76,15 +77,15 @@ describe("a loader's record", () => {
 
   it("gets the yearly output from the source, in a map of several rows too", async () => {
     const served = await withFallback(cacheName, async () => twoRows);
-    expect(served.wind.annualGeneration).toEqual({ twh: 25.16, year: 2025 });
+    expect(served.wind.annualGeneration).toEqual(outputOf("gb-scotland-wind"));
     expect(served.hydro.annualGeneration).toBeUndefined();
-    expect(JSON.parse(readFileSync(copy, "utf-8")).wind.annualGeneration).toEqual({ twh: 25.16, year: 2025 });
+    expect(JSON.parse(readFileSync(copy, "utf-8")).wind.annualGeneration).toEqual(outputOf("gb-scotland-wind"));
   });
 
   it("gets it on an earlier copy that has none or an older one", async () => {
     await withFallback(cacheName, async () => ({ ...twoRows, wind: loss("gb-scotland-wind", { annualGeneration: { twh: 1, year: 2020 } }) }));
     expect(existsSync(copy)).toBe(true);
     const served = await withFallback<typeof twoRows>(cacheName, async () => { throw new Error("no answer"); });
-    expect(served.wind.annualGeneration).toEqual({ twh: 25.16, year: 2025 });
+    expect(served.wind.annualGeneration).toEqual(outputOf("gb-scotland-wind"));
   });
 });

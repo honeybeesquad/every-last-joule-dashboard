@@ -222,7 +222,7 @@ describe("buildGermanyRegions", () => {
     expect(wind.generationProfile!.every((gw) => Math.abs(gw - 5) < 1e-9)).toBe(true);
     expect(curtailmentShare(wind)).toBeCloseTo(100 / (100 + 24 * 5000), 10);
     expect(solar.generationTotalTWh).toBeCloseTo((30 * 6 * 6000) / 1e6, 10);
-    expect(solar.generationBasis).toBe("derived-from-generation");
+    expect(solar.generationBasis).toBe("split-by-output");
     expect(curtailmentShare(solar)).toBeNull();
   });
 

@@ -95,9 +95,9 @@ const marker = TSO_GRID_MARKERS.find((m) => m.id === region.id);
 const fleet = marker ?? FLEETS_WITH_LOSS[region.id];
 const output = fleet && markerOutput(fleet, region);
 const outputFuels = new Intl.ListFormat("en-GB").format(
-  (fleet?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),
+  (output?.fuels ?? [region.kind]).map((kind) => KIND_LABEL[kind].toLowerCase()),
 );
-const outputLabel = fleet?.partOfCountry
+const outputLabel = output?.partOfCountry
   ? `${outputFuels[0].toUpperCase()}${outputFuels.slice(1)} output`
   : `National ${outputFuels} output`;
 

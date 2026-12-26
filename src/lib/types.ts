@@ -219,6 +219,11 @@ export interface RegionData {
    *                              input, not a finding. Never publish it as a
    *                              share. Also for spill that is counted up to
    *                              capacity less generation (New Zealand).
+   *   "split-by-output"          the source counts the loss of wind and solar
+   *                              together, and the loader divides it between
+   *                              them by their output. The volume is measured
+   *                              and a fuel's part of it is an estimate, so
+   *                              neither has a share.
    *   "anchor-implied"           generation is measured but the curtailment
    *                              magnitude is a published annual anchor spread
    *                              across the window, not a measurement of it.
@@ -231,10 +236,12 @@ export interface RegionData {
    */
   generationBasis?: GenerationBasis;
   /**
-   * What the region's plants produced in one calendar year, where there is no
-   * series of it: a grid whose output is not collected, or a loss that is
-   * published without the output. The first has zeros in `generationProfile`,
-   * and those are not a finding.
+   * A year's output to go by where there is no series of it: on a grid whose
+   * output is not collected, or beside a loss that is published without the
+   * output. It is the country's output of the region's fuel, unless
+   * `partOfCountry` is set. The loss can be of fewer plants. A grid whose output
+   * is not collected has zeros in `generationProfile`, and those are not a
+   * finding.
    */
   annualGeneration?: AnnualGeneration;
   /**
@@ -260,12 +267,17 @@ export interface AnnualGeneration {
   twh: number;
   /** The calendar year that the figure covers. */
   year: number;
+  /** Set on the own figure of a state, an island or another part of a country. Without it the figure is the country's. */
+  partOfCountry?: true;
+  /** The fuels that it adds up. Without them it is of the region's own `kind`. */
+  fuels?: readonly RegionKind[];
 }
 
 /** See `RegionData.generationBasis`. */
 export type GenerationBasis =
   | "measured-independent"
   | "derived-from-generation"
+  | "split-by-output"
   | "anchor-implied";
 
 

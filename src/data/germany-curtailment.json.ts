@@ -352,7 +352,7 @@ export function buildGermanyRegions(
       regions[id] = {
         ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
         ...outputBeside(points, operator, itsOutput, fuel,
-          fuel === "wind" && countsWind ? "measured-independent" : "derived-from-generation"),
+          fuel === "wind" && countsWind ? "measured-independent" : "split-by-output"),
         ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
         ...(doubts.length === 0 && sumMwh(series) === 0 && { wasteStatus: "measured-zero" as const }),
       };

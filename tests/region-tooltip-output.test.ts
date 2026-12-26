@@ -108,10 +108,15 @@ describe("the figures on a region's card", () => {
     document.body.innerHTML = "";
     expect(stats(setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.13, year: 2024 } }]))).toEqual({ "Gen 2024": "130 GWh" });
     document.body.innerHTML = "";
-    const scotland = setup([{ ...waste, annualGeneration: { twh: 25.16, year: 2025 } }]);
+    const title = (card: Element) =>
+      [...card.querySelectorAll(".region-tooltip-stat")].find((el) => el.textContent?.startsWith("Gen 20"))!.getAttribute("title");
+    const scotland = setup([{ ...waste, annualGeneration: { twh: 25.16, year: 2025, partOfCountry: true } }]);
     expect(stats(scotland)).toEqual({ "Waste now": "1.00 GW", "24h peak": "1.50 GW", "30d waste": "0.72 TWh", "Gen 2025": "25.2 TWh" });
-    const output = [...scotland.querySelectorAll(".region-tooltip-stat")].find((el) => el.textContent?.startsWith("Gen 2025"))!;
-    expect(output.getAttribute("title")).toBe("Output of these plants in the calendar year 2025");
+    expect(title(scotland)).toBe("The region's output of wind power in the calendar year 2025");
+    // The loss is of both fuels, though the row is drawn as solar.
+    document.body.innerHTML = "";
+    const honduras = setup([{ ...waste, annualGeneration: { twh: 1.93, year: 2024, fuels: ["wind", "solar"] } }], { hour: 9 }, "solar");
+    expect(title(honduras)).toBe("The country's output of wind and solar power in the calendar year 2024");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {

@@ -61,8 +61,10 @@ describe("regionsTable", () => {
     // The zero of a grid whose output is not collected is no finding either.
     const marker = record("b-hydro", { ...zeros, generationTotalTWh: 0, annualGeneration: { twh: 155.4, year: 2025 } });
     expect(table([unpublished], [marker]).rows[0]).toMatchObject({
-      output_gwh_30d: "", output_basis: "", output_twh_year: "155.4", output_year: "2025",
+      output_gwh_30d: "", output_basis: "", output_twh_year: "155.4", output_year: "2025", output_year_area: "country",
     });
+    const scotland = record("a-wind", { annualGeneration: { twh: 25.16, year: 2025, partOfCountry: true } });
+    expect(table([region("a-wind")], [scotland]).rows[0]).toMatchObject({ output_twh_year: "25.16", output_year_area: "region" });
   });
 
   it("gives no date to a row without data, nor the stand-in for a date that is not known", () => {

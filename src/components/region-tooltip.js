@@ -298,9 +298,11 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
           <div class="region-tooltip-stat" title="Output of the same plants over the trailing 30 days"><span>Gen 30d</span><span class="num-tabular">${formatEnergy(genTWh)}</span></div>`;
     }
     return group.filter((r) => regionData[r.id]?.annualGeneration).map((r) => {
-      const { twh, year } = regionData[r.id].annualGeneration;
+      const { twh, year, partOfCountry, fuels = [r.kind] } = regionData[r.id].annualGeneration;
       const amount = twh < 1 ? `${(twh * 1000).toFixed(0)} GWh` : `${twh.toFixed(1)} TWh`;
-      return `<div class="region-tooltip-stat" title="Output of these plants in the calendar year ${text(year)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
+      const power = new Intl.ListFormat("en-GB").format(fuels.map((kind) => fuelName({ kind }, kind).toLowerCase()));
+      const title = `The ${partOfCountry ? "region" : "country"}'s output of ${power} power in the calendar year ${year}`;
+      return `<div class="region-tooltip-stat" title="${text(title)}"><span>Gen ${text(year)}</span><span class="num-tabular">${text(amount)}</span></div>`;
     }).join("");
   }
 

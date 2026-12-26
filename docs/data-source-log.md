@@ -199,7 +199,8 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
-- Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27). If the EIA gives no answer for one of the two fuels, the last good copy is served. Until then the loss of solar read zero.
+- Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
+- No answer for one of the two fuels, or no hour from the last four days: the last good copy is served, and reads as old (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**
@@ -311,7 +312,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
 - Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
-- Window: the 30 days up to the EIA's newest hour, as for Texas above. WND and SUN are fetched in parallel.
+- Window: the 30 days up to the EIA's newest hour, as for Texas above. A grid without an hour from the last four days keeps its last good copy. WND and SUN are fetched in parallel.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
@@ -1210,7 +1211,7 @@ output of 2025, and the volumes stay as measured. The rates are the regulator's
 **Output (since 2026-12-27).** SMARD's wind, onshore and offshore, and its solar in the control area stand beside the losses. Because the split
 follows from that output, a share lost would mostly return the rates above. So only wind shows one, and only while the split gives it at least nine
 tenths of the operator's cuts: 99% at TenneT and 95% at 50Hertz in the 30 days to 23 December 2026. Amprion and TransnetBW cut nothing then.
-Without SMARD's answer the rows have no output.
+The other rows have `split-by-output` as their `generationBasis`. Without SMARD's answer the rows have no output.
 
 **What the feed leaves out.** The cuts for limits in the distribution grids. In 2023 the operators' platform listed 6,062 GWh of
 renewable cuts, by the count in a [study of redispatch power](https://arxiv.org/pdf/2508.06500) (its supplement), where the
@@ -1832,6 +1833,9 @@ have taken.
 It is of another period, so it makes no share.
 
 - **The whole country, 25 rows:** the table of the section above. Honduras and Uruguay take wind and solar together, because their losses are of both.
+  Some losses are of fewer plants than the output: Argentina's and Uruguay's hydro rows count one dam, Italy's run-of-river plants, Nepal's 18 private
+  plants, and Cyprus's the plants on the distribution grid. So the site calls the figure the country's output, not the output of these plants.
+- **A part of a country, 14 rows:** its own figure, with `partOfCountry` set. They follow below.
 - **Great Britain, 2025:** 25.16 TWh from the wind farms on Scotland's main grid and 43.53 TWh in England and Wales, all 17,520 half hours of NESO's
   [metered wind output](https://api.neso.energy/api/3/action/package_show?id=monthly-operational-metered-wind-output) (NESO Open Data Licence). The file for this year cannot stand
   beside the loss of the last 30 days: on 26 December 2026 it ended on the 14th.

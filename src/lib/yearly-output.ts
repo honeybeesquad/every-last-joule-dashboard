@@ -1,7 +1,10 @@
 /**
- * What the plants of a row made in a year, for the rows that have a loss and no
- * series of the output behind it: a reader needs a measure to tell a large loss
- * from a small one. Grid markers, which have no loss, bring theirs along
+ * A year's output for the rows that have a loss and no series of the output: a
+ * reader needs a measure to tell a large loss from a small one. It is the
+ * country's output of the fuel, or the own figure of a state, province or
+ * island. A loss can be of fewer plants than that: Argentina's and Uruguay's
+ * hydro rows count one dam, Italy's only run-of-river plants, and Nepal's only
+ * private ones. Grid markers, which have no loss, bring their output along
  * (tso-grid-markers.ts). docs/data-source-log.md, "Yearly output beside a loss",
  * has the sources.
  *
@@ -12,14 +15,14 @@ import { REGIONS } from "./regions.ts";
 import type { TsoGridMarker } from "./tso-grid-markers.ts";
 import type { RegionData } from "./types.ts";
 
-/** Which plants a row stands for. An empty one is its country's fleet of its fuel. */
-export type Fleet = Pick<TsoGridMarker, "fuels" | "partOfCountry" | "annualGeneration">;
+/** Whose output it is. An empty one is the country's, of the row's own fuel. */
+export type Fleet = Pick<TsoGridMarker, "fuels" | "annualGeneration">;
 
 const WIND_AND_SOLAR = ["wind", "solar"] as const;
 
-/** A part of a country's fleet, with its own figure. */
+/** The own figure of a part of a country. */
 const part = (twh: number, year: number, fuels?: Fleet["fuels"]): Fleet =>
-  ({ partOfCountry: true, annualGeneration: { twh, year }, fuels });
+  ({ annualGeneration: { twh, year, partOfCountry: true, ...(fuels && { fuels }) } });
 
 export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   "argentina-hydro": {},
@@ -75,7 +78,7 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
 
 const REGION_BY_ID = new Map(REGIONS.map((region) => [region.id, region]));
 
-/** The record with the yearly output of its plants, unless it has a series of the output or its row is none of these. */
+/** The record with its row's yearly output, unless it has a series of the output or its row is none of these. */
 export function withYearlyOutput(record: RegionData): RegionData {
   const fleet = FLEETS_WITH_LOSS[record.regionId];
   const region = REGION_BY_ID.get(record.regionId);

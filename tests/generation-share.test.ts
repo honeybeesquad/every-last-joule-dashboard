@@ -118,6 +118,13 @@ describe("shareUnavailable — every reason is derived from declared fields", ()
     expect(why.reason).toMatch(/calibrated rate/);
   });
 
+  it("says that the split is an estimate where wind and solar are counted together", () => {
+    const why = shareUnavailable(REGION, record({ generationBasis: "split-by-output", totalTWh: 1, generationTotalTWh: 20 }));
+    expect(why.code).toBe("split-by-output");
+    expect(why.reason).toMatch(/counts its cuts of wind and solar together/);
+    expect(curtailmentShare(record({ generationBasis: "split-by-output", totalTWh: 1, generationTotalTWh: 20 }))).toBeNull();
+  });
+
   it("names the anchor for an anchor-implied record", () => {
     expect(shareUnavailable(REGION, record({ generationBasis: "anchor-implied" })).code)
       .toBe("anchor-implied");

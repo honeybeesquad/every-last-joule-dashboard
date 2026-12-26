@@ -1,4 +1,5 @@
 import { fetchJSON } from "./fetch.js";
+import { relayFreshness } from "./freshness.js";
 import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW, trailingDays } from "./profile.js";
 import { withFallback } from "./resilient.js";
 import { splitRegion } from "./split-region.js";
@@ -46,6 +47,8 @@ export function eiaHourStartUtc(period: string): string {
  * now held 29 days of data, and every 30-day total was 3 to 4% short.
  */
 const REQUEST_DAYS = 45;
+/** A balancing authority that has sent nothing for this long has stopped. Its last 30 days are not the last 30 days. */
+const STALE_AFTER_DAYS = 4;
 
 /** The rows of the 30 days up to the newest hour that the EIA has. */
 export function lastThirtyDays(raw: EIAResponse): EIAResponse {
@@ -316,7 +319,11 @@ export function parseEiaIsoRegion(
   };
 }
 
-/** One fuel's hourly output in one balancing authority, over the last 30 days that the EIA has. */
+/**
+ * One fuel's hourly output in one balancing authority, over the last 30 days
+ * that the EIA has. Throws when the newest hour is more than STALE_AFTER_DAYS
+ * old, so that the last good copy is served and ages in the open.
+ */
 export async function fetchFueltype(
   apiKey: string,
   respondent: string,
@@ -339,7 +346,12 @@ export async function fetchFueltype(
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  return lastThirtyDays(await fetchEia(`${API_BASE}?${params.toString()}`));
+  const window = lastThirtyDays(await fetchEia(`${API_BASE}?${params.toString()}`));
+  const newest = window.response.data.at(-1)?.period;
+  if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
+    throw new Error(`EIA ${respondent} ${fueltype} has nothing newer than ${newest}`);
+  }
+  return window;
 }
 
 export function buildEiaIsoRegion(config: EiaIsoConfig) {
