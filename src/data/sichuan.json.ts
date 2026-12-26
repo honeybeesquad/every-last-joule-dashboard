@@ -17,7 +17,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
   } catch (err) {
     const note = `Typical-shape fallback, used only when data/china-anchors.json has no anchor for this region (see src/lib/regions.ts for the anchor's rate): NEA 2024 provincial RE monitoring bulletin / live hourly feed unavailable (${(err as Error).message}); Sichuan wind+solar curtailment anchored at ~0.1 TWh/yr wind + ~0.3 TWh/yr solar.`;
     return {
-      wind:  buildChinaRegionFromAnchor("sichuan-wind", "wind", 15, 0.1, note + " — wind (limited wind in hydro-dominant grid)"),
+      wind:  buildChinaRegionFromAnchor("sichuan-wind", "wind", 5, 0.1, note + " — wind (limited wind in hydro-dominant grid)"),
       solar: buildChinaRegionFromAnchor("sichuan-solar", "solar", 5, 0.3, note + " — solar (growing distributed PV in Chengdu basin)"),
     };
   }

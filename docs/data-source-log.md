@@ -41,6 +41,10 @@ Per-source notes on status, API quirks, and access. One section per feed.
 
 **Implementation note:** the per-province fallback loaders for Inner Mongolia, Gansu, Qinghai, Ningxia, Yunnan, and Tibet are intentionally untouched; the task forbids editing those loader files. Their annual anchors are overridden in `src/lib/typical-profiles.ts` via `CHINA_PROVINCE_CALIBRATIONS`, with source notes appended at build time. Xinjiang lives in `src/data/statics.json.ts` and is updated there directly.
 
+**Hours of the day (since 2026-12-26).** Searched on 26 December 2026 in Chinese and English for the hours at which wind and solar power is lost. One figure was found: more than 70% of the year's loss falls between 10:00 and 17:00, and two thirds of it in spring and autumn, says Dai Hongcai of the State Grid Energy Research Institute ([Yicai, 6 February 2026](https://www.yicai.com/news/103043431.html)). The institute's director, Wei Bin, expects 74% around midday in 2030 ([Sina, 10 August 2026](https://finance.sina.com.cn/tech/roll/2026-08-10/doc-inimvxcf8048396.shtml)). No report splits it by fuel or province.
+
+**An independent estimate, not used.** [CREA and Global Energy Monitor](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) (August 2026): about 360 TWh of wind and solar lost from January to June 2026, 26.1%, from weather and output by province. The official rates give 119 TWh. See `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
+
 **Limitations:** no public hourly curtailment feed was found for these provincial grids. NEA utilisation rates count system-caused limits under NEA's monitoring rules, not asset-owner self-curtailment or market self-scheduling.
 
 Detailed methodology: `docs/methodology/china-provinces.md`.
