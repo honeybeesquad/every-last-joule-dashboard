@@ -19,11 +19,11 @@ const annual = (r: { totalTWh: number }) => (r.totalTWh * 365) / 30;
 
 // January 1 TWh, February 2 ... December 12.
 const monthlyTWh = Array.from({ length: 12 }, (_, i) => i + 1);
-const at = (iso: string) => buildChinaRegionFromAnchor("xinjiang-wind", "wind", 15, 5.0, "fallback note", store, new Date(iso));
+const at = (iso: string) => buildChinaRegionFromAnchor("xinjiang-wind", "wind", 6.33, 5.0, "fallback note", store, new Date(iso));
 
 describe("buildChinaRegionFromAnchor", () => {
   it("falls back to estimated tier when the store is absent", () => {
-    const r = buildChinaRegionFromAnchor("xinjiang-wind", "wind", 15, 5.0, "fallback note", store);
+    const r = buildChinaRegionFromAnchor("xinjiang-wind", "wind", 6.33, 5.0, "fallback note", store);
     expect(r.confidenceTier).toBe("T3-modelled");
     expect(annual(r)).toBeCloseTo(5.0, 1);
   });
@@ -61,7 +61,7 @@ describe("buildChinaRegionFromAnchor", () => {
     expect(at("2026-07-10T23:59:00Z").totalTWh).toBeCloseTo((7 * 10) / 31 + (6 * 20) / 30, 10);
     // The hourly profile and the note follow the total.
     expect((february.profile.reduce((a, b) => a + b, 0) * 30) / 1000).toBeCloseTo(february.totalTWh, 6);
-    expect(february.sourceNote).toBe("ember x — current 30-day seasonal factor 0.32×");
+    expect(february.sourceNote).toContain("ember x — current 30-day seasonal factor 0.32×; ");
   });
 });
 
@@ -91,10 +91,31 @@ describe("floorMonthsCaveat", () => {
         { ...row, regionId: "china-tianjin-solar", rateFloored: false, floorMonths: [7, 8] },
       ],
     }));
-    const { sourceNote } = buildChinaMixedRegionFromAnchors("china-tianjin", { wind: 0.5, solar: 0.5 }, 1, "note", 7, 15, path);
+    const { sourceNote } = buildChinaMixedRegionFromAnchors("china-tianjin", { wind: 0.5, solar: 0.5 }, 1, "note", 4, path);
     expect(sourceNote).toContain("the wind rate is a 0.05% placeholder floor");
     expect(sourceNote).toContain("; solar in July and August at a 0.05% placeholder floor");
     expect(sourceNote).not.toContain("wind in");
+  });
+});
+
+describe("the hours of the lost wind", () => {
+  const share = (r: { profile: number[] }) =>
+    r.profile.slice(2, 9).reduce((a, b) => a + b, 0) / r.profile.reduce((a, b) => a + b, 0);
+  const build = (fuel: "wind" | "solar") => buildChinaRegionFromAnchor(`gansu-${fuel}`, fuel, 5, 1, "note", join(dir, "none.json"));
+
+  it("puts more than half of it between 10:00 and 17:00 in Beijing, and nearly all of the solar", () => {
+    expect(share(build("wind"))).toBeCloseTo(0.59, 2);
+    expect(share(build("solar"))).toBeCloseTo(0.87, 2);
+  });
+
+  it("says so in the note of a wind row and of a mixed one, not of a solar one", () => {
+    const path = join(dir, "hours.json");
+    const row = { annualTWh: 78, monthlyTWh, latestMonth: "2026-06", source: "x" };
+    writeFileSync(path, JSON.stringify({ anchors: ["gansu-wind", "gansu-solar", "china-tianjin-wind", "china-tianjin-solar"].map((regionId) => ({ ...row, regionId })) }));
+    const hours = "55% of the lost wind around solar noon and the rest when the wind blows";
+    expect(buildChinaRegionFromAnchor("gansu-wind", "wind", 5, 1, "note", path).sourceNote).toContain(hours);
+    expect(buildChinaRegionFromAnchor("gansu-solar", "solar", 5, 1, "note", path).sourceNote).not.toContain("hours");
+    expect(buildChinaMixedRegionFromAnchors("china-tianjin", { wind: 0.5, solar: 0.5 }, 1, "note", 4, path).sourceNote).toContain(hours);
   });
 });
 
