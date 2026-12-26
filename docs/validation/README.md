@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 | Albania Hydro | estimated | hydro | 0 | [albania-hydro](./albania-hydro.md) |
 | Andorra | estimated | hydro | 0 | [andorra](./andorra.md) |
 | UAE | estimated | solar | 0 | [uae](./uae.md) |
-| Argentina | estimated | wind | 0 | [argentina](./argentina.md) |
+| Argentina | estimated | mixed | 0 | [argentina](./argentina.md) |
 | Argentina Hydro | estimated | hydro | 0 | [argentina-hydro](./argentina-hydro.md) |
 | Argentina Solar | estimated | solar | 0 | [argentina-solar](./argentina-solar.md) |
 | Armenia | estimated | solar | 0 | [armenia](./armenia.md) |

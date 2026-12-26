@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 433 of the 692 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 432 of the 692 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 

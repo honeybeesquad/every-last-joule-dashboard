@@ -8,7 +8,7 @@ Last updated: 2026-12-26 · Sprint: Output without a region · Paper section: Te
 - **Country:** ARG
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Ember, yearly electricity data: the country's yearly output. Waste unpublished.
+- **Source:** Ember, yearly electricity data: the country's yearly output. The solar output that is lost is counted in argentina. Waste unpublished for solar alone.
 - **Source URL:** [https://ember-energy.org/data/yearly-electricity-data/](https://ember-energy.org/data/yearly-electricity-data/)
 - **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
 - **Structural gap:** no

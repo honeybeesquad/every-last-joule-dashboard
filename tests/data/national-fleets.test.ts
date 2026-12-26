@@ -21,6 +21,7 @@ const { countries } = JSON.parse(
 
 /** Fleets without a row of their own kind, and the row of several fuels that holds them. */
 const IN_A_MIXED_ROW: Record<string, string> = {
+  "ARG/wind": "argentina",
   "DOM/solar": "dominican-republic",
   "IND/wind": "india-grid-india",
   "LKA/solar": "sri-lanka",

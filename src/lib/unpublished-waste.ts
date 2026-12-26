@@ -54,7 +54,7 @@ const WITH_A_LOADER: readonly string[] = [
   ...["andhra-pradesh", "assam", "chhattisgarh", "east", "haryana", "himachal-pradesh", "karnataka", "kerala", "madhya-pradesh",
     "odisha", "punjab", "rest", "tamil-nadu", "telangana", "uttar-pradesh", "uttarakhand"].map((state) => `india-${state}`),
   // A file of their own each.
-  "argentina", "bangladesh", "bolivia", "el-salvador", "guatemala", "nicaragua", "yukon",
+  "bangladesh", "bolivia", "el-salvador", "guatemala", "nicaragua", "yukon",
   // No public feed to collect.
   "israel", "jordan", "vietnam",
 ];

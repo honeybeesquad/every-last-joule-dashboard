@@ -634,7 +634,7 @@ Context found during the probe:
 
 These regions intentionally use typical-shape fallback profiles after one-day live-access probes found no stable unauthenticated hourly curtailment endpoint. Each loader still wraps in `withFallback` and writes a last-good snapshot.
 
-- Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile.
+- Argentina: CAMMESA public site probed; Patagonia wind fallback, 0.5 TWh/yr, wind profile. (Superseded: the output is CAMMESA's own since 2026-06, and the loss a published volume since 2026-12-26. See "Argentina" below.)
 - Uruguay: ADME/UTE probed; national wind fallback, 0.4 TWh/yr, wind profile.
 - Paraguay: Itaipu/ANDE probed; Itaipu hydro spill fallback, 10 TWh/yr, near-flat hydro profile. (Superseded 2026-12-24 by half of the spill ONS measures at Itaipu; see "Brazil hydro and Itaipu" above.)
 - Mexico: CENACE public reports and SENER mirror path probed; northern solar fallback, 1.2 TWh/yr, solar profile peaking UTC 19:00. (Superseded 2026-09-20: the two rows show CENACE's hourly output and say that the waste is unpublished. The hours in the file, `data/historical/mexico-generacion.csv`, are central time; until 2026-12-25 the loader read them as UTC and showed the output six hours early.)
@@ -1744,15 +1744,17 @@ Red Eléctrica (REE) runs the islands' grids. It publishes how much renewable ou
 produce less. The available output is its own best estimate for now. Wind, solar, biogas and renewable waste count. There are two kinds of document:
 
 - **By grid node, in MWh, each month.** Only what was lost to the limits of the grid. [The newest month](https://api.esios.ree.es/documents/3387/download?locale=es) was November 2026 on 26 December. The older ones have addresses of their own:
-  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es). The months between were not found.
+  [June](https://api.esios.ree.es/documents/3551/download?locale=es), [July](https://api.esios.ree.es/documents/3587/download?locale=es), [August](https://api.esios.ree.es/documents/3585/download?locale=es) and [December 2025](https://api.esios.ree.es/documents/3753/download?locale=es), [January](https://api.esios.ree.es/documents/3849/download?locale=es), [February](https://api.esios.ree.es/documents/3915/download?locale=es), [June](https://api.esios.ree.es/documents/4244/download?locale=es) and [October 2026](https://api.esios.ree.es/documents/4477/download?locale=es).
+  [March](https://api.esios.ree.es/documents/4014/download?locale=es), [April](https://api.esios.ree.es/documents/4079/download?locale=es), [May](https://api.esios.ree.es/documents/4212/download?locale=es), [July](https://api.esios.ree.es/documents/4279/download?locale=es),
+  [August](https://api.esios.ree.es/documents/4315/download?locale=es) and [September 2026](https://api.esios.ree.es/documents/4348/download?locale=es) were found by their numbers later that day. September to November 2025 are still missing.
 - **As a share of what could have been produced, by island system.** What was lost to the grid's limits and to the balance of supply and demand, as charts without figures. Three editions were
   found, each with 13 months: [May 2024 to May 2025](https://api.esios.ree.es/documents/3254/download?locale=es), [January 2025 to January 2026](https://api.esios.ree.es/documents/3850/download?locale=es) and [February 2025 to February 2026](https://api.esios.ree.es/documents/3916/download?locale=es).
   `scripts/calibration/ree-island-shares.py` measures the bars. The months that are in more than one edition agree to 0.03 points.
 
 **Balearic Islands: the count.** The charts show no loss for balance there, so the count has all of it. In every month read it was all on Menorca. The loader reads the newest month at every
-build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.2 in
-those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 31 GWh, twice the 15.5 of the six
-months that were found from December 2025 to November 2026.
+build and holds its daily average for the last 30 days. The page [`balearic-islands-solar`](validation/balearic-islands-solar.md) has the months: 0.01 to 0.2 GWh in those of 2025 and 0.4 to 5.4 in
+those of 2026. In November 2026 it was 4.5 GWh, four fifths of the renewable output that was scheduled on Menorca. For a year the row states 27.7 GWh, the sum of the twelve
+months from December 2025 to November 2026. (It said 31 for a few hours, twice the 15.5 of the six months that had been found.)
 
 **Canary Islands: the share.** Nearly all of the loss there is for balance, which the count leaves out. Per cent of what could have been produced:
 
@@ -1943,6 +1945,37 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 - **Read without finding a yearly volume:** OLACDE's report of June 2025, the energy secretariat's statistics for 2024 and [2025](https://sen.hn/wp-content/uploads/2026/09/IEASEN_2025.pdf), and the expansion plans.
 - **A daily count exists:** the operator's [guide](https://cnd.enee.hn/wp-content/uploads/2024/05/Guia-Para-Limitacion-de-Generacion-Renovable-Variable-240524.pdf) (section 4.1) says that the control room writes every limit into a database, with its power and
   hours. The [report for 1 May 2023](https://cnd.enee.hn/wp-content/uploads/informes/RLGRV_01052023.pdf) has 103.17 MWh from nine plants. The [operator's page](https://cnd.enee.hn/limitaciones-renovables/) links to the reports, on a server that this project cannot reach yet.
+
+---
+
+## Argentina: wind and solar — the grid operator's count, as others print it (used)
+
+**Used for:** `argentina`, in `src/data/argentina.json.ts`. Read on 26 December 2026.
+
+The grid operator, CAMMESA, counts what wind and solar plants could not deliver because the grid was full. Its page on variable renewables has [a report and a database for each month](https://cammesaweb.cammesa.com/2020/09/15/informe-mensual-generacion-renovable-variable/) that anyone can download, up to August 2026 on that day ([2025](https://cammesaweb.cammesa.com/informe-generacion-renovable-variable-2025/)).
+The files are on `microfe.cammesa.com`, a server that this work could not reach. So the figures come from others who print them.
+
+- **The year 2023: 403 GWh,** the highest of 2022 to 2024. Argentina's atomic energy commission (CNEA) added it up from the operator's daily reports ([Boletín Energético 56](https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content), January 2026, p. 25). A box in the same article (p. 21) has 445 GWh, 415 of it wind, and does not say why the two differ.
+  The row uses the lower one. Patagonia had most of it. Since 2024 the solar plants of Cuyo, in the west, have been cut more and more.
+- **Months,** as [EconoJournal](https://econojournal.com.ar/renovables-te/cuales-son-los-parques-eolicos-y-solares-que-redujeron-despacho-de-energia-por-falta-de-transporte-electrico/) quoted the operator in June 2026, and as [GAPP](https://gapp-oil.com.ar/2026/06/17/curtailment-se-agudiza-la-reduccion-de-despacho-desde-parques-eolicos-y-solares-por-falta-de-transporte-electrico/), [El Semiárido](https://www.elsemiarido.com/cuyo-la-region-mas-afectada-por-las-restricciones-para-transportar-energia-solar-y-eolica/) and [Dinamicarg](https://dinamicarg.com/curtailment-energias-renovables-argentina/) copied it:
+
+| Month | GWh lost | In Cuyo |
+|---|---:|---:|
+| November 2023 | 80.7 | |
+| November 2024 | 68.3 | |
+| March 2025 | 32.7 | |
+| September 2025 | 22.0 | 12.2 |
+| October 2025 | 64.1 | |
+| November 2025 | 40.8 | 17.5 |
+| December 2025 | 54.6 | 21.1 |
+| February 2026 | 35.1 | 21.4 |
+| March 2026 | 91.6 | 60.2 |
+
+  For September and November 2025 and February 2026 they print Cuyo's volume and its share, and the total is worked out from the two. May and June 2025 had the least of the year. No volume is printed for the other months. [An overview of 25 December 2026](https://www.shale24.com/renovables/las-renovables-sumaron-1200-mw-2026-genneia-ypf-luz-aluar-pcr-aes-coral-energia-estrenaron-parques-o-ampliaciones-industria-argentina-n2397) still has March as the latest.
+- **What they show.** The six known months from September 2025 to March 2026 add up to 308 GWh, so the level of 2023 still fits. Cuyo had 132.4 of the 244.1 GWh in the five months with a figure for it. The plants there are solar, so solar has at least 54%.
+- **Next:** with the operator's own files the row can have each month's volume, by region and fuel.
+
+**Searched on the same day, without finding a volume:** the wind and solar of Mexico, and the solar of Colombia.
 
 ---
 

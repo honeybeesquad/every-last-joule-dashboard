@@ -71,7 +71,6 @@ const ENTSO_UNPUBLISHED = new Set([
 const RELAY_TSO = new Set([
   "mexico-wind",
   "mexico-solar",
-  "argentina",
   "puerto-rico-wind",
   "puerto-rico-solar",
 ]);
@@ -265,9 +264,7 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
       ? "mexico"
       : id.startsWith("colombia")
         ? "colombia"
-        : id.startsWith("puerto-rico")
-          ? "puerto-rico"
-          : "argentina";
+        : "puerto-rico";
     return { collectStatus: "relay-tso", loaderKey, wasteStatus: "unpublished", notes: "Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones." };
   }
   if (SPAIN_ISLANDS.has(id)) {
@@ -308,6 +305,9 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
   }
   if (id === "new-zealand-hydro") {
     return { collectStatus: "not-collecting", loaderKey: "new-zealand-hydro-spill", wasteStatus: "measured", notes: "Energy Link's weekly report: average spill and output on four rivers. A consultancy's figures, not the operator's." };
+  }
+  if (id === "argentina") {
+    return { collectStatus: "relay-tso", loaderKey: "argentina", wasteStatus: "legacy-unspecified", notes: "CAMMESA's output by 5 minutes, from a relay CSV: its feed answers only in Argentina. The loss is a yearly volume, typed in. CAMMESA has it by month in public files (cammesaweb.cammesa.com, Informe Mensual de Generación Renovable Variable)." };
   }
   const reportedIn = REPORTED_VOLUMES[id];
   if (reportedIn) {

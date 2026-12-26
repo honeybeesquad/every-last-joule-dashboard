@@ -190,16 +190,14 @@
       "retrieved_at": "2026-04-26",
       "retrieved_by": "gemini"
     },
-    "cammesa-2024-annual": {
-      "title": "CAMMESA Annual Report 2024",
-      "publisher": "CAMMESA",
-      "publication_date": "2024-12-31",
-      "source_url": null,
-      "_provenance_meta": {
-        "needs_url": true
-      },
-      "retrieved_at": "2026-04-26",
-      "retrieved_by": "gemini"
+    "cnea-2026-boletin-56": {
+      "title": "Boletín Energético 56, second half of 2025",
+      "publisher": "Comisión Nacional de Energía Atómica (CNEA), Argentina",
+      "publication_date": "2026-01",
+      "source_url": "https://nuclea.cnea.gob.ar/server/api/core/bitstreams/1233a1d6-c96c-4b09-9a3f-933a5ece6a0d/content",
+      "retrieved_at": "2026-12-26",
+      "retrieved_by": "claude",
+      "notes": "Page 25, from CAMMESA's daily reports (Partes Post-Operativos): 403 GWh of renewable output restricted in 2023, the most of 2022 to 2024. A box in the same article has 445 GWh for 2023, 415 of it wind, and does not say why the two differ."
     },
     "litgrid-2024-annual": {
       "title": "Litgrid Annual Report 2024",
@@ -820,13 +818,13 @@
     ]
   },
   "argentina": {
-    "tso_annual_latest": "CAMMESA 2024 wind+solar curtailment ~0.3 TWh",
+    "tso_annual_latest": "CNEA from CAMMESA's daily reports, 2023: 403 GWh of wind and solar output restricted",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.3,
+      "2023": {
+        "value": 0.403,
         "unit": "TWh",
-        "provenance_id": "cammesa-2024-annual",
-        "method": "inferred"
+        "provenance_id": "cnea-2026-boletin-56",
+        "method": "reported"
       }
     },
     "_anchor_meta": {

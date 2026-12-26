@@ -85,7 +85,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "hawaii-maui": "solar",
   "hawaii-island": "solar",
   // typical-shape loaders
-  argentina: "wind",
+  argentina: "mixed",
   bangladesh: "solar",
   "atacama-hydro": "mixed",
   colombia: "hydro-seasonal",

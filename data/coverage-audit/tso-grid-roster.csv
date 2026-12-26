@@ -272,7 +272,7 @@ Tianjin,CHN,mixed,not-collecting,statics,unpublished,china-tianjin,Country/T3 st
 Hainan,CHN,solar,not-collecting,statics,unpublished,china-hainan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Shanghai,CHN,solar,not-collecting,statics,unpublished,china-shanghai,Country/T3 stub — Ember/IRENA is not TSO collection.
 Iceland,ISL,hydro,not-collecting,statics,unpublished,iceland,Country/T3 stub — Ember/IRENA is not TSO collection.
-Argentina,ARG,wind,relay-tso,argentina,unpublished,argentina,Relay CSV / geoblocked live path. Waste unpublished unless operator publishes restricciones.
+Argentina,ARG,mixed,relay-tso,argentina,legacy-unspecified,argentina,"CAMMESA's output by 5 minutes, from a relay CSV: its feed answers only in Argentina. The loss is a yearly volume, typed in. CAMMESA has it by month in public files (cammesaweb.cammesa.com, Informe Mensual de Generación Renovable Variable)."
 Uruguay,URY,wind,live-tso,,legacy-unspecified,uruguay,Existing live waste or Path-B generation×rate.
 Paraguay,PRY,hydro,live-tso,brazil-hydro,measured,paraguay,ONS hourly usable hydro spill (energia vertida turbinável) and generation by plant. Itaipu is split equally between Brazil and Paraguay.
 Colombia,COL,hydro,live-tso,,legacy-unspecified,colombia,Existing live waste or Path-B generation×rate.

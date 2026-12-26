@@ -247,6 +247,7 @@ const FLEET_OUTPUT: Readonly<Record<string, AnnualGeneration>> = {
 
 /** What is known about a fleet's lost energy, where there is something to say. */
 const FLEET_NOTES: Readonly<Record<string, string>> = {
+  "argentina-solar": "What the solar plants lose is counted in argentina, because the grid operator's figures in print are not split by fuel.",
   "russia-mainland": "Until December 2026 the site showed a typical spring shape for European Russia here, at about 1 TWh/yr. That figure had no source, so it was dropped.",
   "spain-hydro": "REE's daily files have 3.8 TWh of hydro turned down in 2025, to make room for other plants. They do not say how much of that water stayed in the reservoirs, so it is not counted as lost.",
 };

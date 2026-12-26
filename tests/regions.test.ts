@@ -477,8 +477,8 @@ describe("regions", () => {
       "hawaii-island", "aruba", "curacao", "caribbean-netherlands",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
-      // OC SENI total-system generation; operator does not fuel-split
-      "dominican-republic",
+      // The operators' counts of lost wind and solar are not split by fuel
+      "argentina", "dominican-republic",
       // EDF SEI islands: one row per island carrying solar + wind + hydro
       // generation summed. No curtailment is bundled: waste is unpublished.
       "corsica", "reunion", "guadeloupe", "martinique", "french-guiana",
