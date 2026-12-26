@@ -47,9 +47,13 @@ export const NI_OFFSET_HOURS = -6;
 /** Local hours 00–18 must be present: every reading that can have daylight. */
 const REQUIRED_LOCAL_HOURS = 19;
 
-/** Days used for the profile, and the fewest that make it worth serving. */
+/**
+ * Days used for the profile, the fewest that make it worth serving, and how far
+ * apart they may lie: unpublishedGenerationRegion() leaves out older ones.
+ */
 const WINDOW_DAYS = 14;
 const MIN_DAYS = 7;
+const MAX_SPAN_DAYS = 30;
 
 /**
  * Plausibility ceiling for one hourly solar reading, MW. Nicaragua's 2024
@@ -136,7 +140,7 @@ export function toCsv(rows: CapturedHour[]): string {
   return [CSV_HEADER, ...rows.map((r) => `${r.dateLocal},${r.hourLocal},${r.solarMw},${r.capturedAt}`)].join("\n") + "\n";
 }
 
-/** UTC hour-start points for the latest complete captured days. */
+/** UTC hour-start points for the latest complete captured days, all within MAX_SPAN_DAYS. */
 export function completeDays(rows: CapturedHour[], windowDays = WINDOW_DAYS): { days: string[]; points: CurtailmentPoint[] } {
   const byDay = new Map<string, Map<number, number>>();
   for (const r of rows) {
@@ -146,6 +150,7 @@ export function completeDays(rows: CapturedHour[], windowDays = WINDOW_DAYS): { 
   const complete = [...byDay.keys()]
     .sort()
     .filter((d) => Array.from({ length: REQUIRED_LOCAL_HOURS }, (_, h) => h).every((h) => byDay.get(d)!.has(h)))
+    .filter((d, _, all) => Date.parse(all.at(-1)!) - Date.parse(d) < MAX_SPAN_DAYS * 86_400_000)
     .slice(-windowDays);
   const points: CurtailmentPoint[] = [];
   for (const d of complete) {

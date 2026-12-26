@@ -126,6 +126,11 @@ describe("nicaragua: buildNicaraguaRegion", () => {
     expect(buildNicaraguaRegion(rows, new Date("2026-12-01T12:00:00Z")).generationTotalTWh).toBeCloseTo(0.0072, 9);
   });
 
+  it("does not count a day from more than 30 days before the newest one", () => {
+    const rows = [...parseCndcSolar(payload("2026-10-31", 18), AT), ...capturedDays(6)];
+    expect(buildNicaraguaRegion(rows, new Date("2026-12-01T12:00:00Z")).sourceNote).toContain("6 complete day(s) so far");
+  });
+
   it("marks the series degraded once the capture stops", () => {
     expect(buildNicaraguaRegion(capturedDays(7), new Date("2026-12-10T12:00:00Z")).sourceStatus).toBe("degraded");
   });
