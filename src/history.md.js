@@ -262,6 +262,7 @@ const hourRows = Array.from(
 const aroundNoon = ({ day }) => sumOf(day.slice(10, 16)) / sumOf(day);
 const mostAroundNoon = hourly.filter((grid) => aroundNoon(grid) > 0.5).sort((a, b) => aroundNoon(b) - aroundNoon(a));
 const britain = hourly.find(({ id }) => id === "great-britain");
+const spanishHours = hourly.find(({ id }) => id === "spain");
 const dams = hourly.find(({ id }) => id === "brazil-hydro");
 /** How many times as much Brazil's dams spilled from 12:00 to 13:00 as from 18:00 to 19:00. */
 const noonToEvening = (year) => {
@@ -534,7 +535,7 @@ Every value below covers **the same ${backfill.regionCount} regions in every mon
 <div class="hc-scroll">${monthlySvg}</div>
 </figure>
 
-The seasonal sawtooth is real and is the reason this is drawn monthly rather than daily: northern-hemisphere wind curtailment peaks in winter, solar in summer, and the two partly cancel in the annual total.
+The sawtooth is the season of the output, and the reason this is drawn monthly rather than daily: in the northern hemisphere wind makes the most in winter and solar in summer, and the two partly cancel in the annual total. The loss can have another season. In ${latestHours} the counts of Figure 3 have Spain's most in ${peakMonth(spanishHours)} and Great Britain's in ${peakMonth(britain)}.
 
 <figure class="hc-figure">
 <figcaption class="hc-figcaption"><strong>Figure 5.</strong> Annual totals by fuel, complete calendar years only. Whiskers are the ±${bandPercent} tier envelope on each year's total.</figcaption>

@@ -180,6 +180,34 @@ One row per grid and calendar year, 2020 to 2025: the wind, solar and water powe
 
 Compare a grid with itself, not with another: each body counts by its own rule.
 
+## Counted losses by hour
+
+Location: `data/historical/counted-by-hour.parquet`
+
+One row per region and hour, January 2020 to December 2025: the wind, solar and hydro that a grid operator turned away, added up from its own files. Great Britain, Spain, Poland (since 24 September 2024), eastern Australia and Brazil (wind since October 2021, solar since April 2024). Made by `scripts/research/counted-by-hour.ts` and `scripts/build_counted_by_hour.py`, method in `docs/methodology/counted-by-hour.md`. An hour that the operator's file covers and in which nothing was turned away is zero. An hour without data has no row.
+
+Current size: **1,776,508 rows × 5 columns (2.2 MB, zstd-compressed)**.
+
+| Column | Type | Description |
+|---|---|---|
+| `system` | `string` | Id of the grid, as in `counted-by-year.csv`. `brazil-solar` is only here: it has one whole year. |
+| `region_id` | `string` | Matches `regionId` in the JSON snapshot, except in eastern Australia: the 14 ids that start with `nem-` are whole states. |
+| `kind` | `string` | `"wind"`, `"solar"`, `"hydro"`, or `"mixed"`: wind and solar in eastern Australia until August 2020, which the operator did not split. |
+| `hour_utc` | `timestamp[ms, UTC]` | Start of the hour. |
+| `curtailed_mwh` | `float32` | Energy turned away in the hour, in MWh. |
+
+```python
+import pandas as pd
+df = pd.read_parquet("data/historical/counted-by-hour.parquet")
+
+# The average day of Spain's wind and solar in 2025, in GW, on Spain's clock
+spain = df[df.system == "spain"].groupby("hour_utc").curtailed_mwh.sum().tz_convert("Europe/Madrid")
+year = spain[spain.index.year == 2025]
+year.groupby(year.index.hour).mean() / 1000
+```
+
+`counted-by-hour.json` beside it is what the history page draws: for each grid the average day of every whole year, and of each month of the latest one.
+
 ## Parquet hourly backfill
 
 Location: `data/historical/curtailment_backfill.parquet`

@@ -98,8 +98,9 @@ schema (SCHEMA.md, region-snapshot.schema.json), and record
   snapshot filename (`data/snapshots/last-good/<regionId>.json`) and the
   region entry in `src/lib/regions.ts`. The JSON Schema marks `regionId`
   as a required field.
-- Every row in `data/historical/curtailment_history.parquet` and
-  `data/historical/curtailment_backfill.parquet` contains a `region_id`
+- Every row in `data/historical/curtailment_history.parquet`,
+  `data/historical/curtailment_backfill.parquet` and
+  `data/historical/counted-by-hour.parquet` contains a `region_id`
   column (and timestamp) that together form a primary key.
 - `CITATION.cff` `repository-code:` and `url:` fields point to the exact
   GitHub repository and hosted dashboard the metadata describes.
@@ -317,6 +318,8 @@ Scientific Data-accepted, and SPDX-registered.
 - `docs/methodology/historical-backfill.md` documents the reconstruction
   methodology (generation × calibrated rate, applied per-year uniformly)
   and the per-year calibration-rate evolution.
+- `docs/methodology/counted-by-hour.md` documents the hours that grid
+  operators counted themselves: source files, clocks, gaps and terms.
 - `docs/methodology/validation-discrepancies.md` (S3 deliverable)
   surveys every material gap between reconstruction and published
   TSO/IMM/SoM anchor, with diagnostic category and v1 recalibration

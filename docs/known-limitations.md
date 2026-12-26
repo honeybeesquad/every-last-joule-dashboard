@@ -30,7 +30,9 @@ A specific day’s curtailment can deviate sharply from the 30-day profile shown
 
 ### 6. Direct-measured coverage remains partial
 
-Brazil NE and Atacama report native curtailment/reduction data through public files. Several other renewable regions still estimate curtailment by applying calibrated annual rates to observed generation, which preserves hourly shape usefully but remains one step removed from a native dispatch-down series.
+Brazil NE and Atacama report native curtailment/reduction data through public files. Several other renewable regions still estimate curtailment by applying calibrated annual rates to observed generation, which preserves the hourly shape of the output but remains one step removed from a native dispatch-down series.
+
+The loss is less even than the output. For Spain both exist: in 2025, output times a rate has 18% of the year's loss in the tenth of the hours with the most, and the grid operator's count has 62%. See [`docs/methodology/counted-by-hour.md`](methodology/counted-by-hour.md).
 
 Regions that only have a published annual anchor and a typical-shape profile are classified `T3-modelled` (`tier: "estimated"` in `regions.ts`, ±40% envelope). Regions with annual anchors but no modelled shape layer are `T2-annual-calibrated` (`tier: "anchored"`). The `sourceStatus` field is only a freshness signal (`live`, `cached`, or `degraded`); it is not a claim that the value is direct-measured curtailment. Use `confidenceTier` and `sourceProvenance` for source-quality filtering.
 

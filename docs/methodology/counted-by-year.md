@@ -44,6 +44,8 @@ A year without a figure has no row. The total on the page is only for the grids 
 
 What a count takes in and leaves out is in the column `counts`, and every figure has the address and the page of its source. Printed figures were read twice.
 
+Where the operator's files have the hours (Great Britain, eastern Australia, Spain, Brazil and Poland), the dataset has [every hour](counted-by-hour.md) too.
+
 **The grids count different things, so compare a grid with itself and not with another.** Germany, Spain, Ireland, Italy and Great Britain count what was turned down for the grid or the system. Eastern Australia, California and New York also count what the market's dispatch turned down by price. France and the Netherlands count mostly stops because of a low price.
 
 ## Where a series changes

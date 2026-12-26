@@ -67,7 +67,7 @@ Seven of the 29 regions have a loss that the grid operator, the regulator or the
 - **New York and New England** mostly come out too high, by up to 4 times, on small volumes.
 - **The Netherlands and Poland** were close in 2024, the year their rates were set to.
 
-So the archive is good for the shape of the hours and the seasons, and for how the output grew. It does not show how the share that is lost has changed. The history page leads with the counts for that reason. The other 22 regions have no count of the same area by calendar year in that file.
+So the archive shows how the output grew, and at which hours and in which seasons it is high. It does not show how the share that is lost has changed, nor at which hours it is lost: for Spain in 2025 its hours and the [counted ones](counted-by-hour.md) have a correlation of 0.39. The history page leads with the counts for that reason. The other 22 regions have no count of the same area by calendar year in that file.
 
 ## Output schema
 
