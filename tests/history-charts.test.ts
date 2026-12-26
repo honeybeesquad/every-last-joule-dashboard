@@ -11,6 +11,9 @@ import {
   archiveTotalChart,
   coverageChart,
   esc,
+  gwLabel,
+  hourPanel,
+  hourSpan,
   monthlyStackChart,
   niceMax,
   sparkArea,
@@ -36,6 +39,8 @@ describe("axis helpers", () => {
     expect(niceMax(2.4)).toBe(2.5);
     expect(niceMax(4.9)).toBe(5);
     expect(niceMax(6100)).toBe(10000);
+    expect(niceMax(0.27, [1, 1.5, 2, 3])).toBeCloseTo(0.3, 9);
+    expect(niceMax(3.1, [1, 1.5, 2, 3])).toBe(10);
   });
 
   it("never returns a maximum below the value it is given", () => {
@@ -366,5 +371,53 @@ describe("sparkArea", () => {
     const svg = sparkArea({ values: [0, 0, 0], label: "flat" });
     expect(svg).not.toContain("NaN");
     expect(svg).not.toContain("Infinity");
+  });
+});
+
+describe("hourPanel", () => {
+  /** Nothing at night, and `noon` GW from 12:00 to 13:00. */
+  const day = (noon: number) => Array.from({ length: 24 }, (_, hour) => (hour === 12 ? noon : hour > 8 && hour < 17 ? noon / 4 : 0));
+  const months = Array.from({ length: 12 }, (_, month) => day(month === 9 ? 4 : month === 5 ? 0 : 1));
+  const svg = hourPanel({ years: [2023, 2024, 2025], averageDay: [day(0.5), day(1), day(1.4)], months, label: "Spain & co" });
+
+  it("draws a line for each year, with the latest one apart and the older ones fainter", () => {
+    const lines = [...svg.matchAll(/<polyline class="([^"]+)"(?: stroke-opacity="([\d.]+)")? points="([^"]+)"/g)];
+    expect(lines.map(([, className]) => className)).toEqual(["hc-day", "hc-day", "hc-day hc-day--latest"]);
+    expect(Number(lines[0][2])).toBeLessThan(Number(lines[1][2]));
+    expect(lines[2][2]).toBeUndefined();
+    for (const [, , , points] of lines) expect(points.split(" ")).toHaveLength(24);
+  });
+
+  it("puts the axis just above the highest year", () => {
+    expect([...svg.matchAll(/<text class="hc-tick"[^>]*>([\d.]+)<\/text>/g)].map(([, text]) => text)).toEqual(["0.00", "0.75", "1.50"]);
+  });
+
+  it("colours the months by their share of the highest hour, and leaves zeros blank", () => {
+    const paths = new Map([...svg.matchAll(/<path class="hc-heat" style="--step: ([\d.]+)%" d="([^"]+)"/g)].map(([, step, d]) => [Number(step), d]));
+    expect([...paths.keys()]).toEqual([12.5, 25, 100]); // a quarter of 1 GW, then 1 GW, then 4 GW
+    expect(paths.get(100)!.match(/M/g)).toHaveLength(1);
+    // Ten months of 1 GW at noon and one of 1 GW on both sides of 4: each run of hours is one bar.
+    expect(paths.get(25)!.match(/M/g)).toHaveLength(10 + 2);
+    // June has nothing: its row is blank in every step.
+    const rows = new Set([...paths.values()].flatMap((d) => [...d.matchAll(/M[\d.]+ ([\d.]+)h/g)].map(([, y]) => y)));
+    expect(rows.size).toBe(11);
+  });
+
+  it("names the hours and months, and the values of each hour as a tooltip", () => {
+    for (const text of ["0:00", "12:00", "24:00", "Jan", "Oct"]) expect(svg).toContain(`>${text}</text>`);
+    expect(svg.match(/<rect class="hc-hit"/g)).toHaveLength(24);
+    expect(svg).toContain("<title>12:00 to 13:00&#10;2025: 1.4 GW&#10;2024: 1.0 GW&#10;2023: 0.50 GW</title>");
+    expect(svg).toContain('role="img" aria-label="Spain &amp; co"');
+  });
+
+  it("draws a grid with a single year too", () => {
+    const single = hourPanel({ years: [2025], averageDay: [day(0.5)], months, label: "Poland" });
+    expect(single.match(/<polyline/g)).toHaveLength(1);
+    expect(single).not.toContain("NaN");
+  });
+
+  it("prints power with a second decimal below 1 GW", () => {
+    expect([0.034, 0.5, 1, 6.14].map(gwLabel)).toEqual(["0.03", "0.50", "1.0", "6.1"]);
+    expect(hourSpan(23)).toBe("23:00 to 24:00");
   });
 });

@@ -24,6 +24,10 @@
  * `scripts/research/counted-by-year.ts`. The total is drawn for the grids that
  * have a count for every year, never for a set of grids that changes.
  *
+ * For five of the operators there are counts by the hour too, in
+ * `data/historical/counted-by-hour.parquet`; the page reads the summary beside
+ * it, `counted-by-hour.json`, built by `scripts/build_counted_by_hour.py`.
+ *
  * The two archives of this site say different things, and the rest of the
  * page's structure is that distinction:
  *
@@ -57,6 +61,9 @@ import {
   annualBarChart,
   archiveTotalChart,
   coverageChart,
+  gwLabel,
+  hourPanel,
+  hourSpan,
   monthlyStackChart,
   sparkArea,
   twhLabel,
@@ -200,6 +207,72 @@ const california = bothTotals("caiso", "california");
 const spain = bothTotals("iberia", "spain");
 
 // ---------------------------------------------------------------------------
+// At which hours, for the grids of the table that are counted by the hour.
+
+const hourly = JSON.parse(readFileSync(`${REPO_ROOT}data/historical/counted-by-hour.json`, "utf8")).systems.flatMap((system) => {
+  const grid = counted.find(({ id }) => id === system.id);
+  if (!grid) return [];
+  const { energy, countedBy } = grid;
+  // The table above has the dams under a heading of their own. Here nothing else says that they are dams.
+  const name = energy === "hydro" ? `${grid.name.split(",")[0]}, hydro` : grid.name;
+  return [{ ...system, name, energy, countedBy, day: system.averageDayGw.at(-1) }];
+});
+const operatorCount = NUMBER_WORDS[new Set(hourly.map(({ countedBy }) => countedBy)).size];
+const latestHours = hourly[0].years.at(-1);
+
+const highestAt = (values) => values.indexOf(Math.max(...values));
+const lowestAt = (values) => values.indexOf(Math.min(...values));
+const sumOf = (values) => values.reduce((sum, value) => sum + value, 0);
+
+/** "Busiest hour, 12:00 to 13:00: 0.30 GW in 2020, 2.5 GW in 2025". The hour is that of the latest year. */
+function busiestHour({ years, averageDayGw, day }) {
+  const peak = highestAt(day);
+  const ends = [...new Set([0, years.length - 1])].map((i) => `${gwLabel(averageDayGw[i][peak])} GW in ${years[i]}`);
+  return `Busiest hour, ${hourSpan(peak)}: ${ends.join(", ")}`;
+}
+const daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+/** The month of the latest year in which the most energy was turned away. */
+const peakMonth = ({ latestYearByMonthGw }) =>
+  MONTH_NAMES[highestAt(latestYearByMonthGw.map((day, i) => sumOf(day) * daysInMonth(latestHours, i + 1)))];
+
+const hourPanels = hourly
+  .map((grid) => {
+    const { name, energy, years, averageDayGw, latestYearByMonthGw, day } = grid;
+    return (
+      `<li class="hc-card">` +
+      `<div class="hc-card-head"><span class="hc-card-name">${escapeHtml(name)}</span>` +
+      `<span class="hc-card-peak">${name.endsWith(energy) ? "" : `${escapeHtml(capitalised(energy))}. `}${escapeHtml(busiestHour(grid))}</span></div>` +
+      hourPanel({
+        years,
+        averageDay: averageDayGw,
+        months: latestYearByMonthGw,
+        label:
+          `${name}: power turned away by hour of the day. ${busiestHour(grid)}. Quietest hour, ${hourSpan(lowestAt(day))}: ` +
+          `${gwLabel(Math.min(...day))} GW in ${latestHours}. The month with the largest loss in ${latestHours}: ${peakMonth(grid)}.`,
+      }) +
+      `</li>`
+    );
+  })
+  .join("\n");
+
+const hourRows = Array.from(
+  { length: 24 },
+  (_, hour) => `<tr><th scope="row">${hourSpan(hour)}</th>${hourly.map(({ day }) => `<td>${day[hour].toFixed(2)}</td>`).join("")}</tr>`,
+).join("\n");
+
+/** The share of the latest year's loss that falls in the six hours around noon. */
+const aroundNoon = ({ day }) => sumOf(day.slice(10, 16)) / sumOf(day);
+const mostAroundNoon = hourly.filter((grid) => aroundNoon(grid) > 0.5).sort((a, b) => aroundNoon(b) - aroundNoon(a));
+const britain = hourly.find(({ id }) => id === "great-britain");
+const spanishHours = hourly.find(({ id }) => id === "spain");
+const dams = hourly.find(({ id }) => id === "brazil-hydro");
+/** How many times as much Brazil's dams spilled from 12:00 to 13:00 as from 18:00 to 19:00. */
+const noonToEvening = (year) => {
+  const day = dams.averageDayGw[dams.years.indexOf(year)];
+  return (day[12] / day[18]).toFixed(1);
+};
+
+// ---------------------------------------------------------------------------
 // The hourly reconstruction.
 
 const firstYear = backfill.years[0];
@@ -212,7 +285,7 @@ const lastTotal = yearTotal(backfill.years.length - 1);
 const bandPercent = `${Math.round(backfill.tierFraction * 100)}%`;
 
 // ---------------------------------------------------------------------------
-// Figure 3 — monthly, by fuel.
+// Figure 4 — monthly, by fuel.
 
 const monthlySvg = monthlyStackChart({
   months: backfill.months,
@@ -229,7 +302,7 @@ const monthlySvg = monthlyStackChart({
 });
 
 // ---------------------------------------------------------------------------
-// Figure 4 — annual, complete years only.
+// Figure 5 — annual, complete years only.
 
 const annualSvg = annualBarChart({
   years: backfill.years,
@@ -289,7 +362,7 @@ const regionCards = backfill.regions
   .join("\n");
 
 // ---------------------------------------------------------------------------
-// Figures 5 and 6 — the snapshot archive.
+// Figures 6 and 7 — the snapshot archive.
 
 const coverageSvg = coverageChart({
   days: archive.days,
@@ -413,9 +486,38 @@ A count can also grow because the counting got better. In Brazil the operator's 
 ${countedSources}
 </dl>
 
+## At which hours
+
+The files of ${operatorCount} operators are added up here by the hour, to show when power is turned away. Germany's, California's and Chile's operators publish hours too, and theirs are not added up yet.
+
+<p class="hc-figcaption"><strong>Figure 3.</strong> Power turned away by hour of the day, in GW. Above, the average day of each year. Below, ${latestHours} month by month. Each panel has its own scale, so compare the shapes.</p>
+
+<ul class="legend hc-legend"><li class="legend-item"><span class="hc-swatch hc-swatch--line hc-swatch--latest"></span>${latestHours}</li><li class="legend-item"><span class="hc-swatch hc-swatch--line"></span>earlier years, the older the fainter</li><li class="legend-item"><span class="hc-swatch hc-swatch--heat"></span>by month, from nothing to the most</li></ul>
+
+<ol class="hc-cards hc-cards--hours">
+${hourPanels}
+</ol>
+
+In ${listed(mostAroundNoon.map(({ name }) => (name.startsWith("Eastern") ? `e${name.slice(1)}` : name)))}, the six hours from 10:00 to 16:00, a quarter of the day, had ${listed(mostAroundNoon.map((grid) => `${Math.round(aroundNoon(grid) * 100)}%`))} of the loss in ${latestHours}. Great Britain's is all wind, and it goes on day and night: the quietest hour had ${Math.round((Math.min(...britain.day) / Math.max(...britain.day)) * 100)}% of what the busiest had. Brazil's dams have turned from one pattern to the other: from ${hourSpan(12)} they spilled ${noonToEvening(dams.years[0])} times as much as from ${hourSpan(18)} in ${dams.years[0]}, and ${noonToEvening(latestHours)} times as much in ${latestHours}.
+
+<details class="hc-details">
+<summary>The average day of ${latestHours}, hour by hour</summary>
+<div class="hc-scroll">
+<table class="hc-table hc-table--years">
+<caption>GW turned away, average of all days in ${latestHours}</caption>
+<thead><tr><th scope="col">Hour</th>${hourly.map(({ name }) => `<th scope="col">${escapeHtml(name)}</th>`).join("")}</tr></thead>
+<tbody>
+${hourRows}
+</tbody>
+</table>
+</div>
+</details>
+
+<p class="hc-figcaption">Hours are on the operator's clock: market time in eastern Australia, Brasília time in Brazil. Poland's table begins in September 2024, so it has one whole year. Brazil's hydro has all of Itaipu. The <a href="${GITHUB_BLOB_BASE}/data/historical/counted-by-hour.parquet">data file</a> has every hour by region, with Brazil's solar too, and <a href="${GITHUB_BLOB_BASE}/docs/methodology/counted-by-hour.md">this page</a> says how it was made.</p>
+
 ## The hourly reconstruction: output times one rate
 
-The dataset also has two archives of its own. The first is an hourly series for ${backfill.regionCount} regions since ${monthName(backfill.months[0])}. It is each region's measured output times one rate, the same for all years. So it shows how the output of these regions changed over the months and years, and not how much more of it was lost: from ${firstYear} to ${lastYear} it ${movement(firstTotal, lastTotal)}, while the total of the counts above became ${(totalUntil / totalSince).toFixed(1)} times as large.
+The dataset also has two archives of its own. The first is an hourly series too, for ${backfill.regionCount} regions since ${monthName(backfill.months[0])}, but not a count. It is each region's measured output times one rate, the same for all years. So it shows how the output of these regions changed over the months and years, and not how much more of it was lost: from ${firstYear} to ${lastYear} it ${movement(firstTotal, lastTotal)}, while the total of the counts above became ${(totalUntil / totalSince).toFixed(1)} times as large.
 
 Its level can be close or far off. Over the ${NUMBER_WORDS[backfill.years.length]} years it has ${germany.reconstructed} TWh for Germany, where the regulator counted ${germany.counted}, and ${california.reconstructed} for California, where the grid operator counted ${california.counted}. For Spain it has ${spain.reconstructed}, where the grid operator counted ${spain.counted} as cut for the grid.
 
@@ -430,15 +532,15 @@ The charts of this section are stamped with **observation time** - when the ener
 Every value below covers **the same ${backfill.regionCount} regions in every month**, from ${monthName(backfill.months[0])} to ${monthName(backfill.months[backfill.months.length - 1])}. The live dashboard's region set has moved repeatedly - regions added, per-fuel splits, 37 flare-gas regions removed - so a global total drawn from it can rise because coverage grew. Holding the region set constant is what makes the slope below mean something.
 
 <figure class="hc-figure">
-<figcaption class="hc-figcaption"><strong>Figure 3.</strong> Monthly reconstructed curtailment by fuel, ${monthName(backfill.months[0])} – ${monthName(backfill.months[backfill.months.length - 1])}. Fixed set of ${backfill.regionCount} regions. The shaded envelope is the ±${bandPercent} published uncertainty band for tier <code>${escapeHtml(backfill.confidenceTier)}</code>.</figcaption>
+<figcaption class="hc-figcaption"><strong>Figure 4.</strong> Monthly reconstructed curtailment by fuel, ${monthName(backfill.months[0])} – ${monthName(backfill.months[backfill.months.length - 1])}. Fixed set of ${backfill.regionCount} regions. The shaded envelope is the ±${bandPercent} published uncertainty band for tier <code>${escapeHtml(backfill.confidenceTier)}</code>.</figcaption>
 <ul class="legend hc-legend">${fuelLegend}<li class="legend-item"><span class="hc-swatch hc-swatch--band"></span>±${bandPercent} tier envelope</li></ul>
 <div class="hc-scroll">${monthlySvg}</div>
 </figure>
 
-The seasonal sawtooth is real and is the reason this is drawn monthly rather than daily: northern-hemisphere wind curtailment peaks in winter, solar in summer, and the two partly cancel in the annual total.
+The sawtooth is the season of the output, and the reason this is drawn monthly rather than daily: in the northern hemisphere wind makes the most in winter and solar in summer, and the two partly cancel in the annual total. The loss can have another season. In ${latestHours} the counts of Figure 3 have Spain's most in ${peakMonth(spanishHours)} and Great Britain's in ${peakMonth(britain)}.
 
 <figure class="hc-figure">
-<figcaption class="hc-figcaption"><strong>Figure 4.</strong> Annual totals by fuel, complete calendar years only. Whiskers are the ±${bandPercent} tier envelope on each year's total.</figcaption>
+<figcaption class="hc-figcaption"><strong>Figure 5.</strong> Annual totals by fuel, complete calendar years only. Whiskers are the ±${bandPercent} tier envelope on each year's total.</figcaption>
 <ul class="legend hc-legend">${fuelLegend}</ul>
 <div class="hc-scroll">${annualSvg}</div>
 </figure>
@@ -475,7 +577,7 @@ ${regionCards}
 The second archive is the rolling one - ${archive.totalRows.toLocaleString("en-NZ")} rows across ${archive.totalBuilds.toLocaleString("en-NZ")} builds, one row per region per build, appended since ${archive.days[0]}. It is a record of the dashboard, not of the grid, and its most interesting content is its own growth.
 
 <figure class="hc-figure">
-<figcaption class="hc-figcaption"><strong>Figure 5.</strong> Regions held in the rolling archive on each day, by <a href="./methodology">confidence tier</a>. Capture timestamps, which is what a capture timestamp can honestly measure. Until 25 December 2026, T1a also had live output times a rate.</figcaption>
+<figcaption class="hc-figcaption"><strong>Figure 6.</strong> Regions held in the rolling archive on each day, by <a href="./methodology">confidence tier</a>. Capture timestamps, which is what a capture timestamp can honestly measure. Until 25 December 2026, T1a also had live output times a rate.</figcaption>
 <ul class="legend hc-legend">${tierLegend}</ul>
 <div class="hc-scroll">${coverageSvg}</div>
 </figure>
@@ -495,15 +597,15 @@ ${eraRows}
 ${committed ? `${committed.builds.toLocaleString("en-NZ")} builds in the first era produced ${committed.distinctTotals} distinct global totals, because each append re-stamped an unchanged committed snapshot with a fresh timestamp. ` : ""}Drawn as a line, that archive looks like this:
 
 <figure class="hc-figure">
-<figcaption class="hc-figcaption"><strong>Figure 6.</strong> Summed <code>total_twh_30d</code> across the archive, by capture day. <strong>Shown as a counter-example.</strong> The flat runs are re-stamped snapshots. The large steps are new regions, changed methods, and feeds that stopped or came back. None of them is an event on a grid.</figcaption>
+<figcaption class="hc-figcaption"><strong>Figure 7.</strong> Summed <code>total_twh_30d</code> across the archive, by capture day. <strong>Shown as a counter-example.</strong> The flat runs are re-stamped snapshots. The large steps are new regions, changed methods, and feeds that stopped or came back. None of them is an event on a grid.</figcaption>
 <div class="hc-scroll">${archiveSvg}</div>
 </figure>
 
-Read left to right the line ${movement(archive.totalTwh30d[cutover - 1], archive.totalTwh30d[cutover])} on ${archive.cutoverDay}. Curtailment did not. The archive went from ${regionsOn(cutover - 1)} regions to ${regionsOn(cutover)} that day, and the new ones brought their curtailment with them. This is the coverage artefact the constant-region-set discipline in Figure 3 exists to avoid.
+Read left to right the line ${movement(archive.totalTwh30d[cutover - 1], archive.totalTwh30d[cutover])} on ${archive.cutoverDay}. Curtailment did not. The archive went from ${regionsOn(cutover - 1)} regions to ${regionsOn(cutover)} that day, and the new ones brought their curtailment with them. This is the coverage artefact the constant-region-set discipline in Figure 4 exists to avoid.
 
 ## Sources and reproduction
 
-Figures 1 and 2 and the table beside them are drawn from <a href="${GITHUB_BLOB_BASE}/data/historical/counted-by-year.csv">\`counted-by-year.csv\`</a>. <a href="${GITHUB_BLOB_BASE}/docs/methodology/counted-by-year.md">\`docs/methodology/counted-by-year.md\`</a> has the rule for what counts, and how to add it up again.
+Figures 1 and 2 and the table beside them are drawn from <a href="${GITHUB_BLOB_BASE}/data/historical/counted-by-year.csv">\`counted-by-year.csv\`</a>. <a href="${GITHUB_BLOB_BASE}/docs/methodology/counted-by-year.md">\`docs/methodology/counted-by-year.md\`</a> has the rule for what counts, and how to add it up again. Figure 3 is drawn from <a href="${GITHUB_BLOB_BASE}/data/historical/counted-by-hour.json">\`counted-by-hour.json\`</a>, a summary of the hours in <a href="${GITHUB_BLOB_BASE}/data/historical/counted-by-hour.parquet">\`counted-by-hour.parquet\`</a>.
 
 Both archives ship with the dataset and carry a DOI - see <a href="./about">About</a>.
 
@@ -512,7 +614,7 @@ Both archives ship with the dataset and carry a DOI - see <a href="./about">Abou
 - <a href="${GITHUB_BLOB_BASE}/docs/methodology/uncertainty.md">\`docs/methodology/uncertainty.md\`</a> - the tier envelope applied above.
 - <a href="${GITHUB_BLOB_BASE}/scripts/build_history_trends.py">\`scripts/build_history_trends.py\`</a> - the aggregation behind the figures on both archives. It re-checks the constant-rate and all-modelled premises on each run and fails rather than emitting a payload those claims no longer describe.
 
-Figures 3 and 4 aggregate <code>curtailment_backfill.parquet</code> (${backfill.hourlyRows.toLocaleString("en-NZ")} hourly rows) by calendar month and year. Summing the annual totals of Figure 4 reproduces <code>per_region_annual.parquet</code>, the rollup behind the paper's Figures 2 and 5, to six decimal places.
+Figures 4 and 5 aggregate <code>curtailment_backfill.parquet</code> (${backfill.hourlyRows.toLocaleString("en-NZ")} hourly rows) by calendar month and year. Summing the annual totals of Figure 5 reproduces <code>per_region_annual.parquet</code>, the rollup behind the paper's Figures 2 and 5, to six decimal places.
 
 </div>
 

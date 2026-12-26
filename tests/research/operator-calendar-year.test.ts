@@ -6,7 +6,6 @@ import {
   spanishSheets,
   sumSpanishDays,
   sumStates,
-  type OperatorYear,
 } from "../../scripts/research/operator-calendar-year";
 import { parseSpanishDay } from "../../src/data/spain-grid-cuts.json";
 import { makeXls, type TestCell } from "../lib/make-xls";
@@ -211,7 +210,8 @@ describe("AEMO's dispatch by state", () => {
 });
 
 describe("the table of a year by region and month", () => {
-  const year = (mwh: Record<string, Record<string, number>>): OperatorYear => ({
+  type DailyCuts = Parameters<typeof monthlyCuts>[1];
+  const year = (mwh: Record<string, Record<string, number>>): DailyCuts => ({
     regions: Object.keys(mwh).map((id) => ({ id, country: "AUS", kind: "solar" })),
     mwh: new Map(Object.entries(mwh).map(([id, days]) => [id, new Map(Object.entries(days))])),
     days: new Set(["2024-12-31", "2025-01-01", "2025-01-02"]),
@@ -228,7 +228,7 @@ describe("the table of a year by region and month", () => {
   });
 
   it("has only the months in which the operator's file knows the region", () => {
-    const together: OperatorYear = {
+    const together: DailyCuts = {
       regions: [
         { id: "nem-sa-wind", country: "AUS", kind: "wind", from: "2020-09" },
         { id: "nem-sa-mixed", country: "AUS", kind: "mixed", to: "2020-08" },

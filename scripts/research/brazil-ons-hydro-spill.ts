@@ -18,12 +18,15 @@
  * Env:   ONS_OUT_DIR overrides the output directory (default docs/research).
  *        ONS_STAMP overrides the date in the file name.
  *        ONS_UNTIL (YYYY-MM-DD) is the last day to count, to make an older table again.
+ *        OPERATOR_FILES_DIR keeps the downloads, some 190 MB for a year.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
+import { pathToFileURL } from "node:url";
 import { parseOnsHydroCsv } from "../../src/data/brazil-hydro.json.js";
+import { openKept } from "../lib/kept-files.mjs";
 
 const BASE_URL =
   "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/energia_vertida_turbinavel_ho/ENERGIA_VERTIDA_TURBINAVEL_";
@@ -56,9 +59,10 @@ function brasilia(utcTimestamp: string): { hour: number; day: string } {
   return at;
 }
 
-function addLines(header: string, lines: string[]): void {
-  if (!lines.length) return;
-  for (const [region, rows] of Object.entries(parseOnsHydroCsv([header, ...lines].join("\n")))) {
+type HydroRows = ReturnType<typeof parseOnsHydroCsv>;
+
+function addRows(byRegion: HydroRows): void {
+  for (const [region, rows] of Object.entries(byRegion)) {
     let months = totals.get(region);
     if (!months) totals.set(region, (months = new Map()));
     for (const row of rows) {
@@ -80,33 +84,33 @@ function addLines(header: string, lines: string[]): void {
 }
 
 /** Reads one file in slices, because a year is about 190 MB. False when ONS has no such file. */
-async function readFile(name: string): Promise<boolean> {
-  const res = await fetch(`${BASE_URL}${name}.csv`);
-  if (res.status === 404) return false;
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${name}`);
+async function readFile(name: string, onRows: (rows: HydroRows) => void): Promise<boolean> {
+  const body = await openKept(`${BASE_URL}${name}.csv`);
+  if (!body) return false;
   let header = "";
   let lines: string[] = [];
-  for await (const line of createInterface({ input: Readable.fromWeb(res.body as never), crlfDelay: Infinity })) {
+  const parse = () => lines.length > 0 && onRows(parseOnsHydroCsv([header, ...lines].join("\n")));
+  for await (const line of createInterface({ input: Readable.fromWeb(body as never), crlfDelay: Infinity })) {
     if (!header) {
       header = line;
       continue;
     }
     lines.push(line);
     if (lines.length >= LINES_PER_PARSE) {
-      addLines(header, lines);
+      parse();
       lines = [];
     }
   }
-  addLines(header, lines);
+  parse();
   console.error(`${name} read`);
   return true;
 }
 
 /** The yearly file, or the monthly ones where ONS has not published it. */
-async function readYear(year: number): Promise<void> {
-  if (await readFile(String(year))) return;
+export async function readYear(year: number, onRows: (rows: HydroRows) => void): Promise<void> {
+  if (await readFile(String(year), onRows)) return;
   for (let month = 1; month <= 12; month++) {
-    if (!(await readFile(`${year}_${String(month).padStart(2, "0")}`))) return;
+    if (!(await readFile(`${year}_${String(month).padStart(2, "0")}`, onRows))) return;
   }
 }
 
@@ -117,7 +121,7 @@ async function main(): Promise<void> {
   const queue = [...years];
   await Promise.all(
     Array.from({ length: 3 }, async () => {
-      for (let year = queue.shift(); year !== undefined; year = queue.shift()) await readYear(year);
+      for (let year = queue.shift(); year !== undefined; year = queue.shift()) await readYear(year, addRows);
     }),
   );
 
@@ -162,7 +166,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

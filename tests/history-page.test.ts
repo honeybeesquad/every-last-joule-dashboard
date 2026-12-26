@@ -14,6 +14,9 @@
  * sources in `tests/research/counted-by-year.test.ts`; here it is that the page
  * prints them, and that its sentences hold for them.
  *
+ * Its hours come from `data/historical/counted-by-hour.json`, which
+ * `tests/counted-by-hour.test.ts` checks against the yearly figures.
+ *
  * The page-rendering block follows `tests/region-pages.test.ts`: run the loader
  * the way Observable Framework does and assert on its stdout.
  */
@@ -212,7 +215,7 @@ describe("the counted years on the history page", () => {
     values.map((gwh) => `<td>${tag(gwh === undefined ? "-" : (gwh / 1000).toFixed(2))}</td>`).join("");
 
   it("come before both archives", () => {
-    const at = ["What eight grids counted", "The hourly reconstruction", "The snapshot archive"].map((title) => page.indexOf(`\n## ${title}`));
+    const at = ["What eight grids counted", "At which hours", "The hourly reconstruction", "The snapshot archive"].map((title) => page.indexOf(`\n## ${title}`));
     expect(at[0]).toBeGreaterThan(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
@@ -263,6 +266,54 @@ describe("the counted years on the history page", () => {
   });
 });
 
+describe("the counted hours on the history page", () => {
+  const { systems } = JSON.parse(readFileSync(join(ROOT, "data", "historical", "counted-by-hour.json"), "utf8")) as {
+    systems: { id: string; years: number[]; averageDayGw: number[][] }[];
+  };
+  const section = page.slice(page.indexOf("\n## At which hours"), page.indexOf("\n## The hourly reconstruction"));
+  const latest = (id: string) => systems.find((system) => system.id === id)!.averageDayGw.at(-1)!;
+  const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
+
+  it("have a panel for each grid of the yearly table that is counted by the hour", () => {
+    expect([...section.matchAll(/<span class="hc-card-name">([^<]+)<\/span>/g)].map(([, name]) => name)).toEqual([
+      "Great Britain", "Spain", "Poland", "Eastern Australia", "Brazil, wind", "Brazil, hydro",
+    ]);
+    expect(section.match(/<svg class="hc-hours"/g)).toHaveLength(6);
+    expect(section).toContain("The files of five operators are added up here by the hour");
+    for (const { years } of systems) expect(years.at(-1)).toBe(2025);
+  });
+
+  it("have a table with the average day of each panel", () => {
+    const shown = systems.filter(({ id }) => id !== "brazil-solar");
+    for (const hour of [0, 12, 23]) {
+      const cells = shown.map(({ averageDayGw }) => `<td>${averageDayGw.at(-1)![hour].toFixed(2)}</td>`).join("");
+      expect(section).toContain(`<tr><th scope="row">${hour}:00 to ${hour + 1}:00</th>${cells}</tr>`);
+    }
+  });
+
+  it("say what they show with the figures behind them", () => {
+    const aroundNoon = (id: string) => Math.round((total(latest(id).slice(10, 16)) / total(latest(id))) * 100);
+    expect([aroundNoon("poland"), aroundNoon("eastern-australia"), aroundNoon("spain")]).toEqual([73, 66, 59]);
+    expect(section).toContain("In Poland, eastern Australia and Spain, the six hours from 10:00 to 16:00, a quarter of the day, had 73%, 66% and 59% of the loss in 2025.");
+    const britain = latest("great-britain");
+    expect(Math.round((Math.min(...britain) / Math.max(...britain)) * 100)).toBe(82);
+    expect(section).toContain("the quietest hour had 82% of what the busiest had");
+    const dams = systems.find(({ id }) => id === "brazil-hydro")!;
+    expect([dams.averageDayGw[0], dams.averageDayGw.at(-1)!].map((day) => (day[12] / day[18]).toFixed(1))).toEqual(["1.3", "5.0"]);
+    expect(section).toContain("they spilled 1.3 times as much as from 18:00 to 19:00 in 2020, and 5.0 times as much in 2025");
+  });
+
+  it("name the month with the most energy, not the one with the highest average", () => {
+    // On average eastern Australia turned away a little more power in November, but December has a day more.
+    expect(section).toMatch(/aria-label="Eastern Australia: [^"]* The month with the largest loss in 2025: December\."/);
+    expect(page).toContain("the counts of Figure 3 have Spain's most in July and Great Britain's in October.");
+  });
+
+  it("do not pass for the hourly series that is modelled", () => {
+    expect(page).toContain("The first is an hourly series too, for 29 regions since January 2020, but not a count.");
+  });
+});
+
 describe("the rendered history page", () => {
 
   it("emits front matter and exactly one H1", () => {
@@ -271,9 +322,9 @@ describe("the rendered history page", () => {
     expect(page.match(/^# /gm)?.length).toBe(1);
   });
 
-  it("says what the x-axis means before drawing anything", () => {
+  it("says what the x-axis means before drawing either archive", () => {
     const caveat = page.indexOf("trailing 30-day window");
-    const firstChart = page.indexOf("<svg");
+    const firstChart = page.indexOf('<svg class="hc-monthly"');
     expect(caveat).toBeGreaterThan(-1);
     expect(caveat).toBeLessThan(firstChart);
   });
@@ -308,7 +359,7 @@ describe("the rendered history page", () => {
   });
 
   it("has a legend for the tiers that the coverage chart draws", () => {
-    const figure = page.slice(page.indexOf("<strong>Figure 5.</strong>"), page.indexOf('<svg class="hc-coverage"'));
+    const figure = page.slice(page.indexOf("<strong>Figure 6.</strong>"), page.indexOf('<svg class="hc-coverage"'));
     const drawn = archive.tiers.filter((tier) => archive.coverage[tier].some((regions) => regions > 0));
     expect([...figure.matchAll(/<\/span>([^<]+)<\/li>/g)].map((match) => match[1])).toEqual(
       drawn.map((tier) => (tier === "untiered" ? "no tier yet" : tier)),
@@ -329,7 +380,7 @@ describe("the rendered history page", () => {
 
   it("draws every figure with fuel CSS variables, never a baked hex", () => {
     const svgs = page.match(/<svg[\s\S]*?<\/svg>/g) ?? [];
-    expect(svgs.length).toBeGreaterThanOrEqual(4 + backfill.regionCount);
+    expect(svgs).toHaveLength(4 + 6 + backfill.regionCount);
     for (const svg of svgs) expect(svg).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(page).toContain("var(--fuel-wind)");
     expect(page).toContain("var(--fuel-solar)");
