@@ -93,6 +93,10 @@ const MIXED_SPLITS: Record<string, Partial<Record<Fuel, number>>> = {
   cuba:           { solar: 0.56, wind: 0.16, hydro: 0.28 },
   "equatorial-guinea": { hydro: 1 },
   rwanda:         { hydro: 0.93, solar: 0.07 },
+  // By the output that each marker shows (tso-grid-markers.ts).
+  aruba:          { wind: 0.76, solar: 0.24 },
+  curacao:        { wind: 0.97, solar: 0.03 },
+  "caribbean-netherlands": { wind: 0.53, solar: 0.47 },
   // South Africa: the residual 10% (CSP + biomass) is folded into solar
   // now that 'other' no longer has a column of its own.
   "south-africa": { wind:  0.55, solar: 0.45 },

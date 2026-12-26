@@ -1,8 +1,8 @@
 /**
  * AEMO per-DUID plant split loader.
  *
- * Reuses the same NEMWEB UNIT_SOLUTION CSV parsing logic as aemo.json.ts
- * but retains DUID-level granularity instead of collapsing to state-level
+ * Reads the same daily reports as aemo.json.ts (src/lib/aemo-reports.ts) but
+ * retains DUID-level granularity instead of collapsing to state-level
  * buckets. Each qualifying DUID becomes its own RegionData entry keyed by
  * `aemo-<duid>-<fueltech>`.
  *
@@ -18,12 +18,8 @@
  * OpenNEM coords fall back to state centroids.
  */
 
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { fetchText } from "../lib/fetch.js";
+import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports } from "../lib/aemo-reports.js";
 import { hourlyAverage } from "../lib/csv.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
@@ -53,39 +49,10 @@ const STATE_CENTROIDS: Record<string, { lat: number; lon: number }> = {
   tas: { lat: -42.0, lon: 146.5 },
 };
 
-// ─── Date parsing (shared logic from aemo.json.ts) ──────────────────────────
-
-/** Start of a 5-minute dispatch interval, in UTC. SETTLEMENTDATE is its end, in market time (UTC+10). */
-function parseAemoDate(localAest: string): string | null {
-  const match = localAest.match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-  if (!match) return null;
-  const [, year, month, day, hour, minute, second] = match;
-  const utcMs = Date.UTC(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hour) - 10,
-    Number(minute) - 5,
-    Number(second),
-  );
-  return new Date(utcMs).toISOString();
-}
-
-// ─── Dispatch cadence ───────────────────────────────────────────────────────
-
-/**
- * NEMWEB DISPATCH UNIT_SOLUTION rows are 5-minute dispatch intervals (288 per
- * day). `totalTWh30d` bills a point at 1 hour unless it carries an
- * `intervalHours`, so without this every per-plant energy total read exactly
- * 12x the curtailed MWh. The state aggregate in aemo.json.ts sidesteps the
- * same trap by hourly-averaging before it totals.
- */
-const DISPATCH_INTERVAL_HOURS = 5 / 60;
-
 // ─── Per-DUID parsed output ─────────────────────────────────────────────────
 
 interface PerDuidEntry {
-  /** For a per-plant DUID, one point per dispatch interval in the file, zero where it was not cut. */
+  /** One point per dispatch interval in the file, zero where the plant was not cut. */
   points: CurtailmentPoint[];
   /**
    * Dispatched output (TOTALCLEARED) for this DUID across EVERY dispatch
@@ -96,8 +63,6 @@ interface PerDuidEntry {
    * NEMWEB publishes TOTALCLEARED as its own measured field, so it is not the
    * multiplicand of the curtailment number the way a calibration-rate loader's
    * generation is — hence `generationBasis: "measured-independent"` downstream.
-   * The scope is exactly one unit's own metering, so unlike the state
-   * aggregates there is no registry-completeness gap in the denominator.
    */
   genPoints: CurtailmentPoint[];
   fueltech: AemoFuel;
@@ -108,138 +73,29 @@ interface PerDuidEntry {
 // ─── CSV parser — bucketed by DUID instead of state ─────────────────────────
 
 /**
- * Parse an AEMO DISPATCH UNIT_SOLUTION CSV and return per-DUID curtailment
- * buckets. Reuses the exact same row-level logic as `parseAemoDispatchCsv` in
- * aemo.json.ts but groups by `${duid}` rather than by state.
+ * The loss and the output of each per-plant DUID in one daily report. Both
+ * series keep their zeros. The profiles average over the points they are given,
+ * so without them an interval of output at dawn, or one cut interval in twelve,
+ * counted as a full hour.
  */
 export function parseAemoDispatchCsvPerDuid(csv: string): Map<string, PerDuidEntry> {
-  const duidBuckets = new Map<string, {
-    points: Map<string, number>;
-    genPoints: Map<string, number>;
-    fueltech: AemoFuel;
-    duid: string;
-    regionCode: string;
-  }>();
-  let headers: string[] = [];
-  let sawDataRow = false;
-  const lines = csv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
-
-  for (const line of lines) {
-    if (line.startsWith("I,DISPATCH,UNIT_SOLUTION,")) {
-      headers = line.split(",").slice(4);
-      continue;
+  const plants = new Map<string, PerDuidEntry>();
+  const isPlant = (duid: string) => PER_PLANT_DUIDS.has(duid) && Object.hasOwn(AEMO_UNIT_MAP, duid);
+  for (const { duid, utcTimestamp, cutMw, outputMw } of farmIntervals(csv, isPlant)) {
+    let plant = plants.get(duid);
+    if (!plant) {
+      const { region, fueltech } = AEMO_UNIT_MAP[duid as keyof typeof AEMO_UNIT_MAP];
+      plants.set(duid, (plant = { points: [], genPoints: [], fueltech, duid, regionCode: region }));
     }
-    if (!line.startsWith("D,DISPATCH,UNIT_SOLUTION,")) continue;
-    sawDataRow = true;
-    if (!headers.length) continue;
-
-    const cells = line.split(",");
-    const values = cells.slice(4);
-    const get = (name: string) => values[headers.indexOf(name)]?.replace(/^"|"$/g, "");
-    const localTimestamp = get("SETTLEMENTDATE");
-    const duid = get("DUID");
-    const totalCleared = Number(get("TOTALCLEARED") || 0);
-    const availability = Number(get("AVAILABILITY") || 0);
-    const semidispatchCap = Number(get("SEMIDISPATCHCAP") || 0);
-    const uigf = Number(get("UIGF") || 0);
-
-    if (!duid) continue;
-    const unit = AEMO_UNIT_MAP[duid as keyof typeof AEMO_UNIT_MAP];
-    if (!unit) continue;
-    const utcTimestamp = localTimestamp ? parseAemoDate(localTimestamp) : null;
-    if (!utcTimestamp) continue;
-
-    const tech = (unit as { fueltech?: string }).fueltech;
-    if (tech !== "wind" && tech !== "solar") continue;
-
-    // Skip rows that can contribute nothing: not a per-plant DUID (so no
-    // generation is wanted) and not a capped interval (so no curtailment is
-    // possible). Without this the parser would allocate a bucket for every
-    // mapped unit on its very first uncapped row.
-    if (!PER_PLANT_DUIDS.has(duid) && semidispatchCap !== 1) continue;
-
-    // Bucket by DUID
-    let bucket = duidBuckets.get(duid);
-    if (!bucket) {
-      bucket = {
-        points: new Map<string, number>(),
-        genPoints: new Map<string, number>(),
-        fueltech: tech as AemoFuel,
-        duid,
-        regionCode: unit.region,
-      };
-      duidBuckets.set(duid, bucket);
-    }
-
-    // Generation accumulates on EVERY interval — the SEMIDISPATCHCAP gate below
-    // applies to curtailment only. Summing TOTALCLEARED across capped intervals
-    // alone would produce a denominator several orders of magnitude too small.
-    //
-    // Restricted to PER_PLANT_DUIDS because only those 10 are emitted as
-    // regions. AEMO_UNIT_MAP has over 240 entries; retaining every unit's full
-    // dispatch series would hold ~2M points in memory across the 30-day loop
-    // for data nothing reads.
-    //
-    // Both series keep their zeros. The profiles average over the points they
-    // are given, so without them an interval of output at dawn, or one cut
-    // interval in twelve, counted as a full hour.
-    const perPlant = PER_PLANT_DUIDS.has(duid);
-    if (perPlant && Number.isFinite(totalCleared)) {
-      bucket.genPoints.set(utcTimestamp, (bucket.genPoints.get(utcTimestamp) ?? 0) + Math.max(0, totalCleared));
-    }
-
-    const unconstrained = Number.isFinite(uigf) && uigf > 0 ? uigf : availability;
-    const curtailedMw =
-      semidispatchCap === 1 ? Math.max(0, unconstrained - (Number.isFinite(totalCleared) ? totalCleared : 0)) : 0;
-    if (curtailedMw <= 0 && !perPlant) continue;
-
-    bucket.points.set(utcTimestamp, (bucket.points.get(utcTimestamp) ?? 0) + curtailedMw);
+    plant.points.push({ utcTimestamp, mw: cutMw, intervalHours: DISPATCH_INTERVAL_HOURS });
+    plant.genPoints.push({ utcTimestamp, mw: outputMw, intervalHours: DISPATCH_INTERVAL_HOURS });
   }
-
-  // Silent-zero guard
-  if (sawDataRow && !headers.length) {
-    throw new Error(
-      "AEMO CSV: data rows present but no I,DISPATCH,UNIT_SOLUTION, header line found — upstream format may have changed.",
-    );
+  const byTime = (a: CurtailmentPoint, b: CurtailmentPoint) => a.utcTimestamp.localeCompare(b.utcTimestamp);
+  for (const { points, genPoints } of plants.values()) {
+    points.sort(byTime);
+    genPoints.sort(byTime);
   }
-
-  // Convert internal Map<timestamp, mw> → CurtailmentPoint[]
-  const result = new Map<string, PerDuidEntry>();
-  const toPoints = (m: Map<string, number>): CurtailmentPoint[] =>
-    Array.from(m.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([utcTimestamp, mw]) => ({ utcTimestamp, mw, intervalHours: DISPATCH_INTERVAL_HOURS }));
-  for (const [duid, bucket] of duidBuckets) {
-    result.set(duid, {
-      points: toPoints(bucket.points),
-      genPoints: toPoints(bucket.genPoints),
-      fueltech: bucket.fueltech,
-      duid: bucket.duid,
-      regionCode: bucket.regionCode,
-    });
-  }
-  return result;
-}
-
-// ─── CSV unzip (same as aemo.json.ts) ───────────────────────────────────────
-
-function unzipCsv(zipBytes: Uint8Array): string {
-  const dir = mkdtempSync(join(tmpdir(), "aemo-plant-"));
-  const zipPath = join(dir, "report.zip");
-  try {
-    writeFileSync(zipPath, zipBytes);
-    return execFileSync("unzip", ["-p", zipPath], { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-function listRecentZips(html: string, limit = 30): string[] {
-  const DIRECTORY_URL = "https://nemweb.com.au/Reports/Current/Next_Day_Dispatch/";
-  const matches = Array.from(
-    html.matchAll(/HREF="([^"]*PUBLIC_NEXT_DAY_DISPATCH_[^"]+\.zip)"/gi),
-  ).map((m) => m[1]);
-  return matches.slice(-limit).map((href) => new URL(href, DIRECTORY_URL).toString());
+  return plants;
 }
 
 // ─── Main loader ─────────────────────────────────────────────────────────────
@@ -251,13 +107,7 @@ export interface PerPlantRegionData extends RegionData {
   fueltech: AemoFuel;
 }
 
-const DIRECTORY_URL = "https://nemweb.com.au/Reports/Current/Next_Day_Dispatch/";
-
 const run = async (): Promise<Record<string, PerPlantRegionData>> => {
-  const listing = await fetchText(DIRECTORY_URL);
-  const urls = listRecentZips(listing, 30);
-  if (!urls.length) throw new Error("AEMO directory listing returned no daily dispatch zips");
-
   // Accumulate per-DUID points across all 30 days of CSVs
   const duidAccumulator = new Map<string, {
     allPoints: CurtailmentPoint[];
@@ -267,14 +117,7 @@ const run = async (): Promise<Record<string, PerPlantRegionData>> => {
     regionCode: string;
   }>();
 
-  for (const url of urls) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    const res = await fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timeout));
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    const csv = unzipCsv(new Uint8Array(await res.arrayBuffer()));
-    const parsed = parseAemoDispatchCsvPerDuid(csv);
-
+  for (const parsed of await readNewestReports(parseAemoDispatchCsvPerDuid)) {
     for (const [duid, entry] of parsed) {
       let acc = duidAccumulator.get(duid);
       if (!acc) {
@@ -365,20 +208,6 @@ export function buildPerPlantRegions(
 
     const points = acc?.allPoints ?? [];
     const hourlyPoints = hourlyAverage(points);
-    // Measured generation companion. `hourlyAverage` first for the same reason
-    // the curtailment path does it: totalTWh30d bills a point at its
-    // intervalHours, and the profile helper wants hourly buckets. A DUID whose
-    // window carries no dispatched output (offline, or a last-good snapshot
-    // predating this field) gets no generation and therefore no share.
-    const genPoints = acc?.allGenPoints ?? [];
-    const generationTotalTWh = totalTWh30d(genPoints);
-    const generation = generationTotalTWh > 0
-      ? {
-          generationProfile: timeOfDayAverageGW(hourlyAverage(genPoints)),
-          generationTotalTWh,
-          generationBasis: "measured-independent" as const,
-        }
-      : {};
     const stateCode = REGION_CODE_TO_ID[regionCode] ?? "nsw";
     const opennemCoords = AEMO_DUID_COORDS[duid];
     const coords = opennemCoords
@@ -399,7 +228,7 @@ export function buildPerPlantRegions(
       fueltech,
       lastUpdated: observedAt,
       lastSuccessAt: observedAt,
-      ...generation,
+      ...measuredOutput(acc?.allGenPoints ?? []),
       sourceNote:
         `NEMWEB SEMIDISPATCHCAP per-DUID curtailment — ` +
         `${fueltech} plant ${duid} (${regionCode}). ` +

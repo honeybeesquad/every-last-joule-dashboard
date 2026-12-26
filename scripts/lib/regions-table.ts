@@ -75,8 +75,9 @@ const COLUMNS: Column[] = [
     const share = curtailmentShare(withFigure(r, d));
     return share === null ? undefined : share * 100;
   }],
-  ["national_output_twh", (_, d) => d?.annualGeneration?.twh],
-  ["national_output_year", (_, d) => d?.annualGeneration?.year],
+  ["output_twh_year", (_, d) => d?.annualGeneration?.twh],
+  ["output_year", (_, d) => d?.annualGeneration?.year],
+  ["output_year_area", (_, d) => d?.annualGeneration && (d.annualGeneration.partOfCountry ? "region" : "country")],
   ["source_status", (_, d) => (d ? d.sourceStatus : "missing")],
   ["last_updated", (r, d) => dataDate(r, d)],
   ["source_provenance", (r, d) => d?.sourceProvenance ?? r.sourceProvenance],
@@ -106,19 +107,27 @@ export interface RegionsTable {
 }
 
 /**
+ * The regions' records as the site shows them: the loaders' records by region
+ * id, after the site's own last steps. The given records stay as they are.
+ */
+export function siteData(records: ReadonlyMap<string, RegionData>, regions: readonly Region[]): Record<string, RegionData> {
+  return finalizeRegionData(
+    Object.fromEntries(regions.flatMap(({ id }) => (records.has(id) ? [[id, { ...records.get(id)! }]] : []))),
+    regions,
+  );
+}
+
+/**
  * The table, in the order of the site's list of regions: by country, then name.
- * `records` holds the loaders' records by region id. They get the site's own
- * last steps first, so that a row has the figures the site shows.
+ * `records` holds the loaders' records by region id. A row has the figures that
+ * the site shows.
  */
 export function regionsTable(
   records: ReadonlyMap<string, RegionData>,
   regions: readonly Region[],
   builtAt: Date,
 ): RegionsTable {
-  const data = finalizeRegionData(
-    Object.fromEntries(regions.flatMap(({ id }) => (records.has(id) ? [[id, { ...records.get(id)! }]] : []))),
-    regions,
-  );
+  const data = siteData(records, regions);
   const lines = [...regions]
     .sort((a, b) => a.country.localeCompare(b.country, "en") || a.name.localeCompare(b.name, "en"))
     .map((region) => COLUMNS.map(([, value]) => cellText(value(region, data[region.id], builtAt.toISOString()))).join(","));

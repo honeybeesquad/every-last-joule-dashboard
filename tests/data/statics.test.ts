@@ -4,8 +4,9 @@ import { REGIONS } from "../../src/lib/regions";
 
 /** The rows with one published figure a year. */
 const ROWS = [
-  "argentina-hydro", "atacama-hydro", "georgia", "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras",
-  "iceland", "italy-hydro", "kenya-wind", "nepal", "sichuan", "uruguay-hydro", "zimbabwe",
+  "argentina-hydro", "atacama-hydro", "cabo-verde-wind", "cyprus-wind", "faroe-islands-wind", "georgia",
+  "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras", "iceland", "italy-hydro", "kenya-wind", "nepal",
+  "new-caledonia", "sichuan", "uruguay-hydro", "zimbabwe",
 ];
 const CANDIDATES = ["croatia", "moldova", "slovakia", "slovenia"];
 

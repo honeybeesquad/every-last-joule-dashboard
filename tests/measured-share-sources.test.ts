@@ -62,7 +62,7 @@ describe("Japan OCCTO area CSV — measured curtailment over measured generation
     // Both sides come from the file; neither is the other times a constant.
     const share = curtailmentShare(rd)!;
     expect(share).not.toBeNull();
-    expect(share).toBeCloseTo(rd.totalTWh / rd.generationTotalTWh!, 12);
+    expect(share).toBeCloseTo(rd.totalTWh / (rd.totalTWh + rd.generationTotalTWh!), 12);
     expect(share).toBeGreaterThan(0);
     expect(share).toBeLessThan(1);
   });
@@ -184,9 +184,9 @@ describe("AEMO per-plant — measured curtailment over measured dispatch", () =>
     expect(region.generationBasis).toBe("measured-independent");
     expect(region.generationTotalTWh).toBeCloseTo(400 * MW_INTERVAL_TWH, 15);
     expect(region.totalTWh).toBeCloseTo(200 * MW_INTERVAL_TWH, 15);
-    // 200 curtailed against 400 dispatched = 50%. Capped-only generation (110)
-    // would have produced 182%, which the gate would then have withheld.
-    expect(curtailmentShare(region as never)).toBeCloseTo(0.5, 12);
+    // 200 curtailed beside 400 dispatched: a third was lost. With the generation
+    // of capped intervals only (110) it would read 65%.
+    expect(curtailmentShare(region as never)).toBeCloseTo(1 / 3, 12);
   });
 
   it("emits no generation, and so no share, for a DUID with no dispatch in the window", () => {

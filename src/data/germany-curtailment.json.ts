@@ -27,6 +27,11 @@
  * divided by what the two would have lost at last year's rates: their output in
  * that hour (SMARD) times LOSS_RATE. The volumes are measured and the division
  * is an estimate, which is why the tier is T1b.
+ *
+ * The same output stands beside the losses. The division follows from it, so a
+ * share of output lost would mostly return LOSS_RATE. Only where nearly all of
+ * an operator's cuts are wind, as at TenneT and 50Hertz in winter, are they a
+ * count of lost wind, and wind shows its share.
  */
 
 import { pathToFileURL } from "url";
@@ -34,11 +39,11 @@ import { mapWithConcurrency } from "../lib/concurrency.js";
 import { abortInflightFetches, fetchJSON, fetchText } from "../lib/fetch.js";
 import { keepLastGood, readLastGood } from "../lib/last-good.js";
 import { softStopMs } from "../lib/loader-deadline.js";
-import { thirtyDayWindow, zeroFilledPoints } from "../lib/profile.js";
+import { MIN_WINDOW_HOURS, thirtyDayWindow, timeOfDayAverageGW, totalTWh30d, zeroFilledPoints } from "../lib/profile.js";
 import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import { fetchSmardHourly, SMARD_SERIES, type SmardArea } from "../lib/smard.js";
 import { solarProfile } from "../lib/typical-profiles.js";
-import type { CurtailmentPoint, RegionData } from "../lib/types.js";
+import type { CurtailmentPoint, GenerationBasis, RegionData } from "../lib/types.js";
 import { regionFromSeries } from "../lib/waste-status.js";
 
 const CACHE_NAME = "germany-curtailment";
@@ -55,6 +60,8 @@ const QUIET_DAYS = 10;
 const STALE_AFTER_DAYS = 3;
 /** Rows that cannot be read, and cuts under a fifth operator's name, are only logged up to this share of all. */
 const NEGLIGIBLE_SHARE = 0.01;
+/** From this part of an operator's cuts on, they pass for a count of lost wind. */
+const NEARLY_ALL = 0.9;
 /** Two tries for the token and two for the file, which holds 31 days, fit in the loader's 180 seconds. */
 const TOKEN_TIMEOUT_MS = 20_000;
 const FILE_TIMEOUT_MS = 60_000;
@@ -222,6 +229,36 @@ export function windShare(operator: Operator, output: HourlyOutput | undefined, 
     (operator.output2025[s] ?? 0) * LOSS_RATE[s] * (FUEL[s] === "solar" ? TYPICAL_SOLAR_DAY[hour] : 1 / 24), series) ?? 1;
 }
 
+/**
+ * What the operator's wind or solar plants made in the hours of the window. SMARD
+ * can lack some of them: the total is brought up to the whole window, and with
+ * under MIN_WINDOW_HOURS hours the loss stands alone.
+ */
+function outputBeside(
+  window: readonly CurtailmentPoint[],
+  operator: Operator,
+  output: HourlyOutput | undefined,
+  fuel: Fuel,
+  generationBasis: GenerationBasis,
+): Partial<RegionData> {
+  const series = (Object.keys(operator.output2025) as Series[]).filter((s) => FUEL[s] === fuel);
+  const made = window.flatMap(({ utcTimestamp }) => {
+    let mw = 0;
+    for (const s of series) {
+      const mwh = output?.[s]?.get(Date.parse(utcTimestamp));
+      if (mwh === undefined) return [];
+      mw += mwh;
+    }
+    return [{ utcTimestamp, mw }];
+  });
+  if (made.length < MIN_WINDOW_HOURS) return {};
+  return {
+    generationProfile: timeOfDayAverageGW(made),
+    generationTotalTWh: totalTWh30d(made) * (window.length / made.length),
+    generationBasis,
+  };
+}
+
 export interface Period {
   startMs: number;
   endMs: number;
@@ -309,9 +346,13 @@ export function buildGermanyRegions(
       ...doubts,
     ].join(" ");
 
-    for (const [id, series] of [[ids.wind, wind], [ids.solar, solar]] as const) {
+    const countsWind = doubts.length === 0 && sumMwh(wind) >= NEARLY_ALL * total;
+    for (const [fuel, series] of [["wind", wind], ["solar", solar]] as const) {
+      const id = ids[fuel];
       regions[id] = {
         ...regionFromSeries(id, series, note, { now, staleAfterDays: STALE_AFTER_DAYS }),
+        ...outputBeside(points, operator, itsOutput, fuel,
+          fuel === "wind" && countsWind ? "measured-independent" : "split-by-output"),
         ...(doubts.length > 0 && { sourceStatus: "degraded" as const }),
         ...(doubts.length === 0 && sumMwh(series) === 0 && { wasteStatus: "measured-zero" as const }),
       };

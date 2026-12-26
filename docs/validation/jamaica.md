@@ -1,6 +1,6 @@
 # Validation — Jamaica (`jamaica`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-26 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served about 0.003 TWh a year, 0.25 GWh in the last 30 days before the change. It was one yearly figure, spread over a typical shape. The source line above says why it was dropped.
 
-The country's solar output was 0.15 TWh in 2024 ([table](../../data/national-generation.json), from Our World in Data), so the former figure came to 2% of it.
+The site's table of that time (Our World in Data) had 0.15 TWh of solar output for the country in 2024, so the former figure came to 2% of it.
 
 The part of the utility's [annual report for 2025](https://cdn.jamstockex.com/pd/2026/05/JPS-ar-2025-WEB-2.pdf) that could be read does not mention curtailment.
 

@@ -31,7 +31,7 @@ Last updated: 2026-12-26 · Sprint: Spain's islands on the grid operator's own f
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** REE, by month: 4.5 GWh in November 2026, 3.9 in October, 5.2 in June, 1.4 in February and 0.4 in January; 0.2 in December 2025 and 0.1 in June 2025
+- **TSO annual curtailment (latest published):** REE, by month: 27.7 GWh in the year to November 2026, the sum of its twelve monthly counts (table below)
 - **Ember annual:** —
 - **IRENA annual:** —
 - **Other:** —
@@ -51,7 +51,7 @@ Last updated: 2026-12-26 · Sprint: Spain's islands on the grid operator's own f
 ## Discrepancy analysis
 
 <!-- BEGIN MANUAL -->
-**All of the loss was on Menorca,** at its three nodes (Ciudadela, Mercadal and Dragonera), in each of the nine months read. The island is tied to Mallorca by one cable, which [runs at about a third of its capacity](https://www.menorca.info/menorca/local/2026/03/08/2584239/cortes-generacion-renovable-ponen-jaque-parques-solares-menorca.html) for security. REE is building batteries on Menorca, due in 2027, which should let the cable carry more. A second cable is due about 2030.
+**All of the loss was on Menorca,** at its three nodes (Ciudadela, Mercadal and Dragonera), in each of the fifteen months read. The island is tied to Mallorca by one cable, which [runs at about a third of its capacity](https://www.menorca.info/menorca/local/2026/03/08/2584239/cortes-generacion-renovable-ponen-jaque-parques-solares-menorca.html) for security. REE is building batteries on Menorca, due in 2027, which should let the cable carry more. A second cable is due about 2030.
 
 | Month | Lost, MWh | Of what Menorca's nodes had in the schedule |
 |---|---:|---:|
@@ -61,7 +61,13 @@ Last updated: 2026-12-26 · Sprint: Spain's islands on the grid operator's own f
 | December 2025 | 181 | 4% |
 | January 2026 | 370 | 7% |
 | February 2026 | 1,420 | 25% |
+| March 2026 | 1,300 | 19% |
+| April 2026 | 2,422 | 35% |
+| May 2026 | 706 | 10% |
 | June 2026 | 5,167 | 39% |
+| July 2026 | 1,708 | 8% |
+| August 2026 | 737 | 4% |
+| September 2026 | 5,350 | 45% |
 | October 2026 | 3,877 | 47% |
 | November 2026 | 4,500 | 81% |
 

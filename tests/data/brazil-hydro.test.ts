@@ -136,7 +136,7 @@ describe("buildBrazilHydroRegions", () => {
     expect(madeira.profile).toEqual(new Array(24).fill(0.1));
     expect(madeira.lastUpdated).toBe("2026-12-23T02:00:00.000Z");
     expect(madeira.generationTotalTWh).toBeCloseTo(0.72, 9);
-    expect(curtailmentShare(madeira)).toBeCloseTo(0.1, 9);
+    expect(curtailmentShare(madeira)).toBeCloseTo(1 / 11, 9);
   });
 
   it("sums a region's plants", () => {

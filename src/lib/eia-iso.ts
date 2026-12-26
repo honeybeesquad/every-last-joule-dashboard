@@ -1,5 +1,7 @@
 import { fetchJSON } from "./fetch.js";
-import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "./profile.js";
+import { relayFreshness } from "./freshness.js";
+import { keepLastGood, readLastGood } from "./last-good.js";
+import { MIN_WINDOW_HOURS, timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW, trailingDays } from "./profile.js";
 import { withFallback } from "./resilient.js";
 import { splitRegion } from "./split-region.js";
 import type { CurtailmentPoint, RegionData } from "./types.js";
@@ -41,21 +43,38 @@ export function eiaHourStartUtc(period: string): string {
   return new Date(Date.parse(`${period}:00:00Z`) - 3_600_000).toISOString();
 }
 
-/** One value for the whole year, or twelve, January to December. */
-export type ByMonth<T> = T | readonly T[];
+/**
+ * Days asked of the EIA. Its newest hour is a day old or more, so 30 days up to
+ * now held 29 days of data, and every 30-day total was 3 to 4% short.
+ */
+const REQUEST_DAYS = 45;
+/** A fuel without a row for this long has stopped. Its last 30 days are not the last 30 days. */
+const STALE_AFTER_DAYS = 4;
 
-/** The value that holds in the month a time falls in. */
-function inMonthOf<T>(value: ByMonth<T>, utcTimestamp: string): T {
-  return Array.isArray(value) ? value[new Date(utcTimestamp).getUTCMonth()] : (value as T);
+const NO_ROWS: EIAResponse = { response: { total: 0, data: [] } };
+
+/** The rows of the 30 days up to the newest hour that the EIA has. */
+export function lastThirtyDays(raw: EIAResponse): EIAResponse {
+  const rows = raw.response.data.map((row) => ({ row, utcTimestamp: eiaHourStartUtc(row.period) }));
+  return { ...raw, response: { ...raw.response, data: trailingDays(rows).map(({ row }) => row) } };
 }
 
-/** Waste as a share of output. */
-export type CurtailmentRate = ByMonth<number>;
+/**
+ * The rows without a day or more of zeros at their end. The EIA can stop a fuel
+ * that way, as it did with New York's solar in May 2026, and no large fleet
+ * stands still for a day. A night is shorter.
+ */
+function withoutZerosAtEnd(rows: EIAResponse["response"]["data"]): EIAResponse["response"]["data"] {
+  const end = rows.map(({ value }) => Number(value) > 0).lastIndexOf(true) + 1;
+  return rows.length - end < 24 ? rows : rows.slice(0, end);
+}
 
-/** How waste divides between wind and solar. */
-export interface FuelSplit {
-  wind: number;
-  solar: number;
+/** Waste as a share of output: one rate for the whole year, or twelve, January to December. */
+export type CurtailmentRate = number | readonly number[];
+
+/** The rate that holds in the month a time falls in. */
+function rateAt(rate: CurtailmentRate, utcTimestamp: string): number {
+  return typeof rate === "number" ? rate : rate[new Date(utcTimestamp).getUTCMonth()];
 }
 
 export interface EiaIsoConfig {
@@ -67,74 +86,11 @@ export interface EiaIsoConfig {
   /** Where the rates come from. It ends the source note. */
   rateSource?: string;
   /**
-   * Default fuel share used by the stale-cache shape adapter when the
-   * EIA-fail fallback path returns a pre-Phase-3b aggregate snapshot
-   * (regionId="<iso>", flat profile). The adapter splits the aggregate
-   * profile into wind/solar children using this share so consumer lookups
-   * like `caiso["caiso-wind"]` succeed instead of returning undefined and
-   * crashing aggregateAtHour. Tuned loosely to recent observed VRE mix
-   * per RTO; only matters during the EIA-outage window before the next
-   * cron-bot regen overwrites the snapshot with real per-fuel data.
-   *
-   * It also sizes solar waste from wind waste while the EIA's solar output is
-   * all zeros. There it should be the ratio the rates' own source gives.
-   */
-  fallbackSplit?: ByMonth<FuelSplit>;
-  /**
    * Generation-only BAs: EIA-930 WND/SUN is collected, the operator does not
    * publish a curtailment rate. `profile` stays zeros with wasteStatus
    * unpublished. Never T1a.
    */
   wasteMode?: "unpublished";
-}
-
-/**
- * Stale-cache shape adapter. Pre-Phase-3b ISO snapshots have aggregate
- * shape ({regionId, profile, ...} as a flat RegionData with merged
- * wind+solar curtailment). The Phase-3b loaders return per-fuel shape
- * ({wind, solar}). On the EIA-fail fallback path withFallback hands us
- * the on-disk shape verbatim, so without this adapter `caiso["caiso-wind"]`
- * resolves to undefined and the dashboard crashes in regionGWAtHour
- * (same crash class as malta and baltics — see
- * memory/feedback_loader_wiring_pattern.md).
- *
- * Idempotent: passes through already-per-fuel cache contents unchanged.
- */
-export function adaptCachedAggregateToPerFuel(
-  cached: unknown,
-  regionId: string,
-  fallbackSplit: ByMonth<FuelSplit>,
-): { wind: RegionData; solar: RegionData } {
-  if (
-    cached &&
-    typeof cached === "object" &&
-    "wind" in cached &&
-    "solar" in cached
-  ) {
-    return cached as { wind: RegionData; solar: RegionData };
-  }
-
-  const agg = cached as RegionData;
-  const split = inMonthOf(fallbackSplit, agg.lastUpdated);
-  const note = ` [stale-cache: aggregate split via fallback adapter — replaced on next loader regen]`;
-  // Strip aggregate's fuelShare (a country/zone-level mix) when scaling
-  // down to a per-fuel slice. dominantFuel must derive from region.kind,
-  // not from a shared mix that would collapse all fuels to one colour.
-  const { fuelShare: _aggFuelShare, ...aggBase } = agg;
-  const scale = (share: number, suffix: "wind" | "solar"): RegionData => ({
-    ...aggBase,
-    regionId: `${regionId}-${suffix}`,
-    profile: agg.profile.map((g) => g * share),
-    latestProfile: agg.latestProfile ? agg.latestProfile.map((g) => g * share) : null,
-    peakGW: (agg.peakGW ?? 0) * share,
-    totalTWh: (agg.totalTWh ?? 0) * share,
-    sourceNote: `${agg.sourceNote ?? ""}${note}`,
-  });
-
-  return {
-    wind: scale(split.wind, "wind"),
-    solar: scale(split.solar, "solar"),
-  };
 }
 
 function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoint[] {
@@ -149,7 +105,7 @@ function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoin
 function toPoints(raw: EIAResponse, rate: CurtailmentRate): CurtailmentPoint[] {
   return raw.response.data.map((r) => {
     const utcTimestamp = eiaHourStartUtc(r.period);
-    return { utcTimestamp, mw: Math.max(0, Number(r.value) * inMonthOf(rate, utcTimestamp)) };
+    return { utcTimestamp, mw: Math.max(0, Number(r.value) * rateAt(rate, utcTimestamp)) };
   });
 }
 
@@ -210,18 +166,13 @@ export function parseEiaIsoRegionPerFuel(
   }
 
   const windPoints = toPoints(windRaw, config.windRate);
-  const solarPoints = toPoints(solarRaw ?? { response: { total: 0, data: [] } }, config.solarRate);
+  const solarPoints = toPoints(solarRaw ?? NO_ROWS, config.solarRate);
 
   const windLast = windPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
   const solarLast = solarPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
 
   const windTotalMw = windPoints.reduce((s, p) => s + p.mw, 0);
   const solarTotalMw = solarPoints.reduce((s, p) => s + p.mw, 0);
-  if (solarPoints.length > 0 && solarTotalMw === 0) {
-    throw new Error(
-      `EIA ${config.respondent} solar data contains ${solarPoints.length} points but all values are zero`,
-    );
-  }
   const denom = windTotalMw + solarTotalMw;
   const fuelShare = denom > 0
     ? { wind: windTotalMw / denom, solar: solarTotalMw / denom }
@@ -229,8 +180,10 @@ export function parseEiaIsoRegionPerFuel(
 
   // Raw generation points (pre-rate) for the two-sided output.
   const windGenPoints = toGenPoints(windRaw);
-  const solarGenPoints = toGenPoints(solarRaw ?? { response: { total: 0, data: [] } });
+  const solarGenPoints = toGenPoints(solarRaw ?? NO_ROWS);
   const rateSource = config.rateSource ? `. Rate: ${config.rateSource}` : "";
+  const shareNote = (fuel: "wind" | "solar") =>
+    windTotalMw > 0 && solarTotalMw > 0 ? ` (observed 30d share: ${fuel} ${(fuelShare[fuel] * 100).toFixed(0)}%)` : "";
 
   const wind: RegionData = {
     regionId: `${config.regionId}-wind`,
@@ -240,7 +193,7 @@ export function parseEiaIsoRegionPerFuel(
     peakGW: peakGW(windPoints),
     lastUpdated: windLast,
     lastSuccessAt: windLast,
-    sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, windGenPoints)} calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)${rateSource}`,
+    sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, windGenPoints)} calibrated curtailment${shareNote("wind")}${rateSource}`,
     generationProfile: timeOfDayAverageGW(windGenPoints),
     generationTotalTWh: totalTWh30d(windGenPoints),
     // Curtailment above IS this generation x config.windRate, so the implied
@@ -257,7 +210,7 @@ export function parseEiaIsoRegionPerFuel(
     peakGW: peakGW(solarPoints),
     lastUpdated: solarLast,
     lastSuccessAt: solarLast,
-    sourceNote: `EIA ${config.respondent} solar × ${formatRate(config.solarRate, solarPoints, solarGenPoints)} calibrated curtailment (observed 30d share: solar ${(fuelShare.solar * 100).toFixed(0)}%)${rateSource}`,
+    sourceNote: `EIA ${config.respondent} solar × ${formatRate(config.solarRate, solarPoints, solarGenPoints)} calibrated curtailment${shareNote("solar")}${rateSource}`,
     generationProfile: timeOfDayAverageGW(solarGenPoints),
     generationTotalTWh: totalTWh30d(solarGenPoints),
     generationBasis: "derived-from-generation",
@@ -304,14 +257,20 @@ export function parseEiaIsoRegion(
   };
 }
 
+/**
+ * One fuel's hourly output in one balancing authority, over the last 30 days
+ * that the EIA has. A fuel that has stopped gives no rows, so that its old hours
+ * are not taken for current ones.
+ */
 async function fetchFueltype(
   apiKey: string,
   respondent: string,
   fueltype: "WND" | "SUN",
+  largeFleet = false,
 ): Promise<EIAResponse> {
   const now = new Date();
   const end = now.toISOString().slice(0, 13);
-  const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000)
+  const start = new Date(now.getTime() - REQUEST_DAYS * 24 * 3600 * 1000)
     .toISOString()
     .slice(0, 13);
   const params = new URLSearchParams({
@@ -326,7 +285,38 @@ async function fetchFueltype(
     "sort[0][direction]": "asc",
     length: "5000",
   });
-  return fetchEia(`${API_BASE}?${params.toString()}`);
+  const { response } = await fetchEia(`${API_BASE}?${params.toString()}`);
+  const data = largeFleet ? withoutZerosAtEnd(response.data) : response.data;
+  const window = lastThirtyDays({ response: { ...response, data } });
+  const newest = window.response.data.at(-1)?.period;
+  if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
+    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest}`);
+    return NO_ROWS;
+  }
+  return window;
+}
+
+/**
+ * The hourly output of both fuels. One that gives no answer has no rows, so that
+ * the other one can still be shown. Throws when that leaves nothing.
+ */
+async function fetchBothFuels(
+  respondent: string,
+  largeFleets = false,
+): Promise<{ wind: EIAResponse; solar: EIAResponse }> {
+  const apiKey = process.env.EIA_API_KEY;
+  if (!apiKey) throw new Error("EIA_API_KEY not set");
+  const answers = await Promise.allSettled([
+    fetchFueltype(apiKey, respondent, "WND", largeFleets),
+    fetchFueltype(apiKey, respondent, "SUN", largeFleets),
+  ]);
+  const [wind, solar] = answers.map((answer) => (answer.status === "fulfilled" ? answer.value : NO_ROWS));
+  const failed = answers.find((answer) => answer.status === "rejected");
+  if (failed) {
+    if (wind.response.data.length === 0 && solar.response.data.length === 0) throw failed.reason;
+    console.warn(`EIA ${respondent} answered for one fuel only: ${(failed.reason as Error).message}`);
+  }
+  return { wind, solar };
 }
 
 export function buildEiaIsoRegion(config: EiaIsoConfig) {
@@ -359,51 +349,6 @@ export function buildEiaIsoRegion(config: EiaIsoConfig) {
   return { parse, run, runCli, isMain };
 }
 
-// When EIA returns data points that are all zero (e.g. a data-pipeline stall
-// or null-fill on the SUN respondent), we keep wind fresh and synthesise solar
-// from the wind profile, each hour scaled by its own month's fallback split,
-// rather than degrading both fuels to a stale snapshot. The shape is wrong (wind ≠ solar diurnal pattern)
-// but it is far less misleading than showing weeks-old data as live.
-function synthesizeSolarFromWind(
-  windRaw: EIAResponse,
-  config: EiaIsoConfig,
-  fallbackSplit: ByMonth<FuelSplit>,
-): { wind: RegionData; solar: RegionData } {
-  const windPoints = toPoints(windRaw, config.windRate);
-  const solarPoints = windPoints.map((p) => {
-    const split = inMonthOf(fallbackSplit, p.utcTimestamp);
-    return { ...p, mw: p.mw * (split.wind > 0 ? split.solar / split.wind : 1) };
-  });
-  const windLast = windPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
-  const windTotalMw = windPoints.reduce((s, p) => s + p.mw, 0);
-  const solarTotalMw = solarPoints.reduce((s, p) => s + p.mw, 0);
-  const denom = windTotalMw + solarTotalMw;
-  const fuelShare = denom > 0 ? { wind: windTotalMw / denom, solar: solarTotalMw / denom } : { wind: 1, solar: 0 };
-  const rateSource = config.rateSource ? `. Rate: ${config.rateSource}` : "";
-  return {
-    wind: {
-      regionId: `${config.regionId}-wind`,
-      profile: timeOfDayAverageGW(windPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(windPoints),
-      totalTWh: totalTWh30d(windPoints),
-      peakGW: peakGW(windPoints),
-      lastUpdated: windLast,
-      lastSuccessAt: windLast,
-      sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, toGenPoints(windRaw))} calibrated curtailment (observed 30d share: wind ${(fuelShare.wind * 100).toFixed(0)}%)${rateSource}`,
-    },
-    solar: {
-      regionId: `${config.regionId}-solar`,
-      profile: timeOfDayAverageGW(solarPoints),
-      latestProfile: latestCompleteUtcDayProfileGW(solarPoints),
-      totalTWh: totalTWh30d(solarPoints),
-      peakGW: peakGW(solarPoints),
-      lastUpdated: windLast,
-      lastSuccessAt: windLast,
-      sourceNote: `EIA ${config.respondent} solar output has a gap: synthesized from wind curtailment via a ${(fuelShare.solar * 100).toFixed(0)}% fallback split`,
-    },
-  };
-}
-
 /** Hourly points of a balancing authority, each fuel by itself. */
 export interface FuelPoints {
   wind: CurtailmentPoint[];
@@ -412,12 +357,7 @@ export interface FuelPoints {
 
 /** The output of one balancing authority over the last 30 days. */
 export async function fetchEiaOutput(respondent: string): Promise<FuelPoints> {
-  const apiKey = process.env.EIA_API_KEY;
-  if (!apiKey) throw new Error("EIA_API_KEY not set");
-  const [wind, solar] = await Promise.all([
-    fetchFueltype(apiKey, respondent, "WND"),
-    fetchFueltype(apiKey, respondent, "SUN"),
-  ]);
+  const { wind, solar } = await fetchBothFuels(respondent);
   return { wind: toGenPoints(wind), solar: toGenPoints(solar) };
 }
 
@@ -498,23 +438,35 @@ export function divideWind(
   return Object.fromEntries([...wind, grid.solar].map((row) => [row.regionId, row]));
 }
 
+/**
+ * The rows of a loader, with the last good one in place of each without output:
+ * the EIA has sent nothing for its fuel for days, or only zeros, as for New
+ * York's solar in May 2026 (see fetchFueltype).
+ */
+export function keepStoppedFuels<T extends Record<string, RegionData>>(cacheName: string, rows: T): T {
+  const lastGood = readLastGood(cacheName);
+  const now = new Date();
+  return Object.fromEntries(Object.entries(rows).map(([key, row]) => [
+    key,
+    row.generationTotalTWh === 0 ? keepLastGood(cacheName, key, lastGood, "has no current output from the EIA", now) : row,
+  ])) as T;
+}
+
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
-  const fallbackSplit = config.fallbackSplit ?? { wind: 0.5, solar: 0.5 };
 
+  /**
+   * Both fuels of the grid. One without output reads zero: see keepStoppedFuels.
+   * The grids with a rate are large. Some of the others can stand still for days.
+   */
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-    const apiKey = process.env.EIA_API_KEY;
-    if (!apiKey) throw new Error("EIA_API_KEY not set");
-    const [windRaw, solarRaw] = await Promise.all([
-      fetchFueltype(apiKey, config.respondent, "WND"),
-      fetchFueltype(apiKey, config.respondent, "SUN"),
-    ]);
+    const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent, config.wasteMode !== "unpublished");
 
     // Dead respondent: EIA returned NO rows for either fuel across the whole
     // window. That is categorically different from "rows arrived and they are
-    // zero" (a real BA with genuinely no wind/solar output in the period),
-    // which the solar-gap branch below handles. Emitting zeros here would
+    // zero" (a real BA with genuinely no wind/solar output in the period).
+    // Emitting zeros here would
     // stamp `sourceStatus: "live"` with a current timestamp on a feed that has
     // stopped publishing — which is exactly what happened to WACM: retired as
     // a balancing authority on 2026-04-01 (absorbed into SPP West / `SWPW`),
@@ -536,30 +488,17 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
       );
     }
 
-    // Detect EIA data gap: API returned rows but every value is zero/null.
-    // Don't fall back to a stale snapshot — keep wind fresh and synthesise solar.
-    const solarGap = solarRaw.response.data.length > 0 &&
-      solarRaw.response.data.every((r) => !Number(r.value));
-    if (solarGap && config.wasteMode !== "unpublished") {
-      console.warn(
-        `[${config.regionId}] EIA ${config.respondent} solar returned ${solarRaw.response.data.length} all-zero points; ` +
-        `synthesizing solar from wind profile via the fallback split`,
-      );
-      return synthesizeSolarFromWind(windRaw, config, fallbackSplit);
-    }
-
     return parsePerFuel(windRaw, solarRaw);
   };
 
   const runCli = async (): Promise<void> => {
     const data = await withFallback<{ wind: RegionData; solar: RegionData }>(
       config.regionId,
-      run,
+      async () => keepStoppedFuels(config.regionId, await run()),
       {
         regionTier: config.wasteMode === "unpublished" ? "estimated" : "live-domestic-anchored",
         tagLive: (r) => r,
-        tagCached: (c) =>
-          adaptCachedAggregateToPerFuel(c, config.regionId, fallbackSplit),
+        tagCached: (c) => c as { wind: RegionData; solar: RegionData },
       },
     );
     process.stdout.write(JSON.stringify(data));
