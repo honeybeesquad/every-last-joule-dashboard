@@ -41,9 +41,13 @@ describe("relay-freshness.yml", () => {
   });
 
   it("counts a day of Nicaragua only when it is whole, as the loader does", () => {
-    const script = /python3 <<'PY'\n([\s\S]*?)\n {10}PY\n/.exec(workflow("relay-freshness.yml"))![1].replace(/^ {10}/gm, "");
     const dir = mkdtempSync(join(tmpdir(), "relay-freshness-"));
     mkdirSync(join(dir, "data/historical"), { recursive: true });
+    writeFileSync(join(dir, "stuck-prs.txt"), "");
+    const script = /python3 <<'PY'\n([\s\S]*?)\n {10}PY\n/.exec(workflow("relay-freshness.yml"))![1]
+      .replace(/^ {10}/gm, "")
+      .replaceAll("/tmp/stuck-prs.txt", "stuck-prs.txt");
+    expect(script).not.toContain("/tmp/");
     const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
     const save = (name: string, lines: string[]) => writeFileSync(join(dir, "data/historical", name), `${lines.join("\n")}\n`);
     const hours = (day: string, last: number) => Array.from({ length: last + 1 }, (_, h) => `${day},${h},1,x`);
