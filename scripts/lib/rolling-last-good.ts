@@ -52,42 +52,22 @@ function timeOf(value: unknown): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-interface DatedRecord {
-  lastSuccessAt?: unknown;
-  lastUpdated?: unknown;
-  sourceStatus?: unknown;
-}
-
-/** The objects of a snapshot with a date, at the top level or one level down, the two shapes `withFallback` writes. */
-function datedRecords(parsed: unknown): DatedRecord[] {
-  if (typeof parsed !== "object" || parsed === null) return [];
-  return [parsed, ...Object.values(parsed)].filter((v: unknown): v is DatedRecord =>
-    typeof v === "object" && v !== null && ("lastSuccessAt" in v || "lastUpdated" in v));
-}
-
-function newestOf(times: Array<number | null>): number | null {
-  return times.reduce((newest, t) => (t !== null && (newest === null || t > newest) ? t : newest), null);
-}
-
-/** The newest fetch time a snapshot records: `lastSuccessAt` or, failing that, `lastUpdated`. Null when it records none. */
-export function newestStamp(parsed: unknown): number | null {
-  return newestOf(datedRecords(parsed).map((r) => timeOf(r.lastSuccessAt) ?? timeOf(r.lastUpdated)));
-}
-
 /**
- * The end of the data in a snapshot that does not say when it was fetched, or null.
- * A run that finds old data, or that reads a relay's copy, marks the record
- * `degraded` or `cached` and gives it a fetch time no later than the end of its
- * data. `stampLive` (src/lib/resilient.ts) leaves both as they are.
+ * The newest fetch time a snapshot records: the latest `lastSuccessAt` (or,
+ * failing that, `lastUpdated`) of any object in it, at the top level or one
+ * level down, the two shapes `withFallback` writes. Null when it records none.
  */
-function endOfUndatedData(parsed: unknown): number | null {
-  const records = datedRecords(parsed);
-  const undated = records.every((r) => {
-    const fetchedAt = timeOf(r.lastSuccessAt);
-    const end = timeOf(r.lastUpdated);
-    return (r.sourceStatus === "degraded" || r.sourceStatus === "cached") && fetchedAt !== null && end !== null && fetchedAt <= end;
-  });
-  return undated ? newestOf(records.map((r) => timeOf(r.lastUpdated))) : null;
+export function newestStamp(parsed: unknown): number | null {
+  const candidates: unknown[] = [parsed];
+  if (typeof parsed === "object" && parsed !== null) candidates.push(...Object.values(parsed));
+  let newest: number | null = null;
+  for (const c of candidates) {
+    if (typeof c !== "object" || c === null) continue;
+    const o = c as { lastSuccessAt?: unknown; lastUpdated?: unknown };
+    const t = timeOf(o.lastSuccessAt) ?? timeOf(o.lastUpdated);
+    if (t !== null && (newest === null || t > newest)) newest = t;
+  }
+  return newest;
 }
 
 /**
@@ -148,11 +128,7 @@ export function decide(input: {
   // An hour of clock skew, as scripts/lib/deploy-freshness.ts allows.
   if (remoteAt > now.getTime() + 3_600_000) return { take: false, reason: "fetch time in the future" };
   const localAt = local === undefined ? null : newestStamp(local);
-  if (localAt !== null && remoteAt <= localAt) {
-    const localEnd = newestOf(datedRecords(local).map((r) => timeOf(r.lastUpdated)));
-    const remoteEnd = endOfUndatedData(remote);
-    if (localEnd !== null && remoteEnd !== null && remoteEnd > localEnd) return { take: true, reason: "newer data" };
-    return { take: false, reason: remoteAt < localAt ? "older than the local copy" : "same as the local copy" };
-  }
+  if (localAt !== null && remoteAt < localAt) return { take: false, reason: "older than the local copy" };
+  if (localAt !== null && remoteAt === localAt) return { take: false, reason: "same as the local copy" };
   return { take: true, reason: local === undefined ? "new file" : "newer" };
 }
