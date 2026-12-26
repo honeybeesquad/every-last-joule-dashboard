@@ -124,13 +124,16 @@ export function parseCutDays(text: string): CutDay[] {
 /**
  * Adds a cut to the series, in MW by the start of each quarter of an hour. The
  * energy follows the height of the sun between the start and the end of the cut:
- * rooftop systems are often switched off from before sunrise until after sunset.
+ * rooftop systems are often switched off from before sunrise until after sunset. An
+ * end that is not after the start, such as 00:00, is on the next day: the cut then
+ * lasts until midnight.
  */
 function addCut(mwByStart: Map<number, number>, day: string, { mwh, from, to }: Cut): void {
   // Counted back from the next midnight, which is right on the days the clocks change too: they change at 3 am.
   const nextMidnight = zonedDayStartMs(addDays(day, 1), CYPRUS);
+  const end = to > from ? to : DAY_MINUTES;
   const quarters: { at: number; sun: number }[] = [];
-  for (let minute = Math.floor(from / 15) * 15; minute < to; minute += 15) {
+  for (let minute = Math.floor(from / 15) * 15; minute < end; minute += 15) {
     const at = nextMidnight - (DAY_MINUTES - minute) * 60_000;
     quarters.push({ at, sun: sunStrength(new Date(at + QUARTER_MS / 2), NICOSIA) });
   }

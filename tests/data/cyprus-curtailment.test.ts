@@ -138,6 +138,13 @@ describe("Cyprus", () => {
     expect(night.profile[19]).toBeCloseTo(50 / 30 / 1000, 12);
   });
 
+  it("lasts until midnight when a cut ends at 0:00", () => {
+    const text = NOVEMBER.replace("Λήξης Αποκοπής: 18:15", "Λήξης Αποκοπής: 00:00");
+    expect(parseCutDays(text)[0].rooftops).toEqual({ mwh: 728.5, from: 435, to: 0 });
+    const cyprus = buildCyprusRegion(parseCutDays(text), "2026-11-30", NOW);
+    expect(cyprus.totalTWh).toBeCloseTo((1370 + 199 + 355.5 + 373) / 1e6, 12);
+  });
+
   it("counts the days after the last cut, which the report covers too", () => {
     const quiet = buildCyprusRegion([plants("2026-10-31", 100, 600, 720)], "2026-11-30", NOW);
     expect(quiet).toMatchObject({ totalTWh: 0, wasteStatus: "measured-zero", sourceStatus: "live" });
