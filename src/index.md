@@ -160,7 +160,7 @@ document.getElementById("app-root").innerHTML = `
           ${LEGEND_QUALITY.map(([label, alpha]) => `<span class="c2-legend-item"><span class="c2-legend-bar" style="opacity:${alpha}" aria-hidden="true"></span>${label}</span>`).join("")}
           ${FUEL_ORDER.map((fuel) => `<span class="c2-legend-item"><span class="c2-dot c2-dot--${fuel}" aria-hidden="true"></span>${FUEL_LABEL[fuel]}</span>`).join("")}
         </div>
-        <p class="c2-caption" id="figure-caption">Curtailment by region, 30-day average. Pillar length scales with the square root of GW.</p>
+        <p class="c2-caption" id="figure-caption">Curtailment by region, 30-day average. Pillar length scales with the square root of GW. Zoom in to see the other regions.</p>
         <div class="c2-row c2-hero-foot">
           <span class="c2-site"><span class="c2-site-dot" aria-hidden="true"></span>everylastjoule.com</span>
           <button type="button" class="c2-btn c2-btn--cream" id="explore-btn" aria-haspopup="dialog">Explore the globe</button>
@@ -651,7 +651,7 @@ function renderHero({ stamp, activeMode, pct, renewableEHs, hashrateEHps }) {
   write("pct-readout", pct);
   write("hero-time", stamp);
   write("hero-lead", words.lead);
-  write("figure-caption", `Curtailment by region at ${stamp}, ${words.caption}. Pillar length scales with the square root of GW.`);
+  write("figure-caption", `Curtailment by region at ${stamp}, ${words.caption}. Pillar length scales with the square root of GW. Zoom in to see the other regions.`);
   write("hashrate-readout", hashrateEHps === null ? "—" : `${fmtEHs(hashrateEHps)} EH/s`);
   write("supportable-readout", `${fmtEHs(renewableEHs)} EH/s`);
 }
