@@ -86,10 +86,11 @@ const fieldsOf = (record) =>
 
 /**
  * Adds one month's file to `totals`. Stops at a file that is missing, lacks a half hour or ends within a record.
- * `onCut` gets each cut: the region, the start of the half hour as the file has it (Brasília time), and the MWh.
- * @param {(region: string, halfHour: string, mwh: number) => void} [onCut]
+ * `onRecord` gets each record: the region, the start of the half hour as the file has it (Brasília time), and the
+ * MWh lost, which are zero without a limit.
+ * @param {(region: string, halfHour: string, mwh: number) => void} [onRecord]
  */
-export async function parseRemoteCsv(url, fuel, month, totals, files, onCut = () => {}) {
+export async function parseRemoteCsv(url, fuel, month, totals, files, onRecord = () => {}) {
   const body = await openKept(url);
   if (!body) throw new Error(`HTTP 404 for ${url}`);
   const info = { url, rows: 0, plants: NaN, gnra: false };
@@ -115,7 +116,7 @@ export async function parseRemoteCsv(url, fuel, month, totals, files, onCut = ()
     }
     const c = fieldsOf(record);
     if (c.length !== columns) throw new Error(`${c.length} of ${columns} fields in ${url}: ${record.slice(0, 200)}`);
-    const state = c[idx.id_estado].trim().toUpperCase();
+    const region = STATE_TO_REGION[c[idx.id_estado].trim().toUpperCase()] ?? "brazil-other";
     info.rows++;
     halfHours.add(c[idx.din_instante]);
     const lim = num(c[idx.val_geracaolimitada]);
@@ -124,22 +125,21 @@ export async function parseRemoteCsv(url, fuel, month, totals, files, onCut = ()
     if (lim === null) { // no ONS limit in this interval => not curtailment
       withoutLimit[fuel].outputTWh += (gen ?? 0) * HALF_HOUR / 1e6;
       withoutLimit[fuel].referenceTWh += (ref ?? 0) * HALF_HOUR / 1e6;
+      onRecord(`${region}-${fuel}`, c[idx.din_instante], 0);
       return;
     }
     settledTWh[fuel] += (num(c[idx.val_geracaonaorealizadaapuradafinal]) ?? 0) * HALF_HOUR / 1e6;
     const gnra = info.gnra ? num(c[idx.val_geracaonaorealizadaapurada]) : null;
     const recomputed = gen !== null && ref !== null ? Math.max(0, ref - gen) : Math.max(0, (ref ?? 0) - lim);
     const mw = gnra ?? recomputed;
-    const r = row(totals, STATE_TO_REGION[state] ?? "brazil-other", fuel);
+    const r = row(totals, region, fuel);
     r.constrainedRows++;
     if (gnra !== null) { r.gnraRows++; r.gnraAbsDiffMW += Math.abs(gnra - recomputed); }
     const twh = mw * HALF_HOUR / 1e6;
     r.curtailedTWh += twh;
     r.refMinusCapTWh += Math.max(0, (ref ?? 0) - lim) * HALF_HOUR / 1e6;
-    if (twh > 0) {
-      r.positiveRows++;
-      onCut(r.regionId, c[idx.din_instante], mw * HALF_HOUR);
-    }
+    if (twh > 0) r.positiveRows++;
+    onRecord(r.regionId, c[idx.din_instante], mw * HALF_HOUR);
     const reason = (c[idx.cod_razaorestricao] ?? "").trim().toUpperCase();
     if (REASONS.includes(reason)) r.byReason[reason] += twh; else r.otherReasonTWh += twh;
   };

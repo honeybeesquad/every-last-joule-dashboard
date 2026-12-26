@@ -3562,6 +3562,51 @@ main > h1:first-child {
   text-transform: uppercase;
 }
 
+/* The hours and months of a grid (hourPanel). */
+.hc-hours {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hc-day {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.hc-day--latest {
+  stroke: var(--data-renewable, var(--brand));
+  stroke-width: 2.25;
+}
+/* Mixed, not see-through: where two bars share a row of pixels, see-through ones would show a line. */
+.hc-heat {
+  fill: color-mix(in oklab, var(--data-renewable, var(--brand)) var(--step), var(--surface-raised));
+  shape-rendering: crispEdges;
+}
+.hc-hit { fill: transparent; }
+.hc-hit:hover { fill: rgba(var(--brand-rgb), 0.16); }
+.hc-swatch--line {
+  width: 18px;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.55;
+}
+.hc-swatch--latest {
+  height: 3px;
+  background: var(--data-renewable, var(--brand));
+  opacity: 1;
+}
+.hc-swatch--heat {
+  width: 44px;
+  background: linear-gradient(90deg, transparent, var(--data-renewable, var(--brand)));
+}
+.hc-details { margin: 0 0 18px; }
+.hc-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
 /* Per-region small multiples. */
 .hc-cards {
   list-style: none;
@@ -3576,6 +3621,7 @@ main > h1:first-child {
   padding: 0;
 }
 .hc-cards--years { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.hc-cards--hours { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
 .methodology-doc .hc-cards li {
   margin: 0;
   padding: 12px 13px 10px;
@@ -3675,6 +3721,7 @@ main > h1:first-child {
 @media (max-width: 640px) {
   .hc-figure { padding: 14px 12px 10px; }
   .hc-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .hc-cards--hours { grid-template-columns: 1fr; }
   .methodology-doc .hc-table--years :is(td, th) { padding: 7px 4px; }
   .methodology-doc .hc-table--years :is(td, tbody th[scope="row"]) { font-size: 11.5px; }
 }

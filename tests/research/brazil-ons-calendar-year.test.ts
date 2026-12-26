@@ -1,6 +1,6 @@
 /** Brazil's yearly sum must not come from part of the files: ONS has one file a month, and rewrites them. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkPlants, parseRemoteCsv } from "../../scripts/research/brazil-ons-calendar-year.mjs";
+import { checkPlants, filesOf, parseRemoteCsv } from "../../scripts/research/brazil-ons-calendar-year.mjs";
 
 const URL_OF_JUNE = "https://example.test/RESTRICAO_COFF_EOLICA_2025_06.csv";
 const HEADER = "id_estado;din_instante;val_geracao;val_geracaolimitada;val_geracaoreferencia;cod_razaorestricao;dsc_restricao;val_geracaonaorealizadaapurada";
@@ -31,6 +31,14 @@ describe("a month of ONS's cuts", () => {
     expect([...totals.keys()]).toEqual(["brazil-bahia-wind"]);
   });
 
+  it("hands on every record, with a zero where there was no limit", async () => {
+    answer(new Response(june()));
+    const records: [string, string, number][] = [];
+    await parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [], (...record: [string, string, number]) => records.push(record));
+    expect(records).toHaveLength(30 * 48);
+    expect(records.slice(0, 2)).toEqual([["brazil-bahia-wind", "2025-06-01 00:00:00", 10], ["brazil-bahia-wind", "2025-06-01 00:30:00", 0]]);
+  });
+
   it("stops at a file that does not come", async () => {
     answer(new Response("", { status: 503 }));
     await expect(parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [])).rejects.toThrow("HTTP 503");
@@ -51,5 +59,16 @@ describe("a month of ONS's cuts", () => {
     expect(() => checkPlants(months(156, 149, 156))).not.toThrow();
     expect(() => checkPlants(months(156, 148, 156))).toThrow("148.0 plants in month 2, 156.0 the month before");
     expect(() => checkPlants(months(100, 157, 157))).toThrow("157.0 plants in month 2, 100.0 the month before");
+  });
+});
+
+describe("the files of a year", () => {
+  it("begin with October 2021 for wind and April 2024 for solar", () => {
+    const list = (year: number) => filesOf(year).map(({ fuel, month }) => `${fuel} ${month}`);
+    expect(list(2020)).toEqual([]);
+    expect(list(2021)).toEqual(["wind 2021-10", "wind 2021-11", "wind 2021-12"]);
+    expect(list(2024).filter((file) => file.startsWith("solar"))).toHaveLength(9);
+    expect(filesOf(2025)).toHaveLength(24);
+    expect(filesOf(2025)[1].url).toMatch(/restricao_coff_fotovoltaica_tm\/RESTRICAO_COFF_FOTOVOLTAICA_2025_01\.csv$/);
   });
 });
