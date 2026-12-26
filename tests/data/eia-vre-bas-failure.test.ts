@@ -9,6 +9,7 @@ import {
   buildEiaVreBasData,
   describeFetchFailure,
   loadEiaVreBas,
+  rowsOf,
 } from "../../src/data/eia-vre-bas.json";
 import { parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../../src/lib/eia-iso";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch";
@@ -31,7 +32,7 @@ const iso = (msBeforeNow: number) => new Date(NOW.getTime() - msBeforeNow).toISO
 const now = () => NOW;
 
 const BAS = EIA_VRE_BA_CONFIGS.map((c) => c.regionId);
-const ALL_IDS = BAS.flatMap((id) => [`${id}-wind`, `${id}-solar`]);
+const ALL_IDS = EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id);
 
 /** One day of hourly EIA-930 rows at a constant level. */
 function eia(fueltype: "WND" | "SUN", respondent: string, mw: number): EIAResponse {
@@ -433,7 +434,7 @@ describe("the committed last-good snapshot", () => {
     snapshot = JSON.parse(readFileSync(path, "utf8"));
   });
 
-  it("holds a record for each listed BA's wind and solar, and nothing else", () => {
+  it("holds a record for each row of a listed BA, and nothing else", () => {
     expect(Object.keys(snapshot).sort()).toEqual([...ALL_IDS].sort());
   });
 
@@ -444,6 +445,7 @@ describe("the committed last-good snapshot", () => {
       expect(isTsoCollected(record), `${id} has a series`).toBe(true);
     }
     const without = Object.keys(snapshot).filter((id) => !(snapshot[id].generationTotalTWh! > 0));
-    expect(without.sort()).toEqual(EIA_VRE_BA_CONFIGS.flatMap((c) => (c.lacks ? [`${c.regionId}-${c.lacks}`] : [])).sort());
+    const lacking = EIA_VRE_BA_CONFIGS.flatMap((c) => rowsOf(c).filter(([, fuel]) => fuel === c.lacks));
+    expect(without.sort()).toEqual(lacking.map(([id]) => id).sort());
   });
 });

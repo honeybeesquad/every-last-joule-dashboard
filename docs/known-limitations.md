@@ -15,7 +15,7 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 432 of the 698 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 450 of the 716 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -53,7 +53,7 @@ CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Info
 
 ### 10. China provincial regions are modelled estimates, not hourly observations
 
-China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 187.5 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
+China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 188.2 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
 
 - **After March 2026 the split between provinces is an estimate.** The monitoring centre stopped publishing provincial tables, so later months share out the NEA's national figure on each province's pattern a year earlier. Tried on January to March 2026, that put 16% of the wind and 24% of the solar curtailment in the wrong province.
 - **The rates are a floor.** They count only limits caused by the power system. The research groups CREA and Global Energy Monitor [estimate](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) from the weather that China lost about 360 TWh of wind and solar power from January to June 2026. The rows have 119 TWh for those months, a third of it.

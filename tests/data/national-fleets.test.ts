@@ -72,7 +72,7 @@ describe("large national fleets", () => {
 
 describe("markers for a whole fleet", () => {
   const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
-  const whole = TSO_GRID_MARKERS.filter((m) => !m.partOfCountry);
+  const whole = TSO_GRID_MARKERS.filter((m) => !m.partOfCountry && !m.annualGeneration?.partOfCountry);
   const degreesApart = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
     geoDistance([a.lon, a.lat], [b.lon, b.lat]) * (180 / Math.PI);
 
@@ -98,10 +98,11 @@ describe("markers for a whole fleet", () => {
     expect(tooClose).toEqual([]);
   });
 
-  it("show no output when they are a part of the country's fleet", () => {
-    const kauai = TSO_GRID_MARKERS.find((m) => m.id === "kauai")!;
-    expect(kauai.partOfCountry).toBe(true);
-    expect(markerOutput(kauai, regionOf("kauai"))).toBeUndefined();
+  it("show their own output or none when they are a part of the country's fleet", () => {
+    const markerOf = (id: string) => TSO_GRID_MARKERS.find((m) => m.id === id)!;
+    expect(markerOf("nova-scotia").partOfCountry).toBe(true);
+    expect(markerOutput(markerOf("nova-scotia"), regionOf("nova-scotia"))).toBeUndefined();
+    expect(markerOutput(markerOf("kauai"), regionOf("kauai"))).toEqual({ twh: 0.133, year: 2025, partOfCountry: true });
   });
 
   it("add up the output of a row with several fuels, if all of them are on record for the same year", () => {

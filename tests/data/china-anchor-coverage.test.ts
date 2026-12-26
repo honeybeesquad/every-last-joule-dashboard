@@ -57,6 +57,13 @@ describe("China anchor store coverage", () => {
     expect(without).toEqual([]);
   });
 
+  it("adds up to the total that the documents name", () => {
+    const total = store.reduce((sum, { annualTWh }) => sum + annualTWh, 0).toFixed(1);
+    for (const file of ["src/methodology.md", "docs/known-limitations.md", "docs/methodology/china-provinces.md"]) {
+      expect(readFileSync(join(process.cwd(), file), "utf8"), file).toContain(`${total} TWh a year`);
+    }
+  });
+
   it.each(consumers)("%s takes every wind/solar region from the committed store, not the fallback", async (file) => {
     const anchored = await anchoredRegions(file);
     expect(anchored.length).toBeGreaterThan(0);

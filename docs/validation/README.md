@@ -500,6 +500,24 @@ Last updated: 2026-12-26
 | Associated Electric Cooperative Solar | estimated | solar | 0 | [aeci-solar](./aeci-solar.md) |
 | Dominion Energy South Carolina Wind | estimated | wind | 0 | [sceg-wind](./sceg-wind.md) |
 | Dominion Energy South Carolina Solar | estimated | solar | 0 | [sceg-solar](./sceg-solar.md) |
+| Avangrid Renewables | estimated | mixed | 0 | [avrn](./avrn.md) |
+| NorthWestern Energy Wind (Montana) | estimated | wind | 0 | [nwmt-wind](./nwmt-wind.md) |
+| NorthWestern Energy Solar (Montana) | estimated | solar | 0 | [nwmt-solar](./nwmt-solar.md) |
+| Gridforce Wind (New Mexico) | estimated | wind | 0 | [gridforce-wind](./gridforce-wind.md) |
+| Gridforce Solar (Arizona) | estimated | solar | 0 | [gridforce-solar](./gridforce-solar.md) |
+| Puget Sound Energy Wind | estimated | wind | 0 | [psei-wind](./psei-wind.md) |
+| Puget Sound Energy Solar | estimated | solar | 0 | [psei-solar](./psei-solar.md) |
+| Avista Wind | estimated | wind | 0 | [ava-wind](./ava-wind.md) |
+| Avista Solar | estimated | solar | 0 | [ava-solar](./ava-solar.md) |
+| Black Hills Energy Wind | estimated | wind | 0 | [bhba-wind](./bhba-wind.md) |
+| Black Hills Energy Solar | estimated | solar | 0 | [bhba-solar](./bhba-solar.md) |
+| Santee Cooper Solar | estimated | solar | 0 | [sc-solar](./sc-solar.md) |
+| Florida Municipal Power Pool Solar | estimated | solar | 0 | [fmpp-solar](./fmpp-solar.md) |
+| Tallahassee Solar | estimated | solar | 0 | [tal-solar](./tal-solar.md) |
+| JEA (Jacksonville) Solar | estimated | solar | 0 | [jea-solar](./jea-solar.md) |
+| Portland General Electric Wind | estimated | wind | 0 | [pge-wind](./pge-wind.md) |
+| Portland General Electric Solar | estimated | solar | 0 | [pge-solar](./pge-solar.md) |
+| NaturEner Wind (Montana) | estimated | wind | 0 | [gwa-wind](./gwa-wind.md) |
 | Punta Lomitas Wind | estimated | wind | 0 | [wind-punta-lomitas](./wind-punta-lomitas.md) |
 | San Juan Wind | estimated | wind | 0 | [wind-san-juan](./wind-san-juan.md) |
 | Tres Hermanas Wind | estimated | wind | 0 | [wind-tres-hermanas](./wind-tres-hermanas.md) |

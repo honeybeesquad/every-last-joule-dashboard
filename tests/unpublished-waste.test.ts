@@ -43,5 +43,11 @@ describe("regions without a waste figure", () => {
   it("are as many as the methodology says", () => {
     const methodology = readFileSync(join(__dirname, "../src/methodology.md"), "utf8");
     expect(methodology).toContain(`${UNPUBLISHED_WASTE_IDS.size} of them have no waste figure`);
+    // The others in the tier have one.
+    const estimated = REGIONS.filter((region) => region.tier === "estimated");
+    const withFigure = estimated.length - UNPUBLISHED_WASTE_IDS.size;
+    expect(methodology).toContain(`The other ${withFigure} T3 regions have a figure`);
+    const uncertainty = readFileSync(join(__dirname, "../docs/methodology/uncertainty.md"), "utf8");
+    expect(uncertainty).toContain(`The other ${withFigure} use five shape families`);
   });
 });

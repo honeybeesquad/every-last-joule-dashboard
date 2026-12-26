@@ -55,7 +55,8 @@ describe("measuredWithOutput", () => {
   it("counts the hours after dark at the end of the window, which are zeros but no gap", async () => {
     const solar = hourly([...days(29, 6_000), ...Array(6).fill(0)]);
     const served = await measuredWithOutput("Grid", Promise.resolve(count), Promise.resolve({ ...output, solar }));
-    expect(served.solar.generationTotalTWh).toBeCloseTo((29 * 24 * 6_000 * 720) / (29 * 24 + 6) / 1e6, 9);
+    // 30 times the mean day, whose first six hours have a zero among their 30 values.
+    expect(served.solar.generationTotalTWh).toBeCloseTo((30 * (18 * 6 + 6 * 6 * (29 / 30))) / 1_000, 9);
   });
 
   it.each([

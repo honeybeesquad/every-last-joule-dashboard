@@ -2,7 +2,7 @@
 
 Retrieval date for all web sources: 2026-04-24, except in "Bulletin rates, month by month".
 
-> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 187.5 TWh a year over 31 provinces. The estimates before that section are history, and serve only as loader fallbacks. Sichuan's hydro spill went from 30 to 10 TWh a year on the same day: see "Sichuan" under "Per-province notes".
+> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 188.2 TWh a year over 31 provinces, 0.65 of it in six wind fleets that have had a row since 2026-12-27. The estimates before that section are history, and serve only as loader fallbacks. Sichuan's hydro spill went from 30 to 10 TWh a year on the same day: see "Sichuan" under "Per-province notes".
 
 ## Executive summary
 

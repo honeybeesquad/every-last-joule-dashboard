@@ -16,12 +16,16 @@ import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
  * left this list on 2026-11-22: SPP's VER Curtailments report measures its
  * curtailment, so it has its own loader, swpw.json.ts.
  *
- * The last ten, from PJM to Southern Company, joined it in December 2026. Until
+ * Ten of them, from PJM to Southern Company, joined it in December 2026. Until
  * then their output was multiplied by rates of 0.2% to 6% that had no source.
+ * The ten after those joined it in the same month. They had no row before.
  *
- * SPA (Southwestern Power Administration) is not listed: EIA-930 has only ever
- * carried hydro for it (checked 30 Sep 2026), so there is no wind or solar to
- * collect.
+ * Not listed, because the EIA's feed has no wind or solar of theirs that can be
+ * used: SPA (Southwestern Power Administration, only hydro, checked 30 Sep
+ * 2026), PGE (Portland General Electric, only zeros for 716 MW of wind) and GWA
+ * (NaturEner in Montana, 85 GWh in August 2026, when its three wind farms
+ * reported 37). The last two have markers with the yearly output of their plants
+ * (src/lib/tso-grid-markers.ts).
  *
  * A record whose BA fetch fails is published as its last-good copy or, when
  * none is usable, without a generation series (`failedRecord`). Either way it
@@ -32,7 +36,7 @@ import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
  * feed, not a fleet that stood still. The exception is a fuel that the EIA never
  * shows for the BA, its `lacks` (checked on 30 September and 25 December 2026).
  */
-export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: string; lacks?: Fuel }> = [
+export const EIA_VRE_BA_CONFIGS: readonly EiaVreBa[] = [
   { regionId: "tva", respondent: "TVA", displayName: "Tennessee Valley Authority", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "fpl", respondent: "FPL", displayName: "Florida Power & Light", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "fpc", respondent: "FPC", displayName: "Duke Energy Florida", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
@@ -60,10 +64,37 @@ export const EIA_VRE_BA_CONFIGS: ReadonlyArray<EiaIsoConfig & { displayName: str
   { regionId: "ipco", respondent: "IPCO", displayName: "Idaho Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "tepc", respondent: "TEPC", displayName: "Tucson Electric Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "soco", respondent: "SOCO", displayName: "Southern Company", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  // In 2025 the EIA's wind for Avangrid was 5.3 TWh. Its wind farms made 3.6 and its solar farms 1.2 (Form EIA-923).
+  { regionId: "avrn", respondent: "AVRN", displayName: "Avangrid Renewables", windRate: 0, solarRate: 0, wasteMode: "unpublished", windHoldsSolar: true },
+  { regionId: "nwmt", respondent: "NWMT", displayName: "NorthWestern Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  // Not in the Northwest, where the EIA lists it: its output is that of the wind
+  // farms Broadview and Grady in New Mexico and of Sun Streams in Arizona.
+  { regionId: "gridforce", respondent: "GRID", displayName: "Gridforce Energy Management", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "psei", respondent: "PSEI", displayName: "Puget Sound Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "ava", respondent: "AVA", displayName: "Avista", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "bhba", respondent: "BHBA", displayName: "Black Hills Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "sc", respondent: "SC", displayName: "Santee Cooper", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
+  { regionId: "fmpp", respondent: "FMPP", displayName: "Florida Municipal Power Pool", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
+  { regionId: "tal", respondent: "TAL", displayName: "City of Tallahassee", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
+  { regionId: "jea", respondent: "JEA", displayName: "JEA", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
 ];
 
 type Pair = { wind: RegionData; solar: RegionData };
 type Fuel = "wind" | "solar";
+
+interface EiaVreBa extends EiaIsoConfig {
+  /** A fuel that the EIA never shows for the BA. Its row has no output. */
+  lacks?: Fuel;
+  /** The one fuel with a row, for a BA without plants of the other. */
+  only?: Fuel;
+}
+
+/** The rows of a BA: the id of each, and the fuel under which the EIA has its output. */
+export function rowsOf({ regionId, only, windHoldsSolar }: EiaVreBa): [id: string, fuel: Fuel][] {
+  if (windHoldsSolar) return [[regionId, "wind"]];
+  const fuels: Fuel[] = only ? [only] : ["wind", "solar"];
+  return fuels.map((fuel) => [`${regionId}-${fuel}`, fuel]);
+}
 
 const CACHE_NAME = "eia-vre-bas";
 
@@ -169,8 +200,7 @@ function fromLastGood(lastGood: Record<string, RegionData>, reason: string, now:
   const source = asRecord(lastGood);
   const out: Record<string, RegionData> = {};
   for (const config of EIA_VRE_BA_CONFIGS) {
-    for (const fuel of ["wind", "solar"] as const) {
-      const id = `${config.regionId}-${fuel}`;
+    for (const [id, fuel] of rowsOf(config)) {
       out[id] = estimated(failedRecord(id, config.respondent, reason, source, now), fuel);
     }
   }
@@ -212,18 +242,18 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
   let succeeded = 0;
   let firstReason: string | undefined;
 
-  const pairs = await mapWithConcurrency(EIA_VRE_BA_CONFIGS, 4, async (config): Promise<Pair> => {
+  const records = await mapWithConcurrency(EIA_VRE_BA_CONFIGS, 4, async (config): Promise<RegionData[]> => {
     try {
       const pair = await fetchPair(config);
       succeeded++;
-      const orLastGood = (fuel: Fuel): RegionData => {
-        if (fuel === config.lacks || (pair[fuel].generationTotalTWh ?? 0) > 0) return estimated(pair[fuel], fuel);
-        const id = `${config.regionId}-${fuel}`;
+      return rowsOf(config).map(([id, fuel]) => {
+        if (fuel === config.lacks || (pair[fuel].generationTotalTWh ?? 0) > 0) {
+          return estimated({ ...pair[fuel], regionId: id }, fuel);
+        }
         const reason = `EIA-930 gave no recent ${fuel} output for ${config.respondent}`;
         console.warn(`[${CACHE_NAME}] ${id}: ${reason}; its record is marked degraded.`);
         return estimated(failedRecord(id, config.respondent, reason, lastGood, now()), fuel);
-      };
-      return { wind: orLastGood("wind"), solar: orLastGood("solar") };
+      });
     } catch (err) {
       const reason = describeFetchFailure(err);
       // Once withFallback's deadline has passed, every queued fetch is skipped and nobody reads the result.
@@ -236,10 +266,8 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
         );
       }
       const at = now();
-      return {
-        wind: estimated(failedRecord(`${config.regionId}-wind`, config.respondent, reason, lastGood, at), "wind"),
-        solar: estimated(failedRecord(`${config.regionId}-solar`, config.respondent, reason, lastGood, at), "solar"),
-      };
+      return rowsOf(config).map(([id, fuel]) =>
+        estimated(failedRecord(id, config.respondent, reason, lastGood, at), fuel));
     }
   });
 
@@ -250,16 +278,11 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
     throw new Error(`All ${EIA_VRE_BA_CONFIGS.length} EIA-930 balancing authorities failed (first error: ${firstReason ?? "none"})`);
   }
 
-  const out: Record<string, RegionData> = {};
-  EIA_VRE_BA_CONFIGS.forEach((config, i) => {
-    out[`${config.regionId}-wind`] = pairs[i].wind;
-    out[`${config.regionId}-solar`] = pairs[i].solar;
-  });
   if (failed.size > 0) {
     const ids = EIA_VRE_BA_CONFIGS.filter((c) => failed.has(c.regionId)).map((c) => c.regionId);
     console.warn(`[${CACHE_NAME}] ${ids.length} of ${EIA_VRE_BA_CONFIGS.length} balancing authorities failed this build: ${ids.join(", ")}`);
   }
-  return out;
+  return Object.fromEntries(records.flat().map((record) => [record.regionId, record]));
 }
 
 /** The loader as the build runs it: `buildEiaVreBasData` under withFallback. */

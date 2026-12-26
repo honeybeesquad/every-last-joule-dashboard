@@ -23,9 +23,9 @@ export function nationalOutput(country: string, kind: RegionKind): AnnualGenerat
 
 /**
  * The yearly output that a grid marker shows, or one of the rows with a loss in
- * yearly-output.ts. A marker for a part of a country's fleet shows none. A row
- * for several fuels shows their sum, if all of them are on record for the same
- * year.
+ * yearly-output.ts. A marker for a part of a country's fleet shows none, unless
+ * it has a figure of its own. A row for several fuels shows their sum, if all of
+ * them are on record for the same year.
  */
 export function markerOutput(
   marker: Pick<TsoGridMarker, "fuels" | "partOfCountry" | "annualGeneration">,

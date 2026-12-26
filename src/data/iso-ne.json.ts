@@ -11,7 +11,7 @@ const grid = buildEiaIsoRegionPerFuel({
   respondent: "ISNE",
   displayName: "ISO-NE",
   windRate: 94 / 4_531,
-  solarRate: 19 / 1_577,
+  solarRate: 19 / 1_602,
   rateSource: "GWh curtailed in 2025 (ISO-NE market monitor) over output (EIA-930)",
 });
 

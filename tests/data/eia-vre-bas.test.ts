@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../../src/lib/eia-iso";
-import { EIA_VRE_BA_CONFIGS } from "../../src/data/eia-vre-bas.json";
+import { EIA_VRE_BA_CONFIGS, buildEiaVreBasData, rowsOf } from "../../src/data/eia-vre-bas.json";
 import { generationGWAtHour } from "../../src/lib/calc";
 import { REGIONS } from "../../src/lib/regions";
 import { isTsoCollected, showsWastePillar, unpublishedEmptyRegion } from "../../src/lib/waste-status";
@@ -49,12 +49,26 @@ describe("unpublished EIA-930 VRE BAs", () => {
     expect(REGIONS.filter((r) => r.id.startsWith("spa-"))).toEqual([]);
   });
 
-  it("has a wind and a solar region for every listed BA", () => {
+  it("has a region for every row of a listed BA", () => {
     const ids = new Set(REGIONS.map((r) => r.id));
-    for (const config of EIA_VRE_BA_CONFIGS) {
-      expect(ids.has(`${config.regionId}-wind`), `${config.regionId}-wind`).toBe(true);
-      expect(ids.has(`${config.regionId}-solar`), `${config.regionId}-solar`).toBe(true);
-    }
+    for (const [id] of EIA_VRE_BA_CONFIGS.flatMap(rowsOf)) expect(ids.has(id), id).toBe(true);
+  });
+
+  it("gives a BA a row for each fuel, or for its only one", () => {
+    expect(rowsOf(config)).toEqual([["tva-wind", "wind"], ["tva-solar", "solar"]]);
+    expect(rowsOf({ ...config, only: "solar" })).toEqual([["tva-solar", "solar"]]);
+  });
+
+  it("shows Avangrid's wind and solar farms in one row, because the EIA calls both wind", async () => {
+    const fetchPair = async (ba: EiaIsoConfig) => parseEiaIsoRegionPerFuel(ba, makeEia(1000), makeEia(500));
+    const rows = await buildEiaVreBasData({ fetchPair, lastGood: {} });
+    expect(rows["avrn-wind"]).toBeUndefined();
+    expect(rows["avrn-solar"]).toBeUndefined();
+    expect(rows.avrn.regionId).toBe("avrn");
+    expect(rows.avrn.generationTotalTWh).toBe(rows["tva-wind"].generationTotalTWh);
+    expect(rows.avrn.sourceNote).toContain("wind and solar (one series, which the EIA calls wind) generation");
+    expect(rows["tva-wind"].sourceNote).toContain("EIA-930 TVA wind generation");
+    expect(REGIONS.find((r) => r.id === "avrn")!.kind).toBe("mixed");
   });
 });
 

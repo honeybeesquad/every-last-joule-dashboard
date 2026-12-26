@@ -316,10 +316,16 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 **Feed used:** EIA Hourly Electric Grid Monitor fuel-type data, same endpoint and API key path as the ERCOT/CAISO EIA proxy.
 
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
-- Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
-- Window: the 30 days up to the EIA's newest hour, as for Texas above. WND and SUN are fetched in parallel.
+- Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, and for each fuel its two codes: `facets[fueltype][]=WND` and `WNB`, or `SUN` and `SNB`.
+- Window: the 30 days up to the EIA's newest hour, as for Texas above. Wind and solar are fetched in parallel.
+- **Two codes for a fuel.** Since July 2024 the EIA lists the plants with a battery by themselves, as `SNB` and `WNB`: their output less what charges the battery ([instructions of July 2026](https://docs.catalyst.coop/pudl/en/v2026.4.0/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf)).
+  Until 2026-12-27 the site asked for `SUN` and `WND` only, which left out 5.8 TWh of solar a year in eleven grids. An hour counts when both codes have it, or only one of them has rows at that time. A
+  series that is negative on balance is left out: the batteries of the Salt River Project charge from the grid. No grid has a row under `WNB` yet.
+- **Impossible hours.** The EIA corrects most faults, but not all: 35,545 MW on 18 September 2026 from the Tennessee Valley's solar plants with batteries, which reach 550. Since 2026-12-27 an hour above twice the top
+  of the fourth best day of the 45 that the loader asks for is left out.
+- **Checked against the plants** on 2026-12-27: `docs/research/2026-12-27-us-output-against-plant-records.md`. The feed had 100% of the wind and 92% of the solar that plants of 1 MW and more reported for 2025.
 - A fuel that the EIA does not send, or sends as zeros, keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros
-  (New York's for about 24 days in May 2026) got a made-up series instead: the wind's hours times a ratio.
+  got a made-up series instead: the wind's hours times a ratio. New York's solar was zero in the feed from 2018 until 23 November 2026.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
@@ -331,7 +337,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. (Superseded: measured since 2026-11-21, see "Southwest Power Pool" above.) Rates until then, and as a stand-in until 2026-12-25: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
 - NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind. The same slides have no output by zone. Since 2026-12-26 zones D and E show 52% of the state's output, their share of its wind capacity at the end of 2025 (679 MW in the North zone and 806 in the Mohawk Valley, of 2,861). Before that, both wind rows showed the output of the whole state.
-- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook). Maine and Vermont get 93% of the wind figure, their share of the curtailed renewable capacity of 2020 to 2024 (the monitor's 2024 report). Since 2026-12-26 they show 72% of the grid's wind output: 2.874 and 0.384 TWh in 2025 by the EIA's count by state ([Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)) over the 4.531 above. Before that, both wind rows showed the output of the whole grid.
+- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,602 GWh, the second with the solar plants that have a battery since 2026-12-27, 1,577 before). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook). Maine and Vermont get 93% of the wind figure, their share of the curtailed renewable capacity of 2020 to 2024 (the monitor's 2024 report). Since 2026-12-26 they show 72% of the grid's wind output: 2.874 and 0.384 TWh in 2025 by the EIA's count by state ([Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)) over the 4.531 above. Before that, both wind rows showed the output of the whole grid.
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 
 ---
@@ -2047,7 +2053,7 @@ The files are on `microfe.cammesa.com`, a server that this work could not reach.
 ## US grids without a published volume
 
 **Used for:** the output of PJM, BPA, PacifiCorp East and West, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power, Tucson Electric Power and Southern
-Company, in `src/data/eia-vre-bas.json.ts`. Their waste is unpublished since 2026-12-25.
+Company, in `src/data/eia-vre-bas.json.ts`. Their waste is unpublished since 2026-12-25. Twelve more grids, which had no row, joined them on 2026-12-27: see the end of this section.
 
 Until then their output was multiplied by a rate without a source:
 
@@ -2073,6 +2079,21 @@ What was looked for in December 2026:
 - **Salt River Project:** the [grid report](https://www.srpnet.com/assets/srpnet/pdf/grid-water-management/grid-management/FY26_Grid_Performance_Report.pdf) for the year to April 2026 has no curtailment. **Tucson Electric Power:** nor have the
   [planning slides](https://docs.tep.com/wp-content/uploads/TEP-RPAC-Meeting-Dec-9-2025-Slides.pdf) of December 2025. **Idaho Power:** nor has the part that could be read of [appendix C](https://docs.idahopower.com/pdfs/AboutUs/PlanningForFuture/2025IRP/2025%20IRP%20Appendix%20C.pdf) to its plan of 2025.
 - **Public Service Colorado, Arizona Public Service, Southern Company:** web searches without a usable result.
+- **The western grids together.** The market monitor of the California ISO counts what the Western Energy Imbalance Market turns down: about 4.4 TWh of wind and solar in 2024 ([annual report](https://www.caiso.com/documents/2024-annual-report-on-market-issues-and-performance-aug-07-2025.pdf), p. 2)
+  and 5.4 in 2025 ([annual report](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), p. 2). In its own area the ISO counted 3.4 and 3.8. So the other grids of the market lost about 0.9 and 1.6 TWh, which are in no row. The figures 1.31 to 1.34
+  of the second report (pp. 62-64) have the loss by month in California, the Desert Southwest, the Intermountain West and the Pacific Northwest. **To do:** read those pages. They are beyond what could be read in
+  December 2026.
+
+**Twelve grids added on 2026-12-27**, in 18 rows. Fifteen have their hourly output (Form EIA-930): Avangrid Renewables (`avrn`), NorthWestern Energy (`nwmt-*`), Gridforce (`gridforce-*`), Puget Sound Energy
+(`psei-*`), Avista (`ava-*`), Black Hills Energy (`bhba-*`), Santee Cooper (`sc-solar`), the Florida Municipal Power Pool (`fmpp-solar`), Tallahassee (`tal-solar`) and JEA (`jea-solar`). Three show what their plants made
+in 2025 ([Form EIA-923](https://www.eia.gov/electricity/data/eia923/)), because the feed has zeros or cannot be right: Portland General Electric (`pge-*`, 1.638 TWh of wind and 0.320 of solar) and NaturEner
+(`gwa-wind`, 0.938). So do `kauai` (0.133) and `alaska-railbelt` (0.625 hydro, 0.100 wind, 0.007 solar), which had no output before.
+
+- **Which plants a grid has** was checked month by month against the plants' reports. The EIA puts Gridforce in the Northwest, but its wind farms (Broadview and Grady) are in New Mexico and its solar farm (Sun Streams) is in Arizona.
+  It files Avangrid's solar farms under wind.
+- **Left out:** Chelan County (`CHPD`, 16 GWh of wind a year), Seminole Electric (`SEC`, 2 GWh of solar in the feed), and 50 MW of wind at El Paso Electric, which is not in the feed.
+- **An open copy of the EIA's data:** the Public Utility Data Liberation project has the hourly feed, the plants' monthly reports and the monthly list of generators as Parquet files, without a key
+  ([AWS Open Data](https://registry.opendata.aws/catalyst-cooperative-pudl/)). `scripts/research/us_output_against_plants.py` reads them.
 
 ---
 

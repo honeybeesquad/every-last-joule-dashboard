@@ -550,6 +550,24 @@ Associated Electric Cooperative Wind,USA,wind,live-tso,eia-vre-bas,unpublished,a
 Associated Electric Cooperative Solar,USA,solar,live-tso,eia-vre-bas,unpublished,aeci-solar,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Wind,USA,wind,live-tso,eia-vre-bas,unpublished,sceg-wind,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Solar,USA,solar,live-tso,eia-vre-bas,unpublished,sceg-solar,EIA-930 generation; BA publishes no curtailment rate.
+Avangrid Renewables,USA,mixed,live-tso,eia-vre-bas,unpublished,avrn,EIA-930 generation; BA publishes no curtailment rate.
+NorthWestern Energy Wind (Montana),USA,wind,live-tso,eia-vre-bas,unpublished,nwmt-wind,EIA-930 generation; BA publishes no curtailment rate.
+NorthWestern Energy Solar (Montana),USA,solar,live-tso,eia-vre-bas,unpublished,nwmt-solar,EIA-930 generation; BA publishes no curtailment rate.
+Gridforce Wind (New Mexico),USA,wind,live-tso,eia-vre-bas,unpublished,gridforce-wind,EIA-930 generation; BA publishes no curtailment rate.
+Gridforce Solar (Arizona),USA,solar,live-tso,eia-vre-bas,unpublished,gridforce-solar,EIA-930 generation; BA publishes no curtailment rate.
+Puget Sound Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,psei-wind,EIA-930 generation; BA publishes no curtailment rate.
+Puget Sound Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,psei-solar,EIA-930 generation; BA publishes no curtailment rate.
+Avista Wind,USA,wind,live-tso,eia-vre-bas,unpublished,ava-wind,EIA-930 generation; BA publishes no curtailment rate.
+Avista Solar,USA,solar,live-tso,eia-vre-bas,unpublished,ava-solar,EIA-930 generation; BA publishes no curtailment rate.
+Black Hills Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,bhba-wind,EIA-930 generation; BA publishes no curtailment rate.
+Black Hills Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,bhba-solar,EIA-930 generation; BA publishes no curtailment rate.
+Santee Cooper Solar,USA,solar,live-tso,eia-vre-bas,unpublished,sc-solar,EIA-930 generation; BA publishes no curtailment rate.
+Florida Municipal Power Pool Solar,USA,solar,live-tso,eia-vre-bas,unpublished,fmpp-solar,EIA-930 generation; BA publishes no curtailment rate.
+Tallahassee Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tal-solar,EIA-930 generation; BA publishes no curtailment rate.
+JEA (Jacksonville) Solar,USA,solar,live-tso,eia-vre-bas,unpublished,jea-solar,EIA-930 generation; BA publishes no curtailment rate.
+Portland General Electric Wind,USA,wind,no-public-series,tso-grid-markers,unpublished,pge-wind,Grid present; no public ops series wired.
+Portland General Electric Solar,USA,solar,no-public-series,tso-grid-markers,unpublished,pge-solar,Grid present; no public ops series wired.
+NaturEner Wind (Montana),USA,wind,no-public-series,tso-grid-markers,unpublished,gwa-wind,Grid present; no public ops series wired.
 Sweden SE1 Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-se1-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
 Sweden SE1 Solar,SWE,solar,live-tso,entsoe,unpublished,sweden-se1-solar,ENTSO-E A75 generation; waste unpublished.
 Sweden SE2 Wind,SWE,wind,live-tso,sweden-low-prices,legacy-unspecified,sweden-se2-wind,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."

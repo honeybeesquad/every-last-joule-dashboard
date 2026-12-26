@@ -12,10 +12,19 @@ import type { RegionData } from "../src/lib/types.js";
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-26T09:30:00Z");
 /**
- * What the EIA sends of a fuel: MWh in each hour, up to the newest one, usually
- * about 30 hours before NOW. From `zeros[0]` up to `zeros[1]` it sends zeros.
+ * What the EIA sends under a code: MWh in each hour, up to the newest one, usually
+ * about 30 hours before NOW. From `zeros[0]` up to `zeros[1]` it sends zeros, and
+ * for the hours of `odd` something else (null: a row without a value).
  */
-let feeds: Record<string, { mwh: number; newest: string; down?: boolean; zeros?: [string, string] }>;
+interface Feed {
+  mwh: number;
+  newest: string;
+  oldest?: string;
+  down?: boolean;
+  zeros?: [string, string];
+  odd?: Record<string, number | null>;
+}
+let feeds: Record<string, Feed>;
 const config: EiaIsoConfig = { regionId: "test", respondent: "TEST", displayName: "Test", windRate: 0.05, solarRate: 0.02 };
 const hoursOf = (stamp: string) => Date.parse(`${stamp}:00:00Z`);
 
@@ -28,16 +37,19 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string) => {
     const params = new URL(url).searchParams;
-    const fueltype = params.get("facets[fueltype][]")!;
-    const { mwh, newest, down, zeros = ["2026-01-01T00", "2026-01-01T00"] } = feeds[fueltype];
-    if (down) return new Response("", { status: 500 });
-    const start = hoursOf(params.get("start")!);
-    const end = Math.min(hoursOf(params.get("end")!), hoursOf(newest));
-    const data = Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => {
-      const period = new Date(start + i * HOUR).toISOString().slice(0, 13);
-      const value = String(period >= zeros[0] && period < zeros[1] ? 0 : mwh);
-      return { period, respondent: params.get("facets[respondent][]"), fueltype, value };
-    });
+    const codes = params.getAll("facets[fueltype][]").filter((code) => code in feeds);
+    if (codes.some((code) => feeds[code].down)) return new Response("", { status: 500 });
+    const data = codes.flatMap((fueltype) => {
+      const { mwh, newest, oldest = "2026-01-01T00", zeros = [oldest, oldest], odd = {} } = feeds[fueltype];
+      const start = Math.max(hoursOf(params.get("start")!), hoursOf(oldest));
+      const end = Math.min(hoursOf(params.get("end")!), hoursOf(newest));
+      return Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => {
+        const period = new Date(start + i * HOUR).toISOString().slice(0, 13);
+        const usual = period >= zeros[0] && period < zeros[1] ? 0 : mwh;
+        const value = period in odd ? odd[period] : usual;
+        return { period, respondent: params.get("facets[respondent][]"), fueltype, value: value === null ? null : String(value) };
+      });
+    }).sort((a, b) => a.period.localeCompare(b.period));
     return Response.json({ response: { total: data.length, data } });
   });
 });
@@ -75,6 +87,65 @@ describe("the 30 days of a row from the EIA", () => {
   it("are still those of a feed whose newest hour is three days old", async () => {
     feeds.SUN.newest = "2026-12-23T10";
     expect((await fetchEiaOutput("TEST")).solar).toHaveLength(720);
+  });
+});
+
+describe("the plants with a battery, which the EIA lists by themselves since July 2024", () => {
+  const newest = "2026-12-25T03";
+  const solarOf = async () => (await buildEiaIsoRegionPerFuel({ ...config, wasteMode: "unpublished" }).run()).solar;
+
+  it("are added to those without one", async () => {
+    feeds.SNB = { mwh: 100, newest };
+    const solar = await solarOf();
+    expect(solar.generationProfile).toEqual(Array(24).fill(0.6));
+    expect(GWh(solar.generationTotalTWh)).toBeCloseTo(720 * 0.6, 6);
+    expect(GWh((await buildEiaIsoRegionPerFuel(config).run()).solar.totalTWh)).toBeCloseTo(720 * 0.6 * 0.02, 6);
+  });
+
+  it("are all there is in a grid without other plants", async () => {
+    feeds = { WND: feeds.WND, SNB: { mwh: 100, newest } };
+    expect(GWh((await solarOf()).generationTotalTWh)).toBeCloseTo(72, 6);
+  });
+
+  it("do not make an hour that only one of the two has", async () => {
+    feeds.SNB = { mwh: 100, newest, odd: { "2026-12-10T12": null } };
+    feeds.SUN.odd = { "2026-12-11T15": null };
+    expect((await fetchEiaOutput("TEST")).solar).toHaveLength(718);
+    expect((await solarOf()).generationProfile).toEqual(Array(24).fill(0.6));
+  });
+
+  it("count from their first hour to their last", async () => {
+    feeds.SNB = { mwh: 100, oldest: "2026-12-10T03", newest: "2026-12-20T02" };
+    const { solar } = await fetchEiaOutput("TEST");
+    expect(solar).toHaveLength(720);
+    expect(solar.filter(({ mw }) => mw === 600)).toHaveLength(240);
+    expect(solar.filter(({ mw }) => mw === 500)).toHaveLength(480);
+  });
+
+  it("are left out when they take more than they give", async () => {
+    feeds.SNB = { mwh: -20, newest, odd: { "2026-12-10T12": 60 } };
+    expect(GWh((await solarOf()).generationTotalTWh)).toBeCloseTo(360, 6);
+  });
+});
+
+describe("an hour that the plants cannot have made", () => {
+  const newest = "2026-12-25T03";
+
+  it("is missing, whichever of the two codes has it", async () => {
+    // The solar plants with batteries of the Tennessee Valley Authority, 18 September 2026.
+    feeds.SNB = { mwh: 550, newest, odd: { "2026-12-10T12": 35_545, "2026-12-11T12": -1_200 } };
+    feeds.SUN.odd = { "2026-12-12T12": 1_001 };
+    const { solar } = await fetchEiaOutput("TEST");
+    expect(solar).toHaveLength(717);
+    expect(new Set(solar.map(({ mw }) => mw))).toEqual(new Set([1_050]));
+  });
+
+  it("is one of up to three days: more of them are the plants' own", async () => {
+    const high = (days: string[]) => Object.fromEntries(days.map((day) => [`2026-12-${day}T12`, 5_000]));
+    feeds.WND.odd = high(["01", "05", "10"]);
+    expect(Math.max(...(await fetchEiaOutput("TEST")).wind.map(({ mw }) => mw))).toBe(1_000);
+    feeds.WND.odd = high(["01", "05", "10", "15"]);
+    expect(Math.max(...(await fetchEiaOutput("TEST")).wind.map(({ mw }) => mw))).toBe(5_000);
   });
 });
 

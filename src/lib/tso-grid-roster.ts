@@ -1,7 +1,7 @@
 import { regionIdFor } from "./chinaParse.js";
 import { REGIONS } from "./regions.js";
 import { PROVINCE_RIVERS } from "../data/china-hydro.json.js";
-import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
+import { EIA_VRE_BA_CONFIGS, rowsOf } from "../data/eia-vre-bas.json.js";
 import { COUNTED_IDS, OUTPUT_ONLY_IDS } from "../data/india.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
@@ -25,7 +25,7 @@ export interface TsoGridRosterRow {
 }
 
 const EIA_VRE_IDS = new Set(
-  EIA_VRE_BA_CONFIGS.flatMap((c) => [`${c.regionId}-wind`, `${c.regionId}-solar`]),
+  EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id),
 );
 
 const ENTSO_UNPUBLISHED = new Set([

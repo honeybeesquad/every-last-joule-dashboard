@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 713,
+  "totalValidationDocs": 731,
   "docsCitingBadConversionCheck": 76,
-  "docsNotCiting": 637,
-  "pctCited": 10.66,
+  "docsNotCiting": 655,
+  "pctCited": 10.4,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -249,6 +249,21 @@
       "matchedPatterns": []
     },
     {
+      "file": "ava-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "ava-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "avrn.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "azerbaijan-hydro.md",
       "cited": false,
       "matchedPatterns": []
@@ -336,6 +351,16 @@
     },
     {
       "file": "benin.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bhba-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bhba-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1350,6 +1375,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "fmpp-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "fpc-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1561,6 +1591,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "gridforce-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "gridforce-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "guadeloupe.md",
       "cited": false,
       "matchedPatterns": []
@@ -1612,6 +1652,11 @@
     },
     {
       "file": "guyana.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "gwa-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2137,6 +2182,11 @@
     },
     {
       "file": "japan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "jea-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2717,6 +2767,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "nwmt-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "nwmt-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "nyiso-rest-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2839,6 +2899,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "pge-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "pge-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "philippines-geo.md",
       "cited": false,
       "matchedPatterns": []
@@ -2920,6 +2990,16 @@
     },
     {
       "file": "psco-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "psei-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "psei-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3030,6 +3110,11 @@
     },
     {
       "file": "saudi-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "sc-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3393,6 +3478,11 @@
     },
     {
       "file": "tajikistan.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "tal-solar.md",
       "cited": false,
       "matchedPatterns": []
     },

@@ -17,7 +17,7 @@ export interface TsoGridMarker {
   partOfCountry?: true;
   /** The fuels whose output is added up, for a row of several (its `kind` is "mixed"). */
   fuels?: readonly RegionKind[];
-  /** Its country's yearly output, where data/national-generation.json has no recent figure. */
+  /** Its yearly output, where data/national-generation.json has no recent figure for it. */
   annualGeneration?: AnnualGeneration;
 }
 
@@ -26,8 +26,11 @@ export interface TsoGridMarker {
  * Visible as unpublished grid markers; not TSO-collected generation.
  */
 const GRIDS: readonly TsoGridMarker[] = [
-  { id: "kauai", note: "KIUC Kauai: annual PDF only; no hourly TSO series. Grid present, ops unpublished.", profileKind: "solar", partOfCountry: true },
-  { id: "alaska-railbelt", note: "Alaska Railbelt (Chugach/MEA/GVEA/HEA): no public hourly series. Grid present, ops unpublished.", profileKind: "mixed", partOfCountry: true },
+  { id: "kauai", note: "KIUC Kauai: annual PDF only; no hourly TSO series. Grid present, ops unpublished. Output of its six solar farms of 1 MW and more, from the EIA's yearly record of power plants (Form EIA-923).", profileKind: "solar", annualGeneration: { twh: 0.133, year: 2025, partOfCountry: true } },
+  { id: "alaska-railbelt", note: "Alaska Railbelt (Chugach/MEA/GVEA/HEA): no public hourly series. Grid present, ops unpublished. Output of its plants of 1 MW and more, from the EIA's yearly record of power plants (Form EIA-923): 625 GWh of hydro, 100 of wind and 7 of solar.", profileKind: "mixed", fuels: ["hydro", "wind", "solar"], annualGeneration: { twh: 0.732, year: 2025, partOfCountry: true, fuels: ["hydro", "wind", "solar"] } },
+  { id: "pge-wind", note: "Output of the wind farms Biglow Canyon and Tucannon River, from the EIA's yearly record of power plants (Form EIA-923). In the EIA's hourly feed this grid's wind is always zero. No figure for curtailed wind is collected, so the waste is unpublished.", profileKind: "wind", annualGeneration: { twh: 1.638, year: 2025, partOfCountry: true } },
+  { id: "pge-solar", note: "Output of its 77 solar farms of 1 MW and more, from the EIA's yearly record of power plants (Form EIA-923). The EIA's hourly feed has none for this grid. No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar", annualGeneration: { twh: 0.32, year: 2025, partOfCountry: true } },
+  { id: "gwa-wind", note: "Output of the wind farms Glacier 1, Glacier 2 and Rim Rock, from the EIA's yearly record of power plants (Form EIA-923). The EIA's hourly feed has 85 GWh for August 2026, when they reported 37, so it is not shown. No figure for curtailed wind is collected, so the waste is unpublished.", profileKind: "wind", annualGeneration: { twh: 0.938, year: 2025, partOfCountry: true } },
   { id: "guam", note: "GPA Guam: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
   { id: "us-virgin-islands", note: "USVI WAPA: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },
   { id: "american-samoa", note: "ASPA: annual reports only. Grid present, ops unpublished.", profileKind: "solar" },

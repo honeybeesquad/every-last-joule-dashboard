@@ -189,13 +189,14 @@ describe("pages of regions without a waste figure", () => {
     expect(renderRegionPage("nepal")).toContain('class="ql-dot ql-estimated"');
   });
 
-  it("give the country's yearly output for a whole fleet, and none for a part of one", () => {
+  it("give the country's yearly output for a whole fleet, and its own or none for a part of one", () => {
     const fleet = renderRegionPage("us-hydro");
     expect(fleet).toMatch(/National hydro output in 2025[\s\S]*?241\.70 TWh/);
     expect(renderRegionPage("us-geo")).toContain("National geothermal output in 2025");
     expect(renderRegionPage("morocco")).toMatch(/National wind, solar and hydro output in 2025[\s\S]*?12\.38 TWh/);
     expect(renderRegionPage("montserrat")).toMatch(/National solar output in 2024[\s\S]*?2\.0 GWh/);
-    expect(renderRegionPage("kauai")).not.toContain("output in 20");
+    expect(renderRegionPage("kauai")).toMatch(/<dt>Solar output in 2025<\/dt>[\s\S]*?0\.13 TWh/);
+    expect(renderRegionPage("nova-scotia")).not.toContain("output in 20");
   });
 
   it("give the yearly output beside a loss, and call it national only where it is", () => {

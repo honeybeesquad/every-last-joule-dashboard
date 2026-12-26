@@ -50,7 +50,7 @@ The old rates were too high. Until 24 December 2026 the loader took 3% of wind a
 | 2024 | 28 | 4 | 131 |
 | 2025 | 94 | 19 | 167 |
 
-The live loader now takes the monitor's volumes for 2025 over EIA-930 output: 2.1% of wind (94 of 4,531 GWh) and 1.2% of solar (19 of 1,577). The monitor covers the plants that take "do-not-exceed" dispatch, solar only since December 2023. It also counts 3 to 5 GWh of hydro a year, which has no region.
+The live loader now takes the monitor's volumes for 2025 over EIA-930 output: 2.1% of wind (94 of 4,531 GWh) and 1.2% of solar (19 of 1,602). The monitor covers the plants that take "do-not-exceed" dispatch, solar only since December 2023. It also counts 3 to 5 GWh of hydro a year, which has no region.
 <!-- END MANUAL -->
 
 ## Known limitations
