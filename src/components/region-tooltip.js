@@ -361,6 +361,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
     if (!region) return "";
+    if (!data) return `<span class="region-tooltip-freshness-degraded">⚠ no data</span>`;
     const tier = region.tier;
     const isLiveTier = tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored";
     const outputOnly = wasteStatusOf(data) === "unpublished";
@@ -371,7 +372,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
     }
 
-    if (!isLiveTier && !outputOnly && data?.sourceStatus !== "degraded") {
+    if (!isLiveTier && !outputOnly && data.sourceStatus !== "degraded") {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;
@@ -379,11 +380,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       const labelText = vintage
         ? `${kind} · ${vintage}`
         : kind;
-      const titleAttr = `tier=${tier}; lastUpdated=${data?.lastUpdated ?? "?"}`;
+      const titleAttr = `tier=${tier}; lastUpdated=${data.lastUpdated ?? "?"}`;
       return `<span class="${klass}" title="${text(titleAttr)}">◆ ${text(labelText)}</span>`;
     }
 
-    if (!data) return "";
     const status = data.sourceStatus === "degraded"
       ? "degraded"
       : data.sourceStatus === "cached"
@@ -403,14 +403,14 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
     currentGroup = Array.isArray(regionOrGroup) ? regionOrGroup : [regionOrGroup];
 
     if (currentGroup.length > 1) {
-      // Composite multi-fuel pillar: aggregate stats across all members. The source
-      // line is that of a member with figures: a grid can have a row for wind that
-      // only says that it has no wind farm.
-      const rep = currentGroup.find((r) => hasFigures(regionData[r.id]))
-        ?? currentGroup.find((r) => regionData[r.id])
-        ?? currentGroup[0];
+      // Composite multi-fuel pillar: aggregate stats across all members.
+      const [first] = currentGroup;
       // A failed feed shows, whichever member it is: the sums lack its part.
-      const dated = currentGroup.find((r) => regionData[r.id]?.sourceStatus === "degraded") ?? rep;
+      const failed = currentGroup.find((r) => !regionData[r.id] || regionData[r.id].sourceStatus === "degraded");
+      // The source line is that of a member with figures: a grid can have a row for
+      // wind that only says that it has no wind farm.
+      const shown = currentGroup.find((r) => hasFigures(regionData[r.id])) ?? failed ?? first;
+      const dated = failed ?? shown;
       // Build a legend row per fuel member.
       const fuelRows = currentGroup
         .map((r) => {
@@ -424,8 +424,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
         <button class="region-tooltip-close" aria-label="Close">&times;</button>
         <div class="region-tooltip-header">
           <div class="region-tooltip-titles">
-            <span class="region-tooltip-name">${text(rep.name.replace(/ (Wind|Solar|Hydro)$/, ""))}</span>
-            <span class="region-tooltip-country">${text(rep.country)} · ${fuelRows}</span>
+            <span class="region-tooltip-name">${text(first.name.replace(/ (Wind|Solar|Hydro)$/, ""))}</span>
+            <span class="region-tooltip-country">${text(first.country)} · ${fuelRows}</span>
           </div>
         </div>
         <div class="region-tooltip-stats">
@@ -433,13 +433,13 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
           ${generationStats(currentGroup)}
         </div>
         ${wasteCurve(currentGroup)}
-        ${wasteCaption(regionData[rep.id])}
+        ${wasteCaption(regionData[shown.id])}
         <div class="region-tooltip-footer">
-          ${rep.sourceUrl ? `<a href="${text(rep.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(rep.source)}</a>` : `<span>${text(rep.source)}</span>`}
+          ${shown.sourceUrl ? `<a href="${text(shown.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(shown.source)}</a>` : `<span>${text(shown.source)}</span>`}
           ${freshnessBadge(dated, regionData[dated.id])}
         </div>
       `;
-      el.dataset.fuel = fuelOf(rep);
+      el.dataset.fuel = fuelOf(first);
     } else {
       const region = currentGroup[0];
       const data = regionData[region.id];

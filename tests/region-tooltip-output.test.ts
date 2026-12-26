@@ -21,7 +21,9 @@ function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9
     tier, source, sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
-  const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
+  // A row marked `missing` has no record: its file did not load.
+  const regionData = Object.fromEntries(rows.flatMap((row, i) =>
+    row.missing ? [] : [[`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]]));
   const tooltip = mountRegionTooltip({ clock, regionData, getMode: () => "avg30d", regions });
   tooltip.show(regions.length > 1 ? regions : regions[0], { clientX: 10, clientY: 10 });
   return document.querySelector<HTMLElement>(".region-tooltip")!;
@@ -161,12 +163,22 @@ describe("the figures on a region's card", () => {
   });
 
   it("says on a shared card that a feed failed, whichever row it is", () => {
-    const working = { ...none, ...output, sourceStatus: "live" };
-    const failed = { ...none, sourceStatus: "degraded", lastSuccessAt: UNKNOWN_TIME };
-    for (const rows of [[failed, working], [working, failed]]) {
+    const footer = (rows: Row[]) => {
       document.body.innerHTML = "";
-      expect(setup(rows).querySelector(".region-tooltip-footer")!.textContent).toContain("degraded");
-    }
+      return setup(rows).querySelector(".region-tooltip-footer")!.textContent!.replace(/\s+/g, " ").trim();
+    };
+    const working = { ...none, ...output, sourceStatus: "live", source: "Hourly wind output" };
+    const failed = { ...none, sourceStatus: "degraded", lastSuccessAt: UNKNOWN_TIME, source: "Hourly solar output" };
+    expect(footer([failed, working])).toBe("Hourly wind output ⚠ degraded");
+    expect(footer([working, failed])).toBe("Hourly wind output ⚠ degraded");
+    // Without any figures, the line is that of the feed that failed.
+    expect(footer([{ ...none, ...noOutput, source: "No wind farm" }, failed])).toBe("Hourly solar output ⚠ degraded");
+    expect(footer([{ missing: true, source: "Guatemala's grid operator" }, { ...none, ...noOutput }])).toBe("Guatemala's grid operator ⚠ no data");
+  });
+
+  it("has the name of the first row on a shared card", () => {
+    const card = setup([{ missing: true }, { ...none, ...output }]);
+    expect(card.querySelector(".region-tooltip-name")!.textContent).toBe("Region 0");
   });
 
   it("adds up the regions of a shared card", () => {
