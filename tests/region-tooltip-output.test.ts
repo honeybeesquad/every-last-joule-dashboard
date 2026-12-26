@@ -160,6 +160,15 @@ describe("the figures on a region's card", () => {
     expect(source([nothing, { ...nothing, source: "No solar farm" }])).toBe("No wind farm");
   });
 
+  it("says on a shared card that a feed failed, whichever row it is", () => {
+    const working = { ...none, ...output, sourceStatus: "live" };
+    const failed = { ...none, sourceStatus: "degraded", lastSuccessAt: UNKNOWN_TIME };
+    for (const rows of [[failed, working], [working, failed]]) {
+      document.body.innerHTML = "";
+      expect(setup(rows).querySelector(".region-tooltip-footer")!.textContent).toContain("degraded");
+    }
+  });
+
   it("adds up the regions of a shared card", () => {
     const card = setup([{ ...waste, ...output }, { ...waste, ...output }]);
     expect(stats(card)).toMatchObject({ "Waste now": "2.00 GW", "30d waste": "1.44 TWh", "Gen now": "8.00 GW", "Gen 30d": "5.76 TWh" });

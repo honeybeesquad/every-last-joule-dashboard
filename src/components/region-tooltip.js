@@ -409,6 +409,8 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       const rep = currentGroup.find((r) => hasFigures(regionData[r.id]))
         ?? currentGroup.find((r) => regionData[r.id])
         ?? currentGroup[0];
+      // A failed feed shows, whichever member it is: the sums lack its part.
+      const dated = currentGroup.find((r) => regionData[r.id]?.sourceStatus === "degraded") ?? rep;
       // Build a legend row per fuel member.
       const fuelRows = currentGroup
         .map((r) => {
@@ -434,7 +436,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
         ${wasteCaption(regionData[rep.id])}
         <div class="region-tooltip-footer">
           ${rep.sourceUrl ? `<a href="${text(rep.sourceUrl)}" target="_blank" rel="noopener noreferrer">${text(rep.source)}</a>` : `<span>${text(rep.source)}</span>`}
-          ${freshnessBadge(rep, regionData[rep.id])}
+          ${freshnessBadge(dated, regionData[dated.id])}
         </div>
       `;
       el.dataset.fuel = fuelOf(rep);
