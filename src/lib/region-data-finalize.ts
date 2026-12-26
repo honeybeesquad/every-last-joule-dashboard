@@ -30,8 +30,8 @@ function isUniformProfile(profile: readonly number[]): boolean {
  *      report a non-zero "solar" floor at local night; curtailment outside
  *      daylight is physically impossible for a panel. The daylight hours get
  *      what the night held, so that the hours still add up to the total. A row
- *      with the operator's own count keeps its hours as they are: see
- *      solarSleepsAtNight.
+ *      with the operator's own count or with solar thermal plants keeps its
+ *      hours as they are: see solarSleepsAtNight.
  *   3. Defensive uncertainty back-fill — for any region a loader left without a
  *      `confidenceTier`.
  *

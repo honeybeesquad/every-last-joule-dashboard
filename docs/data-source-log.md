@@ -200,7 +200,8 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
 - Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
-- No answer for one of the two fuels, or no hour from the last four days: the last good copy is served, and reads as old (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- No answer for one of the two fuels: the last good copy is served (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- No hour of a fuel from the last four days: its feed has stopped, so it keeps its last good figures, marked as old. The other fuel stays fresh (since 2026-12-27).
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**
@@ -312,7 +313,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
 - Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
-- Window: the 30 days up to the EIA's newest hour, as for Texas above. A grid without an hour from the last four days keeps its last good copy. WND and SUN are fetched in parallel.
+- Window: the 30 days up to the EIA's newest hour, as for Texas above. A fuel without an hour from the last four days keeps its last good figures, marked as old. WND and SUN are fetched in parallel.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
@@ -853,6 +854,8 @@ took the output at the moment of the build, repeated it over 30 days and multipl
   of the month. It disappears for hours now and then: it answered 404 on 22 December 2026, and again from the afternoon
   of 24 December (UTC) into the next day. So the committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
   on 24 December, up to the 22nd, with the rate below in place of the old one. Since 2026-12-27 the rows show it beside the loss.
+- **After dark:** 3% of the solar output comes after 19:00 solar time, from the solar thermal plants with stored heat. The daylight rule for solar
+  leaves this row alone (since 2026-12-27), so the loss is 18.7% of the output in every hour.
 - **Rate, 18.7%:** the grid company (NTCSA) counts "excess energy", renewable energy that the system could not absorb: 2,580 GWh from January to
   September 2026 ([Medium-Term System Adequacy Outlook 2027-2036](https://www.ntcsa.co.za/wp-content/uploads/2026/10/Medium-Term-System-Adequacy-Outlook-2027-2036.pdf), pp. 18 and 66).
   The loader divides it by nine twelfths of the 18,405 GWh that wind (11,624) and solar (6,781) produced in Eskom's year to March 2026

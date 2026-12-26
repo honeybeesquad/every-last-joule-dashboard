@@ -11,13 +11,13 @@ import type { RegionData } from "../src/lib/types.js";
 
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-26T09:30:00Z");
-/** The hour that the EIA's newest row ends, usually about 30 hours before NOW. */
-let newest: number;
+/** The hour that the EIA's newest row of a fuel ends, usually about 30 hours before NOW. */
+let newest: Record<string, number>;
 const config: EiaIsoConfig = { regionId: "test", respondent: "TEST", displayName: "Test", windRate: 0.05, solarRate: 0.02 };
 const hoursOf = (stamp: string) => Date.parse(`${stamp}:00:00Z`);
 
 beforeEach(() => {
-  newest = Date.parse("2026-12-25T03:00:00Z");
+  newest = { WND: hoursOf("2026-12-25T03"), SUN: hoursOf("2026-12-25T03") };
   resetFetchDeadlineForTests();
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubEnv("EIA_API_KEY", "test-dummy");
@@ -26,7 +26,7 @@ beforeEach(() => {
     const params = new URL(url).searchParams;
     const fueltype = params.get("facets[fueltype][]")!;
     const start = hoursOf(params.get("start")!);
-    const end = Math.min(hoursOf(params.get("end")!), newest);
+    const end = Math.min(hoursOf(params.get("end")!), newest[fueltype]);
     const data = Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => ({
       period: new Date(start + i * HOUR).toISOString().slice(0, 13),
       respondent: params.get("facets[respondent][]"),
@@ -40,6 +40,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const GWh = (twh: number | undefined) => (twh ?? 0) * 1000;
@@ -66,10 +67,25 @@ describe("the 30 days of a row from the EIA", () => {
     expect(wind[0].utcTimestamp).toBe("2026-11-25T03:00:00.000Z");
   });
 
-  it("are refused when the newest hour is days old, so that the last good copy ages in the open", async () => {
-    newest = NOW - 3 * 24 * HOUR;
-    await expect(buildEiaIsoRegionPerFuel(config).run()).resolves.toBeDefined();
-    newest = Date.parse("2026-12-12T03:00:00Z");
-    await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("EIA TEST WND has nothing newer than 2026-12-12T03");
+  it("are none for a fuel whose newest hour is over four days old, and the other fuel stays", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    newest.SUN = hoursOf("2026-12-23T03");
+    expect((await fetchEiaOutput("TEST")).solar).toHaveLength(720);
+    newest.SUN = hoursOf("2026-12-12T03");
+    const { wind, solar } = await fetchEiaOutput("TEST");
+    expect([wind.length, solar.length]).toEqual([720, 0]);
+
+    // Texas keeps the last good figures of its solar, which read `degraded` once they are a day old.
+    const texas = await runErcot();
+    expect(GWh(texas["ercot-west-wind"].generationTotalTWh)).toBeCloseTo(720 * 0.66, 6);
+    expect(texas["ercot-west-wind"].sourceNote).not.toContain("100%");
+    expect(["cached", "degraded"]).toContain(texas["ercot-west-solar"].sourceStatus);
+    expect(texas["ercot-west-solar"].totalTWh).toBeGreaterThan(0);
+  });
+
+  it("are an error for a grid that has stopped sending both", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    newest = { WND: hoursOf("2026-12-12T03"), SUN: hoursOf("2026-12-12T03") };
+    await expect(buildEiaIsoRegionPerFuel(config).run()).rejects.toThrow("returned no wind or solar rows");
   });
 });

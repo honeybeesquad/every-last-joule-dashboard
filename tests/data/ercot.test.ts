@@ -80,12 +80,6 @@ describe("ercot parser (EIA proxy)", () => {
     expect(result["ercot-west-wind"].generationTotalTWh / result["ercot-east-wind"].generationTotalTWh).toBeCloseTo(66 / 34, 10);
   });
 
-  it("throws when a fuel has no rows, so that no row reads zero for it", () => {
-    const empty = { response: { total: 0, data: [] } };
-    expect(() => parseErcotPerFuel(fixture, empty)).toThrow(/ERCO returned no solar rows/);
-    expect(() => parseErcotPerFuel(empty, fixture)).toThrow(/ERCO returned no wind rows/);
-  });
-
   it("does not attach a country-level fuelShare to per-fuel regions", () => {
     // Per-fuel regions must derive colour/attribution from region.kind, not
     // from a shared country mix — see tests/fuel-attribution.test.ts.

@@ -45,15 +45,18 @@ export function isSolarNight(utcHour: number, lon: number): boolean {
   return localHour < 6 || localHour >= 19;
 }
 
+/** Rows with solar thermal plants, which run after dark from stored heat, next to panels. */
+const WITH_SOLAR_THERMAL = new Set(["south-africa-solar"]);
+
 /**
- * Whether the night rule holds for a region's solar. Not where the operator
- * counts what it cuts, because its hours are then the real ones. In December
- * the sun is up before 05:00 solar time in New South Wales, and Spain's solar
- * thermal plants run after dark from stored heat.
+ * Whether the night rule holds for a region's solar. Not where solar thermal
+ * plants are in it. Not where the operator counts what it cuts either, because
+ * its hours are then the real ones: in December the sun is up before 05:00 solar
+ * time in New South Wales, and Spain has solar thermal plants too.
  */
 export function solarSleepsAtNight(region: Region, data?: RegionData): boolean {
   if (region.kind !== "solar") return true;
-  return region.tier !== "live" && data?.wasteStatus !== "measured";
+  return region.tier !== "live" && data?.wasteStatus !== "measured" && !WITH_SOLAR_THERMAL.has(region.id);
 }
 
 /** Sun altitude counted as dark. Far enough below the horizon (16 minutes or

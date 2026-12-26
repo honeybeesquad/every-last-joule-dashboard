@@ -1,4 +1,4 @@
-import { fetchFueltype, parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../lib/eia-iso.js";
+import { fetchFueltype, keepStoppedFuels, parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import { splitRegion } from "../lib/split-region.js";
 import type { RegionData } from "../lib/types.js";
@@ -17,15 +17,10 @@ const ERCOT: EiaIsoConfig = {
 const ERCOT_WEST_SHARE = 0.66;
 const ERCOT_EAST_SHARE = 0.34;
 
-/**
- * Both halves of Texas from the EIA's hourly output. Throws when a fuel has no
- * rows, so that withFallback serves the last good copy: its loss would
- * otherwise read zero.
- */
+const CACHE_NAME = "ercot";
+
+/** Both halves of Texas from the EIA's hourly output. */
 export function parseErcotPerFuel(windRaw: EIAResponse, solarRaw: EIAResponse): ErcotPerFuel {
-  for (const [fuel, raw] of [["wind", windRaw], ["solar", solarRaw]] as const) {
-    if (raw.response.data.length === 0) throw new Error(`EIA ${ERCOT.respondent} returned no ${fuel} rows`);
-  }
   const { wind, solar } = parseEiaIsoRegionPerFuel(ERCOT, windRaw, solarRaw);
   const west = "illustrative 66% West/Panhandle split";
   const east = "illustrative 34% East/Central split";
@@ -44,7 +39,7 @@ export const run = async (): Promise<ErcotPerFuel> => {
     fetchFueltype(apiKey, ERCOT.respondent, "WND"),
     fetchFueltype(apiKey, ERCOT.respondent, "SUN"),
   ]);
-  return parseErcotPerFuel(wind, solar);
+  return keepStoppedFuels(CACHE_NAME, parseErcotPerFuel(wind, solar));
 };
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -99,7 +94,7 @@ function adaptErcotCache(cached: unknown): ErcotPerFuel {
 }
 
 if (isMain) {
-  withFallback<ErcotPerFuel>("ercot", run, {
+  withFallback<ErcotPerFuel>(CACHE_NAME, run, {
     regionTier: "live-domestic-anchored" as const,
     tagLive: (r) => r,
     tagCached: adaptErcotCache,

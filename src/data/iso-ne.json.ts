@@ -1,4 +1,4 @@
-import { buildEiaIsoRegionPerFuel, divideWind, type EIAResponse, type WindPart } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, divideWind, keepStoppedFuels, type EIAResponse, type WindPart } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 
@@ -40,10 +40,12 @@ export function parseIsoNe(windRaw: EIAResponse, solarRaw?: EIAResponse): Record
   return divideWind(grid.parsePerFuel(windRaw, solarRaw), ISO_NE_WIND_PARTS);
 }
 
+const CACHE_NAME = "iso-ne-by-state";
+
 async function main(): Promise<void> {
   const data = await withFallback<Record<string, RegionData>>(
-    "iso-ne-by-state",
-    async () => divideWind(await grid.run(), ISO_NE_WIND_PARTS),
+    CACHE_NAME,
+    async () => keepStoppedFuels(CACHE_NAME, divideWind(await grid.run(), ISO_NE_WIND_PARTS)),
     { regionTier: "live-domestic-anchored" },
   );
   process.stdout.write(JSON.stringify(data));
