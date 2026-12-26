@@ -248,6 +248,12 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     const vercel = JSON.parse(readFileSync(join(__dirname, "..", "vercel.json"), "utf8"));
     expect(vercel.git?.deploymentEnabled?.["automation/*"]).toBe(false);
   });
+
+  it("Vercel's bot does not comment on any other pull request either", () => {
+    // Those previews still build. GitHub emailed Simon each comment.
+    const vercel = JSON.parse(readFileSync(join(__dirname, "..", "vercel.json"), "utf8"));
+    expect(vercel.github?.silent).toBe(true);
+  });
 });
 
 describe("data-refresh.yml and the Healthchecks.io alarm", () => {

@@ -944,6 +944,15 @@ On `claude/sharp-lovelace-395b93`. Population change: T3 331→333, total 542→
 - **Inner Mongolia not split.** The monitoring centre publishes 蒙西/蒙东 utilisation, but no published by-fuel generation split exists for a trailing year (calendar 2024 only, ≥6 MW plants, secondary source, scope unreconciled). The regions are unchanged. See `docs/research/2026-11-18-inner-mongolia-mengxi-mengdong-split.md`. The served rate (95.4% wind / 94.7% solar) is already Mengxi-only in `scripts/refresh-china.ts`. Unverified snippets give Mengxi full-year 2024 as 93.7% / 93.7%, so whether the rate needs revising is open, pending a first-hand read and owner sign-off.
 - **Labels only (same day, follow-up PR):** the `inner-mongolia-wind`/`-solar` `source` strings, validation docs and served `sourceNote` (via `scripts/refresh-china.ts`, `data/china-anchors.json` and the last-good snapshot) now say the rate is Mengxi-only on whole-province generation. The loader's hardcoded 8.0 / 4.6 TWh/yr fallback note no longer claims NEA as its source. That fallback is used only without a `data/china-anchors.json` row. Served data, anchor and tier are unchanged. The research note's first version, which called 95.4% a whole-province rate, is corrected.
 
+## Vercel stays quiet on every pull request (2026-12-26)
+
+From `claude/project-thread-m8wqy2`. `vercel.json` sets `github.silent: true`, so that Vercel's bot stops commenting on
+pull requests. GitHub emailed Simon each comment. Previews still build, and the "Vercel" check on each pull request
+still shows the result and links to the deployment. Vercel calls the setting deprecated in favour of the switches under
+the project's Git settings, but still documents it. If comments come back, turn off "Pull Request Comments" there.
+A branch made before this change may keep getting comments until it has `main` merged in.
+**Not changed:** no data, loader, `regions.ts` entry or tier.
+
 ## Vercel stays quiet on the automation PRs (2026-10-27)
 
 **#1308**, from `claude/vercel-quiet-automation-prs`. `vercel.json` adds `"automation/*": false` to `git.deploymentEnabled`.

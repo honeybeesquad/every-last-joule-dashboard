@@ -51,5 +51,8 @@
       "main": false,
       "automation/*": false
     }
+  },
+  "github": {
+    "silent": true
   }
 }
