@@ -1817,6 +1817,8 @@ have taken.
   large ones the latest year is 2025. `scripts/research/national-generation.ts` reads Ember's file and writes the table. There is no geothermal column, so those fleets take
   "other renewables", which for these countries is geothermal.
 - **One figure is left out:** Kuwait's wind since 2022. It is more than the 10 MW in the same file can make.
+- **Repeated figures:** for some countries the file has the same figure for two years or more, such as Laos's hydro (40 TWh in 2023 and 2024) and Italy's
+  geothermal (5.67 TWh in 2024 and 2025). The year shown is the latest of them, though the count may be older.
 - **Until 2026-12-26 the table came from Our World in Data,** which takes most of it from Ember, up to 2024. It had 2.51 TWh of solar for the Democratic Republic of the Congo, where Ember has 0.16.
 - **Japan's geothermal, 3.9 TWh:** the table has none. The figure is the [ministry's](https://www.meti.go.jp/press/2026/04/20260414001/20260414001-1.pdf) for the year to March 2025.
 - **Mexico's geothermal, 3.5 TWh in 2024:** from [IEA Geothermal](https://www.iea-gia.org/our-members/mexico), for the same reason.
