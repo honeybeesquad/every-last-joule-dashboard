@@ -57,3 +57,9 @@ it("every committed record fits the machine-readable schema's fields", () => {
     ]));
   expect(misfits).toEqual([]);
 });
+
+it("the release's table is the site's file byte for byte, with the mark that Excel needs", () => {
+  const table = read("dataset/regions.csv");
+  expect(table.startsWith("\uFEFFregion_id,")).toBe(true);
+  expect(table.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
+});
