@@ -204,6 +204,7 @@ export async function mountGlobe(canvas, initial) {
     dragging: false,
     zoomScale: 1.0,
     selectedRegionId: null,
+    cardIds: [], // the regions on the page's open card, by a click or by the mouse
     // Light and dark cameras follow the sun, so the globe turns as the clock
     // plays (redesign plan 6.1). A drag holds it while the pointer is down;
     // on release it follows again from where it was left, `lonShift` degrees
@@ -226,6 +227,7 @@ export async function mountGlobe(canvas, initial) {
   let followBase = 0;
 
   const ZOOM_MIN = C2 ? 1 : 0.5; // the dashboard's whole globe already fits its square
+  const DOTS_FROM_ZOOM = 1.2; // the first zoom step, see g1UnitAmounts()
   const ZOOM_MAX = 4.0;
 
   function applyZoom(factor) {
@@ -315,26 +317,35 @@ export async function mountGlobe(canvas, initial) {
   /**
    * What G1 draws for a pillar unit at an hour: waste bars, a dot without a
    * pillar, or nothing. renderG1() and hitTestRegion() share it, so a hover or a
-   * click finds only pillars that are drawn. The ring is sized by the output. One
-   * without a pillar means that the grid has no waste figure, so a grid that
-   * wastes nothing at this hour has only its dot.
+   * click finds what is drawn.
+   *
+   * The dashboard's whole globe shows the losses alone: a mark for each of the
+   * other regions would bury them. Zoomed in, those regions have a dot that opens
+   * their card. A region whose card is open keeps its dot at every zoom.
+   *
+   * The paper figure marks every grid that has an output or no waste figure. Its
+   * ring is sized by the output, and one without a pillar means that the grid has
+   * no waste figure.
    */
   function g1UnitAmounts(group, hour) {
-    const gwByRegion = group.map((r) => {
+    const waste = group.map((r) => {
       const data = state.regionData[r.id];
-      return data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0;
+      const share = {};
+      for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
+      return { gw: data ? Math.max(0, regionGWAtHour(data, hour, state.mode)) : 0, share };
     });
-    const totalWasteGW = gwByRegion.reduce((s, g) => s + g, 0);
-    const genByRegion = group.map((r) => {
+    const bars = barsForUnit(waste);
+    const totalWasteGW = waste.reduce((s, { gw }) => s + gw, 0);
+    const totalGenGW = group.reduce((s, r) => {
       const data = state.regionData[r.id];
-      return data ? Math.max(0, generationGWAtHour(data, hour)) : 0;
-    });
-    const totalGenGW = genByRegion.reduce((s, g) => s + g, 0);
+      return data ? s + Math.max(0, generationGWAtHour(data, hour)) : s;
+    }, 0);
     const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
-    const showWaste = group.some((r) => showsWastePillar(state.regionData[r.id])) && totalWasteGW > 0.01;
-    const showGen = unpublished || totalGenGW > 0.01;
-    const showRing = unpublished || (showWaste && totalGenGW > 0.01);
-    return { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen, showRing };
+    const showDot = C2
+      ? state.zoomScale >= DOTS_FROM_ZOOM || group.some((r) => r.id === shownSelection() || state.cardIds.includes(r.id))
+      : unpublished || totalGenGW > 0.01;
+    const showRing = !C2 && (unpublished || (bars.length > 0 && totalGenGW > 0.01));
+    return { bars, totalWasteGW, totalGenGW, unpublished, showDot, showRing };
   }
 
   /**
@@ -367,9 +378,9 @@ export async function mountGlobe(canvas, initial) {
       if (!point) continue;
       const away = Math.hypot(point[0] + unit.offsetPx - px, point[1] - py);
       if (away >= Math.max(...REACH_PX)) continue;
-      const { showWaste, showGen, totalGenGW } = g1UnitAmounts(unit.regions, hour);
-      if (!showWaste && !showGen) continue;
-      near.push({ unit, px: away, hasFigure: showWaste || totalGenGW > 0.01 });
+      const { bars, showDot, totalGenGW } = g1UnitAmounts(unit.regions, hour);
+      if (bars.length === 0 && !showDot) continue;
+      near.push({ unit, px: away, hasFigure: bars.length > 0 || totalGenGW > 0.01 });
     }
     const bestUnit = pickUnit(near);
     // Return single region for units of one; region array for stacked pillars.
@@ -429,6 +440,18 @@ export async function mountGlobe(canvas, initial) {
   const darkTerritory = territoryCache(horizonTerritoryRadiusDeg);
   const territoryFor = (hour) => g1Territory(dots, hour);
 
+  /** A stopped feed's mark, round a dot or round the foot of a pillar. */
+  function drawStaleRing(x, y, coreR) {
+    ctx.save();
+    ctx.strokeStyle = tokens.qualityWarning;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.arc(x, y, coreR + 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawBaseDot(x, y, coreR, color, dotStyle) {
     if (dotStyle === "hollow") {
       // Estimated: outline ring only - nothing painted inside, because a
@@ -459,14 +482,7 @@ export async function mountGlobe(canvas, initial) {
       ctx.arc(x, y, coreR + 2, 0, Math.PI * 2);
       ctx.stroke();
     } else if (dotStyle === "degraded") {
-      ctx.save();
-      ctx.strokeStyle = tokens.qualityWarning;
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      ctx.arc(x, y, coreR + 2.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      drawStaleRing(x, y, coreR);
     }
   }
 
@@ -1095,14 +1111,12 @@ export async function mountGlobe(canvas, initial) {
     for (const unit of pillarUnits) {
       const group = unit.regions;
       const rep = group[0];
-      const { gwByRegion, totalWasteGW, genByRegion, totalGenGW, unpublished, showWaste, showGen, showRing } =
-        g1UnitAmounts(group, hour);
-      if (!showWaste && !showGen) continue;
-
       const dist = d3.geoDistance([rep.lon, rep.lat], center);
       if (dist > Math.PI / 2) continue;
       const point = projection([rep.lon, rep.lat]);
       if (!point) continue;
+      const { bars, totalWasteGW, totalGenGW, unpublished, showDot, showRing } = g1UnitAmounts(group, hour);
+      if (bars.length === 0 && !showDot) continue;
 
       const repId = rep.id;
       visibleThisFrame.add(repId);
@@ -1145,13 +1159,7 @@ export async function mountGlobe(canvas, initial) {
       if (len > 0.1) { dx /= len; dy /= len; } else { dx = 0; dy = -1; }
       const px = -dy, py = dx;
 
-      if (showWaste) {
-        const bars = barsForUnit(group.map((r, i) => {
-          const data = state.regionData[r.id];
-          const share = {};
-          for (const f of FUELS) share[f] = showsWastePillar(data) ? fuelShareAtHour(r, f, hour, data) : 0;
-          return { gw: gwByRegion[i], share };
-        }));
+      if (bars.length > 0) {
         const widths = bars.map((b) => Math.min(3.2, 1.2 + 0.75 * Math.sqrt(b.gw)) * Math.sqrt(k));
         const gap = Math.max(...widths, 1) * 2.1 + 1;
         bars.forEach((bar, bi) => {
@@ -1160,7 +1168,9 @@ export async function mountGlobe(canvas, initial) {
           const mBucket = qualityBucket(member, mData);
           const mDegraded = mData?.sourceStatus === "degraded";
           const alpha = qualityOpacity(mDegraded ? "estimated" : mBucket) * limbAlpha;
-          const dotStyle = dotStyleFor(mBucket, mData?.sourceStatus);
+          // The dashboard's legend says quality by brightness alone. The paper
+          // figure also marks it at the foot. A stopped feed is marked on both.
+          const dotStyle = C2 && !mDegraded ? "solid" : dotStyleFor(mBucket, mData?.sourceStatus);
           const weight = Math.sqrt(bar.gw);
           const w = widths[bi];
           const off = (bi - (bars.length - 1) / 2) * gap;
@@ -1206,18 +1216,27 @@ export async function mountGlobe(canvas, initial) {
           ctx.beginPath();
           ctx.arc(tx, ty, w * 0.9, 0, Math.PI * 2);
           ctx.fill();
-          // Confidence mark at the bar's own base, in its own fuel.
+          // The bar's foot, in its own fuel.
           const coreR = (1.5 + weight * 0.8) * birthT;
           drawBaseDot(bx, by, coreR, col, dotStyle);
         });
         ctx.lineCap = "butt";
       } else {
-        // No waste figure, or no waste at this hour: base dot only.
+        // No waste figure, or too little waste at this hour for a bar: base dot
+        // only. The dashboard's is open where no figure is published, or where
+        // the region's data did not load.
         ctx.globalAlpha = repAlpha * limbAlpha;
-        drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
+        if (C2) {
+          const records = group.map((r) => state.regionData[r.id]);
+          const dotR = 1.5 * k * birthT;
+          drawBaseDot(anchorX, anchorY, dotR, domColor, unpublished || records.some((data) => !data) ? "hollow" : "solid");
+          if (records.some((data) => !data || data.sourceStatus === "degraded")) drawStaleRing(anchorX, anchorY, dotR);
+        } else {
+          drawBaseDot(anchorX, anchorY, 1.5 * birthT, domColor, dotStyleFor(repBucket, repData?.sourceStatus));
+        }
       }
 
-      if (rep.id === selectedId) {
+      if (group.some((r) => r.id === selectedId)) {
         const glowR = (4 + Math.sqrt(totalWasteGW) * 5) * birthT;
         ctx.save();
         ctx.globalAlpha = repAlpha * 0.9;

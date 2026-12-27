@@ -351,6 +351,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
   // output instead. A failed feed still says so, whatever its tier.
   function freshnessBadge(region, data) {
     if (!region) return "";
+    if (!data) return `<span class="region-tooltip-freshness-degraded">⚠ no data</span>`;
     const tier = region.tier;
     const isLiveTier = tier === "live" || tier === "live-domestic-anchored" || tier === "live-neighbour-anchored";
     const outputOnly = wasteStatusOf(data) === "unpublished";
@@ -361,7 +362,7 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       return `<span class="region-tooltip-freshness-modeled" title="${text(`lastUpdated=${data.lastUpdated ?? "?"}`)}">◆ ${text(`output to ${newest}`)}</span>`;
     }
 
-    if (!isLiveTier && !outputOnly && data?.sourceStatus !== "degraded") {
+    if (!isLiveTier && !outputOnly && data.sourceStatus !== "degraded") {
       // T2-anchored or T3-estimated: render a non-misleading "modeled" badge.
       const kind = tier === "anchored" ? "anchored" : "modeled";
       const klass = `region-tooltip-freshness-${kind}`;
@@ -369,11 +370,10 @@ export function mountRegionTooltip({ clock, regionData, getMode, regions, onHide
       const labelText = vintage
         ? `${kind} · ${vintage}`
         : kind;
-      const titleAttr = `tier=${tier}; lastUpdated=${data?.lastUpdated ?? "?"}`;
+      const titleAttr = `tier=${tier}; lastUpdated=${data.lastUpdated ?? "?"}`;
       return `<span class="${klass}" title="${text(titleAttr)}">◆ ${text(labelText)}</span>`;
     }
 
-    if (!data) return "";
     const status = data.sourceStatus === "degraded"
       ? "degraded"
       : data.sourceStatus === "cached"

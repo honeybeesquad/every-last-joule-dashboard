@@ -10,6 +10,8 @@ import { mountGlobe } from "../src/globe.js";
 
 /** The start and end of every line in the current picture. */
 let lines: Array<[number, number]> = [];
+/** Every circle in the current picture, and whether it is filled. */
+let circles: Array<{ x: number; y: number; r: number; filled: boolean }> = [];
 let frame: ((now: number) => void) | null = null;
 let now = 1000;
 
@@ -19,8 +21,10 @@ function context() {
   return new Proxy(store, {
     get(target, name) {
       if (name in target) return target[name];
-      if (name === "clearRect") return () => { lines = []; };
+      if (name === "clearRect") return () => { lines = []; circles = []; };
       if (name === "lineTo") return (x: number, y: number) => { lines.push([x, y]); };
+      if (name === "arc") return (x: number, y: number, r: number) => { circles.push({ x, y, r, filled: false }); };
+      if (name === "fill") return () => { const last = circles.at(-1); if (last) last.filled = true; };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
       if (String(name).startsWith("create")) return () => gradient;
       return () => {};
@@ -40,8 +44,14 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", async () => { throw new Error("no network here"); });
 });
-afterEach(() => { document.body.innerHTML = ""; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  document.body.innerHTML = "";
+  document.documentElement.removeAttribute("data-theme");
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
+const hourly = (gw: number) => new Array<number>(24).fill(gw);
 // At 00:00 UTC the globe opens on longitude -140, so 40 is the far side.
 const region = (id: string, lon: number) => ({ id, name: id, country: "TST", lat: 0, lon, tier: "live", kind: "wind", source: "", sourceUrl: "" });
 const data = (id: string) => ({
@@ -76,6 +86,12 @@ const idle = (ms: number) => {
   return JSON.stringify(lines);
 };
 const still = (globe: { drawNow(): void }) => { globe.drawNow(); return JSON.stringify(lines); };
+/** A click, and the region whose card it opened, if any. */
+const click = (canvas: Element, x: number, y: number) => { pointer(canvas, "pointerdown", x, y); pointer(canvas, "pointerup", x, y); };
+/** The region sits south of the tilted globe's centre: 152 px radius x sin 18 degrees. */
+const footY = (zoom: number) => 200 + 152 * zoom * Math.sin((18 * Math.PI) / 180);
+/** The circles around the region's place, without the glow and the globe itself. */
+const marks = (zoom: number) => circles.filter(({ x, y, r }) => Math.hypot(x - 200, y - footY(zoom)) < 1 && r < 20);
 
 describe("the home page's globe", () => {
   it("is solid: a pillar on the far side does not show", async () => {
@@ -122,6 +138,108 @@ describe("the home page's globe", () => {
     drag(canvas, 0, "pointercancel", "touch", 8);
     expect(onRegionClick.mock.lastCall?.[0]).toBeNull();
     globe.destroy();
+  });
+
+  describe("shows the losses alone, and the other regions once zoomed in", () => {
+    const cases: Array<[string, string, object, boolean]> = [
+      ["has no published figure", "wind", { profile: hourly(0), totalTWh: 0, wasteStatus: "unpublished", generationProfile: hourly(5) }, false],
+      ["has a count of zero", "wind", { profile: hourly(0), totalTWh: 0, wasteStatus: "measured-zero" }, true],
+      ["loses nothing at this hour", "wind", { profile: [...hourly(0).slice(12), ...hourly(1).slice(12)] }, true],
+      ["loses too little for a pillar", "wind", { profile: hourly(0.008) }, true],
+      ["loses too little of each fuel for a bar", "mixed",
+        { profile: hourly(0.016), fuelShare: { solar: 0.5, wind: 0.5, hydro: 0 }, generationProfile: hourly(0.5) }, true],
+    ];
+    it.each(cases)("a region that %s", async (_case, kind, own, filled) => {
+      const onRegionClick = vi.fn();
+      const { globe, canvas } = await mounted(-140, {
+        onRegionClick, regions: [{ ...region("r", -140), kind }], regionData: { r: { ...data("r"), ...own } },
+      });
+      still(globe);
+      expect(marks(1)).toEqual([]);
+      click(canvas, 200, footY(1));
+      expect(onRegionClick.mock.lastCall?.[0]).toBeNull();
+
+      globe.zoomIn();
+      still(globe);
+      // One dot, open where nobody publishes a figure, and no ring around it.
+      expect(marks(1.25).some((mark) => mark.filled)).toBe(filled);
+      expect(Math.max(...marks(1.25).map(({ r }) => r))).toBeLessThan(4);
+      click(canvas, 200, footY(1.25));
+      expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+
+      // The card is still open, so its dot stays on the whole globe.
+      globe.zoomOut();
+      still(globe);
+      expect(marks(1).length).toBeGreaterThan(0);
+      globe.destroy();
+    });
+
+    it.each([
+      ["loses nothing at this hour", {}],
+      ["has no published figure", { totalTWh: 0, wasteStatus: "unpublished" }],
+    ])("a stopped feed's mark, on a region that %s", async (_case, own) => {
+      const circlesWith = async (sourceStatus: string) => {
+        const { globe } = await mounted(-140, { regionData: { r: { ...data("r"), profile: hourly(0), ...own, sourceStatus } } });
+        globe.zoomIn();
+        still(globe);
+        globe.destroy();
+        return marks(1.25).length;
+      };
+      expect(await circlesWith("degraded")).toBe(await circlesWith("live") + 1);
+    });
+
+    it("an open dot with that mark, where a region's data did not load", async () => {
+      const { globe } = await mounted(-140, { regionData: {} });
+      still(globe);
+      expect(marks(1)).toEqual([]);
+      globe.zoomIn();
+      still(globe);
+      expect(marks(1.25).filter((mark) => mark.filled)).toEqual([]);
+      expect(marks(1.25).length).toBe(3);
+      globe.destroy();
+    });
+
+    it("marks the selected region on the whole globe, also one that shares its place", async () => {
+      const empty = { ...data("r"), profile: hourly(0), totalTWh: 0, wasteStatus: "unpublished" };
+      const { globe } = await mounted(-140, {
+        regions: [region("r", -140), region("m", -140)], regionData: { r: empty, m: empty },
+      });
+      globe.update({ selectedRegionId: "m" });
+      still(globe);
+      expect(marks(1).filter(({ r }) => r < 4).length).toBeGreaterThan(0);
+      expect(marks(1).filter(({ r }) => r >= 4).length).toBe(1);
+      globe.destroy();
+    });
+
+    it("keeps the mark of a region whose card is open when its pillar goes, until the card closes", async () => {
+      const onRegionClick = vi.fn();
+      const profile = [...hourly(4).slice(12), ...hourly(0).slice(12)]; // a loss until noon
+      const { globe, canvas } = await mounted(-140, { onRegionClick, regionData: { r: { ...data("r"), profile } } });
+      globe.update({ cardIds: ["r"] });
+      globe.update({ utcHour: 15 });
+      still(globe);
+      expect(marks(1).length).toBeGreaterThan(0);
+      click(canvas, 200, footY(1));
+      expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+      globe.update({ selectedRegionId: null, cardIds: [] });
+      expect(marks(1)).toEqual([]);
+      globe.destroy();
+    });
+
+    it("draws no ring round a pillar for the output, as the paper's figure does", async () => {
+      const regionData = { r: { ...data("r"), generationProfile: hourly(16) } };
+      const ofTheOutput = () => circles.filter(({ r }) => r === 5.5 + 3.5 * Math.sqrt(16)).length;
+      const { globe } = await mounted(-140, { regionData });
+      still(globe);
+      expect(marks(1).length).toBe(1);
+      expect(ofTheOutput()).toBe(0);
+      globe.destroy();
+      document.documentElement.setAttribute("data-theme", "embed");
+      const paper = await mounted(10, { regionData, look: undefined }); // it opens on 10 degrees east
+      still(paper.globe);
+      expect(ofTheOutput()).toBe(1);
+      paper.globe.destroy();
+    });
   });
 
   it("opens a pillar's card, not that of an empty marker beside its foot", async () => {
