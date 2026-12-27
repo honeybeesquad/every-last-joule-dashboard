@@ -21,7 +21,10 @@ function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9
     tier, source: "A source", sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
-  const regionData = Object.fromEntries(rows.map((row, i) => [`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]));
+  // A row that is `missing` has no record, as when its data file did not load.
+  const regionData = Object.fromEntries(
+    rows.flatMap((row, i) => (row.missing ? [] : [[`r${i}`, { regionId: `r${i}`, lastUpdated: "2026-12-24T00:00:00Z", ...row }]])),
+  );
   const tooltip = mountRegionTooltip({ clock, regionData, getMode: () => "avg30d", regions });
   tooltip.show(regions.length > 1 ? regions : regions[0], { clientX: 10, clientY: 10 });
   return document.querySelector<HTMLElement>(".region-tooltip")!;
@@ -127,6 +130,12 @@ describe("the figures on a region's card", () => {
     const card = setup([{ ...none, ...noOutput, annualGeneration: { twh: 17.52, year: 2024 } }], { hour: 9 }, "geo");
     expect(card.textContent).toContain("Geothermal");
     expect(card.textContent).not.toContain("Hydro");
+  });
+
+  it.each(["live", "anchored", "estimated"])("says that there is no data where a record did not load (%s)", (tier) => {
+    const card = setup([{ missing: true }], undefined, "wind", tier);
+    expect(stats(card)).toEqual({});
+    expect(card.querySelector("[class^=region-tooltip-freshness]")!.textContent).toBe("⚠ no data");
   });
 
   it("has no figure at all where nothing is collected", () => {
