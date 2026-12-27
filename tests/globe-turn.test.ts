@@ -211,6 +211,30 @@ describe("the home page's globe", () => {
       globe.destroy();
     });
 
+    it("keeps a mark under the mouse when the pillar there goes, until the mouse leaves", async () => {
+      const onRegionClick = vi.fn();
+      const onRegionHover = vi.fn();
+      const profile = [...hourly(4).slice(12), ...hourly(0).slice(12)]; // a loss until noon
+      const { globe, canvas } = await mounted(-140, { onRegionClick, onRegionHover, regionData: { r: { ...data("r"), profile } } });
+      const hoverThroughNoon = () => {
+        globe.update({ utcHour: 0 });
+        pointer(canvas, "pointermove", 200, footY(1));
+        expect(onRegionHover.mock.lastCall?.[0]?.id).toBe("r");
+        globe.update({ utcHour: 15 });
+        still(globe);
+        expect(marks(1).length).toBeGreaterThan(0);
+      };
+      hoverThroughNoon();
+      pointer(canvas, "pointermove", 300, footY(1));
+      expect(onRegionHover.mock.lastCall?.[0]).toBeNull();
+      expect(marks(1)).toEqual([]);
+
+      hoverThroughNoon();
+      click(canvas, 200, footY(1));
+      expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+      globe.destroy();
+    });
+
     it("draws no ring round a pillar for the output, as the paper's figure does", async () => {
       const regionData = { r: { ...data("r"), generationProfile: hourly(16) } };
       const ofTheOutput = () => circles.filter(({ r }) => r === 5.5 + 3.5 * Math.sqrt(16)).length;
