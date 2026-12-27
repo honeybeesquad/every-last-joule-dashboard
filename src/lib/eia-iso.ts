@@ -103,7 +103,8 @@ const GAP_HOURS = 24;
  * Pool's from 18 February to 16 March 2026 and on four single days since January 2025.
  *
  * The zeros of a day without solar data run on into the nights beside it. Those
- * night hours stay, or two such days would cost the window three.
+ * night hours stay, or two such days would cost the window three. At the end of
+ * the feed none stays: the data ends with the last output.
  */
 function withoutZeroGaps(hours: Hour[]): Hour[] {
   const hourOfDay = ({ period }: Hour) => period.slice(11, 13);
@@ -123,7 +124,7 @@ function withoutZeroGaps(hours: Hour[]): Hour[] {
       zeros.push(hour);
     }
   }
-  endZeros();
+  if (zeros.length < GAP_HOURS) kept.push(...zeros);
   return kept;
 }
 

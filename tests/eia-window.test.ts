@@ -210,6 +210,17 @@ describe("a gap that the EIA fills with zeros", () => {
     expect(GWh(region.generationTotalTWh)).toBeCloseTo(30 * 9 * 0.5, 6);
   });
 
+  it.each([72, 90, 96])("ends the data with the last output of the day, after %i hours of zeros", async (hours) => {
+    const lastLit = hoursOf(newest) - hours * HOUR;
+    const lit = new Date(lastLit).getUTCHours();
+    vi.setSystemTime(hoursOf(newest) + 20 * HOUR); // inside the age limit of four days
+    const two = (hour: number) => String(hour).padStart(2, "0");
+    feeds.SUN = { mwh: 500, newest, lit: [two(lit), two(lit + 1)], zeros: [new Date(lastLit + HOUR).toISOString().slice(0, 13), "2026-12-26T00"] };
+    const { solar } = await fetchEiaOutput("TEST", true);
+    if (hours + 20 < 96) expect(solar.at(-1)!.utcTimestamp).toBe(new Date(lastLit - HOUR).toISOString());
+    else expect(solar).toEqual([]);
+  });
+
   it("is missing too when the plants with a battery have output", async () => {
     feeds.SUN = { mwh: 500, newest, zeros: ["2026-12-10T01", "2026-12-12T01"] };
     feeds.SNB = { mwh: 10, newest };
