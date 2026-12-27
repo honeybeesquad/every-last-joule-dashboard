@@ -204,6 +204,7 @@ export async function mountGlobe(canvas, initial) {
     dragging: false,
     zoomScale: 1.0,
     selectedRegionId: null,
+    cardIds: [], // the regions on the page's open card, by a click or by the mouse
     // Light and dark cameras follow the sun, so the globe turns as the clock
     // plays (redesign plan 6.1). A drag holds it while the pointer is down;
     // on release it follows again from where it was left, `lonShift` degrees
@@ -320,8 +321,7 @@ export async function mountGlobe(canvas, initial) {
    *
    * The dashboard's whole globe shows the losses alone: a mark for each of the
    * other regions would bury them. Zoomed in, those regions have a dot that opens
-   * their card. A region whose card is open, by a click or by the mouse, keeps its
-   * dot at every zoom.
+   * their card. A region whose card is open keeps its dot at every zoom.
    *
    * The paper figure marks every grid that has an output or no waste figure. Its
    * ring is sized by the output, and one without a pillar means that the grid has
@@ -342,7 +342,7 @@ export async function mountGlobe(canvas, initial) {
     }, 0);
     const unpublished = group.some((r) => wasteStatusOf(state.regionData[r.id]) === "unpublished");
     const showDot = C2
-      ? state.zoomScale >= DOTS_FROM_ZOOM || group.some((r) => r.id === shownSelection() || hoveredIds.includes(r.id))
+      ? state.zoomScale >= DOTS_FROM_ZOOM || group.some((r) => r.id === shownSelection() || state.cardIds.includes(r.id))
       : unpublished || totalGenGW > 0.01;
     const showRing = !C2 && (unpublished || (bars.length > 0 && totalGenGW > 0.01));
     return { bars, totalWasteGW, totalGenGW, unpublished, showDot, showRing };
@@ -900,7 +900,6 @@ export async function mountGlobe(canvas, initial) {
   // card (region-tooltip.js); a tap selects instead. G1 hands over what its
   // click hit-test finds: a region, or the regions of a stacked pillar.
   let hoverId = null;
-  let hoveredIds = [];
   function hoverAt(event) {
     if (typeof initial.onRegionHover !== "function") return;
     const mouse = event && event.pointerType === "mouse";
@@ -910,8 +909,6 @@ export async function mountGlobe(canvas, initial) {
       canvas.style.cursor = id ? "pointer" : "";
       if (id === hoverId) return;
       hoverId = id;
-      hoveredIds = hit ? [hit].flat().map((r) => r.id) : [];
-      if (C2) render(); // the dot of the region that the mouse has left goes
       initial.onRegionHover(hit, event ? { clientX: event.clientX, clientY: event.clientY } : null);
       return;
     }

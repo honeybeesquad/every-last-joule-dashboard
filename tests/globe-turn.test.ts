@@ -211,27 +211,18 @@ describe("the home page's globe", () => {
       globe.destroy();
     });
 
-    it("keeps a mark under the mouse when the pillar there goes, until the mouse leaves", async () => {
+    it("keeps the mark of a region whose card is open when its pillar goes, until the card closes", async () => {
       const onRegionClick = vi.fn();
-      const onRegionHover = vi.fn();
       const profile = [...hourly(4).slice(12), ...hourly(0).slice(12)]; // a loss until noon
-      const { globe, canvas } = await mounted(-140, { onRegionClick, onRegionHover, regionData: { r: { ...data("r"), profile } } });
-      const hoverThroughNoon = () => {
-        globe.update({ utcHour: 0 });
-        pointer(canvas, "pointermove", 200, footY(1));
-        expect(onRegionHover.mock.lastCall?.[0]?.id).toBe("r");
-        globe.update({ utcHour: 15 });
-        still(globe);
-        expect(marks(1).length).toBeGreaterThan(0);
-      };
-      hoverThroughNoon();
-      pointer(canvas, "pointermove", 300, footY(1));
-      expect(onRegionHover.mock.lastCall?.[0]).toBeNull();
-      expect(marks(1)).toEqual([]);
-
-      hoverThroughNoon();
+      const { globe, canvas } = await mounted(-140, { onRegionClick, regionData: { r: { ...data("r"), profile } } });
+      globe.update({ cardIds: ["r"] });
+      globe.update({ utcHour: 15 });
+      still(globe);
+      expect(marks(1).length).toBeGreaterThan(0);
       click(canvas, 200, footY(1));
       expect(onRegionClick.mock.lastCall?.[0]?.id).toBe("r");
+      globe.update({ selectedRegionId: null, cardIds: [] });
+      expect(marks(1)).toEqual([]);
       globe.destroy();
     });
 
