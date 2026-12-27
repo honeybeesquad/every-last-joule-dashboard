@@ -28,7 +28,7 @@ export interface TsoGridMarker {
  */
 const GRIDS: readonly TsoGridMarker[] = [
   { id: "kauai", profileKind: "solar", annualGeneration: { twh: 0.133, year: 2025, partOfCountry: true } },
-  { id: "alaska-railbelt", profileKind: "mixed", fuels: ["hydro", "wind", "solar"], annualGeneration: { twh: 0.732, year: 2025, partOfCountry: true, fuels: ["hydro", "wind", "solar"] } },
+  { id: "alaska-railbelt", profileKind: "mixed", fuels: ["hydro", "wind", "solar"], annualGeneration: { twh: 0.732, year: 2025, partOfCountry: true } },
   { id: "pge-wind", note: "Output of the wind farms Biglow Canyon and Tucannon River, from the EIA's yearly record of power plants (Form EIA-923). In the EIA's hourly feed this grid's wind is always zero. No figure for curtailed wind is collected, so the waste is unpublished.", profileKind: "wind", annualGeneration: { twh: 1.638, year: 2025, partOfCountry: true } },
   { id: "pge-solar", note: "Output of its 77 solar farms of 1 MW and more, from the EIA's yearly record of power plants (Form EIA-923). The EIA's hourly feed has none for this grid. No figure for curtailed solar is collected, so the waste is unpublished.", profileKind: "solar", annualGeneration: { twh: 0.32, year: 2025, partOfCountry: true } },
   { id: "gwa-wind", note: "Output of the wind farms Glacier 1, Glacier 2 and Rim Rock, from the EIA's yearly record of power plants (Form EIA-923). The EIA's hourly feed has 85 GWh for August 2026, when they reported 37, so it is not shown. No figure for curtailed wind is collected, so the waste is unpublished.", profileKind: "wind", annualGeneration: { twh: 0.938, year: 2025, partOfCountry: true } },

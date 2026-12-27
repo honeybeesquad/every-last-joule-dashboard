@@ -32,6 +32,18 @@ describe("TSO grid markers", () => {
     expect(data["us-hydro"].generationProfile).toEqual(Array(24).fill(0));
   });
 
+  it("name the fuels of an output that is of several", () => {
+    const data = buildTsoGridMarkers();
+    // The marker's fuels, for a figure of its own too.
+    expect(data["aland"].annualGeneration).toEqual({ twh: 0.218, year: 2025, fuels: ["wind", "solar"] });
+    // Only the hydro is known.
+    expect(data["manitoba"].annualGeneration).toEqual({ twh: 31, year: 2024, partOfCountry: true, fuels: ["hydro"] });
+    // The card and the region's page would call it "mixed" or "renewable" power.
+    for (const { id } of REGIONS.filter((r) => r.kind === "mixed" && data[r.id]?.annualGeneration)) {
+      expect(data[id].annualGeneration!.fuels, id).toBeDefined();
+    }
+  });
+
   it("show a year's output, or say why there is none", () => {
     const without = Object.values(buildTsoGridMarkers()).filter((row) => !row.annualGeneration);
     expect(without.map((row) => row.regionId).sort()).toEqual([
