@@ -19,6 +19,8 @@ const DOWNLOAD_TIMEOUT_MS = 60_000;
 const FIRST_PART_BYTES = 5 * 1024 * 1024;
 
 export const DISPATCH_INTERVAL_HOURS = 5 / 60;
+/** A day's report comes at a quarter past four the next morning, when its last interval is minutes old. */
+export const STALE_AFTER_DAYS = 3;
 
 /**
  * The newest reports in the directory's listing, oldest first, one for each day.

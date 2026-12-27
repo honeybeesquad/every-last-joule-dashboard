@@ -16,9 +16,9 @@ const output: Row = { generationProfile: FLAT(4), generationTotalTWh: 2.88 };
 const noOutput: Row = { generationProfile: FLAT(0), generationTotalTWh: 0 };
 
 function setup(rows: Row[], tick: { hour: number; run?: () => void } = { hour: 9 }, kind = "wind", tier = "live") {
-  const regions = rows.map((_, i) => ({
+  const regions = rows.map(({ source = "A source" }, i) => ({
     id: `r${i}`, name: `Region ${i}`, country: "NZL", lat: -43, lon: 172, kind: i ? "solar" : kind,
-    tier, source: "A source", sourceUrl: "https://example.test/",
+    tier, source, sourceUrl: "https://example.test/",
   }));
   const clock = { get hour() { return tick.hour; }, subscribe: (run: () => void) => { tick.run = run; return () => {}; } };
   // A row that is `missing` has no record, as when its data file did not load.
@@ -115,15 +115,25 @@ describe("the figures on a region's card", () => {
       [...card.querySelectorAll(".region-tooltip-stat")].find((el) => el.textContent?.startsWith("Gen 20"))!.getAttribute("title");
     const scotland = setup([{ ...waste, annualGeneration: { twh: 25.16, year: 2025, partOfCountry: true } }]);
     expect(stats(scotland)).toEqual({ "Waste now": "1.00 GW", "24h peak": "1.50 GW", "30d waste": "0.72 TWh", "Gen 2025": "25.2 TWh" });
-    expect(title(scotland)).toBe("The region's output of wind power in the calendar year 2025");
+    expect(title(scotland)).toBe("The region's output of wind power in 2025");
     // The loss is of both fuels, though the row is drawn as solar.
     document.body.innerHTML = "";
     const honduras = setup([{ ...waste, annualGeneration: { twh: 1.93, year: 2024, fuels: ["wind", "solar"] } }], { hour: 9 }, "solar");
-    expect(title(honduras)).toBe("The country's output of wind and solar power in the calendar year 2024");
+    expect(title(honduras)).toBe("The country's output of wind and solar power in 2024");
     // A mixed row whose record names no fuels still opens its card.
     document.body.innerHTML = "";
     const unnamed = setup([{ ...none, ...noOutput, annualGeneration: { twh: 0.34, year: 2025 } }], { hour: 9 }, "mixed");
-    expect(title(unnamed)).toBe("The country's output of renewable power in the calendar year 2025");
+    expect(title(unnamed)).toBe("The country's output of renewable power in 2025");
+  });
+
+  it("has a note only for what the source line does not say", () => {
+    const note = (sourceNote: string) => {
+      document.body.innerHTML = "";
+      return setup([{ ...waste, sourceNote }]).querySelector(".region-tooltip-note")?.textContent;
+    };
+    expect(note("A source")).toBeUndefined();
+    expect(note("A source. The feed has no output.")).toBe("The feed has no output.");
+    expect(note("Another text")).toBe("Another text");
   });
 
   it("calls geothermal by its name, although it is drawn as hydro", () => {
@@ -149,6 +159,38 @@ describe("the figures on a region's card", () => {
     tick.hour = 6;
     tick.run!();
     expect(stats(card)).toMatchObject({ "Waste now": "6.00 GW", "Gen now": "60.00 GW" });
+  });
+
+  it("names the source of the figures on a shared card, not that of a row without any", () => {
+    // Eleven US grids have a row for wind that only says that they have no wind farm.
+    const nothing = { ...none, ...noOutput, source: "No wind farm" };
+    const source = (rows: Row[]) => {
+      document.body.innerHTML = "";
+      return setup(rows).querySelector(".region-tooltip-footer a")!.textContent;
+    };
+    expect(source([nothing, { ...none, ...output, source: "Hourly solar output" }])).toBe("Hourly solar output");
+    expect(source([{ ...waste, source: "The wind's loss" }, { ...waste, ...output, source: "The sun's" }])).toBe("The wind's loss");
+    expect(source([nothing, { ...nothing, source: "No solar farm" }])).toBe("No wind farm");
+  });
+
+  it("says on a shared card that a feed failed, whichever row it is", () => {
+    const footer = (rows: Row[]) => {
+      document.body.innerHTML = "";
+      return setup(rows).querySelector(".region-tooltip-footer")!.textContent!.replace(/\s+/g, " ").trim();
+    };
+    const working = { ...none, ...output, sourceStatus: "live", source: "Hourly wind output" };
+    const failed = { ...none, sourceStatus: "degraded", lastSuccessAt: UNKNOWN_TIME, source: "Hourly solar output" };
+    expect(footer([failed, working])).toBe("Hourly wind output ⚠ degraded");
+    expect(footer([working, failed])).toBe("Hourly wind output ⚠ degraded");
+    // Without any figures, the line is that of the feed that failed.
+    expect(footer([{ ...none, ...noOutput, source: "No wind farm" }, failed])).toBe("Hourly solar output ⚠ degraded");
+    expect(footer([{ missing: true, source: "Guatemala's grid operator" }, { ...none, ...noOutput }])).toBe("Guatemala's grid operator ⚠ no data");
+    expect(footer([working, { missing: true }])).toBe("Hourly wind output ◆ output to 2026-12-24");
+  });
+
+  it("has the name of the first row on a shared card", () => {
+    const card = setup([{ missing: true }, { ...none, ...output }]);
+    expect(card.querySelector(".region-tooltip-name")!.textContent).toBe("Region 0");
   });
 
   it("adds up the regions of a shared card", () => {

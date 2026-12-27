@@ -1,6 +1,6 @@
 # Validation — Nunavut (`nunavut`)
 
-Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,22 +8,22 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 - **Country:** CAN
 - **Tier:** estimated
 - **Kind:** mixed
-- **Source:** Qulliq Energy isolated diesel. VRE waste unpublished.
-- **Source URL:** [https://www.qec.nu.ca/](https://www.qec.nu.ca/)
-- **Loader:** _(see region source / TSO-grid completeness loaders)_
+- **Source:** Its communities run on diesel, each with a grid of its own (Qulliq Energy). The federal government's overview of clean electricity has no renewable output for 2022, so there is none to show. No figure for curtailment is collected, so the waste is unpublished.
+- **Source URL:** [https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-nunavut.html](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-nunavut.html)
+- **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
-- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no rate, the row has no waste figure
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -34,11 +34,13 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 
 ## Discrepancy analysis
 
-Grid-completeness row. Waste is unpublished unless a later loader adds a published series. Do not read a zero `profile` as a measured finding.
+The row shows no output. The territory's communities run on diesel, each with a grid of its own. The federal government's [overview of clean electricity](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-nunavut.html) has no renewable output for 2022.
+
+No figure for lost output is collected here either, so do not read the zeros as a finding.
 
 ## Known limitations
 
-See `docs/methodology/historical-backfill.md` and STATUS.md TSO-grid completeness.
+- Neither an output nor a loss is known, so the row is only a place on the map.
 
 ## Links
 

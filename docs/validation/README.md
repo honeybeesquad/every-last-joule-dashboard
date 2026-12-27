@@ -1,6 +1,6 @@
 # Validation index
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 | Region | Tier | Kind | Backfill years | Validation doc |
 |---|---|---|---|---|
@@ -44,6 +44,7 @@ Last updated: 2026-12-26
 | Austria | anchored | mixed | 0 | [austria](./austria.md) |
 | Austria Hydro | estimated | hydro | 0 | [austria-hydro](./austria-hydro.md) |
 | Austria Solar | live-domestic-anchored | solar | 0 | [austria-solar](./austria-solar.md) |
+| Austria Low Prices Solar | anchored | solar | 0 | [austria-low-prices-solar](./austria-low-prices-solar.md) |
 | Austria Wind | live-domestic-anchored | wind | 0 | [austria-wind](./austria-wind.md) |
 | Azerbaijan | estimated | mixed | 0 | [azerbaijan](./azerbaijan.md) |
 | Azerbaijan Hydro | estimated | hydro | 0 | [azerbaijan-hydro](./azerbaijan-hydro.md) |
@@ -126,16 +127,20 @@ Last updated: 2026-12-26
 | Anhui Hydro | estimated | hydro | 0 | [china-anhui-hydro](./china-anhui-hydro.md) |
 | Anhui Solar | estimated | solar | 0 | [china-anhui-solar](./china-anhui-solar.md) |
 | Anhui Wind | estimated | wind | 0 | [china-anhui-wind](./china-anhui-wind.md) |
-| Beijing | estimated | solar | 0 | [china-beijing](./china-beijing.md) |
+| Beijing Solar | estimated | solar | 0 | [china-beijing](./china-beijing.md) |
+| Beijing Wind | estimated | wind | 0 | [china-beijing-wind](./china-beijing-wind.md) |
 | Chongqing Hydro | estimated | hydro | 0 | [china-chongqing-hydro](./china-chongqing-hydro.md) |
 | Chongqing Solar | estimated | solar | 0 | [china-chongqing-solar](./china-chongqing-solar.md) |
+| Chongqing Wind | estimated | wind | 0 | [china-chongqing-wind](./china-chongqing-wind.md) |
 | Fujian | estimated | mixed | 0 | [china-fujian](./china-fujian.md) |
 | Fujian Hydro | estimated | hydro | 0 | [china-fujian-hydro](./china-fujian-hydro.md) |
 | Guangdong | estimated | mixed | 0 | [china-guangdong](./china-guangdong.md) |
 | Guangdong Hydro | estimated | hydro | 0 | [china-guangdong-hydro](./china-guangdong-hydro.md) |
 | Guizhou Hydro | estimated | hydro | 0 | [china-guizhou-hydro](./china-guizhou-hydro.md) |
 | Guizhou Solar | estimated | solar | 0 | [china-guizhou-solar](./china-guizhou-solar.md) |
-| Hainan | estimated | solar | 0 | [china-hainan](./china-hainan.md) |
+| Guizhou Wind | estimated | wind | 0 | [china-guizhou-wind](./china-guizhou-wind.md) |
+| Hainan Solar | estimated | solar | 0 | [china-hainan](./china-hainan.md) |
+| Hainan Wind | estimated | wind | 0 | [china-hainan-wind](./china-hainan-wind.md) |
 | Hebei Solar | estimated | solar | 0 | [china-hebei-solar](./china-hebei-solar.md) |
 | Hebei Wind | estimated | wind | 0 | [china-hebei-wind](./china-hebei-wind.md) |
 | Heilongjiang Hydro | estimated | hydro | 0 | [china-heilongjiang-hydro](./china-heilongjiang-hydro.md) |
@@ -152,8 +157,9 @@ Last updated: 2026-12-26
 | Hunan Wind | estimated | wind | 0 | [china-hunan-wind](./china-hunan-wind.md) |
 | Jiangsu Solar | estimated | solar | 0 | [china-jiangsu-solar](./china-jiangsu-solar.md) |
 | Jiangsu Wind | estimated | wind | 0 | [china-jiangsu-wind](./china-jiangsu-wind.md) |
-| Jiangxi | estimated | solar | 0 | [china-jiangxi](./china-jiangxi.md) |
 | Jiangxi Hydro | estimated | hydro | 0 | [china-jiangxi-hydro](./china-jiangxi-hydro.md) |
+| Jiangxi Solar | estimated | solar | 0 | [china-jiangxi](./china-jiangxi.md) |
+| Jiangxi Wind | estimated | wind | 0 | [china-jiangxi-wind](./china-jiangxi-wind.md) |
 | Jilin Hydro | estimated | hydro | 0 | [china-jilin-hydro](./china-jilin-hydro.md) |
 | Jilin Solar | estimated | solar | 0 | [china-jilin-solar](./china-jilin-solar.md) |
 | Jilin Wind | estimated | wind | 0 | [china-jilin-wind](./china-jilin-wind.md) |
@@ -165,7 +171,8 @@ Last updated: 2026-12-26
 | Shaanxi Wind | estimated | wind | 0 | [china-shaanxi-wind](./china-shaanxi-wind.md) |
 | Shandong Solar | estimated | solar | 0 | [china-shandong-solar](./china-shandong-solar.md) |
 | Shandong Wind | estimated | wind | 0 | [china-shandong-wind](./china-shandong-wind.md) |
-| Shanghai | estimated | solar | 0 | [china-shanghai](./china-shanghai.md) |
+| Shanghai Solar | estimated | solar | 0 | [china-shanghai](./china-shanghai.md) |
+| Shanghai Wind | estimated | wind | 0 | [china-shanghai-wind](./china-shanghai-wind.md) |
 | Shanxi Hydro | estimated | hydro | 0 | [china-shanxi-hydro](./china-shanxi-hydro.md) |
 | Shanxi Solar | estimated | solar | 0 | [china-shanxi-solar](./china-shanxi-solar.md) |
 | Shanxi Wind | estimated | wind | 0 | [china-shanxi-wind](./china-shanxi-wind.md) |
@@ -274,6 +281,7 @@ Last updated: 2026-12-26
 | Gabon | estimated | hydro | 0 | [gabon](./gabon.md) |
 | GB England+Wales Solar | estimated | solar | 0 | [gb-england-wales-solar](./gb-england-wales-solar.md) |
 | GB England+Wales Wind | live | wind | 0 | [gb-england-wales-wind](./gb-england-wales-wind.md) |
+| GB Low Prices Wind | anchored | wind | 0 | [gb-low-prices-wind](./gb-low-prices-wind.md) |
 | GB Scotland Solar | estimated | solar | 0 | [gb-scotland-solar](./gb-scotland-solar.md) |
 | GB Scotland Wind | live | wind | 0 | [gb-scotland-wind](./gb-scotland-wind.md) |
 | Northern Ireland Solar | live | solar | 0 | [northern-ireland-solar](./northern-ireland-solar.md) |
@@ -294,7 +302,7 @@ Last updated: 2026-12-26
 | Central America (SIEPAC) | estimated | solar | 0 | [guatemala-siepac](./guatemala-siepac.md) |
 | Guatemala Hydro | estimated | hydro | 0 | [guatemala-hydro](./guatemala-hydro.md) |
 | French Guiana | estimated | mixed | 0 | [french-guiana](./french-guiana.md) |
-| Honduras | estimated | solar | 0 | [honduras](./honduras.md) |
+| Honduras | estimated | mixed | 0 | [honduras](./honduras.md) |
 | Honduras Hydro | estimated | hydro | 0 | [honduras-hydro](./honduras-hydro.md) |
 | Croatia Hydro | estimated | hydro | 0 | [croatia-hydro](./croatia-hydro.md) |
 | Croatia Solar | live-domestic-anchored | solar | 0 | [croatia-solar](./croatia-solar.md) |
@@ -494,6 +502,24 @@ Last updated: 2026-12-26
 | Associated Electric Cooperative Solar | estimated | solar | 0 | [aeci-solar](./aeci-solar.md) |
 | Dominion Energy South Carolina Wind | estimated | wind | 0 | [sceg-wind](./sceg-wind.md) |
 | Dominion Energy South Carolina Solar | estimated | solar | 0 | [sceg-solar](./sceg-solar.md) |
+| Avangrid Renewables | estimated | mixed | 0 | [avrn](./avrn.md) |
+| NorthWestern Energy Wind (Montana) | estimated | wind | 0 | [nwmt-wind](./nwmt-wind.md) |
+| NorthWestern Energy Solar (Montana) | estimated | solar | 0 | [nwmt-solar](./nwmt-solar.md) |
+| Gridforce Wind (New Mexico) | estimated | wind | 0 | [gridforce-wind](./gridforce-wind.md) |
+| Gridforce Solar (Arizona) | estimated | solar | 0 | [gridforce-solar](./gridforce-solar.md) |
+| Puget Sound Energy Wind | estimated | wind | 0 | [psei-wind](./psei-wind.md) |
+| Puget Sound Energy Solar | estimated | solar | 0 | [psei-solar](./psei-solar.md) |
+| Avista Wind | estimated | wind | 0 | [ava-wind](./ava-wind.md) |
+| Avista Solar | estimated | solar | 0 | [ava-solar](./ava-solar.md) |
+| Black Hills Energy Wind | estimated | wind | 0 | [bhba-wind](./bhba-wind.md) |
+| Black Hills Energy Solar | estimated | solar | 0 | [bhba-solar](./bhba-solar.md) |
+| Santee Cooper Solar | estimated | solar | 0 | [sc-solar](./sc-solar.md) |
+| Florida Municipal Power Pool Solar | estimated | solar | 0 | [fmpp-solar](./fmpp-solar.md) |
+| Tallahassee Solar | estimated | solar | 0 | [tal-solar](./tal-solar.md) |
+| JEA (Jacksonville) Solar | estimated | solar | 0 | [jea-solar](./jea-solar.md) |
+| Portland General Electric Wind | estimated | wind | 0 | [pge-wind](./pge-wind.md) |
+| Portland General Electric Solar | estimated | solar | 0 | [pge-solar](./pge-solar.md) |
+| NaturEner Wind (Montana) | estimated | wind | 0 | [gwa-wind](./gwa-wind.md) |
 | Punta Lomitas Wind | estimated | wind | 0 | [wind-punta-lomitas](./wind-punta-lomitas.md) |
 | San Juan Wind | estimated | wind | 0 | [wind-san-juan](./wind-san-juan.md) |
 | Tres Hermanas Wind | estimated | wind | 0 | [wind-tres-hermanas](./wind-tres-hermanas.md) |
@@ -506,6 +532,7 @@ Last updated: 2026-12-26
 | Papua New Guinea | estimated | hydro | 0 | [papua-new-guinea](./papua-new-guinea.md) |
 | Poland Hydro | estimated | hydro | 0 | [poland-hydro](./poland-hydro.md) |
 | Poland Solar | live | solar | 0 | [poland-solar](./poland-solar.md) |
+| Poland Low Prices Solar | anchored | solar | 0 | [poland-low-prices-solar](./poland-low-prices-solar.md) |
 | Poland Wind | live | wind | 0 | [poland-wind](./poland-wind.md) |
 | North Korea | estimated | solar | 0 | [north-korea](./north-korea.md) |
 | North Korea Hydro | estimated | hydro | 0 | [north-korea-hydro](./north-korea-hydro.md) |
@@ -522,6 +549,7 @@ Last updated: 2026-12-26
 | TVA Wind | estimated | wind | 0 | [tva-wind](./tva-wind.md) |
 | TVA Solar | estimated | solar | 0 | [tva-solar](./tva-solar.md) |
 | Russia Solar | estimated | solar | 0 | [russia-solar](./russia-solar.md) |
+| Russia Wind | estimated | wind | 0 | [russia-wind](./russia-wind.md) |
 | Rwanda | estimated | mixed | 0 | [rwanda](./rwanda.md) |
 | Saudi Arabia (solar) | estimated | solar | 0 | [saudi-solar](./saudi-solar.md) |
 | Saudi Arabia (wind) | estimated | wind | 0 | [saudi-wind](./saudi-wind.md) |
@@ -606,6 +634,15 @@ Last updated: 2026-12-26
 | Cook Islands | estimated | solar | 0 | [cook-islands](./cook-islands.md) |
 | Mayotte | estimated | solar | 0 | [mayotte](./mayotte.md) |
 | Falkland Islands | estimated | wind | 0 | [falkland-islands](./falkland-islands.md) |
+| Åland | estimated | mixed | 0 | [aland](./aland.md) |
+| Jersey | estimated | solar | 0 | [jersey](./jersey.md) |
+| Isle of Man | estimated | hydro | 0 | [isle-of-man](./isle-of-man.md) |
+| Bermuda | estimated | solar | 0 | [bermuda](./bermuda.md) |
+| Anguilla | estimated | solar | 0 | [anguilla](./anguilla.md) |
+| Saint Martin | estimated | solar | 0 | [saint-martin](./saint-martin.md) |
+| Saint Helena | estimated | mixed | 0 | [saint-helena](./saint-helena.md) |
+| Antarctica (Ross Island) | estimated | wind | 0 | [antarctica-ross-island](./antarctica-ross-island.md) |
+| Orkney Wind | estimated | wind | 0 | [orkney-wind](./orkney-wind.md) |
 | Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
 | Sweden South Wind | anchored | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |
@@ -633,8 +670,9 @@ Last updated: 2026-12-26
 | Ukraine | estimated | solar | 0 | [ukraine](./ukraine.md) |
 | Ukraine Hydro | estimated | hydro | 0 | [ukraine-hydro](./ukraine-hydro.md) |
 | Ukraine Wind | estimated | wind | 0 | [ukraine-wind](./ukraine-wind.md) |
-| Uruguay | live | wind | 0 | [uruguay](./uruguay.md) |
 | Uruguay Hydro | estimated | hydro | 0 | [uruguay-hydro](./uruguay-hydro.md) |
+| Uruguay Solar | live | solar | 0 | [uruguay-solar](./uruguay-solar.md) |
+| Uruguay Wind | live | wind | 0 | [uruguay](./uruguay.md) |
 | Arizona Public Service Solar | estimated | solar | 0 | [azps-solar](./azps-solar.md) |
 | Arizona Public Service Wind | estimated | wind | 0 | [azps-wind](./azps-wind.md) |
 | BPA Solar | estimated | solar | 0 | [bpa-solar](./bpa-solar.md) |
@@ -653,8 +691,8 @@ Last updated: 2026-12-26
 | Duke Energy Florida Solar | estimated | solar | 0 | [fpc-solar](./fpc-solar.md) |
 | Tampa Electric Wind | estimated | wind | 0 | [tec-wind](./tec-wind.md) |
 | Tampa Electric Solar | estimated | solar | 0 | [tec-solar](./tec-solar.md) |
-| Hawaii (Maui) | estimated | solar | 0 | [hawaii-maui](./hawaii-maui.md) |
-| Hawaii (Oahu) | estimated | solar | 0 | [hawaii-oahu](./hawaii-oahu.md) |
+| Hawaii (Maui) | estimated | mixed | 0 | [hawaii-maui](./hawaii-maui.md) |
+| Hawaii (Oahu) | estimated | mixed | 0 | [hawaii-oahu](./hawaii-oahu.md) |
 | Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |
 | Idaho Power Wind | estimated | wind | 0 | [ipco-wind](./ipco-wind.md) |
 | ISO-NE (whole ISO) | live | mixed | 7 | [iso-ne](./iso-ne.md) |

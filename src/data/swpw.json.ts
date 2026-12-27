@@ -1,7 +1,7 @@
 import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
-import { fetchSppVerCurtailments } from "./spp.json.js";
+import { fetchSppVerCurtailments, SPP_BAAS } from "./spp.json.js";
 import { pathToFileURL } from "url";
 
 /**
@@ -16,10 +16,10 @@ import { pathToFileURL } from "url";
  * stamped cached. A generation-only record is never served under the live
  * tier, and a failed fetch never overwrites the measured snapshot.
  */
-const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), fetchEiaOutput("SWPW"));
+const run = () => measuredWithOutput("SWPW", fetchSppVerCurtailments("SWPW"), fetchEiaOutput("SWPW", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback<{ wind: RegionData; solar: RegionData }>("swpw", run, {
+  withFallback<{ wind: RegionData; solar: RegionData }>(SPP_BAAS.SWPW.cacheName, run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
     tagCached: (c) => c,

@@ -11,8 +11,12 @@ import type { RegionData } from "../lib/types.js";
  *
  * Encoding: Shift-JIS. 22-column layout, 30-min intervals, MW.
  *
- * Per-fuel split (2026-06-17): 30-day measurement found wind curtailment
- * material at ~16% of total (a seasonal few GWh/30d). Emits two RegionData:
+ * The file has a row for every half hour of the month from the start, and the
+ * area fills them in about once a week, up to Sunday. A new month's file comes
+ * with the first such update.
+ *
+ * Per-fuel split (2026-06-17), because the wind that is lost is material.
+ * Emits two RegionData:
  *   japan-hokkaido-solar — 太陽光出力制御量 column only
  *   japan-hokkaido-wind  — 風力出力制御量 column only
  */
@@ -22,15 +26,17 @@ const CONFIG: JapanAreaConfig = {
   baseUrl: "https://www.hepco.co.jp/network/con_service/public_document/supply_demand_results/csv",
   cadence: "monthly",
   dateFormat: "slash",
+  // An update a week, on Monday or Tuesday: on Saturday 26 December 2026 the newest day was Sunday the 20th.
+  staleAfterDays: 10,
 };
 
 const SOLAR_SOURCE_NOTE =
-  "Hokkaido Electric Power Network (北海道電力ネットワーク) area supply/demand CSV (eria_jukyu_YYYYMM_01.csv) — " +
+  "Hokkaido Electric Power Network (北海道電力ネットワーク) area supply/demand CSV (eria_jukyu_YYYYMM_01.csv, filled in about once a week) — " +
   "太陽光出力制御量 column (MW, 30-min, Shift-JIS). Solar share of measured curtailment.";
 
 const WIND_SOURCE_NOTE =
-  "Hokkaido Electric Power Network (北海道電力ネットワーク) area supply/demand CSV (eria_jukyu_YYYYMM_01.csv) — " +
-  "風力出力制御量 column (MW, 30-min, Shift-JIS). Wind is the minority fuel (~16% of measured curtailment; absolute volume is seasonal).";
+  "Hokkaido Electric Power Network (北海道電力ネットワーク) area supply/demand CSV (eria_jukyu_YYYYMM_01.csv, filled in about once a week) — " +
+  "風力出力制御量 column (MW, 30-min, Shift-JIS). Wind share of measured curtailment.";
 
 const run = async (): Promise<Record<string, RegionData>> => {
   const { solar, wind } = await runJapanAreaLoaderSplit(
@@ -48,11 +54,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   withFallback<Record<string, RegionData>>("japan-hokkaido", run, {
     regionTier: "live" as const,
-    tagLive: (r) => {
-      const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };
-      return tagged;
-    },
+    tagLive: (r) => r,
     tagCached: (c) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(c as Record<string, RegionData>)) tagged[k] = { ...v, sourceStatus: "cached" as const };

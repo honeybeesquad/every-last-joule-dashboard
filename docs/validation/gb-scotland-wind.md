@@ -43,7 +43,7 @@ Until 24 December 2026 the region served Elexon wind generation × 6.9%, with 70
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- The file leaves out wind farms outside the balancing mechanism (most small ones), cuts by the local networks, and farms that stop by themselves at negative prices.
+- The file leaves out wind farms outside the balancing mechanism (most small ones), and cuts by the local networks. Farms that stop by themselves at negative prices are in [`gb-low-prices-wind`](gb-low-prices-wind.md).
 - A cut is counted from the farm's own plan. [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637) that about a third of the farms it checked planned at least 10% more than they produced, so part of the volume may never have been available.
 - Where a farm connects comes from a NESO file of 24 December 2026, kept in [`gb-wind-units.ts`](../../src/data/gb-wind-units.ts). A farm missing from that list is counted in Scotland, and the source note names it.
 - `data/historical/curtailment_history.parquet` holds Great Britain under `north-sea-wind` and `north-sea-solar` up to this change, from the old estimate, and under the `gb-*` ids after it.

@@ -19,8 +19,9 @@
  */
 
 import { pathToFileURL } from "node:url";
-import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports } from "../lib/aemo-reports.js";
+import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports, STALE_AFTER_DAYS } from "../lib/aemo-reports.js";
 import { hourlyAverage } from "../lib/csv.js";
+import { relayFreshness } from "../lib/freshness.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -185,7 +186,7 @@ export interface PerDuidAccumulatorEntry {
  */
 export function buildPerPlantRegions(
   accumulator: ReadonlyMap<string, PerDuidAccumulatorEntry>,
-  opts: { feedLatestUtc: string },
+  opts: { feedLatestUtc: string; now?: Date },
 ): Record<string, PerPlantRegionData> {
   const out: Record<string, PerPlantRegionData> = {};
 
@@ -228,6 +229,7 @@ export function buildPerPlantRegions(
       fueltech,
       lastUpdated: observedAt,
       lastSuccessAt: observedAt,
+      sourceStatus: relayFreshness(opts.feedLatestUtc, opts.now ?? new Date(), STALE_AFTER_DAYS),
       ...measuredOutput(acc?.allGenPoints ?? []),
       sourceNote:
         `NEMWEB SEMIDISPATCHCAP per-DUID curtailment — ` +
@@ -250,9 +252,6 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   withFallback<Record<string, PerPlantRegionData>>("aemo-per-plant", run, {
     regionTier: "live" as const,
-    tagLive: (r) => Object.fromEntries(
-      Object.entries(r).map(([k, v]) => [k, { ...v, sourceStatus: "live" as const }]),
-    ) as Record<string, PerPlantRegionData>,
     tagCached: (c) => Object.fromEntries(
       Object.entries(c).map(([k, v]) => [k, { ...v, sourceStatus: "cached" as const }]),
     ) as Record<string, PerPlantRegionData>,

@@ -331,7 +331,7 @@ export async function fetchEntsoeZone(zone: EntsoeZoneSpec): Promise<RegionData>
         peakGW: 0,
         lastUpdated: new Date().toISOString(),
         lastSuccessAt: new Date().toISOString(),
-        sourceNote: `${zone.sourceNote} ENTSO-E A75 empty in-window; waste unpublished.`,
+        sourceNote: `${zone.sourceNote} ENTSO-E has no output of it for the last 30 days.`,
         wasteStatus: zone.wasteStatus ?? "unpublished",
         generationProfile: Array(24).fill(0),
         generationTotalTWh: 0,

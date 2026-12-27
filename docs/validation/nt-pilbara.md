@@ -1,6 +1,6 @@
 # Validation — NT & Pilbara (`nt-pilbara`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,15 +8,15 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** AUS
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** No curtailment series collected; grid present, waste unpublished. Until December 2026 the site showed a typical solar shape here at about 0.2 TWh/yr. That figure had no source, so it was dropped.
+- **Source:** No output to show: two grids, the Northern Territory's and the Pilbara's, share this row, and no figure for both was found. No figure for curtailed solar is collected, so the waste is unpublished. Until December 2026 the site showed about 0.2 TWh a year here. That figure had no source, so it was dropped.
 - **Source URL:** [https://www.horizonpower.com.au/](https://www.horizonpower.com.au/)
-- **Loader:** _(unpublished grid marker — see `src/lib/tso-grid-markers.ts`)_
+- **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** n/a — nothing is estimated
+- **Rate source documented in:** n/a — no rate, the row has no waste figure
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -34,16 +34,18 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 ## Discrepancy analysis
 
+The row shows no output. Two grids share this row, the Northern Territory's and the Pilbara's. No figure for the solar output of both was found.
+
+No figure for lost output is collected here either, so do not read the zeros as a finding.
+
 Until 2026-12-25 the row served about 0.2 TWh a year, 16 GWh in the last 30 days before the change. Its loader read no data and served a typical shape. The source line above says why it was dropped.
 
 ## Known limitations
 
-- No published volume of curtailment was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
-- The row is a part of a country, and the output table has whole countries only, so it shows no output.
+- Neither an output nor a loss is known, so the row is only a place on the map.
 
 ## Links
 
-- Loader source: `src/lib/tso-grid-markers.ts` (unpublished grid marker)
 - Backfill archive: `data/historical/backfill/*_nt-pilbara_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

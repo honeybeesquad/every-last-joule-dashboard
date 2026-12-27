@@ -1,7 +1,7 @@
 import { regionIdFor } from "./chinaParse.js";
 import { REGIONS } from "./regions.js";
 import { PROVINCE_RIVERS } from "../data/china-hydro.json.js";
-import { EIA_VRE_BA_CONFIGS } from "../data/eia-vre-bas.json.js";
+import { EIA_VRE_BA_CONFIGS, rowsOf } from "../data/eia-vre-bas.json.js";
 import { COUNTED_IDS, OUTPUT_ONLY_IDS } from "../data/india.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
@@ -25,7 +25,7 @@ export interface TsoGridRosterRow {
 }
 
 const EIA_VRE_IDS = new Set(
-  EIA_VRE_BA_CONFIGS.flatMap((c) => [`${c.regionId}-wind`, `${c.regionId}-solar`]),
+  EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id),
 );
 
 const ENTSO_UNPUBLISHED = new Set([
@@ -100,7 +100,10 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   "faroe-islands-wind": "statics",
   "cabo-verde-wind": "statics",
   "cyprus-wind": "statics",
+  "orkney-wind": "statics",
   "new-caledonia": "statics",
+  "pakistan-solar": "statics",
+  "russia-murmansk-wind": "statics",
   nepal: "statics",
   "uruguay-hydro": "statics",
   zimbabwe: "statics",
@@ -158,16 +161,19 @@ const MEASURED_WASTE: Record<string, Pick<TsoGridRosterRow, "loaderKey" | "notes
 
 /** Cuts that plants make themselves at low prices, with the loader that has them. */
 const PRICE_CUTS: Readonly<Record<string, string>> = {
+  "austria-low-prices-solar": "europe-low-prices",
   "belgium-wind": "belgium-low-prices",
   "belgium-solar": "belgium-low-prices",
   "finland-low-prices-wind": "europe-low-prices",
   "france-wind": "france-negative-prices",
   "france-solar": "france-negative-prices",
+  "gb-low-prices-wind": "europe-low-prices",
   "germany-negative-prices-wind": "germany-negative-prices",
   "germany-negative-prices-solar": "germany-negative-prices",
   "hungary-solar": "europe-low-prices",
   "netherlands-wind": "europe-low-prices",
   "netherlands-solar": "europe-low-prices",
+  "poland-low-prices-solar": "europe-low-prices",
   "spain-low-prices-wind": "europe-low-prices",
   "spain-low-prices-solar": "europe-low-prices",
   "sweden-north": "sweden-low-prices",
@@ -209,7 +215,7 @@ const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "EMA / SP PowerGrid", iso3: "SGP", fuels: "solar", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "singapore", notes: "EMA TES / wholesale half-hourly not a public JSON from this IP." },
   { operator: "IEMOP / NGCP", iso3: "PHL", fuels: "solar,wind", collectStatus: "live-tso", loaderKey: "philippines", wasteStatus: "unpublished", regionIds: "philippines-solar;philippines-wind", notes: "WESM RTD SCHED_MW ZIP is public. No available-capacity column. Waste unpublished." },
   { operator: "EVN / NSMO / NLDC", iso3: "VNM", fuels: "solar", collectStatus: "not-collecting", loaderKey: "vietnam", wasteStatus: "unpublished", regionIds: "vietnam", notes: "nldc.evn.vn timed out from this IP. Waste unpublished since October 2026. 365 GWh 2020 is not T2." },
-  { operator: "NTDC / NPCC", iso3: "PAK", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "published-volumes", wasteStatus: "legacy-unspecified", regionIds: "pakistan-wind", notes: "The regulator (NEPRA) publishes the wind farms' missed volume by quarter. No figure for solar." },
+  { operator: "NTDC / NPCC", iso3: "PAK", fuels: "wind,solar", collectStatus: "not-collecting", loaderKey: "published-volumes", wasteStatus: "legacy-unspecified", regionIds: "pakistan-wind;pakistan-solar", notes: "The regulator (NEPRA) publishes the wind farms' missed volume by quarter, and the solar farms' by year." },
   { operator: "PGCB / BPDB", iso3: "BGD", fuels: "solar", collectStatus: "live-tso", loaderKey: "bangladesh", wasteStatus: "unpublished", regionIds: "bangladesh", notes: "PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped." },
   { operator: "PREPA / LUMA / Genera", iso3: "PRI", fuels: "wind,solar", collectStatus: "relay-tso", loaderKey: "puerto-rico", wasteStatus: "unpublished", regionIds: "puerto-rico-wind;puerto-rico-solar", notes: "operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted." },
   { operator: "Landsnet", iso3: "ISL", fuels: "hydro", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "iceland", notes: "No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists." },
@@ -230,7 +236,7 @@ const EXTRA_OPERATORS: TsoGridRosterRow[] = [
   { operator: "ONEE", iso3: "MAR", fuels: "solar,wind", collectStatus: "no-public-series", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", regionIds: "morocco", notes: "Structural dark." },
   { operator: "STEG", iso3: "TUN", fuels: "solar,wind", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "tunisia", notes: "Structural dark." },
   { operator: "GRTE/Sonelgaz", iso3: "DZA", fuels: "solar", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "Structural dark." },
-  { operator: "SO UPS Siberia/Far East/Kaliningrad", iso3: "RUS", fuels: "hydro,wind", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "Post-2022 opacity. The former figures for Murmansk and European Russia had no source and were dropped on 2026-12-25." },
+  { operator: "SO UPS Siberia/Far East/Kaliningrad", iso3: "RUS", fuels: "hydro,wind", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "", notes: "Monthly reports on wind and solar by region, with the hours in which plants were held back and no lost energy. No figure for spilled water. The former figure for European Russia had no source and was dropped on 2026-12-25." },
   { operator: "Ukrenergo", iso3: "UKR", fuels: "wind,solar", collectStatus: "conflict-blocked", loaderKey: "", wasteStatus: "unpublished", regionIds: "ukraine;ukraine-wind", notes: "ENTSO absent post-war. Ember is not Ukrenergo." },
   { operator: "SEV", iso3: "FRO", fuels: "wind,hydro", collectStatus: "not-collecting", loaderKey: "", wasteStatus: "unpublished", regionIds: "faroe-islands-wind;faroe-islands-hydro", notes: "The loss of wind is the Environment Agency's yearly figure. sev.fo realtimemap and elproduction APIs answer 403 to a datacentre IP. Retry from a home IP." },
   { operator: "DPRK", iso3: "PRK", fuels: "hydro", collectStatus: "no-public-series", loaderKey: "", wasteStatus: "unpublished", regionIds: "north-korea", notes: "Dark. Roster row so every grid is honest about darkness." },

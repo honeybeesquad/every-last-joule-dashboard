@@ -45,6 +45,9 @@ export interface StaticSpec {
    *  the region's longitude, not its clock. `tests/data/solar-noon.test.ts` holds
    *  every solar row to within an hour of it. */
   localSolarPeakUTC?: number;
+  /** The wind's part of a "solar" row whose figure is of both fuels, by their output in
+   *  the same year. It is spread evenly over the day, and only the rest follows the sun. */
+  windShare?: number;
   /** Key into HYDRO_SEASONAL_SHARES for "hydro-seasonal" kind. */
   seasonalSharesKey?: keyof typeof HYDRO_SEASONAL_SHARES;
 }
@@ -72,9 +75,11 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   iceland: { annualTWh: 2.5, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "Landsvirkjun, CES conference 2010: 84% of the runoff is used at a production capacity of 13 TWh/yr, so about 2.5 TWh/yr passes its stations unused. No operator publishes a spill series; spread over a typical melt season, peaking May-Aug", reportDate: "2010" },
   // Hawaiian Electric's curtailment workbook has one figure per island and year,
   // read on 2026-05-09. It replaced 0.08, 0.04 and 0.05 TWh, which were guesses.
-  "hawaii-oahu":   { annualTWh: 0.0252, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 25.2 GWh of curtailable renewables not used on Oahu in 2024", reportDate: "2024" },
-  "hawaii-maui":   { annualTWh: 0.0364, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 36.4 GWh of curtailable renewables not used on Maui in 2024", reportDate: "2024" },
-  "hawaii-island": { annualTWh: 0.0019, kind: "solar", localSolarPeakUTC: 22.5, source: "Hawaiian Electric, curtailment workbook: 1.9 GWh of curtailable renewables not used on Hawaii Island in 2024", reportDate: "2024" },
+  // Wind farms made 293, 223 and 151 GWh in 2024 on Oahu, in Maui County and on Hawaii Island, and large solar
+  // plants 516, 65 and 65 (Hawaiian Electric, report on the renewable portfolio standard for 2024).
+  "hawaii-oahu":   { annualTWh: 0.0252, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.36, source: "Hawaiian Electric, curtailment workbook: 25.2 GWh of curtailable renewables not used on Oahu in 2024. It has no split, so 36% count as wind, as in the output of that year", reportDate: "2024" },
+  "hawaii-maui":   { annualTWh: 0.0364, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.77, source: "Hawaiian Electric, curtailment workbook: 36.4 GWh of curtailable renewables not used on Maui in 2024. It has no split, so 77% count as wind, as in the output of that year", reportDate: "2024" },
+  "hawaii-island": { annualTWh: 0.0019, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.70, source: "Hawaiian Electric, curtailment workbook: 1.9 GWh of curtailable renewables not used on Hawaii Island in 2024. It has no split, so 70% count as wind, as in the output of that year", reportDate: "2024" },
   // Kariba South is Zimbabwe's only large hydro station. The 0.3 TWh/yr served until
   // 2026-12-25 had no source, and the lake is far too low to spill.
   zimbabwe: { annualTWh: 0, kind: "hydro", source: "Zambezi River Authority, daily table: no water spilled at Lake Kariba, which was 27% full on 6 December 2026", reportDate: "2026-12-06" },
@@ -97,7 +102,8 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // The count is from the operator's quarterly tables of spilled energy for 2023, which were
   // not found again in December 2026. Its daily report for 1 May 2023 has 103 MWh at nine
   // plants (https://cnd.enee.hn/wp-content/uploads/informes/RLGRV_01052023.pdf).
-  honduras: { annualTWh: 0.20187, kind: "solar", localSolarPeakUTC: 17.7, source: "The grid operator's quarterly reports (ODS): 201.87 GWh of wind and solar output limited in 2023. The reports were not found again in December 2026, so the figure is unchecked. The hours follow a typical solar day", reportDate: "2023" },
+  // Wind made 0.69 TWh in 2023 and solar 1.09 (Ember).
+  honduras: { annualTWh: 0.20187, kind: "solar", localSolarPeakUTC: 17.7, windShare: 0.39, source: "The grid operator's quarterly reports (ODS): 201.87 GWh of wind and solar output limited in 2023. The reports were not found again in December 2026, so the figure is unchecked. It has no split, so 39% count as wind, as in the output of that year", reportDate: "2023" },
   // An audit of the fiscal year 2018-19, when Nepal had under a third of today's hydro capacity.
   // The utility says that the loss falls in the monsoon. The 0.5 TWh/yr served until December
   // 2026 was credited to the World Bank's Nepal Development Update 2024, and neither of its two
@@ -110,9 +116,20 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // on Sal. In 2017 the utility took 75% of what they could have made, and 54% on Sal (Island
   // Studies Journal 14(1), 2019, p. 46). The turbines were ready 97% of the time in 2024.
   "cabo-verde-wind": { annualTWh: 0.02714, kind: "flat", source: "Cabeólica, yearly report 2025: its wind farms had 116.3 GWh available and made 89.2. The 27.1 GWh between them are counted as lost: a study of 2019 put such a gap in 2017 down to wind power that the islands' grids did not take. No months are given, so it is spread evenly", reportDate: "2025" },
+  // Table 6.1 (p. 46) has the mean power held back and delivered, from 2014 to 2019: 3.7, 2.6,
+  // 2.7, 1.7, 2.5 and 2.2 MW held back, and 7.8 delivered in 2019. NESO's file of cuts has none
+  // of it, because the network's own control stops these turbines, not the national operator.
+  "orkney-wind": { annualTWh: 0.0193, kind: "flat", source: "Heat Smart Orkney, final report: the grid's automatic control held 2.2 MW back on average from 23 wind turbines in 2019, while they delivered 7.8. No later year and no hours were found, so it is spread evenly", reportDate: "2019" },
   // Wind farms on the distribution grid are in the row for Cyprus (cyprus-curtailment.json.ts).
   "cyprus-wind": { annualTWh: 0.0095, kind: "flat", source: "CyprusGrid, a private platform that analyses the market: wind farms on the transmission grid lost 9.5 GWh in 2025. No count by the grid operator was found. No months are given, so it is spread evenly", reportDate: "2025" },
   "new-caledonia": { annualTWh: 0.016, kind: "solar", localSolarPeakUTC: 1.0, source: "Enercal, report 2024-2025: 16 GWh of solar output made and not used in the year to June 2025. No months are given, and the hours follow a typical solar day", reportDate: "2025-06" },
+  // The regulator's Performance Evaluation Report prints 18.4 GWh for the same ten farms, 15.2 of it
+  // for one farm of 18 MW at a fiftieth of the others' price. That is taken as a misprint.
+  "pakistan-solar": { annualTWh: 0.0039, kind: "solar", localSolarPeakUTC: 7.2, source: "NEPRA, Pakistan's regulator, State of Industry Report 2025, as charted by Renewables First: 3.9 GWh that ten solar farms could not deliver in the year to June 2025, because the grid did not take it. They delivered 1,186 (its Performance Evaluation Report). Rooftops are not in it. No months are given, and the hours follow a typical solar day", reportDate: "2025-06" },
+  // V. V. Elistratov and V. A. Antonov, SOK 9/2025, pp. 76-79. They also put the output since January
+  // 2023 at 17.6% below plan, which would be a larger loss, so this is the lower reading. The hours are
+  // those of the central control system; dispatchers held the farm back in 57 more.
+  "russia-murmansk-wind": { annualTWh: 0.078, kind: "flat", source: "Estimate: 78 GWh a year. A study at St Petersburg's Polytechnic University (September 2025) finds that the Kola wind farm would have made 17.6% more without the limits of the power lines to Karelia, and the system operator (SO UPS) counts 442.7 GWh for 2025. Its control system held the farm back in 2,248 hours of that year. No months are given, so it is spread evenly", reportDate: "2025" },
   // Candidates without a row of their own, for research checks only (includeCandidates).
   moldova: { annualTWh: 0.05, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Moldova 2024 (Moldelectrica); solar+gas; ENTSO-E continental sync 2022)", reportDate: "2024" },
   croatia: { annualTWh: 0.1, kind: "solar", localSolarPeakUTC: 9.0, source: "IRENA Croatia 2024 (HOPS); solar+wind+hydro; HOPS publishes monthly wind PDF reports, not machine-readable A75; ENTSO-E A75 verification pending)", reportDate: "2024" },
@@ -125,10 +142,16 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
   let profile: number[];
   let scaledTotalTWh = spec.annualTWh * (30 / 365);
   let annualWasteTWh: number | undefined;
+  let bothFuels: Pick<RegionData, "fuelShare" | "fuelProfiles"> | undefined;
   let sourceNote = spec.source;
+  const flatGW = (spec.annualTWh * 1000) / 8760;
 
   if (spec.kind === "solar" && spec.localSolarPeakUTC != null) {
-    profile = solarProfile(spec.localSolarPeakUTC, spec.annualTWh);
+    const windShare = spec.windShare ?? 0;
+    const solar = solarProfile(spec.localSolarPeakUTC, spec.annualTWh * (1 - windShare));
+    const wind = Array<number>(24).fill(flatGW * windShare);
+    profile = solar.map((gw, hour) => gw + wind[hour]);
+    if (windShare > 0) bothFuels = { fuelShare: { solar: 1 - windShare, wind: windShare }, fuelProfiles: { solar, wind } };
   } else if (spec.kind === "hydro-seasonal" && spec.seasonalSharesKey) {
     const shares = HYDRO_SEASONAL_SHARES[spec.seasonalSharesKey];
     profile = hydroSeasonalProfile(spec.annualTWh, shares, now);
@@ -140,7 +163,6 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
     // "flat" and "hydro" both emit a flat 24/7 profile here. The tier
     // is determined by the region's canonical tier in regions.ts (anchored →
     // T2, estimated → T3), not the profile shape.
-    const flatGW = (spec.annualTWh * 1000) / 8760;
     profile = Array(24).fill(flatGW);
   }
   const base: RegionData = {
@@ -153,10 +175,11 @@ export function buildStaticRegion(id: string, spec: StaticSpec, now: Date = new 
     lastUpdated: spec.reportDate,
     lastSuccessAt: coerceLastSuccessAt(spec.reportDate),
     sourceNote,
+    ...bothFuels,
   };
   const region = REGIONS.find((r) => r.id === id);
   const regionTier = region?.tier ?? "estimated";
-  const profileKind = spec.kind === "hydro" ? "mixed" : (spec.kind ?? "flat");
+  const profileKind = spec.kind === "hydro" || bothFuels ? "mixed" : (spec.kind ?? "flat");
   return withYearlyOutput(stampRegionSourceProvenance(
     applyUncertainty(
       base,

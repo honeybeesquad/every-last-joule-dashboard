@@ -2,7 +2,7 @@
 
 Retrieval date for all web sources: 2026-04-24, except in "Bulletin rates, month by month".
 
-> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 187.5 TWh a year over 31 provinces. The estimates before that section are history, and serve only as loader fallbacks. Sichuan's hydro spill went from 30 to 10 TWh a year on the same day: see "Sichuan" under "Per-province notes".
+> **Current figures.** Since 2026-12-24 wind and solar use the rates in "Bulletin rates, month by month": 188.2 TWh a year over 31 provinces, 0.65 of it in six wind fleets that have had a row since 2026-12-27. The estimates before that section are history, and serve only as loader fallbacks. Sichuan's hydro spill went from 30 to 10 TWh a year on the same day: see "Sichuan" under "Per-province notes".
 
 ## Executive summary
 
@@ -142,11 +142,11 @@ Nineteen additional provinces anchored to NEA 2024 provincial RE monitoring bull
 
 ## Limitations
 
-Coverage is now near-complete. The 27 regions cover the large majority of Chinese provinces with published NEA curtailment signals. Remaining unlisted provinces (e.g., Hebei, Jilin, Heilongjiang) either have curtailment below the dashboard's inclusion threshold or are subsumed into neighbouring grid accounts in the NEA data.
+Every province has its wind and its solar since 2026-12-27: 27 rows for each, and four that hold both (Guangdong, Zhejiang, Fujian and Tianjin). Twenty-four provinces have a row for hydro, nine of them with a figure for the spill and 15 with the output only: see "Hydro by province" below.
 
 Temporal resolution is synthetic. NEA reports utilisation rates, not hourly curtailed energy. The dashboard maps the energy into wind, solar, mixed, or hydro-seasonal typical profiles, so it should not be read as measured hourly China curtailment. One published figure ties the day down: see "The hours of the day" below.
 
-Hydro spill is the weakest source chain. Public 2024 data is by major river basin, not by provincial dispatch event. Sichuan, Yunnan, and Tibet therefore have wider uncertainty ranges than wind/PV provinces.
+Hydro spill is the weakest source chain. The regulator gives a rate for each of eight big rivers and none for a province, so the nine figures are less certain than those for wind and solar.
 
 Province-to-grid mismatch remains. Inner Mongolia is reported by NEA as Monxi and Mongdong utilisation rates, but public generation data is more commonly provincial. The model uses a province-level central value because the dashboard region is province-level.
 
@@ -175,7 +175,7 @@ The 62 Ember-anchored rows in `data/china-anchors.json` (wind and solar in all 3
 - **Adding a figure.** Add the row to one of the two files and run `npm run refresh-china`. Use only NEA figures given to one decimal: [the full year 2025](https://www.nea.gov.cn/20260212/742b8c6a078347b0b39de676c05c5d58/c.html) came in whole percentages, and half a point is about 6 TWh for each fuel. If provincial tables come back with a gap behind them, the script stops and names the months it cannot fill.
 - **Source strings.** `npm run refresh-china` rewrites the rate and window quoted in the China `source:` strings in `src/lib/regions.ts`, and the matching `docs/validation` pages, from the store. `tests/refresh-china.test.ts` fails if they drift. It also checks every year-to-date value in the CSV against the previous year-to-date value and the new month.
 - **Coverage.** Since 2026-11-19 the bulletin rates also drive Beijing, Tianjin, Shanghai, Hainan, Chongqing (solar), Guizhou (solar), Sichuan (wind, solar) and Guangxi (wind, solar). Their old static values were NEA-2024 annual estimates; only Hainan (99.8% PV utilisation) and Shanghai (100%) recorded a utilisation.
-  - **Wind with no region.** Beijing, Shanghai and Hainan have only a solar region, and Chongqing and Guizhou a solar region beside hydro, so their wind curtailment is not represented: Hainan 0.35, Guizhou 0.19 and Beijing 0.03 TWh/yr. Chongqing and Shanghai wind are at 100% utilisation.
+  - **Wind of six provinces (added 2026-12-27).** Beijing, Chongqing, Guizhou, Hainan, Jiangxi and Shanghai had no row for their wind, though the store had its loss: 0.65 TWh a year on 45 TWh of output. Hainan has 0.35 of it, Guizhou 0.19, Jiangxi 0.08 and Beijing 0.03. Chongqing and Shanghai are at the placeholder floor (see below).
   - **Tibet (added 2026-12-24).** It was left out because Ember calls it "Tibet (Xizang)", and the notes said that Ember had no row for it. It has the worst utilisation in China ([64.9% solar and 68.6% wind in 2025](https://finance.ifeng.com/c/8qXg8afNDrx)). The anchors are 3.35 TWh a year of solar and 0.45 of wind, on 5.5 and 0.8 TWh generated. They replace 0.4 and 0.2, which rested on 1.11 TWh of solar generation in 2024; Ember has 3.2.
   - **Hydro.** The bulletins do not cover hydro. See "Hydro by province" below.
 - **Placeholder floor.** Where the tables show 100.0% utilisation, the computed rate is 0. A 0.05% placeholder floor is used so the profile is not zero-area; that is also the most that the tables' rounding can hide. It is not a published rate, and the source strings say so.

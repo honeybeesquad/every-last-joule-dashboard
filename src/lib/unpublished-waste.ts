@@ -20,7 +20,9 @@ const WITH_A_LOADER: readonly string[] = [
   ...windAndSolar([
     "aeci", "azps", "banc", "bpa", "cple", "cplw", "duk", "epe", "fpc", "fpl", "iid", "ipco", "ldwp", "lgee",
     "nevp", "pace", "pacw", "pjm", "pnm", "psco", "sceg", "soco", "srp", "tec", "tepc", "tva", "walc",
+    "nwmt", "gridforce", "psei", "ava", "bhba",
   ]),
+  "avrn", "sc-solar", "fmpp-solar", "tal-solar", "jea-solar",
   // entsoe.json.ts
   ...windAndSolar([
     "bosnia", "bulgaria", "czech-republic", "estonia", "kosovo", "latvia", "lithuania", "luxembourg", "moldova",

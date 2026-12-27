@@ -147,7 +147,13 @@ describe("regions", () => {
     // The same day: the same for Spain (wind and solar) and Finland (wind). 670 + 3 = 673.
     // 2026-12-26: 14 countries and territories without a row (two for the Faroe Islands),
     // the wind of Cyprus, Cabo Verde and Ethiopia, and Kenya's solar. 673 + 19 = 692.
-    expect(REGIONS.length).toBe(692);
+    // 2026-12-27: the wind of six Chinese provinces. 692 + 6 = 698.
+    // The same day: the output of twelve US grids without a row. 698 + 18 = 716.
+    // The same day: Russia's wind farms, of which only the one near Murmansk had a row. 716 + 1 = 717.
+    // The same day: plants that stop at low prices in Great Britain, Poland and Austria. 717 + 3 = 720.
+    // The same day: Uruguay's solar farms, which its wind row held until then. 720 + 1 = 721.
+    // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 721 + 9 = 730.
+    expect(REGIONS.length).toBe(730);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -251,10 +257,11 @@ describe("regions", () => {
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
+    // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(150);
+    expect(liveTotal).toBe(151);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -311,10 +318,11 @@ describe("regions", () => {
     // rows T1a→estimated: 11 with an assumed rate, and the hydro of Bosnia and Montenegro.
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(90);
+    // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
     expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(150);
+    expect(liveTotal).toBe(151);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -434,10 +442,14 @@ describe("regions", () => {
     // 2026-12-26: Spain's islands leave, on the grid operator's monthly figures. 511 − 3 = 508.
     // 2026-12-26: Sweden's wind in four price areas goes to T2. 508 − 4 = 504.
     // The same day: 14 countries and territories without a row, and four fleets. 504 + 19 = 523.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(523);
+    // 2026-12-27: the wind of six Chinese provinces. 523 + 6 = 529.
+    // The same day: the output of twelve US grids without a row. 529 + 18 = 547.
+    // The same day: Russia's wind farms. 547 + 1 = 548.
+    // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 548 + 9 = 557.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(557);
   });
 
-  it("has 19 anchored regions", () => {
+  it("has 22 anchored regions", () => {
     // 2026-08-03: india-maharashtra promoted estimated -> anchored on measured
     // MSLDC Monthly Curtailment Reports (33.28 GWh across 15 published months).
     // T2 rather than T1 because MSLDC publishes monthly, lags 1-2 months and
@@ -460,7 +472,8 @@ describe("regions", () => {
     // The same day: new-zealand-hydro left T1a, for the spill in a consultancy's weekly report. 14 -> 15.
     // The three Indian states stay, all on Grid-India's daily count since that day.
     // 2026-12-26: Sweden's wind in four price areas, on a study's volume for 2025. 15 -> 19.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(19);
+    // 2026-12-27: stops at low prices in Great Britain, Poland and Austria, on Montel's counts. 19 -> 22.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {
@@ -474,11 +487,13 @@ describe("regions", () => {
       "india-grid-india",
       // Grid markers for several fuels, waste unpublished
       "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
-      "hawaii-island", "aruba", "curacao", "caribbean-netherlands",
+      "aruba", "curacao", "caribbean-netherlands", "aland", "saint-helena",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
       // The operators' counts of lost wind and solar are not split by fuel
-      "argentina", "dominican-republic",
+      "argentina", "dominican-republic", "hawaii-oahu", "hawaii-maui", "hawaii-island", "honduras",
+      // The EIA has one hourly series for Avangrid's wind and solar farms. Waste unpublished.
+      "avrn",
       // EDF SEI islands: one row per island carrying solar + wind + hydro
       // generation summed. No curtailment is bundled: waste is unpublished.
       "corsica", "reunion", "guadeloupe", "martinique", "french-guiana",
@@ -809,8 +824,8 @@ describe("regions", () => {
     }
 
     expect(REGIONS.find(r => r.id === "russia-murmansk-wind")?.kind).toBe("wind");
-    // Hawaii Big Island is 58.7% renewable mix (geothermal + solar + wind).
-    expect(REGIONS.find(r => r.id === "hawaii-island")?.kind).toBe("mixed");
+    // Hawaiian Electric counts the lost wind and solar of each island together.
+    for (const id of ["hawaii-oahu", "hawaii-maui", "hawaii-island"]) expect(REGIONS.find(r => r.id === id)?.kind, id).toBe("mixed");
   });
 
   it("includes the 2026-04-24 Norway 5-zone split and Switzerland", () => {

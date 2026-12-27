@@ -310,7 +310,7 @@
       "source_url": "https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
+      "notes": "The same measure for all of 2025, in GWh: Finland 297, Switzerland 173, Great Britain 93, Poland 71, Belgium 58, Hungary 54, Austria 35, Netherlands 709."
     },
     "appa-2025-annual-report": {
       "title": "Informe anual de las Energías Renovables 2025",
@@ -655,7 +655,7 @@
       "source_url": "https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5",
       "retrieved_at": "2026-12-25",
       "retrieved_by": "claude",
-      "notes": "Volume offered in the day-ahead auction below zero that did not sell, in GWh: Finland 23, Switzerland 50, Belgium 17, Austria 64, Netherlands 255."
+      "notes": "Volume offered in the day-ahead auction below zero that did not sell, in GWh: Finland 23, Switzerland 50, Great Britain 40, Poland 45, Belgium 17, Austria 64, Netherlands 255."
     },
     "acer-2024-curtailment": {
       "title": "Share of renewable generation curtailed in 2024, by country (ACER CHEST, item 823)",
@@ -938,8 +938,14 @@
   "faroe-islands-wind": {
     "tso_annual_latest": "Environment Agency, 2023: 0.072 TWh of wind power not used"
   },
+  "orkney-wind": {
+    "tso_annual_latest": "none by the grid operator. Heat Smart Orkney, 2019: 0.0193 TWh held back from 23 wind turbines"
+  },
   "new-caledonia": {
     "tso_annual_latest": "Enercal, July 2024 to June 2025: 0.016 TWh of solar output not used"
+  },
+  "pakistan-solar": {
+    "tso_annual_latest": "NEPRA, July 2024 to June 2025: 0.0039 TWh from ten solar farms, as charted by Renewables First"
   },
   "nt-pilbara": {
     "tso_annual_latest": "No published volume of lost output found (December 2026). A value that an AI pass recorded on 2026-04-26 had no document behind it and was removed."
@@ -1204,6 +1210,12 @@
       "migrated_at": "2026-04-26"
     }
   },
+  "ercot-east-solar": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 4.1 TWh of solar lost in the whole grid"
+  },
+  "ercot-east-wind": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 5.7 TWh of wind lost in the whole grid"
+  },
   "ercot-west": {
     "tso_annual_latest": "ERCOT ~8 TWh wind + ~0.8 TWh solar (2024, Potomac Economics State of the Market)",
     "tso_annual_twh": {
@@ -1222,6 +1234,12 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "ercot-west-solar": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 4.1 TWh of solar lost in the whole grid"
+  },
+  "ercot-west-wind": {
+    "other_anchor": "S&P Global, from ERCOT's data, 2025: 5.7 TWh of wind lost in the whole grid"
   },
   "ethiopia": {
     "tso_annual_latest": "No published volume of lost output found (December 2026)."
@@ -1324,6 +1342,19 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     }
+  },
+  "gb-low-prices-wind": {
+    "other_anchor": "Montel: 93 GWh in 2025 and 40 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 93 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 40 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
   },
   "gb-england-wales-wind": {
     "tso_annual_latest": "NESO Wind BOA Volumes, sum of every half hour: 0.17 TWh in 2025.",
@@ -2410,6 +2441,19 @@
       }
     ]
   },
+  "poland-low-prices-solar": {
+    "other_anchor": "Montel: 71 GWh in 2025 and 45 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 71 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 45 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
+      }
+    ]
+  },
   "poland-solar": {
     "tso_annual_latest": "PSE poze-redoze, sum of every quarter hour: 0.982 TWh in 2025.",
     "tso_annual_twh": {
@@ -2492,8 +2536,7 @@
     "limitations": "Structural gap: no public hourly archive accessible post-2022."
   },
   "russia-murmansk-wind": {
-    "tso_annual_latest": "Structural gap",
-    "limitations": "Structural gap: no public hourly archive."
+    "tso_annual_latest": "SO UPS, 2025: 442.7 GWh of output and 2,248 hours held back, no lost energy. A study of September 2025: the output would have been 17.6% larger without the limits"
   },
   "s-iraq": {
     "tso_annual_latest": "GGFR 2024 South Iraq flaring ~20 Bcm ≈ 58 TWh equivalent",
@@ -2675,10 +2718,20 @@
       "migrated_to_v2": true,
       "migrated_at": "2026-04-26"
     },
-    "other_anchor": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+    "other_anchor": "Uruguay's energy balance for 2024: 0.47 TWh of wind not used",
     "other_anchors": [
       {
-        "label": "Uruguay's energy balance for 2024: 0.49 TWh of wind and solar not used",
+        "label": "Uruguay's energy balance for 2024: 0.47 TWh of wind not used",
+        "provenance_id": "uruguay-ben-2024"
+      }
+    ]
+  },
+  "uruguay-solar": {
+    "tso_annual_latest": "ADME's yearly figures are of wind and solar together: 0.267 TWh in 2025",
+    "other_anchor": "Uruguay's energy balance for 2024: 0.017 TWh of solar not used",
+    "other_anchors": [
+      {
+        "label": "Uruguay's energy balance for 2024: 0.017 TWh of solar not used",
         "provenance_id": "uruguay-ben-2024"
       }
     ]
@@ -2917,6 +2970,19 @@
       {
         "label": "ACER: 0.02% of renewable output curtailed in 2024, after 0 in 2023",
         "provenance_id": "acer-2024-curtailment"
+      }
+    ]
+  },
+  "austria-low-prices-solar": {
+    "other_anchor": "Montel: 35 GWh in 2025 and 64 in the first half of 2026",
+    "other_anchors": [
+      {
+        "label": "Montel: 35 GWh in 2025",
+        "provenance_id": "montel-2025-curtailment"
+      },
+      {
+        "label": "Montel: 64 GWh in the first half of 2026",
+        "provenance_id": "montel-2026-h1-curtailment"
       }
     ]
   },

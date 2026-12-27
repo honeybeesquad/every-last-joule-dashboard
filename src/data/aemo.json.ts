@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
-import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports } from "../lib/aemo-reports.js";
+import { DISPATCH_INTERVAL_HOURS, farmIntervals, measuredOutput, readNewestReports, STALE_AFTER_DAYS } from "../lib/aemo-reports.js";
 import { hourlyAverage } from "../lib/csv.js";
+import { relayFreshness } from "../lib/freshness.js";
 import { latestCompleteUtcDayProfileGW, peakGW, timeOfDayAverageGW, totalTWh30d } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -70,7 +71,7 @@ export function parseAemoDispatchCsv(csv: string): Record<AemoRegionId, FarmSeri
 }
 
 /** A state's row from its farms' series over the 30 days. */
-export function stateRegion(regionId: AemoRegionId, { cut, output }: FarmSeries): RegionData {
+export function stateRegion(regionId: AemoRegionId, { cut, output }: FarmSeries, now = new Date()): RegionData {
   const [, state, fuel] = regionId.split("-");
   const hourly = hourlyAverage(cut);
   return {
@@ -82,6 +83,7 @@ export function stateRegion(regionId: AemoRegionId, { cut, output }: FarmSeries)
     ...measuredOutput(output),
     lastUpdated: hourly.at(-1)?.utcTimestamp ?? new Date().toISOString(),
     lastSuccessAt: hourly.at(-1)?.utcTimestamp ?? new Date().toISOString(),
+    sourceStatus: relayFreshness(hourly.at(-1)?.utcTimestamp, now, STALE_AFTER_DAYS),
     sourceNote: `NEMWEB SEMIDISPATCHCAP direct ${fuel} curtailment (${state.toUpperCase()})`,
   };
 }
@@ -143,9 +145,6 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   withFallback<Record<AemoRegionId, RegionData> | Record<AemoStateId, RegionData>>("aemo", run, {
     regionTier: "live" as const,
-    tagLive: (r) => Object.fromEntries(
-      Object.entries(r).map(([k, v]) => [k, { ...v, sourceStatus: "live" as const }]),
-    ) as Record<AemoRegionId, RegionData>,
     tagCached: (c) => splitLegacyAemoCache(
       Object.fromEntries(
         Object.entries(c).map(([k, v]) => [k, { ...v, sourceStatus: "cached" as const }]),

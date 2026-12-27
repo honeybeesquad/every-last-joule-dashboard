@@ -199,9 +199,13 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
-- Output: the rows show it beside the loss, split 66/34 like the loss (since 2026-12-27).
-- When the EIA gives no answer for one of the two fuels, only zeros, or no hour from the last four days, that fuel keeps its last good figures,
-  marked as old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- Output: the rows show it beside the loss (since 2026-12-27). West Texas and the Panhandle have 69% of the wind and 37% of the solar, see below.
+- When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
+  old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
+- 24 hours of zeros or more in a row are a gap in the data, because a fleet of this size never stands still for a day, and the longest night in the feed since 2025 was 15 hours. With fewer than 660 of the 720 hours left, the
+  fuel keeps its last good figures too. With more, the total is 30 times the mean day, so that the gap does not make it smaller.
+- The small grids of `src/data/eia-vre-bas.json.ts` can have a day without output, so their zeros count. For Colorado (`PSCO`) the EIA
+  lacked an eighth of the hours on 24 and 26 December 2026.
 - Fixture: `tests/fixtures/ercot-eia-wind.json` (30-day window, 694 rows).
 
 **Curtailment-proxy derivation (v0):**
@@ -222,7 +226,15 @@ curtailment_MW(h)  = wind_generation_MW(h) × 0.0615
 
 The 30-day time-of-day average of this series inherits the real diurnal shape of ERCOT wind (night-heavy output → night-heavy proxy curtailment), which matches the actual pattern of Texas curtailment (overnight low-demand + high-wind hours are when Generic Transmission Constraints bind most often).
 
-**Rates since 2026-12-24:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output. On potential output the rates would be about a twentieth higher.
+**Rates from 2026-12-24 to 2026-12-27:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output.
+
+**Rates since 2026-12-27:** 5.0% of wind and 6.1% of solar. S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article of 4 May 2026](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That is 5.7 TWh of wind and 4.1 of solar, over an output of 114.8 and 67.5 TWh (EIA-930).
+
+- The monitor's shares fit this count as shares of potential output: 5.7 of 120.5 TWh is 4.7%, and 4.1 of 71.6 TWh is 5.7%.
+- Over 2020 to 2025 the article has 5.4 to 8.0% of the potential output for solar and 4.0 to 4.9% for wind. The volume of 2025 is 98% above that of 2020.
+- On the output of 2025 the change adds 0.35 TWh a year.
+- Berkeley Lab has 6.9% for solar in 2025 ([slide 58](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf)), of all solar output including rooftops, which would be about 5 TWh.
+- Modo Energy counted "over 8 TWh" for 2024.
 
 **Methodology-page labelling:**
 
@@ -230,9 +242,22 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Source label: the rate, its year and its source (`src/lib/regions.ts`).
 - "Live observation" qualifier: **No** - this is a derived proxy, not a directly reported curtailment figure. Native ERCOT upgrade planned for v0.5.
 
-**v0.5 B1 split:** the single ERCOT series is emitted as two regions using a 66/34 West/East proportional split, matching the book's 2024 West+Panhandle share of ERCOT curtailment (5.3 TWh of ~8 TWh).
+**v0.5 B1 split, until 2026-12-27:** the single ERCOT series was emitted as two regions using a 66/34 West/East proportional split, matching the book's 2024 West+Panhandle share of ERCOT curtailment (5.3 TWh of ~8 TWh).
 
-**2026-04-24 defensibility audit:** no authoritative public ERCOT zonal curtailment allocation was found. Potomac Economics' 2024 State of the Market Report publishes ERCOT-wide wind and solar production/estimated curtailment, and ERCOT public pages publish current wind/solar generation, HSL/forecast/resource-potential concepts, aggregate HDL/LDL, and renewable capacity by zone. Those sources do not publish a citable 2024 West/East dispatched-down-energy split. The 66/34 split therefore remains in code only as an illustrative, book-derived allocation; it is now labelled as such in `src/data/ercot.json.ts` and `docs/methodology/flare-ercot-brazil.md#ercot`.
+**2026-04-24 defensibility audit:** no authoritative public ERCOT zonal curtailment allocation was found. Potomac Economics' 2024 State of the Market Report publishes ERCOT-wide wind and solar production/estimated curtailment, and ERCOT public pages publish current wind/solar generation, HSL/forecast/resource-potential concepts, aggregate HDL/LDL, and renewable capacity by zone. Those sources do not publish a citable 2024 West/East dispatched-down-energy split. The 66/34 split therefore stayed in the code as an illustrative, book-derived allocation, and was labelled as such.
+
+**West and East since 2026-12-27:** each fuel has its own share of the loss and of the output (`ERCOT_PARTS` in `src/data/ercot.json.ts`). West is West Texas and the Panhandle.
+
+| | West, loss | West, output | Source of the loss | Source of the output |
+|---|---:|---:|---|---|
+| Wind | 65% | 69% | 2023, [University of Massachusetts](https://doi.org/10.1145/3679240.3734627), table 1: 46.6% at ERCOT's West hub and 18.2% at the Panhandle hub | Plants' reports for 2025 (Form EIA-923): 81.6 of 118.1 TWh |
+| Solar | 50% | 37% | 2025, [Berkeley Lab](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf), slide 58: "approximately half" in West Texas by its model of the plants | Plants' reports for 2025: 24.1 of 64.7 TWh |
+
+- **Plants by place:** `scripts/research/texas_west_and_east.py` counts those west of 99° W and north of 30° N. With ERCOT's own zones West and Panhandle, by county ([capacity report of November 2022](https://www.ercot.com/files/docs/2022/11/29/CapacityDemandandReservesReport_Nov2022.pdf)), the shares of the output are 68 to 71% and 36 to 37%.
+- **The study's text differs from its table:** it says 53.2% for wind at the West hub, which is the table's share of the nodes. The table is used.
+- **Solar in other years:** West Texas had 82% of the lost solar in 2023 by the Massachusetts study, and about two thirds in 2024 by Berkeley Lab.
+- **The old 66%:** [FactSet](https://insight.factset.com/ercot-curtailments-persist-as-load-rises) has 3.1 TWh of wind and 2.2 of solar for 2024 in ERCOT's West zone, together the book's 5.3. The Panhandle is a zone of its own there, and the share was for both fuels together.
+- **Effect:** in the 30 days to 25 December 2026 the west's lost solar goes from 203 to 156 GWh, and the east's from 105 to 156.
 
 **v0.5 upgrade path:**
 
@@ -268,6 +293,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - Payload used: `DISPATCH_UNIT_SOLUTION` rows per DUID. A file unpacks to 128 MB, and these rows are at its start, so `src/lib/aemo-reports.ts` unpacks only the first part.
 - Window: the newest 30 market days in the directory listing. A day can be issued twice, as 28 October 2026 was, and then its later file counts. Until 2026-12-27 the loader took the newest 30 files, and counted that day twice for a month.
 - Second runs: an interval that AEMO dispatched again (`INTERVENTION` 1) counts once, by the second run. There were 12 in 2024 and 2025.
+- Age: since 2026-12-27 the rows are `degraded` when the newest interval is more than three days old. Until then every successful fetch was `live`.
 - Split logic: DUIDs mapped to NSW/VIC/QLD/SA/TAS via a checked-in unit map derived primarily from OpenNEM's published station metadata, with a small supplement for newer units cross-checked against public AESOP listings.
 
 **Curtailment method:** direct measurement. When `SEMIDISPATCHCAP=1`, the semi-scheduled unit is actively capped; the loader estimates curtailed MW as `max(0, UIGF - TOTALCLEARED)` and aggregates by NEM state.
@@ -289,6 +315,9 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **Output:** EIA-930, respondent `CISO`, since 2026-12-25. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 it served the EIA output × 4.25% (solar)
   and 4.2% (wind) under the label "Measured".
+- **Refused requests:** the site refuses some of the first connections. Since 2026-12-27 a refused day is asked for once more, and when the newest days still fail, the last measured
+  copy stays. Until then older days took their place. In 11 of the 91 builds from 18 to 26 December 2026 the 30 days ended one to four days earlier than in the build before, and
+  the total moved by up to 16%. The rows are `degraded` when the newest day is more than four days old.
 - **Dead end:** `SLD_REN_CURTAIL` on CAISO's OASIS answers "Invalid Parameters" (tried on 2026-11-21).
 
 ---
@@ -304,6 +333,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **Output:** EIA-930, respondents `SWPP` and `SWPW`. It is brought to 30 days, as the loss is, and left out when the EIA has under 660 of the 720 hours.
 - **Out of reach:** with fewer than 20 days, the site serves the last measured copy as `cached`. Until 2026-12-25 the two `spp-*` rows were then the EIA
   output × 4% (wind) and 3% (solar), under the label "Measured".
+- **Refused requests and old data:** as for California above, since 2026-12-27.
 
 ---
 
@@ -312,10 +342,21 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 **Feed used:** EIA Hourly Electric Grid Monitor fuel-type data, same endpoint and API key path as the ERCOT/CAISO EIA proxy.
 
 - Endpoint: `https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/`
-- Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, `facets[fueltype][]=WND|SUN`
-- Window: the 30 days up to the EIA's newest hour, as for Texas above. WND and SUN are fetched in parallel.
-- A fuel that the EIA does not send keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros (New York's in May 2026)
-  got a made-up series instead: the wind's hours times a ratio.
+- Query used: `frequency=hourly`, `data[0]=value`, `facets[respondent][]=<ISO>`, and for each fuel its two codes: `facets[fueltype][]=WND` and `WNB`, or `SUN` and `SNB`.
+- Window: the 30 days up to the EIA's newest hour, as for Texas above. Wind and solar are fetched in parallel.
+- **Two codes for a fuel.** Since July 2024 the EIA lists the plants with a battery by themselves, as `SNB` and `WNB`: their output less what charges the battery ([instructions of July 2026](https://docs.catalyst.coop/pudl/en/v2026.4.0/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf)).
+  Until 2026-12-27 the site asked for `SUN` and `WND` only, which left out 5.8 TWh of solar a year in eleven grids. A
+  series that is negative on balance is left out: the batteries of the Salt River Project charge from the grid. No grid has a row under `WNB` yet.
+- **When an hour counts.** Each code can stop by itself, and the feed does not say so. In the 29 months to November 2026 that happened just once: Southern Company's plants with a battery, 7% of its solar, from
+  9 July 2024 to 6 January 2025. In six grids the plants with a battery make a tenth of the solar or more: `BPAT` 13%, `EPE` 18%, `LDWP` 33%, `TEC` 13%, `TVA` 34% and `WALC` 78%, December 2025 to November 2026. There an
+  hour needs both codes, and the row keeps its last good figures when one of them has stopped (`NEED_BOTH_SOLAR_CODES` in `src/lib/eia-iso.ts`; look at the shares again each spring). In the others an hour counts without them.
+- **A day of zeros under `SNB` is real.** New England's plants had such days under snow on 25 and 26 January 2026. Los Angeles had 19 of them in April 2025, and the two codes together still came to 1.2 times
+  what its plants reported for that month, as in the months around it.
+- **Impossible hours.** The EIA corrects most faults, but not all: 35,545 MW on 18 September 2026 from the Tennessee Valley's solar plants with batteries, which reach 550. Since 2026-12-27 an hour above twice the top
+  of the fourth best day of the 45 that the loader asks for is left out.
+- **Checked against the plants** on 2026-12-27: `docs/research/2026-12-27-us-output-against-plant-records.md`. The feed had 100% of the wind and 92% of the solar that plants of 1 MW and more reported for 2025.
+- A fuel that the EIA does not send, or sends as zeros, keeps its last good figures, as for Texas. Until 2026-12-27, a solar feed of only zeros
+  got a made-up series instead: the wind's hours times a ratio. New York's solar was zero in the feed from 2018 until 23 November 2026.
 - Method: calibrated curtailment proxy, merged wind+solar hourly generation with fuel-specific rates; `fuelShare` is computed dynamically from observed 30-day MW volumes.
 - Shared implementation: `src/lib/eia-iso.ts`.
 
@@ -327,7 +368,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - PJM (`PJM`): Mid-Atlantic and Ohio Valley footprint. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 2%, solar 2.5%, reflecting small but growing 2024 solar curtailment concentrated in NJ/MD/VA and smaller PA/WV/OH wind curtailment. Sources: PJM Renewable Integration Study 2024 and PJM Markets Monitor 2024 State of the Market.
 - SPP (`SWPP`): Great Plains/Southwest Power Pool footprint. (Superseded: measured since 2026-11-21, see "Southwest Power Pool" above.) Rates until then, and as a stand-in until 2026-12-25: wind 4%, solar 3%, based on ~3 TWh 2024 wind curtailment on ~75 TWh wind and emerging Oklahoma solar. Sources: SPP 2024 State of the Market, Monitoring Analytics, and SPP 2024 Reliability Report.
 - NYISO (`NYIS`): New York state including Long Island. Rates since 2026-12-24: wind 1.1%, solar 2.1%, the shares curtailed in 2025 ([2025 NYCA Renewables](https://www.nyiso.com/documents/20142/29609937/2025-NYCA-Renewables-Presentation.pdf/eec3027f-e47a-92e9-4b33-d83e4c547cc6)). Wind curtailment was 76.6 GWh and solar 20.2. By zone, wind was 47.8 GWh in the Central zone, 25.1 in zones D and E and 1.5 in the West (74.4 together), so zones D and E now get 34% of the state's wind figure, not 75%. The months of 2025 ran from 0.0% (August) to 2.6% (January). Before that, 3% and 2%, which gave 0.138 TWh for 2023 against NYISO's 0.162 for wind. The same slides have no output by zone. Since 2026-12-26 zones D and E show 52% of the state's output, their share of its wind capacity at the end of 2025 (679 MW in the North zone and 806 in the Mohawk Valley, of 2,861). Before that, both wind rows showed the output of the whole state.
-- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,577 GWh). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook). Maine and Vermont get 93% of the wind figure, their share of the curtailed renewable capacity of 2020 to 2024 (the monitor's 2024 report). Since 2026-12-26 they show 72% of the grid's wind output: 2.874 and 0.384 TWh in 2025 by the EIA's count by state ([Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)) over the 4.531 above. Before that, both wind rows showed the output of the whole grid.
+- ISO-NE (`ISNE`): Massachusetts, Connecticut, Rhode Island, New Hampshire, Vermont, Maine. Rates since 2026-12-24: wind 2.1% and solar 1.2%, the volumes curtailed in 2025 (94 and 19 GWh, [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf), page 76) over EIA-930 output (4,531 and 1,602 GWh, the second with the solar plants that have a battery since 2026-12-27, 1,577 before). Before that, 3% and 2%, reflecting small total regional curtailment (source given: ISO-NE 2024 Regional Electricity Outlook). Maine and Vermont get 93% of the wind figure, their share of the curtailed renewable capacity of 2020 to 2024 (the monitor's 2024 report). Since 2026-12-26 they show 72% of the grid's wind output: 2.874 and 0.384 TWh in 2025 by the EIA's count by state ([Ember's file](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv)) over the 4.531 above. Before that, both wind rows showed the output of the whole grid.
 - BPA (`BPAT`): Oregon, Washington, Idaho, western Montana. (Superseded 2026-12-25: output only, see "US grids without a published volume" below.) Rates until then: wind 6%, solar 2%, reflecting spring oversupply wind throttling during high-runoff, low-demand periods. Sources: BPA 2024 Oversupply Management Protocol implementation report and BPA Technical Operations.
 
 ---
@@ -402,6 +443,7 @@ December 2026, and 1.1 TWh in the twelve months to November.
 - It is not what Denmark loses now. In 2023 Energinet moved this trade to the intraday market, where others can take up the power. For the second half of that year it put the cuts at 0 to 10 GWh.
 - No later figure was found in December 2026, and no count of what owners stop because of the price, which was below zero in 441 hours of 2025 in DK1 and in 265 in DK2
   ([Energinet's market report](https://www.energinet.dk/media/c4jc0xn5/250226-elmarkedsrapport-2025.pdf)).
+- Onshore wind made 5.6% of its year in those hours in DK1 and 3.4% in DK2, offshore wind only 1.2% and 0.4% ([Symbolon](https://symbolon.energy/insights/negative-prices-and-curtailment-in-a-danish-ppa)). So it is mostly offshore farms that stop then.
 - **Idea:** the same service has hourly forecasts. The forecast less the output, in hours with a price below zero, would show what stops then.
 
 ---
@@ -601,6 +643,8 @@ of cuts was found. They also gave one day as the total of 30.
 ---
 
 ## Vietnam 2026 probe (fallback retained)
+
+_The typical shape is gone since. The row says that its loss is unpublished, and shows the country's yearly output (see "Yearly output without a loss")._
 
 **Decision:** no live loader. The 2026-04-24 probe did not find an accessible unauthenticated hourly Vietnam curtailment feed. The existing `vietnam.json.ts` typical solar fallback remains in place; no live data was fabricated.
 
@@ -835,8 +879,18 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 
 - Auth: none; public control-panel workbook.
 - Cadence: month-complete DTE/control-panel publication, with latest available month advertised in `controlpanel.php`.
+- **Used for:** `uruguay` (wind) and `uruguay-solar`, by `src/data/uruguay.json.ts`.
 - Window: loader fetches the latest complete month and emits the latest 30 complete days from the workbook.
 - Method: parse the hourly "Restricciones Operativas" XLSX, match renewable plant columns against `info_consignas.php` plus a fallback renewable plant registry, and sum hourly MWh directly.
+- **Wind and solar** have a row each since 2026-12-27. The solar farms are the ones that ADME names in its [forecast for 2025](https://adme.com.uy/db-docs/Docs_secciones/nid_1594/Complemento_informe_PES_nov24_2025_.pdf)
+  (tables 1 and 2), and Kahirós, whose "PF" in the workbook is short for *parque fotovoltaico*. In September 2026 they lost 0.5 GWh of the 13.2. The workbook bears the list out:
+  these plants lost energy by day only, and every wind farm that lost any also lost some at night. In the energy balance for 2024, below, 3.6% was solar. A new plant counts as solar
+  when its name has PF, FV or Solar in it, and else as wind.
+- **Hours:** a row of the workbook has the end of its hour, from 01:00 on the first of a month to 00:00 on the first of the next. Until 2026-12-27 the site took it for the start, so every
+  hour was one late.
+- **Age:** ADME fills in a month about six weeks after its end: October 2026 came about 13 December. Until then the workbook of that month is all zeros. Every month known so far had
+  a loss (2025 in the monitor below, June to October 2026 in the workbook), so the loader takes a month without one for a month that is not out, and goes back to the one before. The
+  rows are `degraded` when the newest hour is more than 90 days old. Until 2026-12-27 they were `live` at any age.
 - Calibration rationale: no rate calibration is applied; ADME workbook values are already hourly MWh of energy not supplied from operating restrictions.
 - What it holds: ADME's annual reports ([2025](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual2025_ADME_2026.pdf), annex II, pp. 25 and 26, and [2021](https://adme.com.uy/db-docs/Docs_secciones/nid_526/Informe_Anual_2021.pdf), p. 26) call it wind and solar energy not supplied because of operational restrictions.
 - Cross-check: the Catholic University's monthly monitor has ADME's figure for each month of 2025, in GWh: [January 36.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5276/Monitor-Enero-2025.pdf), [February 8.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5919/Monitor-Febrero-2025.pdf), [March 3.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5920/Monitor-Marzo-2025.pdf), [April 16.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/5918/Monitor-Abril-2025.pdf), [May 42.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6059/Monitor-Mayo-2025.pdf), [June 18.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6058/Monitor-Junio-2025.pdf), [July 5.3](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6670/Monitor-Julio-2025.pdf), [August 4.8](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6669/Monitor-Agosto-2025.pdf), [September 23.0](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/6671/Monitor-Setiembre-2025.pdf), [October 12.4](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7085/Monitor-Octubre-2025.pdf), [November 76.7](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7084/Monitor-Noviembre-2025.pdf), [December 19.5](https://www.ucu.edu.uy/Institucionales/MONITOR-MENSUAL-DEL-SECTOR-ELECTRICO-uc1481/7083/Monitor-Diciembre-2025.pdf). That is 267 GWh. It defines the figure as what the plants could have made, but did not because the dispatch centre asked.
@@ -854,7 +908,8 @@ took the output at the moment of the build, repeated it over 30 days and multipl
   [renewables page](https://www.eskom.co.za/dataportal/renewables-performance/total-hourly-renewable-generation/): hourly MW of wind, PV and CSP. Its path
   has the month in it, so the loader reads the link from the page and also tries the last months' paths. It is filled with zeros up to the end
   of the month. It disappears for hours now and then: it answered 404 on 22 December 2026, and again from the afternoon
-  of 24 December (UTC) into the next day. So the committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
+  of 24 December (UTC) into the next day. It seems to be renewed on working days only: on Sunday 13 December it was 4.0 days old. Since 2026-12-27 the rows are
+  `degraded` when its newest hour is more than six days old. The committed copy (`data/snapshots/last-good/eskom.json`) has the output that the live site read
   on 24 December, up to the 22nd, with the rate below in place of the old one. Since 2026-12-27 the rows show it beside the loss.
 - **After dark:** 3% of the solar output comes after 19:00 solar time, from the solar thermal plants with stored heat. The daylight rule for solar
   leaves this row alone (since 2026-12-27), so the loss is 18.7% of the output in every hour.
@@ -896,6 +951,7 @@ took the output at the moment of the build, repeated it over 30 days and multipl
 - Implementation decision: use daily Resumen Ejecutivo solar-reduction MWh as the primary recent-volume source, apportioned across the 24 UTC hours using the measured hourly shape from the monthly XLSX. This reduces freshness from monthly to daily without replacing CEN-measured curtailment with a typical shape. If the daily PDF path or its text extraction fails, the loader returns the monthly XLSX result. If both live paths fail, `withFallback` serves the last-good snapshot.
 - 2026-11-22: text extraction moved from poppler `pdftotext` (absent from Vercel's build image, so production had always fallen back to the monthly XLSX) to pdf.js in `src/lib/pdf-text.ts`. On 33 daily reports (18 Oct to 20 Nov 2026) the parsed solar reduction matched `pdftotext -layout` on every one.
 - 2026-12-25: `chile-wind` reads the wind row (`Eólica`) of the same daily summaries, spread over the day in the proportions of the workbook's wind sheet. Until then it averaged each hour of the workbook over the days that had a cut in that hour. Both regions add up the newest 30 summaries that can be read, at least 28; the floor used to be 7. With fewer, the last workbook's own hours stand in and read `degraded`.
+- 2026-12-27: the hours go by Chile's own clock (`America/Santiago`). Until then all of April and the first days of September had summer time, so their hours were an hour early. The volumes were right.
 - Ember / OWID / IEA cross-checks: Ember and OWID publish annual or monthly Chile electricity-generation datasets rather than public daily/hourly Chile curtailment. IEA's VRE curtailment chart cites CEN's `Reducciones de energía eólica y solar en el SEN` workbooks and includes 2025 partial-year points, useful as annual cross-check only. These are not better primary feeds for the dashboard.
 
 ---
@@ -1107,7 +1163,7 @@ local networks. Spain: offers that found no buyer in the day-ahead
 market (7.19 TWh in 2025 by APPA's count, in rows of their own since 2026-12-25: see "Spain, the Netherlands, Belgium,
 Finland, Switzerland and Hungary" below) and the islands. Poland: cuts ordered by the
 distribution companies (27 of 749 GWh in 2024, according to the regulator). In all three, plants that stop by
-themselves at negative prices.
+themselves at negative prices, which have rows of their own.
 
 **Corrected on 2026-12-26.** Until then Spain's rows also had what plants gave back for balance, and this page checked them against APPA's
 12.50 TWh for 2025. APPA adds up the same files, so that match only showed that they were read correctly. It did not show that the power was lost.
@@ -1188,6 +1244,22 @@ answers `{"Status":403,"message":"Forbidden"}`.
 Spain, × 2% and × 1% for Poland.
 
 **The Spanish islands** are separate systems and are not in these files. See "Spain's islands" below.
+
+---
+
+## Great Britain's distribution grids — searched (not used)
+
+NESO's file has the cuts that it orders on the main grid. The local networks hold back wind and solar farms of their own, most of them under contracts that allow it.
+Searched on 26 December 2026. **None of the documents gives the lost energy of a whole network.** Only Orkney's is known, see the last point.
+
+- **SP Energy Networks** (central Scotland, Merseyside and North Wales) is the one that counts it: the energy that its automatic control held back, in MWh, by type of generator and by grid supply point,
+  for the last three months ([method](https://www.spenergynetworks.co.uk/userfiles/file/Curtailment_SPEN_009_Methodology.pdf)). The tables are on its open data portal (`spenergynetworks.opendatasoft.com`, datasets `generator-type` and `gsp`), which was not in reach. They come first when it is.
+- **National Grid Electricity Distribution** (the Midlands, the South West and South Wales) counts what it avoided, not what was lost: 58 GWh in the year to March 2024, 242 in the next ([indicators](https://dso.nationalgrid.co.uk/downloads/15052/dso-performance-q4-fy25-end-of-year.pdf))
+  and 835 in the year to March 2026 ([indicators](https://dso.nationalgrid.co.uk/downloads/15144/dso-key-performance-indicators-q4-2025-26.pdf), [submission](https://dso.nationalgrid.co.uk/downloads/15053/ng-dso-performance-panel-submission.pdf)).
+  The 242 GWh raised the generators' income by £3.4 million, £14 for each MWh, so they are probably capacity times hours and not energy.
+- **UK Power Networks** (London, the East and the South East): 49 generators with 500 MW were held back by 2% of their output, after 8.7% two years earlier ([21 January 2026](https://www.ukpowernetworks.co.uk/news/new-help-for-renewable-generators-delivers-more-green-energy-to-homes)). Its list of events needs a login.
+- **Scottish and Southern Electricity Networks** has Orkney's output by the half hour for 2016 to 2024, without the cuts. A [study of 2020](https://localenergy.scot/wp-content/uploads/2022/02/HSO-report-Final-Version-for-LECF-Nov-2020.pdf) (table 6.1, p. 46)
+  has them for 23 of Orkney's wind turbines: 2.2 MW on average in 2019, which is about 19 GWh a year, and 2.6 MW from 2014 to 2019. `orkney-wind` uses it: see [Small grids and missing territories](#small-grids-and-missing-territories-used).
 
 ---
 
@@ -1382,7 +1454,7 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
 - **The third quarter came out too high:** 0.90 TWh in the rows, about 0.6 at
   [Energieopwek.nl](https://solarmagazine.nl/nieuws-zonne-energie/i44958/minder-wind-en-zonne-energie-in-derde-kwartaal-biomassabijstook-enige-motor-achter-hernieuwbare-groei).
 
-**Finland, Switzerland, Belgium and Hungary.**
+**Finland, Switzerland, Belgium and Hungary.** Great Britain, Poland and Austria have the next section.
 
 - **Montel counts** what was offered in the day-ahead auction at a price between the plants' technical minimum and zero, and did
   not sell. It calls this a simplification. It does not see plants that stop later in the day or do not bid, so it is a
@@ -1392,7 +1464,6 @@ How steady the loss per hour is (hours with a price of zero or below, volume, an
   water. Belgium's is shared by wind and solar in line with Elia's output in each hour.
 - **Cuts by the grid operators** are not in it. Finland has them in `finland-wind`. For Belgium ACER has 0.02% of output in 2024.
   Montel says that most cuts in Hungary happen at prices above zero, which it does not count.
-- **Counted by Montel, without a row yet:** Great Britain (93 GWh in 2025), Poland (71) and Austria (35).
 
 **Output beside the cuts** is from ENTSO-E for `netherlands-wind`, `switzerland` and `hungary-solar`, and from Elia for Belgium. It
 does not enter the loss (except Belgium's split). ENTSO-E leaves many builds without an answer. Then a row keeps the output of
@@ -1420,6 +1491,41 @@ hours of a period. Put both into `counted` in the loader, and a new whole year i
 Switzerland × 1.5% and Hungary's solar × 3%, whatever the price. The Dutch rate was IEEFA's for 2024 and missed most solar. The
 others had no source. In the 30 days to 24 December 2026 these countries had no hour with a price of zero or below, and the old
 rates still gave 127 GWh. Spain and Finland had no row for these cuts.
+
+---
+
+## Great Britain, Poland and Austria — plants that stop at low prices (estimated)
+
+**Used for:** `gb-low-prices-wind`, `poland-low-prices-solar` and `austria-low-prices-solar`, by `src/data/europe-low-prices.json.ts`, since
+2026-12-27. The method is that of the section above: hours with a day-ahead price of zero or below, each with the loss that adds up to a published
+volume.
+
+**The volumes** are Montel's counts of what was offered in the day-ahead auction below zero and did not sell, for [2025](https://email.montel.energy/hubfs/Montel_European%20price%20sensitive%20curtailment%20report.pdf) and for the
+[first half of 2026](https://dmscdn.vuelio.co.uk/publicitem/9670f570-fc67-4cd6-9321-39e0c6e96cd5), in GWh. The hours are those with a price of zero or below.
+
+| | First half of 2025 | Second half of 2025 | First half of 2026 | Together | Hours | Lost per hour, GWh |
+|---|---:|---:|---:|---:|---:|---:|
+| Great Britain | 40 in 73 h | 53 in 97 h | 40 in 52 h | 133 | 222 | 0.60 |
+| Poland | 65 in 278 h | 6 in 74 h | 45 in 253 h | 116 | 605, weighted 471.2 | up to 0.25 |
+| Austria | 28 in 317 h | 7 in 131 h | 64 in 225 h | 99 | 673, weighted 539.8 | up to 0.18 |
+
+- **Why three half-years.** The loss per hour is not the same in each of them. It was 0.9 to 1.3 times the average in Great Britain, 0.4 to 1.2 in
+  Poland, and 0.6, 0.4 and 1.9 in Austria, where Montel puts 2026 down to a few days with much German solar on the market. So Austria's row has a
+  band of ±100%, and the other two have ±50%.
+- **2025 in Montel's chart.** Its labels for Poland and Belgium come out of the PDF in the wrong order, 71 and 58. Poland had 65 GWh in the first
+  half alone, so the 71 are Poland's.
+- **Which plants.** Montel does not say. In these hours wind made 75% of Great Britain's wind and solar output (the grid operator's
+  [record by fuel](https://api.neso.energy/dataset/88313ae5-94e4-4ddc-a790-593554d8c6b9/resource/f93d1835-75bc-43e5-84ad-12472b180a98/download/df_fuel_ckan.csv)), and 62 of the 222 were dark, so the volume goes to wind. In Poland solar made 80%
+  ([the grid operator's count](https://api.raporty.pse.pl/api/his-wlk-cal)), and 18 of the 605 hours were dark. In Austria none was at night. Those
+  two go to solar. Rooftop systems do not follow the price, so the real part of solar may be smaller.
+- **Not counted twice.** The grid operators' cuts come after the auction and have their own rows: `gb-scotland-wind`, `gb-england-wales-wind`,
+  `poland-wind` and `poland-solar`. Austria's other two rows have ACER's 0.02% of output, about 3 GWh a year.
+- **Prices:** Ember's file for Great Britain, two or three days late, and for Poland. Austria's have been wrong in it since October 2025, so the row
+  takes SMARD's series 4170, "Austria". The two agree in the week of 2 June 2025, in all 19 hours at zero or below. The hours of 2025 in the table
+  are from Ember's file, and those of 2026 from SMARD's 27 weekly files, where Montel counts 223. In the last quarter of 2025 Austria had none:
+  SMARD has no such price in the two weeks in which Germany had them.
+- **To renew:** Montel's next report, about early in 2027. `npx tsx scripts/calibration/low-price-hours.ts "United Kingdom" 2025-01-01 2026-07-01` gives the hours.
+  For Austria it reads SMARD.
 
 ---
 
@@ -1497,8 +1603,8 @@ for 2024, for wind and solar alike.
   in it, Norway's 0.12% stands for some 180 GWh, not the 17 that the rows come to in a year. That would be 1.3% of Norway's
   wind, where the site had 1.5% to 8%. Croatia's rows could be up to three times too low, and the others' less, in GWh.
 - **The share jumps** from one year to the next, as in Croatia. The rows have the ±50% band of their tier.
-- **Stops because of the price** are missing outside Finland. In 2025 the day-ahead price was zero or below in 318 hours in Croatia
-  and in 295 in Romania. Montel has 35 GWh for Austria.
+- **Stops because of the price** are missing, except for Finland and Austria, which have rows of their own for them. In 2025 the day-ahead
+  price was zero or below in 318 hours in Croatia and in 295 in Romania.
 - **To renew,** when ACER has 2025: put the new shares into `entsoe.json.ts` and `norway.json.ts`.
 
 ### Portugal, by an association's counts
@@ -1534,6 +1640,12 @@ Slovenia, wind in Hungary, North Macedonia and Serbia, and solar in the south of
 is unpublished. Sweden's solar had a rate of 7% without a source until 2026-12-26, 0.3 GWh in the 30 days to the day before. The others had
 1% to 3% until 2026-12-25, without a source too, 26 GWh in the 30 days to 24 December 2026. For Moldova
 [a study of July 2026](https://watchdog.md/wp-content/uploads/2026/07/Studiu-energia-regenerabila.pdf) (section 6.3) says that no statistics exist.
+
+**The Baltic countries' wind,** looked for again on 26 December 2026, has the count of one producer. Enefit Green, with wind farms in Estonia, Lithuania and Finland, kept 86 GWh of 2024 off the
+market because the price was too low, beside 1,681 GWh of wind output ([report for the fourth quarter of 2024](https://public-docs.enefitgreen.ee/investorile/2024/Q4/vahearuanne-ENG.pdf), pp. 8 and 26). It does not divide them by country.
+Its farms were limited for 960 hours in Finland, 349 in Estonia and 339 in Lithuania. No monthly figure of the company after May 2025 was found. The monthly
+[overview by Lithuania's energy agency](https://www.ena.lt/uploads/NEL-generacija/2026/NEL-2026-05-generacija-20260603.pdf), the market report for 2025 by Lithuania's regulator (VERT) and the
+[review of 2025 by Estonia's grid operator](https://elering.ee/sites/default/files/2026-02/2025%20turu%20kokkuv%C3%B5te.pdf) have no count. So the three countries' wind stays unpublished.
 
 ---
 
@@ -1750,6 +1862,9 @@ The [workbook](https://www.hawaiianelectric.com/documents/about_us/key_performan
 2026-05-09. The company's [page](https://www.hawaiianelectric.com/about-us/performance-scorecards-and-metrics/renewable-energy) says that the energy is an estimate, what the plants could have
 produced less what the grid took, and that the workbook is updated every quarter. The newer figures have not been read yet.
 
+- **Wind or solar:** the workbook has no split. By the company's [report on the renewable portfolio standard for 2024](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2024.pdf) wind farms made 292.6 GWh on Oahu, 222.6 in Maui County and 150.9 on Hawaii Island, and large solar plants
+  516.4, 64.8 and 64.5. So 36%, 77% and 70% of the loss count as wind. That part is spread evenly over the day, because no hours are given, and the rest follows a typical solar day. Until 2026-12-27 all of it did.
+
 ---
 
 ## Spain's islands — the grid operator's monthly figures of what their grids could not take (used)
@@ -1849,13 +1964,13 @@ have taken.
 
 ## Yearly output beside a loss (used)
 
-**Used for:** the 43 rows in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
-It is of another period, so it makes no share.
+**Used for:** the 50 rows of `FLEETS_WITH_LOSS` in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
+It is of another period, so it makes no share. A share lost is the loss over loss and output together, the way that [NREL](https://nrel.gov/docs/fy21osti/74176.pdf) defines a rate of curtailment.
 
-- **The whole country, 28 rows:** the table of the section above. Honduras and Uruguay take wind and solar together, because their losses are of both.
+- **The whole country, 33 rows:** the table of the section above. Honduras takes wind and solar together, because its loss is of both.
   Some losses are of fewer plants than the output: Argentina's and Uruguay's hydro rows count one dam, Italy's run-of-river plants, Nepal's 18 private
   plants, and Cyprus's the plants on the distribution grid. So the site calls the figure the country's output, not the output of these plants.
-- **A part of a country, 15 rows:** its own figure, with `partOfCountry` set. They follow below.
+- **A part of a country, 17 rows:** its own figure, with `partOfCountry` set. They follow below.
 - **Cabo Verde, 2025:** the 89.2 GWh of Cabeólica's four wind farms, whose loss the row has (see "Small grids and missing territories").
 - **Great Britain, 2025:** 25.16 TWh from the wind farms on Scotland's main grid and 43.53 TWh in England and Wales, all 17,520 half hours of NESO's
   [metered wind output](https://api.neso.energy/api/3/action/package_show?id=monthly-operational-metered-wind-output) (NESO Open Data Licence). The file for this year cannot stand
@@ -1869,7 +1984,50 @@ It is of another period, so it makes no share.
   [monthly file by state](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_ind_subnational_generation_monthly.csv).
 - **Hawaii, 2025:** wind farms and large solar plants, 905 GWh on Oahu, 306 in Maui County and 276 on Hawaii Island (Hawaiian Electric,
   [report on the renewable portfolio standard](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2025.pdf), p. 4).
+- **Murmansk's wind, 2025:** 442.7 GWh (see "Russia: the wind farm near Murmansk").
+- **Orkney's wind, 2019:** 68 GWh, from the 23 turbines that the loss is of, in the same year (see "Small grids and missing territories").
 - **To update:** once a year, when the reports for the last year are out.
+
+---
+
+## Yearly output without a loss (used)
+
+**Used for:** the rows that have neither a loss nor a series of the output. A year's output is all there is to show, and until 2026-12-27 they showed nothing.
+
+**From Ember's table** (see "Yearly output of whole fleets"), in `FLEETS_WITHOUT_FEED` of `src/lib/yearly-output.ts`: solar in Vietnam (33.8 TWh in 2025), Israel (13.3 in 2025) and Jordan (6.1 in 2024), and the Dominican Republic's
+wind (1.4 in 2025). Malta, Kosovo, Montenegro's solar and Nicaragua take it only until their feeds have hours: ENTSO-E had none for the first three in December 2026, and Nicaragua's needs seven whole days.
+
+**From other sources,** mostly in `src/lib/tso-grid-markers.ts`:
+
+| Row | Output | Source |
+|---|---|---|
+| British Columbia, hydro | 58.2 TWh in 2025 | Worked out from [Statistics Canada, 16 October 2026](https://www150.statcan.gc.ca/daily-quotidien/261016/dq261016b-eng.htm): 6.1 TWh more than in 2024, or 11.7%. With the rounding of both numbers it is 57.5 to 58.9 |
+| Newfoundland and Labrador, hydro | 39.6 TWh in 2022 | 98% of 40.4 TWh ([federal overview](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-newfoundland-labrador.html)) |
+| Manitoba, hydro | 31.0 TWh in the year to March 2025 | [Manitoba Hydro](https://www.hydro.mb.ca/docs/corporate/annual_report_2024_25.pdf), pp. 26 and 42. No figure for wind |
+| Sarawak, hydro | 25.06 TWh in 2023 | [Sarawak Energy](https://sustainability.sarawakenergy.com/wp-content/uploads/2025/04/SEB-ASR23-SR23-FINAL.pdf) |
+| Russia's wind farms without Murmansk's | 5.198 TWh in 2025 | The system operator: see "Russia: the wind farm near Murmansk" |
+| Saskatchewan, wind | 2.738 TWh in the year to March 2026 | [SaskPower](https://wcms.saskpower.com/-/media/saskpower/about-us/reports/report-annualreport-2025-26.pdf), pp. 4 and 30 |
+| New Brunswick, hydro | 2.175 TWh in the year to March 2026 | [NB Power](https://nbpower.com/media/1494210/2025-26-nb-power-annual-report-en-final.pdf), p. 56. No figure for wind |
+| Nova Scotia, wind with a little tide and sun | 1.14 TWh in 2022 | 13% of 8.8 TWh ([federal overview](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-nova-scotia.html)) |
+| Prince Edward Island, wind with a little sun | 0.49 TWh in 2022 | [Federal overview](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-prince-edward-island.html) |
+| Hong Kong, solar on CLP's grid | 0.375 TWh in 2024 | Ember's 0.391 for Hong Kong, less about 0.016 on HK Electric's grid |
+| Northwest Territories, hydro | 0.24 TWh in 2022 | 75% of 0.32 TWh ([federal overview](https://www.canada.ca/en/services/environment/weather/climatechange/climate-plan/clean-electricity/overview-northwest-territories.html)) |
+| El Paso Electric, wind | 115 GWh in 2025 | [Form EIA-923](https://www.eia.gov/electricity/data/eia923/): Macho Springs, its only wind farm of 1 MW or more |
+| Andorra, hydro | 88 GWh in 2024 | [IRENA](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf), p. 14 |
+| Liechtenstein, hydro | 63.2 GWh in 2025 | [Statistikportal](https://www.statistikportal.li/de/publikation/energie-2025/2025/01/v-1/p47682/pdf) |
+| Palau, Micronesia, Marshall Islands, Tuvalu: all renewables | 29, 12, 4 and 2 GWh in 2024 | [IRENA](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf), p. 9. Of Micronesia's, 1 GWh is hydro |
+| San Marino, solar | 16.8 GWh in 2022 | [Great and General Council](https://www.consigliograndeegenerale.sm/on-line/home/documento17152531.html) |
+| Hong Kong Electric, wind and solar | 15.9 GWh in 2025 | [Sustainability report](https://www.hkelectric.com/documents/en/CorporateSocialResponsibility/CorporateSocialResponsibility_CDD/Documents/SR2025E.pdf) |
+| Wallis and Futuna, solar and a little hydro | 3.6 GWh in 2024 | 12.9% of 27.6 GWh ([IEOM](https://www.ieom.fr/IMG/pdf/rapport-annuel-wf-2024-2.pdf), p. 11) |
+| Associated Electric Cooperative, solar | 3 GWh in 2025 | [Form EIA-923](https://www.eia.gov/electricity/data/eia923/): Maple City, its only solar farm of 1 MW or more |
+| Monaco, solar | 2.2 GWh in 2022 | [Transparency report](https://unfccc.int/sites/default/files/resource/BTR%201_Monaco.pdf), p. 36 |
+
+- **Years that begin in April** are stored under the year in which they begin: Saskatchewan's and New Brunswick's as 2025, Manitoba's as 2024.
+- **Timor-Leste and the Northern Mariana Islands** are in the table of "Small grids and missing territories".
+- **No output found, six markers:** Nunavut runs on diesel. The line between Central America's grids (`guatemala-siepac`) has no plants of its own. Sabah has no published figure. The Northern
+  Territory and the Pilbara share a row, and no figure for both was found. Iraq's 0.61 TWh of solar are not divided between the federal grid and Kurdistan's.
+- **No wind farm to show, twelve rows:** see "US grids without a published volume".
+- **To update:** once a year. The federal overviews of Canada's provinces stop at 2022. Statistics Canada's monthly tables have newer figures, but not from a page that could be read here.
 
 ---
 
@@ -1888,11 +2046,40 @@ spilled. The pages of these countries in `docs/validation/` point here.
 - **Panama:** the regulator's [statistics for 2025](https://asep.gob.pa/wp-content/uploads/electricidad/estadisticas/2025/segundo_semestre/oferta.pdf).
 - **Albania:** the regulator's [report for 2025](https://mail.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf), its first 100,000 characters of about 120,000.
 - **Costa Rica:** the operator's [report for 2025](https://apps.grupoice.com/CenceWeb/documentos/3/3008/28/Informe%20Anual%202025.pdf).
+- **Romania:** Hidroelectrica's [report for 2023](https://bvb.ro/infocont/infocont24/H2O_20240430120503_H2O-RO-Raport-anual-2023.pdf), its first 100,000 characters of more than 120,000.
+- **Portugal:** EDP's [statement for 2025](https://edp.com/sites/default/files/document/2026-07/Declaracao_Ambiental_2025_C%C3%A1vado-Lima.pdf.pdf) on its dams on the Cávado and the Lima, likewise.
+- **Uganda** has the most to go on, and still no volume. In the year to June 2025 the dam at Isimba declared 165 MW on average and was called for 121, and Karuma declared 500 and later 300 MW and was called for
+  69 to 294 ([the utility's report](https://uegcl.com/wp-content/uploads/2026/01/UEGCL-Annual-Report-2025-Print-web.pdf), pp. 31-32), which its head puts down to low demand. The Auditor General has
+  [30% and 72%](https://uegcl.com/uegcl-in-press/auditor-general-raises-red-flags-over-power-stations/) of what Karuma and Isimba declared. But [floating weeds, faults and repairs](https://www.monitor.co.ug/uganda/business/markets/electricity-sector-takes-two-steps-back-for-one-in-front-5445124)
+  held both dams back too, and nobody says how much each of these did. In 2026 there was no surplus left: in November the country's firm capacity was
+  [9.5 MW above its peak](https://nilepost.co.ug/news/384715/parliament-raises-alarm-over-180mw-karuma-capacity-offline). In the year to June 2026 the utility sold
+  [4.83 TWh](https://businesstimesug.com/uegcl-profit-jumps-274-to-shs93-billion-as-electricity-sales-surge/), a third more than the year before. Look at its next report.
+- **Venezuela:** Guri's spillways opened in July 2026, because turbines were out of service ([a column](https://lapatilla.com/2026/07/12/nelson-hernandez-que-nos-dice-la-cota-del-embalse-guri-en-2026/)). It gives no volume, and water that no working turbine could
+  have used does not count here.
 
-**Web searches without a usable result:** Angola, Australia (Tasmania), Austria, Bolivia, Finland, Guatemala, Japan, Mexico, Pakistan, Portugal,
-Switzerland, Türkiye, Ukraine and Vietnam.
+**Web searches without a usable result:** Angola, Australia (Tasmania), Austria, Bolivia, Bosnia and Herzegovina, Bulgaria, Croatia, Finland, Ghana, Guatemala, Honduras,
+India's NHPC, Japan, Kazakhstan, Latvia, Mexico, Pakistan, Portugal, South Korea, Spain, Sudan, Switzerland, Türkiye, Ukraine and Vietnam. Nor for the geothermal plants of Indonesia.
 
-**Not looked for yet:** all the others, among them El Salvador, Ghana, Honduras, Kazakhstan, Nigeria and South Korea. More countries with hydro are in the next sections.
+**Not looked for yet:** all the others, among them Iran. More countries with hydro are in the next sections.
+
+---
+
+## Japan's areas — when each one fills its file in (used)
+
+All ten grid operators publish the same columns by the half hour: demand, output by source, and the wind and solar that they turned down. Seen in
+their files and pages on 26 December 2026, and in the site's archive since June:
+
+- **Hokkaido** writes the rows of the whole month in advance, with empty cells. On 26 December the [December file](https://www.hepco.co.jp/network/con_service/public_document/supply_demand_results/index.html)
+- **Kansai** ended the lines of its [November 2026 file](https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_202611_06.csv) with a bare carriage return, while the December file has usual line ends (read on 27 December 2026). The site read November as empty.
+  had numbers to 23:30 on Sunday the 20th. The page gives no schedule. In the archive, `japan-hokkaido-solar` and `-wind` rise only on Mondays and Tuesdays, so the file seems to be
+  filled in once a week, up to Sunday. The file of a new month comes with the first update of that month: on 7 September, 5 October, 2 November and 7 December, all Mondays.
+- **Hokuriku** also writes the rows in advance, and [fills them in within an hour](https://www.rikuden.co.jp/nw/denki-yoho/results_jyukyu.html).
+- **Tohoku** has a file for each day, with empty rows for the half hours to come. It [puts a month into one file](https://setsuden.nw.tohoku-epco.co.jp/download.html) late in the next
+  one, and the daily files of that month go: August's were gone by 28 September and November's by 25 December.
+- **The other areas'** files end with the newest half hour, one or two hours old. Okinawa's server has refused the site's requests since 9 October.
+
+Until 27 December 2026 the site read the empty rows as half hours without a loss. On 18 October `japan-hokkaido-solar` had 0.7 GWh for 30 days, and 1.6 GWh a day later, when a
+week had been filled in.
 
 ---
 
@@ -1925,16 +2112,18 @@ mainland's counts. They become public when members of the National Assembly ask 
 
 ---
 
-## Pakistan: wind — the regulator's count by quarter (used)
+## Pakistan — the regulator's counts for wind and solar (used)
 
-**Used for:** `pakistan-wind`, in `src/data/published-volumes.json.ts`.
+**Used for:** `pakistan-wind`, in `src/data/published-volumes.json.ts`, and `pakistan-solar`, in `src/data/statics.json.ts`.
 
-- **Count:** the regulator (NEPRA) publishes the output that wind farms could have made and the grid did not take, the "non-project missed volume". Its
+- **Wind:** the regulator (NEPRA) publishes the output that wind farms could have made and the grid did not take, the "non-project missed volume". Its
   [Performance Evaluation Report](https://nepra.org.pk/M&E/PER/Generation/2026/PER%20GENERATION%20FY%202024-25.pdf) for the year to June 2025 has 184, 89, 84 and 162 GWh by quarter (p. 9), 519 GWh in all, next to an
   output of 3,843 GWh from 36 plants. The plants were paid 13,197 million rupees for it (p. 13).
 - **The year before:** 1,337 GWh for the year to June 2024 (State of Industry Report 2024). Until 2026-12-25 the row served nine tenths of that figure.
-- **Cross-check:** the State of Industry Report 2025 has 492 GWh for wind and solar together, as quoted by [Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf) (slide 47).
-- **Solar:** no figure. Until 2026-12-25 `pakistan-solar` served the other tenth, 0.134 TWh a year. It is unpublished now.
+- **Cross-check:** the State of Industry Report 2025 has 491.89 GWh for wind and solar together ([Minute Mirror](https://minutemirror.com.pk/curtailing-clean-power-645668/)), which [Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf) charts as 488 GWh of wind and 3.9 of solar (slide 47). The report could not be opened.
+- **Solar:** 3.9 GWh in the year to June 2025, from that chart, after 2.1 the year before. The first of the two reports names ten solar farms (Annex I: 680 MW, 1,186 GWh delivered) and prints 18.4 GWh for them. One farm of 18 MW has 15.2 of it, at a fiftieth of the others' price per MWh. That is taken for a misprint: the other nine have 3.2 GWh.
+- **Before:** until 2026-12-25 `pakistan-solar` served the other tenth, 0.134 TWh a year. After that it was unpublished, until this figure was found.
+- **Rooftops:** nearly all of the country's solar output, 36.2 TWh in 2025 by Ember. No figure was found for what they lose.
 
 ---
 
@@ -1945,6 +2134,23 @@ mainland's counts. They become public when members of the National Assembly ask 
 The investment bank Galt & Taggart put the hydro output that was not made from May to July 2026, for lack of demand, at about 0.5 TWh, 6.1% of the renewable output of the
 first eight months ([BM.ge](https://bm.ge/en/news/power-generation-cuts-cause-major-losses-in-georgia), [Madloba](https://madloba.info/business-news/energy/galt-taggart-electricity-curtailment-estimate/), October 2026). A third of it goes to each of the three months, and the rest of the year reads
 zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA's capacity statistics could make, 0.2 TWh a year. No count by the grid operator (GSE) was found.
+
+---
+
+## Russia: the wind farm near Murmansk — a study's share of the operator's output (estimated)
+
+**Used for:** `russia-murmansk-wind`, in `src/data/statics.json.ts`: 77.9 GWh a year, spread evenly. And for `russia-wind`, a marker with the output of the other wind farms.
+
+- **Output:** the system operator (SO UPS) counts 442.7 GWh for 2025, in its monthly report on the plants with capacity contracts on the wholesale market
+  ([December 2025](https://www.so-ups.ru/fileadmin/files/company/markets/2025/res/res_dec_25.pdf)). It was 496.7 in 2023 and 538.7 in 2024 ([development plan of the region](https://www.so-ups.ru/fileadmin/files/company/future_plan/public_discussion/2025/support_mat/29_Murmanskaja.pdf), p. 10).
+- **Share lost:** V. V. Elistratov and V. A. Antonov of the Polytechnic University in St Petersburg write that the output would have been 17.6% larger without the limits, which come from the power lines to Karelia
+  ([SOK, September 2025](https://www.c-o-k.ru/articles/energoekonomicheskiy-analiz-raboty-arkticheskoy-vetroelektrostancii-v-kolskoy-energosisteme), pp. 76-79). They also put the output since January 2023 at 17.6% below plan. That would make
+  about 95 GWh, so the row has the lower of the two readings.
+- **The operator gives hours and power, no energy.** In 2025 its central control system held the wind farm back in 2,248 hours, by up to 165.9 MW, and dispatchers did in 57 more, by up to 184.0. Over these hours, 77.9 GWh are 34 MW on average. From
+  January to October 2026 it was 2,743 and 94 hours, with 416.1 GWh of output ([October 2026](https://www.so-ups.ru/fileadmin/files/company/markets/2026/res/res_oct_26.pdf)).
+- **The other wind farms:** the same report has 5,641.1 GWh of wind for 2025, among them Stavropol 1,726.5, Rostov 1,469.1, Astrakhan 828.9, Kalmykia 441.0, Adygea 267.2, Volgograd 227.4 and Ulyanovsk 173.6. Ember has 3.89 TWh for all of Russia. The report
+  also has 2,630 GWh of solar output, where Ember has 2.94 TWh.
+- **Until 2026-12-25** the row served 0.07 TWh a year, an estimate from two monthly limits of 2024 whose length was not known.
 
 ---
 
@@ -1974,7 +2180,8 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 - **Count:** 95.61 GWh that 18 private hydro companies could not deliver in the fiscal year 2018-19 for want of power lines, from the Auditor General's report
   ([Kathmandu Post, 22 July 2020](https://kathmandupost.com/money/2020/07/22/electricity-going-to-waste-for-lack-of-power-lines-auditor-general-says)). It is spread over a typical monsoon season.
 - **Low for today:** hydro capacity has more than tripled since, to [about 4,300 MW](https://transparentgov.ai/wiki/seasonal-mismatch/). In the monsoon of 2026 the producers' association spoke of
-  [about 900 MW](https://kathmandupost.com/national/2026/07/01/nea-directs-hydropower-projects-to-cut-output-amid-monsoon-surplus-and-transmission-constraints) that could not be used at times. The utility publishes no volume.
+  [about 900 MW](https://kathmandupost.com/national/2026/07/01/nea-directs-hydropower-projects-to-cut-output-amid-monsoon-surplus-and-transmission-constraints) that could not be used at times. The utility publishes no volume. In the monsoon of 2023, 20 plants with 170 MW stood idle
+  ([HRM Nepal](https://thehrmnepal.com/report/private-power-producers-face-mounting-challenges/)). Over four months that alone would make about 0.5 TWh.
 - **Until 2026-12-25:** 0.5 TWh a year, credited to the World Bank's Nepal Development Update of 2024. Neither of the two editions of that year has it
   ([first](https://documents1.worldbank.org/curated/en/099040124010511219/pdf/P500910-408e8a6c-9fda-439d-aa2d-d52cd32db742.pdf), [second](https://documents1.worldbank.org/curated/en/099439009302442870/pdf/IDU1bade747310f41144991a576183a9a3eb57d4.pdf)).
 
@@ -1985,6 +2192,7 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 **Used for:** `honduras`, in `src/data/statics.json.ts`.
 
 - **Figure:** 201.87 GWh of wind and solar output limited in 2023, credited to quarterly tables of the grid operator (ODS). The tables were not found again on 2026-12-25, so the figure is unchecked.
+- **Wind or solar:** the figure has no split. Wind made 0.69 TWh in 2023 and solar 1.09 (Ember), so 39% of it count as wind, spread evenly over the day, and the rest follows a typical solar day. Until 2026-12-27 all of it did.
 - **Read without finding a yearly volume:** OLACDE's report of June 2025, the energy secretariat's statistics for 2024 and [2025](https://sen.hn/wp-content/uploads/2026/09/IEASEN_2025.pdf), and the expansion plans.
 - **A daily count exists:** the operator's [guide](https://cnd.enee.hn/wp-content/uploads/2024/05/Guia-Para-Limitacion-de-Generacion-Renovable-Variable-240524.pdf) (section 4.1) says that the control room writes every limit into a database, with its power and
   hours. The [report for 1 May 2023](https://cnd.enee.hn/wp-content/uploads/informes/RLGRV_01052023.pdf) has 103.17 MWh from nine plants. The [operator's page](https://cnd.enee.hn/limitaciones-renovables/) links to the reports, on a server that this project cannot reach yet.
@@ -2025,7 +2233,7 @@ The files are on `microfe.cammesa.com`, a server that this work could not reach.
 ## US grids without a published volume
 
 **Used for:** the output of PJM, BPA, PacifiCorp East and West, Public Service Colorado, Arizona Public Service, Salt River Project, Idaho Power, Tucson Electric Power and Southern
-Company, in `src/data/eia-vre-bas.json.ts`. Their waste is unpublished since 2026-12-25.
+Company, in `src/data/eia-vre-bas.json.ts`. Their waste is unpublished since 2026-12-25. Twelve more grids, which had no row, joined them on 2026-12-27: see the end of this section.
 
 Until then their output was multiplied by a rate without a source:
 
@@ -2050,14 +2258,32 @@ What was looked for in December 2026:
 - **PacifiCorp:** a [rate case in Oregon](https://edocs.puc.state.or.us/efdocs/HAG/ue433hag334956056.pdf) (pp. 11-12) has 11.87% of Wyoming's wind output in December 2023 and 0.11% a year later, after a new line. The months of 2025 are blacked out.
 - **Salt River Project:** the [grid report](https://www.srpnet.com/assets/srpnet/pdf/grid-water-management/grid-management/FY26_Grid_Performance_Report.pdf) for the year to April 2026 has no curtailment. **Tucson Electric Power:** nor have the
   [planning slides](https://docs.tep.com/wp-content/uploads/TEP-RPAC-Meeting-Dec-9-2025-Slides.pdf) of December 2025. **Idaho Power:** nor has the part that could be read of [appendix C](https://docs.idahopower.com/pdfs/AboutUs/PlanningForFuture/2025IRP/2025%20IRP%20Appendix%20C.pdf) to its plan of 2025.
-- **Public Service Colorado, Arizona Public Service, Southern Company:** web searches without a usable result.
+- **Public Service Colorado, Arizona Public Service, Southern Company:** web searches without a usable result. A second search on 26 December 2026, also for Duke Energy and the rest of the Southeast, found none either.
+- **The western grids together.** The market monitor of the California ISO counts what the Western Energy Imbalance Market turns down: about 4.4 TWh of wind and solar in 2024 ([annual report](https://www.caiso.com/documents/2024-annual-report-on-market-issues-and-performance-aug-07-2025.pdf), p. 2)
+  and 5.4 in 2025 ([annual report](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), p. 2). In its own area the ISO counted 3.4 and 3.8. So the other grids of the market lost about 0.9 and 1.6 TWh, which are in no row. The figures 1.31 to 1.34
+  of the second report (pp. 62-64) have the loss by month in California, the Desert Southwest, the Intermountain West and the Pacific Northwest. **To do:** read those pages. They are beyond what could be read in
+  December 2026.
+
+**Twelve grids added on 2026-12-27**, in 18 rows. Fifteen have their hourly output (Form EIA-930): Avangrid Renewables (`avrn`), NorthWestern Energy (`nwmt-*`), Gridforce (`gridforce-*`), Puget Sound Energy
+(`psei-*`), Avista (`ava-*`), Black Hills Energy (`bhba-*`), Santee Cooper (`sc-solar`), the Florida Municipal Power Pool (`fmpp-solar`), Tallahassee (`tal-solar`) and JEA (`jea-solar`). Three show what their plants made
+in 2025 ([Form EIA-923](https://www.eia.gov/electricity/data/eia923/)), because the feed has zeros or cannot be right: Portland General Electric (`pge-*`, 1.638 TWh of wind and 0.320 of solar) and NaturEner
+(`gwa-wind`, 0.938). So do `kauai` (0.133) and `alaska-railbelt` (0.625 hydro, 0.100 wind, 0.007 solar), which had no output before.
+
+- **Which plants a grid has** was checked month by month against the plants' reports. The EIA puts Gridforce in the Northwest, but its wind farms (Broadview and Grady) are in New Mexico and its solar farm (Sun Streams) is in Arizona.
+  It files Avangrid's solar farms under wind.
+- **Left out:** Chelan County (`CHPD`, 16 GWh of wind a year) and Seminole Electric (`SEC`, 2 GWh of solar in the feed).
+- **Rows for wind without a wind farm:** for fourteen rows the feed never has output. In twelve of these grids the EIA's list of October 2026 ([Form EIA-860M](https://www.eia.gov/electricity/data/eia860m/)) has no wind farm of 1 MW or more: Southern Company,
+  Florida Power & Light, Duke Energy's four grids (`fpc`, `duk`, `cple`, `cplw`), Tampa Electric, the Tennessee Valley Authority, LG&E and KU, the Imperial Irrigation District, BANC and Dominion Energy South Carolina. The Tennessee Valley's last one, Buffalo
+  Mountain (27 MW), closed in December 2024. These rows say so. `epe-wind` and `aeci-solar` have one plant each, and show what it made in 2025. Both rows stand at their plants since 2026-12-27.
+- **An open copy of the EIA's data:** the Public Utility Data Liberation project has the hourly feed, the plants' monthly reports and the monthly list of generators as Parquet files, without a key
+  ([AWS Open Data](https://registry.opendata.aws/catalyst-cooperative-pudl/)). `scripts/research/us_output_against_plants.py` reads them.
 
 ---
 
 ## Rows whose figure had no source
 
 In December 2026 the rows with a typical shape or an assumed rate were checked for the document behind their figure. For 85 rows, 17.4 TWh a year together, there is none that names a volume or a rate of lost output, so
-their waste is unpublished since 2026-12-25. Most cited a country's capacity or output, chiefly from IRENA. The rest were typical shapes without any source for their level. Each marker in `src/lib/tso-grid-markers.ts` says what its row served and
+their waste is unpublished since 2026-12-25. Most cited a country's capacity or output, chiefly from IRENA. The rest were typical shapes without any source for their level. Each row's description says what it served and
 why that went. The largest were Ethiopia (5 TWh a year), British Columbia (1.5), European Russia (1) and Saudi Arabia (0.8). New Zealand's wind, solar and geothermal, Peru's 15 rows and Malaysia's solar keep their output
 and lost a flat rate, 1.3%, 2% and 1%.
 
@@ -2078,7 +2304,9 @@ and lost a flat rate, 1.3%, 2% and 1%.
 - **Uzbekistan:** the Eurasian Development Bank [projected](https://www.uzdaily.uz/en/edb-uzbekistans-renewable-energy-growth-outpaces-grid/) 2.1 TWh of cuts for 2026 in 2024. It is a forecast, not a count.
 
 **Web searches without a usable result:** Armenia, Azerbaijan, Bhutan, Cambodia, Cameroon, Cuba, DR Congo, Egypt, Ethiopia, Indonesia, Kazakhstan, Kyrgyzstan, Madagascar, Malawi, Malaysia, Manitoba, Morocco, Mozambique,
-Namibia, the Northern Territory, Oman, Panama, Russia, Rwanda, Saudi Arabia, Singapore, Sri Lanka, Taiwan, Tajikistan ([nothing after 2017](https://akipress.com/news:602877:Tajikistan_plans_to_reduce_volume_of_water_discharge_by_increasing_electricity_export)), Tanzania, Thailand, Uganda and Ukraine.
+Namibia, the Northern Territory, Oman, Panama, Russia's hydro, Rwanda, Saudi Arabia, Singapore, Sri Lanka, Taiwan, Tajikistan ([nothing after 2017](https://akipress.com/news:602877:Tajikistan_plans_to_reduce_volume_of_water_discharge_by_increasing_electricity_export)), Tanzania, Thailand, Uganda and Ukraine.
+
+**Looked for again on 26 December 2026, without a volume:** Taiwan, Manitoba and the Northern Territory, and for the first time Newfoundland and Labrador, Hong Kong's CLP and Sabah.
 
 **Not looked for one by one:** Belarus, the Republic of Congo, Gabon, Iraq and its Kurdistan Region, Lebanon, Palestine, Papua New Guinea, Turkmenistan, Yemen, and the smallest countries and islands.
 
@@ -2124,14 +2352,17 @@ Looked for on 26 December 2026.
 
 ## Small grids and missing territories (used)
 
-**Used for:** `faroe-islands-wind`, `cabo-verde-wind`, `cyprus-wind` and `new-caledonia` in `src/data/statics.json.ts`, and the output of six markers in
-`src/lib/tso-grid-markers.ts`. Read on 26 December 2026. None of the four losses comes with months or hours.
+**Used for:** `faroe-islands-wind`, `orkney-wind`, `cabo-verde-wind`, `cyprus-wind` and `new-caledonia` in `src/data/statics.json.ts`, and the output of 16 markers in
+`src/lib/tso-grid-markers.ts`. Read on 26 and 27 December 2026. None of the five losses comes with months or hours.
 
 - **Faroe Islands, wind: about 72 GWh in 2023.** The [Environment Agency](https://orkan.fo/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023) says that so much wind power was not used, because the utility's new battery and
   condensers were not yet in full use ([notes](https://kvf.fo/sites/default/files/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023-kunning-og-vidmerkingar.pdf), p. 3). The utility, SEV, used
   [68% of the wind energy in 2024](https://www.sev.fo/um-okkum/midlar-og-samskifti/tidindi/urslitid-hja-sev-fyri-2024-a-sama-stoedi-sum-undanfarna-ar), and 53% in 2022. With 153 GWh taken in, 2024 lost about 72 GWh too.
   Two private wind farms had delivered 225 of 357 GWh since 2022, and SEV pays 30.9 million kroner for the rest ([KVF, 17 January 2025](https://kvf.fo/netvarp/sv/2025/01/17/31-millionir-fyri-obruktan-streym)).
   The agency also has 11 GWh of hydro lost in 2023 to work at a power station, which is not spill as this site counts it.
+- **Orkney, wind: about 19 GWh in 2019.** The islands' grid holds 23 wind turbines (24.3 MW) back by itself when its cables are full: 2.2 MW on average in that year, while they delivered 7.8, so 22% of what they could have made.
+  From 2014 on it was 3.7, 2.6, 2.7, 1.7, 2.5 and 2.2 MW ([Heat Smart Orkney, final report](https://localenergy.scot/wp-content/uploads/2022/02/HSO-report-Final-Version-for-LECF-Nov-2020.pdf), November 2020, table 6.1, p. 46).
+  NESO's file of cuts, behind `gb-scotland-wind`, has none of it, because the national operator does not order it. No later year was found.
 - **Cabo Verde, wind: 27.1 GWh in 2025.** Cabeólica's four wind farms had 116,320 MWh available and made 89,181 ([report 2025](https://cabeolica.com/wp-content/uploads/2026/08/Relatorio_e_Contas_2025_PT.pdf), chart on p. 22).
   A table on p. 7 has 79% of the available energy used, which would make it about 24 GWh. 2024: 88,664 and 71,714. 2023: 88,329 and 71,755 ([report 2024](https://cabeolica.com/wp-content/uploads/2025/09/RC_2024_EN.pdf)).
   The reports name limits of the grid on Sal and São Vicente, and do not explain the difference. The turbines were ready 97 to 98.5% of the time. A [review of 2019](https://islandstudiesjournal.org/article/84532-options-for-achieving-cape-verde-s-100-renewable-electricity-goal-a-review/attachment/173531.pdf)
@@ -2150,7 +2381,40 @@ Looked for on 26 December 2026.
 | Bonaire, Sint Eustatius and Saba | 25.9 GWh of wind and 22.9 of solar in 2024 | [Statistics Netherlands](https://longreads.cbs.nl/the-caribbean-netherlands-in-numbers-2025/how-has-the-production-of-renewable-electricity-changed/) |
 | Mayotte, solar | about 31 GWh in 2024 | [CRE, annex 2 of July 2026](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-149_CSPE_2026-2027_annexe_2.pdf), p. 35: 30.9 GWh are expected for 2026. The annex of 2025 has 21.6 GWh for 2025, 30% less than in 2024 |
 | Falkland Islands, wind | 5.5 GWh in the year to June 2018 | [Energy strategy](https://www.gov.fk/environment/wp-content/uploads/sites/6/2025/09/Energy-Strategy-and-Appendices.pdf) |
+| Åland, wind and solar | 202 and 16 GWh in 2025 | [Statistics Åland (ÅSUB)](https://www.asub.ax/sites/default/files/media/document/ALSIFF26%20ENG.pdf), p. 3. The solar figure is worked out from the panels' capacity. Finland's statistics count both too |
+| Bermuda, solar | 15 GWh in 2023 | United Nations, Energy Statistics Yearbook 2023, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 474 |
+| Jersey, solar | 9.7 GWh in the year to September 2026 | [Jersey Electricity, annual report 2026](https://www.jec.co.uk/media/wotpr4n4/je-annual-report-2026.pdf), p. 43: its own solar farms. It was 5.8 the year before |
+| Northern Mariana Islands, solar | 5 GWh in 2023, an estimate | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 478 |
+| Anguilla, solar | 4 GWh in 2023, an estimate | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 468 |
+| Ross Island in Antarctica, wind | 6.8 GWh from January 2010 to February 2012, about 3.1 a year | [Roberts, NREL, 2012](https://sundowner.colorado.edu/seefeldt/ptc-2005_2016/2012_pdf/PTC_2012_Roberts.pdf) |
+| Isle of Man, hydro | 3 GWh in 2023 | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 464. The Sulby station makes over 3 GWh in an average year ([Isle of Man Today](https://www.iomtoday.co.im/news/forty-years-of-hydro-electric-power-240349)) |
+| Timor-Leste, hydro and solar | 2 and 1 GWh in 2023, both estimates | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 460 |
+| Saint Martin, solar | 1.7 GWh in 2022 | [EDF, the utility](https://edf.gp/sites/sei_gp/files/2023-11/BP_23_Saint_Martin.pdf), p. 10 |
+| Saint Helena, wind and solar | 1,423 MWh in the year to March 2024 | [Utilities Regulatory Authority](https://www.sainthelena.gov.sh/wp-content/uploads/2024/07/URA-Report-23-24-FINAL-1.pdf), p. 57. Divided by the output of 2021-22, 1,258 MWh of wind and 971 of solar ([Audit Saint Helena](https://audit.gov.sh/wp-content/uploads/2026/03/Audit-SH_Implementation-of-SHs-Energy-Strategy-Mar-2026.pdf), p. 19) |
+
+The last ten are of 27 December. The yearbook is the only one of these sources with a figure for most small territories. Its latest year is 2023, and an asterisk marks its estimates.
+**Left without a row:** Gibraltar, Sint Maarten and Tokelau, for which nothing was found; Guernsey, where the yearbook has no solar, though the island had [nearly 4 MW of panels](https://guernseypress.com/news/2025/10/28/island-looks-set-to-miss-2025-solar-energy-targets) in October 2025;
+Saint Barthélemy, with [one plant of 24 MWh a year](https://edf.gp/sites/sei_gp/files/2023-11/BP_23_Saint_Barthelemy_0.pdf) (slide 10); Norfolk Island, which the yearbook does not have; and Niue, whose [plant of 2.8 MW](https://islandsbusiness.com/news-break/niue-solar-project-cuts-diesel-use-saves-millions-in-fuel-costs/)
+was handed over in July 2026 and has no year's output yet. Western Sahara's wind farms are in Morocco's figures.
 
 **Searched, without a national volume of lost output:** Moldova, Samoa, Tonga, Guam, Palau, Jamaica, El Salvador and Nigeria's hydro, and the territories
 that have a row since that day. In Sri Lanka one company has a count: WindForce lost about 6.8 GWh of wind, 8.8 of solar and 5 of hydro in the year to
-March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_1787564122433.pdf), pp. 18, 24 and 33). Great Britain's distribution networks give a percentage of delivered output, and no volume.
+March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_1787564122433.pdf), pp. 18, 24 and 33). For Great Britain's local networks see [their own section](#great-britains-distribution-grids--searched-not-used).
+
+---
+
+## Where the markers stand (used)
+
+**Used for:** `lat` and `lon` in `src/lib/regions.ts`, one point for each grid or fleet. The globe lights the land round it, and the table of all regions carries it as `latitude` and `longitude`.
+It should be at or near one of the fleet's largest stations, or in the middle of its plants.
+
+- **The check:** `scripts/research/markers_against_plants.py` compares the points with the [Global Power Plant Database](https://datasets.wri.org/dataset/globalpowerplantdatabase) of the World Resources Institute, version 1.3
+  (34,900 plants, CC BY 4.0). On 27 December 2026, 200 of the 721 points had no listed plant of their kind within 60 km. After the moves below, and with nine new rows, it was 159 of 730. For another 145 rows the list has no plant of their kind at all.
+- **What the list lacks:** plants built since about 2020, which is most of Africa's solar farms, and many wind farms in Italy, Germany and Austria. So a row that the check names is not wrong by that alone. The rows were gone through one by one,
+  with the plant pages of the Global Energy Monitor's wiki for the newer plants ([an example](https://www.gem.wiki/Manah_solar_farm)).
+- **The result:** 77 points moved, by 31 to 1,708 km. 42 of them go to a station in the first list, 35 to one in the second. [The table](research/2026-12-27-marker-positions.csv) has the old and the new point, the station, its size and the page.
+  Some of the wiki's points are approximate, and its pages say so.
+- **US rows** were checked before, against the EIA's list of plants: see [US grids without a published volume](#us-grids-without-a-published-volume).
+- **What did not move:** small countries whose plants stand round the capital, provinces of China whose wind and solar farms are spread out, and rows whose plants no list has.
+
+No figure changes with a point. The hours of a solar row are cut off at night by its longitude, and none of the committed copies has output in the hours that this touches.

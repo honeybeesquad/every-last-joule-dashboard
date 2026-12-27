@@ -37,3 +37,15 @@ export function keepLastGood(
   const recent = record.sourceStatus !== "degraded" && ageHours <= DEFAULT_STALENESS_THRESHOLD_HOURS;
   return { ...record, sourceStatus: recent ? "cached" : "degraded" };
 }
+
+/**
+ * A fresh record, unless its data end before those of the last good one. Then the
+ * run has missed reports that an earlier run could read, and this throws, so that
+ * withFallback serves the last good copy instead of overwriting it.
+ */
+export function notOlderThan<T extends RegionData>(lastGood: RegionData | undefined, fresh: T): T {
+  if (lastGood && Date.parse(fresh.lastUpdated) < Date.parse(lastGood.lastUpdated)) {
+    throw new Error(`${fresh.regionId} has data up to ${fresh.lastUpdated}, and its last-good record up to ${lastGood.lastUpdated}`);
+  }
+  return fresh;
+}

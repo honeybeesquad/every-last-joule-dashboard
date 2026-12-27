@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { buildAllStatics } from "../src/data/statics.json";
 import { REGIONS } from "../src/lib/regions";
 import { buildTypicalMixedRegion } from "../src/lib/typical-profiles";
 import {
@@ -8,6 +9,7 @@ import {
   dominantFuel,
   UNSPLIT_MIXED_FUEL,
 } from "../src/lib/fuel";
+import { snapshotRecords } from "./lib/snapshot-records";
 
 /**
  * Three defects shipped together once, all of them producing a number that
@@ -107,6 +109,13 @@ describe("fuel attribution cannot state the impossible", () => {
     const unsplit = { id: "__no_split__", kind: "mixed", lon: 0 } as never;
     expect(dominantFuel(unsplit)).toBe(UNSPLIT_MIXED_FUEL);
     expect(UNSPLIT_MIXED_FUEL).not.toBe("solar");
+  });
+
+  it("knows the fuels of every mixed region, but for three whose output it has no figure of", () => {
+    const served = new Map([...snapshotRecords(), ...Object.values(buildAllStatics())].map((record) => [record.regionId, record]));
+    const unsplit = REGIONS.filter((region) => region.kind === "mixed"
+      && FUEL_ORDER.every((fuel) => fuelShare(region, fuel, served.get(region.id)) === 0));
+    expect(unsplit.map(({ id }) => id)).toEqual(["manitoba", "new-brunswick", "nunavut"]);
   });
 
   it("gives every mixed region a split that sums to at most 1", () => {

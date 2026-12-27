@@ -34,7 +34,7 @@ Last updated: 2026-12-25 · Sprint: S1 + HB integration · Paper section: Techni
 ## Discrepancy analysis
 
 <!-- BEGIN MANUAL -->
-The rate is the share of New England's solar output curtailed in 2025: 19 GWh in the [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf) (page 76), of 1,577 GWh generated (EIA-930). The history is in [iso-ne](./iso-ne.md).
+The rate is the share of New England's solar output curtailed in 2025: 19 GWh in the [market monitor's 2025 report](https://www.iso-ne.com/static-assets/documents/100035/2025-annual-markets-report.pdf) (page 76), of 1,602 GWh generated (EIA-930, with the plants that have a battery). The history is in [iso-ne](./iso-ne.md).
 <!-- END MANUAL -->
 
 ## Known limitations

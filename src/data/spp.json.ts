@@ -2,6 +2,8 @@ import { fetchEiaOutput, measuredWithOutput } from "../lib/eia-iso.js";
 import { fetchText } from "../lib/fetch.js";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { timeOfDayAverageGW, totalTWh30d, peakGW, latestCompleteUtcDayProfileGW } from "../lib/profile.js";
+import { relayFreshness } from "../lib/freshness.js";
+import { notOlderThan, readLastGood } from "../lib/last-good.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { pathToFileURL } from "url";
@@ -106,17 +108,21 @@ const MIN_DAYS = 20;
 
 /** Five-minute intervals in 30 days. */
 const INTERVALS_30D = 30 * 288;
+/** A day's file is out the day after, so the newest hour is at most two days old. */
+const STALE_AFTER_DAYS = 4;
 
-const BAA_LABEL: Record<SppBaa, { regionPrefix: string; label: string }> = {
-  SPP: { regionPrefix: "spp", label: "SPP balancing authority" },
-  SWPW: { regionPrefix: "swpw", label: "SPP RTO West (SWPW) balancing authority" },
+export const SPP_BAAS: Record<SppBaa, { regionPrefix: string; label: string; cacheName: string }> = {
+  // Not "spp": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
+  SPP: { regionPrefix: "spp", label: "SPP balancing authority", cacheName: "spp-ver-curtailments" },
+  SWPW: { regionPrefix: "swpw", label: "SPP RTO West (SWPW) balancing authority", cacheName: "swpw" },
 };
 
 export function buildSppMeasuredRegions(
   days: { ymd: string; wind: CurtailmentPoint[]; solar: CurtailmentPoint[]; intervals: number }[],
   baa: SppBaa = "SPP",
+  now = new Date(),
 ): { wind: RegionData; solar: RegionData } {
-  const { regionPrefix, label } = BAA_LABEL[baa];
+  const { regionPrefix, label } = SPP_BAAS[baa];
   if (days.length === 0) throw new Error("SPP VER curtailments: no days to build from");
   const intervalsHeld = days.reduce((s, d) => s + d.intervals, 0);
   if (intervalsHeld <= 0) throw new Error("SPP VER curtailments: no intervals with values");
@@ -152,6 +158,7 @@ export function buildSppMeasuredRegions(
       peakGW: peakGW(points),
       lastUpdated: last,
       lastSuccessAt: last,
+      sourceStatus: relayFreshness(last, now, STALE_AFTER_DAYS),
       sourceNote: note,
     };
   };
@@ -170,16 +177,17 @@ function ymdUtc(t: number): string {
 export async function fetchSppVerCurtailments(
   baa: SppBaa = "SPP",
   now = new Date(),
+  lastGood = readLastGood(SPP_BAAS[baa].cacheName),
 ): Promise<{ wind: RegionData; solar: RegionData }> {
   const candidates = Array.from({ length: 33 }, (_, i) => ymdUtc(now.getTime() - (i + 1) * 86_400_000));
-  // Eight at a time, no retry: portal.spp.org drops traffic from some networks
+  // No second try after a timeout: portal.spp.org drops traffic from some networks
   // (on 2026-11-21 it timed out from a home connection in New Zealand and from
   // a cloud dev container, and answered from a Vercel sandbox in iad1). An
   // unreachable portal costs about five request timeouts, well inside
   // withFallback's deadline.
   const results = await mapWithConcurrency(candidates, 8, async (ymd) => {
     try {
-      const parsed = parseSppVerCurtailments(await fetchText(sppVerCurtailmentsUrl(ymd), { retries: 0 }), baa);
+      const parsed = parseSppVerCurtailments(await fetchText(sppVerCurtailmentsUrl(ymd), { retries: 1, retryTimeouts: false }), baa);
       if (parsed.intervals < MIN_INTERVALS_PER_DAY) {
         console.warn(`SPP VER curtailments ${baa} ${ymd} skipped: ${parsed.intervals} intervals (partial day)`);
         return null;
@@ -194,7 +202,8 @@ export async function fetchSppVerCurtailments(
   if (days.length < MIN_DAYS) {
     throw new Error(`SPP VER curtailments ${baa}: only ${days.length} of the last 33 days parsed (need ${MIN_DAYS})`);
   }
-  return buildSppMeasuredRegions(days, baa);
+  const { wind, solar } = buildSppMeasuredRegions(days, baa, now);
+  return { wind: notOlderThan(lastGood.wind, wind), solar: notOlderThan(lastGood.solar, solar) };
 }
 
 /**
@@ -202,11 +211,10 @@ export async function fetchSppVerCurtailments(
  * respondent SWPP beside it. The EIA's window runs to the latest hour, the
  * report's to the end of yesterday.
  */
-const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), fetchEiaOutput("SWPP"));
+const run = () => measuredWithOutput("SPP", fetchSppVerCurtailments(), fetchEiaOutput("SWPP", true));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Not "spp": the live site's copy of that name can be output × an assumed rate, and a failed fetch would bring it back.
-  withFallback<{ wind: RegionData; solar: RegionData }>("spp-ver-curtailments", run, {
+  withFallback<{ wind: RegionData; solar: RegionData }>(SPP_BAAS.SPP.cacheName, run, {
     regionTier: "live" as const,
     tagLive: (r) => r,
     tagCached: (c) => c,

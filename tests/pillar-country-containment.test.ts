@@ -33,12 +33,15 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   ABW: "533", // Aruba — NOT in 110m topojson
   AFG: "004",
   AGO: "024",
+  AIA: "660", // Anguilla — NOT in 110m topojson
+  ALA: "248", // Åland — NOT in 110m topojson
   ALB: "008",
   AND: "020", // Andorra — NOT in 110m topojson; will be skipped
   ARE: "784",
   ARG: "032",
   ARM: "051",
   ASM: "016", // American Samoa — NOT in 110m topojson
+  ATA: "010", // Antarctica
   ATG: "028", // Antigua & Barbuda — NOT in 110m topojson
   AUS: "036",
   AUT: "040",
@@ -55,6 +58,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   BIH: "070",
   BLR: "112",
   BLZ: "084",
+  BMU: "060", // Bermuda — NOT in 110m topojson
   BOL: "068",
   BRA: "076",
   BRB: "052", // Barbados — NOT in 110m topojson
@@ -120,6 +124,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   HTI: "332",
   HUN: "348",
   IDN: "360",
+  IMN: "833", // Isle of Man — NOT in 110m topojson
   IND: "356",
   IRL: "372",
   IRN: "364",
@@ -128,6 +133,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   ISR: "376",
   ITA: "380",
   JAM: "388",
+  JEY: "832", // Jersey — NOT in 110m topojson
   JOR: "400",
   JPN: "392",
   KAZ: "398",
@@ -153,6 +159,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   MAR: "504",
   MCO: "492", // Monaco — NOT in 110m topojson
   MDA: "498",
+  MAF: "663", // Saint Martin — NOT in 110m topojson
   MDG: "450",
   MDV: "462", // Maldives — NOT in 110m topojson (atolls)
   MEX: "484",
@@ -205,6 +212,7 @@ const ISO3_TO_NUMERIC: Record<string, string> = {
   SDN: "729",
   SEN: "686",
   SGP: "702", // Singapore — NOT in 110m topojson
+  SHN: "654", // Saint Helena — NOT in 110m topojson
   SLB: "090",
   SLE: "694",
   SLV: "222",

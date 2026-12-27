@@ -9,6 +9,7 @@ import {
   buildEiaVreBasData,
   describeFetchFailure,
   loadEiaVreBas,
+  rowsOf,
 } from "../../src/data/eia-vre-bas.json";
 import { parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../../src/lib/eia-iso";
 import { resetFetchDeadlineForTests } from "../../src/lib/fetch";
@@ -31,7 +32,10 @@ const iso = (msBeforeNow: number) => new Date(NOW.getTime() - msBeforeNow).toISO
 const now = () => NOW;
 
 const BAS = EIA_VRE_BA_CONFIGS.map((c) => c.regionId);
-const ALL_IDS = BAS.flatMap((id) => [`${id}-wind`, `${id}-solar`]);
+const ALL_IDS = EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id);
+/** The rows whose fuel is in the feed. The others need no fetch. */
+const FED_IDS = EIA_VRE_BA_CONFIGS.flatMap((config) =>
+  rowsOf(config).filter(([, fuel]) => fuel !== config.lacks).map(([id]) => id));
 
 /** One day of hourly EIA-930 rows at a constant level. */
 function eia(fueltype: "WND" | "SUN", respondent: string, mw: number): EIAResponse {
@@ -83,9 +87,9 @@ describe("a record whose BA fetch failed, with a last-good copy", () => {
   it("serves the copy as degraded and keeps the time of the fetch that made it", async () => {
     const fetchedAt = iso(3 * HOUR_MS);
     const lastGood = await snapshotFrom(fetchedAt);
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
 
-    for (const id of ["tva-wind", "tva-solar"]) {
+    for (const id of ["pace-wind", "pace-solar"]) {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(fetchedAt);
       expect(out[id].lastUpdated).toBe(lastGood[id].lastUpdated);
@@ -100,63 +104,63 @@ describe("a record whose BA fetch failed, with a last-good copy", () => {
 
   it("leaves the BAs that worked as this build's records", async () => {
     const lastGood = await snapshotFrom(iso(3 * HOUR_MS));
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
     const fresh = await buildEiaVreBasData({ fetchPair: working, lastGood: {}, now });
-    for (const id of ALL_IDS.filter((id) => !id.startsWith("tva-"))) {
+    for (const id of ALL_IDS.filter((id) => !id.startsWith("pace-"))) {
       expect(out[id]).toEqual(fresh[id]);
     }
   });
 
   it("serves the same copy again after another failure, without stacking notes or refreshing its time", async () => {
     const fetchedAt = iso(6 * HOUR_MS);
-    const first = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: await snapshotFrom(fetchedAt), now });
+    const first = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: await snapshotFrom(fetchedAt), now });
     const later = new Date(NOW.getTime() + 3 * HOUR_MS);
-    const second = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: first, now: () => later });
+    const second = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: first, now: () => later });
 
-    expect(second["tva-solar"].lastSuccessAt).toBe(fetchedAt);
-    expect(second["tva-solar"].generationProfile).toEqual(first["tva-solar"].generationProfile);
-    expect(second["tva-solar"].sourceNote?.split("[fetch failed this build")).toHaveLength(2);
+    expect(second["pace-solar"].lastSuccessAt).toBe(fetchedAt);
+    expect(second["pace-solar"].generationProfile).toEqual(first["pace-solar"].generationProfile);
+    expect(second["pace-solar"].sourceNote?.split("[fetch failed this build")).toHaveLength(2);
   });
 
   it("stops serving a copy older than the window it summarises", async () => {
     const justInside = await snapshotFrom(iso(LAST_GOOD_MAX_AGE_DAYS * DAY_MS - HOUR_MS));
-    const inside = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: justInside, now });
-    expect(inside["tva-solar"].generationProfile).toBeDefined();
+    const inside = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: justInside, now });
+    expect(inside["pace-solar"].generationProfile).toBeDefined();
 
     const justOutside = await snapshotFrom(iso(LAST_GOOD_MAX_AGE_DAYS * DAY_MS + HOUR_MS));
-    const outside = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: justOutside, now });
-    expect(outside["tva-solar"].generationProfile).toBeUndefined();
-    expect(outside["tva-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
+    const outside = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: justOutside, now });
+    expect(outside["pace-solar"].generationProfile).toBeUndefined();
+    expect(outside["pace-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
   });
 
   it("does not serve a copy dated after now", async () => {
     const lastGood = await snapshotFrom(new Date(NOW.getTime() + 60_000).toISOString());
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
   });
 
   it("serves each record's own copy: a missing solar copy does not cost the wind copy", async () => {
     const fetchedAt = iso(3 * HOUR_MS);
     const lastGood = await snapshotFrom(fetchedAt);
-    delete lastGood["tva-solar"];
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
+    delete lastGood["pace-solar"];
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
 
-    expect(out["tva-wind"].generationProfile).toEqual(lastGood["tva-wind"].generationProfile);
-    expect(out["tva-wind"].lastSuccessAt).toBe(fetchedAt);
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
-    expect(out["tva-solar"].sourceNote).toContain("no usable earlier copy of this record");
+    expect(out["pace-wind"].generationProfile).toEqual(lastGood["pace-wind"].generationProfile);
+    expect(out["pace-wind"].lastSuccessAt).toBe(fetchedAt);
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
+    expect(out["pace-solar"].sourceNote).toContain(`there is no copy of the last ${LAST_GOOD_MAX_AGE_DAYS} days`);
   });
 
   it("ignores a last-good record that is not shaped like one", async () => {
     const lastGood = await snapshotFrom(iso(HOUR_MS));
-    const wind = lastGood["tva-wind"] as unknown as Record<string, unknown>;
+    const wind = lastGood["pace-wind"] as unknown as Record<string, unknown>;
     wind.sourceNote = 5;
-    const solar = lastGood["tva-solar"] as unknown as { generationProfile: (number | null)[] };
+    const solar = lastGood["pace-solar"] as unknown as { generationProfile: (number | null)[] };
     solar.generationProfile = [...solar.generationProfile.slice(0, 23), null];
 
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
-    expect(out["tva-wind"].generationProfile).toBeUndefined();
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
+    expect(out["pace-wind"].generationProfile).toBeUndefined();
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
   });
 
   it("does not serve a zero series that an older run recorded under a failure note", async () => {
@@ -165,20 +169,20 @@ describe("a record whose BA fetch failed, with a last-good copy", () => {
     const zeros = (id: string): RegionData => ({
       ...unpublishedEmptyRegion(
         id,
-        "EIA-930 TVA generation fetch failed (EIA_API_KEY not set); waste unpublished.",
+        "EIA-930 PACE generation fetch failed (EIA_API_KEY not set); waste unpublished.",
         iso(2 * HOUR_MS),
       ),
       sourceStatus: "cached",
     });
-    const lastGood = { "tva-wind": zeros("tva-wind"), "tva-solar": zeros("tva-solar") };
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood, now });
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    const lastGood = { "pace-wind": zeros("pace-wind"), "pace-solar": zeros("pace-solar") };
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood, now });
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
   });
 
   it("carries the reason without the API key", async () => {
-    // Every BA but tva answers with an HTTP error that quotes the keyed URL.
+    // Every BA but pace answers with an HTTP error that quotes the keyed URL.
     const leaky = async (config: EiaIsoConfig) => {
-      if (config.regionId === "tva") return working(config);
+      if (config.regionId === "pace") return working(config);
       throw new Error(
         "HTTP 429 Too Many Requests for https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/?api_key=test-dummy-key-0123456789&frequency=hourly",
       );
@@ -194,19 +198,19 @@ describe("a record whose BA fetch failed, with a last-good copy", () => {
 
   it("says nothing about fetches that were skipped after a deadline", async () => {
     const skipped = async (config: EiaIsoConfig) => {
-      if (config.regionId === "tva") throw new Error("fetch skipped: loader deadline (https://api.eia.gov/v2/x)");
+      if (config.regionId === "pace") throw new Error("fetch skipped: loader deadline (https://api.eia.gov/v2/x)");
       return working(config);
     };
     await buildEiaVreBasData({ fetchPair: skipped, lastGood: {}, now });
-    expect(warned()).not.toContain("tva");
+    expect(warned()).not.toContain("pace");
   });
 });
 
 describe("a record whose BA fetch failed, with nothing to serve", () => {
   it("publishes records with no generation, marked degraded and of unknown time", async () => {
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: {}, now });
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: {}, now });
 
-    for (const id of ["tva-wind", "tva-solar"]) {
+    for (const id of ["pace-wind", "pace-solar"]) {
       const record = out[id];
       expect(record.sourceStatus).toBe("degraded");
       expect(record.lastSuccessAt).toBe(UNKNOWN_TIME);
@@ -218,8 +222,8 @@ describe("a record whose BA fetch failed, with nothing to serve", () => {
       // Waste keeps its meaning for this loader: no figure, so no pillar.
       expect(record.wasteStatus).toBe("unpublished");
       expect(showsWastePillar(record)).toBe(false);
-      expect(record.sourceNote).toContain("fetch failed this build (This operation was aborted)");
-      expect(record.sourceNote).toContain("no usable earlier copy of this record");
+      expect(record.sourceNote).toContain("gave nothing for this build (This operation was aborted)");
+      expect(record.sourceNote).toContain(`there is no copy of the last ${LAST_GOOD_MAX_AGE_DAYS} days`);
     }
   });
 
@@ -231,10 +235,10 @@ describe("a record whose BA fetch failed, with nothing to serve", () => {
   });
 
   it("is not taken for a last-good copy on the next failure", async () => {
-    const first = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: {}, now });
-    const second = await buildEiaVreBasData({ fetchPair: failing("tva"), lastGood: first, now });
-    expect(second["tva-solar"].generationProfile).toBeUndefined();
-    expect(second["tva-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
+    const first = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: {}, now });
+    const second = await buildEiaVreBasData({ fetchPair: failing("pace"), lastGood: first, now });
+    expect(second["pace-solar"].generationProfile).toBeUndefined();
+    expect(second["pace-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
   });
 });
 
@@ -263,14 +267,21 @@ describe("a month without any output", () => {
     expect(out["pjm-solar"].lastSuccessAt).toBe(UNKNOWN_TIME);
   });
 
-  it("is a zero for a fuel that the EIA never shows there", async () => {
+  it("is the description of the row for a fuel that the EIA never shows there, with or without an answer", async () => {
     const noWind = async (config: EiaIsoConfig) =>
       config.regionId === "tva"
         ? parseEiaIsoRegionPerFuel(config, eia("WND", "TVA", 0), eia("SUN", "TVA", 200))
         : working(config);
-    const out = await buildEiaVreBasData({ fetchPair: noWind, lastGood: await snapshotFrom(iso(HOUR_MS)), now });
-    expect(out["tva-wind"].generationTotalTWh).toBe(0);
-    expect(out["tva-wind"].sourceStatus).not.toBe("degraded");
+    const lastGood = await snapshotFrom(iso(HOUR_MS));
+    for (const fetchPair of [noWind, failing("tva")]) {
+      const { "tva-wind": wind } = await buildEiaVreBasData({ fetchPair, lastGood, now });
+      expect(wind.sourceNote).toBe(REGIONS.find((r) => r.id === "tva-wind")?.source);
+      expect(wind.generationTotalTWh).toBe(0);
+      expect(wind.lastSuccessAt).toBe(NOW.toISOString());
+      expect(wind.sourceStatus).not.toBe("degraded");
+    }
+    // Should the EIA ever show some, it counts.
+    expect(lastGood["tva-wind"].generationTotalTWh).toBeGreaterThan(0);
   });
 });
 
@@ -304,14 +315,14 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
     const fetchedAt = iso(5 * HOUR_MS);
     writeSnapshot(await snapshotFrom(fetchedAt));
 
-    const out = await loadEiaVreBas({ fetchPair: failing("tva"), now });
+    const out = await loadEiaVreBas({ fetchPair: failing("pace"), now });
 
     // The bug: withFallback's stampLive turned these into `cached` at NOW.
-    for (const id of ["tva-wind", "tva-solar"]) {
+    for (const id of ["pace-wind", "pace-solar"]) {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(fetchedAt);
     }
-    for (const id of ALL_IDS.filter((id) => !id.startsWith("tva-"))) {
+    for (const id of ALL_IDS.filter((id) => !id.startsWith("pace-"))) {
       expect(out[id].sourceStatus).toBe("cached");
       expect(out[id].lastSuccessAt).toBe(NOW.toISOString());
     }
@@ -319,8 +330,8 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
   });
 
   it("does not let a failed BA pass for current when there is no copy either", async () => {
-    const out = await loadEiaVreBas({ fetchPair: failing("tva"), now });
-    for (const id of ["tva-wind", "tva-solar"]) {
+    const out = await loadEiaVreBas({ fetchPair: failing("pace"), now });
+    for (const id of ["pace-wind", "pace-solar"]) {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(UNKNOWN_TIME);
       expect(out[id].generationProfile).toBeUndefined();
@@ -334,7 +345,7 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
     const next = new Date(NOW.getTime() + 3 * HOUR_MS);
     const out = await loadEiaVreBas({ fetchPair: failing(...BAS), now: () => next });
 
-    for (const id of ALL_IDS) {
+    for (const id of FED_IDS) {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(NOW.toISOString());
       expect(out[id].generationProfile).toBeDefined();
@@ -349,7 +360,7 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
 
     const out = await loadEiaVreBas({ fetchPair: failing(...BAS), now });
 
-    for (const id of ALL_IDS) {
+    for (const id of FED_IDS) {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].generationProfile).toBeUndefined();
     }
@@ -362,7 +373,7 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
 
   it("gives a loader that runs past its deadline the same rules, and never labels a copy `cached`", async () => {
     const lastGood = await snapshotFrom(iso(HOUR_MS));
-    for (const id of ["tva-wind", "tva-solar"]) lastGood[id].lastSuccessAt = iso((LAST_GOOD_MAX_AGE_DAYS + 1) * DAY_MS);
+    for (const id of ["pace-wind", "pace-solar"]) lastGood[id].lastSuccessAt = iso((LAST_GOOD_MAX_AGE_DAYS + 1) * DAY_MS);
     writeSnapshot(lastGood);
     const before = readFileSync(snapshotPath(), "utf8");
 
@@ -374,27 +385,27 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
     expect(out["fpl-solar"].lastSuccessAt).toBe(iso(HOUR_MS));
     expect(out["fpl-solar"].sourceNote).toContain("the loader ran past its deadline");
     // A copy past the cap is not served here either.
-    expect(out["tva-solar"].sourceStatus).toBe("degraded");
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    expect(out["pace-solar"].sourceStatus).toBe("degraded");
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
     expect(readFileSync(snapshotPath(), "utf8")).toBe(before);
   });
 
   it("warns about a snapshot it cannot read and publishes stand-ins", async () => {
     writeSnapshot("<<<<<<< HEAD\n{}");
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), now });
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), now });
     expect(warned()).toContain("ignoring the last-good snapshot, which cannot be read");
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
   });
 
   it("treats a snapshot that is not an object as empty", async () => {
     writeSnapshot("null");
-    const out = await buildEiaVreBasData({ fetchPair: failing("tva"), now });
-    expect(out["tva-solar"].generationProfile).toBeUndefined();
+    const out = await buildEiaVreBasData({ fetchPair: failing("pace"), now });
+    expect(out["pace-solar"].generationProfile).toBeUndefined();
     expect(out["fpl-solar"].generationProfile).toBeDefined();
   });
 
   it("does not warn when there is no snapshot", async () => {
-    await buildEiaVreBasData({ fetchPair: failing("tva"), now });
+    await buildEiaVreBasData({ fetchPair: failing("pace"), now });
     expect(warned()).not.toContain("cannot be read");
   });
 });
@@ -433,7 +444,7 @@ describe("the committed last-good snapshot", () => {
     snapshot = JSON.parse(readFileSync(path, "utf8"));
   });
 
-  it("holds a record for each listed BA's wind and solar, and nothing else", () => {
+  it("holds a record for each row of a listed BA, and nothing else", () => {
     expect(Object.keys(snapshot).sort()).toEqual([...ALL_IDS].sort());
   });
 
@@ -444,6 +455,7 @@ describe("the committed last-good snapshot", () => {
       expect(isTsoCollected(record), `${id} has a series`).toBe(true);
     }
     const without = Object.keys(snapshot).filter((id) => !(snapshot[id].generationTotalTWh! > 0));
-    expect(without.sort()).toEqual(EIA_VRE_BA_CONFIGS.flatMap((c) => (c.lacks ? [`${c.regionId}-${c.lacks}`] : [])).sort());
+    const lacking = EIA_VRE_BA_CONFIGS.flatMap((c) => rowsOf(c).filter(([, fuel]) => fuel === c.lacks));
+    expect(without.sort()).toEqual(lacking.map(([id]) => id).sort());
   });
 });

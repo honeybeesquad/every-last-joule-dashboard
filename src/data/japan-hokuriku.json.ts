@@ -31,7 +31,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   withFallback<RegionData>("japan-hokuriku", run, {
     regionTier: "live" as const,
-    tagLive: (r) => ({ ...r, sourceStatus: "live" as const }),
+    tagLive: (r) => r,
     tagCached: (c) => ({ ...c, sourceStatus: "cached" as const }),
   })
     .then((data) => process.stdout.write(JSON.stringify(data)))

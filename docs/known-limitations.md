@@ -4,18 +4,18 @@ Every dashboard of this kind is bounded by the quality of its upstream data and 
 
 ### 1. Self-curtailment is invisible in most countries
 
-Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Nine European countries are exceptions since December 2026, because someone counts what their plants give up:
+Market-data curtailment captures system-operator dispatch-down instructions, but it does not capture asset owners privately throttling output in response to negative prices or local economics. Twelve European countries are exceptions since December 2026, because someone counts what their plants give up:
 
 - **France and Germany,** at negative prices. The grid operator has 2.5 TWh for France in the first half of 2026, and a study has 4.3 for Germany from January to October.
 - **Spain and the Netherlands,** at prices of zero or below. The associations have 7.2 TWh for Spain in 2025. For the Netherlands there are two counts for 2025, 1 and 4.7 TWh, and the rows use the second.
 - **Sweden,** at prices under 3 EUR/MWh. A degree project with the grid operator has 2.5 TWh of wind for 2025.
-- **Belgium, Finland, Switzerland and Hungary,** by Montel's count of offers that did not sell: 0.6 TWh together in 2025. It is a low count.
+- **Belgium, Finland, Switzerland, Hungary, Great Britain, Poland and Austria,** by Montel's count of offers that did not sell: 0.8 TWh together in 2025. It is a low count.
 
-Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany", "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary" and "Sweden" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
+Those rows spread the published volume over the hours with such a price, so the volume is sourced and the hours are an estimate. See "France", "Germany", "Spain, the Netherlands, Belgium, Finland, Switzerland and Hungary", "Great Britain, Poland and Austria" and "Sweden" in `docs/data-source-log.md`. Everywhere else such cuts are missing. That goes for the rest of Europe too, where the price was zero or below in 200 to 400 hours of 2025 in most countries. The book research treats this as a material blind spot: observed curtailment is commonly only about 50 - 70% of true curtailment once self-curtailment behaviour in ERCOT and European markets is considered.
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 432 of the 692 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 457 of the 730 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 ### 3. ASIC efficiency divergence
 
@@ -43,7 +43,7 @@ CBECI remains the canonical academic benchmark for Bitcoin electricity consumpti
 
 ### 8. ERCOT remains on the EIA proxy after the B2 native attempt
 
-ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. v0.5 therefore keeps `ERCOT_NATIVE_ENABLED = false` and continues to use EIA hourly wind with calibrated wind/solar rates, split into ERCOT West and East. The 66/34 West/East split is illustrative and book-derived, not an ERCOT-published zonal curtailment statistic; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
+ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. The site therefore keeps `ERCOT_NATIVE_ENABLED = false` and takes the EIA's hourly wind and solar output times the share that was lost in 2025. ERCOT publishes no count by place either. How much of the loss is in West Texas comes from a university's study of 2023 for wind and from Berkeley Lab's model of 2025 for solar; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
 
 ### 9. Chile's daily reductions use the monthly hourly shape
 
@@ -53,7 +53,7 @@ CEN also publishes daily `Resumen Ejecutivo de Operación` PDFs through the Info
 
 ### 10. China provincial regions are modelled estimates, not hourly observations
 
-China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 187.5 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
+China's provincial regions are part of the `T3-modelled` tier (see `docs/methodology/uncertainty.md`): published energy with a typical daily shape, envelope ±40% of `peakGW`. Wind and solar are Ember's monthly generation by province at published curtailment rates, 188.2 TWh a year over 31 provinces. The method and its checks are in `docs/methodology/china-provinces.md`, "Bulletin rates, month by month".
 
 - **After March 2026 the split between provinces is an estimate.** The monitoring centre stopped publishing provincial tables, so later months share out the NEA's national figure on each province's pattern a year earlier. Tried on January to March 2026, that put 16% of the wind and 24% of the solar curtailment in the wrong province.
 - **The rates are a floor.** They count only limits caused by the power system. The research groups CREA and Global Energy Monitor [estimate](https://energyandcleanair.org/wp/wp-content/uploads/2026/08/CREA_GEM_China_Coal-power-review_H1-2026.pdf) from the weather that China lost about 360 TWh of wind and solar power from January to June 2026. The rows have 119 TWh for those months, a third of it.
@@ -93,19 +93,21 @@ Each grid has a section in `docs/data-source-log.md`.
 
 Since 25 December 2026 every country's solar, wind, hydro or geothermal fleet of 1 TWh a year or more has a row. 88 rows each stand for such a whole fleet without a figure for the lost energy, 1,767 TWh a year in all and 1,637 of it hydro. They show the country's yearly output, for 2024 or 2025 in all cases but one, and say that the waste is unpublished. They add nothing to a total, so every total leaves out what these fleets lose. `docs/data-source-log.md` lists where a spill figure was looked for. China is counted by province: every one whose hydro makes 1 TWh a year or more has a row, 15 of them with their output only (229 TWh a year). Fleets under 1 TWh a year may have no row.
 
-Since 26 December 2026 every country and territory that makes any such power has at least one row, by [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/). Places that Ember leaves out may have none: Bermuda, Anguilla, Sint Maarten, Jersey, Guernsey, the Isle of Man, Gibraltar, Niue, Tokelau, Saint Helena and Western Sahara, for example.
+Since 26 December 2026 every country and territory in [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/) that makes any such power has at least one row. Since the 27th so do eight that Ember leaves out: Åland, Jersey, the Isle of Man, Bermuda, Anguilla, Saint Martin, Saint Helena and Ross Island in Antarctica. Guernsey, Gibraltar, Sint Maarten, Saint Barthélemy, Niue, Tokelau and Norfolk Island have none, because they make less than 1 GWh a year or no figure was found. Western Sahara's wind farms count in Morocco's figures.
 
 ### 11f. Some figures rest on one old, indirect or unchecked report
 
 - **Nepal:** the Auditor General's count for 2018-19. Hydro capacity has more than tripled since, so it is low for today.
 - **Honduras:** a volume for 2023 that was credited to the grid operator's tables. The tables were not found again, so it is unchecked.
 - **The Faroe Islands' wind:** the Environment Agency's count for 2023. The utility's share for 2024 gives the same volume, and nothing newer was found.
+- **Orkney's wind:** a count for 2019, of the 23 turbines that the grid's automatic control can hold back. No later one was found.
 - **Cabo Verde's wind:** the difference between what the wind farms could have made and what they made in 2025, by their owner's report. The report does not call it curtailment. A study of 2019 does, for the same gap.
 - **Cyprus's wind farms on the transmission grid:** an analyst's figure for 2025. The grid operator publishes none.
 - **Georgia:** one bank's estimate for May to July 2026. The other nine months read zero, which nobody has counted.
 - **Chile's hydro:** what is left of a broker's total for 2025 after the operator's solar and wind. A small difference between two large counts can be off by half or more.
 - **South Korea:** counts that members of parliament asked for. The second half of each year is partly an assumption, and the newest count for wind is of June 2025.
-- **Pakistan's wind:** the regulator's count for the year to June 2025, quarter by quarter.
+- **Russia's wind farm near Murmansk:** a study's estimate, 17.6% on top of the output, for the limits of the power lines. The system operator gives the hours and the power, not the energy. Russia's other wind farms have their output only.
+- **Pakistan:** the regulator's counts for the year to June 2025. The one for solar is read from a think tank's chart, because the report could not be opened. It covers ten solar farms, and not the rooftops that make most of the country's solar power.
 
 All of them are T3, and each has a section in `docs/data-source-log.md`.
 

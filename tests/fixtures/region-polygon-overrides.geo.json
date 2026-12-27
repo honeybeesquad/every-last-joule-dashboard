@@ -91,6 +91,21 @@
           [1.10, 38.60]
         ]]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "antarctica-ross-island",
+      "properties": { "name": "Ross Island bounding box" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [165.90, -77.95],
+          [165.90, -77.20],
+          [169.60, -77.20],
+          [169.60, -77.95],
+          [165.90, -77.95]
+        ]]
+      }
     }
   ]
 }

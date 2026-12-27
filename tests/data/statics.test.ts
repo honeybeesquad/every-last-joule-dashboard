@@ -6,7 +6,7 @@ import { REGIONS } from "../../src/lib/regions";
 const ROWS = [
   "argentina-hydro", "atacama-hydro", "cabo-verde-wind", "cyprus-wind", "faroe-islands-wind", "georgia",
   "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras", "iceland", "italy-hydro", "kenya-wind", "nepal",
-  "new-caledonia", "sichuan", "uruguay-hydro", "zimbabwe",
+  "new-caledonia", "orkney-wind", "pakistan-solar", "russia-murmansk-wind", "sichuan", "uruguay-hydro", "zimbabwe",
 ];
 const CANDIDATES = ["croatia", "moldova", "slovakia", "slovenia"];
 
@@ -43,7 +43,7 @@ describe("static regions", () => {
       .filter((region) => region.tier === "estimated" && region.kind === "solar" && data[region.id])
       .map((region) => region.id);
 
-    expect(solarIds).toEqual(expect.arrayContaining(["honduras", "hawaii-oahu", "hawaii-maui"]));
+    expect(solarIds).toEqual(expect.arrayContaining(["new-caledonia", "pakistan-solar"]));
 
     for (const id of solarIds) {
       const profile = data[id].profile;
@@ -52,6 +52,19 @@ describe("static regions", () => {
       expect(min, `${id} should have zero-output night hours`).toBeCloseTo(0, 6);
       expect(max, `${id} should have a daylight solar peak`).toBeGreaterThan(0);
       expect(new Set(profile.map((value) => value.toFixed(8))).size, `${id} should not be flat`).toBeGreaterThan(1);
+    }
+  });
+
+  it("divides a loss of wind and solar by their output: the solar follows the sun, the wind is even", () => {
+    const data = buildAllStatics();
+    for (const [id, windShare] of [["hawaii-oahu", 0.36], ["hawaii-maui", 0.77], ["hawaii-island", 0.7], ["honduras", 0.39]] as const) {
+      const { fuelShare, fuelProfiles, profile, totalTWh } = data[id];
+      expect(fuelShare, id).toEqual({ wind: windShare, solar: 1 - windShare });
+      expect(new Set(fuelProfiles!.wind).size, id).toBe(1);
+      expect(Math.min(...fuelProfiles!.solar!), id).toBe(0);
+      const ofDay = (hours: number[]) => hours.reduce((sum, gw) => sum + gw, 0);
+      expect(ofDay(fuelProfiles!.wind!) / ofDay(profile), id).toBeCloseTo(windShare, 6);
+      expect((ofDay(profile) * 30) / 1000, id).toBeCloseTo(totalTWh, 6);
     }
   });
 

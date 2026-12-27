@@ -82,15 +82,20 @@ export const TIER_DEFAULT_FRACTION: Record<ConfidenceTier, number> = {
  * loss of a year or a half-year. Most of these rows spread it over the hours with a
  * low price at one rate. Set against a study's rates by price, a month of the German
  * ones came out at 0.7 to 1.6 times its size. Portugal's have the average of a year,
- * though nearly all of the loss is from April to September (docs/data-source-log.md).
+ * though nearly all of the loss is from April to September. Austria's loss per hour was
+ * 0.6, 0.4 and 1.9 times the average in the three half-years that were counted
+ * (docs/data-source-log.md).
  */
 const REGION_FRACTION: Readonly<Record<string, number>> = {
+  "austria-low-prices-solar": 1,
   "belgium-solar": 0.5,
   "belgium-wind": 0.5,
   "finland-low-prices-wind": 0.5,
+  "gb-low-prices-wind": 0.5,
   "germany-negative-prices-solar": 0.5,
   "germany-negative-prices-wind": 0.5,
   "hungary-solar": 0.5,
+  "poland-low-prices-solar": 0.5,
   "portugal-solar": 0.5,
   "portugal-wind": 0.5,
   "spain-low-prices-solar": 0.5,

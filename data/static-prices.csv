@@ -55,13 +55,17 @@ caiso-wind,73.0,USD,1.0,EIA Electric Power Monthly Table 5.6.A,2023,CAISO LMP an
 chile-wind,55,USD,1.0,CDEC/CEN Annual Report 2024,2024,
 china-anhui,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-beijing,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
+china-beijing-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-chongqing-hydro,52,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-chongqing-solar,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
+china-chongqing-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-fujian,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-guangdong,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-guizhou-hydro,52,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,Hydro-rich province ~378 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-guizhou-solar,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
+china-guizhou-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-hainan,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
+china-hainan-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-hebei,55.2,CNY,0.138,NDRC 电力中长期交易基准价 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark × 0.138 USD/CNY
 china-heilongjiang,55.2,CNY,0.138,NDRC 电力中长期交易基准价 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark × 0.138 USD/CNY; national avg applied
 china-henan,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
@@ -74,11 +78,13 @@ china-hunan-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400
 china-jiangsu-solar,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-jiangsu-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-jiangxi,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
+china-jiangxi-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-jilin,55.2,CNY,0.138,NDRC 电力中长期交易基准价 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark × 0.138 USD/CNY; national avg applied
 china-liaoning,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-shaanxi,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-shandong,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY
 china-shanghai,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
+china-shanghai-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-shanxi-solar,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-shanxi-wind,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh NDRC benchmark at 0.138 USD/CNY
 china-tianjin,55,CNY,0.138,NDRC 2023 / IEA China Energy Outlook 2023,2023,400 CNY/MWh benchmark at 0.138 USD/CNY

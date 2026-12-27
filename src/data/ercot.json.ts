@@ -1,98 +1,71 @@
-import { buildEiaIsoRegionPerFuel, keepStoppedFuels, type EIAResponse } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, divideGrid, keepStoppedFuels, type EIAResponse, type GridPart } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
-import { splitRegion } from "../lib/split-region.js";
 import type { RegionData } from "../lib/types.js";
-import { pathToFileURL } from "url";
 
-// The rates are the share of each fuel's output curtailed in 2025, from the
-// ERCOT market monitor's State of the Market report: "roughly 4.7%" and "roughly 6%".
+// TWh lost in 2025 over TWh made in 2025 (EIA-930, ERCO). S&P Global counted 9.8
+// TWh in ERCOT's data, "nearly 42%" of it solar. ERCOT's market monitor prints
+// shares only, "roughly 4.7%" of wind and "roughly 6%" of solar. They fit the
+// count as shares of what the plants could have made.
+// https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers
+// https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf
 const grid = buildEiaIsoRegionPerFuel({
   regionId: "ercot",
   respondent: "ERCO",
   displayName: "ERCOT",
-  windRate: 0.047,
-  solarRate: 0.06,
-  rateSource: "2025 State of the Market report for ERCOT, Potomac Economics",
+  windRate: 5.7 / 114.8,
+  solarRate: 4.1 / 67.5,
+  rateSource: "TWh lost in 2025 (S&P Global, from ERCOT's data) over output (EIA-930)",
 });
-const ERCOT_WEST_SHARE = 0.66;
-const ERCOT_EAST_SHARE = 0.34;
+
+// The lost wind by place is of 2023, the latest count found: 46.6% at ERCOT's
+// West hub and 18.2% at the Panhandle hub (University of Massachusetts, table 1 of
+// https://doi.org/10.1145/3679240.3734627). The lost solar is of 2025:
+// "approximately half" in West Texas, after about two thirds in 2024 (Berkeley Lab,
+// slide 58 of
+// https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf).
+// The Massachusetts study has 82% for 2023. The output by place is what the plants
+// reported for 2025 (scripts/research/texas_west_and_east.py).
+export const ERCOT_PARTS: Record<"wind" | "solar", readonly GridPart[]> = {
+  wind: [
+    {
+      regionId: "ercot-west-wind",
+      wasteShare: 0.65,
+      outputShare: 0.69,
+      note: "West Texas and the Panhandle: 65% of the grid's lost wind in 2023 (University of Massachusetts), and 69% of its output in 2025 (the plants' reports to the EIA)",
+    },
+    {
+      regionId: "ercot-east-wind",
+      wasteShare: 0.35,
+      outputShare: 0.31,
+      note: "The rest of Texas: 35% of the grid's lost wind in 2023 (University of Massachusetts), and 31% of its output in 2025 (the plants' reports to the EIA)",
+    },
+  ],
+  solar: [
+    {
+      regionId: "ercot-west-solar",
+      wasteShare: 0.5,
+      outputShare: 0.37,
+      note: "West Texas and the Panhandle: about half of the grid's lost solar in 2025 (Berkeley Lab), and 37% of its output (the plants' reports to the EIA)",
+    },
+    {
+      regionId: "ercot-east-solar",
+      wasteShare: 0.5,
+      outputShare: 0.63,
+      note: "The rest of Texas: about half of the grid's lost solar in 2025 (Berkeley Lab), and 63% of its output (the plants' reports to the EIA)",
+    },
+  ],
+};
+
+export const parseErcotPerFuel = (windRaw: EIAResponse, solarRaw: EIAResponse): Record<string, RegionData> =>
+  divideGrid(grid.parsePerFuel(windRaw, solarRaw), ERCOT_PARTS);
 
 const CACHE_NAME = "ercot";
 
-/** Both halves of Texas. */
-function halves({ wind, solar }: Record<"wind" | "solar", RegionData>): ErcotPerFuel {
-  const west = "illustrative 66% West/Panhandle split";
-  const east = "illustrative 34% East/Central split";
-  return {
-    "ercot-west-wind": splitRegion(wind, "ercot-west-wind", ERCOT_WEST_SHARE, west),
-    "ercot-west-solar": splitRegion(solar, "ercot-west-solar", ERCOT_WEST_SHARE, west),
-    "ercot-east-wind": splitRegion(wind, "ercot-east-wind", ERCOT_EAST_SHARE, east),
-    "ercot-east-solar": splitRegion(solar, "ercot-east-solar", ERCOT_EAST_SHARE, east),
-  };
-}
+export const run = async (): Promise<Record<string, RegionData>> =>
+  keepStoppedFuels(CACHE_NAME, divideGrid(await grid.run(), ERCOT_PARTS));
 
-export const parseErcotPerFuel = (windRaw: EIAResponse, solarRaw: EIAResponse): ErcotPerFuel =>
-  halves(grid.parsePerFuel(windRaw, solarRaw));
-
-export const run = async (): Promise<ErcotPerFuel> => keepStoppedFuels(CACHE_NAME, halves(await grid.run()));
-
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-/**
- * Stale-cache shape adapter for ERCOT. Pre-Phase-3b ercot.json has shape
- * {"ercot-east": RegionData, "ercot-west": RegionData} (per-zone aggregate).
- * Phase-3b consumers expect 4 per-fuel keys. Splits each zone's aggregate
- * profile by an assumed wind/solar share until cron-bot regenerates.
- */
-type ErcotPerFuel = Record<
-  "ercot-east-wind" | "ercot-east-solar" | "ercot-west-wind" | "ercot-west-solar",
-  RegionData
->;
-function adaptErcotCache(cached: unknown): ErcotPerFuel {
-  if (
-    cached &&
-    typeof cached === "object" &&
-    "ercot-east-wind" in cached
-  ) {
-    return cached as ErcotPerFuel;
-  }
-  const split = { wind: 0.7, solar: 0.3 };
-  const note = " [stale-cache: aggregate split via fallback adapter]";
-  const zones = cached as Record<"ercot-east" | "ercot-west", RegionData>;
-  const splitZone = (
-    base: RegionData,
-    zoneId: "ercot-east" | "ercot-west",
-  ) => {
-    // Strip any aggregate fuelShare from the base when scaling to a per-fuel
-    // slice — see eia-iso.ts adapter for the rationale.
-    const { fuelShare: _baseFuelShare, ...baseStripped } = base;
-    const make = (share: number, fuel: "wind" | "solar"): RegionData => ({
-      ...baseStripped,
-      regionId: `${zoneId}-${fuel}`,
-      profile: base.profile.map((g) => g * share),
-      latestProfile: base.latestProfile ? base.latestProfile.map((g) => g * share) : null,
-      peakGW: (base.peakGW ?? 0) * share,
-      totalTWh: (base.totalTWh ?? 0) * share,
-      sourceNote: `${base.sourceNote ?? ""}${note}`,
-    });
-    return { wind: make(split.wind, "wind"), solar: make(split.solar, "solar") };
-  };
-  const east = splitZone(zones["ercot-east"], "ercot-east");
-  const west = splitZone(zones["ercot-west"], "ercot-west");
-  return {
-    "ercot-east-wind": east.wind,
-    "ercot-east-solar": east.solar,
-    "ercot-west-wind": west.wind,
-    "ercot-west-solar": west.solar,
-  };
-}
-
-if (isMain) {
-  withFallback<ErcotPerFuel>(CACHE_NAME, run, {
-    regionTier: "live-domestic-anchored" as const,
-    tagLive: (r) => r,
-    tagCached: adaptErcotCache,
-  })
+if (grid.isMain(import.meta.url)) {
+  withFallback<Record<string, RegionData>>(CACHE_NAME, run, { regionTier: "live-domestic-anchored" })
     .then((data) => {
       process.stdout.write(JSON.stringify(data));
     })

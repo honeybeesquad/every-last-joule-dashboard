@@ -1,5 +1,6 @@
 import { fetchText } from "../lib/fetch.js";
 import { parseDelimitedRows } from "../lib/csv.js";
+import { relayFreshness } from "../lib/freshness.js";
 import {
   latestCompleteUtcDayProfileGW,
   peakGW,
@@ -147,6 +148,8 @@ export function parseEskomTotalHourlyGeneration(csv: string): EskomParsed {
  * link (the entire premise of this loader) cannot pass as current.
  */
 const FRESHNESS_SHORT_CIRCUIT_DAYS = 3;
+/** The portal's file comes on working days: after a long weekend its newest hour is five days old. */
+const STALE_AFTER_DAYS = 6;
 
 function newestPointTimestamp(parsed: EskomParsed): string | undefined {
   let newest: string | undefined;
@@ -264,6 +267,7 @@ export function buildRegion(
   output: CurtailmentPoint[],
   fuel: "solar" | "wind",
   lastUpdated: string,
+  now = new Date(),
 ): RegionData {
   const points = output.map((point) => ({ ...point, mw: point.mw * CURTAILMENT_RATE }));
   return {
@@ -277,6 +281,7 @@ export function buildRegion(
     generationBasis: "derived-from-generation",
     lastUpdated,
     lastSuccessAt: lastUpdated,
+    sourceStatus: relayFreshness(lastUpdated, now, STALE_AFTER_DAYS),
     sourceNote:
       `Eskom Data Portal: hourly ${fuel === "solar" ? "PV and CSP" : "wind"} output × ${(CURTAILMENT_RATE * 100).toFixed(1)}%, ` +
       "the excess energy of January to September 2026 over the output (NTCSA, Medium-Term System Adequacy Outlook 2027-2036: 2,580 GWh of wind and solar together)",
@@ -316,11 +321,6 @@ if (isMain) {
   // Not "south-africa": the live site's copy of that name has the old rate, and a failed fetch would bring it back.
   withFallback<Record<string, RegionData>>("eskom", run, {
     regionTier: "live-domestic-anchored",
-    tagLive: (r) => {
-      const tagged: Record<string, RegionData> = {};
-      for (const [k, v] of Object.entries(r)) tagged[k] = { ...v, sourceStatus: "live" as const };
-      return tagged;
-    },
     tagCached: (c) => {
       const tagged: Record<string, RegionData> = {};
       for (const [k, v] of Object.entries(c)) tagged[k] = { ...v, sourceStatus: "cached" as const };

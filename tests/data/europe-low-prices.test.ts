@@ -30,6 +30,15 @@ describe("the loss per hour", () => {
     expect(sum((r) => r.annualWasteTWh, "netherlands-wind", "netherlands-solar")).toBeCloseTo(4.7, 12);
   });
 
+  it.each([
+    { id: "gb-low-prices-wind", in2025: 93, firstHalf2026: 40 },
+    { id: "poland-low-prices-solar", in2025: 71, firstHalf2026: 45 },
+    { id: "austria-low-prices-solar", in2025: 35, firstHalf2026: 64 },
+  ])("comes from both of Montel's counts together: $id", ({ id, in2025, firstHalf2026 }) => {
+    expect(row(id).counted.lostGWh).toBe(in2025 + firstHalf2026);
+    expect(row(id).annualWasteTWh * 1000).toBeCloseTo(in2025, 9);
+  });
+
   it("puts the solar rows' cuts in the hours with sun", () => {
     const always = new Map(Array.from({ length: 720 }, (_, i) => [START + i * HOUR, -1]));
     const { profile } = buildLowPriceRow(row("spain-low-prices-solar"), always, undefined, NOW);
@@ -39,24 +48,40 @@ describe("the loss per hour", () => {
 });
 
 describe("the loader", () => {
-  const COUNTRIES = [...new Set(ROWS.map((r) => r.country))];
+  const COUNTRIES = [...new Set(ROWS.filter((r) => r.smardPrices === undefined).map((r) => r.country))];
   const XML = readFileSync(join(__dirname, "../fixtures/entsoe-germany-7d.xml"), "utf8");
   let root: string;
 
+  /** SMARD's Austrian prices: 60, and two hours at zero or below around noon on 21 May. */
+  const smardAnswer = (url: string) => {
+    const week = Date.parse("2026-04-19T22:00:00Z");
+    const weeks = Array.from({ length: 7 }, (_, i) => week + i * 168 * HOUR);
+    if (!url.includes("/4170/DE/")) throw new Error(`not Austria's prices: ${url}`);
+    if (url.endsWith("index_hour.json")) return Response.json({ timestamps: weeks });
+    const start = Number(/_hour_(\d+)\.json$/.exec(url)![1]);
+    const low = new Map([[Date.parse("2026-05-21T11:00:00Z"), -5], [Date.parse("2026-05-21T12:00:00Z"), 0]]);
+    return Response.json({ series: Array.from({ length: 168 }, (_, i) => [start + i * HOUR, low.get(start + i * HOUR) ?? 60]) });
+  };
+
   /**
    * Prices of 60, and zero at noon on 20 May. `entsoe` answers a request for one of ENTSO-E's codes.
-   * `days` is how many days of prices a country has, from 29 April on: none means that it has no file.
+   * `days` is how many days of prices a country has, from 24 April on: none means that it has no file.
    */
-  const serve = (entsoe: (psrType: string) => Response, days: Record<string, number> = {}) => {
+  const serve = (
+    entsoe: (psrType: string) => Response,
+    days: Record<string, number> = {},
+    smard: (url: string) => Response = smardAnswer,
+  ) => {
     const zip = makeZip(COUNTRIES.filter((country) => days[country] !== 0).map((country) => ({
       name: `${country}.csv`,
-      data: ["Datetime (UTC),Price (EUR/MWhe)", ...Array.from({ length: (days[country] ?? 33) * 24 }, (_, i) => {
-        const hour = new Date(START - 2 * 24 * HOUR + i * HOUR).toISOString().slice(0, 19).replace("T", " ");
+      data: ["Datetime (UTC),Price (EUR/MWhe)", ...Array.from({ length: (days[country] ?? 38) * 24 }, (_, i) => {
+        const hour = new Date(START - 7 * 24 * HOUR + i * HOUR).toISOString().slice(0, 19).replace("T", " ");
         return `${hour},${hour === "2026-05-20 12:00:00" ? 0 : 60}`;
       })].join("\n"),
     })));
     vi.stubGlobal("fetch", async (url: string | URL | Request) => {
-      const { searchParams } = new URL(String(url));
+      const { hostname, searchParams } = new URL(String(url));
+      if (hostname === "www.smard.de") return smard(String(url));
       return searchParams.has("psrType") ? entsoe(searchParams.get("psrType")!) : new Response(new Uint8Array(zip));
     });
   };
@@ -96,6 +121,33 @@ describe("the loader", () => {
     for (const { generationTotalTWh, generationBasis } of [spain, dutchSolar]) {
       expect([generationTotalTWh, generationBasis]).toEqual([undefined, undefined]);
     }
+  });
+
+  it("takes Austria's prices from SMARD, because Ember's are wrong", async () => {
+    serve(() => new Response(XML));
+    const { "austria-low-prices-solar": austria, "poland-low-prices-solar": poland } = await loadEuropeLowPrices(NOW);
+    expect(austria.sourceNote).toMatch(/^2 of the 720 hours had a price of zero or below\..* Prices from SMARD\.$/);
+    expect(austria.totalTWh).toBeCloseTo((0.099 / 539.8) * (sunShare(11, 11) + sunShare(12, 11)), 12);
+    expect(poland.sourceNote).toMatch(/^1 of the 720 hours .* Prices from Ember\.$/);
+  });
+
+  it("keeps only Austria's row of an earlier build when SMARD does not answer", async () => {
+    const earlier = { regionId: "austria-low-prices-solar", totalTWh: 0.002, sourceStatus: "live", lastSuccessAt: "2026-05-31T06:00:00Z" };
+    saveEarlier({ "austria-low-prices-solar": earlier });
+    serve(() => new Response(XML), {}, () => new Response("", { status: 503 }));
+    const { "austria-low-prices-solar": austria, "poland-low-prices-solar": poland } = await loadEuropeLowPrices(NOW);
+    expect(austria).toEqual({ ...earlier, sourceStatus: "cached" });
+    expect(poland.lastUpdated).toBe("2026-05-30T23:00:00.000Z");
+  });
+
+  it.each([
+    { country: "Poland", id: "poland-low-prices-solar", days: 35, last: "28 May", status: "live" },
+    { country: "Poland", id: "poland-low-prices-solar", days: 34, last: "27 May", status: "degraded" },
+    { country: "United Kingdom", id: "gb-low-prices-wind", days: 33, last: "26 May", status: "live" },
+    { country: "United Kingdom", id: "gb-low-prices-wind", days: 32, last: "25 May", status: "degraded" },
+  ])("takes prices for old after three days, and Great Britain's, which come late, after five: $country up to $last", async ({ country, id, days, status }) => {
+    serve(() => new Response(XML), { [country]: days });
+    expect((await loadEuropeLowPrices(NOW))[id].sourceStatus).toBe(status);
   });
 
   it("keeps the output of an earlier build, with its day, when one of a row's requests fails", async () => {

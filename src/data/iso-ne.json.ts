@@ -1,4 +1,4 @@
-import { buildEiaIsoRegionPerFuel, divideWind, keepStoppedFuels, type EIAResponse, type WindPart } from "../lib/eia-iso.js";
+import { buildEiaIsoRegionPerFuel, divideGrid, keepStoppedFuels, type EIAResponse, type GridPart } from "../lib/eia-iso.js";
 import { withFallback } from "../lib/resilient.js";
 import type { RegionData } from "../lib/types.js";
 
@@ -11,7 +11,7 @@ const grid = buildEiaIsoRegionPerFuel({
   respondent: "ISNE",
   displayName: "ISO-NE",
   windRate: 94 / 4_531,
-  solarRate: 19 / 1_577,
+  solarRate: 19 / 1_602,
   rateSource: "GWh curtailed in 2025 (ISO-NE market monitor) over output (EIA-930)",
 });
 
@@ -20,7 +20,7 @@ const grid = buildEiaIsoRegionPerFuel({
 // 3.26 TWh of wind in 2025 (the EIA's output by state, in Ember's file), 72% of
 // the 4.53 TWh above.
 // https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_us_subnational_generation_yearly.csv
-export const ISO_NE_WIND_PARTS: readonly WindPart[] = [
+export const ISO_NE_WIND_PARTS: readonly GridPart[] = [
   {
     regionId: "iso-ne-maine-vermont",
     wasteShare: 0.93,
@@ -36,7 +36,7 @@ export const ISO_NE_WIND_PARTS: readonly WindPart[] = [
 ];
 
 export function parseIsoNe(windRaw: EIAResponse, solarRaw?: EIAResponse): Record<string, RegionData> {
-  return divideWind(grid.parsePerFuel(windRaw, solarRaw), ISO_NE_WIND_PARTS);
+  return divideGrid(grid.parsePerFuel(windRaw, solarRaw), { wind: ISO_NE_WIND_PARTS });
 }
 
 const CACHE_NAME = "iso-ne-by-state";
@@ -44,7 +44,7 @@ const CACHE_NAME = "iso-ne-by-state";
 async function main(): Promise<void> {
   const data = await withFallback<Record<string, RegionData>>(
     CACHE_NAME,
-    async () => keepStoppedFuels(CACHE_NAME, divideWind(await grid.run(), ISO_NE_WIND_PARTS)),
+    async () => keepStoppedFuels(CACHE_NAME, divideGrid(await grid.run(), { wind: ISO_NE_WIND_PARTS })),
     { regionTier: "live-domestic-anchored" },
   );
   process.stdout.write(JSON.stringify(data));

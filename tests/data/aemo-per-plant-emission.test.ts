@@ -48,8 +48,8 @@ let parseAemoDispatchCsvPerDuid: (csv: string) => Map<
 >;
 let buildPerPlantRegions: (
   accumulator: Accumulator,
-  opts: { feedLatestUtc: string },
-) => Record<string, { regionId: string; profile: number[]; latestProfile: number[] | null; totalTWh: number; peakGW: number; lat: number; lon: number; duid: string; fueltech: string; lastUpdated: string; lastSuccessAt: string; sourceNote?: string }>;
+  opts: { feedLatestUtc: string; now?: Date },
+) => Record<string, { regionId: string; sourceStatus?: string; profile: number[]; latestProfile: number[] | null; totalTWh: number; peakGW: number; lat: number; lon: number; duid: string; fueltech: string; lastUpdated: string; lastSuccessAt: string; sourceNote?: string }>;
 
 beforeAll(async () => {
   const module = await import("../../src/data/aemo-per-plant.json.js");
@@ -126,6 +126,19 @@ describe("AEMO per-plant: emission set is the registry, not a magnitude filter",
       feedLatestUtc: "2026-06-23T18:10:00.000Z",
     });
     expect(Object.keys(out)).not.toContain("aemo-blayney-wind");
+  });
+});
+
+describe("AEMO per-plant: a feed that stands still", () => {
+  it("makes every plant degraded, also one whose own last interval is older than the feed's", () => {
+    const status = (now: string) => new Set(
+      Object.values(buildPerPlantRegions(accumulatorFrom(SYNTHETIC_CSV), {
+        feedLatestUtc: "2026-06-23T18:10:00.000Z",
+        now: new Date(now),
+      })).map((row) => row.sourceStatus),
+    );
+    expect(status("2026-06-24T18:00:00Z")).toEqual(new Set(["live"]));
+    expect(status("2026-06-27T18:00:00Z")).toEqual(new Set(["degraded"]));
   });
 });
 

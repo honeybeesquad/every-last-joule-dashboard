@@ -50,23 +50,106 @@ export function eiaHourStartUtc(period: string): string {
 const REQUEST_DAYS = 45;
 /** A fuel without a row for this long has stopped. Its last 30 days are not the last 30 days. */
 const STALE_AFTER_DAYS = 4;
+const HOURS_30D = 30 * 24;
 
 const NO_ROWS: EIAResponse = { response: { total: 0, data: [] } };
 
-/** The rows of the 30 days up to the newest hour that the EIA has. */
-export function lastThirtyDays(raw: EIAResponse): EIAResponse {
-  const rows = raw.response.data.map((row) => ({ row, utcTimestamp: eiaHourStartUtc(row.period) }));
-  return { ...raw, response: { ...raw.response, data: trailingDays(rows).map(({ row }) => row) } };
+type Row = EIAResponse["response"]["data"][number];
+/** A row with the start of its hour, which is also its place in a window of days. */
+type Hour = Row & CurtailmentPoint;
+
+/**
+ * A fuel's two codes since July 2024: plants without a battery and plants with
+ * one, whose rows are the output less what charges the battery
+ * (https://docs.catalyst.coop/pudl/en/v2026.4.0/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf).
+ * No grid has sent a row for wind with a battery yet.
+ */
+const FUEL_CODES = { WND: ["WND", "WNB"], SUN: ["SUN", "SNB"] } as const;
+type FuelCode = keyof typeof FUEL_CODES;
+
+/**
+ * Grids whose solar plants with a battery made a tenth or more of the solar
+ * output in the twelve months to November 2026. Either code alone is only a part
+ * of it. The feed cannot say so by itself: a code that has stopped looks like one
+ * that never was.
+ */
+const NEED_BOTH_SOLAR_CODES = new Set(["BPAT", "EPE", "LDWP", "TEC", "TVA", "WALC"]);
+
+/** An hour above FAULT_FACTOR times the top of the best day but three is a fault in the feed. */
+const FAULT_FACTOR = 2;
+const DAYS_WITH_FAULTS = 3;
+
+/**
+ * The hours of one code without those that its plants cannot have made. The EIA
+ * corrects most faults in its feed, but not the 35,545 MW on 18 September 2026
+ * of TVA's solar plants with batteries, which reach 550.
+ */
+function withoutFaults(hours: Hour[]): Hour[] {
+  const tops = new Map<string, number>();
+  for (const { period, mw } of hours) {
+    const day = period.slice(0, 10);
+    tops.set(day, Math.max(tops.get(day) ?? 0, mw));
+  }
+  const usual = [...tops.values()].sort((a, b) => b - a)[DAYS_WITH_FAULTS] ?? 0;
+  return usual > 0 ? hours.filter(({ mw }) => Math.abs(mw) <= FAULT_FACTOR * usual) : hours;
+}
+
+/** No night in the feed is longer than 15 hours, and no large fleet stands still for a day. */
+const GAP_HOURS = 24;
+
+/**
+ * The hours of a large fleet, without the gaps that the EIA fills with zeros. It
+ * did so for New York's solar until 23 November 2026, and for the Southwest Power
+ * Pool's from 18 February to 16 March 2026 and on four single days since January 2025.
+ *
+ * The zeros of a day without solar data run on into the nights beside it. Those
+ * night hours stay, or two such days would cost the window three. At the end of
+ * the feed none stays: the data ends with the last output.
+ */
+function withoutZeroGaps(hours: Hour[]): Hour[] {
+  const hourOfDay = ({ period }: Hour) => period.slice(11, 13);
+  const everLit = new Set(hours.filter(({ mw }) => mw > 0).map(hourOfDay));
+  const kept: Hour[] = [];
+  let zeros: Hour[] = [];
+  const endZeros = () => {
+    const nights = zeros.filter((hour) => !everLit.has(hourOfDay(hour))).slice(0, zeros.length % GAP_HOURS);
+    kept.push(...(zeros.length < GAP_HOURS ? zeros : nights));
+    zeros = [];
+  };
+  for (const hour of hours) {
+    if (hour.mw > 0) {
+      endZeros();
+      kept.push(hour);
+    } else {
+      zeros.push(hour);
+    }
+  }
+  if (zeros.length < GAP_HOURS) kept.push(...zeros);
+  return kept;
 }
 
 /**
- * The rows without a day or more of zeros at their end. The EIA can stop a fuel
- * that way, as it did with New York's solar in May 2026, and no large fleet
- * stands still for a day. A night is shorter.
+ * The hours of a fuel: its plants without a battery and those with one, added up.
+ * Every grid has some without, so the fuel ends where their hours end. An hour
+ * without the plants with a battery counts, unless the grid needs both codes.
  */
-function withoutZerosAtEnd(rows: EIAResponse["response"]["data"]): EIAResponse["response"]["data"] {
-  const end = rows.map(({ value }) => Number(value) > 0).lastIndexOf(true) + 1;
-  return rows.length - end < 24 ? rows : rows.slice(0, end);
+function addUpCodes(rows: Row[], respondent: string, fueltype: FuelCode, largeFleet: boolean): Hour[] {
+  const hours = rows
+    .map((row) => ({ ...row, utcTimestamp: eiaHourStartUtc(row.period), mw: Number.parseFloat(row.value) }))
+    .filter(({ mw }) => Number.isFinite(mw));
+  const [others, battery] = FUEL_CODES[fueltype].map((code) => withoutFaults(hours.filter((hour) => hour.fueltype === code)));
+  const plain = largeFleet ? withoutZeroGaps(others) : others;
+  const needsBoth = fueltype === "SUN" && NEED_BOTH_SOLAR_CODES.has(respondent);
+  // The Salt River Project's take more than they give: a battery that charges from the grid.
+  if (!needsBoth && battery.reduce((sum, { mw }) => sum + mw, 0) <= 0) return plain;
+
+  const added = new Map(battery.map(({ period, mw }) => [period, mw]));
+  return plain
+    .filter(({ period }) => added.has(period) || !needsBoth)
+    .map((hour) => {
+      const mw = hour.mw + (added.get(hour.period) ?? 0);
+      return { ...hour, mw, value: String(mw) };
+    });
 }
 
 /** Waste as a share of output: one rate for the whole year, or twelve, January to December. */
@@ -91,6 +174,8 @@ export interface EiaIsoConfig {
    * unpublished. Never T1a.
    */
   wasteMode?: "unpublished";
+  /** The EIA files the grid's solar farms under wind too, so that its rows for wind are for both. */
+  windHoldsSolar?: true;
 }
 
 function mergeSum(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoint[] {
@@ -134,8 +219,12 @@ export function parseEiaIsoRegionPerFuel(
     const solarGenPoints = toGenPoints(solarRaw ?? { response: { total: 0, data: [] } });
     const windLast = windGenPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
     const solarLast = solarGenPoints.at(-1)?.utcTimestamp ?? new Date().toISOString();
-    const note = (fuel: string) =>
-      `EIA-930 ${config.respondent} ${fuel} generation collected; ${config.displayName} does not publish a curtailment/spill series. wasteStatus unpublished — missing ≠ zero.`;
+    const note = (fuel: string, code = config.respondent) =>
+      `Hourly ${fuel} output of ${config.displayName} from the EIA (Form EIA-930, ${code}). ` +
+      "No figure for curtailed output is collected, so the waste is unpublished.";
+    const windNote = config.windHoldsSolar
+      ? note("wind and solar", `${config.respondent}, which has both under wind`)
+      : note("wind");
     const wind: RegionData = {
       regionId: `${config.regionId}-wind`,
       profile: Array(24).fill(0),
@@ -144,7 +233,7 @@ export function parseEiaIsoRegionPerFuel(
       peakGW: 0,
       lastUpdated: windLast,
       lastSuccessAt: windLast,
-      sourceNote: note("wind"),
+      sourceNote: windNote,
       wasteStatus: "unpublished",
       generationProfile: timeOfDayAverageGW(windGenPoints),
       generationTotalTWh: totalTWh30d(windGenPoints),
@@ -259,13 +348,16 @@ export function parseEiaIsoRegion(
 
 /**
  * One fuel's hourly output in one balancing authority, over the last 30 days
- * that the EIA has. A fuel that has stopped gives no rows, so that its old hours
- * are not taken for current ones.
+ * that the EIA has, with or without a battery at the plant, and without faults
+ * in the feed. A fuel that has stopped gives no rows, so that its old hours
+ * are not taken for current ones. Nor does one with too many hours missing for a
+ * 30-day total: for the small grids that is half of them, because the EIA leaves
+ * out some of their hours all the time.
  */
 async function fetchFueltype(
   apiKey: string,
   respondent: string,
-  fueltype: "WND" | "SUN",
+  fueltype: FuelCode,
   largeFleet = false,
 ): Promise<EIAResponse> {
   const now = new Date();
@@ -278,22 +370,26 @@ async function fetchFueltype(
     frequency: "hourly",
     "data[0]": "value",
     "facets[respondent][]": respondent,
-    "facets[fueltype][]": fueltype,
     start,
     end,
     "sort[0][column]": "period",
     "sort[0][direction]": "asc",
     length: "5000",
   });
+  for (const code of FUEL_CODES[fueltype]) params.append("facets[fueltype][]", code);
   const { response } = await fetchEia(`${API_BASE}?${params.toString()}`);
-  const data = largeFleet ? withoutZerosAtEnd(response.data) : response.data;
-  const window = lastThirtyDays({ response: { ...response, data } });
-  const newest = window.response.data.at(-1)?.period;
-  if (newest && relayFreshness(eiaHourStartUtc(newest), now, STALE_AFTER_DAYS) === "degraded") {
-    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest}`);
+  const window = trailingDays(addUpCodes(response.data, respondent, fueltype, largeFleet));
+  const newest = window.at(-1);
+  if (newest && relayFreshness(newest.utcTimestamp, now, STALE_AFTER_DAYS) === "degraded") {
+    console.warn(`EIA ${respondent} ${fueltype} has stopped: no output after ${newest.period}`);
     return NO_ROWS;
   }
-  return window;
+  if (window.length < (largeFleet ? MIN_WINDOW_HOURS : HOURS_30D / 2)) {
+    // Many small grids have only one of the two fuels.
+    if (largeFleet || newest) console.warn(`EIA ${respondent} ${fueltype} has output for ${window.length} of ${HOURS_30D} hours`);
+    return NO_ROWS;
+  }
+  return { response: { ...response, data: window } };
 }
 
 /**
@@ -355,35 +451,33 @@ export interface FuelPoints {
   solar: CurtailmentPoint[];
 }
 
-/** The output of one balancing authority over the last 30 days. */
-export async function fetchEiaOutput(respondent: string): Promise<FuelPoints> {
-  const { wind, solar } = await fetchBothFuels(respondent);
+/**
+ * The output of one balancing authority over the last 30 days. Large fleets have
+ * at least MIN_WINDOW_HOURS hours, or none.
+ */
+export async function fetchEiaOutput(respondent: string, largeFleets = false): Promise<FuelPoints> {
+  const { wind, solar } = await fetchBothFuels(respondent, largeFleets);
   return { wind: toGenPoints(wind), solar: toGenPoints(solar) };
 }
 
-const HOURS_30D = 30 * 24;
+/** 30 times a mean day, in TWh. An hour that is missing makes it no smaller. */
+const thirtyTimes = (profile: number[] = []): number => (profile.reduce((sum, gw) => sum + gw, 0) * 30) / 1000;
 
 /**
  * The output beside a measured loss. The loss is brought to 30 days from the
  * days its report has, so the output is too, or the two would not make a share.
- * With under MIN_WINDOW_HOURS hours of output the loss stands alone. No whole
- * fleet stands still for a day, so a day of zeros is a gap in the EIA's feed.
+ * Without output the loss stands alone.
  */
 function withOutput(loss: RegionData, points: CurtailmentPoint[], label: string): RegionData {
-  const days = new Map<string, CurtailmentPoint[]>();
-  for (const p of points) {
-    const day = p.utcTimestamp.slice(0, 10);
-    days.set(day, [...(days.get(day) ?? []), p]);
-  }
-  const held = [...days.values()].filter((day) => day.length < 24 || day.some((p) => p.mw > 0)).flat();
-  if (held.length < MIN_WINDOW_HOURS) {
-    console.warn(`${label} EIA-930 output has ${held.length} of ${HOURS_30D} hours, measured curtailment only`);
+  if (points.length === 0) {
+    console.warn(`${label} has no EIA-930 output, measured curtailment only`);
     return loss;
   }
+  const generationProfile = timeOfDayAverageGW(points);
   return {
     ...loss,
-    generationProfile: timeOfDayAverageGW(held),
-    generationTotalTWh: totalTWh30d(held) * (HOURS_30D / held.length),
+    generationProfile,
+    generationTotalTWh: thirtyTimes(generationProfile),
     generationBasis: "measured-independent",
   };
 }
@@ -413,35 +507,36 @@ export async function measuredWithOutput(
   };
 }
 
-/** A part of a grid whose wind has a row of its own. */
-export interface WindPart {
+/** A part of a grid that has a row of its own for a fuel. */
+export interface GridPart {
   regionId: string;
-  /** Its part of the grid's wind waste, 0 to 1. */
+  /** Its part of the grid's waste of the fuel, 0 to 1. */
   wasteShare: number;
-  /** Its part of the grid's wind output, 0 to 1. */
+  /** Its part of the grid's output of the fuel, 0 to 1. */
   outputShare: number;
   /** What the two shares are. It ends the source note. */
   note: string;
 }
 
 /**
- * A grid's rows by region id, with its wind divided into parts. The loader does
- * this and not the page, so that the archive of the builds and the table of all
- * regions, which read the loaders' files, have every part too.
+ * A grid's rows by region id, with a fuel divided where it has parts. The loader
+ * does this and not the page, so that the archive of the builds and the table of
+ * all regions, which read the loaders' files, have every part too.
  */
-export function divideWind(
+export function divideGrid(
   grid: { wind: RegionData; solar: RegionData },
-  parts: readonly WindPart[],
+  parts: { wind?: readonly GridPart[]; solar?: readonly GridPart[] },
 ): Record<string, RegionData> {
-  const wind = parts.map((part) =>
-    splitRegion(grid.wind, part.regionId, part.wasteShare, part.note, part.outputShare));
-  return Object.fromEntries([...wind, grid.solar].map((row) => [row.regionId, row]));
+  const rows = (["wind", "solar"] as const).flatMap((fuel) =>
+    parts[fuel]?.map((part) => splitRegion(grid[fuel], part.regionId, part.wasteShare, part.note, part.outputShare))
+      ?? [grid[fuel]]);
+  return Object.fromEntries(rows.map((row) => [row.regionId, row]));
 }
 
 /**
  * The rows of a loader, with the last good one in place of each without output:
- * the EIA has sent nothing for its fuel for days, or only zeros, as for New
- * York's solar in May 2026 (see fetchFueltype).
+ * the EIA has sent nothing for its fuel for days, or only zeros, or its last 30
+ * days have too many hours missing (see fetchFueltype).
  */
 export function keepStoppedFuels<T extends Record<string, RegionData>>(cacheName: string, rows: T): T {
   const lastGood = readLastGood(cacheName);
@@ -452,20 +547,30 @@ export function keepStoppedFuels<T extends Record<string, RegionData>>(cacheName
   ])) as T;
 }
 
+/**
+ * A row with 30 times its mean day as the total. That is the sum of the window
+ * when every hour is there, and an hour that is missing does not make it smaller.
+ */
+function overThirtyDays(row: RegionData): RegionData {
+  return { ...row, totalTWh: thirtyTimes(row.profile), generationTotalTWh: thirtyTimes(row.generationProfile) };
+}
+
 export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
   const parsePerFuel = (windRaw: EIAResponse, solarRaw?: EIAResponse) =>
     parseEiaIsoRegionPerFuel(config, windRaw, solarRaw);
 
   /**
    * Both fuels of the grid. One without output reads zero: see keepStoppedFuels.
-   * The grids with a rate are large. Some of the others can stand still for days.
+   * The grids with a rate are large. The others include fleets that can make
+   * nothing on a still or overcast day.
    */
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
     const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent, config.wasteMode !== "unpublished");
 
     // Dead respondent: EIA returned NO rows for either fuel across the whole
     // window. That is categorically different from "rows arrived and they are
-    // zero" (a real BA with genuinely no wind/solar output in the period).
+    // zero" (a small BA with genuinely no wind/solar output in the period; for
+    // the large ones fetchFueltype takes zeros for missing rows).
     // Emitting zeros here would
     // stamp `sourceStatus: "live"` with a current timestamp on a feed that has
     // stopped publishing — which is exactly what happened to WACM: retired as
@@ -482,13 +587,14 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
     // drew this error on every build until it was removed on 2026-09-30.
     if (windRaw.response.data.length === 0 && solarRaw.response.data.length === 0) {
       throw new Error(
-        `EIA respondent ${config.respondent} returned no wind or solar rows for the window — ` +
+        `EIA respondent ${config.respondent} gave no current wind or solar output — ` +
         `the BA code may be retired or renamed (check it is still valid), ` +
         `or the BA may report neither fuel (a hydro-only BA does not)`,
       );
     }
 
-    return parsePerFuel(windRaw, solarRaw);
+    const { wind, solar } = parsePerFuel(windRaw, solarRaw);
+    return { wind: overThirtyDays(wind), solar: overThirtyDays(solar) };
   };
 
   const runCli = async (): Promise<void> => {

@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 707,
-  "docsCitingBadConversionCheck": 76,
-  "docsNotCiting": 631,
-  "pctCited": 10.75,
+  "totalValidationDocs": 745,
+  "docsCitingBadConversionCheck": 79,
+  "docsNotCiting": 666,
+  "pctCited": 10.6,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -120,6 +120,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "aland.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "alaska-railbelt.md",
       "cited": false,
       "matchedPatterns": []
@@ -172,11 +177,21 @@
       "matchedPatterns": []
     },
     {
+      "file": "anguilla.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "annual-floor-2025.md",
       "cited": true,
       "matchedPatterns": [
         "bad[\\s-]conversions?\\s+check"
       ]
+    },
+    {
+      "file": "antarctica-ross-island.md",
+      "cited": false,
+      "matchedPatterns": []
     },
     {
       "file": "antigua-and-barbuda.md",
@@ -234,6 +249,13 @@
       "matchedPatterns": []
     },
     {
+      "file": "austria-low-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "austria-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -245,6 +267,21 @@
     },
     {
       "file": "austria.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "ava-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "ava-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "avrn.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -336,6 +373,21 @@
     },
     {
       "file": "benin.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bermuda.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bhba-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bhba-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -741,6 +793,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-beijing-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-beijing.md",
       "cited": false,
       "matchedPatterns": []
@@ -752,6 +809,11 @@
     },
     {
       "file": "china-chongqing-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-chongqing-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -782,6 +844,16 @@
     },
     {
       "file": "china-guizhou-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-guizhou-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-hainan-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -876,6 +948,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "china-jiangxi-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "china-jiangxi.md",
       "cited": false,
       "matchedPatterns": []
@@ -932,6 +1009,11 @@
     },
     {
       "file": "china-shandong-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "china-shanghai-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1320,6 +1402,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "fmpp-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "fpc-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -1402,6 +1489,13 @@
       "file": "gb-england-wales-wind.md",
       "cited": false,
       "matchedPatterns": []
+    },
+    {
+      "file": "gb-low-prices-wind.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
     },
     {
       "file": "gb-scotland-solar.md",
@@ -1531,6 +1625,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "gridforce-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "gridforce-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "guadeloupe.md",
       "cited": false,
       "matchedPatterns": []
@@ -1582,6 +1686,11 @@
     },
     {
       "file": "guyana.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "gwa-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1893,6 +2002,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "isle-of-man.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "iso-ne-maine-vermont.md",
       "cited": false,
       "matchedPatterns": []
@@ -2111,7 +2225,17 @@
       "matchedPatterns": []
     },
     {
+      "file": "jea-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "jeju.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "jersey.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2687,6 +2811,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "nwmt-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "nwmt-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "nyiso-rest-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2723,6 +2857,11 @@
     },
     {
       "file": "ontario-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "orkney-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2809,6 +2948,16 @@
       "matchedPatterns": []
     },
     {
+      "file": "pge-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "pge-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "philippines-geo.md",
       "cited": false,
       "matchedPatterns": []
@@ -2854,6 +3003,13 @@
       "matchedPatterns": []
     },
     {
+      "file": "poland-low-prices-solar.md",
+      "cited": true,
+      "matchedPatterns": [
+        "bad[\\s-]conversions?\\s+check"
+      ]
+    },
+    {
       "file": "poland-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -2890,6 +3046,16 @@
     },
     {
       "file": "psco-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "psei-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "psei-wind.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2969,7 +3135,22 @@
       "matchedPatterns": []
     },
     {
+      "file": "russia-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "rwanda.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "saint-helena.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "saint-martin.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3000,6 +3181,11 @@
     },
     {
       "file": "saudi-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "sc-solar.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -3367,6 +3553,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "tal-solar.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "tanzania.md",
       "cited": false,
       "matchedPatterns": []
@@ -3523,6 +3714,11 @@
     },
     {
       "file": "uruguay-hydro.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "uruguay-solar.md",
       "cited": false,
       "matchedPatterns": []
     },

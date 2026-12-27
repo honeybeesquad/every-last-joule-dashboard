@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { abortInflightFetches } from "../lib/fetch.js";
 import { softStopMs } from "../lib/loader-deadline.js";
 import { DEFAULT_STALENESS_THRESHOLD_HOURS, withFallback, type LoaderBudget } from "../lib/resilient.js";
+import { rowSource } from "../lib/source-provenance.js";
 import type { RegionData } from "../lib/types.js";
 import { unpublishedEmptyRegion } from "../lib/waste-status.js";
 import {
@@ -318,12 +319,14 @@ export const ZONES = [
   // Malta was here until 2026-05-11. Enemalta's A75 feed returns zero curtailment
   // (the loader produced peakGW=0); reverted to estimated and flowing from statics.
   // Re-added 2026-09-20 as generation-only (rate 0, waste unpublished) so the
-  // grid is collected without restamping live zero waste.
+  // grid is collected without restamping live zero waste. The zones below without a
+  // rate take their notes from regions.ts. While ENTSO-E has no output for one of
+  // them, its row shows the country's yearly output (yearly-output.ts).
   {
     id: "malta",
     domain: "10Y1001A1001A93C",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "Enemalta A75 solar generation. Waste unpublished — A75 zero curtailment is not a measured-zero finding.",
+    sourceNote: rowSource("malta"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -343,7 +346,7 @@ export const ZONES = [
     id: "latvia-wind",
     domain: "10YLV-1001A00074",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "AST Latvia A75 wind generation. Waste unpublished — prior live zeros were unverified.",
+    sourceNote: rowSource("latvia-wind"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -351,7 +354,7 @@ export const ZONES = [
     id: "latvia-solar",
     domain: "10YLV-1001A00074",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "AST Latvia A75 solar generation. Waste unpublished.",
+    sourceNote: rowSource("latvia-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -359,7 +362,7 @@ export const ZONES = [
     id: "lithuania-wind",
     domain: "10YLT-1001A0008Q",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "Litgrid A75 wind generation. Waste unpublished — prior live zeros were unverified.",
+    sourceNote: rowSource("lithuania-wind"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -367,7 +370,7 @@ export const ZONES = [
     id: "lithuania-solar",
     domain: "10YLT-1001A0008Q",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "Litgrid A75 solar generation. Waste unpublished.",
+    sourceNote: rowSource("lithuania-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -375,7 +378,7 @@ export const ZONES = [
     id: "sweden-se1-solar",
     domain: "10Y1001A1001A44P",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "Svenska kraftnät SE1 solar generation. Waste unpublished.",
+    sourceNote: rowSource("sweden-se1-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -383,7 +386,7 @@ export const ZONES = [
     id: "sweden-se2-solar",
     domain: "10Y1001A1001A45N",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "Svenska kraftnät SE2 solar generation. Waste unpublished.",
+    sourceNote: rowSource("sweden-se2-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -391,7 +394,7 @@ export const ZONES = [
     id: "bosnia-wind",
     domain: "10YBA-JPCC-----D",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "NOS BiH A75 wind generation. Hydro spill stays unpublished. Waste unpublished.",
+    sourceNote: rowSource("bosnia-wind"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -399,7 +402,7 @@ export const ZONES = [
     id: "bosnia-solar",
     domain: "10YBA-JPCC-----D",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "NOS BiH A75 solar generation. Waste unpublished.",
+    sourceNote: rowSource("bosnia-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -407,7 +410,7 @@ export const ZONES = [
     id: "montenegro-wind",
     domain: "10YCS-CG-TSO---S",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "CGES A75 wind generation. Waste unpublished.",
+    sourceNote: rowSource("montenegro-wind"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -415,7 +418,7 @@ export const ZONES = [
     id: "montenegro-solar",
     domain: "10YCS-CG-TSO---S",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "CGES A75 solar generation. Waste unpublished.",
+    sourceNote: rowSource("montenegro-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -423,7 +426,7 @@ export const ZONES = [
     id: "albania",
     domain: "10YAL-KESH-----5",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "OST Albania A75 solar generation (observer). Waste unpublished; empty A75 stays a grid marker.",
+    sourceNote: rowSource("albania"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -431,7 +434,7 @@ export const ZONES = [
     id: "kosovo-wind",
     domain: "10Y1001C--00100H",
     technologies: [{ psrType: "B19", fuel: "wind", rate: 0 }],
-    sourceNote: "KOSTT Kosovo A75 wind generation. Waste unpublished; empty A75 stays a grid marker.",
+    sourceNote: rowSource("kosovo-wind"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },
@@ -439,7 +442,7 @@ export const ZONES = [
     id: "kosovo-solar",
     domain: "10Y1001C--00100H",
     technologies: [{ psrType: "B16", fuel: "solar", rate: 0 }],
-    sourceNote: "KOSTT Kosovo A75 solar generation. Waste unpublished.",
+    sourceNote: rowSource("kosovo-solar"),
     wasteStatus: "unpublished",
     allowEmpty: true,
   },

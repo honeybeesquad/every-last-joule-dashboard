@@ -1,12 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import {
   parseSppVerCurtailments,
   buildSppMeasuredRegions,
+  fetchSppVerCurtailments,
   sppVerCurtailmentsUrl,
 } from "../../src/data/spp.json";
+import type { RegionData } from "../../src/lib/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The first 48 rows (two hours, SPP and SWPW) of the report for 2026-11-19,
@@ -140,5 +142,47 @@ describe("SPP VER curtailments", () => {
 
   it("throws on an empty set of days", () => {
     expect(() => buildSppMeasuredRegions([])).toThrow(/no days/);
+  });
+
+  it("is live while the files go on, and not once they have stopped", () => {
+    const pt = [{ utcTimestamp: "2026-11-20T05:00:00.000Z", mw: 1 }];
+    const days = [{ ymd: "20261119", intervals: 288, wind: pt, solar: pt }];
+    const status = (now: string) => buildSppMeasuredRegions(days, "SPP", new Date(now)).wind.sourceStatus;
+    expect(status("2026-11-22T00:00:00Z")).toBe("live");
+    expect(status("2026-11-25T00:00:00Z")).toBe("degraded");
+  });
+});
+
+describe("SPP's portal refusing connections", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const NOW = new Date("2026-11-20T18:00:00Z");
+
+  /** A file with a megawatt of wind lost in every interval of a UTC day. The first `refusals` requests for the newest one fail. */
+  function stubPortal(refusals: number) {
+    let asked = 0;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url === sppVerCurtailmentsUrl("20261119") && ++asked <= refusals) throw new TypeError("fetch failed");
+      const [, year, month, day] = /VER-Curtailments-(\d{4})(\d{2})(\d{2})/.exec(url)!;
+      const rows = Array.from({ length: 288 }, (_, i) => {
+        const end = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 0, (i + 1) * 5)).toISOString();
+        return `,${end.slice(5, 7)}/${end.slice(8, 10)}/${end.slice(0, 4)} ${end.slice(11, 16)},1,0,0,0,0,0,SPP`;
+      });
+      return new Response([HEADER, ...rows].join("\n"));
+    });
+  }
+
+  it("asks again for a file whose connection failed, and does not go back to an older day than the last-good copy has", async () => {
+    stubPortal(1);
+    const fresh = await fetchSppVerCurtailments("SPP", NOW, {});
+    expect(fresh.wind.lastUpdated).toBe("2026-11-19T23:00:00.000Z");
+    expect(fresh.wind.totalTWh).toBeCloseTo(720 / 1e6, 12);
+
+    stubPortal(2);
+    await expect(fetchSppVerCurtailments("SPP", NOW, fresh as unknown as Record<string, RegionData>)).rejects.toThrow(
+      /data up to 2026-11-18T23:00:00.000Z, and its last-good record up to 2026-11-19T23:00:00.000Z/,
+    );
   });
 });

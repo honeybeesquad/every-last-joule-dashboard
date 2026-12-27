@@ -101,4 +101,12 @@ describe("a state's row", () => {
     expect(empty).not.toHaveProperty("generationTotalTWh");
     expect(curtailmentShare(empty)).toBeNull();
   });
+
+  it("is live while AEMO's reports go on, and not once they have stopped", () => {
+    const { "aemo-sa-wind": wind } = parseAemoDispatchCsv(report([
+      { time: "2026/12/01 10:05:00", forecast: 60, cleared: 20, capped: 1 },
+    ]));
+    expect(stateRegion("aemo-sa-wind", wind, new Date("2026-12-02T00:00:00Z")).sourceStatus).toBe("live");
+    expect(stateRegion("aemo-sa-wind", wind, new Date("2026-12-05T00:00:00Z")).sourceStatus).toBe("degraded");
+  });
 });

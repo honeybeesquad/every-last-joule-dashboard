@@ -40,7 +40,7 @@ The site's table of that time (Our World in Data) had 5 TWh of hydro output for 
 
 ## Known limitations
 
-- No published volume of spill was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero.
+- No published volume of spill was found in December 2026 (see [`docs/data-source-log.md`](../data-source-log.md), "Rows whose figure had no source"), so the waste is marked unpublished, not zero. The dams at Karuma and Isimba were called for less than they declared in the year to June 2025, for more than one reason: see "Hydro fleets: where a spill figure was looked for" there.
 - Only the yearly output is served, no hourly series.
 
 ## Links

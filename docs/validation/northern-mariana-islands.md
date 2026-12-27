@@ -1,6 +1,6 @@
 # Validation — Northern Mariana Islands (`northern-mariana-islands`)
 
-Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,22 +8,22 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 - **Country:** MNP
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** CNMI CUC annual reports. Grid present, ops unpublished.
-- **Source URL:** [https://www.cucgov.org/](https://www.cucgov.org/)
-- **Loader:** _(see region source / TSO-grid completeness loaders)_
+- **Source:** United Nations, Energy Statistics Yearbook 2023: solar output, an estimate. The EIA counted 5 MW of panels on roofs in that year. No figure for curtailed solar is collected, so the waste is unpublished.
+- **Source URL:** [https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf)
+- **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
-- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
+- **Waste status:** unpublished. Missing ≠ zero.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** n/a — no rate, the row has no waste figure
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
 
 | Year | Backfill rows | Backfill annual TWh | Published TSO annual TWh | Δ % | Source |
 |---|---|---|---|---|---|
-| _(no backfill or TSO anchors yet)_ | | | | | |
+| _(no backfill)_ | | | | | |
 
 ## Published anchors
 
@@ -34,11 +34,15 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 
 ## Discrepancy analysis
 
-Grid-completeness row. Waste is unpublished unless a later loader adds a published series. Do not read a zero `profile` as a measured finding.
+The row shows 5 GWh of solar in 2023, an estimate of the United Nations' [energy statistics yearbook](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf) (table 33, p. 478). The EIA counted 5 MW of solar panels on roofs in that year ([territory overview](https://www.eia.gov/state/text/CQ_overview.html)). Ember's table has no figure.
+
+No figure for lost output is collected here either, so do not read the zeros as a finding.
 
 ## Known limitations
 
-See `docs/methodology/historical-backfill.md` and STATUS.md TSO-grid completeness.
+- No figure for curtailed solar is collected, so the waste is marked unpublished, not zero.
+- The output is the yearbook's estimate, not a count.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 

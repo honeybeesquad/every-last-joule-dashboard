@@ -18,6 +18,7 @@ import { pathToFileURL } from "url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchJSON } from "../lib/fetch.js";
 import { withFallback } from "../lib/resilient.js";
+import { rowSource } from "../lib/source-provenance.js";
 import { solarProfile } from "../lib/typical-profiles.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 import { applyUncertainty } from "../lib/uncertainty.js";
@@ -88,11 +89,7 @@ export function buildDominicanFromOcJson(
     "anchor-implied",
   );
   const wind = applyUncertainty(
-    unpublishedEmptyRegion(
-      WIND_ID,
-      "OC does not split its figures by fuel. The wind output that is lost is counted in dominican-republic.",
-      points.at(-1)?.utcTimestamp,
-    ),
+    unpublishedEmptyRegion(WIND_ID, rowSource(WIND_ID), points.at(-1)?.utcTimestamp),
     { regionTier: "estimated", profileKind: "wind" },
   );
   const fuelShare = { solar: SOLAR_MW / (SOLAR_MW + WIND_MW), wind: WIND_MW / (SOLAR_MW + WIND_MW) };

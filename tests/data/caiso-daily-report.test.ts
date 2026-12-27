@@ -5,12 +5,14 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildCaisoMeasuredRegions,
   caisoDailyReportUrl,
+  fetchCaisoDailyReports,
   parseCaisoDailyRenewableReport,
 } from "../../src/data/caiso.json";
+import type { RegionData } from "../../src/lib/types";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "../fixtures/caiso", name), "utf8");
 const NOV_19 = { year: 2026, month: 11, day: 19 };
@@ -94,5 +96,50 @@ describe("CAISO Daily Renewable Report", () => {
     expect(solar.sourceNote).not.toMatch(/calibrated|×/);
     expect(solar.lastUpdated).toBe("2026-11-20T07:00:00.000Z"); // last hour start, 23:00 PST
     expect(solar.lastSuccessAt).toBe(solar.lastUpdated);
+  });
+
+  it("is live while the reports go on, and not once they have stopped", () => {
+    const report = { date: NOV_19, ...parseCaisoDailyRenewableReport(fixture("daily-renewable-report-nov-19-2026.html"), NOV_19) };
+    const status = (now: string) => buildCaisoMeasuredRegions([report], new Date(now)).wind.sourceStatus;
+    expect(status("2026-11-21T18:00:00Z")).toBe("live");
+    expect(status("2026-11-25T18:00:00Z")).toBe("degraded");
+  });
+});
+
+describe("CAISO's site refusing connections", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Ten in the morning in California on 20 November, so the newest report is the one for the 19th.
+  const NOW = new Date("2026-11-20T18:00:00Z");
+  const page = fixture("daily-renewable-report-nov-19-2026.html");
+  const upTo = (lastUpdated: string) =>
+    ({ wind: { lastUpdated }, solar: { lastUpdated } }) as unknown as Record<string, RegionData>;
+
+  /** Every report has the same figures. The first `refusals` requests for the report of 19 November fail. */
+  function stubSite(refusals: number) {
+    let asked = 0;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url === caisoDailyReportUrl(NOV_19) && ++asked <= refusals) throw new TypeError("fetch failed");
+      return new Response(page);
+    });
+  }
+
+  it("asks again for a report whose connection failed", async () => {
+    stubSite(1);
+    const { solar } = await fetchCaisoDailyReports(NOW, {});
+    expect(solar.lastUpdated).toBe("2026-11-20T07:00:00.000Z");
+    expect(solar.sourceNote).toMatch(/30 days 2026-10-21 to 2026-11-19/);
+  });
+
+  it("does not go back to an older day than the last-good copy has (regression: 11 of 91 builds, by up to 4 days)", async () => {
+    stubSite(2);
+    await expect(fetchCaisoDailyReports(NOW, upTo("2026-11-20T07:00:00.000Z"))).rejects.toThrow(
+      /data up to 2026-11-19T07:00:00.000Z, and its last-good record up to 2026-11-20T07:00:00.000Z/,
+    );
+    stubSite(2);
+    const { wind } = await fetchCaisoDailyReports(NOW, upTo("2026-11-19T07:00:00.000Z"));
+    expect(wind.lastUpdated).toBe("2026-11-19T07:00:00.000Z");
   });
 });

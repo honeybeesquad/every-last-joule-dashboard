@@ -1,6 +1,6 @@
 # Validation — Pakistan Wind (`pakistan-wind`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-27 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 <!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Pakistan: wind"
+- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Pakistan"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -39,7 +39,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 Until 2026-12-25 the row served 1.2 TWh a year, 99 GWh in the last 30 days before the change. That was nine tenths of the 1,337 GWh that NEPRA's State of Industry Report 2024 has for the year to June 2024. The count of the year after is less than half of it.
 
-NEPRA's State of Industry Report 2025 has 492 GWh for the year to June 2025, for wind and solar together ([Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf), slide 47). The report on plant performance, used here, has the quarters and names wind alone.
+NEPRA's State of Industry Report 2025 has 488 GWh of wind for the year to June 2025, 6% less ([Renewables First](https://uploads.renewablesfirst.org/Pakistan%20Electricity%20Review%202026.pdf), slide 47). The report on plant performance is used here, because it has the quarters.
 
 ## Known limitations
 
