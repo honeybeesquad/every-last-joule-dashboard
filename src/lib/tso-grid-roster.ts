@@ -100,6 +100,7 @@ const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   "faroe-islands-wind": "statics",
   "cabo-verde-wind": "statics",
   "cyprus-wind": "statics",
+  "orkney-wind": "statics",
   "new-caledonia": "statics",
   "pakistan-solar": "statics",
   "russia-murmansk-wind": "statics",

@@ -152,7 +152,8 @@ describe("regions", () => {
     // The same day: Russia's wind farms, of which only the one near Murmansk had a row. 716 + 1 = 717.
     // The same day: plants that stop at low prices in Great Britain, Poland and Austria. 717 + 3 = 720.
     // The same day: Uruguay's solar farms, which its wind row held until then. 720 + 1 = 721.
-    expect(REGIONS.length).toBe(721);
+    // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 721 + 9 = 730.
+    expect(REGIONS.length).toBe(730);
   });
 
   it("has 190 live regions across the three live sub-tiers (T1a/T1b/T1c)", () => {
@@ -444,7 +445,8 @@ describe("regions", () => {
     // 2026-12-27: the wind of six Chinese provinces. 523 + 6 = 529.
     // The same day: the output of twelve US grids without a row. 529 + 18 = 547.
     // The same day: Russia's wind farms. 547 + 1 = 548.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(548);
+    // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 548 + 9 = 557.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(557);
   });
 
   it("has 22 anchored regions", () => {
@@ -485,7 +487,7 @@ describe("regions", () => {
       "india-grid-india",
       // Grid markers for several fuels, waste unpublished
       "morocco", "azerbaijan", "sri-lanka", "taiwan", "manitoba", "cuba", "rwanda",
-      "aruba", "curacao", "caribbean-netherlands",
+      "aruba", "curacao", "caribbean-netherlands", "aland", "saint-helena",
       // 2026-09-20 unpublished grid markers (no public fuel split)
       "alaska-railbelt", "new-brunswick", "nunavut",
       // The operators' counts of lost wind and solar are not split by fuel

@@ -634,6 +634,15 @@ Last updated: 2026-12-27
 | Cook Islands | estimated | solar | 0 | [cook-islands](./cook-islands.md) |
 | Mayotte | estimated | solar | 0 | [mayotte](./mayotte.md) |
 | Falkland Islands | estimated | wind | 0 | [falkland-islands](./falkland-islands.md) |
+| Åland | estimated | mixed | 0 | [aland](./aland.md) |
+| Jersey | estimated | solar | 0 | [jersey](./jersey.md) |
+| Isle of Man | estimated | hydro | 0 | [isle-of-man](./isle-of-man.md) |
+| Bermuda | estimated | solar | 0 | [bermuda](./bermuda.md) |
+| Anguilla | estimated | solar | 0 | [anguilla](./anguilla.md) |
+| Saint Martin | estimated | solar | 0 | [saint-martin](./saint-martin.md) |
+| Saint Helena | estimated | mixed | 0 | [saint-helena](./saint-helena.md) |
+| Antarctica (Ross Island) | estimated | wind | 0 | [antarctica-ross-island](./antarctica-ross-island.md) |
+| Orkney Wind | estimated | wind | 0 | [orkney-wind](./orkney-wind.md) |
 | Sweden South Solar | estimated | solar | 0 | [sweden-south-solar](./sweden-south-solar.md) |
 | Sweden South Wind | anchored | wind | 0 | [sweden-south-wind](./sweden-south-wind.md) |
 | Eswatini | estimated | solar | 0 | [eswatini](./eswatini.md) |

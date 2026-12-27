@@ -625,6 +625,15 @@ Montserrat,MSR,solar,no-public-series,tso-grid-markers,unpublished,montserrat,Gr
 Cook Islands,COK,solar,no-public-series,tso-grid-markers,unpublished,cook-islands,Grid present; no public ops series wired.
 Mayotte,MYT,solar,no-public-series,tso-grid-markers,unpublished,mayotte,Grid present; no public ops series wired.
 Falkland Islands,FLK,wind,no-public-series,tso-grid-markers,unpublished,falkland-islands,Grid present; no public ops series wired.
+Åland,ALA,mixed,no-public-series,tso-grid-markers,unpublished,aland,Grid present; no public ops series wired.
+Jersey,JEY,solar,no-public-series,tso-grid-markers,unpublished,jersey,Grid present; no public ops series wired.
+Isle of Man,IMN,hydro,no-public-series,tso-grid-markers,unpublished,isle-of-man,Grid present; no public ops series wired.
+Bermuda,BMU,solar,no-public-series,tso-grid-markers,unpublished,bermuda,Grid present; no public ops series wired.
+Anguilla,AIA,solar,no-public-series,tso-grid-markers,unpublished,anguilla,Grid present; no public ops series wired.
+Saint Martin,MAF,solar,no-public-series,tso-grid-markers,unpublished,saint-martin,Grid present; no public ops series wired.
+Saint Helena,SHN,mixed,no-public-series,tso-grid-markers,unpublished,saint-helena,Grid present; no public ops series wired.
+Antarctica (Ross Island),ATA,wind,no-public-series,tso-grid-markers,unpublished,antarctica-ross-island,Grid present; no public ops series wired.
+Orkney Wind,GBR,wind,not-collecting,statics,legacy-unspecified,orkney-wind,A named report has the volume; it is typed in. No feed.
 Canary Islands Wind,ESP,wind,live-tso,spainIslandLosses,legacy-unspecified,canary-islands-wind,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."
 Canary Islands Solar,ESP,solar,live-tso,spainIslandLosses,legacy-unspecified,canary-islands-solar,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."
 Balearic Islands Solar,ESP,solar,live-tso,spainIslandLosses,legacy-unspecified,balearic-islands-solar,"REE's output by the day, without hours (REData, no token). The waste is REE's own monthly figure of what the islands' grids could not take: the share of the same month in the latest year with a figure for the Canaries, the newest month's count for the Balearics."

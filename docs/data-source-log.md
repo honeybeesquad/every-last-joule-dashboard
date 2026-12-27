@@ -1250,7 +1250,7 @@ Spain, × 2% and × 1% for Poland.
 ## Great Britain's distribution grids — searched (not used)
 
 NESO's file has the cuts that it orders on the main grid. The local networks hold back wind and solar farms of their own, most of them under contracts that allow it.
-Searched on 26 December 2026. **None of the documents gives a volume of lost energy that this site could use.**
+Searched on 26 December 2026. **None of the documents gives the lost energy of a whole network.** Only Orkney's is known, see the last point.
 
 - **SP Energy Networks** (central Scotland, Merseyside and North Wales) is the one that counts it: the energy that its automatic control held back, in MWh, by type of generator and by grid supply point,
   for the last three months ([method](https://www.spenergynetworks.co.uk/userfiles/file/Curtailment_SPEN_009_Methodology.pdf)). The tables are on its open data portal (`spenergynetworks.opendatasoft.com`, datasets `generator-type` and `gsp`), which was not in reach. They come first when it is.
@@ -1259,7 +1259,7 @@ Searched on 26 December 2026. **None of the documents gives a volume of lost ene
   The 242 GWh raised the generators' income by £3.4 million, £14 for each MWh, so they are probably capacity times hours and not energy.
 - **UK Power Networks** (London, the East and the South East): 49 generators with 500 MW were held back by 2% of their output, after 8.7% two years earlier ([21 January 2026](https://www.ukpowernetworks.co.uk/news/new-help-for-renewable-generators-delivers-more-green-energy-to-homes)). Its list of events needs a login.
 - **Scottish and Southern Electricity Networks** has Orkney's output by the half hour for 2016 to 2024, without the cuts. A [study of 2020](https://localenergy.scot/wp-content/uploads/2022/02/HSO-report-Final-Version-for-LECF-Nov-2020.pdf) (table 6.1, p. 46)
-  has them for Orkney's wind farms: 2.2 MW on average in 2019, which is about 19 GWh a year, and 2.6 MW from 2014 to 2019.
+  has them for 23 of Orkney's wind turbines: 2.2 MW on average in 2019, which is about 19 GWh a year, and 2.6 MW from 2014 to 2019. `orkney-wind` uses it: see [Small grids and missing territories](#small-grids-and-missing-territories-used).
 
 ---
 
@@ -1964,13 +1964,13 @@ have taken.
 
 ## Yearly output beside a loss (used)
 
-**Used for:** the 49 rows of `FLEETS_WITH_LOSS` in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
-It is of another period, so it makes no share.
+**Used for:** the 50 rows of `FLEETS_WITH_LOSS` in `src/lib/yearly-output.ts` (since 2026-12-27). They have a loss, and no series of the output behind it. A year's output gives a measure of the loss.
+It is of another period, so it makes no share. A share lost is the loss over loss and output together, the way that [NREL](https://nrel.gov/docs/fy21osti/74176.pdf) defines a rate of curtailment.
 
 - **The whole country, 33 rows:** the table of the section above. Honduras takes wind and solar together, because its loss is of both.
   Some losses are of fewer plants than the output: Argentina's and Uruguay's hydro rows count one dam, Italy's run-of-river plants, Nepal's 18 private
   plants, and Cyprus's the plants on the distribution grid. So the site calls the figure the country's output, not the output of these plants.
-- **A part of a country, 16 rows:** its own figure, with `partOfCountry` set. They follow below.
+- **A part of a country, 17 rows:** its own figure, with `partOfCountry` set. They follow below.
 - **Cabo Verde, 2025:** the 89.2 GWh of Cabeólica's four wind farms, whose loss the row has (see "Small grids and missing territories").
 - **Great Britain, 2025:** 25.16 TWh from the wind farms on Scotland's main grid and 43.53 TWh in England and Wales, all 17,520 half hours of NESO's
   [metered wind output](https://api.neso.energy/api/3/action/package_show?id=monthly-operational-metered-wind-output) (NESO Open Data Licence). The file for this year cannot stand
@@ -1985,6 +1985,7 @@ It is of another period, so it makes no share.
 - **Hawaii, 2025:** wind farms and large solar plants, 905 GWh on Oahu, 306 in Maui County and 276 on Hawaii Island (Hawaiian Electric,
   [report on the renewable portfolio standard](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2025.pdf), p. 4).
 - **Murmansk's wind, 2025:** 442.7 GWh (see "Russia: the wind farm near Murmansk").
+- **Orkney's wind, 2019:** 68 GWh, from the 23 turbines that the loss is of, in the same year (see "Small grids and missing territories").
 - **To update:** once a year, when the reports for the last year are out.
 
 ---
@@ -2022,7 +2023,8 @@ wind (1.4 in 2025). Malta, Kosovo, Montenegro's solar and Nicaragua take it only
 | Monaco, solar | 2.2 GWh in 2022 | [Transparency report](https://unfccc.int/sites/default/files/resource/BTR%201_Monaco.pdf), p. 36 |
 
 - **Years that begin in April** are stored under the year in which they begin: Saskatchewan's and New Brunswick's as 2025, Manitoba's as 2024.
-- **No output found, eight markers:** Nunavut runs on diesel. The line between Central America's grids (`guatemala-siepac`) has no plants of its own. Timor-Leste, Sabah and the Northern Mariana Islands have no published figure. The Northern
+- **Timor-Leste and the Northern Mariana Islands** are in the table of "Small grids and missing territories".
+- **No output found, six markers:** Nunavut runs on diesel. The line between Central America's grids (`guatemala-siepac`) has no plants of its own. Sabah has no published figure. The Northern
   Territory and the Pilbara share a row, and no figure for both was found. Iraq's 0.61 TWh of solar are not divided between the federal grid and Kurdistan's.
 - **No wind farm to show, twelve rows:** see "US grids without a published volume".
 - **To update:** once a year. The federal overviews of Canada's provinces stop at 2022. Statistics Canada's monthly tables have newer figures, but not from a page that could be read here.
@@ -2349,14 +2351,17 @@ Looked for on 26 December 2026.
 
 ## Small grids and missing territories (used)
 
-**Used for:** `faroe-islands-wind`, `cabo-verde-wind`, `cyprus-wind` and `new-caledonia` in `src/data/statics.json.ts`, and the output of six markers in
-`src/lib/tso-grid-markers.ts`. Read on 26 December 2026. None of the four losses comes with months or hours.
+**Used for:** `faroe-islands-wind`, `orkney-wind`, `cabo-verde-wind`, `cyprus-wind` and `new-caledonia` in `src/data/statics.json.ts`, and the output of 16 markers in
+`src/lib/tso-grid-markers.ts`. Read on 26 and 27 December 2026. None of the five losses comes with months or hours.
 
 - **Faroe Islands, wind: about 72 GWh in 2023.** The [Environment Agency](https://orkan.fo/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023) says that so much wind power was not used, because the utility's new battery and
   condensers were not yet in full use ([notes](https://kvf.fo/sites/default/files/orkuframleidsla-og-orkunytsla-i-foroyum-i-2023-kunning-og-vidmerkingar.pdf), p. 3). The utility, SEV, used
   [68% of the wind energy in 2024](https://www.sev.fo/um-okkum/midlar-og-samskifti/tidindi/urslitid-hja-sev-fyri-2024-a-sama-stoedi-sum-undanfarna-ar), and 53% in 2022. With 153 GWh taken in, 2024 lost about 72 GWh too.
   Two private wind farms had delivered 225 of 357 GWh since 2022, and SEV pays 30.9 million kroner for the rest ([KVF, 17 January 2025](https://kvf.fo/netvarp/sv/2025/01/17/31-millionir-fyri-obruktan-streym)).
   The agency also has 11 GWh of hydro lost in 2023 to work at a power station, which is not spill as this site counts it.
+- **Orkney, wind: about 19 GWh in 2019.** The islands' grid holds 23 wind turbines (24.3 MW) back by itself when its cables are full: 2.2 MW on average in that year, while they delivered 7.8, so 22% of what they could have made.
+  From 2014 on it was 3.7, 2.6, 2.7, 1.7, 2.5 and 2.2 MW ([Heat Smart Orkney, final report](https://localenergy.scot/wp-content/uploads/2022/02/HSO-report-Final-Version-for-LECF-Nov-2020.pdf), November 2020, table 6.1, p. 46).
+  NESO's file of cuts, behind `gb-scotland-wind`, has none of it, because the national operator does not order it. No later year was found.
 - **Cabo Verde, wind: 27.1 GWh in 2025.** Cabeólica's four wind farms had 116,320 MWh available and made 89,181 ([report 2025](https://cabeolica.com/wp-content/uploads/2026/08/Relatorio_e_Contas_2025_PT.pdf), chart on p. 22).
   A table on p. 7 has 79% of the available energy used, which would make it about 24 GWh. 2024: 88,664 and 71,714. 2023: 88,329 and 71,755 ([report 2024](https://cabeolica.com/wp-content/uploads/2025/09/RC_2024_EN.pdf)).
   The reports name limits of the grid on Sal and São Vicente, and do not explain the difference. The turbines were ready 97 to 98.5% of the time. A [review of 2019](https://islandstudiesjournal.org/article/84532-options-for-achieving-cape-verde-s-100-renewable-electricity-goal-a-review/attachment/173531.pdf)
@@ -2375,6 +2380,21 @@ Looked for on 26 December 2026.
 | Bonaire, Sint Eustatius and Saba | 25.9 GWh of wind and 22.9 of solar in 2024 | [Statistics Netherlands](https://longreads.cbs.nl/the-caribbean-netherlands-in-numbers-2025/how-has-the-production-of-renewable-electricity-changed/) |
 | Mayotte, solar | about 31 GWh in 2024 | [CRE, annex 2 of July 2026](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-149_CSPE_2026-2027_annexe_2.pdf), p. 35: 30.9 GWh are expected for 2026. The annex of 2025 has 21.6 GWh for 2025, 30% less than in 2024 |
 | Falkland Islands, wind | 5.5 GWh in the year to June 2018 | [Energy strategy](https://www.gov.fk/environment/wp-content/uploads/sites/6/2025/09/Energy-Strategy-and-Appendices.pdf) |
+| Åland, wind and solar | 202 and 16 GWh in 2025 | [Statistics Åland (ÅSUB)](https://www.asub.ax/sites/default/files/media/document/ALSIFF26%20ENG.pdf), p. 3. The solar figure is worked out from the panels' capacity. Finland's statistics count both too |
+| Bermuda, solar | 15 GWh in 2023 | United Nations, Energy Statistics Yearbook 2023, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 474 |
+| Jersey, solar | 9.7 GWh in the year to September 2026 | [Jersey Electricity, annual report 2026](https://www.jec.co.uk/media/wotpr4n4/je-annual-report-2026.pdf), p. 43: its own solar farms. It was 5.8 the year before |
+| Northern Mariana Islands, solar | 5 GWh in 2023, an estimate | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 478 |
+| Anguilla, solar | 4 GWh in 2023, an estimate | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 468 |
+| Ross Island in Antarctica, wind | 6.8 GWh from January 2010 to February 2012, about 3.1 a year | [Roberts, NREL, 2012](https://sundowner.colorado.edu/seefeldt/ptc-2005_2016/2012_pdf/PTC_2012_Roberts.pdf) |
+| Isle of Man, hydro | 3 GWh in 2023 | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 464. The Sulby station makes over 3 GWh in an average year ([Isle of Man Today](https://www.iomtoday.co.im/news/forty-years-of-hydro-electric-power-240349)) |
+| Timor-Leste, hydro and solar | 2 and 1 GWh in 2023, both estimates | United Nations, [table 33](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf), p. 460 |
+| Saint Martin, solar | 1.7 GWh in 2022 | [EDF, the utility](https://edf.gp/sites/sei_gp/files/2023-11/BP_23_Saint_Martin.pdf), p. 10 |
+| Saint Helena, wind and solar | 1,423 MWh in the year to March 2024 | [Utilities Regulatory Authority](https://www.sainthelena.gov.sh/wp-content/uploads/2024/07/URA-Report-23-24-FINAL-1.pdf), p. 57. Divided by the output of 2021-22, 1,258 MWh of wind and 971 of solar ([Audit Saint Helena](https://audit.gov.sh/wp-content/uploads/2026/03/Audit-SH_Implementation-of-SHs-Energy-Strategy-Mar-2026.pdf), p. 19) |
+
+The last ten are of 27 December. The yearbook is the only one of these sources with a figure for most small territories. Its latest year is 2023, and an asterisk marks its estimates.
+**Left without a row:** Gibraltar, Sint Maarten and Tokelau, for which nothing was found; Guernsey, where the yearbook has no solar, though the island had [nearly 4 MW of panels](https://guernseypress.com/news/2025/10/28/island-looks-set-to-miss-2025-solar-energy-targets) in October 2025;
+Saint Barthélemy, with [one plant of 24 MWh a year](https://edf.gp/sites/sei_gp/files/2023-11/BP_23_Saint_Barthelemy_0.pdf) (slide 10); Norfolk Island, which the yearbook does not have; and Niue, whose [plant of 2.8 MW](https://islandsbusiness.com/news-break/niue-solar-project-cuts-diesel-use-saves-millions-in-fuel-costs/)
+was handed over in July 2026 and has no year's output yet. Western Sahara's wind farms are in Morocco's figures.
 
 **Searched, without a national volume of lost output:** Moldova, Samoa, Tonga, Guam, Palau, Jamaica, El Salvador and Nigeria's hydro, and the territories
 that have a row since that day. In Sri Lanka one company has a count: WindForce lost about 6.8 GWh of wind, 8.8 of solar and 5 of hydro in the year to
@@ -2388,7 +2408,7 @@ March 2026 ([report](https://cdn.cse.lk/cmt/upload_report_file/2173_178756412243
 It should be at or near one of the fleet's largest stations, or in the middle of its plants.
 
 - **The check:** `scripts/research/markers_against_plants.py` compares the points with the [Global Power Plant Database](https://datasets.wri.org/dataset/globalpowerplantdatabase) of the World Resources Institute, version 1.3
-  (34,900 plants, CC BY 4.0). On 27 December 2026, 200 of the 721 points had no listed plant of their kind within 60 km. For another 138 rows the list has no plant of their kind at all.
+  (34,900 plants, CC BY 4.0). On 27 December 2026, 200 of the 721 points had no listed plant of their kind within 60 km. After the moves below, and with nine new rows, it was 159 of 730. For another 145 rows the list has no plant of their kind at all.
 - **What the list lacks:** plants built since about 2020, which is most of Africa's solar farms, and many wind farms in Italy, Germany and Austria. So a row that the check names is not wrong by that alone. The rows were gone through one by one,
   with the plant pages of the Global Energy Monitor's wiki for the newer plants ([an example](https://www.gem.wiki/Manah_solar_farm)).
 - **The result:** 77 points moved, by 31 to 1,708 km. 42 of them go to a station in the first list, 35 to one in the second. [The table](research/2026-12-27-marker-positions.csv) has the old and the new point, the station, its size and the page.

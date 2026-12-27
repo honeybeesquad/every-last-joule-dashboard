@@ -151,6 +151,7 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   "faroe-islands-wind": "flat",
   "cabo-verde-wind": "flat",
   "cyprus-wind": "flat",
+  "orkney-wind": "flat",
   "new-caledonia": "solar",
   "alberta-wind": "flat",
   "alberta-solar": "solar",

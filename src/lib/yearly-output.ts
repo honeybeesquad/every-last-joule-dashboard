@@ -63,6 +63,8 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   // NESO's metered output of the wind farms on the grid of Great Britain, all half hours of 2025.
   "gb-scotland-wind": part(25.16, 2025),
   "gb-england-wales-wind": part(43.53, 2025),
+  // 23 of Orkney's wind turbines, by the report that has their loss.
+  "orkney-wind": part(0.0683, 2019),
   // Department for the Economy: 72% and 6% of the 4,073 GWh of renewable output.
   "northern-ireland-wind": part(2.9, 2025),
   "northern-ireland-solar": part(0.24, 2025),

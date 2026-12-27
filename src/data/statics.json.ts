@@ -116,6 +116,10 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // on Sal. In 2017 the utility took 75% of what they could have made, and 54% on Sal (Island
   // Studies Journal 14(1), 2019, p. 46). The turbines were ready 97% of the time in 2024.
   "cabo-verde-wind": { annualTWh: 0.02714, kind: "flat", source: "Cabeólica, yearly report 2025: its wind farms had 116.3 GWh available and made 89.2. The 27.1 GWh between them are counted as lost: a study of 2019 put such a gap in 2017 down to wind power that the islands' grids did not take. No months are given, so it is spread evenly", reportDate: "2025" },
+  // Table 6.1 (p. 46) has the mean power held back and delivered, from 2014 to 2019: 3.7, 2.6,
+  // 2.7, 1.7, 2.5 and 2.2 MW held back, and 7.8 delivered in 2019. NESO's file of cuts has none
+  // of it, because the network's own control stops these turbines, not the national operator.
+  "orkney-wind": { annualTWh: 0.0193, kind: "flat", source: "Heat Smart Orkney, final report: the grid's automatic control held 2.2 MW back on average from 23 wind turbines in 2019, while they delivered 7.8. No later year and no hours were found, so it is spread evenly", reportDate: "2019" },
   // Wind farms on the distribution grid are in the row for Cyprus (cyprus-curtailment.json.ts).
   "cyprus-wind": { annualTWh: 0.0095, kind: "flat", source: "CyprusGrid, a private platform that analyses the market: wind farms on the transmission grid lost 9.5 GWh in 2025. No count by the grid operator was found. No months are given, so it is spread evenly", reportDate: "2025" },
   "new-caledonia": { annualTWh: 0.016, kind: "solar", localSolarPeakUTC: 1.0, source: "Enercal, report 2024-2025: 16 GWh of solar output made and not used in the year to June 2025. No months are given, and the hours follow a typical solar day", reportDate: "2025-06" },

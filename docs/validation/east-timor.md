@@ -8,8 +8,8 @@ Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section:
 - **Country:** TLS
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** No output to show: IRENA has none for its solar panels since 2020. No figure for curtailed solar is collected, so the waste is unpublished. Its former 0.02 TWh/yr anchor (IRENA Timor-Leste 2024) cited no curtailment figure, so it was dropped in December 2026.
-- **Source URL:** [https://www.irena.org/Data/Downloads/IRENASTAT](https://www.irena.org/Data/Downloads/IRENASTAT)
+- **Source:** United Nations, Energy Statistics Yearbook 2023: 2 GWh of hydro and 1 of solar, both estimates. No figure for lost output is collected, so the waste is unpublished. Its former 0.02 TWh/yr anchor (IRENA Timor-Leste 2024) cited no curtailment figure, so it was dropped in December 2026.
+- **Source URL:** [https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf)
 - **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
@@ -34,7 +34,7 @@ Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section:
 
 ## Discrepancy analysis
 
-The row shows no output. IRENA's table of output has no figure for the country's solar panels since 2020.
+The row shows the output of 2023, 2 GWh of hydro and 1 of solar. Both are estimates of the United Nations' [energy statistics yearbook](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf) (table 33, p. 460). IRENA's table has no figure for the solar panels since 2020.
 
 No figure for lost output is collected here either, so do not read the zeros as a finding.
 
@@ -44,7 +44,9 @@ The [table of yearly outputs](../../data/national-generation.json) has no figure
 
 ## Known limitations
 
-- Neither an output nor a loss is known, so the row is only a place on the map.
+- No figure for lost output is collected, so the waste is marked unpublished, not zero.
+- The output is the yearbook's estimate, not a count.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 

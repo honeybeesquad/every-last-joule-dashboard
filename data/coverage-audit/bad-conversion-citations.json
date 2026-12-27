@@ -1,8 +1,8 @@
 {
-  "totalValidationDocs": 736,
+  "totalValidationDocs": 745,
   "docsCitingBadConversionCheck": 79,
-  "docsNotCiting": 657,
-  "pctCited": 10.73,
+  "docsNotCiting": 666,
+  "pctCited": 10.6,
   "perDocCitations": [
     {
       "file": "aeci-solar.md",
@@ -120,6 +120,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "aland.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "alaska-railbelt.md",
       "cited": false,
       "matchedPatterns": []
@@ -172,11 +177,21 @@
       "matchedPatterns": []
     },
     {
+      "file": "anguilla.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "annual-floor-2025.md",
       "cited": true,
       "matchedPatterns": [
         "bad[\\s-]conversions?\\s+check"
       ]
+    },
+    {
+      "file": "antarctica-ross-island.md",
+      "cited": false,
+      "matchedPatterns": []
     },
     {
       "file": "antigua-and-barbuda.md",
@@ -358,6 +373,11 @@
     },
     {
       "file": "benin.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "bermuda.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -1982,6 +2002,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "isle-of-man.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "iso-ne-maine-vermont.md",
       "cited": false,
       "matchedPatterns": []
@@ -2206,6 +2231,11 @@
     },
     {
       "file": "jeju.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "jersey.md",
       "cited": false,
       "matchedPatterns": []
     },
@@ -2831,6 +2861,11 @@
       "matchedPatterns": []
     },
     {
+      "file": "orkney-wind.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
       "file": "pace-solar.md",
       "cited": false,
       "matchedPatterns": []
@@ -3106,6 +3141,16 @@
     },
     {
       "file": "rwanda.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "saint-helena.md",
+      "cited": false,
+      "matchedPatterns": []
+    },
+    {
+      "file": "saint-martin.md",
       "cited": false,
       "matchedPatterns": []
     },

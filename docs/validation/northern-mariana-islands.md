@@ -8,8 +8,8 @@ Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section:
 - **Country:** MNP
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** The utility (CUC) publishes yearly reports only. The EIA counted 5 MW of solar panels on roofs in 2023. No figure for their output or for curtailment was found, so the waste is unpublished.
-- **Source URL:** [https://www.eia.gov/state/text/CQ_overview.html](https://www.eia.gov/state/text/CQ_overview.html)
+- **Source:** United Nations, Energy Statistics Yearbook 2023: solar output, an estimate. The EIA counted 5 MW of panels on roofs in that year. No figure for curtailed solar is collected, so the waste is unpublished.
+- **Source URL:** [https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf)
 - **Loader:** [`tso-grid-markers.json.ts`](../../src/data/tso-grid-markers.json.ts), which reads the list in [`tso-grid-markers.ts`](../../src/lib/tso-grid-markers.ts)
 - **Structural gap:** no
 - **Waste status:** unpublished. Missing ≠ zero.
@@ -34,13 +34,15 @@ Last updated: 2026-12-27 · Sprint: Every row shows its output · Paper section:
 
 ## Discrepancy analysis
 
-The row shows no output. The EIA counted 5 MW of solar panels on roofs in 2023 ([territory overview](https://www.eia.gov/state/text/CQ_overview.html)). No figure for their output was found, and Ember's table has none.
+The row shows 5 GWh of solar in 2023, an estimate of the United Nations' [energy statistics yearbook](https://unstats.un.org/unsd/energystats/pubs/yearbook/2023/t33.pdf) (table 33, p. 478). The EIA counted 5 MW of solar panels on roofs in that year ([territory overview](https://www.eia.gov/state/text/CQ_overview.html)). Ember's table has no figure.
 
 No figure for lost output is collected here either, so do not read the zeros as a finding.
 
 ## Known limitations
 
-- Neither an output nor a loss is known, so the row is only a place on the map.
+- No figure for curtailed solar is collected, so the waste is marked unpublished, not zero.
+- The output is the yearbook's estimate, not a count.
+- Only the yearly output is served, no hourly series.
 
 ## Links
 

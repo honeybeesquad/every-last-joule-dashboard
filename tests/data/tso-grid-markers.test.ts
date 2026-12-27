@@ -35,7 +35,7 @@ describe("TSO grid markers", () => {
   it("show a year's output, or say why there is none", () => {
     const without = Object.values(buildTsoGridMarkers()).filter((row) => !row.annualGeneration);
     expect(without.map((row) => row.regionId).sort()).toEqual([
-      "east-timor", "guatemala-siepac", "iraq-mainland", "kurdistan", "malaysia-sabah", "northern-mariana-islands", "nt-pilbara", "nunavut",
+      "guatemala-siepac", "iraq-mainland", "kurdistan", "malaysia-sabah", "nt-pilbara", "nunavut",
     ]);
     for (const row of without) {
       expect(row.sourceNote, row.regionId).toMatch(/No output to show|no renewable output|No figure for (its solar|their) output/);

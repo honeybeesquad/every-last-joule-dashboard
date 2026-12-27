@@ -938,6 +938,9 @@
   "faroe-islands-wind": {
     "tso_annual_latest": "Environment Agency, 2023: 0.072 TWh of wind power not used"
   },
+  "orkney-wind": {
+    "tso_annual_latest": "none by the grid operator. Heat Smart Orkney, 2019: 0.0193 TWh held back from 23 wind turbines"
+  },
   "new-caledonia": {
     "tso_annual_latest": "Enercal, July 2024 to June 2025: 0.016 TWh of solar output not used"
   },
