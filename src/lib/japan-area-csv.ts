@@ -106,10 +106,11 @@ const isFilledIn = (cells: string[]): boolean => cells.slice(2).some((cell) => N
  * 20- vs 22-col layouts and quoted fields), and accumulates 30-min samples.
  * Non-data rows (banners, blanks, footers) are skipped because their first
  * cell does not parse as a date, and rows the area has not filled in yet
- * because they are not a measurement.
+ * because they are not a measurement. Kansai's file of November 2026 ends its
+ * lines with a bare carriage return.
  */
 export function parseAreaCsv(decoded: string, cfg: { dateFormat: DateFormat }): AreaParsed {
-  const lines = decoded.split(/\r?\n/);
+  const lines = decoded.split(/\r\n?|\n/);
   let headerIdx = -1, solarCol = -1, windCol = -1, solarGenCol = -1, windGenCol = -1;
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].includes("太陽光出力制御量")) continue;

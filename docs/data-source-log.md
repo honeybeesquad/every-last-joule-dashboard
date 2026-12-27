@@ -2070,6 +2070,7 @@ All ten grid operators publish the same columns by the half hour: demand, output
 their files and pages on 26 December 2026, and in the site's archive since June:
 
 - **Hokkaido** writes the rows of the whole month in advance, with empty cells. On 26 December the [December file](https://www.hepco.co.jp/network/con_service/public_document/supply_demand_results/index.html)
+- **Kansai** ended the lines of its [November 2026 file](https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_202611_06.csv) with a bare carriage return, while the December file has usual line ends (read on 27 December 2026). The site read November as empty.
   had numbers to 23:30 on Sunday the 20th. The page gives no schedule. In the archive, `japan-hokkaido-solar` and `-wind` rise only on Mondays and Tuesdays, so the file seems to be
   filled in once a week, up to Sunday. The file of a new month comes with the first update of that month: on 7 September, 5 October, 2 November and 7 December, all Mondays.
 - **Hokuriku** also writes the rows in advance, and [fills them in within an hour](https://www.rikuden.co.jp/nw/denki-yoho/results_jyukyu.html).

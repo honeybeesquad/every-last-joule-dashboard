@@ -19,4 +19,10 @@ describe("kansai loader (japan-kansai, via shared eria_jukyu parser)", () => {
     expect(r.points[0].intervalHours).toBeCloseTo(0.5, 6);
     for (const p of r.points) expect(p.mw).toBeGreaterThanOrEqual(0);
   });
+
+  it.each([["a bare carriage return", "\r"], ["both characters", "\r\n"]])("reads lines that end with %s", (_case, end) => {
+    const text = readFileSync(join(__dirname, "../fixtures/japan-area-20col.csv"), "utf8");
+    const rewritten = text.split(/\r?\n/).join(end);
+    expect(parseAreaCsv(rewritten, { dateFormat: "slash" })).toEqual(parseAreaCsv(text, { dateFormat: "slash" }));
+  });
 });
