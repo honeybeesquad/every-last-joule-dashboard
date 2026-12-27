@@ -202,7 +202,7 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - Output: the rows show it beside the loss (since 2026-12-27). West Texas and the Panhandle have 69% of the wind and 37% of the solar, see below.
 - When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
   old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
-- A day of 24 zeros is a day without data, because a fleet of this size never stands still for one. With fewer than 660 of the 720 hours left, the
+- 24 hours of zeros or more in a row are a gap in the data, because a fleet of this size never stands still for a day, and the longest night in the feed since 2025 was 15 hours. With fewer than 660 of the 720 hours left, the
   fuel keeps its last good figures too. With more, the total is 30 times the mean day, so that the gap does not make it smaller.
 - The small grids of `src/data/eia-vre-bas.json.ts` can have a day without output, so their zeros count. For Colorado (`PSCO`) the EIA
   lacked an eighth of the hours on 24 and 26 December 2026.

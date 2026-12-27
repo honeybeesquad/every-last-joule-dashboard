@@ -94,24 +94,31 @@ function withoutFaults(hours: Hour[]): Hour[] {
   return usual > 0 ? hours.filter(({ mw }) => Math.abs(mw) <= FAULT_FACTOR * usual) : hours;
 }
 
+/** No night in the feed is longer than 15 hours, and no large fleet stands still for a day. */
+const GAP_HOURS = 24;
+
 /**
- * The hours of a large fleet, without the gaps that the EIA fills with zeros, as
- * in the solar of the Southwest Power Pool from 19 February to 16 March 2026,
- * and in New York's until 23 November 2026. No such fleet stands still for a
- * whole day. The zeros of an unfinished day may be a night, unless they go on
- * from such a gap.
+ * The hours of a large fleet, without the gaps that the EIA fills with zeros. It
+ * did so for New York's solar until 23 November 2026, and for the Southwest Power
+ * Pool's from 18 February to 16 March 2026 and on four single days since January 2025.
  */
-function withoutEmptyDays(hours: Hour[]): Hour[] {
-  const days = new Map<string, Hour[]>();
+function withoutZeroGaps(hours: Hour[]): Hour[] {
+  const kept: Hour[] = [];
+  let zeros: Hour[] = [];
+  const endZeros = () => {
+    if (zeros.length < GAP_HOURS) kept.push(...zeros);
+    zeros = [];
+  };
   for (const hour of hours) {
-    const day = hour.utcTimestamp.slice(0, 10);
-    days.set(day, [...(days.get(day) ?? []), hour]);
+    if (hour.mw > 0) {
+      endZeros();
+      kept.push(hour);
+    } else {
+      zeros.push(hour);
+    }
   }
-  let inGap = false;
-  return [...days.values()].filter((day) => {
-    inGap = !day.some(({ mw }) => mw > 0) && (inGap || day.length >= 24);
-    return !inGap;
-  }).flat();
+  endZeros();
+  return kept;
 }
 
 /**
@@ -124,7 +131,7 @@ function addUpCodes(rows: Row[], respondent: string, fueltype: FuelCode, largeFl
     .map((row) => ({ ...row, utcTimestamp: eiaHourStartUtc(row.period), mw: Number.parseFloat(row.value) }))
     .filter(({ mw }) => Number.isFinite(mw));
   const [others, battery] = FUEL_CODES[fueltype].map((code) => withoutFaults(hours.filter((hour) => hour.fueltype === code)));
-  const plain = largeFleet ? withoutEmptyDays(others) : others;
+  const plain = largeFleet ? withoutZeroGaps(others) : others;
   const needsBoth = fueltype === "SUN" && NEED_BOTH_SOLAR_CODES.has(respondent);
   // The Salt River Project's take more than they give: a battery that charges from the grid.
   if (!needsBoth && battery.reduce((sum, { mw }) => sum + mw, 0) <= 0) return plain;

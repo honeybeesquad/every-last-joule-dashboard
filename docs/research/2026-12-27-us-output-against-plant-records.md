@@ -49,7 +49,7 @@ The site's US rows rest on the EIA's hourly feed, which the grids fill in themse
 
 4. **Two rows stood 700 km from their wind and solar farms.** `swpw-wind` and `swpw-solar` were in the Texas Panhandle. Their plants are in Wyoming, Nebraska and Colorado. Four more were 320 to 380 km off: `pacw-wind`, `pace-wind`, `nevp-wind` and `aeci-wind`. All six stand at the middle of their plants now, weighted by capacity.
 
-5. **New York's solar was zero for longer than the site said.** The feed had only zeros for it from 2018 until 23 November 2026, 13:00 UTC, and has real values since. The Southwest Power Pool's solar was zero for 26 days, from 19 February to 16 March 2026.
+5. **New York's solar was zero for longer than the site said.** The feed had only zeros for it from 2018 until 23 November 2026, 13:00 UTC, and has real values since. The Southwest Power Pool's solar was zero for 27 days, from 18 February to 16 March 2026, and on four single days before that: 24 March, 28 May and 13 October 2025 and 16 January 2026. These are days of the grid's own time.
 
 6. **Texas was divided 66 to 34 in everything.** The site shows ERCOT's grid in two parts, and gave West Texas and the Panhandle 66% of the wind and of the solar, lost or used. In 2025 the plants there made 81.6 of 118.1 TWh of wind, 69%, but only 24.1 of 64.7 TWh of solar, 37%. `scripts/research/texas_west_and_east.py` adds them up. The loss has shares of its own now, from other sources ([source log](../data-source-log.md), "ERCOT").
 
