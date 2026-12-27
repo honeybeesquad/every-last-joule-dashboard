@@ -101,12 +101,18 @@ const GAP_HOURS = 24;
  * The hours of a large fleet, without the gaps that the EIA fills with zeros. It
  * did so for New York's solar until 23 November 2026, and for the Southwest Power
  * Pool's from 18 February to 16 March 2026 and on four single days since January 2025.
+ *
+ * The zeros of a day without solar data run on into the nights beside it. Those
+ * night hours stay, or two such days would cost the window three.
  */
 function withoutZeroGaps(hours: Hour[]): Hour[] {
+  const hourOfDay = ({ period }: Hour) => period.slice(11, 13);
+  const everLit = new Set(hours.filter(({ mw }) => mw > 0).map(hourOfDay));
   const kept: Hour[] = [];
   let zeros: Hour[] = [];
   const endZeros = () => {
-    if (zeros.length < GAP_HOURS) kept.push(...zeros);
+    const nights = zeros.filter((hour) => !everLit.has(hourOfDay(hour))).slice(0, zeros.length % GAP_HOURS);
+    kept.push(...(zeros.length < GAP_HOURS ? zeros : nights));
     zeros = [];
   };
   for (const hour of hours) {
@@ -143,16 +149,6 @@ function addUpCodes(rows: Row[], respondent: string, fueltype: FuelCode, largeFl
       const mw = hour.mw + (added.get(hour.period) ?? 0);
       return { ...hour, mw, value: String(mw) };
     });
-}
-
-/**
- * The rows without a day or more of zeros at their end. The EIA can stop a fuel
- * that way, as it did with New York's solar in May 2026, and no large fleet
- * stands still for a day. A night is shorter.
- */
-function withoutZerosAtEnd(rows: EIAResponse["response"]["data"]): EIAResponse["response"]["data"] {
-  const end = rows.map(({ value }) => Number(value) > 0).lastIndexOf(true) + 1;
-  return rows.length - end < 24 ? rows : rows.slice(0, end);
 }
 
 /** Waste as a share of output: one rate for the whole year, or twelve, January to December. */

@@ -5,6 +5,8 @@ import { buildChinaRegionFromAnchor } from "../lib/chinaParse.js";
 import type { RegionData } from "../lib/types.js";
 
 const REGION_ID = "china-shanghai";
+/** A name of its own: production's copy under the old one is the solar row alone. */
+const CACHE_NAME = "china-shanghai-wind-and-solar";
 const SOURCE_URL = "https://ember-energy.org/";
 
 async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: RegionData }> {
@@ -30,7 +32,7 @@ async function run({ probe = true } = {}): Promise<{ wind: RegionData; solar: Re
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  withFallback<{ wind: RegionData; solar: RegionData }>(REGION_ID, () => run(), {
+  withFallback<{ wind: RegionData; solar: RegionData }>(CACHE_NAME, () => run(), {
     regionTier: "estimated" as const,
     tagLive: r => r,
     tagCached: c => c as { wind: RegionData; solar: RegionData },

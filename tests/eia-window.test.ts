@@ -23,6 +23,8 @@ interface Feed {
   down?: boolean;
   zeros?: [string, string];
   odd?: Record<string, number | null>;
+  /** Hours of the day with output, by their stamps; all day without it. */
+  lit?: [string, string];
 }
 let feeds: Record<string, Feed>;
 const config: EiaIsoConfig = { regionId: "test", respondent: "TEST", displayName: "Test", windRate: 0.05, solarRate: 0.02 };
@@ -40,12 +42,13 @@ beforeEach(() => {
     const codes = params.getAll("facets[fueltype][]").filter((code) => code in feeds);
     if (codes.some((code) => feeds[code].down)) return new Response("", { status: 500 });
     const data = codes.flatMap((fueltype) => {
-      const { mwh, newest, oldest = "2026-01-01T00", zeros = [oldest, oldest], odd = {} } = feeds[fueltype];
+      const { mwh, newest, oldest = "2026-01-01T00", zeros = [oldest, oldest], odd = {}, lit = ["00", "24"] } = feeds[fueltype];
       const start = Math.max(hoursOf(params.get("start")!), hoursOf(oldest));
       const end = Math.min(hoursOf(params.get("end")!), hoursOf(newest));
       return Array.from({ length: (end - start) / HOUR + 1 }, (_, i) => {
         const period = new Date(start + i * HOUR).toISOString().slice(0, 13);
-        const usual = period >= zeros[0] && period < zeros[1] ? 0 : mwh;
+        const dark = period.slice(11) < lit[0] || period.slice(11) >= lit[1];
+        const usual = dark || (period >= zeros[0] && period < zeros[1]) ? 0 : mwh;
         const value = period in odd ? odd[period] : usual;
         return { period, respondent: params.get("facets[respondent][]"), fueltype, value: value === null ? null : String(value) };
       });
@@ -194,6 +197,17 @@ describe("a gap that the EIA fills with zeros", () => {
     expect(solar.generationProfile).toEqual(Array(24).fill(0.5));
     expect(GWh(solar.generationTotalTWh)).toBeCloseTo(360, 6);
     expect(GWh(solar.totalTWh)).toBeCloseTo(360 * 0.02, 6);
+  });
+
+  it("costs the window a day's hours for each day of solar, and not the nights beside it", async () => {
+    const odd: Record<string, number> = {};
+    for (const day of ["2026-12-08", "2026-12-18"]) for (let h = 14; h < 23; h++) odd[`${day}T${h}`] = 0;
+    feeds.SUN = { mwh: 500, newest, lit: ["14", "23"], odd };
+    const { solar } = await fetchEiaOutput("TEST", true);
+    expect(solar).toHaveLength(28 * 24);
+    expect(solar.filter(({ mw }) => mw > 0)).toHaveLength(28 * 9);
+    const region = (await buildEiaIsoRegionPerFuel(config).run()).solar;
+    expect(GWh(region.generationTotalTWh)).toBeCloseTo(30 * 9 * 0.5, 6);
   });
 
   it("is missing too when the plants with a battery have output", async () => {
