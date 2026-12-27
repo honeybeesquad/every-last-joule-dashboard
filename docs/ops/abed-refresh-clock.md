@@ -11,6 +11,11 @@ it ran 2 to 6 of the 8 daily slots, 1 to 3 h late, and production went 7 to 8.5 
 refreshes three times on 27-28 Sep. A `workflow_dispatch` starts within seconds. This
 clock fills the gaps; GitHub's cron stays as the fallback.
 
+Nicaragua's solar depends on this clock too. `nicaragua-capture.yml` runs after each
+refresh that ends between 00:00 and 05:59 UTC, because the operator deletes each day's
+hours at its midnight and GitHub starts scheduled runs too late to save them. While the
+clock is off, a schedule takes over that would have caught about seven evenings in ten.
+
 ## What runs
 
 - **Script:** `scripts/ops/refresh_if_stale.py`, run from abed's clone at
