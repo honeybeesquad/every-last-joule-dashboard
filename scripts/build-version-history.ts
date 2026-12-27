@@ -1,15 +1,28 @@
 #!/usr/bin/env tsx
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+/**
+ * Write the headline figures of a release into data/historical/version-history.csv.
+ *
+ * A release holds the site's table of all regions as dataset/regions.csv, from
+ * v1.5.0 on, and its rows come from there. Up to v1.4.0 there was no such table, so
+ * the rows of those releases come from the stored records (data/snapshots/last-good).
+ * They leave out regions without one and can be older than the site was.
+ *
+ *   npm run version-history                  the version in package.json
+ *   npm run version-history -- --backfill    every release tag
+ */
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, basename } from "node:path";
 import { execSync } from "node:child_process";
+import { parseDelimitedRows } from "../src/lib/csv.js";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface VersionRow {
   version: string;
   regionId: string;
-  totalTWh: number;
-  peakGW: number;
+  /** Null where the loss is unpublished. The stored records of up to v1.4.0 have zero there. */
+  totalTWh: number | null;
+  peakGW: number | null;
   confidenceTier: string;
   sourceProvenance: string;
 }
@@ -66,14 +79,33 @@ export function extractTotals(
   return [toRow(version, r.regionId, r)];
 }
 
+// ─── The table of all regions ────────────────────────────────────────────────
+
+const RELEASE_TABLE = "dataset/regions.csv";
+
+/** The rows of a release from its table of all regions. */
+export function rowsFromTable(csv: string, version: string): VersionRow[] {
+  return parseDelimitedRows(csv).map((row) => ({
+    version,
+    regionId: row.region_id,
+    totalTWh: row.waste_gwh_30d === "" ? null : Number((Number(row.waste_gwh_30d) / 1000).toPrecision(12)),
+    peakGW: numberOrNull(row.peak_gw),
+    confidenceTier: row.confidence_tier,
+    sourceProvenance: row.source_provenance,
+  }));
+}
+
+function numberOrNull(cell: string): number | null {
+  return cell === "" ? null : Number(cell);
+}
+
 // ─── CSV ─────────────────────────────────────────────────────────────────────
 
 const CSV_HEADER = "version,region_id,total_twh,peak_gw,confidence_tier,source_provenance\n";
 const HIST_PATH = join(process.cwd(), "data", "historical", "version-history.csv");
-const SNAP_DIR = join(process.cwd(), "data", "snapshots", "last-good");
 
 function rowToLine(r: VersionRow): string {
-  return `${r.version},${r.regionId},${r.totalTWh},${r.peakGW},${r.confidenceTier},${r.sourceProvenance}`;
+  return `${r.version},${r.regionId},${r.totalTWh ?? ""},${r.peakGW ?? ""},${r.confidenceTier},${r.sourceProvenance}`;
 }
 
 /** Read existing CSV and return all rows grouped by version. */
@@ -88,8 +120,8 @@ function readCsvRows(): Map<string, VersionRow[]> {
     const row: VersionRow = {
       version,
       regionId,
-      totalTWh: parseFloat(totalTWhStr),
-      peakGW: parseFloat(peakGWStr),
+      totalTWh: numberOrNull(totalTWhStr),
+      peakGW: numberOrNull(peakGWStr),
       confidenceTier: confidenceTier ?? "",
       sourceProvenance: sourceProvenance ?? "",
     };
@@ -130,13 +162,7 @@ function currentVersion(): string {
 
 function runDefault(): void {
   const version = currentVersion();
-  const files = readdirSync(SNAP_DIR).filter((f) => f.endsWith(".json"));
-  const rows: VersionRow[] = [];
-  for (const f of files) {
-    const parsed = JSON.parse(readFileSync(join(SNAP_DIR, f), "utf-8")) as unknown;
-    rows.push(...extractTotals(f, parsed, version));
-  }
-  rows.sort((a, b) => a.regionId.localeCompare(b.regionId));
+  const rows = rowsFromTable(readFileSync(join(process.cwd(), RELEASE_TABLE), "utf-8"), version);
   upsertVersion(rows);
   console.log(`Wrote ${rows.length} rows for v${version} → ${HIST_PATH}`);
 }
@@ -160,14 +186,27 @@ function listTagFiles(tag: string): string[] {
 }
 
 /** Read a file's content at a given git tag. Returns null on error. */
-function showFileAtTag(tag: string, filename: string): string | null {
+function showFileAtTag(tag: string, path: string): string | null {
   try {
-    return execSync(`git show ${tag}:data/snapshots/last-good/${filename}`, {
-      encoding: "utf-8",
-    });
+    return execSync(`git show ${tag}:${path}`, { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return null;
   }
+}
+
+/** The rows of a release without the table of all regions. */
+function rowsFromStoredRecords(tag: string, version: string): VersionRow[] {
+  const rows: VersionRow[] = [];
+  for (const f of listTagFiles(tag)) {
+    const text = showFileAtTag(tag, `data/snapshots/last-good/${f}`);
+    if (!text) continue;
+    try {
+      rows.push(...extractTotals(f, JSON.parse(text) as unknown, version));
+    } catch {
+      continue;
+    }
+  }
+  return rows;
 }
 
 function runBackfill(): void {
@@ -182,20 +221,8 @@ function runBackfill(): void {
 
   for (const tag of tags) {
     const version = tag.replace(/^v/, "");
-    const files = listTagFiles(tag);
-    const rows: VersionRow[] = [];
-    for (const f of files) {
-      const text = showFileAtTag(tag, f);
-      if (!text) continue;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        continue;
-      }
-      rows.push(...extractTotals(f, parsed, version));
-    }
-    rows.sort((a, b) => a.regionId.localeCompare(b.regionId));
+    const table = showFileAtTag(tag, RELEASE_TABLE);
+    const rows = table ? rowsFromTable(table, version) : rowsFromStoredRecords(tag, version);
     upsertVersion(rows);
     console.log(`  v${version}: ${rows.length} rows`);
   }

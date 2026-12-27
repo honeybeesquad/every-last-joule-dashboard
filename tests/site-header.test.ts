@@ -93,6 +93,11 @@ describe("the dataset version for the doc pages' DOI pill", () => {
     expect(v.recordUrl).toMatch(/^https:\/\/doi\.org\/10\.5281\/zenodo\.\d+$/);
   });
 
+  it("links to the whole dataset's DOI while Zenodo has not archived the version", () => {
+    const cff = `version: 1.5.0\nidentifiers:\n  - type: doi\n    value: "${DATASET_CONCEPT_DOI}"\n    description: "Zenodo concept DOI"\n`;
+    expect(datasetVersionFromCitation(cff)).toEqual({ version: "1.5.0", recordUrl: `https://doi.org/${DATASET_CONCEPT_DOI}` });
+  });
+
   it("fails the build when either is missing", () => {
     expect(() => datasetVersionFromCitation("title: x\n")).toThrow(/version/);
     expect(() => datasetVersionFromCitation("version: 1.2.3\n")).toThrow(/DOI/);

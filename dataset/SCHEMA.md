@@ -4,9 +4,9 @@ Published artifacts: one table of all regions, the JSON snapshots behind the sit
 
 ## Table of all regions
 
-Location: <https://everylastjoule.com/regions.csv>
+Location: <https://everylastjoule.com/regions.csv>, and `dataset/regions.csv` for the latest release
 
-One row per region: what the site shows for it now, how good that figure is and where it comes from. Each build of the site writes the table again, about every three hours, from the data files of its own pages (`scripts/lib/regions-table.ts`). It is not in the repository, and it has no history: for that, use the Parquet archive below.
+One row per region: what the site shows for it now, how good that figure is and where it comes from. Each build of the site writes the table again, about every three hours, from the data files of its own pages (`scripts/lib/regions-table.ts`). The copy in the repository is the table of the latest release, from v1.5.0 on. For the values in between, use the Parquet archive below.
 
 A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the accents. **A blank cell is not a zero.** It means that a figure is not published, not collected or does not apply.
 

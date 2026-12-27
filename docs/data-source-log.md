@@ -1284,8 +1284,9 @@ takes at most two requests a second from one address; past that it blocks the ad
 **Wind or solar.** The feed says only "renewable". Each hour's volume is divided by what the operator's wind and solar
 would each have lost in that hour at last year's rates: output in the control area from
 [SMARD](https://www.smard.de/en) (Bundesnetzagentur | SMARD.de, CC BY 4.0; no key, one to two hours old) times 12.8% for
-offshore wind, 1.5% for onshore wind and 1.4% for solar. SMARD gets a minute; without its answer the split follows the
-output of 2025, and the volumes stay as measured. The rates are the regulator's
+offshore wind, 1.5% for onshore wind and 1.4% for solar. SMARD gets a minute; without its answer each hour of the day is
+divided as in the last build, and the volumes stay as measured. Until 2026-12-27 such a build went back to the output of 2025, and the split
+jumped: one build of 2026-12-26 gave TenneT 76 GWh of solar, where the builds before and after it gave 8. The rates are the regulator's
 [volumes for 2025](https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole)
 (3,351, 3,225 and 2,704 GWh) less the distribution grids' part (none, 1,623 and 1,661 GWh; next section), over the
 [output of the year](https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260104_SMARD.html?nn=694186)
@@ -2042,7 +2043,10 @@ spilled. The pages of these countries in `docs/validation/` point here.
   and the Snake is a legal duty, so it would not count as waste.
 - **India:** the Central Electricity Authority's Review Book for 2024-25, its first 100,000 characters.
 - **France:** the grid operator's (RTE) report on the first half of 2026.
-- **Sweden:** Svenska kraftnät's hydro report for 2026.
+- **Sweden:** Svenska kraftnät's hydro report for 2026, and the industry's weekly report (Energiföretagen) for week 48 of 2026.
+- **Vietnam:** the industry ministry [wrote](https://moit.gov.vn/tin-tuc/phat-trien-nang-luong/nsmo-lam-viec-voi-cac-don-vi-phat-dien-ve-huy-dong-cong-suat.html) that 82 to 91 of
+  122 reservoirs were spilling in early November 2025. It gives no volume.
+- **Bhutan:** the corporate profile for 2024 of Druk Green, which runs the big stations.
 - **Panama:** the regulator's [statistics for 2025](https://asep.gob.pa/wp-content/uploads/electricidad/estadisticas/2025/segundo_semestre/oferta.pdf).
 - **Albania:** the regulator's [report for 2025](https://mail.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf), its first 100,000 characters of about 120,000.
 - **Costa Rica:** the operator's [report for 2025](https://apps.grupoice.com/CenceWeb/documentos/3/3008/28/Informe%20Anual%202025.pdf).

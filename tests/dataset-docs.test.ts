@@ -32,7 +32,7 @@ describe.each(["dataset/README.md", "dataset/SCHEMA.md"])("the examples in %s", 
   });
 
   it("name files that exist", () => {
-    const named = [...text.matchAll(/\b(?:data|docs|scripts|src)\/[\w./-]+\.(?:csv|json|md|parquet|py|ts)\b/g)].map((match) => match[0]);
+    const named = [...text.matchAll(/\b(?:data|dataset|docs|scripts|src)\/[\w./-]+\.(?:csv|json|md|parquet|py|ts)\b/g)].map((match) => match[0]);
     // A name without a folder is a snapshot, or a companion of an archive.
     const bare = [...text.matchAll(/`([\w-]+\.json)`/g)].map((match) => match[1]);
     const exists = (file: string) => existsSync(join(ROOT, file));

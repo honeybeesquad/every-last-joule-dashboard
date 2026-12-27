@@ -1,14 +1,15 @@
 # Every Last Joule — Curtailment Dataset
 
-**Version:** v1.4.0 · **Licence (data):** CC-BY-4.0, except Hydro-Québec's data (CC BY-NC 4.0, see [`LICENSE`](LICENSE)) · **Licence (code):** MIT (see repo root) · **DOI (this version):** [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934) · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
+**Version:** v1.5.0 · **Licence (data):** CC-BY-4.0, except Hydro-Québec's data (CC BY-NC 4.0, see [`LICENSE`](LICENSE)) · **Licence (code):** MIT (see repo root) · **DOI (this version):** assigned when the `v1.5.0` GitHub release publishes · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
 
-A versioned, reproducible synthesis dataset of hourly renewable-electricity curtailment across **459 regions** in 191 countries and territories (solar, wind, hydro, geothermal). Built to support the Bitcoin-curtailment-matching hypothesis (the "Every Last Joule" thesis) but published as a general-purpose open resource.
+A versioned, reproducible synthesis dataset of hourly renewable-electricity curtailment across **730 regions** in 230 countries and territories (solar, wind, hydro, geothermal). 273 regions have a figure for the lost energy, and those stand for 88% of the world's wind power, 81% of its solar power and 41% of its hydropower. For the others no published loss was found, so they show their output where it is known. Built to support the Bitcoin-curtailment-matching hypothesis (the "Every Last Joule" thesis) but published as a general-purpose open resource.
 
-Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864](https://doi.org/10.5281/zenodo.20570864)) and was removed on 18 June 2026. It is not in this cut.
+Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864](https://doi.org/10.5281/zenodo.20570864)) and was removed on 18 June 2026. It is not in this release.
 
 ## What's in it
 
-- **<https://everylastjoule.com/regions.csv>** — one table of all regions as the site shows them now: the loss of the last 30 days, its hours, its quality and its source. Opens in Excel. Each build of the site writes it again, about every three hours, so it is not in the repository or in a release. Columns in [`SCHEMA.md`](SCHEMA.md).
+- **`dataset/regions.csv`** — start here. One table of all regions as the site showed them at this release: the loss of the last 30 days, its hours, its quality and its source. Opens in Excel. Columns in [`SCHEMA.md`](SCHEMA.md).
+- **<https://everylastjoule.com/regions.csv>** — the same table as of now. Each build of the site writes it again, about every three hours.
 - **`data/snapshots/last-good/*.json`** — the records that the site falls back on when a source cannot be read. One file per data loader, with one region or several in it. Schema in [`SCHEMA.md`](SCHEMA.md).
 - **`data/source-verified-floor/<year>.csv`** — the renewable energy lost in a calendar year, as counted by grid operators, regulators and official market monitors. As of 2026-12-26, `2025.csv` holds 72 rows / 102.6 TWh in 16 countries, 80.4 of it wind and solar. Absence from this file is missing, not zero: `<year>-outside.csv` lists what is known but not counted, with the reason.
 - **`data/historical/counted-by-year.csv`** — wind, solar and water power counted as lost in each calendar year since 2020, by grid: 86 figures for 18 grids, each with its source. Eight grids have a count for every year, 15.7 TWh in 2020 and 38.7 in 2025. A missing year has no row. Method in `docs/methodology/counted-by-year.md`, schema in [`SCHEMA.md`](SCHEMA.md).
@@ -75,7 +76,7 @@ This is the copy in the repository, which can be weeks older than the site.
 
 If you use this dataset in academic work, please cite:
 
-> Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 459 regions. Dataset version v1.4.0. https://doi.org/10.5281/zenodo.22837934
+> Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions. Dataset version v1.5.0. Concept DOI: [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411).
 
 Machine-readable citation metadata in [`CITATION.cff`](CITATION.cff).
 
@@ -97,7 +98,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 
 ## Querying version history
 
-`data/historical/version-history.csv` records each region's headline numbers across every dataset release. One row per region per version; sorted by version then region_id.
+`data/historical/version-history.csv` records each region's headline numbers across every dataset release. One row per region per version; sorted by version then region_id. From v1.5.0 on, it has every region, with a blank where the loss is unpublished. Up to v1.4.0 it comes from the records that the repository stored: it leaves out regions without one (180 of v1.4.0's 459), and some figures are older than the site's were.
 
 Example DuckDB query — how did Brazil Bahia wind curtailment change across releases?
 
@@ -123,13 +124,13 @@ JOIN 'data/historical/version-history.csv' b
 ORDER BY abs(delta) DESC;
 ```
 
-Regenerate for a new release: `npm run version-history` (run after version bump, alongside the Zenodo mint).
+For a new release, save <https://everylastjoule.com/regions.csv> as `dataset/regions.csv`, raise the version (`npm version 1.6.0 --no-git-tag-version`) and run `npm run version-history`.
 
 ## Scope and limitations
 
 The short version:
 - This is a **synthesis** dataset. Most regions mix live upstream feeds (ENTSO-E, EIA, AEMO NEMWeb, NESO, ONS Brazil, and others) with published annual calibration (IRENA, Ember, TSO annual reports).
-- **Live HEAD** (`npm run tally:tiers`): **T1a 91, T1b 60, T1c 0, T2 22, T3 557 — total 730**, matching `scripts/ci/golden/tier-counts.json`. No flare bucket. T1a is only for a loss that the grid operator's own figures show. Live output × a published rate is T1b, and × an assumed rate T3. T2 is three Indian states with a daily count, Portugal’s wind and solar (live output, an association’s rate), 16 rows for European plants that stop at low prices (live prices, a published volume) and New Zealand’s hydro spill (a weekly report). Grids and national fleets without a waste figure sit in T3 too: 457 of the 557, with `wasteStatus: "unpublished"` and the output where it is known. The archived **v1.4.0** deposit predates this expansion.
+- **Tiers in v1.5.0** (`npm run tally:tiers`): **T1a 91, T1b 60, T1c 0, T2 22, T3 557 — total 730**, matching `scripts/ci/golden/tier-counts.json`. No flare bucket. T1a is only for a loss that the grid operator's own figures show. Live output × a published rate is T1b, and × an assumed rate T3. T2 is three Indian states with a daily count, Portugal’s wind and solar (live output, an association’s rate), 16 rows for European plants that stop at low prices (live prices, a published volume) and New Zealand’s hydro spill (a weekly report). Grids and national fleets without a waste figure sit in T3 too: 457 of the 557, with `wasteStatus: "unpublished"` and the output where it is known.
 - **In the archived v1.3.2 deposit**, <!-- tier-counts:ignore --> the 385 regions break down by confidence tier as **158 T1-live-TSO** (148 T1a own-jurisdiction, 9 T1b domestic-anchored, 1 T1c neighbour-anchored), **6 T2-annual-calibrated** (flat-base statics on a published annual), and **213 T3-modelled**. Those three figures sum to 377, not 385: the remainder is the T2-flare bucket, which that sentence never named. `STATUS.md` records the adjacent 2026-06-10 golden as `T1a=149, T1b=10, T1c=1, T2=6, T2-flare=8, T3=211 (total 385)`.
 - Every region carries `confidenceTier` so consumers can filter by precision; see [`../docs/methodology/uncertainty.md`](../docs/methodology/uncertainty.md), [`../docs/methodology/tier-classification-guide.md`](../docs/methodology/tier-classification-guide.md) and [`../docs/known-limitations.md`](../docs/known-limitations.md).
 - Many grids publish no figure for what they lose. They keep their row, with `wasteStatus: "unpublished"` and the output where it is known, rather than a figure that nobody published.

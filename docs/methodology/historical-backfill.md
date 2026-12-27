@@ -14,18 +14,10 @@ The live dashboard presents a 30-day trailing view. The dashboard history (appen
 
 | Source | Depth | Archive type | Backfill script |
 |---|---|---|---|
-| ENTSO-E Transparency | 2015→ | REST API `/api?documentType=A75` | `scripts/backfill/entsoe/backfill_<zone>.py` |
-| EIA US ISOs | 2015→ | JSON API `/v2/electricity/rto/region-data/` | `scripts/backfill/eia/backfill_<iso>.py` |
-| AEMO NEMWeb | 1998→ (clipped to 2020) | CSV archive | `scripts/backfill/aemo/backfill_<state>.py` |
-| Elexon BMRS (UK) | 2005→ | REST API | `scripts/backfill/elexon/backfill_<zone>.py` |
-| ONS Brazil | 2010→ | CSV monthly | `scripts/backfill/ons/backfill_<region>.py` |
-| Nord Pool / ENTSO-E Norway | 2015→ | Same REST API as ENTSO-E | Shared with ENTSO-E agent |
-| CAMMESA Argentina | ~2022→ | HTML/CSV | `scripts/backfill/cammesa/backfill.py` |
-| IESO Ontario | ~2015→ | Report portal | `scripts/backfill/ieso/backfill.py` |
-| AESO Alberta | ~2015→ | CSD servlet | `scripts/backfill/aeso/backfill.py` |
-| EirGrid Ireland | ~2024→ (scrape) | Dashboard scrape | `scripts/backfill/eirgrid/backfill.py` |
-| ESKOM South Africa | patchy | Data portal | `scripts/backfill/eskom/backfill.py` |
-| COES Peru | patchy | Dashboard | `scripts/backfill/coes/backfill.py` |
+| ENTSO-E Transparency, 20 zones | 2015→ | REST API `/api?documentType=A75` | `scripts/backfill/entsoe/backfill_zone.py` |
+| EIA, 9 US grids | 2015→ | JSON API `/v2/electricity/rto/region-data/` | `scripts/backfill/eia/backfill_iso.py` |
+
+The archive holds these 29 regions only. The operators of Australia (AEMO), Great Britain (Elexon), Brazil (ONS), Argentina (CAMMESA), Ontario (IESO), Alberta (AESO), Ireland (EirGrid), South Africa (Eskom) and Peru (COES) have archives of several years too. They were planned for it, but not added. For Australia, Great Britain and Brazil, the operators' own counts of 2020 to 2025 are in `counted-by-hour.parquet`, see [`counted-by-hour.md`](counted-by-hour.md).
 
 ## Sources that do NOT support backfill (structural gaps)
 
@@ -93,7 +85,7 @@ Running a backfill script twice against the same year produces byte-identical Pa
 
 ## Cross-check with live feeds
 
-The overlap window where both the backfill and the live rolling history cover the same period (post-v1.0.0 tag) is used to cross-check the reconstruction logic. A cross-check script (`scripts/backfill/crosscheck_live.py`, to be written in HB.5) samples 100 random (region, hour) pairs from the overlap window, computes the same-hour value from each source, and asserts agreement within ±5% (allowing for floating-point and timestamp-alignment differences).
+The overlap window where both the backfill and the live rolling history cover the same period (post-v1.0.0 tag) could be used to cross-check the reconstruction logic, by comparing the two for the same hours. No script for that was written.
 
 ## Known limitations of the backfill approach
 

@@ -25,8 +25,9 @@
  *
  * Wind or solar: the feed does not say which was cut, so each hour's volume is
  * divided by what the two would have lost at last year's rates: their output in
- * that hour (SMARD) times LOSS_RATE. The volumes are measured and the division
- * is an estimate, which is why the tier is T1b.
+ * that hour (SMARD) times LOSS_RATE. When SMARD cannot be read, the division is
+ * that of the last build. The volumes are measured and the division is an
+ * estimate, which is why the tier is T1b.
  *
  * The same output stands beside the losses. The division follows from it, so a
  * share of output lost would mostly return LOSS_RATE. Only where nearly all of
@@ -212,19 +213,33 @@ function windShareOf(loss: (series: Series) => number | undefined, series: reado
   return all > 0 ? wind / all : undefined;
 }
 
+/** Wind's part of an operator's cuts by UTC hour, in its last good records. Undefined for an hour without a cut. */
+function windSharesOf(wind?: RegionData, solar?: RegionData): (number | undefined)[] {
+  return Array.from({ length: 24 }, (_, hour) => {
+    const [w, s] = [wind?.profile[hour] ?? 0, solar?.profile[hour] ?? 0];
+    return w + s > 0 ? w / (w + s) : undefined;
+  });
+}
+
 /**
  * Wind's part of what an operator cut in one hour, from 0 to 1. An hour that
- * SMARD has no output for gets the shares of 2025: even wind and a typical
- * solar day.
+ * SMARD has no output for gets the share of that hour in the last build
+ * (`lastShares`), or else the shares of 2025: even wind and a typical solar day.
  */
-export function windShare(operator: Operator, output: HourlyOutput | undefined, hourMs: number): number {
+export function windShare(
+  operator: Operator,
+  output: HourlyOutput | undefined,
+  hourMs: number,
+  lastShares: readonly (number | undefined)[] = [],
+): number {
   const series = Object.keys(operator.output2025) as Series[];
   const inThatHour = windShareOf((s) => {
     const mwh = output?.[s]?.get(hourMs);
     return mwh === undefined ? undefined : mwh * LOSS_RATE[s];
   }, series);
-  if (inThatHour !== undefined) return inThatHour;
   const hour = new Date(hourMs).getUTCHours();
+  const known = inThatHour ?? lastShares[hour];
+  if (known !== undefined) return known;
   return windShareOf((s) =>
     (operator.output2025[s] ?? 0) * LOSS_RATE[s] * (FUEL[s] === "solar" ? TYPICAL_SOLAR_DAY[hour] : 1 / 24), series) ?? 1;
 }
@@ -331,18 +346,26 @@ export function buildGermanyRegions(
     }
 
     const itsOutput = output[operator.stem];
-    const wind = points.map((p) => ({ ...p, mw: p.mw * windShare(operator, itsOutput, Date.parse(p.utcTimestamp)) }));
+    const lastShares = windSharesOf(lastGood[ids.wind], lastGood[ids.solar]);
+    const wind = points.map((p) => ({
+      ...p,
+      mw: p.mw * windShare(operator, itsOutput, Date.parse(p.utcTimestamp), lastShares),
+    }));
     const solar = points.map((p, i) => ({ ...p, mw: p.mw - wind[i].mw }));
     const total = sumMwh(points);
+    const division = itsOutput
+      ? "by their output in that hour (SMARD) and their loss rates in 2025"
+      : lastShares.some((share) => share !== undefined)
+        ? "as in the last build, because this month's output (SMARD) could not be read"
+        : "by their output and loss rates in 2025, because this month's output (SMARD) could not be read";
 
     const note = [
       `netztransparenz.de redispatch measures: renewable output that ${operator.name} turned down for limits in the ` +
         `transmission grid, ${day(Date.parse(points[0].utcTimestamp))} to ${day(publishedMs - 1)}.`,
       total === 0
         ? "The file lists none."
-        : `The operator does not say which fuel was cut. Each hour is divided between wind and solar by ` +
-          (itsOutput ? "their output in that hour (SMARD)" : "their output in 2025, because this month's could not be read,") +
-          ` and their loss rates in 2025, so the split is an estimate: ${Math.round((100 * sumMwh(wind)) / total)}% wind.`,
+        : `The operator does not say which fuel was cut. Each hour is divided between wind and solar ${division}, ` +
+          `so the split is an estimate: ${Math.round((100 * sumMwh(wind)) / total)}% wind.`,
       ...doubts,
     ].join(" ");
 
@@ -390,7 +413,7 @@ async function fetchMeasures({ startMs, endMs }: Period): Promise<Measure[]> {
 
 /**
  * Every operator's hourly output. One whose files cannot be read, or not within
- * `limitMs`, is left out and gets the shares of 2025. At the limit every open
+ * `limitMs`, is left out and is divided as in the last build. At the limit every open
  * request of this process is stopped, so nothing else may be fetching.
  */
 async function fetchOutput({ startMs, endMs }: Period, limitMs: number): Promise<Record<string, HourlyOutput>> {
