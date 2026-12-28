@@ -5,7 +5,7 @@
 
 ## Texas by the hour, the American West outside California, and Hawaii in 2025 (2026-12-29)
 
-**#2182.** T1b 60 → **88**, T3 557 → **529**. T1a 91, T1c 0, T2 22 and the total of 730 stay. 301 rows have a figure for the loss, and 429 have none. The total rises by about 0.4 TWh in the 30 days of December, mostly in Texas. Over a year it rises by about 0.7: 1.05 more in the West, 0.35 less in Texas and 0.03 less in Hawaii.
+**#2182.** T1b 60 → **88**, T3 557 → **529**. T1a 91, T1c 0, T2 22 and the total of 730 stay. 301 rows have a figure for the loss, and 429 have none. The total rises by about 0.35 TWh in the 30 days of December (from 29.5), mostly in Texas. Over a year it rises by about 0.7: 1.05 more in the West, 0.35 less in Texas and 0.03 less in Hawaii.
 
 - **Texas, from now on:** ERCOT publishes by the hour what its wind and solar farms made and what they could have made. The files go away after a week, so `.github/workflows/ercot-capture.yml` keeps the hours every day in `data/historical/ercot-hsl/`, from 19 December 2026 on. `src/data/ercot.json.ts` reads them.
 - **Texas, the hours before that:** the EIA's output × the share held back at that hour in the same month a year before. The shares are from ERCOT's record of every dispatch of every plant, 668 days from January 2025 to October 2026 (`scripts/research/ercot_loss_by_plant.py`). From 18 January 2027 all 30 days are ERCOT's own hours.
