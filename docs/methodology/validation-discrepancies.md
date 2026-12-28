@@ -20,7 +20,8 @@ with the backfill rates unchanged.
 NYISO moved to rates from the market monitors' and NYISO's own reports for
 2025 and 2026 (`docs/data-source-log.md`). MISO's comes to 4.9 TWh for
 September 2025 to August 2026, where 8% and 4% gave 8.4 TWh for 2024. The
-archive and the figures below keep the old rates.
+archive and the figures below keep the old rates. Since 2026-12-29 ERCOT's
+rows use its own files (`docs/methodology/flare-ercot-brazil.md#ercot`).
 
 On 2026-12-25 the rows of Portugal, Czechia, the Netherlands, Switzerland,
 Bulgaria, Hungary, Greece and Italy moved to published volumes or lost their

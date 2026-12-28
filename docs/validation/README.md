@@ -474,10 +474,10 @@ Last updated: 2026-12-27
 | San Martín Solar | estimated | solar | 0 | [solar-san-martin](./solar-san-martin.md) |
 | Sunny Solar | estimated | solar | 0 | [solar-sunny](./solar-sunny.md) |
 | Cupisnique Wind | estimated | wind | 0 | [wind-cupisnique](./wind-cupisnique.md) |
-| NV Energy Wind | estimated | wind | 0 | [nevp-wind](./nevp-wind.md) |
-| NV Energy Solar | estimated | solar | 0 | [nevp-solar](./nevp-solar.md) |
-| WAPA Desert Southwest Wind | estimated | wind | 0 | [walc-wind](./walc-wind.md) |
-| WAPA Desert Southwest Solar | estimated | solar | 0 | [walc-solar](./walc-solar.md) |
+| NV Energy Wind | live-domestic-anchored | wind | 0 | [nevp-wind](./nevp-wind.md) |
+| NV Energy Solar | live-domestic-anchored | solar | 0 | [nevp-solar](./nevp-solar.md) |
+| WAPA Desert Southwest Wind | live-domestic-anchored | wind | 0 | [walc-wind](./walc-wind.md) |
+| WAPA Desert Southwest Solar | live-domestic-anchored | solar | 0 | [walc-solar](./walc-solar.md) |
 | SPP West Wind | live | wind | 0 | [swpw-wind](./swpw-wind.md) |
 | SPP West Solar | live | solar | 0 | [swpw-solar](./swpw-solar.md) |
 | Duke Energy Carolinas Wind | estimated | wind | 0 | [duk-wind](./duk-wind.md) |
@@ -494,23 +494,23 @@ Last updated: 2026-12-27
 | BANC Solar | estimated | solar | 0 | [banc-solar](./banc-solar.md) |
 | Los Angeles DWP Wind | estimated | wind | 0 | [ldwp-wind](./ldwp-wind.md) |
 | Los Angeles DWP Solar | estimated | solar | 0 | [ldwp-solar](./ldwp-solar.md) |
-| Public Service New Mexico Wind | estimated | wind | 0 | [pnm-wind](./pnm-wind.md) |
-| Public Service New Mexico Solar | estimated | solar | 0 | [pnm-solar](./pnm-solar.md) |
+| Public Service New Mexico Wind | live-domestic-anchored | wind | 0 | [pnm-wind](./pnm-wind.md) |
+| Public Service New Mexico Solar | live-domestic-anchored | solar | 0 | [pnm-solar](./pnm-solar.md) |
 | El Paso Electric Wind | estimated | wind | 0 | [epe-wind](./epe-wind.md) |
-| El Paso Electric Solar | estimated | solar | 0 | [epe-solar](./epe-solar.md) |
+| El Paso Electric Solar | live-domestic-anchored | solar | 0 | [epe-solar](./epe-solar.md) |
 | Associated Electric Cooperative Wind | estimated | wind | 0 | [aeci-wind](./aeci-wind.md) |
 | Associated Electric Cooperative Solar | estimated | solar | 0 | [aeci-solar](./aeci-solar.md) |
 | Dominion Energy South Carolina Wind | estimated | wind | 0 | [sceg-wind](./sceg-wind.md) |
 | Dominion Energy South Carolina Solar | estimated | solar | 0 | [sceg-solar](./sceg-solar.md) |
-| Avangrid Renewables | estimated | mixed | 0 | [avrn](./avrn.md) |
-| NorthWestern Energy Wind (Montana) | estimated | wind | 0 | [nwmt-wind](./nwmt-wind.md) |
-| NorthWestern Energy Solar (Montana) | estimated | solar | 0 | [nwmt-solar](./nwmt-solar.md) |
+| Avangrid Renewables | live-domestic-anchored | mixed | 0 | [avrn](./avrn.md) |
+| NorthWestern Energy Wind (Montana) | live-domestic-anchored | wind | 0 | [nwmt-wind](./nwmt-wind.md) |
+| NorthWestern Energy Solar (Montana) | live-domestic-anchored | solar | 0 | [nwmt-solar](./nwmt-solar.md) |
 | Gridforce Wind (New Mexico) | estimated | wind | 0 | [gridforce-wind](./gridforce-wind.md) |
 | Gridforce Solar (Arizona) | estimated | solar | 0 | [gridforce-solar](./gridforce-solar.md) |
-| Puget Sound Energy Wind | estimated | wind | 0 | [psei-wind](./psei-wind.md) |
-| Puget Sound Energy Solar | estimated | solar | 0 | [psei-solar](./psei-solar.md) |
-| Avista Wind | estimated | wind | 0 | [ava-wind](./ava-wind.md) |
-| Avista Solar | estimated | solar | 0 | [ava-solar](./ava-solar.md) |
+| Puget Sound Energy Wind | live-domestic-anchored | wind | 0 | [psei-wind](./psei-wind.md) |
+| Puget Sound Energy Solar | live-domestic-anchored | solar | 0 | [psei-solar](./psei-solar.md) |
+| Avista Wind | live-domestic-anchored | wind | 0 | [ava-wind](./ava-wind.md) |
+| Avista Solar | live-domestic-anchored | solar | 0 | [ava-solar](./ava-solar.md) |
 | Black Hills Energy Wind | estimated | wind | 0 | [bhba-wind](./bhba-wind.md) |
 | Black Hills Energy Solar | estimated | solar | 0 | [bhba-solar](./bhba-solar.md) |
 | Santee Cooper Solar | estimated | solar | 0 | [sc-solar](./sc-solar.md) |
@@ -673,10 +673,10 @@ Last updated: 2026-12-27
 | Uruguay Hydro | estimated | hydro | 0 | [uruguay-hydro](./uruguay-hydro.md) |
 | Uruguay Solar | live | solar | 0 | [uruguay-solar](./uruguay-solar.md) |
 | Uruguay Wind | live | wind | 0 | [uruguay](./uruguay.md) |
-| Arizona Public Service Solar | estimated | solar | 0 | [azps-solar](./azps-solar.md) |
-| Arizona Public Service Wind | estimated | wind | 0 | [azps-wind](./azps-wind.md) |
-| BPA Solar | estimated | solar | 0 | [bpa-solar](./bpa-solar.md) |
-| BPA Wind | estimated | wind | 0 | [bpa-wind](./bpa-wind.md) |
+| Arizona Public Service Solar | live-domestic-anchored | solar | 0 | [azps-solar](./azps-solar.md) |
+| Arizona Public Service Wind | live-domestic-anchored | wind | 0 | [azps-wind](./azps-wind.md) |
+| BPA Solar | live-domestic-anchored | solar | 0 | [bpa-solar](./bpa-solar.md) |
+| BPA Wind | live-domestic-anchored | wind | 0 | [bpa-wind](./bpa-wind.md) |
 | California Solar | live | solar | 0 | [caiso-solar](./caiso-solar.md) |
 | California Wind | live | wind | 0 | [caiso-wind](./caiso-wind.md) |
 | ERCOT East Solar | live-domestic-anchored | solar | 0 | [ercot-east-solar](./ercot-east-solar.md) |
@@ -693,8 +693,8 @@ Last updated: 2026-12-27
 | Tampa Electric Solar | estimated | solar | 0 | [tec-solar](./tec-solar.md) |
 | Hawaii (Maui) | estimated | mixed | 0 | [hawaii-maui](./hawaii-maui.md) |
 | Hawaii (Oahu) | estimated | mixed | 0 | [hawaii-oahu](./hawaii-oahu.md) |
-| Idaho Power Solar | estimated | solar | 0 | [ipco-solar](./ipco-solar.md) |
-| Idaho Power Wind | estimated | wind | 0 | [ipco-wind](./ipco-wind.md) |
+| Idaho Power Solar | live-domestic-anchored | solar | 0 | [ipco-solar](./ipco-solar.md) |
+| Idaho Power Wind | live-domestic-anchored | wind | 0 | [ipco-wind](./ipco-wind.md) |
 | ISO-NE (whole ISO) | live | mixed | 7 | [iso-ne](./iso-ne.md) |
 | ISO-NE Maine/Vermont | live-domestic-anchored | wind | 0 | [iso-ne-maine-vermont](./iso-ne-maine-vermont.md) |
 | ISO-NE (rest) Solar | live-domestic-anchored | solar | 0 | [iso-ne-rest-solar](./iso-ne-rest-solar.md) |
@@ -705,10 +705,10 @@ Last updated: 2026-12-27
 | NYISO (rest) Solar | live-domestic-anchored | solar | 0 | [nyiso-rest-solar](./nyiso-rest-solar.md) |
 | NYISO (rest) Wind | live-domestic-anchored | wind | 0 | [nyiso-rest-wind](./nyiso-rest-wind.md) |
 | NYISO Zones D+E | live-domestic-anchored | wind | 0 | [nyiso-zones-d-e](./nyiso-zones-d-e.md) |
-| PacifiCorp East Solar | estimated | solar | 0 | [pace-solar](./pace-solar.md) |
-| PacifiCorp East Wind | estimated | wind | 0 | [pace-wind](./pace-wind.md) |
-| PacifiCorp West Solar | estimated | solar | 0 | [pacw-solar](./pacw-solar.md) |
-| PacifiCorp West Wind | estimated | wind | 0 | [pacw-wind](./pacw-wind.md) |
+| PacifiCorp East Solar | live-domestic-anchored | solar | 0 | [pace-solar](./pace-solar.md) |
+| PacifiCorp East Wind | live-domestic-anchored | wind | 0 | [pace-wind](./pace-wind.md) |
+| PacifiCorp West Solar | live-domestic-anchored | solar | 0 | [pacw-solar](./pacw-solar.md) |
+| PacifiCorp West Wind | live-domestic-anchored | wind | 0 | [pacw-wind](./pacw-wind.md) |
 | PJM Solar | estimated | solar | 0 | [pjm-solar](./pjm-solar.md) |
 | PJM Wind | estimated | wind | 0 | [pjm-wind](./pjm-wind.md) |
 | Public Service Colorado Solar | estimated | solar | 0 | [psco-solar](./psco-solar.md) |
@@ -717,10 +717,10 @@ Last updated: 2026-12-27
 | Southern Company Wind | estimated | wind | 0 | [soco-wind](./soco-wind.md) |
 | SPP Solar | live | solar | 0 | [spp-solar](./spp-solar.md) |
 | SPP Wind | live | wind | 0 | [spp-wind](./spp-wind.md) |
-| Salt River Project Solar | estimated | solar | 0 | [srp-solar](./srp-solar.md) |
-| Salt River Project Wind | estimated | wind | 0 | [srp-wind](./srp-wind.md) |
-| Tucson Electric Power Solar | estimated | solar | 0 | [tepc-solar](./tepc-solar.md) |
-| Tucson Electric Power Wind | estimated | wind | 0 | [tepc-wind](./tepc-wind.md) |
+| Salt River Project Solar | live-domestic-anchored | solar | 0 | [srp-solar](./srp-solar.md) |
+| Salt River Project Wind | live-domestic-anchored | wind | 0 | [srp-wind](./srp-wind.md) |
+| Tucson Electric Power Solar | live-domestic-anchored | solar | 0 | [tepc-solar](./tepc-solar.md) |
+| Tucson Electric Power Wind | live-domestic-anchored | wind | 0 | [tepc-wind](./tepc-wind.md) |
 | United States Geothermal | estimated | geo | 0 | [us-geo](./us-geo.md) |
 | United States Hydro | estimated | hydro | 0 | [us-hydro](./us-hydro.md) |
 | TVA (SE United States) | estimated | solar | 0 | [tva](./tva.md) |

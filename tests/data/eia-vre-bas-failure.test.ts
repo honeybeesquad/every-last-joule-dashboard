@@ -17,6 +17,7 @@ import { UNKNOWN_TIME } from "../../src/lib/freshness";
 import { findRegionDataIntegrityIssues } from "../../src/lib/region-data-integrity";
 import { REGIONS } from "../../src/lib/regions";
 import type { RegionData } from "../../src/lib/types";
+import { UNPUBLISHED_WASTE_IDS } from "../../src/lib/unpublished-waste";
 import { isTsoCollected, showsWastePillar, unpublishedEmptyRegion } from "../../src/lib/waste-status";
 
 // The failure these tests pin: on 29 Sep 2026 15 balancing authorities (BAs)
@@ -322,8 +323,9 @@ describe("with the snapshot on disk, as the build runs the loader", () => {
       expect(out[id].sourceStatus).toBe("degraded");
       expect(out[id].lastSuccessAt).toBe(fetchedAt);
     }
+    // A row with a loss is live, and one with output only is a modelled record.
     for (const id of ALL_IDS.filter((id) => !id.startsWith("pace-"))) {
-      expect(out[id].sourceStatus).toBe("cached");
+      expect(out[id].sourceStatus, id).toBe(UNPUBLISHED_WASTE_IDS.has(id) ? "cached" : "live");
       expect(out[id].lastSuccessAt).toBe(NOW.toISOString());
     }
     expect(JSON.parse(readFileSync(snapshotPath(), "utf8"))).toEqual(out);

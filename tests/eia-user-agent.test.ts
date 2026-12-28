@@ -12,6 +12,12 @@ import { run as runErcot } from "../src/data/ercot.json";
 import { buildEiaIsoRegion, buildEiaIsoRegionPerFuel, fetchEia, type EiaIsoConfig } from "../src/lib/eia-iso.js";
 import { resetFetchDeadlineForTests } from "../src/lib/fetch.js";
 
+// ERCOT's own files are no part of this.
+vi.mock("../src/lib/ercot-hours.js", async (original) => ({
+  ...(await original<typeof import("../src/lib/ercot-hours.js")>()),
+  fetchErcotHours: () => Promise.reject(new Error("no answer")),
+}));
+
 const SITE = "every-last-joule-build/1.0 (+https://everylastjoule.com)";
 
 const config: EiaIsoConfig = {

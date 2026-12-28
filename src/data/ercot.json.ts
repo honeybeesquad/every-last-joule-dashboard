@@ -1,70 +1,163 @@
-import { buildEiaIsoRegionPerFuel, divideGrid, keepStoppedFuels, type EIAResponse, type GridPart } from "../lib/eia-iso.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "url";
+import { parseDelimitedRows } from "../lib/csv.js";
+import { fetchEiaOutput, keepStoppedFuels, type FuelPoints } from "../lib/eia-iso.js";
+import { fetchErcotHours, mergeHours, readKeptHours, type Hours } from "../lib/ercot-hours.js";
+import { latestCompleteUtcDayProfileGW, MIN_WINDOW_HOURS, peakGW, timeOfDayAverageGW, trailingDays } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
-import type { RegionData } from "../lib/types.js";
+import type { CurtailmentPoint, RegionData } from "../lib/types.js";
 
-// TWh lost in 2025 over TWh made in 2025 (EIA-930, ERCO). S&P Global counted 9.8
-// TWh in ERCOT's data, "nearly 42%" of it solar. ERCOT's market monitor prints
-// shares only, "roughly 4.7%" of wind and "roughly 6%" of solar. They fit the
-// count as shares of what the plants could have made.
-// https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers
-// https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf
-const grid = buildEiaIsoRegionPerFuel({
-  regionId: "ercot",
-  respondent: "ERCO",
-  displayName: "ERCOT",
-  windRate: 5.7 / 114.8,
-  solarRate: 4.1 / 67.5,
-  rateSource: "TWh lost in 2025 (S&P Global, from ERCOT's data) over output (EIA-930)",
-});
+/**
+ * Texas: what its wind and solar farms could have made and were told not to.
+ *
+ * ERCOT publishes by the hour what the farms could have made and what they made,
+ * for the grid as one (src/lib/ercot-hours.ts). Its files go back a week, and
+ * `scripts/capture/ercot.ts` has kept the hours since 19 December 2026. The
+ * difference holds a little that nobody ordered, because a farm often gives slightly
+ * less than it could. That part, a share of the output, comes off.
+ *
+ * An hour without a file has the EIA's output times the share that was lost at that
+ * hour of the day in the same month, in the twelve months of the table.
+ *
+ * The table comes from ERCOT's record of every plant, which has the orders and opens
+ * after 60 days (scripts/research/ercot_loss_by_plant.py). It also has where the
+ * plants stand, so it divides each hour between the rows for the West and the East.
+ */
+const TABLE = join("data", "historical", "ercot-loss-by-month-hour.csv");
+const CACHE_NAME = "ercot";
+const FUELS = ["wind", "solar"] as const;
+const PARTS = ["west", "east"] as const;
+type Fuel = (typeof FUELS)[number];
+type Part = (typeof PARTS)[number];
 
-// The lost wind by place is of 2023, the latest count found: 46.6% at ERCOT's
-// West hub and 18.2% at the Panhandle hub (University of Massachusetts, table 1 of
-// https://doi.org/10.1145/3679240.3734627). The lost solar is of 2025:
-// "approximately half" in West Texas, after about two thirds in 2024 (Berkeley Lab,
-// slide 58 of
-// https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf).
-// The Massachusetts study has 82% for 2023. The output by place is what the plants
-// reported for 2025 (scripts/research/texas_west_and_east.py).
-export const ERCOT_PARTS: Record<"wind" | "solar", readonly GridPart[]> = {
-  wind: [
-    {
-      regionId: "ercot-west-wind",
-      wasteShare: 0.65,
-      outputShare: 0.69,
-      note: "West Texas and the Panhandle: 65% of the grid's lost wind in 2023 (University of Massachusetts), and 69% of its output in 2025 (the plants' reports to the EIA)",
-    },
-    {
-      regionId: "ercot-east-wind",
-      wasteShare: 0.35,
-      outputShare: 0.31,
-      note: "The rest of Texas: 35% of the grid's lost wind in 2023 (University of Massachusetts), and 31% of its output in 2025 (the plants' reports to the EIA)",
-    },
-  ],
-  solar: [
-    {
-      regionId: "ercot-west-solar",
-      wasteShare: 0.5,
-      outputShare: 0.37,
-      note: "West Texas and the Panhandle: about half of the grid's lost solar in 2025 (Berkeley Lab), and 37% of its output (the plants' reports to the EIA)",
-    },
-    {
-      regionId: "ercot-east-solar",
-      wasteShare: 0.5,
-      outputShare: 0.63,
-      note: "The rest of Texas: about half of the grid's lost solar in 2025 (Berkeley Lab), and 63% of its output (the plants' reports to the EIA)",
-    },
-  ],
+/** Mean MW made and lost in the West and in the East, and short without an order in both, at one hour of the day (UTC) in one month. */
+type Cell = Record<Part, { made: number; lost: number }> & { short: number };
+export type LossTable = Map<string, Cell>;
+
+const cellKey = (fuel: string, month: number, hour: number) => `${fuel}|${month}|${hour}`;
+
+export function parseLossTable(text: string): LossTable {
+  const table: LossTable = new Map();
+  for (const row of parseDelimitedRows(text)) {
+    const cell = {
+      west: { made: Number(row.west_made_mw), lost: Number(row.west_lost_mw) },
+      east: { made: Number(row.east_made_mw), lost: Number(row.east_lost_mw) },
+      short: Number(row.short_mw),
+    };
+    table.set(cellKey(row.fuel, Number(row.month), Number(row.utc_hour)), cell);
+  }
+  if (table.size !== FUELS.length * 12 * 24) throw new Error(`ercot: ${table.size} lines in the table of shares`);
+  return table;
+}
+
+interface Hour {
+  utcTimestamp: string;
+  made: number;
+  lost: number;
+  counted: boolean;
+  cell: Cell;
+}
+
+const total = (cell: Cell, what: "made" | "lost") => cell.west[what] + cell.east[what];
+/** MW as a share of what was made in the same hours of the table. */
+const shareOfOutput = (cell: Cell, mw: number) => (total(cell, "made") > 0 ? mw / total(cell, "made") : 0);
+
+/** Every hour of one fuel that has an output, in order: ERCOT's own where there is one, or else the EIA's. */
+function hoursOf(fuel: Fuel, output: CurtailmentPoint[], counted: Hours, table: LossTable): Hour[] {
+  const hours = new Map<string, Hour>();
+  const cellAt = (utcTimestamp: string): Cell => {
+    const at = new Date(utcTimestamp);
+    return table.get(cellKey(fuel, at.getUTCMonth() + 1, at.getUTCHours()))!;
+  };
+  for (const { utcTimestamp, mw } of output) {
+    const cell = cellAt(utcTimestamp);
+    hours.set(utcTimestamp, { utcTimestamp, made: mw, lost: mw * shareOfOutput(cell, total(cell, "lost")), counted: false, cell });
+  }
+  for (const [hour, values] of counted) {
+    const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
+    if (gen === "" || hsl === "") continue;
+    const utcTimestamp = new Date(`${hour}:00:00Z`).toISOString();
+    const [cell, made] = [cellAt(utcTimestamp), Math.max(0, Number(gen))];
+    const lost = Math.max(0, Number(hsl) - made - made * shareOfOutput(cell, cell.short));
+    hours.set(utcTimestamp, { utcTimestamp, made, lost, counted: true, cell });
+  }
+  return [...hours.values()].sort((a, b) => (a.utcTimestamp < b.utcTimestamp ? -1 : 1));
+}
+
+/** 30 times the mean day, in TWh, so that an hour that is missing makes it no smaller. */
+const thirtyDays = (profile: number[]): number => (profile.reduce((sum, gw) => sum + gw, 0) * 30) / 1000;
+
+const PLACES: Record<Part, string> = { west: "ERCOT's load zone West (West Texas and the Panhandle)", east: "ERCOT's other load zones" };
+
+function buildRow(fuel: Fuel, part: Part, window: Hour[]): RegionData {
+  const share = (what: "made" | "lost") => ({ utcTimestamp, cell, ...hour }: Hour): CurtailmentPoint =>
+    ({ utcTimestamp, mw: total(cell, what) > 0 ? (hour[what] * cell[part][what]) / total(cell, what) : 0 });
+  const [lost, made] = [window.map(share("lost")), window.map(share("made"))];
+  const [profile, generationProfile] = [timeOfDayAverageGW(lost), timeOfDayAverageGW(made)];
+  const counted = window.filter((hour) => hour.counted).length;
+  const last = window.at(-1)!.utcTimestamp;
+  const estimate = counted === window.length ? "" :
+    ` The other hours are the EIA's output (Form EIA-930, ERCO) × the share that farms were told to hold back at that hour in the same month a year before, in ERCOT's record of every plant.`;
+  return {
+    regionId: `ercot-${part}-${fuel}`,
+    profile,
+    latestProfile: latestCompleteUtcDayProfileGW(lost),
+    totalTWh: thirtyDays(profile),
+    peakGW: peakGW(lost),
+    lastUpdated: last,
+    lastSuccessAt: last,
+    sourceNote:
+      `${counted} of the ${window.length} hours are from ERCOT's own files: what its ${fuel} farms could have made, less what they made and the little that they fall short by without an order.${estimate} ` +
+      `This row is ${PLACES[part]}: its part of each hour is that of the record of every plant.`,
+    generationProfile,
+    generationTotalTWh: thirtyDays(generationProfile),
+    generationBasis: counted === window.length ? "measured-independent" : "derived-from-generation",
+  };
+}
+
+/** The four rows. A fuel with too few hours for a 30-day total has zeros, for which keepStoppedFuels has the last good row. */
+export function buildErcotRows(output: FuelPoints, counted: Hours, table: LossTable): Record<string, RegionData> {
+  const windows = FUELS.map((fuel) => trailingDays(hoursOf(fuel, output[fuel], counted, table)));
+  const longest = windows.reduce((a, b) => (b.length > a.length ? b : a));
+  if (longest.length < MIN_WINDOW_HOURS) throw new Error("ercot: too few hours of both fuels");
+  const rows = FUELS.flatMap((fuel, i) => {
+    const enough = windows[i].length >= MIN_WINDOW_HOURS;
+    if (!enough) console.warn(`ercot: ${fuel} has output for ${windows[i].length} hours only`);
+    return PARTS.map((part) => buildRow(fuel, part, enough ? windows[i] : longest.map((hour) => ({ ...hour, made: 0, lost: 0 }))));
+  });
+  return Object.fromEntries(rows.map((row) => [row.regionId, row]));
+}
+
+/** What ERCOT has now, over what is kept. Without an answer the kept hours do. */
+async function countedHours(): Promise<Hours> {
+  const kept = readKeptHours();
+  try {
+    return mergeHours(kept, await fetchErcotHours());
+  } catch (err) {
+    console.warn(`ercot: no new hours from ERCOT, ${kept.size} kept ones instead: ${(err as Error).message}`);
+    return kept;
+  }
+}
+
+/** The EIA's output, or none when it gives no answer: ERCOT's own hours can be enough. */
+async function eiaOutput(): Promise<FuelPoints> {
+  try {
+    return await fetchEiaOutput("ERCO", true);
+  } catch (err) {
+    console.warn(`ercot: no output from the EIA: ${(err as Error).message}`);
+    return { wind: [], solar: [] };
+  }
+}
+
+export const run = async (): Promise<Record<string, RegionData>> => {
+  const [output, counted] = await Promise.all([eiaOutput(), countedHours()]);
+  return keepStoppedFuels(CACHE_NAME, buildErcotRows(output, counted, parseLossTable(readFileSync(TABLE, "utf8"))));
 };
 
-export const parseErcotPerFuel = (windRaw: EIAResponse, solarRaw: EIAResponse): Record<string, RegionData> =>
-  divideGrid(grid.parsePerFuel(windRaw, solarRaw), ERCOT_PARTS);
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-const CACHE_NAME = "ercot";
-
-export const run = async (): Promise<Record<string, RegionData>> =>
-  keepStoppedFuels(CACHE_NAME, divideGrid(await grid.run(), ERCOT_PARTS));
-
-if (grid.isMain(import.meta.url)) {
+if (isMain) {
   withFallback<Record<string, RegionData>>(CACHE_NAME, run, { regionTier: "live-domestic-anchored" })
     .then((data) => {
       process.stdout.write(JSON.stringify(data));

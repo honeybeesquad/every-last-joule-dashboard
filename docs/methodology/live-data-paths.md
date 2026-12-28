@@ -76,14 +76,15 @@ Peru and South Africa were recorded here as passing all three tests on 2026-04-2
 
 ## Catalogue — the live tiers by path
 
-The 91 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) are all on Path A. The 60 <!-- tier-counts:T1b --> in `T1b-live-domestic-anchored` split into five:
+The 91 <!-- tier-counts:T1a --> regions resolving to `T1a-live-tso` (golden tally from `scripts/ci/golden/tier-counts.json`) are all on Path A. The 88 <!-- tier-counts:T1b --> in `T1b-live-domestic-anchored` split into six:
 
 | Path | Tier | Count | Regions | Where the volume is from |
 |---|---|---|---|---|
 | **Path A — measured** | T1a | 91 | Brazil, AEMO states and plants, Japan's ten areas, Ireland and Northern Ireland, Spain, Poland, Chile, California, the two SPP balancing authorities, wind in Great Britain, Cyprus, Uruguay | The operator's own count, by the hour or the day |
 | **A measured count, split by an estimate** | T1b | 10 | Germany's four transmission grids (a count without a split by fuel), the two halves of Itaipu | The operator's own count |
+| **The operator's hourly count, split by an estimate, and output × a rate for the hours before 19 December 2026** | T1b | 4 | Texas (ERCOT) | The operator's hourly files, and its record of every plant |
 | **A measured count of more than the loss** | T1b | 1 | Colombia (all the water spilled, also what the turbines could not have used) | The operator's own count |
-| **Path B — live output × a rate** | T1b | 44 | Italy's zones, ERCOT, MISO, New York, New England, Germany's distribution grids, Finland, Romania, Croatia, Austria, Norway's wind, South Africa, the Canary Islands | A regulator's, market monitor's, operator's or ACER's count for a month, a quarter or a year |
+| **Path B — live output × a rate** | T1b | 68 | Italy's zones, fifteen grids of the American West, MISO, New York, New England, Germany's distribution grids, Finland, Romania, Croatia, Austria, Norway's wind, South Africa, the Canary Islands | A regulator's, market monitor's, operator's or ACER's count for a month, a quarter or a year |
 | **A volume spread over the hours with a low price** | T1b | 4 | France, the Netherlands | The operator's count for a half-year, and Energieopwek.nl's for a quarter |
 | **A count for a calendar month, held until the next one is out** | T1b | 1 | The Balearic Islands' solar | The operator's own count |
 

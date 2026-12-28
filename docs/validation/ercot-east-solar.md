@@ -1,6 +1,6 @@
 # Validation — ERCOT East Solar (`ercot-east-solar`)
 
-Last updated: 2026-12-27 · Sprint: US output against plant records · Paper section: Technical Validation §4.2
+Last updated: 2026-12-29 · Sprint: Texas by the hour · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,16 +8,17 @@ Last updated: 2026-12-27 · Sprint: US output against plant records · Paper sec
 - **Country:** USA
 - **Tier:** live-domestic-anchored
 - **Kind:** solar
-- **Source:** EIA ERCO solar output × 6.1%, the loss of 2025 (S&P Global, from ERCOT's data) over that year's output. The rest of the state has half of the loss (Berkeley Lab, 2025) and 63% of the output, as its plants reported for 2025.
-- **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
+- **Source:** ERCOT's hourly files since 19 December 2026: what its solar farms could have made, less what they made. Earlier hours are the EIA's output × the share held back at that hour and month in the year to October 2026, from ERCOT's record of every plant. This row is ERCOT's load zones other than West.
+- **Source URL:** [https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD)
 - **Loader:** [`ercot.json.ts`](../../src/data/ercot.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **Loss:** S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That makes 4.1 TWh of solar, 6.1% of the 67.5 TWh of output that the EIA has for the year.
-- **Share of the loss:** half. By Berkeley Lab's model of the plants, "approximately half" of the solar output lost in 2025 was in West Texas, and the rest of the state had what was left ([slide 58](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf)).
-- **Share of the output:** 63%. The EIA's hourly feed has one figure for the whole grid. Of the 64.7 TWh of solar that the plants reported for 2025, those outside West Texas and the Panhandle made 40.6.
-- **Where the two parts meet:** at 99° W and 30° N. West Texas and the Panhandle are the land west and north of these lines. `scripts/research/texas_west_and_east.py` adds up the plants on each side.
+- **Hours since 19 December 2026:** ERCOT's report [NP4-737-CD](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) has what all solar farms made in each hour and what they could have made (their "high sustained limit"). `scripts/capture/ercot.ts` keeps the hours every day in `data/historical/ercot-hsl/`, because the files go away after a week.
+- **What comes off:** a farm often gives a little less than it could without an order. In the year to October 2026 that was 0.3% of the solar output. It is taken off by month and hour.
+- **Hours before that:** the EIA's output for ERCOT × the share held back at that hour of the day in that month, from November 2025 to October 2026.
+- **Where that share is from:** ERCOT's [60-day record of every dispatch](https://www.ercot.com/mp/data-products/data-product-details?id=NP3-965-ER), every five minutes and for every plant: what the plant could have made less what ERCOT told it to make. `scripts/research/ercot_loss_by_plant.py` adds it up.
+- **West and East:** each plant's load zone, from ERCOT's list of settlement points. This row has 36% of the lost solar of that year and 66% of the output, and the shares differ by month and hour.
 <!-- END MANUAL -->
 ## Calibration
 
@@ -39,16 +40,16 @@ Last updated: 2026-12-27 · Sprint: US output against plant records · Paper sec
 
 ## Discrepancy analysis
 
-Until 2026-12-27 the row had 34% of both the loss and the output of the grid, for wind and for solar alike. That split came from the book's research, without a source for each fuel. In the 30 days to 25 December 2026 it gave 105 GWh lost beside 1,747 made. It is 156 beside 3,237 now.
+ERCOT's record of every plant gives 4.21 TWh of lost solar for 2025, beside 67.5 made. S&P Global counted 4.1 in ERCOT's data ([article](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). The market monitor has "roughly 6%" for the share lost ([2025 report](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)), and the record gives 5.9% of what the farms could have made.
 
-The market monitor's "roughly 6%" for solar, used until then, fits S&P Global's count as a share of what the plants could have made: 4.1 of 71.6 TWh is 5.7%.
+From 2026-12-27 to 2026-12-29 the row was one rate for the year (6.1%) with a fixed share for its part of the state. In the 30 days to 25 December 2026 that gave 156 GWh.
 
 ## Known limitations
 
-- The output is read live, and how much is lost is not: the rate is the whole grid's for 2025. A month can be well above or below it. That is why the row is T1b with ±50%, and since 2026-12-25 no longer T1a.
-- The share of the loss moves from year to year. West Texas had 82% of the lost solar in 2023 by the Massachusetts study ([table 1](https://doi.org/10.1145/3679240.3734627)), and about two thirds in 2024 by Berkeley Lab.
-- ERCOT publishes no count by place. The study, the model and the plants' reports each draw West Texas a little differently.
-- The shares are the same in every hour, so West and East have the same shape of day.
+- Until 18 January 2027 a part of the 30 days is an estimate, by the same month a year before. A month can be well above or below that.
+- The hourly files are for the whole grid. How much of an hour belongs to the West is an estimate from the year before, so the row stays T1b with ±50%.
+- What a farm could have made is its own report to ERCOT.
+- The hourly files have no orders. Against the record of every plant, their difference between possible and made output, less the usual shortfall, was 3% too high from November 2025 to October 2026, and up to 13% too high in summer months, when little is lost.
 
 ## Links
 

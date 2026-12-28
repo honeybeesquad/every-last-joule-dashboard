@@ -1,99 +1,115 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { readFileSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const fixture = JSON.parse(
-  readFileSync(join(__dirname, "../fixtures/ercot-eia-wind.json"), "utf8")
-);
+import { buildErcotRows, parseLossTable, type LossTable } from "../../src/data/ercot.json";
+import type { Hours } from "../../src/lib/ercot-hours";
+import type { CurtailmentPoint } from "../../src/lib/types";
 
-let parseErcotPerFuel: typeof import("../../src/data/ercot.json").parseErcotPerFuel;
-let ERCOT_PARTS: typeof import("../../src/data/ercot.json").ERCOT_PARTS;
+const HOUR = 3_600_000;
+const END = Date.parse("2026-12-28T00:00:00Z");
+const DAYS_30 = 720;
+const FILE = "data/historical/ercot-loss-by-month-hour.csv";
 
-describe("ercot parser (EIA proxy)", () => {
-  beforeAll(async () => {
-    process.env.EIA_API_KEY = "dummy-key-for-tests";
-    const module = await import("../../src/data/ercot.json");
-    ({ parseErcotPerFuel, ERCOT_PARTS } = module);
-  });
+/** In every hour the West makes 600 MW and loses 60, and the East makes 400 and loses 20: 8% in all. 1% more is short without an order. */
+const tableOf = (cell = "600,60,400,20,10"): LossTable =>
+  parseLossTable(["fuel,month,utc_hour,west_made_mw,west_lost_mw,east_made_mw,east_lost_mw,short_mw",
+    ...["wind", "solar"].flatMap((fuel) => Array.from({ length: 288 }, (_, i) => `${fuel},${Math.floor(i / 24) + 1},${i % 24},${cell}`)),
+  ].join("\n"));
 
-  it("returns four split regions with 24-hour profiles", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    expect(result["ercot-west-wind"].profile.length).toBe(24);
-    expect(result["ercot-west-solar"].profile.length).toBe(24);
-    expect(result["ercot-east-wind"].profile.length).toBe(24);
-    expect(result["ercot-east-solar"].profile.length).toBe(24);
-  });
+/** The hours before END, the oldest first. */
+const hoursBack = (count: number) => Array.from({ length: count }, (_, i) => new Date(END - (count - i) * HOUR).toISOString());
+const flat = (mw: number, count = DAYS_30): CurtailmentPoint[] => hoursBack(count).map((utcTimestamp) => ({ utcTimestamp, mw }));
+const output = { wind: flat(10_000), solar: flat(5_000) };
 
-  it("uses the expected per-fuel region ids", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    expect(result["ercot-west-wind"].regionId).toBe("ercot-west-wind");
-    expect(result["ercot-west-solar"].regionId).toBe("ercot-west-solar");
-    expect(result["ercot-east-wind"].regionId).toBe("ercot-east-wind");
-    expect(result["ercot-east-solar"].regionId).toBe("ercot-east-solar");
-  });
+/** ERCOT's own count for the last hours: 12,000 MW of wind of a possible 15,000, and 4,000 of solar of 4,500. */
+const counted = (count: number, values = {}): Hours =>
+  new Map(hoursBack(count).map((time) => [time.slice(0, 13), { wind_gen: "12000", wind_hsl: "15000", solar_gen: "4000", solar_hsl: "4500", ...values }]));
 
-  it("produces non-negative GW values", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    for (const gw of [
-      ...result["ercot-west-wind"].profile,
-      ...result["ercot-west-solar"].profile,
-      ...result["ercot-east-wind"].profile,
-      ...result["ercot-east-solar"].profile,
-    ]) {
-      expect(gw).toBeGreaterThanOrEqual(0);
-    }
-  });
+const GWh = (twh: number | undefined) => (twh ?? 0) * 1000;
 
-  it("peakGW equals max of profile for each region", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    expect(result["ercot-west-wind"].peakGW).toBeCloseTo(Math.max(...result["ercot-west-wind"].profile), 3);
-    expect(result["ercot-west-solar"].peakGW).toBeCloseTo(Math.max(...result["ercot-west-solar"].profile), 3);
-    expect(result["ercot-east-wind"].peakGW).toBeCloseTo(Math.max(...result["ercot-east-wind"].profile), 3);
-    expect(result["ercot-east-solar"].peakGW).toBeCloseTo(Math.max(...result["ercot-east-solar"].profile), 3);
-  });
-
-  it("loses 5.7 TWh of wind and 4.1 of solar on the output of 2025", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    const wind = result["ercot-west-wind"].totalTWh + result["ercot-east-wind"].totalTWh;
-    const solar = result["ercot-west-solar"].totalTWh + result["ercot-east-solar"].totalTWh;
-    // The same output for both fuels, so the totals are in the ratio of the rates.
-    expect(solar / wind).toBeCloseTo((4.1 / 67.5) / (5.7 / 114.8), 10);
-    expect(result["ercot-west-wind"].sourceNote).toContain("wind × 5.0% calibrated curtailment");
-    expect(result["ercot-east-solar"].sourceNote).toContain("solar × 6.1% calibrated curtailment");
-    expect(result["ercot-east-solar"].sourceNote).toContain("Rate: TWh lost in 2025 (S&P Global, from ERCOT's data)");
-  });
-
-  it("divides the loss and the output of each fuel by their own shares", () => {
-    const result = parseErcotPerFuel(fixture, fixture);
-    for (const fuel of ["wind", "solar"] as const) {
-      const [west, east] = ERCOT_PARTS[fuel];
-      expect(west.wasteShare + east.wasteShare).toBeCloseTo(1, 12);
-      expect(west.outputShare + east.outputShare).toBeCloseTo(1, 12);
-      expect(result[west.regionId].totalTWh / result[east.regionId].totalTWh).toBeCloseTo(west.wasteShare / east.wasteShare, 10);
-      expect(result[west.regionId].generationTotalTWh! / result[east.regionId].generationTotalTWh!).toBeCloseTo(west.outputShare / east.outputShare, 10);
-    }
-    // Half of the lost solar in the west, on 37% of the output.
-    expect(result["ercot-west-solar"].totalTWh).toBeCloseTo(result["ercot-east-solar"].totalTWh, 12);
-    expect(result["ercot-west-solar"].sourceNote).toContain("about half of the grid's lost solar in 2025 (Berkeley Lab), and 37% of its output");
-  });
-
-  it("puts the output beside the loss, and claims no share from the pair", () => {
-    // The loss is a rate times this output.
-    for (const row of Object.values(parseErcotPerFuel(fixture, fixture))) {
+describe("Texas", () => {
+  it("has a row for each fuel in the West and in the East, without a mix of fuels", () => {
+    const rows = buildErcotRows(output, new Map(), tableOf());
+    expect(Object.keys(rows)).toEqual(["ercot-west-wind", "ercot-east-wind", "ercot-west-solar", "ercot-east-solar"]);
+    for (const [id, row] of Object.entries(rows)) {
+      expect(row.regionId).toBe(id);
+      expect(row.profile).toHaveLength(24);
       expect(row.generationProfile).toHaveLength(24);
-      expect(row.generationBasis).toBe("derived-from-generation");
+      expect(row.fuelShare).toBeUndefined();
     }
   });
 
-  it("does not attach a country-level fuelShare to per-fuel regions", () => {
-    // Per-fuel regions must derive colour/attribution from region.kind, not
-    // from a shared country mix — see tests/fuel-attribution.test.ts.
-    const result = parseErcotPerFuel(fixture, fixture);
-    expect(result["ercot-west-wind"].fuelShare).toBeUndefined();
-    expect(result["ercot-west-solar"].fuelShare).toBeUndefined();
-    expect(result["ercot-east-wind"].fuelShare).toBeUndefined();
-    expect(result["ercot-east-solar"].fuelShare).toBeUndefined();
+  it("takes the EIA's output and the share of the year before for hours that ERCOT's files no longer have", () => {
+    const rows = buildErcotRows(output, new Map(), tableOf());
+    expect(GWh(rows["ercot-west-wind"].totalTWh)).toBeCloseTo(7200 * 0.08 * 0.75, 6);
+    expect(GWh(rows["ercot-east-wind"].totalTWh)).toBeCloseTo(7200 * 0.08 * 0.25, 6);
+    expect(GWh(rows["ercot-west-solar"].generationTotalTWh)).toBeCloseTo(3600 * 0.6, 6);
+    expect(rows["ercot-west-wind"].generationBasis).toBe("derived-from-generation");
+    expect(rows["ercot-west-wind"].sourceNote).toContain("0 of the 720 hours are from ERCOT's own files");
+    expect(rows["ercot-west-wind"].sourceNote).toContain("The other hours are the EIA's output");
+  });
+
+  it("puts ERCOT's own count in the place of the estimate, hour by hour", () => {
+    const { "ercot-west-wind": west, "ercot-east-wind": east } = buildErcotRows(output, counted(240), tableOf());
+    expect(GWh(west.totalTWh) + GWh(east.totalTWh)).toBeCloseTo(240 * (3 - 0.12) + 480 * 0.8, 6);
+    expect(GWh(west.generationTotalTWh) + GWh(east.generationTotalTWh)).toBeCloseTo(240 * 12 + 480 * 10, 6);
+    expect(west.sourceNote).toContain("240 of the 720 hours are from ERCOT's own files: what its wind farms could have made, less what they made and the little that they fall short by");
+  });
+
+  it("needs no estimate, and says nothing of one, once ERCOT's hours fill the 30 days", () => {
+    const rows = buildErcotRows({ wind: [], solar: [] }, counted(DAYS_30), tableOf());
+    expect(GWh(rows["ercot-west-solar"].totalTWh)).toBeCloseTo(720 * (0.5 - 0.04) * 0.75, 6);
+    expect(rows["ercot-west-solar"].generationBasis).toBe("measured-independent");
+    expect(rows["ercot-west-solar"].sourceNote).not.toContain("EIA");
+  });
+
+  it("ends the 30 days with the newest hour of either", () => {
+    const early = output.wind.slice(0, -30);
+    const rows = buildErcotRows({ wind: early, solar: early }, counted(240), tableOf());
+    expect(rows["ercot-east-wind"].lastUpdated).toBe("2026-12-27T23:00:00.000Z");
+  });
+
+  it("leaves an hour without a value to the EIA, and never counts less than nothing", () => {
+    const blank = buildErcotRows(output, counted(240, { wind_hsl: "" }), tableOf());
+    expect(blank["ercot-west-wind"].sourceNote).toContain("0 of the 720 hours");
+    const above = buildErcotRows(output, counted(DAYS_30, { wind_hsl: "11990", solar_gen: "-5" }), tableOf());
+    expect(above["ercot-west-wind"].totalTWh).toBe(0);
+    expect(above["ercot-west-solar"].generationTotalTWh).toBe(0);
+  });
+
+  it("loses nothing in an hour in which the table has no output", () => {
+    const rows = buildErcotRows(output, new Map(), tableOf("0,0,0,0,0"));
+    for (const row of Object.values(rows)) expect(row.totalTWh).toBe(0);
+  });
+
+  it("has zeros for a fuel with too few hours for a 30-day total", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (const own of [counted(240), new Map()]) {
+      const rows = buildErcotRows({ ...output, solar: [] }, own, tableOf());
+      expect(rows["ercot-west-solar"].generationTotalTWh).toBe(0);
+      expect(rows["ercot-west-wind"].generationTotalTWh).toBeGreaterThan(0);
+    }
+    expect(() => buildErcotRows({ wind: [], solar: [] }, counted(240), tableOf())).toThrow("too few hours of both fuels");
+    vi.restoreAllMocks();
+  });
+
+  it("refuses a table with a line missing", () => {
+    expect(() => parseLossTable("fuel,month,utc_hour,west_made_mw,west_lost_mw,east_made_mw,east_lost_mw,short_mw\nwind,1,0,1,1,1,1,1")).toThrow("1 lines");
+  });
+});
+
+describe("the table of the last twelve months", () => {
+  it("has every hour of the day in every month, and no share above a quarter over a month", () => {
+    expect(existsSync(FILE)).toBe(true);
+    const table = parseLossTable(readFileSync(FILE, "utf8"));
+    for (const fuel of ["wind", "solar"]) {
+      for (let month = 1; month <= 12; month++) {
+        const cells = Array.from({ length: 24 }, (_, hour) => table.get(`${fuel}|${month}|${hour}`)!);
+        const sum = (what: "made" | "lost") => cells.reduce((all, { west, east }) => all + west[what] + east[what], 0);
+        expect(cells.flatMap(({ west, east }) => [west.made, west.lost, east.made, east.lost]).every((mw) => mw >= 0)).toBe(true);
+        expect(sum("lost") / sum("made")).toBeGreaterThan(0);
+        expect(sum("lost") / sum("made")).toBeLessThan(0.25);
+      }
+    }
   });
 });

@@ -258,10 +258,12 @@ describe("regions", () => {
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    // 2026-12-29: 28 rows of 15 grids in the American West estimated→T1b, at their region's share
+    // (market monitor of the California ISO). T1b: 60→88; total live: 151→179.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(88);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(151);
+    expect(liveTotal).toBe(179);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -319,10 +321,12 @@ describe("regions", () => {
     // T1a: 117→90; T1b: 43→57; total live: 160→147.
     // 2026-12-26: Spain's islands (three rows) estimated→T1b, on the grid operator's monthly figures. T1b: 57→60; total live: 147→150.
     // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
+    // 2026-12-29: 28 rows of 15 grids in the American West estimated→T1b, at their region's share
+    // (market monitor of the California ISO). T1b: 60→88; total live: 151→179.
     expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(60);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(88);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(151);
+    expect(liveTotal).toBe(179);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -446,7 +450,8 @@ describe("regions", () => {
     // The same day: the output of twelve US grids without a row. 529 + 18 = 547.
     // The same day: Russia's wind farms. 547 + 1 = 548.
     // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 548 + 9 = 557.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(557);
+    // 2026-12-29: 28 rows of the American West leave, for T1b. 557 − 28 = 529.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(529);
   });
 
   it("has 22 anchored regions", () => {
@@ -673,10 +678,10 @@ describe("regions", () => {
       expect(region).toBeDefined();
       expect(region?.tier).toBe(tier);
     }
-    // Output only since December 2026: neither operator gives a volume.
-    for (const id of ["pjm-wind", "pjm-solar", "bpa-wind", "bpa-solar"]) {
-      expect(REGIONS.find(r => r.id === id)?.tier).toBe("estimated");
-    }
+    // Output only since December 2026: neither the operator nor its monitor gives a volume.
+    for (const id of ["pjm-wind", "pjm-solar"]) expect(REGIONS.find(r => r.id === id)?.tier).toBe("estimated");
+    // BPA is in the western market, whose monitor counts the loss by region.
+    for (const id of ["bpa-wind", "bpa-solar"]) expect(REGIONS.find(r => r.id === id)?.tier).toBe("live-domestic-anchored");
     expect(REGIONS.find(r => r.id === "miso")).toBeUndefined();
     expect(REGIONS.find(r => r.id === "pjm")).toBeUndefined();
     expect(REGIONS.find(r => r.id === "spp")).toBeUndefined();

@@ -74,12 +74,11 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // (2026-04-22 plan), not a spill figure.
   iceland: { annualTWh: 2.5, kind: "hydro-seasonal", seasonalSharesKey: "iceland", source: "Landsvirkjun, CES conference 2010: 84% of the runoff is used at a production capacity of 13 TWh/yr, so about 2.5 TWh/yr passes its stations unused. No operator publishes a spill series; spread over a typical melt season, peaking May-Aug", reportDate: "2010" },
   // Hawaiian Electric's curtailment workbook has one figure per island and year,
-  // read on 2026-05-09. It replaced 0.08, 0.04 and 0.05 TWh, which were guesses.
-  // Wind farms made 293, 223 and 151 GWh in 2024 on Oahu, in Maui County and on Hawaii Island, and large solar
-  // plants 516, 65 and 65 (Hawaiian Electric, report on the renewable portfolio standard for 2024).
-  "hawaii-oahu":   { annualTWh: 0.0252, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.36, source: "Hawaiian Electric, curtailment workbook: 25.2 GWh of curtailable renewables not used on Oahu in 2024. It has no split, so 36% count as wind, as in the output of that year", reportDate: "2024" },
-  "hawaii-maui":   { annualTWh: 0.0364, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.77, source: "Hawaiian Electric, curtailment workbook: 36.4 GWh of curtailable renewables not used on Maui in 2024. It has no split, so 77% count as wind, as in the output of that year", reportDate: "2024" },
-  "hawaii-island": { annualTWh: 0.0019, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.70, source: "Hawaiian Electric, curtailment workbook: 1.9 GWh of curtailable renewables not used on Hawaii Island in 2024. It has no split, so 70% count as wind, as in the output of that year", reportDate: "2024" },
+  // read on 2026-12-29. Wind farms made 241, 191 and 145 GWh in 2025 on Oahu, in Maui County and on Hawaii
+  // Island, and large solar plants 664, 114 and 131 (Hawaiian Electric, report on the renewable portfolio standard for 2025).
+  "hawaii-oahu":   { annualTWh: 0.0158, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.27, source: "Hawaiian Electric, curtailment workbook: 15.8 GWh of curtailable renewables not used on Oahu in 2025. It has no split, so 27% count as wind, as in the output of that year", reportDate: "2025" },
+  "hawaii-maui":   { annualTWh: 0.0107, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.63, source: "Hawaiian Electric, curtailment workbook: 10.7 GWh of curtailable renewables not used on Maui in 2025. It has no split, so 63% count as wind, as in the output of that year", reportDate: "2025" },
+  "hawaii-island": { annualTWh: 0.0031, kind: "solar", localSolarPeakUTC: 22.5, windShare: 0.53, source: "Hawaiian Electric, curtailment workbook: 3.1 GWh of curtailable renewables not used on Hawaii Island in 2025. It has no split, so 53% count as wind, as in the output of that year", reportDate: "2025" },
   // Kariba South is Zimbabwe's only large hydro station. The 0.3 TWh/yr served until
   // 2026-12-25 had no source, and the lake is far too low to spill.
   zimbabwe: { annualTWh: 0, kind: "hydro", source: "Zambezi River Authority, daily table: no water spilled at Lake Kariba, which was 27% full on 6 December 2026", reportDate: "2026-12-06" },
