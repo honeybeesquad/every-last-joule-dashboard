@@ -2181,8 +2181,8 @@ a sheet for river plants (`Resumen-DiarioHorario-HP`) and one for reservoirs and
   forecast to make, less what it made, up to its capacity ([method, November 2026](https://www.coordinador.cl/wp-content/uploads/2026/11/Procedimiento_Recortes_ERV.pdf)).
 - **Not in it:** water spilled when the turbines were full, or without an order.
 - **The latest month only.** The daily summaries behind Chile's wind and solar leave hydro out. A workbook comes out up to two months after its month, so the row's 30 days can be up to three months old.
-  They change a lot with the snowmelt: 0.6 GWh in June 2026 and 238 in October. Beside them stands the last twelve months, 743.6 GWh to November 2026 (`LATEST_YEAR_TWH`).
-- **To renew,** once a quarter or so: add up the newest twelve months from the summary on the first sheet of the newest workbook and of last December's.
+  They change a lot with the snowmelt: 0.6 GWh in June 2026 and 238 in October. The twelve months to November 2026 had 743.6 GWh.
+- **To renew:** nothing. The loader finds the newest workbook.
 - **Not used yet:** 2025's 161 GWh is not in the counted total for that year, which has Chile's wind and solar alone.
 - **Until 2026-12-29:** 180 GWh a year, spread evenly, which was a broker's 6,205 GWh for all of 2025 less the operator's solar and wind. The operator's own total for 2025 is the same 6,205. The rest is 161 and not 180
   because its workbook for December has 4,424 of solar, not the 4,405 that [our sum](research/2026-05-08-chile-cen-annual-floor-2025.md) of the monthly ones gave. **Until 2026-12-25:** 0.8 TWh a year, for which no document was found.

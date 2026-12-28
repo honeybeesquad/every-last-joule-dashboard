@@ -21,21 +21,16 @@ const REGION_ID = "atacama-hydro";
 /** A workbook has come out up to two months after its month, and the next one is another month away. */
 const STALE_AFTER_DAYS = 95;
 
-/** The twelve months to November 2026, 743.6 GWh, from the yearly sheets of the workbooks for December 2025 and November 2026. */
-const LATEST_YEAR_TWH = 0.7436;
-
 export function buildChileHydroRegion(points: CurtailmentPoint[], url: string, now: Date): RegionData {
   const window = thirtyDayWindow(points, REGION_ID);
-  return {
-    ...measuredWasteRegion(
-      REGION_ID,
-      window,
-      `Coordinador Eléctrico Nacional, monthly workbook of reductions (${url}): river plants, and reservoirs while they spill, ` +
-        `told to make less than they could. The 30 days up to ${zonedDay(Date.parse(window.at(-1)!.utcTimestamp), "America/Santiago")}, the newest the operator has published.`,
-      { now, staleAfterDays: STALE_AFTER_DAYS },
-    ),
-    annualWasteTWh: LATEST_YEAR_TWH,
-  };
+  const upTo = zonedDay(Date.parse(window.at(-1)!.utcTimestamp), "America/Santiago");
+  return measuredWasteRegion(
+    REGION_ID,
+    window,
+    `Coordinador Eléctrico Nacional, monthly workbook of reductions (${url}): river plants, and reservoirs while they spill, ` +
+      `told to make less than they could. The 30 days up to ${upTo}, the newest the operator has published.`,
+    { now, staleAfterDays: STALE_AFTER_DAYS },
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

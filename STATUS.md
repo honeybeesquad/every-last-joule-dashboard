@@ -10,7 +10,7 @@
 - **Chile's hydro.** The operator's monthly workbooks count it by plant and hour, for river plants, and for reservoirs only while they spill. 161 GWh in 2025, and 723 from January to November 2026, 538 of them at reservoirs since the winter's rain. The row was 180 GWh a year. It shows the newest month published, now November: 157 GWh.
 - **Greece.** The operator plans each day twice, and the plans say by the quarter-hour what wind and solar plants have to leave out. `src/data/greece.json.ts` adds them up as the Green Tank does, and gives its volume for each month from December 2025 to October 2026. The 30 days to 28 December 2026 have 57 GWh, where the row had 7, last December's.
 - **New files.** `src/data/chile-hydro.json.ts`, `src/lib/xlsx.ts` (the workbook reader that was in Uruguay's loader) and `scripts/research/greece-lost-by-month.ts`.
-- **Every month:** nothing for the 30 days. The yearly figures of both are typed in, see `docs/data-source-log.md`.
+- **Every month:** nothing for the 30 days. Greece's yearly figure is typed in, see `docs/data-source-log.md`.
 - **Open.** 2025's 161 GWh of Chile's hydro is not in the counted total for that year yet.
 
 ## Home page globe: a clear edge between day and night (2026-12-28)
