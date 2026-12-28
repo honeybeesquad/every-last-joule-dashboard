@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchOutput, outputOf, withOutput, type EntsoeOutputSource, type Output } from "../lib/entsoe-output.js";
 import { fetchBytes, fetchJSON } from "../lib/fetch.js";
-import { readLastGood } from "../lib/last-good.js";
+import { notOlderThan, readLastGood } from "../lib/last-good.js";
 import { MIN_WINDOW_HOURS } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import { sunIsDown } from "../lib/solar-mask.js";
@@ -184,13 +184,14 @@ export function buildGreekRow(id: string, surplus: readonly CurtailmentPoint[], 
   return withOutput(record, output);
 }
 
-export async function loadGreece(now = new Date()): Promise<Record<string, RegionData>> {
+export async function loadGreece(now = new Date(), fetchDays = fetchSurplus): Promise<Record<string, RegionData>> {
   const lastGood = readLastGood(CACHE_NAME);
   const today = zonedDay(now.getTime(), TIME_ZONE);
-  const surplus = await fetchSurplus(addDays(today, 1 - LIST_DAYS), today, DAYS);
+  const surplus = await fetchDays(addDays(today, 1 - LIST_DAYS), today, DAYS);
   return Object.fromEntries(await Promise.all(Object.entries(ROWS).map(async ([id, { entsoe }]) => [
     id,
-    buildGreekRow(id, surplus, await fetchOutput(id, entsoe, outputOf(lastGood[id])), now),
+    // Without this, a newest day that one build cannot read would take back what an earlier build had.
+    notOlderThan(lastGood[id], buildGreekRow(id, surplus, await fetchOutput(id, entsoe, outputOf(lastGood[id])), now)),
   ])));
 }
 

@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  buildGreekRow, fuelPoints, isDark, LOST_GWH, newestByDay, newestDays, ROWS, surplusPoints, WIND_SHARE_BY_DAY, type Plan,
+  buildGreekRow, fuelPoints, isDark, loadGreece, LOST_GWH, newestByDay, newestDays, ROWS, surplusPoints, WIND_SHARE_BY_DAY, type Plan,
 } from "../../src/data/greece.json.js";
 import { REGIONS } from "../../src/lib/regions.js";
 import type { CurtailmentPoint } from "../../src/lib/types.js";
@@ -114,5 +117,36 @@ describe("Greece's two rows", () => {
 
   it("are not made from less than 30 days", () => {
     expect(() => buildGreekRow("greece-wind", surplus.slice(0, 96 * 20), undefined, NOW)).toThrow(/480 hours of plans/);
+  });
+});
+
+describe("a build", () => {
+  let dir: string;
+  const days = (last: string) => async () => Array.from({ length: 30 }, (_, i) => addDays(last, i - 29)).flatMap((day) => [
+    ...surplusPoints(plan(96, () => -1000), "ISP2", day), ...surplusPoints(plan(48, () => -1000), "ISP3", day),
+  ]);
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "greece-"));
+    vi.spyOn(process, "cwd").mockReturnValue(dir);
+    vi.stubEnv("ENTSOE_API_TOKEN", "");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true });
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("does without ENTSO-E, and does not go back behind an earlier one", async () => {
+    const rows = await loadGreece(NOW, days("2026-12-28"));
+    expect(Object.keys(rows)).toEqual(["greece-wind", "greece-solar"]);
+    expect(rows["greece-solar"].generationTotalTWh).toBeUndefined();
+
+    mkdirSync(join(dir, "data/snapshots/last-good"), { recursive: true });
+    writeFileSync(join(dir, "data/snapshots/last-good/greece-schedules.json"), JSON.stringify(rows));
+    await expect(loadGreece(NOW, days("2026-12-26"))).rejects.toThrow(/its last-good record up to 2026-12-28/);
+    await expect(loadGreece(NOW, days("2026-12-28"))).resolves.toBeDefined();
   });
 });
