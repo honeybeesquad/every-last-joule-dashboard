@@ -71,7 +71,7 @@ These are annualized satellite estimates, not live gas-meter readings. Basin box
 
 West is ERCOT's load zone West, which has West Texas and the Panhandle. East is the other load zones. The shares are those of November 2025 to October 2026. The site uses them by month and hour.
 
-1. **Hours since 19 December 2026.** ERCOT's reports on [wind (NP4-732-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-732-CD) and [solar (NP4-737-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) have what all farms made in each hour and what they could have made. The difference is the loss, less the little that farms fall short by without an order (0.6% of the wind output, 0.3% of the solar).
+1. **Hours since 19 December 2026.** ERCOT's reports on [wind (NP4-732-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-732-CD) and [solar (NP4-737-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) have what all farms made in each hour and what they could have made. The difference is the loss, less the little that farms fall short by without an order (0.6% of the wind output, 0.3% of the solar). The limit of solar is published some minutes late, so it is too low at sunrise and too high at sunset. The one is taken off the other.
 2. **Hours before that.** The EIA's output × the share held back at that hour of the day in the same month, from November 2025 to October 2026.
 3. **The share, and the parts of the state.** ERCOT opens its [record of every dispatch (NP3-965-ER)](https://www.ercot.com/mp/data-products/data-product-details?id=NP3-965-ER) after 60 days. It has for every plant what it could have made and what it was told to make. The loss is the difference. `scripts/research/ercot_loss_by_plant.py` adds it up.
 
@@ -94,7 +94,7 @@ From 2026-12-27 the loss was the EIA's output × one rate for the year (5.0% of 
 ### Limitations
 
 - The hourly files are for the whole grid, so the West's part of an hour is an estimate. That is why the rows are T1b.
-- The hourly files have no orders. Tested on November 2025 to October 2026 with the shortfall of the ten months before, the method gives 6% too much for wind and 3% too much for solar. In summer months, when little is lost, it can be up to half too much for wind.
+- The hourly files have no orders. Tested with the plants' own values for November 2025 to October 2026 with the shortfall of the ten months before, the method gives 6% too much for wind and 3% too much for solar. In summer months, when little is lost, it can be up to half too much for wind.
 
 ## Brazil NE
 

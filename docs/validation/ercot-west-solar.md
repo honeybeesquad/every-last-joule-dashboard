@@ -15,7 +15,7 @@ Last updated: 2026-12-29 · Sprint: Texas by the hour · Paper section: Technica
 
 <!-- BEGIN MANUAL -->
 - **Hours since 19 December 2026:** ERCOT's report [NP4-737-CD](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) has what all solar farms made in each hour and what they could have made (their "high sustained limit"). `scripts/capture/ercot.ts` keeps the hours every day in `data/historical/ercot-hsl/`, because the files go away after a week.
-- **What comes off:** a farm often gives a little less than it could without an order. In the year to October 2026 that was 0.3% of the solar output. It is taken off by month and hour.
+- **What comes off:** a farm often gives a little less than it could without an order. In the year to October 2026 that was 0.3% of the solar output. It is taken off by month and hour. The published limit is also some minutes late, too low at sunrise and too high at sunset, and the one is taken off the other.
 - **Hours before that:** the EIA's output for ERCOT × the share held back at that hour of the day in that month, from November 2025 to October 2026.
 - **Where that share is from:** ERCOT's [60-day record of every dispatch](https://www.ercot.com/mp/data-products/data-product-details?id=NP3-965-ER), every five minutes and for every plant: what the plant could have made less what ERCOT told it to make. `scripts/research/ercot_loss_by_plant.py` adds it up.
 - **West and East:** each plant's load zone, from ERCOT's list of settlement points. This row has 64% of the lost solar of that year and 34% of the output, and the shares differ by month and hour.

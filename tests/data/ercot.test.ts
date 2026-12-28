@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildErcotRows, parseLossTable, type LossTable } from "../../src/data/ercot.json";
+import { buildErcotRows as build, differences, parseLossTable, type LossTable } from "../../src/data/ercot.json";
 import type { Hours } from "../../src/lib/ercot-hours";
 import type { CurtailmentPoint } from "../../src/lib/types";
 
@@ -24,6 +24,8 @@ const output = { wind: flat(10_000), solar: flat(5_000) };
 /** ERCOT's own count for the last hours: 12,000 MW of wind of a possible 15,000, and 4,000 of solar of 4,500. */
 const counted = (count: number, values = {}): Hours =>
   new Map(hoursBack(count).map((time) => [time.slice(0, 13), { wind_gen: "12000", wind_hsl: "15000", solar_gen: "4000", solar_hsl: "4500", ...values }]));
+
+const buildErcotRows = (output: Parameters<typeof build>[0], own: Hours, table: LossTable) => build(output, own, table, new Date(END));
 
 const GWh = (twh: number | undefined) => (twh ?? 0) * 1000;
 
@@ -59,7 +61,7 @@ describe("Texas", () => {
   it("needs no estimate, and says nothing of one, once ERCOT's hours fill the 30 days", () => {
     const rows = buildErcotRows({ wind: [], solar: [] }, counted(DAYS_30), tableOf());
     expect(GWh(rows["ercot-west-solar"].totalTWh)).toBeCloseTo(720 * (0.5 - 0.04) * 0.75, 6);
-    expect(rows["ercot-west-solar"].generationBasis).toBe("measured-independent");
+    expect(rows["ercot-west-solar"].generationBasis).toBe("derived-from-generation");
     expect(rows["ercot-west-solar"].sourceNote).not.toContain("EIA");
   });
 
@@ -89,8 +91,27 @@ describe("Texas", () => {
       expect(rows["ercot-west-solar"].generationTotalTWh).toBe(0);
       expect(rows["ercot-west-wind"].generationTotalTWh).toBeGreaterThan(0);
     }
-    expect(() => buildErcotRows({ wind: [], solar: [] }, counted(240), tableOf())).toThrow("too few hours of both fuels");
+    expect(() => buildErcotRows({ wind: [], solar: [] }, counted(240), tableOf())).toThrow("too few recent hours of both fuels");
     vi.restoreAllMocks();
+  });
+
+  it("has zeros for a fuel without an hour of the last four days, however many are kept", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const rows = (days: number) => build({ wind: [], solar: [] }, counted(DAYS_30), tableOf(), new Date(END + days * 24 * HOUR));
+    expect(rows(3)["ercot-west-wind"].totalTWh).toBeGreaterThan(0);
+    expect(() => rows(5)).toThrow("too few recent hours of both fuels");
+    vi.restoreAllMocks();
+  });
+
+  it("does not count the limit of solar that is late at sunset, as it was at sunrise", () => {
+    // Output and limit of 27 December 2026 from 13:00 UTC on, a day without cuts.
+    const day = [[815, 329], [13_611, 10_546], [29_300, 28_077], [30_300, 30_700], [30_000, 30_200], [29_448, 30_139], [16_851, 20_165], [1_680, 3_123]];
+    const own: Hours = new Map(day.map(([gen, hsl], i) => [`2026-12-27T${13 + i}`, { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(hsl) }]));
+    const over = differences("solar", own).map((hour) => Math.max(0, hour.over));
+    expect(over).toEqual([0, 0, 0, 400, 200, 691, 0, 0]);
+    // Before the evening of the newest day there is nothing to take it from.
+    const sofar = differences("solar", new Map([...own].slice(0, 5))).map((hour) => Math.max(0, hour.over));
+    expect(sofar).toEqual([0, 0, 0, 400, 200]);
   });
 
   it("refuses a table with a line missing", () => {

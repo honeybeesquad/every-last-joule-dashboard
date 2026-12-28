@@ -15,7 +15,8 @@ import type { CurtailmentPoint, RegionData } from "../lib/types.js";
  * for the grid as one (src/lib/ercot-hours.ts). Its files go back a week, and
  * `scripts/capture/ercot.ts` has kept the hours since 19 December 2026. The
  * difference holds a little that nobody ordered, because a farm often gives slightly
- * less than it could. That part, a share of the output, comes off.
+ * less than it could. That part, a share of the output, comes off. For solar the
+ * published limit also runs some minutes late (`differences`).
  *
  * An hour without a file has the EIA's output times the share that was lost at that
  * hour of the day in the same month, in the twelve months of the table.
@@ -30,6 +31,12 @@ const FUELS = ["wind", "solar"] as const;
 const PARTS = ["west", "east"] as const;
 type Fuel = (typeof FUELS)[number];
 type Part = (typeof PARTS)[number];
+
+const HOUR_MS = 3_600_000;
+/** A fuel whose newest hour is older than this has stopped, and keeps its last good rows. */
+const MAX_AGE_MS = 4 * 24 * HOUR_MS;
+/** How long to wait for ERCOT's files. The loader as a whole has 180 seconds. */
+const ERCOT_WAIT_MS = 60_000;
 
 /** Mean MW made and lost in the West and in the East, and short without an order in both, at one hour of the day (UTC) in one month. */
 type Cell = Record<Part, { made: number; lost: number }> & { short: number };
@@ -49,6 +56,36 @@ export function parseLossTable(text: string): LossTable {
   }
   if (table.size !== FUELS.length * 12 * 24) throw new Error(`ercot: ${table.size} lines in the table of shares`);
   return table;
+}
+
+/**
+ * What was made in each counted hour, and the limit less that.
+ *
+ * ERCOT's hourly limit for solar is some minutes behind the output. It is too low
+ * while the sun comes up, below the output even, and as much too high while it goes
+ * down: on 27 December 2026, with no cuts, 4.8 GWh too low and 4.8 too high. So what
+ * a morning has below zero comes off the hours of the same day in which the output
+ * falls by a fifth or more, the last one first. A day here ends at 06:00 UTC, when it is night in Texas.
+ */
+export function differences(fuel: Fuel, counted: Hours): { hour: string; made: number; over: number }[] {
+  const days = new Map<string, { hour: string; made: number; over: number }[]>();
+  for (const [hour, values] of counted) {
+    const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
+    if (gen === "" || hsl === "") continue;
+    const made = Math.max(0, Number(gen));
+    const day = new Date(Date.parse(`${hour}:00:00Z`) - 6 * HOUR_MS).toISOString().slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), { hour, made, over: Number(hsl) - made }]);
+  }
+  for (const hours of fuel === "solar" ? days.values() : []) {
+    let below = -hours.reduce((sum, { over }) => sum + Math.min(0, over), 0);
+    for (let i = hours.length - 1; i > 0; i--) {
+      if (hours[i].over <= 0 || hours[i].made > hours[i - 1].made * 0.8) continue;
+      const off = Math.min(below, hours[i].over);
+      hours[i].over -= off;
+      below -= off;
+    }
+  }
+  return [...days.values()].flat();
 }
 
 interface Hour {
@@ -74,12 +111,10 @@ function hoursOf(fuel: Fuel, output: CurtailmentPoint[], counted: Hours, table: 
     const cell = cellAt(utcTimestamp);
     hours.set(utcTimestamp, { utcTimestamp, made: mw, lost: mw * shareOfOutput(cell, total(cell, "lost")), counted: false, cell });
   }
-  for (const [hour, values] of counted) {
-    const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
-    if (gen === "" || hsl === "") continue;
+  for (const { hour, made, over } of differences(fuel, counted)) {
     const utcTimestamp = new Date(`${hour}:00:00Z`).toISOString();
-    const [cell, made] = [cellAt(utcTimestamp), Math.max(0, Number(gen))];
-    const lost = Math.max(0, Number(hsl) - made - made * shareOfOutput(cell, cell.short));
+    const cell = cellAt(utcTimestamp);
+    const lost = Math.max(0, over - made * shareOfOutput(cell, cell.short));
     hours.set(utcTimestamp, { utcTimestamp, made, lost, counted: true, cell });
   }
   return [...hours.values()].sort((a, b) => (a.utcTimestamp < b.utcTimestamp ? -1 : 1));
@@ -112,18 +147,22 @@ function buildRow(fuel: Fuel, part: Part, window: Hour[]): RegionData {
       `This row is ${PLACES[part]}: its part of each hour is that of the record of every plant.`,
     generationProfile,
     generationTotalTWh: thirtyDays(generationProfile),
-    generationBasis: counted === window.length ? "measured-independent" : "derived-from-generation",
+    // Both are divided by the record of the year before, so their ratio is no finding about this part of the state.
+    generationBasis: "derived-from-generation",
   };
 }
 
-/** The four rows. A fuel with too few hours for a 30-day total has zeros, for which keepStoppedFuels has the last good row. */
-export function buildErcotRows(output: FuelPoints, counted: Hours, table: LossTable): Record<string, RegionData> {
-  const windows = FUELS.map((fuel) => trailingDays(hoursOf(fuel, output[fuel], counted, table)));
+/** The four rows. A fuel with too few hours for a 30-day total, or none of the last four days, has zeros, for which keepStoppedFuels has the last good row. */
+export function buildErcotRows(output: FuelPoints, counted: Hours, table: LossTable, now = new Date()): Record<string, RegionData> {
+  const windows = FUELS.map((fuel) => {
+    const window = trailingDays(hoursOf(fuel, output[fuel], counted, table));
+    return now.getTime() - Date.parse(window.at(-1)?.utcTimestamp ?? "") <= MAX_AGE_MS ? window : [];
+  });
   const longest = windows.reduce((a, b) => (b.length > a.length ? b : a));
-  if (longest.length < MIN_WINDOW_HOURS) throw new Error("ercot: too few hours of both fuels");
+  if (longest.length < MIN_WINDOW_HOURS) throw new Error("ercot: too few recent hours of both fuels");
   const rows = FUELS.flatMap((fuel, i) => {
     const enough = windows[i].length >= MIN_WINDOW_HOURS;
-    if (!enough) console.warn(`ercot: ${fuel} has output for ${windows[i].length} hours only`);
+    if (!enough) console.warn(`ercot: ${fuel} has output for ${windows[i].length} recent hours only`);
     return PARTS.map((part) => buildRow(fuel, part, enough ? windows[i] : longest.map((hour) => ({ ...hour, made: 0, lost: 0 }))));
   });
   return Object.fromEntries(rows.map((row) => [row.regionId, row]));
@@ -132,11 +171,17 @@ export function buildErcotRows(output: FuelPoints, counted: Hours, table: LossTa
 /** What ERCOT has now, over what is kept. Without an answer the kept hours do. */
 async function countedHours(): Promise<Hours> {
   const kept = readKeptHours();
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`no answer in ${ERCOT_WAIT_MS / 1000} seconds`)), ERCOT_WAIT_MS);
+  });
   try {
-    return mergeHours(kept, await fetchErcotHours());
+    return mergeHours(kept, await Promise.race([fetchErcotHours(), late]));
   } catch (err) {
     console.warn(`ercot: no new hours from ERCOT, ${kept.size} kept ones instead: ${(err as Error).message}`);
     return kept;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

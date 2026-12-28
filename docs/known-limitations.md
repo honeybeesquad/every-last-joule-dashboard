@@ -57,7 +57,7 @@ CBECI remains the canonical academic benchmark for Bitcoin electricity consumpti
 
 ERCOT publishes what the wind and solar farms of Texas made in each hour and what they could have made, and its files go back a week. This project keeps them since 19 December 2026. The hours of the site's 30 days before that are an estimate: the EIA's output times the share that was lost at that hour of the day in the same month a year before, from ERCOT's record of every plant. From 18 January 2027 all 30 days are ERCOT's own.
 
-What the plants could have made is their *high sustained limit*, as they report it. A plant that is not held back runs a little below it at times, so a small part of the difference is not a cut. The hourly files are for the whole grid, and the record of every plant, which comes out 60 days late, divides each hour between West Texas and the rest. ERCOT's developer API is not used.
+What the plants could have made is their *high sustained limit*, as they report it. A plant that is not held back runs a little below it at times, so a small part of the difference is not a cut. That part is taken off as a share of the output, by the record of every plant. The hourly files are for the whole grid, and the record of every plant, which comes out 60 days late, divides each hour between West Texas and the rest. ERCOT's developer API is not used.
 
 ### 9. Chile's daily reductions use the monthly hourly shape
 

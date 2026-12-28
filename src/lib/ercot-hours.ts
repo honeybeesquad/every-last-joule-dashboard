@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { fetchBytes, fetchJSON } from "./fetch.js";
+import { fetchBytes, fetchJSON, type FetchJSONOptions } from "./fetch.js";
 import { unzipFiles } from "./unzip.js";
 import { zonedDayStartMs } from "./zoned-days.js";
 
@@ -124,20 +124,18 @@ export function filesToRead(list: FileList): string[] {
     .map(({ DocID }) => DocID);
 }
 
-async function readReport(fuel: Fuel): Promise<Hours> {
-  const options = { timeoutMs: 60_000, retries: 3 };
+async function readReport(fuel: Fuel, options: FetchJSONOptions): Promise<Hours> {
   const list = await fetchJSON<FileList>(`https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=${REPORTS[fuel]}`, options);
-  const captures: Hours[] = [];
-  for (const id of filesToRead(list)) {
+  const captures = await Promise.all(filesToRead(list).map(async (id) => {
     const zip = await fetchBytes(`https://www.ercot.com/misdownload/servlets/mirDownload?doclookupId=${id}`, options);
     const [text] = unzipFiles(zip, (name) => name.endsWith(".csv")).values();
     if (!text) throw new Error(`ercot: no table in file ${id}`);
-    captures.push(parseReport(text.toString("utf8"), fuel));
-  }
+    return parseReport(text.toString("utf8"), fuel);
+  }));
   return mergeHours(...captures);
 }
 
 /** The hours that ERCOT's files have now, nine days of them. */
-export async function fetchErcotHours(): Promise<Hours> {
-  return mergeHours(...(await Promise.all([readReport("wind"), readReport("solar")])));
+export async function fetchErcotHours(options: FetchJSONOptions = {}): Promise<Hours> {
+  return mergeHours(...(await Promise.all([readReport("wind", options), readReport("solar", options)])));
 }

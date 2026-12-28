@@ -42,7 +42,7 @@ export function saveHours(hours: Hours, dir: string, pendingDirs: string[] = [])
 }
 
 async function main(pendingDirs: string[]): Promise<void> {
-  const hours = await fetchErcotHours();
+  const hours = await fetchErcotHours({ timeoutMs: 60_000, retries: 3 });
   const changed = saveHours(hours, ERCOT_DIR, pendingDirs);
   const all = [...hours.keys()];
   console.log(`ercot capture: ${all.length} hours from ${all[0]} to ${all.at(-1)}; changed: ${changed.join(", ") || "nothing"}`);
