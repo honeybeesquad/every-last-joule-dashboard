@@ -85,15 +85,12 @@ const CHINA_HYDRO_IDS = new Set(Object.keys(PROVINCE_RIVERS).map((province) => r
 /** Rows on a volume from a named report, with the file that has it. */
 const REPORTED_VOLUMES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.keys(PUBLISHED).map((id) => [id, "published-volumes"])),
-  "atacama-hydro": "statics",
   georgia: "statics",
   "hawaii-island": "statics",
   "hawaii-maui": "statics",
   "hawaii-oahu": "statics",
   honduras: "statics",
   "argentina-hydro": "statics",
-  "greece-wind": "greece",
-  "greece-solar": "greece",
   "india-grid-india": "india",
   "italy-hydro": "statics",
   "kenya-wind": "statics",

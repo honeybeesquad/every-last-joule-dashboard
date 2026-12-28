@@ -4,7 +4,7 @@ import { REGIONS } from "../../src/lib/regions";
 
 /** The rows with one published figure a year. */
 const ROWS = [
-  "argentina-hydro", "atacama-hydro", "cabo-verde-wind", "cyprus-wind", "faroe-islands-wind", "georgia",
+  "argentina-hydro", "cabo-verde-wind", "cyprus-wind", "faroe-islands-wind", "georgia",
   "hawaii-island", "hawaii-maui", "hawaii-oahu", "honduras", "iceland", "italy-hydro", "kenya-wind", "nepal",
   "new-caledonia", "orkney-wind", "pakistan-solar", "russia-murmansk-wind", "sichuan", "uruguay-hydro", "zimbabwe",
 ];

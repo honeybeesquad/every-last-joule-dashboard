@@ -1126,7 +1126,7 @@ helps to make another year.
 - **Cyprus.** EAC's reports for 2025 are PDFs with one page for every day with a cut. The days were read by hand into `docs/research/2026-12-26-cyprus-curtailment-days-2025.csv`.
 - **Published totals** are typed into `docs/research/2026-12-26-published-volumes-2025.csv`, with their pages. RTE's report for 2025 came out in March 2026, TenneT's in April, and EPRA's second half of 2025 in March.
 - **Looked for, and not found:** an official volume for 2025 in Argentina (whole year), Belgium, Denmark, Finland, and for Germany's stops at negative prices.
-- **Next:** Chile's hydro, from the same workbooks as its wind and solar (www.coordinador.cl). The US Plains for the calendar year, from SPP's own files (portal.spp.org). Uruguay, once its
+- **Next:** Chile's hydro, 161 GWh in the same workbooks as its wind and solar. The US Plains for the calendar year, from SPP's own files (portal.spp.org). Uruguay, once its
   workbook is added up again.
 - **Earlier years,** since 2026-12-26: `data/historical/counted-by-year.csv` has 18 grids from 2020 on, for the history page. The rule, the breaks in each series and how to add a year are in [`docs/methodology/counted-by-year.md`](methodology/counted-by-year.md).
   - The same script reads the operators' files back to 2020. NESO's begin in April 2018, REE's I3DIA archive is by the hour until 23 May 2022, AEMO's has wind and solar in one column until August 2020, and PSE's begins on 24 September 2024.
@@ -1650,11 +1650,16 @@ Its farms were limited for 960 hours in Finland, 349 in Estonia and 339 in Lithu
 
 ---
 
-## Greece — the Green Tank's monthly volumes (used)
+## Greece — the grid operator's plans for each day (used)
 
 **Used for:** `greece-wind` and `greece-solar`, in `src/data/greece.json.ts`.
 
-The Green Tank, a think tank in Athens, publishes a [bulletin on Greek electricity](https://thegreentank.gr/en/trends_electricity_en/) every month, about a month after its end. It adds up
+**Source:** every day the grid operator IPTO (ADMIE) puts two plans on [its website](https://www.admie.gr/en/market/market-statistics/detail-data), as workbooks: ISP2 late the evening before
+and ISP3 around noon. The list of files is `https://www.admie.gr/getOperationMarketFilewRange?dateStart=…&dateEnd=…&FileCategory=ISP2ISPResults` (or `ISP3ISPResults`). It needs no key.
+The first sheet has a row "Energy Surplus", in MW by the quarter-hour: below zero, it is what wind and solar plants have to leave out. ISP2 counts for the first twelve hours of the day and
+ISP3 for the last twelve. The files go by Central European time, with 100 quarter-hours on the day in October when the clocks change, and their last column is the day's total in MWh.
+
+**Checked** against the Green Tank, a think tank in Athens, which adds up the same files. It publishes a [bulletin on Greek electricity](https://thegreentank.gr/en/trends_electricity_en/) every month, about a month after its end. It adds up
 the wind and solar output that plants were told to cut, from the schedules of the grid operator IPTO (ADMIE), in the way that the regulator does
 ([its method](https://thegreentank.gr/wp-content/uploads/2026/11/Methodology_Jan2026update_EN.pdf)). In GWh:
 
@@ -1667,22 +1672,21 @@ the wind and solar output that plants were told to cut, from the schedules of th
 | March 2026 | [195.8](https://thegreentank.gr/en/2026/04/29/admie-mar26-en/) | September 2026 | [158.2](https://thegreentank.gr/en/2026/11/02/admie-sep26-en/) |
 | April 2026 | [475](https://thegreentank.gr/en/2026/06/03/admie-april26-en/) | October 2026 | [250.4](https://thegreentank.gr/en/2026/11/30/admie-oct26-en/) |
 
-Those twelve months come to 2,343 GWh. It was 899 in 2024 and 1,867 in 2025.
+The loader's sum of the files gives each of the eleven months from December 2025 on to within 0.4 GWh, and 76.9 GWh for November 2026. (November 2025 was not tried.) Those twelve months come to 2,343 GWh. It was 899 in 2024 and 1,867 in 2025.
 
-- **The last 30 days are an estimate.** Each day has an even share of the latest volume for its month, as for Alberta, Kenya and Ontario's hydro.
-  This December reads as the last one did until its own volume is out. Greece keeps adding solar, so a volume of a year ago is probably too low.
+- **A plan, not a meter.** Both plans are made hours ahead, and what plants left out in the end can differ. The regulator counts the same way, the Green Tank writes.
+- **The last 30 days** are the newest 30 with both plans, so today is in once ISP3 is out.
 - **Wind or solar.** The bulletins do not say. The consultancy [Ricardo](https://www.ricardo.com/en/news-and-insights/industry-insights/renewable-curtailments-at-7-in-2025-mounting-pressure-on-greek-renewables-and-the-case-for-storage)
   puts the loss of 2025 at about 4% of what an average wind farm could have made, and 10% for a solar plant. On Ember's output for that year, 10.5 TWh
-  of wind and 11.5 of solar, that is 0.44 and 1.28 TWh. So a quarter of each month's volume goes to wind and three quarters to solar.
-- **Hours.** The bulletins put most of the cuts between 9 a.m. and 3 p.m. in summer, and between 10 a.m. and noon or 1 p.m. in winter. Both rows follow the
-  height of the sun around noon in Athens (09:00 UTC in summer).
+  of wind and 11.5 of solar, that is 0.44 and 1.28 TWh. So a quarter of the year's volume goes to wind and three quarters to solar. In the dark all of it is
+  wind: 43.6 of the 2,394.5 GWh in the year to November 2026. That leaves 24% for wind by day. A month can be split differently.
 - **Output** is ENTSO-E's (B19 and B16), and the volume does not depend on it. ENTSO-E leaves some builds without an answer. The rows then keep the output of an
   earlier build, and the note says up to which day.
-- **The files behind the bulletins** are at `www.admie.gr`: the operator's schedules for every day (ISP2 for the first twelve hours, ISP3 for the last twelve). No
-  loader reads them yet. They would give every hour.
-- **To renew,** every month: put the new month into `LOST_GWH`, and take out the same month a year older.
+- **To renew,** every month, for the yearly figure (`annualWasteTWh`) only: `npx tsx scripts/research/greece-lost-by-month.ts 2026-12` prints the month. Put it into `LOST_GWH`, take out
+  the same month a year older, and set `DARK_GWH` to the sum of the parts in the dark.
 
-**Changed on 2026-12-25.** Until then the rows were 3% of the wind and 2% of the solar output, rates without a source. They came to 0.64 TWh in the twelve months to
+**Changed on 2026-12-29:** T3 → T1b. Since 2026-12-25 the rows spread the Green Tank's monthly volumes evenly over the days, and took last year's month until the new one was out: 6.9 GWh for
+the 30 days to 27 December 2026, where the plans have about 57 for the 30 days to the 28th. Until 2026-12-25 the rows were 3% of the wind and 2% of the solar output, rates without a source. They came to 0.64 TWh in the twelve months to
 November 2026, about a quarter of the volume, and spread it over the whole year: 57 GWh in 30 days of December, a month in which 4.2 GWh was cut the year before.
 
 ---
@@ -2158,22 +2162,30 @@ zero. Until 2026-12-25 the row served an assumed 2% of what the plants in IRENA'
 
 ---
 
-## Chile: hydro — what two counts leave between them (estimated)
+## Chile: hydro — the operator's monthly workbook (measured)
 
-**Used for:** `atacama-hydro`, in `src/data/statics.json.ts`.
+**Used for:** `atacama-hydro`, in `src/data/chile-hydro.json.ts`.
 
-| 2025 | GWh | Source |
-|---|---:|---|
-| Solar, wind and hydro cut | 6,205 | Broker & Trader Energy Chile, in [Reporte Minero](https://www.reporteminero.cl/noticia/noticias/2026/01/vertimiento-renovables-chile-2025) |
-| Solar cut | 4,405 | the operator's monthly workbooks, `docs/research/2026-05-08-chile-cen-annual-floor-2025.md` |
-| Wind cut | 1,620 | the same |
-| **Left for hydro** | **180** | |
+The grid operator CEN counts by plant and hour what it told plants to leave out. Its [monthly workbooks](https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/) have
+a sheet for river plants (`Resumen-DiarioHorario-HP`) and one for reservoirs and the plants below them (`Resumen-DiarioHorario-HE`), laid out like the solar and wind sheets. In GWh:
 
-- **How sure:** a small difference between two large counts can be off by half or more. The producers' association ACERA has
-  [6,084 GWh](https://www.portalminero.com/acera-presenta-balance-2025-del-sistema-electrico-de-los-records-renovables-al-desafio-de-la-ejecucion) without saying whether hydro is in it. If it is, 59 GWh are left.
-- **Looked at without finding hydro:** the operator's monthly report, its daily summaries (wind and solar only) and the energy commission's monthly report on renewables.
-- **To do:** the operator's monthly workbook has a sheet for hydro. `src/data/chile-cen-reductions.ts` reads the solar and wind sheets only, because nobody has looked at the layout of the hydro sheet yet.
-- **Until 2026-12-25:** 0.8 TWh a year, credited to the operator's report for 2024. No such figure was found.
+| | River plants | Reservoirs | Together |
+|---|---:|---:|---:|
+| 2025 | 143.0 | 18.4 | 161.4 |
+| January to November 2026 | 185.1 | 538.0 | 723.1 |
+| October 2026 | 47.1 | 190.4 | 237.5 |
+| November 2026 | 41.5 | 115.3 | 156.8 |
+
+- **It is water that turbines had room for.** CEN shares out a cut among plants whose variable cost is zero. Its [rule](https://www.coordinador.cl/wp-content/uploads/2023/07/Procedimiento_Interno_Prorrata_generacion_Igual_CV_2023.pdf)
+  names river plants, and reservoirs only while they spill ("centrales hidráulicas de embalses en condición de vertimiento"). So water that stays in the lake is not in it. The volume is what a plant was
+  forecast to make, less what it made, up to its capacity ([method, November 2026](https://www.coordinador.cl/wp-content/uploads/2026/11/Procedimiento_Recortes_ERV.pdf)).
+- **Not in it:** water spilled when the turbines were full, or without an order.
+- **The latest month only.** The daily summaries behind Chile's wind and solar leave hydro out. A workbook comes out up to two months after its month, so the row's 30 days can be up to three months old.
+  They change a lot with the snowmelt: 0.6 GWh in June 2026 and 238 in October. Beside them stands the last twelve months, 743.6 GWh to November 2026 (`LATEST_YEAR_TWH`).
+- **To renew,** once a quarter or so: add up the newest twelve months from the summary on the first sheet of the newest workbook and of last December's.
+- **Not used yet:** 2025's 161 GWh is not in the counted total for that year, which has Chile's wind and solar alone.
+- **Until 2026-12-29:** 180 GWh a year, spread evenly, which was a broker's 6,205 GWh for all of 2025 less the operator's solar and wind. The operator's own total for 2025 is the same 6,205. The rest is 161 and not 180
+  because its workbook for December has 4,424 of solar, not the 4,405 that [our sum](research/2026-05-08-chile-cen-annual-floor-2025.md) of the monthly ones gave. **Until 2026-12-25:** 0.8 TWh a year, for which no document was found.
 
 ---
 

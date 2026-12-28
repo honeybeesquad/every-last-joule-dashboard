@@ -79,8 +79,8 @@ Denmark DK2 Solar,DNK,solar,live-tso,denmark-output,unpublished,denmark-east-sol
 Poland Wind,POL,wind,live-tso,poland-curtailment,measured,poland-wind,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Poland Solar,POL,solar,live-tso,poland-curtailment,measured,poland-solar,"PSE non-market redispatch report, per quarter hour, with PSE's own count of output."
 Poland Low Prices Solar,POL,solar,live-tso,europe-low-prices,legacy-unspecified,poland-low-prices-solar,"Day-ahead prices by the hour. The cuts are a published volume, spread over the hours with a low price."
-Greece Wind,GRC,wind,not-collecting,greece,legacy-unspecified,greece-wind,A named report has the volume; it is typed in. No feed.
-Greece Solar,GRC,solar,not-collecting,greece,legacy-unspecified,greece-solar,A named report has the volume; it is typed in. No feed.
+Greece Wind,GRC,wind,live-tso,,legacy-unspecified,greece-wind,Existing live waste or Path-B generation×rate.
+Greece Solar,GRC,solar,live-tso,,legacy-unspecified,greece-solar,Existing live waste or Path-B generation×rate.
 Romania Wind,ROU,wind,live-tso,,legacy-unspecified,romania-wind,Existing live waste or Path-B generation×rate.
 Romania Solar,ROU,solar,live-tso,,legacy-unspecified,romania-solar,Existing live waste or Path-B generation×rate.
 Turkey (wind),TUR,wind,live-tso,turkey-output,unpublished,turkey-wind,TSO generation collected; waste unpublished.
@@ -196,7 +196,7 @@ New Zealand Solar,NZL,solar,live-tso,new-zealand-output,unpublished,new-zealand-
 New Zealand Geo,NZL,geo,live-tso,new-zealand-output,unpublished,new-zealand-geo,TSO generation collected; waste unpublished.
 Atacama,CHL,solar,live-tso,,legacy-unspecified,atacama,Existing live waste or Path-B generation×rate.
 Chile Wind,CHL,wind,live-tso,,legacy-unspecified,chile-wind,Existing live waste or Path-B generation×rate.
-Chile Hydro,CHL,hydro,not-collecting,statics,legacy-unspecified,atacama-hydro,A named report has the volume; it is typed in. No feed.
+Chile Hydro,CHL,hydro,live-tso,,legacy-unspecified,atacama-hydro,Existing live waste or Path-B generation×rate.
 Sichuan,CHN,hydro,not-collecting,statics,unpublished,sichuan,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sichuan Wind,CHN,wind,not-collecting,statics,unpublished,sichuan-wind,Country/T3 stub — Ember/IRENA is not TSO collection.
 Sichuan Solar,CHN,solar,not-collecting,statics,unpublished,sichuan-solar,Country/T3 stub — Ember/IRENA is not TSO collection.

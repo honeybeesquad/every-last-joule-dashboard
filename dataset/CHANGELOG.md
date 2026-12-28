@@ -4,6 +4,12 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 
 ## [Unreleased]
 
+Tiers (`scripts/ci/golden/tier-counts.json`): **T1a 92, T1b 62, T1c 0, T2 22, T3 554**, total 730.
+
+### Changed
+- **Chile's hydro is the grid operator's own count**, 2026-12-29 ([#2183](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2183)): `atacama-hydro` T3 → T1a. It was 180 GWh a year, the rest between two totals, spread evenly. Now it has the hours of the operator's newest monthly workbook: river plants, and reservoirs while they spill, told to make less than they could. 157 GWh in November 2026, and 743.6 in the twelve months to then (`annualWasteTWh`). In 2025 it was 161. `lastUpdated` is the end of that month.
+- **Greece's wind and solar come from the grid operator's plans for each day**, 2026-12-29 ([#2183](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2183)): `greece-wind` and `greece-solar` T3 → T1b. They had a think tank's monthly volumes, spread evenly, and last year's until a month was out. Now they are the same plans that it adds up, by the quarter-hour: 57 GWh in the 30 days to 28 December 2026 and not 7. A year is 2,394.5 GWh, to November 2026. How much is wind is still an estimate for the year, a quarter. In the dark all of it is.
+
 ## [1.5.0] — 2026-12-28
 
 **730 regions in 230 countries and territories**, up from 459 in 191. Each figure for lost energy now rests on a grid operator's feed or a published document: 273 regions have one. The other 457 show their output where it is known and say `wasteStatus: "unpublished"`. By output, the rows with a figure stand for 88% of the world's wind power, 81% of its solar power, 41% of its hydropower and 7% of its geothermal power.
