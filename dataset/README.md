@@ -1,6 +1,6 @@
 # Every Last Joule — Curtailment Dataset
 
-**Version:** v1.5.0 · **Licence (data):** CC-BY-4.0, except Hydro-Québec's data (CC BY-NC 4.0, see [`LICENSE`](LICENSE)) · **Licence (code):** MIT (see repo root) · **DOI (this version):** assigned when the `v1.5.0` GitHub release publishes · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
+**Version:** v1.5.0 · **Licence (data):** CC-BY-4.0, except Hydro-Québec's data (CC BY-NC 4.0, see [`LICENSE`](LICENSE)) · **Licence (code):** MIT (see repo root) · **DOI (this version):** [10.5281/zenodo.25728564](https://doi.org/10.5281/zenodo.25728564) · **DOI (always-latest):** [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411)
 
 A versioned, reproducible synthesis dataset of hourly renewable-electricity curtailment across **730 regions** in 230 countries and territories (solar, wind, hydro, geothermal). 273 regions have a figure for the lost energy, and those stand for 88% of the world's wind power, 81% of its solar power and 41% of its hydropower. For the others no published loss was found, so they show their output where it is known. Built to support the Bitcoin-curtailment-matching hypothesis (the "Every Last Joule" thesis) but published as a general-purpose open resource.
 
@@ -76,7 +76,7 @@ This is the copy in the repository, which can be weeks older than the site.
 
 If you use this dataset in academic work, please cite:
 
-> Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions. Dataset version v1.5.0. Concept DOI: [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411).
+> Collins, S. (2026). Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions. Dataset version v1.5.0. https://doi.org/10.5281/zenodo.25728564
 
 Machine-readable citation metadata in [`CITATION.cff`](CITATION.cff).
 

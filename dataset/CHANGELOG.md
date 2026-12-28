@@ -8,7 +8,7 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 
 **730 regions in 230 countries and territories**, up from 459 in 191. Each figure for lost energy now rests on a grid operator's feed or a published document: 273 regions have one. The other 457 show their output where it is known and say `wasteStatus: "unpublished"`. By output, the rows with a figure stand for 88% of the world's wind power, 81% of its solar power, 41% of its hydropower and 7% of its geothermal power.
 
-Version DOI: assigned when the GitHub release publishes. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) then resolves here.
+Version DOI: [10.5281/zenodo.25728564](https://doi.org/10.5281/zenodo.25728564). Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) resolves to the latest release.
 
 **If you used v1.4.0**
 - **Start with `dataset/regions.csv`**, one table with every region as the site showed it on 27 December 2026. v1.4.0 only had the records that the repository stored at the time, for 279 of its 459 regions.

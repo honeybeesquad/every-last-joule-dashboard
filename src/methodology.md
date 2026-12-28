@@ -133,7 +133,7 @@ Source: https://github.com/honeybeesquad/every-last-joule-dashboard. Loaders are
 
 Each build also writes what the site shows into one table of all regions, <a href="./regions.csv" rel="external" download>regions.csv</a>. Its columns are described in [`dataset/SCHEMA.md`](https://github.com/honeybeesquad/every-last-joule-dashboard/blob/main/dataset/SCHEMA.md).
 
-The dataset’s latest release is **v1.5.0**, of December 2026. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest release. v1.4.0 is [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934), and v1.3.2 ([10.5281/zenodo.20570864](https://doi.org/10.5281/zenodo.20570864)) is the last one that still included flare.
+The dataset’s latest release is **v1.5.0**, of December 2026 ([10.5281/zenodo.25728564](https://doi.org/10.5281/zenodo.25728564)). Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest release. v1.4.0 is [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934), and v1.3.2 ([10.5281/zenodo.20570864](https://doi.org/10.5281/zenodo.20570864)) is the last one that still included flare.
 
 ## 8. Recent corrections
 
