@@ -23,11 +23,12 @@ export function dotHash(lon: number, lat: number): number {
 /**
  * Brightness band 0..BANDS-1 for a land dot from the cosine of its angle to
  * the subsolar point. A smoothstep across roughly -0.12..0.28 gives a soft
- * terminator about 23 degrees wide instead of a hard lit/unlit edge.
+ * terminator about 23 degrees wide instead of a hard lit/unlit edge. The
+ * dashboard passes a narrower `night`..`day` range, for a clearer edge.
  */
 export const BANDS = 7;
-export function dayBand(cosSun: number): number {
-  let t = (cosSun + 0.12) / 0.4;
+export function dayBand(cosSun: number, night = -0.12, day = 0.28): number {
+  let t = (cosSun - night) / (day - night);
   t = Math.max(0, Math.min(1, t));
   t = t * t * (3 - 2 * t);
   return Math.round(t * (BANDS - 1));

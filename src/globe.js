@@ -79,9 +79,12 @@ function gridStepFor(size) {
   return 1.6;
 }
 
-// The dashboard's land: brighter at night than BAND_ALPHA, so a continent in the
-// dark still shows.
-const C2_BAND_ALPHA = [0.32, 0.38, 0.45, 0.53, 0.62, 0.71, 0.8].map((a) => +(a * 0.8).toFixed(3));
+// The dashboard's day and night. The sea is lit where the sun is up: each step
+// is an angle from the point under the sun, and the steps add up to a narrow
+// twilight round 90 degrees. Land goes from night to day over the same twilight.
+const C2_DAY = { stepsDeg: [94, 93, 92, 91, 90, 89, 88, 87, 86], stepAlpha: 0.2, edgeWidth: 1.2 };
+const C2_BAND_ALPHA = [0.28, 0.35, 0.42, 0.54, 0.66, 0.78, 0.9];
+const C2_TWILIGHT = [-0.1, 0.1];
 
 const MASK_W = 2048, MASK_H = 1024;
 let landMask = null;
@@ -167,8 +170,8 @@ export async function mountGlobe(canvas, initial) {
   // as it was.
   const C2 = initial.look === "c2";
   const G1_LOOK = C2
-    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18, bandAlpha: C2_BAND_ALPHA }
-    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15, bandAlpha: BAND_ALPHA };
+    ? { radius: 0.405, radiusSmall: 0.38, halo: [0.30, 0.09], pillar: 1.1, pillarSmall: 0.9, spinDegPerSec: 5, tilt: 18, bandAlpha: C2_BAND_ALPHA, twilight: C2_TWILIGHT }
+    : { radius: 0.46, radiusSmall: 0.46, halo: [0.22, 0.07], pillar: 1, pillarSmall: 1, spinDegPerSec: 1.875, tilt: 15, bandAlpha: BAND_ALPHA, twilight: [] };
   // Below this canvas size (a phone column) the radius and pillars use their
   // small values, as the phone board draws them.
   const G1_SMALL_PX = 480;
@@ -1001,7 +1004,7 @@ export async function mountGlobe(canvas, initial) {
     }
 
     // --- Sphere: outer halo, lit body, shadow, then land, then rim. ---
-    // Day and night are no longer two flat ocean fills with a hairline. The
+    // The paper figure: day and night are not two ocean fills with a hairline. The
     // body is lit from a fixed upper-left key light for form, and the actual
     // sun position is carried by the land dots' brightness bands below - a
     // soft ~23deg terminator instead of a hard edge that competed with data.
@@ -1017,24 +1020,51 @@ export async function mountGlobe(canvas, initial) {
     ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
     ctx.fill();
 
-    const body = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.36, 0, cx - R * 0.28, cy - R * 0.36, R * 1.5);
-    body.addColorStop(0, tokens.bodyHi);
-    body.addColorStop(0.55, tokens.bodyMid);
-    body.addColorStop(1, tokens.bodyLo);
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fill();
+    if (C2) {
+      // Lit by the sun and nothing else, so the edge of the light is the edge
+      // of the day, and it crosses the globe as the clock runs.
+      ctx.fillStyle = tokens.bodyLo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      const path = d3.geoPath(projection, ctx);
+      // A point every 6 degrees: d3 curves the steps between them, at half the cost.
+      const daylight = d3.geoCircle().center([sunLng, sunLat]).precision(6);
+      ctx.fillStyle = tokens.bodyHi;
+      ctx.globalAlpha = C2_DAY.stepAlpha;
+      for (const angle of C2_DAY.stepsDeg) {
+        ctx.beginPath();
+        path(daylight.radius(angle)());
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // The line of sunrise and sunset. As a line, not the circle above: that
+      // one closes along the globe's rim.
+      ctx.strokeStyle = tokens.terminator;
+      ctx.lineWidth = C2_DAY.edgeWidth;
+      ctx.beginPath();
+      path({ type: "LineString", coordinates: daylight.radius(90)().coordinates[0] });
+      ctx.stroke();
+    } else {
+      const body = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.36, 0, cx - R * 0.28, cy - R * 0.36, R * 1.5);
+      body.addColorStop(0, tokens.bodyHi);
+      body.addColorStop(0.55, tokens.bodyMid);
+      body.addColorStop(1, tokens.bodyLo);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
 
-    // A shadow darkens whatever it falls on, in either mode, so black is
-    // theme-neutral here: on paper it reads as the sphere's shaded side.
-    const shade = ctx.createRadialGradient(cx + R * 0.44, cy + R * 0.4, 0, cx + R * 0.44, cy + R * 0.4, R * 1.4);
-    shade.addColorStop(0, "rgba(0,0,0,0.35)");
-    shade.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = shade;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fill();
+      // A shadow darkens whatever it falls on, in either mode, so black is
+      // theme-neutral here: on paper it reads as the sphere's shaded side.
+      const shade = ctx.createRadialGradient(cx + R * 0.44, cy + R * 0.4, 0, cx + R * 0.44, cy + R * 0.4, R * 1.4);
+      shade.addColorStop(0, "rgba(0,0,0,0.35)");
+      shade.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // --- Land dots: neutral brightness bands + lit territory. ---
     // One path per bucket and one fill per bucket, so the whole field is
@@ -1067,7 +1097,7 @@ export async function mountGlobe(canvas, initial) {
         p.arc(px, py, r, 0, Math.PI * 2);
         terrUsed[f * 2 + inner] = 1;
       } else {
-        const band = dayBand(x3 * sv[0] + y3 * sv[1] + z3 * sv[2]);
+        const band = dayBand(x3 * sv[0] + y3 * sv[1] + z3 * sv[2], ...G1_LOOK.twilight);
         const r = (0.45 + 0.5 * sc) * k;
         const p = bandPaths[band];
         p.moveTo(px + r, py);
