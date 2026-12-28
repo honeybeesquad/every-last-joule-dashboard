@@ -44,10 +44,10 @@ versioned DOI `10.5281/zenodo.19835566` (concept DOI
 
 **Evidence:**
 
-- `dataset/CITATION.cff` declares the **concept DOI**
+- `dataset/CITATION.cff` declares the **version DOI**
+  `10.5281/zenodo.25728564` (v1.5.0) and the **concept DOI**
   `10.5281/zenodo.19835411` (resolves to the latest version across
-  releases). Zenodo assigns the version DOI of v1.5.0 when its GitHub
-  release publishes. v1.4.0 is archived at `10.5281/zenodo.22837934` and
+  releases). v1.4.0 is archived at `10.5281/zenodo.22837934` and
   v1.3.2 at `10.5281/zenodo.20570864`.
 - DOIs minted by Zenodo on 2026-04-27 via the GitHub-Zenodo integration
   documented in `docs/academic-model/zenodo-setup.md`. Each future tag

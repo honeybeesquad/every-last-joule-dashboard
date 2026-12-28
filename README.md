@@ -52,9 +52,9 @@ Live data loaders need free upstream API tokens (`EIA_API_KEY`, `ENTSOE_API_TOKE
 
 ## Citation
 
-The latest release is **v1.5.0**: 730 regions, renewables only. Its version DOI is assigned when the GitHub release publishes. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest release. The site and this repository can be ahead of it, see "Unreleased" in [`dataset/CHANGELOG.md`](dataset/CHANGELOG.md). v1.3.2 (`10.5281/zenodo.20570864`) is the last release that included associated-gas flaring.
+The latest release is **v1.5.0**: 730 regions, renewables only. Its version DOI is [10.5281/zenodo.25728564](https://doi.org/10.5281/zenodo.25728564). Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest release. The site and this repository can be ahead of it, see "Unreleased" in [`dataset/CHANGELOG.md`](dataset/CHANGELOG.md). v1.3.2 (`10.5281/zenodo.20570864`) is the last release that included associated-gas flaring.
 
-> Collins, S. (2026). _Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions._ Dataset version v1.5.0. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411).
+> Collins, S. (2026). _Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions._ Dataset version v1.5.0. Zenodo version DOI [10.5281/zenodo.25728564](https://doi.org/10.5281/zenodo.25728564).
 
 A Scientific Data descriptor for HEAD is drafted in [`docs/paper/`](docs/paper/). It is not in review. The public Bitcoin-matching essay is [`src/paper.md`](src/paper.md).
 
