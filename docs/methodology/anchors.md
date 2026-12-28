@@ -88,9 +88,8 @@ When a new region is added or an existing anchor is updated:
 1. **Mint or reuse a `_provenance` id.** If the source was previously cited (e.g. Potomac Economics SoM 2024), reuse `potomac-2024-som`. If new, follow the naming convention (`<publisher>-<year>-<short-id>`, lowercase, hyphenated; see schema doc).
 2. **Populate the `_provenance` entry.** Required: `title`, `publisher`, `publication_date`, `source_url`, `retrieved_at`. Optional but encouraged: `release_id`, `notes` (section/table reference).
 3. **Add the per-region anchor.** In the region's block, add to `tso_annual_anchors` (or `ember_annual_anchors`, etc.) with `value`, `unit`, `provenance_id`, optional `scope` and `method`.
-4. **Run `scripts/validation/check_anchors.py`.** Must pass clean.
-5. **Run `python3 scripts/validation/build_region_docs.py`.** Verify the region's validation MD picks up the new anchor.
-6. **Commit.** Conventional message: `feat(anchors): add <region-id> 2024 anchor from <publisher>` or `chore(anchors): refresh <region-id> 2024 anchor from <publisher> 2025-Q3 release`.
+4. **Update the region's page** in `docs/validation/`. Do not run `scripts/validation/build_region_docs.py` for that: it writes all pages again, without the hand-written parts.
+5. **Commit.** Conventional message: `feat(anchors): add <region-id> 2024 anchor from <publisher>` or `chore(anchors): refresh <region-id> 2024 anchor from <publisher> 2025-Q3 release`.
 
 ## Exemplar `_provenance` entries
 

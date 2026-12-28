@@ -105,12 +105,15 @@ export function siteHeaderHTML({ path, dataset, markSvg }: {
 /**
  * The version and archival DOI from `dataset/CITATION.cff`, for the doc
  * pages' DOI pill (the dashboard reads the same from the Zenodo loader).
- * Throws when either is missing, so a broken file fails the build.
+ * Zenodo assigns a version's DOI only when it archives the release. Until the
+ * file has it, the pill links to the DOI of the whole dataset. Throws when the
+ * file has no version or no DOI, so a broken file fails the build.
  */
 export function datasetVersionFromCitation(cff: string): DatasetVersion {
   const version = /^version:\s*"?([0-9][0-9A-Za-z.+-]*)"?\s*$/m.exec(cff)?.[1];
-  const doi = /-\s*type:\s*doi\s*[\r\n]+\s*value:\s*"?(10\.5281\/zenodo\.\d+)"?\s*[\r\n]+\s*description:\s*"Zenodo archival DOI/.exec(cff)?.[1];
+  const archivalDoi = /-\s*type:\s*doi\s*[\r\n]+\s*value:\s*"?(10\.5281\/zenodo\.\d+)"?\s*[\r\n]+\s*description:\s*"Zenodo archival DOI/.exec(cff)?.[1];
+  const doi = archivalDoi ?? (cff.includes(DATASET_CONCEPT_DOI) ? DATASET_CONCEPT_DOI : undefined);
   if (!version) throw new Error("CITATION.cff has no top-level version");
-  if (!doi) throw new Error("CITATION.cff has no Zenodo archival DOI");
+  if (!doi) throw new Error("CITATION.cff has no Zenodo DOI");
   return { version, recordUrl: `https://doi.org/${doi}` };
 }

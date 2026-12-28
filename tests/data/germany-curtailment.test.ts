@@ -253,6 +253,18 @@ describe("buildGermanyRegions", () => {
     expect(solar.generationTotalTWh).toBeGreaterThan(0);
   });
 
+  it("divides as in the last build when the output cannot be read", () => {
+    const known = build(daily("TenneT DE"), { "tennet-de": steadyOutput(1000, 4000, 1000) });
+    const unread = buildGermanyRegions(daily("TenneT DE"), {}, PERIOD, NOW, { ...lastGood, ...known });
+    for (const id of ["germany-tennet-de-wind", "germany-tennet-de-solar"]) {
+      expect(unread[id].totalTWh).toBeCloseTo(known[id].totalTWh, 12);
+      expect(unread[id].sourceNote).toContain("as in the last build, because this month's output (SMARD) could not be read");
+    }
+    const without = buildGermanyRegions(OPERATORS.flatMap((o) => daily(o.name)), {}, PERIOD, NOW);
+    expect(without["germany-tennet-de-wind"].sourceNote).toContain("by their output and loss rates in 2025, because");
+    expect(without["germany-tennet-de-solar"].totalTWh).toBeGreaterThan(known["germany-tennet-de-solar"].totalTWh);
+  });
+
   it("counts only the part of a measure that falls in the window", () => {
     const regions = build([
       cut("Amprion", "2026-11-22T18:00:00", "2026-11-23T06:00:00", 1200),
@@ -364,7 +376,7 @@ describe("when SMARD does not answer", () => {
   it.each([
     { limit: "after a minute", deadlineMs: 180_000, seconds: 60 },
     { limit: "in time for the loader's own deadline", deadlineMs: 40_000, seconds: 36 },
-  ])("serves the measured volumes, divided by the shares of 2025, $limit", async ({ deadlineMs, seconds }) => {
+  ])("serves the measured volumes, divided as before, $limit", async ({ deadlineMs, seconds }) => {
     const startedAt = Date.now();
     const running = run(NOW, { deadlineMs, startedAt });
     const finished = running.then(() => Date.now() - startedAt);
@@ -376,7 +388,7 @@ describe("when SMARD does not answer", () => {
       const [wind, solar] = [regions[`germany-${stem}-wind`], regions[`germany-${stem}-solar`]];
       expect(wind.totalTWh + solar.totalTWh).toBeCloseTo(900 / 1e6, 12);
       expect(wind.sourceStatus).toBe("live");
-      expect(wind.sourceNote).toContain("their output in 2025, because this month's could not be read");
+      expect(wind.sourceNote).toContain("because this month's output (SMARD) could not be read");
       expect(wind.generationTotalTWh).toBeUndefined();
     }
   });

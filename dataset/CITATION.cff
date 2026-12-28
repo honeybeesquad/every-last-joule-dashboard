@@ -2,16 +2,18 @@ cff-version: 1.2.0
 message: "If you use this dataset in academic work, please cite it as below."
 type: dataset
 title: "Every Last Joule: an hourly synthesis of renewable-electricity curtailment"
-version: 1.4.0
-date-released: 2026-09-19
+version: 1.5.0
+date-released: 2026-12-28
 abstract: >-
   A versioned, reproducible synthesis dataset of hourly renewable-electricity
-  curtailment across 459 regions in 191 countries and territories. Solar, wind,
+  curtailment across 730 regions in 230 countries and territories. Solar, wind,
   hydro, and geothermal only — associated-gas flaring was removed on 2026-06-18
-  and is not in this cut. Built by combining live feeds from transmission system
-  operators and energy regulators (ENTSO-E, EIA, AEMO, Elexon, ONS, and others)
-  with published annual calibration anchors (IRENA, Ember, TSO/regulator
-  reports). Each region's provenance, calibration rate, and confidence tier are
+  and is not in this release. 273 regions have a figure for the lost energy. They
+  stand for 88% of the world's wind power, 81% of its solar power and 41% of its
+  hydropower. For the others no published loss was found, so they show their
+  output. Built by combining live feeds from transmission system operators and
+  energy regulators (ENTSO-E, EIA, AEMO, NESO, ONS, and others) with published
+  annual figures (TSO and regulator reports, Ember, ACER). Each region's provenance, calibration rate, and confidence tier are
   documented machine-readably. Published to support the "Every Last Joule"
   thesis that an interruptible load such as Bitcoin mining can match global
   renewable curtailment, but made fully open so the dataset is useful for any
@@ -38,17 +40,14 @@ repository-code: "https://github.com/honeybeesquad/every-last-joule-dashboard"
 url: "https://everylastjoule.com"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.22837934"
-    description: "Zenodo archival DOI (versioned, v1.4.0 — minted 2026-09-19)"
-  - type: doi
     value: "10.5281/zenodo.19835411"
-    description: "Zenodo concept DOI (resolves to latest version)"
+    description: "Zenodo concept DOI (resolves to latest version; v1.5.0 version DOI pending GitHub release)"
 preferred-citation:
   type: data
-  title: "Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 459 regions"
+  title: "Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions"
   authors:
     - family-names: Collins
       given-names: Simon
   year: 2026
-  version: 1.4.0
-  doi: "10.5281/zenodo.22837934"
+  version: 1.5.0
+  doi: "10.5281/zenodo.19835411"

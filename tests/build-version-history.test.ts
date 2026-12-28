@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractTotals } from "../scripts/build-version-history.js";
+import { extractTotals, rowsFromTable } from "../scripts/build-version-history.js";
 
 // Single-region snapshot shape: top-level keys include regionId + profile.
 const SINGLE: unknown = {
@@ -79,5 +79,28 @@ describe("extractTotals", () => {
 
   it("returns [] for cbeci.json (non-region file)", () => {
     expect(extractTotals("cbeci.json", CBECI, "1.3.2")).toEqual([]);
+  });
+});
+
+describe("rowsFromTable", () => {
+  const TABLE = [
+    "region_id,name,confidence_tier,waste_gwh_30d,peak_gw,source_provenance,source_note",
+    'caiso-solar,CAISO Solar,T1a-live-tso,101.7,1.25,verified,"Daily report, hour by hour"',
+    "norway-no1-hydro,Norway NO1 Hydro,T3-modelled,,,modelled-fallback,Waste unpublished.",
+  ].join("\n");
+
+  it("gives the figures of the site's table, with the loss in TWh", () => {
+    expect(rowsFromTable(TABLE, "1.5.0")[0]).toEqual({
+      version: "1.5.0",
+      regionId: "caiso-solar",
+      totalTWh: 0.1017,
+      peakGW: 1.25,
+      confidenceTier: "T1a-live-tso",
+      sourceProvenance: "verified",
+    });
+  });
+
+  it("keeps an unpublished loss apart from a zero", () => {
+    expect(rowsFromTable(TABLE, "1.5.0")[1]).toMatchObject({ regionId: "norway-no1-hydro", totalTWh: null, peakGW: null });
   });
 });

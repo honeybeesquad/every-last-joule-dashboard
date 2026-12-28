@@ -1,6 +1,6 @@
 # Every Last Joule
 
-Hourly renewable-electricity curtailment across **459 regions** on six continents (renewables-only: solar, wind, and hydro; associated-gas flaring was removed from the dataset on 2026-06-18). Live dashboard at **[everylastjoule.com](https://everylastjoule.com)**.
+Hourly renewable-electricity curtailment across **730 regions** in 230 countries and territories: solar, wind, hydro and geothermal. 273 of them have a figure for the lost energy. For the others no published loss was found, so they show their output. Live dashboard at **[everylastjoule.com](https://everylastjoule.com)**.
 
 This repository contains both the published dataset (the academic artefact) and the dashboard build that produces it (the engineering artefact).
 
@@ -8,7 +8,7 @@ This repository contains both the published dataset (the academic artefact) and 
 
 - **You're reading the paper** → [`docs/paper/`](docs/paper/) — Scientific Data Data Descriptor draft (background, methods, data records, technical validation, usage notes, code availability) plus journal-ready figure captions.
 - **You want the dataset** → [`dataset/README.md`](dataset/README.md) — schema, citation, FAIR scorecard, and load examples for Python / DuckDB / direct JSON. Versioned, CC-BY-4.0, reproducible from a clean clone.
-- **You want to look at a region's calibration** → [`docs/validation/<region>.md`](docs/validation/) — 468 per-region triangulation files vs. published TSO / ISO / IMM / SoM / IRENA / Ember / GGFR annual totals, with diagnostic prose for every material discrepancy.
+- **You want to look at a region's calibration** → [`docs/validation/<region>.md`](docs/validation/) — a page for each region: where its figure comes from, what it leaves out and how it changed.
 - **You want the methodology** → [`src/methodology.md`](src/methodology.md) (public-facing) and [`docs/methodology/uncertainty.md`](docs/methodology/uncertainty.md) (tier model, envelope rationale).
 - **You want to run the dashboard locally** → see "Develop" below.
 
@@ -52,9 +52,9 @@ Live data loaders need free upstream API tokens (`EIA_API_KEY`, `ENTSOE_API_TOKE
 
 ## Citation
 
-The live site and this repository are **v1.4.0**: 459 regions, renewables only. Version DOI [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934). Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest mint. v1.3.2 (`10.5281/zenodo.20570864`) remains the last cut that included associated-gas flaring.
+The latest release is **v1.5.0**: 730 regions, renewables only. Its version DOI is assigned when the GitHub release publishes. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) always resolves to the latest release. The site and this repository can be ahead of it, see "Unreleased" in [`dataset/CHANGELOG.md`](dataset/CHANGELOG.md). v1.3.2 (`10.5281/zenodo.20570864`) is the last release that included associated-gas flaring.
 
-> Collins, S. (2026). _Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 459 regions._ Dataset version v1.4.0; Zenodo version DOI [10.5281/zenodo.22837934](https://doi.org/10.5281/zenodo.22837934).
+> Collins, S. (2026). _Every Last Joule: an hourly synthesis of renewable-electricity curtailment across 730 regions._ Dataset version v1.5.0. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411).
 
 A Scientific Data descriptor for HEAD is drafted in [`docs/paper/`](docs/paper/). It is not in review. The public Bitcoin-matching essay is [`src/paper.md`](src/paper.md).
 

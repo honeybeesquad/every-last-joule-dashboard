@@ -11,6 +11,9 @@ dataset, as required by the Scientific Data reporting standard. It grades
 each of the 15 FAIR sub-principles against the actual artefacts committed
 to this repository, not against intent.
 
+The facts below were checked again for v1.5.0 on 2026-12-27. The scores did
+not change.
+
 Scoring scale:
 
 - **Pass** — fully implemented and externally verifiable.
@@ -41,11 +44,11 @@ versioned DOI `10.5281/zenodo.19835566` (concept DOI
 
 **Evidence:**
 
-- `dataset/CITATION.cff` declares two DOI identifiers under `identifiers:`:
-  the **version DOI** `10.5281/zenodo.22837934` (pins to the v1.4.0 tag) and
-  the **concept DOI** `10.5281/zenodo.19835411` (resolves to the latest
-  version across releases). v1.3.2 remains archived at
-  `10.5281/zenodo.20570864`.
+- `dataset/CITATION.cff` declares the **concept DOI**
+  `10.5281/zenodo.19835411` (resolves to the latest version across
+  releases). Zenodo assigns the version DOI of v1.5.0 when its GitHub
+  release publishes. v1.4.0 is archived at `10.5281/zenodo.22837934` and
+  v1.3.2 at `10.5281/zenodo.20570864`.
 - DOIs minted by Zenodo on 2026-04-27 via the GitHub-Zenodo integration
   documented in `docs/academic-model/zenodo-setup.md`. Each future tag
   auto-mints a new version DOI under the same concept-DOI lineage.
@@ -53,7 +56,7 @@ versioned DOI `10.5281/zenodo.19835566` (concept DOI
   tagged commit and exposes Dublin-Core metadata (title, authors, ORCID,
   abstract, keywords, licence).
 - Region IDs inside the dataset are globally unique kebab-case strings
-  (e.g. `ercot-west`, `brazil-ne-ceara`, `norway-no4`) matched against
+  (e.g. `ercot-west-wind`, `brazil-ce-wind`, `norway-no4-hydro`) matched against
   `src/lib/regions.ts` and enforced by the JSON Schema
   (`dataset/schema/region-snapshot.schema.json`: `pattern: "^[a-z0-9][a-z0-9-]*$"`).
 
@@ -76,10 +79,9 @@ versioned DOI `10.5281/zenodo.19835566` (concept DOI
 - `docs/methodology/*.md` — per-source audit trails
   (`entsoe-rates.md`, `china-provinces.md`, `flare-ercot-brazil.md`,
   `historical-backfill.md`, `uncertainty.md`, `validation-discrepancies.md`).
-- `docs/validation/<region>.md` — 468 per-region validation documents
-  (plus a directory README and `_template.md`) each covering
-  provenance, calibration anchor, discrepancy vs published annual,
-  and v0.5 decision.
+- `docs/validation/<region>.md` — a page for each of the 730 regions (plus
+  some for retired ids, a directory README and `_template.md`): provenance,
+  calibration anchor and discrepancy vs published annual figures.
 - `src/methodology.md` — the public-facing methodology page, same source
   of truth as the paper Methods section.
 
@@ -94,8 +96,8 @@ schema (SCHEMA.md, region-snapshot.schema.json), and record
 
 **Evidence:**
 
-- Every record in `data/snapshots/last-good/*.json` contains a `regionId`
-  field that matches the region entry in `src/lib/regions.ts` (the files are
+- Every row of `dataset/regions.csv` has a `region_id`, and every record in
+  `data/snapshots/last-good/*.json` contains a `regionId` field that matches the region entry in `src/lib/regions.ts` (the files are
   named after the data loaders). The JSON Schema marks `regionId` as a
   required field.
 - Every row in `data/historical/curtailment_history.parquet`,
@@ -104,9 +106,9 @@ schema (SCHEMA.md, region-snapshot.schema.json), and record
   column (and timestamp) that together form a primary key.
 - `CITATION.cff` `repository-code:` and `url:` fields point to the exact
   GitHub repository and hosted dashboard the metadata describes.
-- Post-mint, `CITATION.cff` will hold the Zenodo concept DOI of the
-  dataset it documents; this DOI embedding satisfies F3 at the
-  dataset-archive level as well as the record level.
+- `CITATION.cff` holds the Zenodo concept DOI of the dataset it documents;
+  this DOI embedding satisfies F3 at the dataset-archive level as well as
+  the record level.
 
 ### F4 — (Meta)data are registered or indexed in a searchable resource
 
@@ -200,6 +202,7 @@ are required.
 
 **Evidence:**
 
+- **CSV** in UTF-8 (RFC 4180) for the table of all regions.
 - **JSON** (RFC 8259, ECMA-404) for per-region snapshots.
 - **Parquet 2.6** (Apache Arrow / parquet-format open spec) for the
   historical archive and backfill.
@@ -220,17 +223,21 @@ No proprietary binary blobs, no closed schemas.
 **Evidence:**
 
 - **Region IDs** (kebab-case, lowercase, pattern-enforced) — a
-  controlled vocabulary of 461 values defined in `src/lib/regions.ts`
+  controlled vocabulary of 730 values defined in `src/lib/regions.ts`
   with one authoritative source of truth. Stable across versions
   (SemVer-bump required for breaking rename).
 - **Fuel types** — controlled enum `{solar, wind, hydro, geothermal}`
   enforced by JSON Schema `propertyNames.enum` in
   `region-snapshot.schema.json`. Maps directly onto the ENTSO-E PsrType
   A75/B16/B19 classifications used by our loaders.
-- **Confidence tier** — controlled enum `{T1-live-TSO, T2-annual-calibrated,
-  T3-modelled, T4-structural-gap}` defined in
+- **Confidence tier** — controlled enum `{T1a-live-tso,
+  T1b-live-domestic-anchored, T1c-live-neighbour-anchored,
+  T2-annual-calibrated, T3-modelled, T4-structural-gap}` (older files also
+  have `T1-live-TSO`) defined in
   `docs/methodology/uncertainty.md` and enforced by schema.
 - **Source status** — `{live, cached, degraded}` enum.
+- **Waste status** — `{measured, measured-zero, unpublished}` enum. The last
+  one tells a missing figure from a zero.
 - **Country / continent** — ISO-3166-1 alpha-3 country codes where
   regions align to countries (`src/lib/regions.ts` `country:` field).
 - **Licence URI** — `https://creativecommons.org/licenses/by/4.0/`
@@ -245,14 +252,13 @@ No proprietary binary blobs, no closed schemas.
 
 **Evidence:**
 
-- Every snapshot's `sourceNote` field names the upstream publication
-  (e.g. `"ENTSO-E Transparency B19 dispatch-down 2026-01 → 2026-04 ·
-  rate 0.04"`), the calibration window, and the applied rate.
-  This is a qualified reference back to the ENTSO-E Transparency
-  Platform's own published time series.
+- Every snapshot's `sourceNote` field says in words which publication the
+  figure comes from, for which period, and with which rate, if any. The
+  region's `source` and `sourceUrl` in `src/lib/regions.ts` name and link it.
+  All three are columns of `dataset/regions.csv`.
 - `docs/methodology/*.md` documents cross-reference external anchors:
-  IRENA Renewable Energy Statistics, Ember State-of-the-Grid, GGFR
-  Global Gas Flaring Tracker, and individual TSO annual reports.
+  the yearly electricity data of Ember, ACER's market monitoring, and
+  individual TSO and regulator reports.
 - `docs/validation/<region>.md` links each per-region reconstruction to
   at least one public TSO / ISO / IMM / SoM annual figure, with
   explicit URL and quoted value. Gaps where no citable anchor exists
@@ -282,8 +288,9 @@ No proprietary binary blobs, no closed schemas.
   `total_twh_30d`, `source_status`, `last_updated`, `last_success_at`, 24 × `profile_hXX`,
   plus the three uncertainty columns.
 - Tier-based uncertainty model (`docs/methodology/uncertainty.md`)
-  assigns each region a transparent confidence envelope (±15% T1,
-  ±20% T2, ±40% T3). No region is silently misrepresented.
+  assigns each region with a figure a transparent confidence envelope (±15%
+  T1a, ±50% T1b, ±20% T2, ±40% T3, some T2 rows ±50%). A region without one
+  has none.
 
 ### R1.1 — (Meta)data are released with a clear and accessible data usage licence
 
@@ -317,7 +324,8 @@ Scientific Data-accepted, and SPDX-registered.
 - Every loader in `src/data/*.json.ts` documents its upstream URL,
   fetch protocol, calibration rate, rate origin, and fallback behaviour
   in its header comment.
-- `docs/methodology/entsoe-rates.md` is a 30-region rate-audit table
+- `docs/methodology/entsoe-rates.md` is a rate-audit table of April 2026,
+  which also says which rates are still in use
   (zone, psrType, rate, rate-origin, citation, placeholder flag).
 - `docs/methodology/historical-backfill.md` documents the reconstruction
   methodology (generation × calibrated rate, applied per-year uniformly)
@@ -328,14 +336,14 @@ Scientific Data-accepted, and SPDX-registered.
   surveys every material gap between reconstruction and published
   TSO/IMM/SoM anchor, with diagnostic category and v1 recalibration
   candidate where applicable.
-- `docs/validation/<region>.md` (468 region files plus README +
-  `_template.md`) carry per-region provenance
-  prose — what the anchor is, where it came from, what discrepancy
-  category applies, and what v0.5 does about it.
+- `docs/validation/<region>.md` (one per region) carry per-region provenance
+  prose — what the figure is, where it came from and what it leaves out.
+- `docs/data-source-log.md` says which documents were read for each country,
+  which were used, and where nothing was found.
 - The build pipeline is deterministic: same upstream response + same
   tag → byte-identical dataset. Reproducibility is a first-class
   requirement, not an afterthought.
-- `data/historical/version-history.csv` — append-only table of headline values (totalTWh, peakGW, confidenceTier, sourceProvenance) per region per dataset version, enabling auditable inspection of how estimates evolved across releases (e.g. the Brazil ONS formula correction at v1.3.2).
+- `data/historical/version-history.csv` — headline values (totalTWh, peakGW, confidenceTier, sourceProvenance) per region per dataset version, so that anyone can see how estimates changed between releases (e.g. the Brazil ONS formula correction at v1.3.2). It has every region from v1.5.0 on, and a part of them before.
 
 ### R1.3 — (Meta)data meet domain-relevant community standards
 

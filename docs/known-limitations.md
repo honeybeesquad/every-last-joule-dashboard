@@ -1,6 +1,6 @@
-# Known limitations (v1.3.1)
+# Known limitations
 
-Every dashboard of this kind is bounded by the quality of its upstream data and the honesty of its author. v1.3.1 carries these specific limitations, listed so they are not hidden:
+Every dashboard of this kind is bounded by the quality of its upstream data and the honesty of its author. This one has these specific limitations, listed so they are not hidden:
 
 ### 1. Self-curtailment is invisible in most countries
 
@@ -16,6 +16,18 @@ Those rows spread the published volume over the hours with such a price, so the 
 ### 2. Geographic gaps
 
 Coverage is broad but still not a strict global total. 457 of the 730 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+
+By output, wind and solar are covered better than that count suggests, and hydro is not. TWh a year by [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/), for 2025 in nearly all cases:
+
+| Power | World | Rows with a waste figure | Share | Largest gaps |
+|---|---:|---:|---:|---|
+| Wind | 2,702 | 2,388 | 88% | United States 102, Türkiye 39, Canada 37, Mexico 22, Denmark 19, Vietnam 15, Taiwan 12, Egypt 10 |
+| Solar | 2,862 | 2,307 | 81% | United States 167, Türkiye 37, Pakistan 35, Vietnam 34, Mexico 27, Saudi Arabia 21, United Kingdom 19, United Arab Emirates 18 |
+| Hydro | 4,451 | 1,815 | 41% | Canada 314, China 251, United States 242, Russia 200, India 178, Norway 145, Vietnam 102, Japan 74 |
+| Geothermal and tidal | 91 | 6 | 7% | Indonesia 18, United States 18, Türkiye 11, Philippines 10, New Zealand 10, Italy 6, Iceland 5, El Salvador 2 |
+
+- **What counts as covered:** all the output of a country whose rows have a figure, of any quality. That includes small plants and rooftop systems, though few grids count what those lose. So less is covered than the shares say, above all for solar.
+- **Countries that count in part:** those whose rows with a figure leave out 10 TWh a year or more, or most of the fleet. They are the United States (without PJM, the Southeast and most of the West), Canada (with Alberta's wind and Ontario Power Generation's hydro), the United Kingdom's solar (with Northern Ireland), China's hydro (with nine provinces), Argentina's (with its half of Salto Grande), Pakistan's solar (with ten farms on the grid, not the roofs) and Russia's wind (with the farm near Murmansk). Their shares are estimates, listed in `scripts/lib/output-coverage.ts`.
 
 ### 3. ASIC efficiency divergence
 

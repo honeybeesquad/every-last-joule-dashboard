@@ -32,7 +32,7 @@ describe.each(["dataset/README.md", "dataset/SCHEMA.md"])("the examples in %s", 
   });
 
   it("name files that exist", () => {
-    const named = [...text.matchAll(/\b(?:data|docs|scripts|src)\/[\w./-]+\.(?:csv|json|md|parquet|py|ts)\b/g)].map((match) => match[0]);
+    const named = [...text.matchAll(/\b(?:data|dataset|docs|scripts|src)\/[\w./-]+\.(?:csv|json|md|parquet|py|ts)\b/g)].map((match) => match[0]);
     // A name without a folder is a snapshot, or a companion of an archive.
     const bare = [...text.matchAll(/`([\w-]+\.json)`/g)].map((match) => match[1]);
     const exists = (file: string) => existsSync(join(ROOT, file));
@@ -56,4 +56,10 @@ it("every committed record fits the machine-readable schema's fields", () => {
       ...required.filter((field: string) => !(field in record)).map((field: string) => `${record.regionId}: no ${field}`),
     ]));
   expect(misfits).toEqual([]);
+});
+
+it("the release's table is the site's file byte for byte, with the mark that Excel needs", () => {
+  const table = read("dataset/regions.csv");
+  expect(table.startsWith("\uFEFFregion_id,")).toBe(true);
+  expect(table.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
 });
