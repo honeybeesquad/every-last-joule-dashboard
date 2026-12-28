@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  buildGreekRow, fuelPoints, isDark, LOST_GWH, newestByDay, ROWS, surplusPoints, WIND_SHARE_BY_DAY, type Plan,
+  buildGreekRow, fuelPoints, isDark, LOST_GWH, newestByDay, newestDays, ROWS, surplusPoints, WIND_SHARE_BY_DAY, type Plan,
 } from "../../src/data/greece.json.js";
 import { REGIONS } from "../../src/lib/regions.js";
 import type { CurtailmentPoint } from "../../src/lib/types.js";
@@ -58,6 +58,25 @@ describe("the grid operator's plans", () => {
   });
 });
 
+describe("the newest thirty days", () => {
+  const dayOf = (day: string) => [...surplusPoints(plan(96, () => -1000), "ISP2", day), ...surplusPoints(plan(48, () => -1000), "ISP3", day)];
+
+  it("reach back past a day without a plan and one that cannot be read, and are still thirty", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const listed = Array.from({ length: 36 }, (_, i) => addDays("2026-11-23", i)).filter((day) => day !== "2026-12-10");
+    const points = await newestDays(listed, 30, async (day) => {
+      if (day === "2026-12-20") throw new Error("HTTP 404");
+      return dayOf(day);
+    });
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+    const days = [...new Set(points.map((p) => new Date(Date.parse(p.utcTimestamp) + 3_600_000).toISOString().slice(0, 10)))];
+    expect([days.length, days[0], days.at(-1)]).toEqual([30, "2026-11-27", "2026-12-28"]);
+    const rows = Object.keys(ROWS).map((id) => buildGreekRow(id, points, undefined, NOW));
+    expect(rows[0].totalTWh + rows[1].totalTWh).toBeCloseTo(0.72, 9);
+  });
+});
+
 describe("Greece's two rows", () => {
   /** Thirty days with 1,000 MW too much in every quarter-hour. */
   const surplus = Array.from({ length: 30 }, (_, i) => addDays("2026-11-29", i)).flatMap((day) => [
@@ -94,6 +113,6 @@ describe("Greece's two rows", () => {
   });
 
   it("are not made from less than 30 days", () => {
-    expect(() => buildGreekRow("greece-wind", surplus.slice(0, 96 * 20), undefined, NOW)).toThrow(/hours of data in 30 days/);
+    expect(() => buildGreekRow("greece-wind", surplus.slice(0, 96 * 20), undefined, NOW)).toThrow(/480 hours of plans/);
   });
 });

@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { fetchLatestWorkbook, parseCoordinadorHydroXlsx } from "./chile-cen-reductions.js";
+import { notOlderThan, readLastGood } from "../lib/last-good.js";
 import { thirtyDayWindow } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -16,6 +17,7 @@ import { zonedDay } from "../lib/zoned-days.js";
  * row has the latest month of the monthly workbook.
  */
 
+const CACHE_NAME = "chile-hydro";
 const REGION_ID = "atacama-hydro";
 
 /** A workbook has come out up to two months after its month, and the next one is another month away. */
@@ -34,9 +36,10 @@ export function buildChileHydroRegion(points: CurtailmentPoint[], url: string, n
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  withFallback<RegionData>("chile-hydro", async () => {
+  withFallback<RegionData>(CACHE_NAME, async () => {
     const { url, bytes } = await fetchLatestWorkbook();
-    return buildChileHydroRegion(parseCoordinadorHydroXlsx(bytes), url, new Date());
+    // One failed request for the newest workbook is enough to get the month before.
+    return notOlderThan(readLastGood(CACHE_NAME) as unknown as RegionData, buildChileHydroRegion(parseCoordinadorHydroXlsx(bytes), url, new Date()));
   }, { regionTier: "live" as const })
     .then((data) => process.stdout.write(JSON.stringify(data)))
     .catch((err) => {

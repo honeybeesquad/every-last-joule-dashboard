@@ -19,7 +19,7 @@ import { mapWithConcurrency } from "../lib/concurrency.js";
 import { fetchOutput, outputOf, withOutput, type EntsoeOutputSource, type Output } from "../lib/entsoe-output.js";
 import { fetchBytes, fetchJSON } from "../lib/fetch.js";
 import { readLastGood } from "../lib/last-good.js";
-import { thirtyDayWindow } from "../lib/profile.js";
+import { MIN_WINDOW_HOURS } from "../lib/profile.js";
 import { withFallback } from "../lib/resilient.js";
 import { sunIsDown } from "../lib/solar-mask.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
@@ -38,10 +38,11 @@ const QUARTER_MS = 900_000;
 const HALF_DAY_MS = 12 * 3_600_000;
 
 const DAYS = 30;
-/** Where a day has no plan, the 30 days reach back further. */
+/** Where a day has no plan, the 30 days reach back further, so their sum is still 30 days. */
 const LIST_DAYS = 36;
 const STALE_AFTER_DAYS = 4;
-const REQUESTS_AT_A_TIME = 6;
+/** Two files each. */
+const DAYS_AT_A_TIME = 3;
 
 /**
  * GWh of wind and solar together by month, for the yearly figure. A new month takes the
@@ -118,16 +119,38 @@ export function surplusPoints(rows: Map<number, Map<number, string>>, plan: Plan
   });
 }
 
-/** The days from `first` to `last` that have both plans, with their quarter-hours in order. Only the newest `most` are read. */
-export async function fetchSurplus(first: string, last: string, most = Infinity): Promise<CurtailmentPoint[]> {
-  const plans: Plan[] = ["ISP2", "ISP3"];
-  const lists = await Promise.all(plans.map(async (plan) =>
+/**
+ * The quarter-hours of a day from both its plans, for the newest `most` days that have them, oldest first.
+ * A day with a plan that cannot be read is left out, and an older one takes its place.
+ */
+export async function newestDays(
+  days: readonly string[],
+  most: number,
+  readDay: (day: string) => Promise<CurtailmentPoint[]>,
+): Promise<CurtailmentPoint[]> {
+  const waiting = [...days].sort().reverse();
+  const read: Array<{ day: string; points: CurtailmentPoint[] }> = [];
+  while (read.length < most && waiting.length > 0) {
+    const batch = await mapWithConcurrency(waiting.splice(0, most - read.length), DAYS_AT_A_TIME, async (day) => {
+      try {
+        return [{ day, points: await readDay(day) }];
+      } catch (err) {
+        console.warn(`greece: ${day} left out, ${(err as Error).message}`);
+        return [];
+      }
+    });
+    read.push(...batch.flat());
+  }
+  return read.sort((a, b) => a.day.localeCompare(b.day)).flatMap(({ points }) => points);
+}
+
+/** The surplus from `first` to `last`, on the newest `most` days with both plans. */
+export async function fetchSurplus(first: string, last: string, most = 366): Promise<CurtailmentPoint[]> {
+  const [second, third] = await Promise.all((["ISP2", "ISP3"] as const).map(async (plan) =>
     newestByDay(await fetchJSON<ListedFile[]>(`${LIST_URL}?dateStart=${first}&dateEnd=${last}&FileCategory=${plan}ISPResults`))));
-  const days = [...lists[0].keys()].filter((day) => lists[1].has(day)).sort().slice(-most);
-  const files = days.flatMap((day) => plans.map((plan, i) => ({ day, plan, url: lists[i].get(day)! })));
-  const points = await mapWithConcurrency(files, REQUESTS_AT_A_TIME, async ({ day, plan, url }) =>
-    surplusPoints(readFirstSheet(await fetchBytes(url)), plan, day));
-  return points.flat();
+  const read = async (url: string, plan: Plan, day: string) => surplusPoints(readFirstSheet(await fetchBytes(url)), plan, day);
+  return newestDays([...second.keys()].filter((day) => third.has(day)), most, async (day) =>
+    (await Promise.all([read(second.get(day)!, "ISP2", day), read(third.get(day)!, "ISP3", day)])).flat());
 }
 
 /** Whether the sun is down all over Greece halfway through the quarter-hour. */
@@ -145,12 +168,13 @@ export function fuelPoints(points: readonly CurtailmentPoint[], wind: boolean): 
 
 export function buildGreekRow(id: string, surplus: readonly CurtailmentPoint[], output: Output | undefined, now: Date): RegionData {
   const { wind } = ROWS[id];
-  const points = fuelPoints(surplus, wind);
+  const hours = surplus.reduce((sum, point) => sum + point.intervalHours!, 0);
+  if (hours < MIN_WINDOW_HOURS) throw new Error(`${id}: ${hours} hours of plans, and a 30-day total needs ${MIN_WINDOW_HOURS}`);
   const share = (part: number) => `${Math.round((wind ? part : 1 - part) * 100)}%`;
   const record: RegionData = {
     ...regionFromSeries(
       id,
-      thirtyDayWindow(points, id),
+      fuelPoints(surplus, wind),
       "The grid operator IPTO's plans for each day: wind and solar output that plants have to leave out, by the quarter-hour, added up " +
         `as the Green Tank does. This row has ${share(WIND_SHARE_BY_DAY)} of it by day${wind ? " and all of it in the dark" : ""}, which makes ${share(WIND_SHARE)} of a year, a consultancy's estimate for 2025.`,
       { now, staleAfterDays: STALE_AFTER_DAYS },
