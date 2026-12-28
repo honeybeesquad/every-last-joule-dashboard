@@ -8,7 +8,7 @@ Associated-gas flaring was in versions through v1.3.2 ([10.5281/zenodo.20570864]
 
 ## What's in it
 
-- **`dataset/regions.csv`** — start here. One table of all regions as the site showed them at this release: the loss of the last 30 days, its hours, its quality and its source. Opens in Excel. Columns in [`SCHEMA.md`](SCHEMA.md).
+- **`dataset/regions.csv`** — start here. One table of all regions as the site showed them on 27 December 2026: the loss of the last 30 days, its hours, its quality and its source. Opens in Excel. Columns in [`SCHEMA.md`](SCHEMA.md).
 - **<https://everylastjoule.com/regions.csv>** — the same table as of now. Each build of the site writes it again, about every three hours.
 - **`data/snapshots/last-good/*.json`** — the records that the site falls back on when a source cannot be read. One file per data loader, with one region or several in it. Schema in [`SCHEMA.md`](SCHEMA.md).
 - **`data/source-verified-floor/<year>.csv`** — the renewable energy lost in a calendar year, as counted by grid operators, regulators and official market monitors. As of 2026-12-26, `2025.csv` holds 72 rows / 102.6 TWh in 16 countries, 80.4 of it wind and solar. Absence from this file is missing, not zero: `<year>-outside.csv` lists what is known but not counted, with the reason.

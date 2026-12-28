@@ -3,7 +3,7 @@ message: "If you use this dataset in academic work, please cite it as below."
 type: dataset
 title: "Every Last Joule: an hourly synthesis of renewable-electricity curtailment"
 version: 1.5.0
-date-released: 2026-12-27
+date-released: 2026-12-28
 abstract: >-
   A versioned, reproducible synthesis dataset of hourly renewable-electricity
   curtailment across 730 regions in 230 countries and territories. Solar, wind,

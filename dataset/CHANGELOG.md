@@ -4,14 +4,14 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 
 ## [Unreleased]
 
-## [1.5.0] — 2026-12-27
+## [1.5.0] — 2026-12-28
 
 **730 regions in 230 countries and territories**, up from 459 in 191. Each figure for lost energy now rests on a grid operator's feed or a published document: 273 regions have one. The other 457 show their output where it is known and say `wasteStatus: "unpublished"`. By output, the rows with a figure stand for 88% of the world's wind power, 81% of its solar power, 41% of its hydropower and 7% of its geothermal power.
 
 Version DOI: assigned when the GitHub release publishes. Concept DOI [10.5281/zenodo.19835411](https://doi.org/10.5281/zenodo.19835411) then resolves here.
 
 **If you used v1.4.0**
-- **Start with `dataset/regions.csv`**, one table with every region as the site showed it at this release. v1.4.0 only had the records that the repository stored at the time, for 279 of its 459 regions.
+- **Start with `dataset/regions.csv`**, one table with every region as the site showed it on 27 December 2026. v1.4.0 only had the records that the repository stored at the time, for 279 of its 459 regions.
 - **A zero can mean that nobody publishes the loss.** Filter on `wasteStatus`, or use the table, where such a loss is blank. 225 regions that had a loss in v1.4.0 have none now, because no document stood behind it: 4.6 TWh in the 30 days to 18 September 2026. Among the largest were the hydro of Ethiopia and Norway.
 - **"Measured" (T1a) is narrower**: 91 regions, not 160. It is only for a loss that the grid operator's own figures show.
 - **The largest changes in the figures**: China's wind and solar go from 79 to 188.2 TWh a year and Sichuan's hydro from 30 to 10. Argentina goes from 1.0 TWh in 30 days to 0.03, by a published count: v1.4.0 took a share of the output, and read its 5-minute values as hours. Brazil's hydro spill is new, 4.0 TWh in the 30 days to 27 December 2026. Great Britain, Spain, Poland, California and the central United States now have the volumes that their operators count, not a share of the output.
