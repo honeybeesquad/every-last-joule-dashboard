@@ -68,20 +68,24 @@ export function parseLossTable(text: string): LossTable {
  * have below zero comes off those of a falling one, the last first, and the day's sum
  * stays that of the files. A day here ends at 06:00 UTC, when it is night in Texas.
  *
- * An hour whose limit is not even a quarter of a real output is a fault, and is left out.
+ * An hour without a value, or with a limit of less than a quarter of a real output, is
+ * a fault. Wind leaves out the hour, and solar the day, whose sum it breaks.
  */
 export function differences(fuel: Fuel, counted: Hours): { hour: string; made: number; over: number }[] {
-  const days = new Map<string, { hour: string; made: number; over: number }[]>();
+  const days = new Map<string, { hour: string; made: number; over: number; fault: boolean }[]>();
   for (const [hour, values] of counted) {
     const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
-    if (gen === "" || hsl === "") continue;
     const made = Math.max(0, Number(gen));
-    if (made > 1000 && Number(hsl) < made / 4) continue;
+    const fault = gen === "" || hsl === "" || (made > 1000 && Number(hsl) < made / 4);
     const day = new Date(Date.parse(`${hour}:00:00Z`) - 6 * HOUR_MS).toISOString().slice(0, 10);
-    days.set(day, [...(days.get(day) ?? []), { hour, made, over: Number(hsl) - made }]);
+    days.set(day, [...(days.get(day) ?? []), { hour, made, over: Number(hsl) - made, fault }]);
   }
-  for (const hours of fuel === "solar" ? days.values() : []) {
-    const rises = (i: number) => i === 0 || hours[i].made > hours[i - 1].made * 1.2;
+  return [...days.values()].flatMap((all) => {
+    const hours = all.filter(({ fault }) => !fault);
+    if (fuel === "wind") return hours;
+    // The newest hours may have no value yet. A gap before others breaks the day's sum.
+    if (all.slice(0, hours.length).some(({ fault }) => fault)) return [];
+    const rises = (i: number) => i === 0 || hours[i].made > hours[i - 1].made;
     let below = -hours.reduce((sum, { over }, i) => sum + (rises(i) ? Math.min(0, over) : 0), 0);
     for (let i = hours.length - 1; i > 0; i--) {
       if (hours[i].over <= 0 || hours[i].made > hours[i - 1].made * 0.8) continue;
@@ -89,8 +93,8 @@ export function differences(fuel: Fuel, counted: Hours): { hour: string; made: n
       hours[i].over -= off;
       below -= off;
     }
-  }
-  return [...days.values()].flat();
+    return hours;
+  });
 }
 
 interface Hour {
