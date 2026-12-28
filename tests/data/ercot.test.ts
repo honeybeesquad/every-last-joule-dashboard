@@ -76,7 +76,8 @@ describe("Texas", () => {
     expect(blank["ercot-west-wind"].sourceNote).toContain("0 of the 720 hours");
     const above = buildErcotRows(output, counted(DAYS_30, { wind_hsl: "11990", solar_gen: "-5" }), tableOf());
     expect(above["ercot-west-wind"].totalTWh).toBe(0);
-    expect(above["ercot-west-solar"].generationTotalTWh).toBe(0);
+    // Of solar the first and the last hour are left to the EIA.
+    expect(GWh(above["ercot-west-solar"].generationTotalTWh)).toBeCloseTo(6, 6);
   });
 
   it("loses nothing in an hour in which the table has no output", () => {
@@ -108,7 +109,6 @@ describe("Texas", () => {
       [new Date(Date.parse(first) + i * HOUR).toISOString().slice(0, 13), { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(gen + over) }]));
     const lost = (hours: Hours) => differences("solar", hours).map(({ over }) => Math.max(0, over));
     const sum = (values: number[]) => values.reduce((all, mw) => all + mw, 0);
-    const night = Array.from({ length: 4 }, () => [0, 0] as const);
     // Output, and limit less output, in the kept hours of two days from 09:00 UTC on.
     const kept = [...readKeptHours()].map(([hour, v]) => [hour, Number(v.solar_gen), Number(v.solar_hsl) - Number(v.solar_gen)] as const);
     const day = (date: string) => {
@@ -129,24 +129,26 @@ describe("Texas", () => {
       expect(sum(lost(solar("2026-12-26T09:00:00Z", hours))) / whole).toBeCloseTo(1, 2);
     });
 
-    it("changes no hour of an even output, and none of wind", () => {
-      expect(lost(solar("2026-06-01T15:00:00Z", Array.from({ length: 6 }, () => [20_000, 500] as const)))).toEqual(Array(6).fill(500));
+    it("changes no hour of an even limit, also when cuts begin, and none of wind", () => {
+      const cuts = [[20_000, 500], [20_000, 500], [20_000, 500], [10_000, 10_500], [10_000, 10_500], [10_000, 10_500]] as const;
+      expect(lost(solar("2026-06-01T15:00:00Z", [...cuts]))).toEqual([500, 500, 10_500, 10_500]);
       expect(differences("wind", counted(5)).map(({ over }) => over)).toEqual(Array(5).fill(3_000));
     });
 
-    it("leaves out an hour with a faulty limit, and no other", () => {
-      const hours = [...night, ...Array.from({ length: 6 }, () => [15_000, 2_000] as const)];
-      const own = solar("2026-06-01T09:00:00Z", hours);
-      const before = differences("solar", own);
-      own.get("2026-06-01T15")!.solar_hsl = "0";
-      own.get("2026-06-01T10")!.solar_hsl = "";
-      expect(differences("solar", own)).toEqual(before.filter(({ hour }) => !["2026-06-01T15", "2026-06-01T10"].includes(hour)));
+    it("leaves out a faulty hour and those beside it, and keeps the rest", () => {
+      const even = Array.from({ length: 12 }, () => [15_000, 2_000] as const);
+      for (const fault of [{ solar_hsl: "0" }, { solar_hsl: "" }, { solar_gen: "0" }, { solar_gen: "0", solar_hsl: "0" }]) {
+        const own = solar("2026-06-01T12:00:00Z", even);
+        Object.assign(own.get("2026-06-01T17")!, fault);
+        const left = differences("solar", own);
+        expect(left.map(({ hour }) => hour.slice(-2))).toEqual(["13", "14", "15", "19", "20", "21", "22"]);
+        expect(left.map(({ over }) => over)).toEqual(Array(7).fill(2_000));
+      }
     });
 
-    it("goes by one side at the newest hour and at a gap", () => {
-      const rising = solar("2026-06-01T12:00:00Z", [[0, 0], [2_000, 0], [4_000, 0]]);
-      expect(differences("solar", rising).at(-1)!.over).toBeCloseTo(0.185 * 2_000, 6);
-      expect(differences("solar", solar("2026-06-01T12:00:00Z", [[4_000, 0]]))[0].over).toBe(0);
+    it("leaves out the newest hour, whose change is not known yet", () => {
+      const first = [...readKeptHours()].filter(([hour]) => hour <= "2026-12-27T15");
+      expect(differences("solar", new Map(first)).at(-1)!.hour).toBe("2026-12-27T14");
     });
   });
 

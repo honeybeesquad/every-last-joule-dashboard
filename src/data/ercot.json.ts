@@ -59,48 +59,46 @@ export function parseLossTable(text: string): LossTable {
 }
 
 /**
- * How far ERCOT's hourly limit for solar is behind the output, in hours: 11 minutes,
- * fitted on 20, 24 and 27 December 2026, days with hardly any cuts.
+ * How far ERCOT's hourly limit for solar is behind, in hours: 11 minutes, fitted
+ * on 20, 24 and 27 December 2026, days with hardly any cuts.
  */
-const SOLAR_LIMIT_DELAY = 0.185;
+const SOLAR_LIMIT_DELAY = 0.18;
+
+/** Values that cannot be: a real output with a limit far below it, or a high limit with next to no output from the whole fleet. */
+const isFault = (made: number, limit: number) => (made > 1000 && limit < made / 4) || (limit > 5000 && made < limit / 20);
 
 /**
  * What was made in each counted hour, and the limit less that.
  *
  * With its delay the limit of solar is too low while the sun comes up, below the
  * output even, and as much too high while it goes down: 4.8 GWh each way on 27
- * December 2026. So each hour gets the delay times the change of the output from its
- * start to its end. The output at a full hour is worked out from the means of the
- * two hours before and the two after.
- *
- * An hour whose limit is not even a quarter of a real output is a fault, and is left out.
+ * December 2026. So each hour gets the delay times the change of the limit from its
+ * start to its end. The limit at a full hour is worked out from the means of the
+ * two hours before and the two after. An hour of solar without one beside it, such
+ * as the newest, is left out.
  */
 export function differences(fuel: Fuel, counted: Hours): { hour: string; made: number; over: number }[] {
-  const output = new Map<number, number>();
-  for (const [hour, values] of counted) {
-    const gen = values[`${fuel}_gen`];
-    if (gen !== "") output.set(Date.parse(`${hour}:00:00Z`), Math.max(0, Number(gen)));
-  }
-  /** The output at the full hour `at`, or undefined at a gap. */
-  const outputAt = (at: number): number | undefined => {
-    const [b, c] = [output.get(at - HOUR_MS), output.get(at)];
+  const hours = [...counted].flatMap(([hour, values]) => {
+    const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
+    const [made, limit] = [Math.max(0, Number(gen)), Number(hsl)];
+    return gen === "" || hsl === "" || isFault(made, limit) ? [] : [{ hour, start: Date.parse(`${hour}:00:00Z`), made, limit }];
+  });
+  if (fuel === "wind") return hours.map(({ hour, made, limit }) => ({ hour, made, over: limit - made }));
+
+  const limits = new Map(hours.map(({ start, limit }) => [start, limit]));
+  // One hour of night in the middle of a day is a fault too.
+  const beside = (start: number) => Math.min(limits.get(start - HOUR_MS) ?? 0, limits.get(start + HOUR_MS) ?? 0);
+  for (const { start, limit } of hours) if (beside(start) > 5000 && limit < beside(start) / 20) limits.delete(start);
+  /** The limit at the full hour `at`, or undefined beside a gap. */
+  const limitAt = (at: number): number | undefined => {
+    const [a, b, c, d] = [-2, -1, 0, 1].map((n) => limits.get(at + n * HOUR_MS));
     if (b === undefined || c === undefined) return undefined;
-    const [a, d] = [output.get(at - 2 * HOUR_MS), output.get(at + HOUR_MS)];
     return a === undefined || d === undefined ? (b + c) / 2 : Math.max(0, (7 * (b + c) - (a + d)) / 12);
   };
-  const change = (start: number, made: number): number => {
-    const [from, to] = [outputAt(start), outputAt(start + HOUR_MS)];
-    // At a gap or at the newest hour, twice the way from the one known end to the mean.
-    if (from === undefined) return to === undefined ? 0 : 2 * (to - made);
-    return to === undefined ? 2 * (made - from) : to - from;
-  };
-  return [...counted].flatMap(([hour, values]) => {
-    const start = Date.parse(`${hour}:00:00Z`);
-    const made = output.get(start);
-    const limit = values[`${fuel}_hsl`];
-    if (made === undefined || limit === "" || (made > 1000 && Number(limit) < made / 4)) return [];
-    const late = fuel === "solar" ? SOLAR_LIMIT_DELAY * change(start, made) : 0;
-    return [{ hour, made, over: Number(limit) + late - made }];
+  return hours.flatMap(({ hour, start, made, limit }) => {
+    const [from, to] = [limitAt(start), limitAt(start + HOUR_MS)];
+    if (from === undefined || to === undefined || !limits.has(start)) return [];
+    return [{ hour, made, over: limit + SOLAR_LIMIT_DELAY * (to - from) - made }];
   });
 }
 
