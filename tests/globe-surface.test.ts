@@ -35,6 +35,10 @@ describe("dayBand", () => {
     expect(dayBand(-1)).toBe(0);
     expect(dayBand(1)).toBe(BANDS - 1);
   });
+  it("goes from night to day within the range it is given", () => {
+    expect(dayBand(-0.1, -0.1, 0.1)).toBe(0);
+    expect(dayBand(0.1, -0.1, 0.1)).toBe(BANDS - 1);
+  });
   it("is monotonic across the terminator", () => {
     let prev = -1;
     for (let c = -0.3; c <= 0.4; c += 0.02) {

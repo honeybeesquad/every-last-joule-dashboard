@@ -8,8 +8,11 @@ import { mountGlobe } from "../src/globe.js";
 // brought them back, and made the globe see-through, which Simon found
 // confusing (2026-12-24).
 
-/** The start and end of every line in the current picture. */
+/** The start and end of every line in the current picture, the daylight's apart. */
 let lines: Array<[number, number]> = [];
+/** The line of sunrise and sunset: the last path drawn in the daylit sea's colour. */
+let dayEdge: Array<[number, number]> = [];
+const DAY_SEA = "#4a3414";
 /** Every circle in the current picture, and whether it is filled. */
 let circles: Array<{ x: number; y: number; r: number; filled: boolean }> = [];
 let frame: ((now: number) => void) | null = null;
@@ -22,7 +25,8 @@ function context() {
     get(target, name) {
       if (name in target) return target[name];
       if (name === "clearRect") return () => { lines = []; circles = []; };
-      if (name === "lineTo") return (x: number, y: number) => { lines.push([x, y]); };
+      if (name === "lineTo") return (x: number, y: number) => { (target.fillStyle === DAY_SEA ? dayEdge : lines).push([x, y]); };
+      if (name === "beginPath") return () => { if (target.fillStyle === DAY_SEA) dayEdge = []; };
       if (name === "arc") return (x: number, y: number, r: number) => { circles.push({ x, y, r, filled: false }); };
       if (name === "fill") return () => { const last = circles.at(-1); if (last) last.filled = true; };
       if (name === "getImageData") return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
@@ -103,6 +107,30 @@ describe("the home page's globe", () => {
     far.globe.drawNow();
     expect(lines).toEqual([]);
     far.globe.destroy();
+  });
+
+  it("draws the line between day and night, and moves it west with the clock", async () => {
+    // The globe opens on longitude -140. At 00:00 UTC the sun is over 180 and
+    // sets at -90, right of centre; three hours later it sets at -135.
+    const { globe } = await mounted(-140);
+    const edgeX = () => {
+      globe.drawNow();
+      expect(dayEdge.length).toBeGreaterThan(10);
+      return dayEdge.reduce((a, b) => (Math.abs(b[1] - 200) < Math.abs(a[1] - 200) ? b : a))[0];
+    };
+    const midnight = edgeX();
+    expect(midnight).toBeGreaterThan(260);
+    globe.update({ utcHour: 3 });
+    expect(edgeX()).toBeLessThan(midnight - 50);
+    globe.destroy();
+  });
+
+  it("gives the paper figure no day line", async () => {
+    dayEdge = [];
+    const { globe } = await mounted(-140, { look: undefined });
+    globe.drawNow();
+    expect(dayEdge).toEqual([]);
+    globe.destroy();
   });
 
   it("turns with a drag and stays where it was put before it spins again", async () => {
