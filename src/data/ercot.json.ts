@@ -63,9 +63,12 @@ export function parseLossTable(text: string): LossTable {
  *
  * ERCOT's hourly limit for solar is some minutes behind the output. It is too low
  * while the sun comes up, below the output even, and as much too high while it goes
- * down: on 27 December 2026, with no cuts, 4.8 GWh too low and 4.8 too high. So what
- * a morning has below zero comes off the hours of the same day in which the output
- * falls by a fifth or more, the last one first. A day here ends at 06:00 UTC, when it is night in Texas.
+ * down: on 27 December 2026, with no cuts, 4.8 GWh too low and 4.8 too high. Over a
+ * whole day the two cancel, with cuts or without. So what the hours of a rising output
+ * have below zero comes off those of a falling one, the last first, and the day's sum
+ * stays that of the files. A day here ends at 06:00 UTC, when it is night in Texas.
+ *
+ * An hour whose limit is not even a quarter of a real output is a fault, and is left out.
  */
 export function differences(fuel: Fuel, counted: Hours): { hour: string; made: number; over: number }[] {
   const days = new Map<string, { hour: string; made: number; over: number }[]>();
@@ -73,11 +76,13 @@ export function differences(fuel: Fuel, counted: Hours): { hour: string; made: n
     const [gen, hsl] = [values[`${fuel}_gen`], values[`${fuel}_hsl`]];
     if (gen === "" || hsl === "") continue;
     const made = Math.max(0, Number(gen));
+    if (made > 1000 && Number(hsl) < made / 4) continue;
     const day = new Date(Date.parse(`${hour}:00:00Z`) - 6 * HOUR_MS).toISOString().slice(0, 10);
     days.set(day, [...(days.get(day) ?? []), { hour, made, over: Number(hsl) - made }]);
   }
   for (const hours of fuel === "solar" ? days.values() : []) {
-    let below = -hours.reduce((sum, { over }) => sum + Math.min(0, over), 0);
+    const rises = (i: number) => i === 0 || hours[i].made > hours[i - 1].made * 1.2;
+    let below = -hours.reduce((sum, { over }, i) => sum + (rises(i) ? Math.min(0, over) : 0), 0);
     for (let i = hours.length - 1; i > 0; i--) {
       if (hours[i].over <= 0 || hours[i].made > hours[i - 1].made * 0.8) continue;
       const off = Math.min(below, hours[i].over);

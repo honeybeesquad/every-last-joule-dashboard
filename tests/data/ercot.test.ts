@@ -114,6 +114,18 @@ describe("Texas", () => {
     expect(sofar).toEqual([0, 0, 0, 400, 200]);
   });
 
+  it("keeps the sum of a day with cuts, and is not misled by one faulty limit", () => {
+    // 26 December 2026, 13:00 to 23:00 UTC, in round numbers.
+    const over = [-400, -1_027, 6_626, 7_674, 6_850, 6_968, 7_664, 9_113, 11_025, 7_914, 1_526];
+    const made = [700, 8_000, 13_000, 14_000, 13_800, 13_500, 13_600, 13_700, 13_482, 9_236, 1_294];
+    const own = (limits: number[]): Hours => new Map(made.map((gen, i) =>
+      [`2026-12-26T${13 + i}`, { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(limits[i]) }]));
+    const limits = made.map((gen, i) => gen + over[i]);
+    const lost = (hours: Hours) => differences("solar", hours).reduce((sum, hour) => sum + Math.max(0, hour.over), 0);
+    expect(lost(own(limits))).toBe(over.reduce((sum, mw) => sum + mw, 0));
+    expect(lost(own(limits.map((mw, i) => (i === 5 ? 0 : mw))))).toBe(over.reduce((sum, mw) => sum + mw, 0) - over[5]);
+  });
+
   it("refuses a table with a line missing", () => {
     expect(() => parseLossTable("fuel,month,utc_hour,west_made_mw,west_lost_mw,east_made_mw,east_lost_mw,short_mw\nwind,1,0,1,1,1,1,1")).toThrow("1 lines");
   });
