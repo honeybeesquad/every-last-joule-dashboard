@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildErcotRows as build, differences, parseLossTable, type LossTable } from "../../src/data/ercot.json";
-import type { Hours } from "../../src/lib/ercot-hours";
+import { readKeptHours, type Hours } from "../../src/lib/ercot-hours";
 import type { CurtailmentPoint } from "../../src/lib/types";
 
 const HOUR = 3_600_000;
@@ -103,32 +103,51 @@ describe("Texas", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not count the limit of solar that is late at sunset, as it was at sunrise", () => {
-    // Output and limit of 27 December 2026 from 13:00 UTC on, a day without cuts.
-    const day = [[815, 329], [13_611, 10_546], [29_300, 28_077], [30_300, 30_700], [30_000, 30_200], [29_448, 30_139], [16_851, 20_165], [1_680, 3_123]];
-    const own: Hours = new Map(day.map(([gen, hsl], i) => [`2026-12-27T${13 + i}`, { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(hsl) }]));
-    const over = differences("solar", own).map((hour) => Math.max(0, hour.over));
-    expect(over).toEqual([0, 0, 0, 400, 200, 691, 0, 0]);
-    // Before the evening of the newest day there is nothing to take it from.
-    const sofar = differences("solar", new Map([...own].slice(0, 5))).map((hour) => Math.max(0, hour.over));
-    expect(sofar).toEqual([0, 0, 0, 400, 200]);
-  });
+  describe("the limit of solar, which is 11 minutes late", () => {
+    const solar = (first: string, hours: (readonly [number, number])[]): Hours => new Map(hours.map(([gen, over], i) =>
+      [new Date(Date.parse(first) + i * HOUR).toISOString().slice(0, 13), { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(gen + over) }]));
+    const lost = (hours: Hours) => differences("solar", hours).map(({ over }) => Math.max(0, over));
+    const sum = (values: number[]) => values.reduce((all, mw) => all + mw, 0);
+    const night = Array.from({ length: 4 }, () => [0, 0] as const);
+    // Output, and limit less output, in the kept hours of two days from 09:00 UTC on.
+    const kept = [...readKeptHours()].map(([hour, v]) => [hour, Number(v.solar_gen), Number(v.solar_hsl) - Number(v.solar_gen)] as const);
+    const day = (date: string) => {
+      const start = kept.findIndex(([hour]) => hour === `${date}T09`);
+      return kept.slice(start, start + 17).map(([, gen, over]) => [gen, over] as const);
+    };
 
-  it("keeps the sum of a day with cuts, and leaves out a day with a faulty limit", () => {
-    // 26 December 2026, 13:00 to 23:00 UTC, in round numbers.
-    const over = [-400, -1_027, 6_626, 7_674, 6_850, 6_968, 7_664, 9_113, 11_025, 7_914, 1_526];
-    const made = [700, 8_000, 13_000, 14_000, 13_800, 13_500, 13_600, 13_700, 13_482, 9_236, 1_294];
-    const own = (limits: number[]): Hours => new Map(made.map((gen, i) =>
-      [`2026-12-26T${13 + i}`, { wind_gen: "", wind_hsl: "", solar_gen: String(gen), solar_hsl: String(limits[i]) }]));
-    const limits = made.map((gen, i) => gen + over[i]);
-    const lost = (hours: Hours) => differences("solar", hours).reduce((sum, hour) => sum + Math.max(0, hour.over), 0);
-    expect(lost(own(limits))).toBe(over.reduce((sum, mw) => sum + mw, 0));
-    expect(differences("solar", own(limits.map((mw, i) => (i === 1 ? 0 : mw))))).toEqual([]);
-    // The newest hour can lack its limit for a while.
-    const newest = own(limits);
-    newest.set("2026-12-26T23", { wind_gen: "1", wind_hsl: "2", solar_gen: "1294", solar_hsl: "" });
-    expect(differences("solar", newest)).toHaveLength(10);
-    expect(differences("wind", newest)).toHaveLength(1);
+    it("leaves little on a day with hardly any cuts", () => {
+      const hours = day("2026-12-27");
+      expect(sum(hours.map(([, over]) => Math.max(0, over)))).toBeGreaterThan(6_000);
+      expect(sum(lost(solar("2026-12-27T09:00:00Z", hours)))).toBeLessThan(3_000);
+    });
+
+    it("keeps the sum of a day with many cuts, for which the delay cancels", () => {
+      const hours = day("2026-12-26");
+      const whole = sum(hours.map(([, over]) => over));
+      expect(whole).toBeGreaterThan(60_000);
+      expect(sum(lost(solar("2026-12-26T09:00:00Z", hours))) / whole).toBeCloseTo(1, 2);
+    });
+
+    it("changes no hour of an even output, and none of wind", () => {
+      expect(lost(solar("2026-06-01T15:00:00Z", Array.from({ length: 6 }, () => [20_000, 500] as const)))).toEqual(Array(6).fill(500));
+      expect(differences("wind", counted(5)).map(({ over }) => over)).toEqual(Array(5).fill(3_000));
+    });
+
+    it("leaves out an hour with a faulty limit, and no other", () => {
+      const hours = [...night, ...Array.from({ length: 6 }, () => [15_000, 2_000] as const)];
+      const own = solar("2026-06-01T09:00:00Z", hours);
+      const before = differences("solar", own);
+      own.get("2026-06-01T15")!.solar_hsl = "0";
+      own.get("2026-06-01T10")!.solar_hsl = "";
+      expect(differences("solar", own)).toEqual(before.filter(({ hour }) => !["2026-06-01T15", "2026-06-01T10"].includes(hour)));
+    });
+
+    it("goes by one side at the newest hour and at a gap", () => {
+      const rising = solar("2026-06-01T12:00:00Z", [[0, 0], [2_000, 0], [4_000, 0]]);
+      expect(differences("solar", rising).at(-1)!.over).toBeCloseTo(0.185 * 2_000, 6);
+      expect(differences("solar", solar("2026-06-01T12:00:00Z", [[4_000, 0]]))[0].over).toBe(0);
+    });
   });
 
   it("refuses a table with a line missing", () => {
