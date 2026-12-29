@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseEiaIsoRegionPerFuel, type EIAResponse, type EiaIsoConfig } from "../../src/lib/eia-iso";
-import { EIA_VRE_BA_CONFIGS, buildEiaVreBasData, rowsOf } from "../../src/data/eia-vre-bas.json";
+import { EIA_VRE_BA_CONFIGS, WESTERN_MARKET, buildEiaVreBasData, rowsOf } from "../../src/data/eia-vre-bas.json";
 import { generationGWAtHour } from "../../src/lib/calc";
 import { REGIONS } from "../../src/lib/regions";
 import { rowSource } from "../../src/lib/source-provenance";
 import { isTsoCollected, showsWastePillar, unpublishedEmptyRegion } from "../../src/lib/waste-status";
+import { UNPUBLISHED_WASTE_IDS } from "../../src/lib/unpublished-waste";
 import { yearlyFleet } from "../../src/lib/yearly-output";
 
 function makeEia(value: number): EIAResponse {
@@ -40,7 +41,8 @@ describe("unpublished EIA-930 VRE BAs", () => {
   it("lists the Wave-1 BAs including TVA and Florida FRCC", () => {
     const ids = EIA_VRE_BA_CONFIGS.map((c) => c.regionId);
     expect(ids).toEqual(expect.arrayContaining(["tva", "fpl", "fpc", "tec", "nevp"]));
-    expect(EIA_VRE_BA_CONFIGS.every((c) => c.wasteMode === "unpublished")).toBe(true);
+    const western = Object.values(WESTERN_MARKET).map(({ windRate }) => windRate);
+    expect(EIA_VRE_BA_CONFIGS.every((c) => c.wasteMode === "unpublished" || western.includes(c.windRate as number))).toBe(true);
   });
 
   it("does not list SPA: EIA-930 carries only hydro for it, so it has no wind or solar to collect", () => {
@@ -75,12 +77,51 @@ describe("unpublished EIA-930 VRE BAs", () => {
     expect(rows["avrn-solar"]).toBeUndefined();
     expect(rows.avrn.regionId).toBe("avrn");
     expect(rows.avrn.generationTotalTWh).toBe(rows["tva-wind"].generationTotalTWh);
-    expect(rows.avrn.sourceNote).toContain(
-      "Hourly wind and solar output of Avangrid Renewables from the EIA (Form EIA-930, AVRN, which has both under wind)",
-    );
+    expect(rows.avrn.sourceNote).toContain("EIA AVRN wind and solar (both filed under wind) × 0.2%");
     expect(rows["tva-wind"].sourceNote).toContain("Hourly wind output of");
     expect(rows["tva-wind"].sourceNote).toContain("(Form EIA-930, TVA)");
     expect(REGIONS.find((r) => r.id === "avrn")!.kind).toBe("mixed");
+  });
+});
+
+describe("the grids of the western market", () => {
+  // The EIA has no wind for El Paso Electric.
+  const fetchPair = async (ba: EiaIsoConfig) => parseEiaIsoRegionPerFuel(ba, makeEia(ba.regionId === "epe" ? 0 : 1000), makeEia(500));
+
+  it("have their region's share of the output as the loss, and are T1b", async () => {
+    const rows = await buildEiaVreBasData({ fetchPair, lastGood: {} });
+    const share = (id: string) => rows[id].totalTWh / rows[id].generationTotalTWh!;
+    expect(share("pnm-wind")).toBeCloseTo(272 / 11_084, 10);
+    expect(share("pnm-solar")).toBeCloseTo(383 / 25_458, 10);
+    expect(share("pace-wind")).toBeCloseTo(202 / 20_917, 10);
+    expect(share("bpa-solar")).toBeCloseTo(0.3 / 1_533, 10);
+    expect(rows["bpa-solar"].sourceNote).toContain("solar × 0.02%");
+    expect(rows["pnm-wind"].confidenceTier).toBe("T1b-live-domestic-anchored");
+    expect(rows["ldwp-solar"].wasteStatus).toBe("unpublished");
+    expect(rows["ldwp-solar"].confidenceTier).toBe("T3-modelled");
+  });
+
+  it("are the rows that have the tier of a loss, and no others", async () => {
+    const rows = await buildEiaVreBasData({ fetchPair, lastGood: {} });
+    const withLoss = Object.values(rows).filter(showsWastePillar).map(({ regionId }) => regionId);
+    expect(withLoss).toHaveLength(28);
+    const tiers = REGIONS.filter(({ id }) => id in rows && !UNPUBLISHED_WASTE_IDS.has(id));
+    expect(tiers.map(({ id }) => id).sort()).toEqual(withLoss.sort());
+    expect(new Set(tiers.map(({ tier }) => tier))).toEqual(new Set(["live-domestic-anchored"]));
+  });
+
+  it("never stand on an old copy from before they had a loss", async () => {
+    const now = () => new Date("2026-12-29T12:00:00Z");
+    const down = async (): Promise<never> => { throw new Error("HTTP 503"); };
+    const up = async (ba: EiaIsoConfig) => (ba.regionId === "tva" ? fetchPair(ba) : down());
+    const copy = (await buildEiaVreBasData({ fetchPair, lastGood: {} }))["pnm-wind"];
+    const recent = { ...copy, lastSuccessAt: "2026-12-28T12:00:00Z" };
+    const served = await buildEiaVreBasData({ fetchPair: up, lastGood: { "pnm-wind": recent }, now });
+    expect(served["pnm-wind"]).toMatchObject({ totalTWh: copy.totalTWh, sourceStatus: "degraded" });
+    const old = await buildEiaVreBasData({ fetchPair: up, lastGood: { "pnm-wind": { ...recent, totalTWh: 0, wasteStatus: "unpublished" } }, now });
+    expect(old["pnm-wind"]).toMatchObject({ wasteStatus: "unpublished", confidenceTier: "T3-modelled" });
+    expect(old["pnm-wind"].generationTotalTWh).toBeUndefined();
+    expect(old["pnm-wind"].sourceNote).toContain("The loss is a share of the output, so there is none either.");
   });
 });
 

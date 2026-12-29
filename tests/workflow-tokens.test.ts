@@ -29,6 +29,7 @@ describe("workflow jobs", () => {
       "ci.yml: verify", "history-append.yml: append", "history-append.yml: publish",
       "nicaragua-capture.yml: capture", "nicaragua-capture.yml: publish",
       "hydro-quebec-capture.yml: capture", "hydro-quebec-capture.yml: publish",
+      "ercot-capture.yml: capture", "ercot-capture.yml: publish",
     ]));
   });
 
@@ -42,6 +43,7 @@ describe("workflow jobs", () => {
       ["history-append.yml: publish", "append"],
       ["nicaragua-capture.yml: publish", "capture"],
       ["hydro-quebec-capture.yml: publish", "capture"],
+      ["ercot-capture.yml: publish", "capture"],
     ]) {
       expect(jobs().get(name), name).toContain(`ref: \${{ needs.${from}.outputs.base }}`);
       expect(jobs().get(name!.replace("publish", from!)), name).toContain('echo "base=$(git rev-parse HEAD)"');
@@ -49,7 +51,7 @@ describe("workflow jobs", () => {
   });
 
   it("only read the repository where they install packages for a data capture", () => {
-    for (const name of ["history-append.yml: append", "nicaragua-capture.yml: capture", "hydro-quebec-capture.yml: capture"]) {
+    for (const name of ["history-append.yml: append", "nicaragua-capture.yml: capture", "hydro-quebec-capture.yml: capture", "ercot-capture.yml: capture"]) {
       const permissions = /^ {4}permissions:\n((?: {6}\S.*\n)+)/m.exec(jobs().get(name)!)?.[1];
       expect(permissions, name).toBe("      contents: read\n");
     }

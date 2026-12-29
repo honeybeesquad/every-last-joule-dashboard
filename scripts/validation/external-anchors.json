@@ -444,8 +444,8 @@
       "publisher": "Hawaiian Electric",
       "publication_date": null,
       "source_url": "https://www.hawaiianelectric.com/documents/about_us/key_performance_metrics/historical/historical_03_curtailment.xlsx",
-      "retrieved_at": "2026-05-09",
-      "notes": "Read on 2026-05-09."
+      "retrieved_at": "2026-12-29",
+      "notes": "Sheets 3D, 3E and 3G, row 1, column 2025. Figures by the quarter up to the third of 2026."
     },
     "ntcsa-mtsao-2026": {
       "title": "Medium-Term System Adequacy Outlook 2026-2030",
@@ -1496,10 +1496,10 @@
     ]
   },
   "hawaii-island": {
-    "tso_annual_latest": "Hawaiian Electric: 1.9 GWh in 2024",
+    "tso_annual_latest": "Hawaiian Electric: 3.1 GWh in 2025",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.0019,
+      "2025": {
+        "value": 0.0031,
         "unit": "TWh",
         "provenance_id": "heco-curtailment-workbook",
         "method": "reported"
@@ -1507,10 +1507,10 @@
     }
   },
   "hawaii-maui": {
-    "tso_annual_latest": "Hawaiian Electric: 36.4 GWh in 2024",
+    "tso_annual_latest": "Hawaiian Electric: 10.7 GWh in 2025",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.0364,
+      "2025": {
+        "value": 0.0107,
         "unit": "TWh",
         "provenance_id": "heco-curtailment-workbook",
         "method": "reported"
@@ -1518,10 +1518,10 @@
     }
   },
   "hawaii-oahu": {
-    "tso_annual_latest": "Hawaiian Electric: 25.2 GWh in 2024",
+    "tso_annual_latest": "Hawaiian Electric: 15.8 GWh in 2025",
     "tso_annual_anchors": {
-      "2024": {
-        "value": 0.0252,
+      "2025": {
+        "value": 0.0158,
         "unit": "TWh",
         "provenance_id": "heco-curtailment-workbook",
         "method": "reported"

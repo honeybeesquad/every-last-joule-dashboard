@@ -17,24 +17,24 @@ NYISO (rest) Solar,USA,solar,live-tso,,legacy-unspecified,nyiso-rest-solar,Exist
 ISO-NE Maine/Vermont,USA,wind,live-tso,,legacy-unspecified,iso-ne-maine-vermont,Existing live waste or Path-B generation×rate.
 ISO-NE (rest) Wind,USA,wind,live-tso,,legacy-unspecified,iso-ne-rest-wind,Existing live waste or Path-B generation×rate.
 ISO-NE (rest) Solar,USA,solar,live-tso,,legacy-unspecified,iso-ne-rest-solar,Existing live waste or Path-B generation×rate.
-BPA Wind,USA,wind,live-tso,eia-vre-bas,unpublished,bpa-wind,EIA-930 generation; BA publishes no curtailment rate.
-BPA Solar,USA,solar,live-tso,eia-vre-bas,unpublished,bpa-solar,EIA-930 generation; BA publishes no curtailment rate.
+BPA Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,bpa-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+BPA Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,bpa-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 Southern Company Wind,USA,wind,live-tso,eia-vre-bas,unpublished,soco-wind,EIA-930 generation; BA publishes no curtailment rate.
 Southern Company Solar,USA,solar,live-tso,eia-vre-bas,unpublished,soco-solar,EIA-930 generation; BA publishes no curtailment rate.
-PacifiCorp West Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pacw-wind,EIA-930 generation; BA publishes no curtailment rate.
-PacifiCorp West Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pacw-solar,EIA-930 generation; BA publishes no curtailment rate.
-PacifiCorp East Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pace-wind,EIA-930 generation; BA publishes no curtailment rate.
-PacifiCorp East Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pace-solar,EIA-930 generation; BA publishes no curtailment rate.
+PacifiCorp West Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,pacw-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+PacifiCorp West Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,pacw-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+PacifiCorp East Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,pace-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+PacifiCorp East Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,pace-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 Public Service Colorado Wind,USA,wind,live-tso,eia-vre-bas,unpublished,psco-wind,EIA-930 generation; BA publishes no curtailment rate.
 Public Service Colorado Solar,USA,solar,live-tso,eia-vre-bas,unpublished,psco-solar,EIA-930 generation; BA publishes no curtailment rate.
-Arizona Public Service Wind,USA,wind,live-tso,eia-vre-bas,unpublished,azps-wind,EIA-930 generation; BA publishes no curtailment rate.
-Arizona Public Service Solar,USA,solar,live-tso,eia-vre-bas,unpublished,azps-solar,EIA-930 generation; BA publishes no curtailment rate.
-Salt River Project Wind,USA,wind,live-tso,eia-vre-bas,unpublished,srp-wind,EIA-930 generation; BA publishes no curtailment rate.
-Salt River Project Solar,USA,solar,live-tso,eia-vre-bas,unpublished,srp-solar,EIA-930 generation; BA publishes no curtailment rate.
-Idaho Power Wind,USA,wind,live-tso,eia-vre-bas,unpublished,ipco-wind,EIA-930 generation; BA publishes no curtailment rate.
-Idaho Power Solar,USA,solar,live-tso,eia-vre-bas,unpublished,ipco-solar,EIA-930 generation; BA publishes no curtailment rate.
-Tucson Electric Power Wind,USA,wind,live-tso,eia-vre-bas,unpublished,tepc-wind,EIA-930 generation; BA publishes no curtailment rate.
-Tucson Electric Power Solar,USA,solar,live-tso,eia-vre-bas,unpublished,tepc-solar,EIA-930 generation; BA publishes no curtailment rate.
+Arizona Public Service Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,azps-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Arizona Public Service Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,azps-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Salt River Project Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,srp-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Salt River Project Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,srp-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Idaho Power Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,ipco-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Idaho Power Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,ipco-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Tucson Electric Power Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,tepc-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Tucson Electric Power Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,tepc-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 New South Wales Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-nsw-wind,Existing live waste or Path-B generation×rate.
 New South Wales Solar,AUS,solar,live-tso,,legacy-unspecified,aemo-nsw-solar,Existing live waste or Path-B generation×rate.
 Victoria Wind,AUS,wind,live-tso,,legacy-unspecified,aemo-vic-wind,Existing live waste or Path-B generation×rate.
@@ -526,10 +526,10 @@ Wayra Wind,PER,wind,live-tso,peru-output,unpublished,wind-wayra,TSO generation c
 San Juan Wind,PER,wind,live-tso,peru-output,unpublished,wind-san-juan,TSO generation collected; waste unpublished.
 Tres Hermanas Wind,PER,wind,live-tso,peru-output,unpublished,wind-tres-hermanas,TSO generation collected; waste unpublished.
 Cupisnique Wind,PER,wind,live-tso,peru-output,unpublished,wind-cupisnique,TSO generation collected; waste unpublished.
-NV Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,nevp-wind,EIA-930 generation; BA publishes no curtailment rate.
-NV Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,nevp-solar,EIA-930 generation; BA publishes no curtailment rate.
-WAPA Desert Southwest Wind,USA,wind,live-tso,eia-vre-bas,unpublished,walc-wind,EIA-930 generation; BA publishes no curtailment rate.
-WAPA Desert Southwest Solar,USA,solar,live-tso,eia-vre-bas,unpublished,walc-solar,EIA-930 generation; BA publishes no curtailment rate.
+NV Energy Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,nevp-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+NV Energy Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,nevp-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+WAPA Desert Southwest Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,walc-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+WAPA Desert Southwest Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,walc-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 SPP West Wind,USA,wind,live-tso,,legacy-unspecified,swpw-wind,Existing live waste or Path-B generation×rate.
 SPP West Solar,USA,solar,live-tso,,legacy-unspecified,swpw-solar,Existing live waste or Path-B generation×rate.
 Duke Energy Carolinas Wind,USA,wind,live-tso,eia-vre-bas,unpublished,duk-wind,EIA-930 generation; BA publishes no curtailment rate.
@@ -546,23 +546,23 @@ BANC Wind,USA,wind,live-tso,eia-vre-bas,unpublished,banc-wind,EIA-930 generation
 BANC Solar,USA,solar,live-tso,eia-vre-bas,unpublished,banc-solar,EIA-930 generation; BA publishes no curtailment rate.
 Los Angeles DWP Wind,USA,wind,live-tso,eia-vre-bas,unpublished,ldwp-wind,EIA-930 generation; BA publishes no curtailment rate.
 Los Angeles DWP Solar,USA,solar,live-tso,eia-vre-bas,unpublished,ldwp-solar,EIA-930 generation; BA publishes no curtailment rate.
-Public Service New Mexico Wind,USA,wind,live-tso,eia-vre-bas,unpublished,pnm-wind,EIA-930 generation; BA publishes no curtailment rate.
-Public Service New Mexico Solar,USA,solar,live-tso,eia-vre-bas,unpublished,pnm-solar,EIA-930 generation; BA publishes no curtailment rate.
+Public Service New Mexico Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,pnm-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Public Service New Mexico Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,pnm-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 El Paso Electric Wind,USA,wind,live-tso,eia-vre-bas,unpublished,epe-wind,EIA-930 generation; BA publishes no curtailment rate.
-El Paso Electric Solar,USA,solar,live-tso,eia-vre-bas,unpublished,epe-solar,EIA-930 generation; BA publishes no curtailment rate.
+El Paso Electric Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,epe-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 Associated Electric Cooperative Wind,USA,wind,live-tso,eia-vre-bas,unpublished,aeci-wind,EIA-930 generation; BA publishes no curtailment rate.
 Associated Electric Cooperative Solar,USA,solar,live-tso,eia-vre-bas,unpublished,aeci-solar,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Wind,USA,wind,live-tso,eia-vre-bas,unpublished,sceg-wind,EIA-930 generation; BA publishes no curtailment rate.
 Dominion Energy South Carolina Solar,USA,solar,live-tso,eia-vre-bas,unpublished,sceg-solar,EIA-930 generation; BA publishes no curtailment rate.
-Avangrid Renewables,USA,mixed,live-tso,eia-vre-bas,unpublished,avrn,EIA-930 generation; BA publishes no curtailment rate.
-NorthWestern Energy Wind (Montana),USA,wind,live-tso,eia-vre-bas,unpublished,nwmt-wind,EIA-930 generation; BA publishes no curtailment rate.
-NorthWestern Energy Solar (Montana),USA,solar,live-tso,eia-vre-bas,unpublished,nwmt-solar,EIA-930 generation; BA publishes no curtailment rate.
+Avangrid Renewables,USA,mixed,live-tso,eia-vre-bas,legacy-unspecified,avrn,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+NorthWestern Energy Wind (Montana),USA,wind,live-tso,eia-vre-bas,legacy-unspecified,nwmt-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+NorthWestern Energy Solar (Montana),USA,solar,live-tso,eia-vre-bas,legacy-unspecified,nwmt-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 Gridforce Wind (New Mexico),USA,wind,live-tso,eia-vre-bas,unpublished,gridforce-wind,EIA-930 generation; BA publishes no curtailment rate.
 Gridforce Solar (Arizona),USA,solar,live-tso,eia-vre-bas,unpublished,gridforce-solar,EIA-930 generation; BA publishes no curtailment rate.
-Puget Sound Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,psei-wind,EIA-930 generation; BA publishes no curtailment rate.
-Puget Sound Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,psei-solar,EIA-930 generation; BA publishes no curtailment rate.
-Avista Wind,USA,wind,live-tso,eia-vre-bas,unpublished,ava-wind,EIA-930 generation; BA publishes no curtailment rate.
-Avista Solar,USA,solar,live-tso,eia-vre-bas,unpublished,ava-solar,EIA-930 generation; BA publishes no curtailment rate.
+Puget Sound Energy Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,psei-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Puget Sound Energy Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,psei-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Avista Wind,USA,wind,live-tso,eia-vre-bas,legacy-unspecified,ava-wind,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
+Avista Solar,USA,solar,live-tso,eia-vre-bas,legacy-unspecified,ava-solar,EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market.
 Black Hills Energy Wind,USA,wind,live-tso,eia-vre-bas,unpublished,bhba-wind,EIA-930 generation; BA publishes no curtailment rate.
 Black Hills Energy Solar,USA,solar,live-tso,eia-vre-bas,unpublished,bhba-solar,EIA-930 generation; BA publishes no curtailment rate.
 Santee Cooper Solar,USA,solar,live-tso,eia-vre-bas,unpublished,sc-solar,EIA-930 generation; BA publishes no curtailment rate.

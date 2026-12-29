@@ -9,6 +9,13 @@ import { buildEiaIsoRegionPerFuel, fetchEiaOutput, type EiaIsoConfig } from "../
 import { resetFetchDeadlineForTests } from "../src/lib/fetch.js";
 import type { RegionData } from "../src/lib/types.js";
 
+// Texas on the EIA's output alone, as in the month before ERCOT's own hours were kept.
+vi.mock("../src/lib/ercot-hours.js", async (original) => ({
+  ...(await original<typeof import("../src/lib/ercot-hours.js")>()),
+  readKeptHours: () => new Map(),
+  fetchErcotHours: () => Promise.reject(new Error("no answer")),
+}));
+
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-26T09:30:00Z");
 /**
@@ -78,8 +85,9 @@ describe("the 30 days of a row from the EIA", () => {
 
   it("hold for Texas and for the output beside a measured loss", async () => {
     const texas = await runErcot();
-    expect(GWh(texas["ercot-west-wind"].totalTWh)).toBeCloseTo(720 * (5.7 / 114.8) * 0.65, 6);
-    expect(GWh(texas["ercot-east-solar"].totalTWh)).toBeCloseTo(360 * (4.1 / 67.5) * 0.5, 6);
+    const made = (fuel: string) => GWh(texas[`ercot-west-${fuel}`].generationTotalTWh) + GWh(texas[`ercot-east-${fuel}`].generationTotalTWh);
+    expect(made("wind")).toBeCloseTo(720, 6);
+    expect(texas["ercot-west-wind"].lastUpdated).toBe("2026-12-25T02:00:00.000Z");
     for (const row of Object.values(texas)) expect(hoursAddUp(row)).toBeCloseTo(GWh(row.totalTWh), 6);
 
     const { wind, solar } = await fetchEiaOutput("TEST");
@@ -270,9 +278,7 @@ describe("a fuel that the EIA does not send", () => {
       expect(texas[id].totalTWh).toBeGreaterThan(0);
     }
     expect(texas["ercot-west-wind"].sourceStatus).toBeUndefined();
-    expect(GWh(texas["ercot-west-wind"].generationTotalTWh)).toBeCloseTo(720 * 0.69, 6);
-    // Wind's share of the loss cannot be told without the solar.
-    expect(texas["ercot-west-wind"].sourceNote).not.toContain("observed 30d share");
+    expect(GWh(texas["ercot-west-wind"].generationTotalTWh) + GWh(texas["ercot-east-wind"].generationTotalTWh)).toBeCloseTo(720, 6);
   });
 
   it("may be a small fleet that stood still", async () => {

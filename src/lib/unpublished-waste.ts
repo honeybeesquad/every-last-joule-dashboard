@@ -18,11 +18,10 @@ const windAndSolar = (areas: readonly string[]) => areas.flatMap((area) => [`${a
 const WITH_A_LOADER: readonly string[] = [
   // eia-vre-bas.json.ts
   ...windAndSolar([
-    "aeci", "azps", "banc", "bpa", "cple", "cplw", "duk", "epe", "fpc", "fpl", "iid", "ipco", "ldwp", "lgee",
-    "nevp", "pace", "pacw", "pjm", "pnm", "psco", "sceg", "soco", "srp", "tec", "tepc", "tva", "walc",
-    "nwmt", "gridforce", "psei", "ava", "bhba",
+    "aeci", "banc", "cple", "cplw", "duk", "fpc", "fpl", "iid", "ldwp", "lgee", "pjm", "psco", "sceg", "soco", "tec",
+    "tva", "gridforce", "bhba",
   ]),
-  "avrn", "sc-solar", "fmpp-solar", "tal-solar", "jea-solar",
+  "epe-wind", "sc-solar", "fmpp-solar", "tal-solar", "jea-solar",
   // entsoe.json.ts
   ...windAndSolar([
     "bosnia", "bulgaria", "czech-republic", "estonia", "kosovo", "latvia", "lithuania", "luxembourg", "moldova",

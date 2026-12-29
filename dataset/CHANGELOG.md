@@ -4,11 +4,18 @@ All notable changes to the Every Last Joule dataset. Format: [Keep a Changelog](
 
 ## [Unreleased]
 
-Tiers (`scripts/ci/golden/tier-counts.json`): **T1a 92, T1b 62, T1c 0, T2 22, T3 554**, total 730.
+Tiers (`scripts/ci/golden/tier-counts.json`): **T1a 92, T1b 90, T1c 0, T2 22, T3 526**, total 730. 301 rows have a figure for the loss, and 429 are `wasteStatus: "unpublished"`. The rows with a figure stand for 90% of the world's wind power and 82% of its solar power.
+
+### Added
+- **A loss for 28 rows of 15 grids in the American West**, 2026-12-29 ([#2182](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2182)): `nevp-*`, `walc-*`, `pnm-*`, `azps-*`, `srp-*`, `tepc-*`, `pace-*`, `ipco-*`, `nwmt-*`, `ava-*`, `bpa-*`, `pacw-*` and `psei-*` (wind and solar each), `epe-solar` and `avrn`. T3 → T1b. The loss is the output × the share that was turned down in 2025 in the grid's region, by the market monitor of the California ISO: 2.5% of the wind and 1.5% of the solar in the Desert Southwest, 1.0% and 0.6% in the Intermountain West, 0.2% and 0.02% in the Pacific Northwest. The monitor's figures are charts without numbers, so the volumes are measured from the bars. It is about 1.05 TWh a year, 0.07 in the 30 days to 6 December 2026.
+- **`data/historical/ercot-hsl/`**, 2026-12-29 ([#2182](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2182)): what the wind and solar farms of Texas made in each hour, and what they could have made, from 19 December 2026 on.
+- **`data/historical/ercot-loss-by-month-hour.csv`**, 2026-12-29 ([#2182](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2182)): output and loss in Texas by fuel, month and hour of the day, for the West and the East, from November 2025 to October 2026.
 
 ### Changed
 - **Chile's hydro is the grid operator's own count**, 2026-12-29 ([#2183](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2183)): `atacama-hydro` T3 → T1a. It was 180 GWh a year, the rest between two totals, spread evenly. Now it has the hours of the operator's newest monthly workbook: river plants, and reservoirs while they spill, told to make less than they could. 157 GWh in November 2026, and 743.6 in the twelve months to then. In 2025 it was 161. `lastUpdated` is the end of that month.
 - **Greece's wind and solar come from the grid operator's plans for each day**, 2026-12-29 ([#2183](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2183)): `greece-wind` and `greece-solar` T3 → T1b. They had a think tank's monthly volumes, spread evenly, and last year's until a month was out. Now they are the same plans that it adds up, by the quarter-hour: 57 GWh in the 30 days to 28 December 2026 and not 7. A year is 2,394.5 GWh, to November 2026. How much is wind is still an estimate for the year, a quarter. In the dark all of it is.
+- **Texas is counted by the hour** (`ercot-west-wind`, `ercot-east-wind`, `ercot-west-solar`, `ercot-east-solar`), 2026-12-29 ([#2182](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2182)). Hours since 19 December 2026 are from the grid operator's hourly files: what the farms could have made, less what they made. Earlier hours are the output × the share held back at that hour in the same month a year before, from the operator's record of every plant. Until now it was one rate for the year. The new count follows the seasons: with the hours up to 28 December 2026 it gives about 1.1 TWh in 30 days, where the rates gave 0.83. For the year to October 2026 it gives 10.6 TWh, where the rates give 11.0. West is the operator's load zone West now. The tier stays T1b, because the hourly files do not say where the loss is.
+- **Hawaii has the figures of 2025**, 2026-12-29 ([#2182](https://github.com/honeybeesquad/every-last-joule-dashboard/pull/2182)): `hawaii-oahu` 25.2 → 15.8 GWh a year, `hawaii-maui` 36.4 → 10.7 and `hawaii-island` 1.9 → 3.1.
 
 ## [1.5.0] — 2026-12-28
 

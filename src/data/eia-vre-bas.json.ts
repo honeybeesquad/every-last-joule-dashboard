@@ -10,9 +10,39 @@ import { applyUncertainty } from "../lib/uncertainty.js";
 import type { RegionData } from "../lib/types.js";
 import { isTsoCollected, unpublishedEmptyRegion } from "../lib/waste-status.js";
 
+/** GWh lost and made in 2025 in a region of the western market. */
+type YearOfRegion = Record<Fuel, { lost: number; made: number }>;
+
+const westernRegion = (name: string, { wind, solar }: YearOfRegion) => ({
+  windRate: wind.lost / wind.made,
+  solarRate: solar.lost / solar.made,
+  rateSource: `lost in 2025 (market monitor of the California ISO) over output (EIA-930), for the grids of the ${name} together`,
+  smallFleet: true,
+} as const);
+
+/**
+ * What the Western Energy Imbalance Market turned down in 2025, by region, from
+ * figures 1.32 to 1.42 of the market monitor's annual report (pp. 63 to 69):
+ * https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf
+ * The figures are bars without numbers, so the GWh are measured from the file.
+ * docs/data-source-log.md, "The western market outside California", has the steps.
+ *
+ * It is one share for a region, and no grid's own count. The monitor's region
+ * California has the grids of Los Angeles and Sacramento in one sum with the
+ * ISO, so these two stay without a figure.
+ */
+export const WESTERN_MARKET = {
+  southwest: westernRegion("Desert Southwest", { wind: { lost: 272, made: 11_084 }, solar: { lost: 383, made: 25_458 } }),
+  intermountain: westernRegion("Intermountain West", { wind: { lost: 202, made: 20_917 }, solar: { lost: 53, made: 9_239 } }),
+  northwest: westernRegion("Pacific Northwest", { wind: { lost: 23, made: 14_939 }, solar: { lost: 0.3, made: 1_533 } }),
+};
+
 /**
  * Remaining EIA-930 balancing authorities (BAs) with VRE generation and no
- * published BA curtailment rate. Generation is collected; waste is unpublished.
+ * published BA curtailment rate. Generation is collected. Waste is unpublished,
+ * except in the Western Energy Imbalance Market outside California: its monitor
+ * counts the loss of three regions, and each of their grids gets its region's
+ * share (`WESTERN_MARKET`).
  * Replaces the typical-shape `florida` and `tva` stubs. SWPW (SPP RTO West)
  * left this list on 2026-11-22: SPP's VER Curtailments report measures its
  * curtailment, so it has its own loader, swpw.json.ts.
@@ -42,8 +72,8 @@ export const EIA_VRE_BA_CONFIGS: readonly EiaVreBa[] = [
   { regionId: "fpl", respondent: "FPL", displayName: "Florida Power & Light", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "fpc", respondent: "FPC", displayName: "Duke Energy Florida", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "tec", respondent: "TEC", displayName: "Tampa Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
-  { regionId: "nevp", respondent: "NEVP", displayName: "NV Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "walc", respondent: "WALC", displayName: "WAPA Desert Southwest", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "nevp", respondent: "NEVP", displayName: "NV Energy", ...WESTERN_MARKET.southwest },
+  { regionId: "walc", respondent: "WALC", displayName: "WAPA Desert Southwest", ...WESTERN_MARKET.southwest },
   { regionId: "duk", respondent: "DUK", displayName: "Duke Energy Carolinas", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "cple", respondent: "CPLE", displayName: "Duke Energy Progress East", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "cplw", respondent: "CPLW", displayName: "Duke Energy Progress West", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
@@ -51,28 +81,28 @@ export const EIA_VRE_BA_CONFIGS: readonly EiaVreBa[] = [
   { regionId: "iid", respondent: "IID", displayName: "Imperial Irrigation District", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "banc", respondent: "BANC", displayName: "Balancing Authority of Northern California", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "ldwp", respondent: "LDWP", displayName: "Los Angeles DWP", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "pnm", respondent: "PNM", displayName: "Public Service New Mexico", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "epe", respondent: "EPE", displayName: "El Paso Electric", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
+  { regionId: "pnm", respondent: "PNM", displayName: "Public Service New Mexico", ...WESTERN_MARKET.southwest },
+  { regionId: "epe", respondent: "EPE", displayName: "El Paso Electric", ...WESTERN_MARKET.southwest, lacks: "wind" },
   { regionId: "aeci", respondent: "AECI", displayName: "Associated Electric Cooperative", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "solar" },
   { regionId: "sceg", respondent: "SCEG", displayName: "Dominion Energy South Carolina", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   { regionId: "pjm", respondent: "PJM", displayName: "PJM", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "bpa", respondent: "BPAT", displayName: "BPA", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "pace", respondent: "PACE", displayName: "PacifiCorp East", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "pacw", respondent: "PACW", displayName: "PacifiCorp West", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "bpa", respondent: "BPAT", displayName: "BPA", ...WESTERN_MARKET.northwest },
+  { regionId: "pace", respondent: "PACE", displayName: "PacifiCorp East", ...WESTERN_MARKET.intermountain },
+  { regionId: "pacw", respondent: "PACW", displayName: "PacifiCorp West", ...WESTERN_MARKET.northwest },
   { regionId: "psco", respondent: "PSCO", displayName: "Public Service Colorado", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "azps", respondent: "AZPS", displayName: "Arizona Public Service", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "srp", respondent: "SRP", displayName: "Salt River Project", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "ipco", respondent: "IPCO", displayName: "Idaho Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "tepc", respondent: "TEPC", displayName: "Tucson Electric Power", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "azps", respondent: "AZPS", displayName: "Arizona Public Service", ...WESTERN_MARKET.southwest },
+  { regionId: "srp", respondent: "SRP", displayName: "Salt River Project", ...WESTERN_MARKET.southwest },
+  { regionId: "ipco", respondent: "IPCO", displayName: "Idaho Power", ...WESTERN_MARKET.intermountain },
+  { regionId: "tepc", respondent: "TEPC", displayName: "Tucson Electric Power", ...WESTERN_MARKET.southwest },
   { regionId: "soco", respondent: "SOCO", displayName: "Southern Company", windRate: 0, solarRate: 0, wasteMode: "unpublished", lacks: "wind" },
   // In 2025 the EIA's wind for Avangrid was 5.3 TWh. Its wind farms made 3.6 and its solar farms 1.2 (Form EIA-923).
-  { regionId: "avrn", respondent: "AVRN", displayName: "Avangrid Renewables", windRate: 0, solarRate: 0, wasteMode: "unpublished", windHoldsSolar: true },
-  { regionId: "nwmt", respondent: "NWMT", displayName: "NorthWestern Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "avrn", respondent: "AVRN", displayName: "Avangrid Renewables", ...WESTERN_MARKET.northwest, windHoldsSolar: true },
+  { regionId: "nwmt", respondent: "NWMT", displayName: "NorthWestern Energy", ...WESTERN_MARKET.intermountain },
   // Not in the Northwest, where the EIA lists it: its output is that of the wind
   // farms Broadview and Grady in New Mexico and of Sun Streams in Arizona.
   { regionId: "gridforce", respondent: "GRID", displayName: "Gridforce Energy Management", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "psei", respondent: "PSEI", displayName: "Puget Sound Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
-  { regionId: "ava", respondent: "AVA", displayName: "Avista", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
+  { regionId: "psei", respondent: "PSEI", displayName: "Puget Sound Energy", ...WESTERN_MARKET.northwest },
+  { regionId: "ava", respondent: "AVA", displayName: "Avista", ...WESTERN_MARKET.intermountain },
   { regionId: "bhba", respondent: "BHBA", displayName: "Black Hills Energy", windRate: 0, solarRate: 0, wasteMode: "unpublished" },
   { regionId: "sc", respondent: "SC", displayName: "Santee Cooper", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
   { regionId: "fmpp", respondent: "FMPP", displayName: "Florida Municipal Power Pool", windRate: 0, solarRate: 0, wasteMode: "unpublished", only: "solar" },
@@ -116,8 +146,12 @@ const DAY_MS = 24 * 3_600_000;
 /** Where a served copy's note records that its fetch failed; the original note precedes it. */
 const FAILED_MARK = " [fetch failed this build";
 
-const estimated = (record: RegionData, fuel: Fuel): RegionData =>
-  applyUncertainty(record, { regionTier: "estimated", profileKind: fuel });
+/** A row with a loss is T1b: live output, and a loss published for a larger area. One without is T3. */
+const stamped = (record: RegionData, fuel: Fuel): RegionData =>
+  applyUncertainty(record, {
+    regionTier: record.wasteStatus === "unpublished" ? "estimated" : "live-domestic-anchored",
+    profileKind: fuel,
+  });
 
 /**
  * Why a fetch failed, fit to publish. fetchJSON's HTTP errors quote the request
@@ -133,13 +167,14 @@ export function describeFetchFailure(err: unknown): string {
  * A last-good record that can stand in for a failed fetch: a real generation
  * series (finite, 24 points) fetched within `LAST_GOOD_MAX_AGE_DAYS` and not
  * after `now`. The records this loader publishes without a series never
- * qualify.
+ * qualify, nor does one without a loss for a row that has one now.
  */
-function usableLastGood(prev: RegionData | undefined, now: Date): RegionData | null {
+function usableLastGood(prev: RegionData | undefined, now: Date, wasteMode: EiaVreBa["wasteMode"]): RegionData | null {
   if (!prev || typeof prev !== "object") return null;
   if (prev.sourceNote !== undefined && typeof prev.sourceNote !== "string") return null;
   if (!isTsoCollected(prev) || !prev.generationProfile!.every(Number.isFinite)) return null;
   if (!Number.isFinite(prev.generationTotalTWh)) return null;
+  if ((prev.wasteStatus === "unpublished") !== (wasteMode === "unpublished")) return null;
   // Snapshots from before this loader marked its failures hold a zero series
   // under this note; a zero from a failed fetch is not a measurement.
   if (/generation fetch failed \(/.test(prev.sourceNote ?? "")) return null;
@@ -165,15 +200,16 @@ function staleCopy(prev: RegionData, reason: string): RegionData {
 }
 
 /**
- * A record with nothing to serve. Waste is unpublished for every record of this
- * loader, so its 24 zeros keep meaning "no figure". Generation is different: a
+ * A record with nothing to serve. Its waste is marked unpublished, for a row with
+ * a rate too, so its 24 zeros keep meaning "no figure". Generation is different: a
  * zero would claim a measurement of no output, so the series is left out and
  * the record does not count as TSO-collected. Its times are `UNKNOWN_TIME`.
  */
-function unavailable(regionId: string, respondent: string, reason: string): RegionData {
+function unavailable(regionId: string, { respondent, wasteMode }: EiaVreBa, reason: string): RegionData {
   const note =
     `The EIA's hourly feed (Form EIA-930, ${respondent}) gave nothing for this build (${reason}), and there is no copy ` +
-    `of the last ${LAST_GOOD_MAX_AGE_DAYS} days to show in its place, so no output is shown. The waste is unpublished.`;
+    `of the last ${LAST_GOOD_MAX_AGE_DAYS} days to show in its place, so no output is shown. ` +
+    (wasteMode === "unpublished" ? "The waste is unpublished." : "The loss is a share of the output, so there is none either.");
   const { generationProfile: _series, generationTotalTWh: _total, ...noSeries } =
     unpublishedEmptyRegion(regionId, note, UNKNOWN_TIME);
   return { ...noSeries, sourceStatus: "degraded" };
@@ -187,25 +223,25 @@ function unavailable(regionId: string, respondent: string, reason: string): Regi
  */
 function failedRecord(
   regionId: string,
-  respondent: string,
+  config: EiaVreBa,
   reason: string,
   lastGood: Record<string, RegionData>,
   now: Date,
 ): RegionData {
-  const prev = usableLastGood(lastGood[regionId], now);
-  return prev ? staleCopy(prev, reason) : unavailable(regionId, respondent, reason);
+  const prev = usableLastGood(lastGood[regionId], now, config.wasteMode);
+  return prev ? staleCopy(prev, reason) : unavailable(regionId, config, reason);
 }
 
 /** The record of a fuel that the EIA never shows for the BA, whether the fetch works or not. */
 const withoutFeed = (id: string, fuel: Fuel, now: Date): RegionData =>
-  estimated(unpublishedEmptyRegion(id, rowSource(id), now.toISOString()), fuel);
+  stamped(unpublishedEmptyRegion(id, rowSource(id), now.toISOString()), fuel);
 
 /** The records of a BA whose fetch failed. */
 function recordsWithoutFetch(config: EiaVreBa, reason: string, lastGood: Record<string, RegionData>, now: Date): RegionData[] {
   return rowsOf(config).map(([id, fuel]) =>
     fuel === config.lacks
       ? withoutFeed(id, fuel, now)
-      : estimated(failedRecord(id, config.respondent, reason, lastGood, now), fuel));
+      : stamped(failedRecord(id, config, reason, lastGood, now), fuel));
 }
 
 const asRecord = (value: unknown): Record<string, RegionData> =>
@@ -258,11 +294,11 @@ export async function buildEiaVreBasData(deps: EiaVreBasDeps = {}): Promise<Reco
       const pair = await fetchPair(config);
       succeeded++;
       return rowsOf(config).map(([id, fuel]) => {
-        if ((pair[fuel].generationTotalTWh ?? 0) > 0) return estimated({ ...pair[fuel], regionId: id }, fuel);
+        if ((pair[fuel].generationTotalTWh ?? 0) > 0) return stamped({ ...pair[fuel], regionId: id }, fuel);
         if (fuel === config.lacks) return withoutFeed(id, fuel, now());
         const reason = `EIA-930 gave no recent ${fuel} output for ${config.respondent}`;
         console.warn(`[${CACHE_NAME}] ${id}: ${reason}; its record is marked degraded.`);
-        return estimated(failedRecord(id, config.respondent, reason, lastGood, now()), fuel);
+        return stamped(failedRecord(id, config, reason, lastGood, now()), fuel);
       });
     } catch (err) {
       const reason = describeFetchFailure(err);

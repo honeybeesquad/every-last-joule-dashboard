@@ -60,44 +60,41 @@ These are annualized satellite estimates, not live gas-meter readings. Basin box
 
 ## ERCOT
 
-### Before / After
+### How the loss is counted since 2026-12-29
 
-West is West Texas and the Panhandle, the land west of 99° W and north of 30° N. East is the rest of the state.
+| Region id | Share of the lost energy | Share of the output |
+|---|---:|---:|
+| `ercot-west-wind` | 72% | 66% |
+| `ercot-east-wind` | 28% | 34% |
+| `ercot-west-solar` | 64% | 34% |
+| `ercot-east-solar` | 36% | 66% |
 
-| Region id | Loss and output until 2026-12-27 | Loss now | Output now |
+West is ERCOT's load zone West, which has West Texas and the Panhandle. East is the other load zones. The shares are those of November 2025 to October 2026. The site uses them by month and hour.
+
+1. **Hours since 19 December 2026.** ERCOT's reports on [wind (NP4-732-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-732-CD) and [solar (NP4-737-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) have what all farms made in each hour and what they could have made. The difference is the loss, less the little that farms fall short by without an order (0.6% of the wind output, 0.3% of the solar). The limit of solar is about 11 minutes late, so it is too low at sunrise and too high at sunset. Each hour is corrected for that.
+2. **Hours before that.** The EIA's output × the share held back at that hour of the day in the same month, from November 2025 to October 2026.
+3. **The share, and the parts of the state.** ERCOT opens its [record of every dispatch (NP3-965-ER)](https://www.ercot.com/mp/data-products/data-product-details?id=NP3-965-ER) after 60 days. It has for every plant what it could have made and what it was told to make. The loss is the difference. `scripts/research/ercot_loss_by_plant.py` adds it up.
+
+### Against other counts for 2025
+
+| | Record of every plant | [S&P Global](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers) | [Market monitor](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf) |
 |---|---:|---:|---:|
-| `ercot-west-wind` | 66% | 65% | 69% |
-| `ercot-east-wind` | 34% | 35% | 31% |
-| `ercot-west-solar` | 66% | 50% | 37% |
-| `ercot-east-solar` | 34% | 50% | 63% |
+| Lost wind | 5.75 TWh, 4.8% of what could have been made | 5.7 TWh | "roughly 4.7%" |
+| Lost solar | 4.21 TWh, 5.9% | 4.1 TWh | "roughly 6%" |
 
-### Citation Chain
+- **The output agrees too:** 114.9 TWh of wind and 67.5 of solar in the record, 114.8 and 67.5 in the EIA's feed.
+- **Lost wind in the West in 2025:** 68%. A [university's study](https://doi.org/10.1145/3679240.3734627) has 65% for 2023.
+- **Lost solar in the West in 2025:** 48%. Berkeley Lab's model has "approximately half" ([slide 58](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf)).
+- **The loss changes with the season:** 1.97 TWh in March 2025 and 0.15 in August.
 
-- **How much is lost.** [S&P Global](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers) counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar, 98% more than in 2020. Over the output of that year (EIA) this is 5.0% of the wind and 6.1% of the solar, the two rates of the site.
-- **The market monitor agrees.** From 2026-12-24 to 2026-12-27 the rates were "roughly 4.7%" of wind and "roughly 6%" of solar, from the [2025 State of the Market report](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf). It does not say what the shares are of. As shares of what the plants could have made they fit S&P Global's count: 5.7 of 120.5 TWh of wind is 4.7%, and 4.1 of 71.6 TWh of solar is 5.7%.
-- **Where wind is lost.** In 2023, 46.6% of the lost wind was at ERCOT's West hub and 18.2% at the Panhandle hub, 65% together ([University of Massachusetts](https://doi.org/10.1145/3679240.3734627), table 1). No later count by place was found.
-- **Where solar is lost.** By Berkeley Lab's model of the plants, "approximately half" of the lost solar of 2025 was in West Texas, after about two thirds in 2024 ([slide 58](https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf)). The Massachusetts study has 82% for 2023.
-- **Where the output is made.** The plants' monthly reports (Form EIA-923) add up to 118.1 TWh of wind and 64.7 of solar for 2025. West Texas and the Panhandle made 81.6 and 24.1 of it (`scripts/research/texas_west_and_east.py`). With ERCOT's own zones West and Panhandle, by county ([capacity report of November 2022](https://www.ercot.com/files/docs/2022/11/29/CapacityDemandandReservesReport_Nov2022.pdf)), the shares are 68 to 71% and 36 to 37%.
-- **Where the old 66% came from.** The book's research had 5.3 of about 8 TWh lost in West Texas and the Panhandle in 2024. [FactSet](https://insight.factset.com/ercot-curtailments-persist-as-load-rises) has 3.1 TWh of wind and 2.2 of solar for that year, but in ERCOT's West zone alone, without the Panhandle. The share was for both fuels together, and was used for the output too.
+### Before 2026-12-29
+
+From 2026-12-27 the loss was the EIA's output × one rate for the year (5.0% of wind, 6.1% of solar, from S&P Global's count), with fixed shares for West and East: 65% of the lost wind, from the university's study, and half of the lost solar, from Berkeley Lab. Until then the West had 66% of everything. The [source log](../data-source-log.md) has the details.
 
 ### Limitations
 
-- The shares of the loss are those of a study and of a model, not an ERCOT statistic. The one for wind is of 2023, and the one for solar moves from year to year.
-- The four rows are T1b: the output is read live, and the loss is a rate times that output.
-- **A way to count it by the hour.** ERCOT's hourly reports on [wind (NP4-732-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-732-CD) and [solar (NP4-737-CD)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD) have what the plants made and what they could have made in each of the past 48 hours, for the whole system. The difference is the loss. Nothing reads them yet.
-
-### URLs
-
-- S&P Global on the loss of 2025: https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers
-- University of Massachusetts on 2023, table 1: https://doi.org/10.1145/3679240.3734627
-- Berkeley Lab, Utility-Scale Solar, 2026 edition, slide 58: https://emp.lbl.gov/sites/default/files/2026-10/Utility%20Scale%20Solar%202026%20Edition%20Slides.pdf
-- FactSet on 2024: https://insight.factset.com/ercot-curtailments-persist-as-load-rises
-- Potomac Economics 2025 ERCOT State of the Market Report: https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf
-- Potomac Economics 2024 ERCOT State of the Market Report: https://www.potomaceconomics.com/wp-content/uploads/2025/06/2024-State-of-the-Market-Report.pdf
-- ERCOT capacity, demand and reserves report, November 2022: https://www.ercot.com/files/docs/2022/11/29/CapacityDemandandReservesReport_Nov2022.pdf
-- ERCOT Generation reports page: https://www.ercot.com/gridinfo/generation
-- ERCOT Combined Wind and Solar dashboard: https://www.ercot.com/gridmktinfo/dashboards/combinedwindandsolar
-- EIA hourly electric grid monitor fuel-type data: https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data
+- The hourly files are for the whole grid, so the West's part of an hour is an estimate. That is why the rows are T1b.
+- The hourly files have no orders. Tested with the plants' own values for November 2025 to October 2026 with the shortfall of the ten months before, the method gives 6% too much for wind and 3% too much for solar. In summer months, when little is lost, it can be up to half too much for wind.
 
 ## Brazil NE
 
