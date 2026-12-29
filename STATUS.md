@@ -5,7 +5,7 @@
 
 ## Chile's hydro and Greece, from the grid operators' own files (2026-12-29)
 
-**#2183.** Three rows change tier: `atacama-hydro` T3 → **T1a**, `greece-wind` and `greece-solar` T3 → **T1b**. Golden T1a 91 → **92**, T1b 88 → **90**, T3 529 → **526**, total 730. The 30-day total rises by about 0.15 TWh.
+**#2183.** Three rows change tier: `atacama-hydro` T3 → **T1a**, `greece-wind` and `greece-solar` T3 → **T1b**. Golden T1a 91 → **92**, T1b 88 → **90**, T3 529 → **526**, total 730. The 30-day total rises by about 0.2 TWh.
 
 - **Chile's hydro.** The operator's monthly workbooks count it by plant and hour, for river plants, and for reservoirs only while they spill. 161 GWh in 2025, and 723 from January to November 2026, 538 of them at reservoirs since the winter's rain. The row was 180 GWh a year. It shows the newest month published, now November: 157 GWh.
 - **Greece.** The operator plans each day twice, and the plans say by the quarter-hour what wind and solar plants have to leave out. `src/data/greece.json.ts` adds them up as the Green Tank does, and gives its volume for each month from December 2025 to October 2026. The 30 days to 28 December 2026 have 57 GWh, where the row had 7, last December's.
