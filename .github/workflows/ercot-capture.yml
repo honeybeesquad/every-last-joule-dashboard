@@ -1,0 +1,148 @@
+name: Texas wind and solar capture
+
+# ERCOT publishes every hour what the wind and solar farms of Texas made and what
+# they could have made. Each file goes away after a week, so an hour is lost
+# unless it is read in that time. This reads the files every day, merges them into
+# data/historical/ercot-hsl/, and lands the change the way
+# hydro-quebec-capture.yml does: a bot branch and an auto-merge PR, pushed with
+# AUTOMATION_TOKEN so `verify` runs (GITHUB_TOKEN events do not trigger it).
+#
+# A failed run loses nothing as long as a later one works within a week.
+# relay-freshness.yml opens an issue when the newest hour kept is more than four
+# days old.
+#
+# The bot branch is rebuilt from main on each run, so what is on the branch goes
+# in as well: a capture waiting on an unmerged PR is never dropped by the next
+# force-push.
+
+on:
+  schedule:
+    - cron: "50 5 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: ercot-capture
+  cancel-in-progress: false
+
+jobs:
+  # This job runs packages from npm, so it holds nothing that can write to the
+  # repository: it passes the files on, and `publish`, which installs nothing,
+  # pushes them. tests/workflow-tokens.test.ts keeps the two apart.
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      base: ${{ steps.diff.outputs.base }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Keep any capture still waiting on an unmerged PR
+        run: |
+          set -euo pipefail
+          BRANCH="automation/ercot-capture"
+          mkdir -p "$RUNNER_TEMP/pending"
+          # 2 means that there is no such branch. Any other failure stops the run:
+          # `publish` would replace a capture that nobody has read.
+          code=0
+          git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || code=$?
+          if [ "$code" -eq 0 ]; then
+            git fetch --depth 1 origin "$BRANCH"
+            git archive FETCH_HEAD data/historical/ercot-hsl | tar -x -C "$RUNNER_TEMP/pending" --strip-components=3
+          elif [ "$code" -ne 2 ]; then
+            exit "$code"
+          fi
+
+      - name: Capture the hours of Texas
+        run: npx tsx scripts/capture/ercot.ts "$RUNNER_TEMP/pending"
+
+      - name: See whether a file changed
+        id: diff
+        run: |
+          set -euo pipefail
+          DIR="data/historical/ercot-hsl"
+          # `git status` and not `git diff`: a new month's file is not tracked yet.
+          if [ -z "$(git status --porcelain -- "$DIR")" ]; then
+            echo "No change in $DIR — nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pass the files to the publish job
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ercot-capture
+          path: data/historical/ercot-hsl/*.csv
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: capture
+    if: needs.capture.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The commit the files were built on. On a later main, this push would
+          # quietly undo whatever had merged into them since; from here, a clash
+          # shows up as a conflict on the PR.
+          ref: ${{ needs.capture.outputs.base }}
+          fetch-depth: 1
+          token: ${{ secrets.AUTOMATION_TOKEN }}
+
+      - name: Take the captured files
+        uses: actions/download-artifact@v4
+        with:
+          name: ercot-capture
+          path: data/historical/ercot-hsl
+
+      - name: Open / refresh auto-merge PR
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="automation/ercot-capture"
+          DIR="data/historical/ercot-hsl"
+
+          git switch -C "$BRANCH"
+          git add "$DIR"
+          if git diff --cached --quiet; then
+            echo "No change in $DIR — nothing to do."
+            exit 0
+          fi
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "chore(data): capture what Texas's wind and solar farms made and could have made"
+          git push --force origin "$BRANCH"
+
+          state="$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null || echo NONE)"
+          if [ "$state" != "OPEN" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(data): capture what Texas's wind and solar farms made and could have made" \
+              --body "Automated daily capture (\`.github/workflows/ercot-capture.yml\`). Auto-merges once \`verify\` passes."
+          fi
+          gh pr merge "$BRANCH" --auto --squash

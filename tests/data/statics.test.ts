@@ -57,7 +57,7 @@ describe("static regions", () => {
 
   it("divides a loss of wind and solar by their output: the solar follows the sun, the wind is even", () => {
     const data = buildAllStatics();
-    for (const [id, windShare] of [["hawaii-oahu", 0.36], ["hawaii-maui", 0.77], ["hawaii-island", 0.7], ["honduras", 0.39]] as const) {
+    for (const [id, windShare] of [["hawaii-oahu", 0.27], ["hawaii-maui", 0.63], ["hawaii-island", 0.53], ["honduras", 0.39]] as const) {
       const { fuelShare, fuelProfiles, profile, totalTWh } = data[id];
       expect(fuelShare, id).toEqual({ wind: windShare, solar: 1 - windShare });
       expect(new Set(fuelProfiles!.wind).size, id).toBe(1);

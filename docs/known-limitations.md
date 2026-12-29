@@ -15,19 +15,19 @@ Those rows spread the published volume over the hours with such a price, so the 
 
 ### 2. Geographic gaps
 
-Coverage is broad but still not a strict global total. 457 of the 730 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
+Coverage is broad but still not a strict global total. 429 of the 730 regions have no waste figure: they show their output where it is known, say that the waste is unpublished, and add nothing to a total. Structural gaps are documented rather than filled with uncited numbers.
 
 By output, wind and solar are covered better than that count suggests, and hydro is not. TWh a year by [Ember's yearly data](https://ember-energy.org/data/yearly-electricity-data/), for 2025 in nearly all cases:
 
 | Power | World | Rows with a waste figure | Share | Largest gaps |
 |---|---:|---:|---:|---|
-| Wind | 2,702 | 2,388 | 88% | United States 102, Türkiye 39, Canada 37, Mexico 22, Denmark 19, Vietnam 15, Taiwan 12, Egypt 10 |
-| Solar | 2,862 | 2,307 | 81% | United States 167, Türkiye 37, Pakistan 35, Vietnam 34, Mexico 27, Saudi Arabia 21, United Kingdom 19, United Arab Emirates 18 |
+| Wind | 2,702 | 2,435 | 90% | United States 56, Türkiye 39, Canada 37, Mexico 22, Denmark 19, Vietnam 15, Taiwan 12, Egypt 10 |
+| Solar | 2,862 | 2,342 | 82% | United States 132, Türkiye 37, Pakistan 35, Vietnam 34, Mexico 27, Saudi Arabia 21, United Kingdom 19, United Arab Emirates 18 |
 | Hydro | 4,451 | 1,815 | 41% | Canada 314, China 251, United States 242, Russia 200, India 178, Norway 145, Vietnam 102, Japan 74 |
 | Geothermal and tidal | 91 | 6 | 7% | Indonesia 18, United States 18, Türkiye 11, Philippines 10, New Zealand 10, Italy 6, Iceland 5, El Salvador 2 |
 
 - **What counts as covered:** all the output of a country whose rows have a figure, of any quality. That includes small plants and rooftop systems, though few grids count what those lose. So less is covered than the shares say, above all for solar.
-- **Countries that count in part:** those whose rows with a figure leave out 10 TWh a year or more, or most of the fleet. They are the United States (without PJM, the Southeast and most of the West), Canada (with Alberta's wind and Ontario Power Generation's hydro), the United Kingdom's solar (with Northern Ireland), China's hydro (with nine provinces), Argentina's (with its half of Salto Grande), Pakistan's solar (with ten farms on the grid, not the roofs) and Russia's wind (with the farm near Murmansk). Their shares are estimates, listed in `scripts/lib/output-coverage.ts`.
+- **Countries that count in part:** those whose rows with a figure leave out 10 TWh a year or more, or most of the fleet. They are the United States (without PJM, the Southeast, Colorado and a few smaller grids), Canada (with Alberta's wind and Ontario Power Generation's hydro), the United Kingdom's solar (with Northern Ireland), China's hydro (with nine provinces), Argentina's (with its half of Salto Grande), Pakistan's solar (with ten farms on the grid, not the roofs) and Russia's wind (with the farm near Murmansk). Their shares are estimates, listed in `scripts/lib/output-coverage.ts`.
 
 ### 3. ASIC efficiency divergence
 
@@ -53,9 +53,11 @@ Regions that only have a published annual anchor and a typical-shape profile are
 
 CBECI remains the canonical academic benchmark for Bitcoin electricity consumption, but its API is recaptcha-gated and not usable from the server-side loader. The dashboard therefore uses mempool.space’s 24-hour-average hashrate and derives annualised consumption at 16 J/TH, with quarterly cross-checks against Cambridge’s published dashboard value.
 
-### 8. ERCOT remains on the EIA proxy after the B2 native attempt
+### 8. Texas: ERCOT's own hours begin on 19 December 2026
 
-ERCOT’s native developer API remains blocked behind the Incapsula WAF from this local environment, even with valid credentials. The B2 native probe acquired a token locally, then received HTTP 403 from `api.ercot.com`. Vercel’s US build path acquired a token and bypassed Incapsula after the missing ERCOT env vars were added, but the SCED HDL/LDL artifact data call returned HTTP 404. The site therefore keeps `ERCOT_NATIVE_ENABLED = false` and takes the EIA's hourly wind and solar output times the share that was lost in 2025. ERCOT publishes no count by place either. How much of the loss is in West Texas comes from a university's study of 2023 for wind and from Berkeley Lab's model of 2025 for solar; see `docs/methodology/flare-ercot-brazil.md#ercot`. The inactive native loader remains in the repo for a future endpoint-discovery pass.
+ERCOT publishes what the wind and solar farms of Texas made in each hour and what they could have made, and its files go back a week. This project keeps them since 19 December 2026. The hours of the site's 30 days before that are an estimate: the EIA's output times the share that was lost at that hour of the day in the same month a year before, from ERCOT's record of every plant. From 18 January 2027 all 30 days are ERCOT's own.
+
+What the plants could have made is their *high sustained limit*, as they report it. A plant that is not held back runs a little below it at times, so a small part of the difference is not a cut. That part is taken off as a share of the output, by the record of every plant. The hourly files are for the whole grid, and the record of every plant, which comes out 60 days late, divides each hour between West Texas and the rest. ERCOT's developer API is not used.
 
 ### 9. Chile's daily reductions use the monthly hourly shape
 
@@ -137,7 +139,7 @@ When the grid operator in Spain turns gas plants up for voltage, other plants ha
 
 ### 11j. The hours of a modelled loss are less certain than its volume
 
-Where no operator counts the loss by the hour, the row's hours come from a model. For most "Anchored" rows, such as Texas, MISO, South Africa, Italy and Germany's distribution grids, that is the live output times a published rate, so the loss has the hours of the output. Held against the hours that operators counted in 2025, that is right for Great Britain's wind (5% of the energy at the wrong hour of the day). It is out by 16% to 33% for solar, and by 19% to 68% for wind in Spain, Poland, eastern Australia and Brazil, where wind is lost when the sun fills the grid. The highest hour is then too low, by about 30% in the middle of the 26 fleets tried. The volumes do not depend on this. The method and the figures are in `docs/research/2026-12-26-hours-of-the-loss.md`.
+Where no operator counts the loss by the hour, the row's hours come from a model. For most "Anchored" rows, such as MISO, South Africa, Italy and Germany's distribution grids, that is the live output times a published rate, so the loss has the hours of the output. Held against the hours that operators counted in 2025, that is right for Great Britain's wind (5% of the energy at the wrong hour of the day). It is out by 16% to 33% for solar, and by 19% to 68% for wind in Spain, Poland, eastern Australia and Brazil, where wind is lost when the sun fills the grid. The highest hour is then too low, by about 30% in the middle of the 26 fleets tried. The volumes do not depend on this. The method and the figures are in `docs/research/2026-12-26-hours-of-the-loss.md`.
 
 ### 12. v1f regional expansion uses documented fallback shapes where live feeds were hostile
 

@@ -178,7 +178,27 @@ Sources:
 
 ---
 
-## ERCOT (intended native API) / EIA (used as proxy for v0)
+## ERCOT — hourly files and the record of every plant (used), with the EIA for hours before 19 December 2026
+
+**Used since 2026-12-29.** Both are on ERCOT's public file list, without a key: `https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=N` lists a report's files, and `https://www.ercot.com/misdownload/servlets/mirDownload?doclookupId=ID` sends one.
+
+| Report | Number on the list | What it has | How long |
+|---|---:|---|---|
+| [NP4-732-CD](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-732-CD), wind by the hour | 13028 | Output and high sustained limit of all wind farms together | A new file every hour with the last 48 hours, kept for a week |
+| [NP4-737-CD](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-737-CD), solar by the hour | 13483 | The same for solar | The same |
+| [NP3-965-ER](https://www.ercot.com/mp/data-products/data-product-details?id=NP3-965-ER), 60-day record of every dispatch | 13052 | Limit, base point and output of every plant, every five minutes | One ZIP of about 50 MB a day, back to January 2024 |
+| [NP4-160-SG](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-160-SG), settlement points | 10008 | The load zone of each substation | The current list |
+
+- **Kept hours:** `scripts/capture/ercot.ts` adds the week's hours to `data/historical/ercot-hsl/` every day (`.github/workflows/ercot-capture.yml`). They begin on 19 December 2026, 06:00 UTC. The build reads ERCOT's files too, for the newest hours.
+- **What counts as lost:** in the record of every plant, the limit less the base point, which is what ERCOT told the plant to make. For 2025 this gives 5.75 TWh of wind and 4.21 of solar, 4.8% and 5.9% of what could have been made. S&P Global has 9.8 TWh in all, and the market monitor "roughly 4.7%" and "roughly 6%". Limit less output gives 6.1 and 4.3 TWh, because farms often fall a little short without an order.
+- **The hourly files have no base point**, so that shortfall comes off as a share of the output: 0.6% for wind and 0.3% for solar in the year to October 2026.
+- **The hourly limit of solar is about 11 minutes late.** It is below the output while the sun comes up and as much too high while it goes down: on 27 December 2026, with hardly any cuts, 4.8 GWh each way. Each hour gets the delay times the change of the limit in that hour (`differences` in `src/data/ercot.json.ts`). Over a whole day the delay cancels, so the day's sum of limit less output is a check: from 19 to 27 December 2026 the corrected hours come to 182 GWh, and those sums to 176. An hour beside a gap, and the newest one, is left to the EIA's output.
+- **The table** `data/historical/ercot-loss-by-month-hour.csv` has output, loss and shortfall by fuel, month and UTC hour, for the West and the East, from November 2025 to October 2026. 30 and 31 October were not out yet. `scripts/research/ercot_loss_by_plant.py` makes it.
+- **Five files, published from February to April 2026, lack the plants' table.** They are skipped, and no day is missing for it.
+- **Effect:** with the hours up to 28 December 2026 the four rows lose about 1.1 TWh in 30 days, where the yearly rates gave 0.83. November and December are above the year's average.
+
+### Before 2026-12-29: the EIA's output × a rate
+
 
 **Intended:** ERCOT Public API via developer portal (`apiexplorer.ercot.com`), which publishes 5-minute wind output and separately reports dispatch-down curtailment.
 
@@ -199,7 +219,7 @@ GitHub Actions runners (US-based) would likely get through, but the loader would
 - `period` is the UTC hour the value ends in, not the one it starts in ([About EIA-930](https://www.eia.gov/electricity/930-content/about.html)). `eiaHourStartUtc()` in `src/lib/eia-iso.ts` converts it. Until 2026-12-24 it was read as the start.
 - Cadence: hourly. The newest hour is 29 to 31 hours old.
 - Window: the 30 days up to the newest hour, of the 45 that the loader asks for. Until 2026-12-27 it asked for the 30 days up to now, so its totals were 3 to 4% short.
-- Output: the rows show it beside the loss (since 2026-12-27). West Texas and the Panhandle have 69% of the wind and 37% of the solar, see below.
+- Output: the rows show it beside the loss (since 2026-12-27). See above for West and East.
 - When the EIA gives no answer for one of the two fuels, or no output for the last four days, that fuel keeps its last good figures, marked as
   old, and the other one stays fresh (since 2026-12-27). Until then a missing answer for solar made its loss read zero.
 - 24 hours of zeros or more in a row are a gap in the data, because a fleet of this size never stands still for a day, and the longest night in the feed since 2025 was 15 hours. With fewer than 660 of the 720 hours left, the
@@ -228,7 +248,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 **Rates from 2026-12-24 to 2026-12-27:** 4.7% of wind and 6% of solar, the shares curtailed in 2025 according to ERCOT's market monitor ([2025 State of the Market](https://www.potomaceconomics.com/wp-content/uploads/2026/06/2025-State-of-the-Market-Report-for-ERCOT.pdf)). It says "roughly" for both, and does not say whether the share is of output or of potential output.
 
-**Rates since 2026-12-27:** 5.0% of wind and 6.1% of solar. S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article of 4 May 2026](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That is 5.7 TWh of wind and 4.1 of solar, over an output of 114.8 and 67.5 TWh (EIA-930).
+**Rates from 2026-12-27 to 2026-12-29:** 5.0% of wind and 6.1% of solar. S&P Global counted 9.8 TWh of lost wind and solar in ERCOT's data for 2025, "nearly 42%" of it solar ([article of 4 May 2026](https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/05/renewable-energy-curtailment-offers-a-surplus-opportunity-for-texas-data-centers)). That is 5.7 TWh of wind and 4.1 of solar, over an output of 114.8 and 67.5 TWh (EIA-930).
 
 - The monitor's shares fit this count as shares of potential output: 5.7 of 120.5 TWh is 4.7%, and 4.1 of 71.6 TWh is 5.7%.
 - Over 2020 to 2025 the article has 5.4 to 8.0% of the potential output for solar and 4.0 to 4.9% for wind. The volume of 2025 is 98% above that of 2020.
@@ -246,7 +266,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 
 **2026-04-24 defensibility audit:** no authoritative public ERCOT zonal curtailment allocation was found. Potomac Economics' 2024 State of the Market Report publishes ERCOT-wide wind and solar production/estimated curtailment, and ERCOT public pages publish current wind/solar generation, HSL/forecast/resource-potential concepts, aggregate HDL/LDL, and renewable capacity by zone. Those sources do not publish a citable 2024 West/East dispatched-down-energy split. The 66/34 split therefore stayed in the code as an illustrative, book-derived allocation, and was labelled as such.
 
-**West and East since 2026-12-27:** each fuel has its own share of the loss and of the output (`ERCOT_PARTS` in `src/data/ercot.json.ts`). West is West Texas and the Panhandle.
+**West and East from 2026-12-27 to 2026-12-29:** each fuel had its own share of the loss and of the output. West is West Texas and the Panhandle.
 
 | | West, loss | West, output | Source of the loss | Source of the output |
 |---|---:|---:|---|---|
@@ -259,7 +279,7 @@ The 30-day time-of-day average of this series inherits the real diurnal shape of
 - **The old 66%:** [FactSet](https://insight.factset.com/ercot-curtailments-persist-as-load-rises) has 3.1 TWh of wind and 2.2 of solar for 2024 in ERCOT's West zone, together the book's 5.3. The Panhandle is a zone of its own there, and the share was for both fuels together.
 - **Effect:** in the 30 days to 25 December 2026 the west's lost solar goes from 203 to 156 GWh, and the east's from 105 to 156.
 
-**v0.5 upgrade path:**
+**v0.5 upgrade path, not needed since 2026-12-29:**
 
 1. Keep `ERCOT_USERNAME` and `ERCOT_PASSWORD` in `.env.local` (already present from the Option-A attempt, unused by the current EIA-based loader).
 2. Run native-ERCOT loader via VPN-enabled GitHub Actions (or GitHub-hosted US runner, which should bypass the WAF).
@@ -1859,12 +1879,19 @@ The site resets connections from this project's cloud environment, so nothing re
 
 **Used for:** `hawaii-oahu`, `hawaii-maui` and `hawaii-island`, in `src/data/statics.json.ts`.
 
-The [workbook](https://www.hawaiianelectric.com/documents/about_us/key_performance_metrics/historical/historical_03_curtailment.xlsx) had 25.2 GWh for Oahu, 36.4 for Maui and 1.9 for Hawaii Island in 2024 when it was read on
-2026-05-09. The company's [page](https://www.hawaiianelectric.com/about-us/performance-scorecards-and-metrics/renewable-energy) says that the energy is an estimate, what the plants could have
-produced less what the grid took, and that the workbook is updated every quarter. The newer figures have not been read yet.
+The [workbook](https://www.hawaiianelectric.com/documents/about_us/key_performance_metrics/historical/historical_03_curtailment.xlsx) has the output that plants could have given and the grid did not take, by the quarter. The company's
+[page](https://www.hawaiianelectric.com/about-us/performance-scorecards-and-metrics/renewable-energy) says that it is an estimate, what the plants could have produced less what the grid took. Read on 2026-12-29, sheets 3D, 3E and 3G:
 
-- **Wind or solar:** the workbook has no split. By the company's [report on the renewable portfolio standard for 2024](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2024.pdf) wind farms made 292.6 GWh on Oahu, 222.6 in Maui County and 150.9 on Hawaii Island, and large solar plants
-  516.4, 64.8 and 64.5. So 36%, 77% and 70% of the loss count as wind. That part is spread evenly over the day, because no hours are given, and the rest follows a typical solar day. Until 2026-12-27 all of it did.
+| GWh | 2023 | 2024 | 2025 (used) | January to September 2026 |
+|---|---:|---:|---:|---:|
+| Oahu | 21.9 | 28.8 | 15.8 | 11.3 |
+| Maui | 45.0 | 36.4 | 10.7 | 10.9 |
+| Hawaii Island | 1.6 | 1.9 | 3.1 | 1.4 |
+
+- **Maui's 2026 is uncertain:** the second and the third quarter have the same figure, 3,358.2 MWh. One of them may be a copy, so the rows stay on the calendar year 2025.
+- **Until 2026-12-29** the rows had the figures for 2024, with 25.2 GWh for Oahu, as the workbook was read on 2026-05-09. It has 28.8 for that year now.
+- **Wind or solar:** the workbook has no split. By the company's [report on the renewable portfolio standard for 2025](https://www.hawaiianelectric.com/documents/clean_energy_hawaii/rps_report_2025.pdf) wind farms made 241 GWh on Oahu, 191 in Maui County and 145 on Hawaii Island, and large solar plants
+  664, 114 and 131. So 27%, 63% and 53% of the loss count as wind. That part is spread evenly over the day, because no hours are given, and the rest follows a typical solar day.
 
 ---
 
@@ -2263,10 +2290,7 @@ What was looked for in December 2026:
 - **Salt River Project:** the [grid report](https://www.srpnet.com/assets/srpnet/pdf/grid-water-management/grid-management/FY26_Grid_Performance_Report.pdf) for the year to April 2026 has no curtailment. **Tucson Electric Power:** nor have the
   [planning slides](https://docs.tep.com/wp-content/uploads/TEP-RPAC-Meeting-Dec-9-2025-Slides.pdf) of December 2025. **Idaho Power:** nor has the part that could be read of [appendix C](https://docs.idahopower.com/pdfs/AboutUs/PlanningForFuture/2025IRP/2025%20IRP%20Appendix%20C.pdf) to its plan of 2025.
 - **Public Service Colorado, Arizona Public Service, Southern Company:** web searches without a usable result. A second search on 26 December 2026, also for Duke Energy and the rest of the Southeast, found none either.
-- **The western grids together.** The market monitor of the California ISO counts what the Western Energy Imbalance Market turns down: about 4.4 TWh of wind and solar in 2024 ([annual report](https://www.caiso.com/documents/2024-annual-report-on-market-issues-and-performance-aug-07-2025.pdf), p. 2)
-  and 5.4 in 2025 ([annual report](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), p. 2). In its own area the ISO counted 3.4 and 3.8. So the other grids of the market lost about 0.9 and 1.6 TWh, which are in no row. The figures 1.31 to 1.34
-  of the second report (pp. 62-64) have the loss by month in California, the Desert Southwest, the Intermountain West and the Pacific Northwest. **To do:** read those pages. They are beyond what could be read in
-  December 2026.
+- **The western grids together:** the market monitor of the California ISO has their loss by region. It is used since 2026-12-29, see "The western market outside California" below.
 
 **Twelve grids added on 2026-12-27**, in 18 rows. Fifteen have their hourly output (Form EIA-930): Avangrid Renewables (`avrn`), NorthWestern Energy (`nwmt-*`), Gridforce (`gridforce-*`), Puget Sound Energy
 (`psei-*`), Avista (`ava-*`), Black Hills Energy (`bhba-*`), Santee Cooper (`sc-solar`), the Florida Municipal Power Pool (`fmpp-solar`), Tallahassee (`tal-solar`) and JEA (`jea-solar`). Three show what their plants made
@@ -2281,6 +2305,34 @@ in 2025 ([Form EIA-923](https://www.eia.gov/electricity/data/eia923/)), because 
   Mountain (27 MW), closed in December 2024. These rows say so. `epe-wind` and `aeci-solar` have one plant each, and show what it made in 2025. Both rows stand at their plants since 2026-12-27.
 - **An open copy of the EIA's data:** the Public Utility Data Liberation project has the hourly feed, the plants' monthly reports and the monthly list of generators as Parquet files, without a key
   ([AWS Open Data](https://registry.opendata.aws/catalyst-cooperative-pudl/)). `scripts/research/us_output_against_plants.py` reads them.
+
+---
+
+## The western market outside California — the market monitor's loss by region (used)
+
+**Used for:** 28 rows of 15 grids in `src/data/eia-vre-bas.json.ts` (`WESTERN_MARKET`), T3 → T1b on 2026-12-29. Until then their waste was unpublished.
+
+The market monitor of the California ISO counts what the Western Energy Imbalance Market turns down, by the month and by region ([annual report for 2025](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), June 2026).
+The loss of the whole market was 5.35 TWh in 2025. Figures 1.32 to 1.34 (pp. 63 and 64) have it for the three regions outside California, as bars without numbers. The bars are vector drawings, so their heights were measured from the file against the axis.
+
+| GWh in 2025 | Turned down | of it, plants that had bid a price | Wind, used | Solar, used | Wind output | Solar output | Rate, wind | Rate, solar |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Desert Southwest | 680 | 322 | 272 | 383 | 11,084 | 25,458 | 2.5% | 1.5% |
+| Intermountain West | 277 | 139 | 202 | 53 | 20,917 | 9,239 | 1.0% | 0.6% |
+| Pacific Northwest | 26 | 25 | 23 | 0.3 | 14,939 | 1,533 | 0.2% | 0.02% |
+
+- **Check of the measuring:** the four regions add up to 5.42 TWh, and the text of the report has 5.35 (p. 62). California's axis is so coarse that one step of the drawing is 11 GWh. The same steps on the figures of 2024 give 4.45 TWh against 4.37.
+- **Regions:** Desert Southwest is Arizona Public Service, El Paso Electric, NV Energy, Public Service New Mexico, Salt River Project, Tucson Electric Power and WAPA Desert Southwest. Intermountain West is Avista, Idaho Power, NorthWestern Energy and
+  PacifiCorp East. Pacific Northwest is Avangrid, Bonneville, PacifiCorp West, Portland General, Puget Sound Energy and four grids without a row for wind or solar (pp. 39 and 40).
+- **Wind and solar:** figures 1.37 to 1.42 (pp. 66 to 69) split what plants with a bid lost, and say how much of the order they followed. Only the part that was followed counts: 90 to 93% in the Southwest and Intermountain West. The rest of the loss, which is that
+  of plants without a bid, has no fuel, so it is divided by output. For the Northwest the two sets of figures do not agree (25 and 35 GWh for wind), and the smaller one is used.
+- **Output:** Form EIA-930, 2025, the sum of the region's grids. Each grid gets its region's rate, so **no row is that grid's own count**. One grid may lose far more than its neighbours: PacifiCorp's Wyoming wind farms lost 11.9% in one month and 0.1% a year later.
+- **By season:** in the Southwest most of the loss of plants with a bid fell in February to May, and that of plants without one in July to September. The rows have one rate for the year.
+- **2024:** 224, 476 and 37 GWh. The Southwest lost three times as much in 2025, and the Intermountain West 40% less.
+- **California's region is not used.** It is the ISO with Los Angeles, Sacramento and Turlock, about 4.4 TWh. The ISO's own count is 3.8, but it is made in another way, so the difference is not the loss of the other three. `ldwp-*` and `banc-solar` stay without a figure.
+  So do `epe-wind` and `pge-*`, whose output is known by the year only.
+- **An earlier note here** put the loss outside California at about 0.9 TWh in 2024 and 1.6 in 2025, as the market's total less the ISO's own count. By the figures it is 0.74 and 0.98.
+- **Next report:** June 2027. The monitor's quarterly reports of 2026 do not have these figures.
 
 ---
 

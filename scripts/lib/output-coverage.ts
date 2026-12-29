@@ -22,8 +22,9 @@ type Fuel = Exclude<RegionKind, "mixed">;
 const PARTS: Record<string, number> = {
   // The markets of California, Texas, the Plains (SPP), the Midwest (MISO), New York and New England, and Hawaii:
   // their states, with half of Illinois and Indiana and a quarter of New Mexico. Ember's output by state for 2025.
-  "USA/wind": 0.78,
-  "USA/solar": 0.57,
+  // Then the fifteen grids of the western market with a figure: 46.9 TWh of wind and 36.2 of solar (Form EIA-930).
+  "USA/wind": 0.88,
+  "USA/solar": 0.66,
   // Alberta made 14.9 of Canada's 50.5 TWh in 2025 (Statistics Canada).
   "CAN/wind": 0.3,
   // Ontario Power Generation, about 35 TWh a year.

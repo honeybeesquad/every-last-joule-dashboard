@@ -174,6 +174,8 @@ export interface EiaIsoConfig {
    * unpublished. Never T1a.
    */
   wasteMode?: "unpublished";
+  /** A fleet that can make nothing on a still or overcast day, though its loss has a rate. */
+  smallFleet?: true;
   /** The EIA files the grid's solar farms under wind too, so that its rows for wind are for both. */
   windHoldsSolar?: true;
 }
@@ -198,7 +200,8 @@ function toPoints(raw: EIAResponse, rate: CurtailmentRate): CurtailmentPoint[] {
 function formatRate(rate: CurtailmentRate, waste: CurtailmentPoint[], generation: CurtailmentPoint[]): string {
   const sum = (points: CurtailmentPoint[]) => points.reduce((s, p) => s + p.mw, 0);
   const effective = typeof rate === "number" ? rate : sum(waste) / (sum(generation) || 1);
-  return `${(effective * 100).toFixed(1)}%`;
+  const percent = effective * 100;
+  return `${percent > 0 && percent < 0.95 ? Number(percent.toPrecision(1)) : percent.toFixed(1)}%`;
 }
 
 /** Extract raw generation points (pre-rate) from an EIA response. */
@@ -282,7 +285,7 @@ export function parseEiaIsoRegionPerFuel(
     peakGW: peakGW(windPoints),
     lastUpdated: windLast,
     lastSuccessAt: windLast,
-    sourceNote: `EIA ${config.respondent} wind × ${formatRate(config.windRate, windPoints, windGenPoints)} calibrated curtailment${shareNote("wind")}${rateSource}`,
+    sourceNote: `EIA ${config.respondent} ${config.windHoldsSolar ? "wind and solar (both filed under wind)" : "wind"} × ${formatRate(config.windRate, windPoints, windGenPoints)} calibrated curtailment${shareNote("wind")}${rateSource}`,
     generationProfile: timeOfDayAverageGW(windGenPoints),
     generationTotalTWh: totalTWh30d(windGenPoints),
     // Curtailment above IS this generation x config.windRate, so the implied
@@ -561,11 +564,11 @@ export function buildEiaIsoRegionPerFuel(config: EiaIsoConfig) {
 
   /**
    * Both fuels of the grid. One without output reads zero: see keepStoppedFuels.
-   * The grids with a rate are large. The others include fleets that can make
-   * nothing on a still or overcast day.
+   * The grids without a rate, and those marked `smallFleet`, include fleets that
+   * can make nothing on a still or overcast day.
    */
   const run = async (): Promise<{ wind: RegionData; solar: RegionData }> => {
-    const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent, config.wasteMode !== "unpublished");
+    const { wind: windRaw, solar: solarRaw } = await fetchBothFuels(config.respondent, config.wasteMode !== "unpublished" && !config.smallFleet);
 
     // Dead respondent: EIA returned NO rows for either fuel across the whole
     // window. That is categorically different from "rows arrived and they are

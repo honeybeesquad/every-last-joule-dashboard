@@ -1,22 +1,21 @@
 # Validation — Public Service New Mexico Solar (`pnm-solar`)
 
-Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Technical Validation §4.2
+Last updated: 2026-12-29 · Sprint: The loss of the western market · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `pnm-solar`
 - **Country:** USA
-- **Tier:** estimated
+- **Tier:** live-domestic-anchored
 - **Kind:** solar
-- **Source:** EIA-930 PNM generation. Waste unpublished.
-- **Source URL:** [https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data](https://www.eia.gov/opendata/browser/electricity/rto/fuel-type-data)
-- **Loader:** _(see region source / TSO-grid completeness loaders)_
+- **Source:** EIA PNM solar output × 1.5%, the share that the Western Energy Imbalance Market turned down in the Desert Southwest in 2025 (market monitor of the California ISO). The share is of all grids of the region together, not this grid's own count.
+- **Source URL:** [https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf)
+- **Loader:** [`eia-vre-bas.json.ts`](../../src/data/eia-vre-bas.json.ts)
 - **Structural gap:** no
-- **Waste status:** unpublished unless the operator publishes a curtailment/spill series. Missing ≠ zero. Live generation does not make waste T1a.
 
 ## Calibration
 
-- **Rate source documented in:** `docs/methodology/` (see links below)
+- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "The western market outside California"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -34,11 +33,12 @@ Last updated: 2026-09-20 · Sprint: TSO-grid completeness · Paper section: Tech
 
 ## Discrepancy analysis
 
-Grid-completeness row. Waste is unpublished unless a later loader adds a published series. Do not read a zero `profile` as a measured finding.
+Since 2026-12-29 the loss is the live output × 1.5%. The market monitor of the California ISO shows by the month what the Western Energy Imbalance Market turned down in each of its regions in 2025 ([annual report](https://www.caiso.com/documents/2025-annual-report-on-market-issues-and-performance.pdf), pp. 63 to 69). For the solar of the Desert Southwest that is about 383 GWh, measured from the bars of the figures, on 25.5 TWh of output (Form EIA-930). The report gives no fuel for the part that plants without a price bid lost, so that part is split by output.
 
 ## Known limitations
 
-See `docs/methodology/historical-backfill.md` and STATUS.md TSO-grid completeness.
+- The share is of all the grids of the Desert Southwest together. This grid may lose far more or less than its share, and no count of its own was found.
+- It is the share of a whole year. Most of the loss falls in some months, so a month can be well above or below it.
 
 ## Links
 

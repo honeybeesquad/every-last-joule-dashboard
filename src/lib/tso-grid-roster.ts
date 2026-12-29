@@ -5,6 +5,7 @@ import { EIA_VRE_BA_CONFIGS, rowsOf } from "../data/eia-vre-bas.json.js";
 import { COUNTED_IDS, OUTPUT_ONLY_IDS } from "../data/india.json.js";
 import { PUBLISHED } from "../data/published-volumes.json.js";
 import { FLEET_MARKER_IDS, TSO_GRID_MARKER_IDS } from "./tso-grid-markers.js";
+import { UNPUBLISHED_WASTE_IDS } from "./unpublished-waste.js";
 
 export type CollectStatus =
   | "live-tso"
@@ -24,9 +25,7 @@ export interface TsoGridRosterRow {
   notes: string;
 }
 
-const EIA_VRE_IDS = new Set(
-  EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id),
-);
+const EIA_VRE_IDS = new Set(EIA_VRE_BA_CONFIGS.flatMap(rowsOf).map(([id]) => id));
 
 const ENTSO_UNPUBLISHED = new Set([
   "malta",
@@ -244,7 +243,10 @@ const EXTRA_OPERATORS: TsoGridRosterRow[] = [
 
 function classify(id: string, tier: string, provenance: string | undefined): Pick<TsoGridRosterRow, "collectStatus" | "loaderKey" | "wasteStatus" | "notes"> {
   if (EIA_VRE_IDS.has(id)) {
-    return { collectStatus: "live-tso", loaderKey: "eia-vre-bas", wasteStatus: "unpublished", notes: "EIA-930 generation; BA publishes no curtailment rate." };
+    const base = { collectStatus: "live-tso", loaderKey: "eia-vre-bas" } as const;
+    return UNPUBLISHED_WASTE_IDS.has(id)
+      ? { ...base, wasteStatus: "unpublished", notes: "EIA-930 generation; BA publishes no curtailment rate." }
+      : { ...base, wasteStatus: "legacy-unspecified", notes: "EIA-930 generation × the share turned down in its region of the Western Energy Imbalance Market." };
   }
   if (ENTSO_UNPUBLISHED.has(id)) {
     const loaderKey = id.startsWith("norway") ? "norway" : "entsoe";

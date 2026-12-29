@@ -37,6 +37,7 @@ describe("relay-freshness.yml", () => {
       ["colombia-vertimientos-daily.csv", 4],
       ["india-nldc-remc-vre-daily.csv", 10],
       ["hydro-quebec/*.csv", 4],
+      ["ercot-hsl/*.csv", 4],
       ["nicaragua-cndc-solar-hourly.csv", 4],
     ]);
   });

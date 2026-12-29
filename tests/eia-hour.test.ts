@@ -6,7 +6,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseErcotPerFuel } from "../src/data/ercot.json";
 import { eiaHourStartUtc, parseEiaIsoRegion, parseEiaIsoRegionPerFuel, type EiaIsoConfig } from "../src/lib/eia-iso";
 
 const row = (fueltype: string) => ({
@@ -35,7 +34,6 @@ describe("EIA hour stamps", () => {
     expect(hoursOf(perFuel.wind.generationProfile)).toEqual([18]);
     expect(hoursOf(perFuel.solar.generationProfile)).toEqual([18]);
     expect(hoursOf(parseEiaIsoRegion(config, row("WND"), row("SUN")).profile)).toEqual([18]);
-    expect(hoursOf(parseErcotPerFuel(row("WND"), row("SUN"))["ercot-west-wind"].profile)).toEqual([18]);
   });
 
   it("put a month of Californian solar around solar noon", () => {

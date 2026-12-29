@@ -60,7 +60,8 @@ Where the operator's files have the hours (Great Britain, eastern Australia, Spa
 ## What is not in it
 
 - **China since 2021.** The energy regulator publishes the share of the output that was used. For 2025 that comes to about 132 TWh of wind and solar, 3.4 times the eight grids together. It is worked out from a rate, so it is not in the file.
-- **Texas, the US Plains and the US Midwest:** their market monitors print shares or averages by season, not a volume for the calendar year.
+- **The US Plains and the US Midwest:** their market monitors print shares or averages by season, not a volume for the calendar year.
+- **Texas:** its operator's record of every plant gives 5.75 TWh of wind and 4.21 of solar for 2025 (`scripts/research/ercot_loss_by_plant.py`, read in December 2026). It is not in the total yet.
 - **India, Japan, Pakistan, South Africa, Argentina, Greece and Sweden:** a fiscal year, some months, or an estimate by others.
 - **Kenya, Cyprus and Paraguay** have a count for 2025 only.
 
