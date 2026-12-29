@@ -133,21 +133,23 @@ function findSheetPath(workbookXml: string, relsXml: string, sheetName: string):
 function parseCoordinadorReductionXlsx(
   zipBytes: Uint8Array,
   sheetName: string,
-  plantPrefix: string,
+  plants: string | RegExp,
 ): CurtailmentPoint[] {
   const workbookXml = unzipText(zipBytes, "xl/workbook.xml");
   const relsXml = unzipText(zipBytes, "xl/_rels/workbook.xml.rels");
   const sharedStrings = parseSharedStrings(unzipText(zipBytes, "xl/sharedStrings.xml"));
   const sheetXml = unzipText(zipBytes, findSheetPath(workbookXml, relsXml, sheetName));
-  return reductionPoints(parseWorksheet(sheetXml, sharedStrings), plantPrefix);
+  return reductionPoints(parseWorksheet(sheetXml, sharedStrings), plants);
 }
 
 /**
  * National reductions for every hour from the sheet's first day to its last, at
  * zero in the hours when no plant was cut. `rows` maps row and column numbers to
- * cell values; hours 1 to 24 are columns 4 to 27 (E to AB).
+ * cell values; hours 1 to 24 are columns 4 to 27 (E to AB). `plants` is what the
+ * names of the plants start with, or a pattern for them.
  */
-export function reductionPoints(rows: Map<number, Map<number, string>>, plantPrefix: string): CurtailmentPoint[] {
+export function reductionPoints(rows: Map<number, Map<number, string>>, plants: string | RegExp): CurtailmentPoint[] {
+  const isPlant = (name: string) => (typeof plants === "string" ? name.startsWith(plants) : plants.test(name));
   const mwhByStartMs = new Map<number, number>();
   let currentDate: Date | null = null;
   let startMs = Infinity;
@@ -166,7 +168,7 @@ export function reductionPoints(rows: Map<number, Map<number, string>>, plantPre
     }
 
     const plant = row.get(1) ?? "";
-    if (!currentDate || !plant.startsWith(plantPrefix)) continue;
+    if (!currentDate || !isPlant(plant)) continue;
     const midnightMs = chileDayStartMs(currentDate.toISOString().slice(0, 10));
     startMs = Math.min(startMs, midnightMs);
     endMs = Math.max(endMs, midnightMs + 24 * 3_600_000);
@@ -187,6 +189,24 @@ export function parseCoordinadorSolarXlsx(zipBytes: Uint8Array): CurtailmentPoin
 
 export function parseCoordinadorWindXlsx(zipBytes: Uint8Array): CurtailmentPoint[] {
   return parseCoordinadorReductionXlsx(zipBytes, "Resumen-DiarioHorario-Eolico", "PE-");
+}
+
+/** Every name in the hydro sheets but the header, a day's total and the title. The dates are numbers. */
+export const HYDRO_PLANTS = /^(?!Central\/Hora|Total|CURTAILMENT)(?=.*[A-Z])/;
+
+/** River plants and reservoirs together. Both sheets cover the same month. */
+export function parseCoordinadorHydroXlsx(zipBytes: Uint8Array): CurtailmentPoint[] {
+  const [river, reservoirs] = ["Resumen-DiarioHorario-HP", "Resumen-DiarioHorario-HE"]
+    .map((sheet) => parseCoordinadorReductionXlsx(zipBytes, sheet, HYDRO_PLANTS));
+  return addPoints(river, reservoirs);
+}
+
+/** The sum of two series over the same hours. */
+export function addPoints(a: CurtailmentPoint[], b: CurtailmentPoint[]): CurtailmentPoint[] {
+  if (a.length !== b.length || a[0]?.utcTimestamp !== b[0]?.utcTimestamp) {
+    throw new Error(`Chile's hydro sheets cover different hours: ${a.length} from ${a[0]?.utcTimestamp}, ${b.length} from ${b[0]?.utcTimestamp}`);
+  }
+  return a.map((point, i) => ({ ...point, mw: point.mw + b[i].mw }));
 }
 
 function latestXlsxUrl(html: string, baseUrl: string): string | null {

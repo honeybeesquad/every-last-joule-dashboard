@@ -90,11 +90,6 @@ export const STATIC_REGIONS: Record<string, StaticSpec> = {
   // countries that own the dam. The reports of 2018 and 2023 could not be read.
   "uruguay-hydro": { annualTWh: 0.2006, kind: "hydro", source: "Salto Grande's commission (CTM), yearly reports: usable water spilled, 437 GWh in 2017, 132 in 2019, 7 in 2020, 230 in 2022 and 1,200 in 2024. This is half of their mean, 401 GWh a year, spread evenly: no months are given after 2017", reportDate: "2024" },
   "argentina-hydro": { annualTWh: 0.2006, kind: "hydro", source: "Salto Grande's commission (CTM), yearly reports: usable water spilled, 437 GWh in 2017, 132 in 2019, 7 in 2020, 230 in 2022 and 1,200 in 2024. This is half of their mean, 401 GWh a year, spread evenly: no months are given after 2017", reportDate: "2024" },
-  // Broker & Trader Energy Chile counts 6,205 GWh of solar, wind and hydro cuts in 2025. The
-  // operator's workbooks have 4,405 of solar and 1,620 of wind, which leaves 180 for hydro.
-  // The workbooks' own hydro sheet is not read yet. The 0.8 TWh/yr served until December 2026
-  // was credited to the operator's report for 2024, but no such figure was found.
-  "atacama-hydro": { annualTWh: 0.18, kind: "hydro", source: "Estimate from two counts of 2025: solar, wind and hydro plants lost 6,205 GWh (Broker & Trader Energy Chile), of which 4,405 were solar and 1,620 wind (the operator's workbooks, CEN). That leaves about 180 GWh for hydro, which can be off by half. No months are given, so it is spread evenly", reportDate: "2025" },
   // The only months named are May to July. The 0.2 TWh/yr of wind, solar and hydro served
   // until December 2026 came from IRENA's capacity statistics.
   georgia: { annualTWh: 0.5, kind: "hydro-seasonal", seasonalSharesKey: "georgia", source: "Galt & Taggart, 20 October 2026: about 0.5 TWh of hydro output not made from May to July 2026, for lack of demand. It is spread evenly over the three months", reportDate: "2026-10-20" },

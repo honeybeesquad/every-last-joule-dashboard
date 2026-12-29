@@ -2079,14 +2079,15 @@
     "limitations": "One bank's estimate for three months. No count by the grid operator was found."
   },
   "atacama-hydro": {
-    "other_anchor": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025. The operator's own counts for solar and wind leave about 0.18 for hydro.",
+    "tso_annual_latest": "CEN, monthly workbooks: 161.4 GWh in 2025 (143.0 river plants, 18.4 reservoirs), and 723.1 from January to November 2026",
+    "other_anchor": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025, the operator's own total.",
     "other_anchors": [
       {
-        "label": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025. The operator's own counts for solar and wind leave about 0.18 for hydro.",
+        "label": "Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025, the operator's own total.",
         "provenance_id": "bte-chile-2025-vertimiento"
       }
     ],
-    "limitations": "A small difference between two large counts, which can be off by half or more."
+    "limitations": "The latest month published, which can be up to three months old. The volume changes a lot with the snowmelt."
   },
   "nepal": {
     "tso_annual_latest": "Auditor General: 95.61 GWh from 18 private hydro companies in the fiscal year 2018-19. No later count was found.",

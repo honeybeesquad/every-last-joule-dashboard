@@ -260,10 +260,12 @@ describe("regions", () => {
     // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
     // 2026-12-29: 28 rows of 15 grids in the American West estimated→T1b, at their region's share
     // (market monitor of the California ISO). T1b: 60→88; total live: 151→179.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(88);
+    // 2026-12-29: Chile's hydro on the operator's count, estimated→live, and Greece's two rows
+    // on the operator's plans, estimated→T1b. T1a: 91→92, T1b: 88→90; total live: 179→182.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(92);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(90);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(179);
+    expect(liveTotal).toBe(182);
 
     // italy-sicily replaced italy-south (tier moved live→live-domestic-anchored
     // since Sicily is anchored to Terna national 0.31 TWh via modelled share). -1 T1a.
@@ -323,10 +325,12 @@ describe("regions", () => {
     // 2026-12-27: Uruguay's wind and solar apart. T1a: 90→91; total live: 150→151.
     // 2026-12-29: 28 rows of 15 grids in the American West estimated→T1b, at their region's share
     // (market monitor of the California ISO). T1b: 60→88; total live: 151→179.
-    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(91);
-    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(88);
+    // 2026-12-29: Chile's hydro on the operator's count, estimated→live, and Greece's two rows
+    // on the operator's plans, estimated→T1b. T1a: 91→92, T1b: 88→90; total live: 179→182.
+    expect(REGIONS.filter((r) => r.tier === "live").length).toBe(92);
+    expect(REGIONS.filter((r) => r.tier === "live-domestic-anchored").length).toBe(90);
     expect(REGIONS.filter((r) => r.tier === "live-neighbour-anchored").length).toBe(0);
-    expect(liveTotal).toBe(179);
+    expect(liveTotal).toBe(182);
   });
 
   it("locks the B4-Option-B sub-tier populations (post-B1 rerun 2026-04-26)", () => {
@@ -451,7 +455,8 @@ describe("regions", () => {
     // The same day: Russia's wind farms. 547 + 1 = 548.
     // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 548 + 9 = 557.
     // 2026-12-29: 28 rows of the American West leave, for T1b. 557 − 28 = 529.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(529);
+    // 2026-12-29: Chile's hydro and Greece's two rows leave. 529 − 3 = 526.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(526);
   });
 
   it("has 22 anchored regions", () => {
@@ -906,10 +911,10 @@ describe("regions", () => {
   });
 
   it("includes the expansion-push new regions (Chile hydro, Colombia wind+solar, DR wind, Ukraine wind)", () => {
-    // Chile hydro spill — CEN 2024 report: ~0.8 TWh/yr hydraulic reducciones
+    // Chile hydro — the operator's monthly workbook, by plant and hour
     const chileHydro = REGIONS.find(r => r.id === "atacama-hydro");
     expect(chileHydro).toBeDefined();
-    expect(chileHydro?.tier).toBe("estimated");
+    expect(chileHydro?.tier).toBe("live");
     expect(chileHydro?.kind).toBe("hydro");
     expect(chileHydro?.country).toBe("CHL");
 

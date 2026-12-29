@@ -376,6 +376,7 @@ const regionData = {
   "new-zealand-hydro": feeds.newZealandHydroSpill,
   atacama: feeds.atacama,
   "chile-wind": feeds.chileWind,
+  "atacama-hydro": feeds.chileHydro,
   argentina: feeds.argentina,
   ...feeds.uruguay, // wind and solar
   "mexico-solar": feeds.mexico.solar,

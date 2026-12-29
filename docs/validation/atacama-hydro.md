@@ -1,24 +1,26 @@
 # Validation — Chile Hydro (`atacama-hydro`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-29 · Sprint: The operators' own files · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `atacama-hydro`
 - **Country:** CHL
-- **Tier:** estimated
+- **Tier:** live
 - **Kind:** hydro
-- **Source:** Estimate, about 0.18 TWh/yr: all renewable cuts of 2025 (Broker & Trader Energy Chile) less the operator's counts for solar and wind (CEN)
-- **Source URL:** [https://www.reporteminero.cl/noticia/noticias/2026/01/vertimiento-renovables-chile-2025](https://www.reporteminero.cl/noticia/noticias/2026/01/vertimiento-renovables-chile-2025)
-- **Loader:** [`statics.json.ts`](../../src/data/statics.json.ts)
+- **Source:** CEN Chile monthly workbook of reductions, by plant and hour: river plants, and reservoirs while they spill, told to make less than they could. The latest month published
+- **Source URL:** [https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/](https://www.coordinador.cl/operacion/documentos/reducciones-de-generacion-renovable/)
+- **Loader:** [`chile-hydro.json.ts`](../../src/data/chile-hydro.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **Volume:** about 180 GWh a year, the rest between two counts for 2025. Solar, wind and hydro plants together lost [6,205 GWh](https://www.reporteminero.cl/noticia/noticias/2026/01/vertimiento-renovables-chile-2025) (Broker & Trader Energy Chile). Solar lost 4,405 GWh and wind 1,620 GWh by the operator's workbooks ([sum over 2025](../research/2026-05-08-chile-cen-annual-floor-2025.md)).
+- **Volume:** the grid operator's count by plant and hour, from its newest monthly workbook: 156.8 GWh in November 2026, 41.5 of them at river plants and 115.3 at reservoirs.
+- **A year:** 743.6 GWh from December 2025 to November 2026. It was 161.4 in 2025.
+- **What counts:** a reservoir only while it spills. See [`docs/data-source-log.md`](../data-source-log.md), "Chile: hydro".
 <!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** n/a — a published volume, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Chile: hydro"
+- **Rate source documented in:** n/a — a count, not a rate. See [`docs/data-source-log.md`](../data-source-log.md), "Chile: hydro"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -29,27 +31,24 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** —
+- **TSO annual curtailment (latest published):** CEN, monthly workbooks: 161.4 GWh in 2025 (143.0 river plants, 18.4 reservoirs), and 723.1 from January to November 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** Broker & Trader Energy Chile less the operator's workbooks: about 0.18 TWh of hydro in 2025
+- **Other:** Broker & Trader Energy Chile: 6.205 TWh of solar, wind and hydro cut in 2025, the operator's own total.
 
 ## Discrepancy analysis
 
-Until 2026-12-25 the row served 0.8 TWh a year, 16 GWh in the last 30 days before the change, credited to the operator's report for 2024. No such figure was found in the operator's reports.
-
-The producers' association ACERA has [6,084 GWh](https://www.portalminero.com/acera-presenta-balance-2025-del-sistema-electrico-de-los-records-renovables-al-desafio-de-la-ejecucion) for 2025. It does not say whether hydro is in it. If it is, hydro lost 59 GWh.
+Until 2026-12-29 the row had 180 GWh a year, spread evenly: a broker's total for 2025 less the operator's solar and wind. The operator's own hydro sheets have 161 GWh for that year. Until 2026-12-25 it had 0.8 TWh a year, credited to the operator's report for 2024, in which no such figure was found.
 
 ## Known limitations
 
-- A small difference between two large counts can be off by half or more, so this is a rough estimate.
-- No months are given, so the volume is spread evenly over the year and the day. The former shape followed the rivers of the south.
-- The operator's monthly workbook has a sheet for hydro. `src/data/chile-cen-reductions.ts` reads its solar and wind sheets only, because the layout of the hydro sheet has not been seen yet. That sheet would replace this estimate.
+- The row shows the newest month that the operator has published, up to three months old. The volume changes a lot with rain and snowmelt: 0.6 GWh in June 2026 and 237.5 in October.
+- The count is the forecast less what the plant made while an order was in force. Water spilled without an order, or with the turbines full, is not in it.
 - The row's id says Atacama, but it is for all of Chile. Its marker stands among the dams of the centre and south.
 
 ## Links
 
-- Loader source: [`statics.json.ts`](../../src/data/statics.json.ts)
+- Loader source: [`chile-hydro.json.ts`](../../src/data/chile-hydro.json.ts)
 - Backfill archive: `data/historical/backfill/*_atacama-hydro_*.parquet` (0 years)
 - Cross-cutting methodology: [`docs/methodology/historical-backfill.md`](../methodology/historical-backfill.md)
 - Data source log: [`docs/data-source-log.md`](../data-source-log.md)

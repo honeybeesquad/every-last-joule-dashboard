@@ -93,7 +93,6 @@ export const STATIC_PROFILE_KIND: Record<string, ProfileKind> = {
   // typical-shape loaders
   argentina: "mixed",
   bangladesh: "solar",
-  "atacama-hydro": "mixed",
   colombia: "hydro-seasonal",
   "gansu-wind": "wind",
   "gansu-solar": "solar",

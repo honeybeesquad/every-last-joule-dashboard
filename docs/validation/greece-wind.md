@@ -1,27 +1,28 @@
 # Validation — Greece Wind (`greece-wind`)
 
-Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section: Technical Validation §4.2
+Last updated: 2026-12-29 · Sprint: The operators' own files · Paper section: Technical Validation §4.2
 
 ## Source
 
 - **Region id:** `greece-wind`
 - **Country:** GRC
-- **Tier:** estimated
+- **Tier:** live-domestic-anchored
 - **Kind:** wind
-- **Source:** The Green Tank, monthly bulletins, from the grid operator's schedules: wind and solar output that plants were told to cut, 2,343 GWh in the year to October 2026. A quarter of it is taken as wind, by the consultancy Ricardo's estimate for 2025.
-- **Source URL:** [https://thegreentank.gr/en/trends_electricity_en/](https://thegreentank.gr/en/trends_electricity_en/)
+- **Source:** The grid operator IPTO's two plans for each day: wind and solar output that plants have to leave out, by the quarter-hour, added up as the Green Tank does. A quarter of a year's volume is taken as wind, by the consultancy Ricardo's estimate for 2025.
+- **Source URL:** [https://www.admie.gr/en/market/market-statistics/detail-data](https://www.admie.gr/en/market/market-statistics/detail-data)
 - **Loader:** [`greece.json.ts`](../../src/data/greece.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **Volumes:** the Green Tank, a think tank in Athens, adds up every month the wind and solar output that plants were told to cut, from the schedules of the grid operator IPTO (ADMIE). It counts 2,343 GWh from November 2025 to October 2026. This row has a quarter of it, 586 GWh.
-- **Last 30 days:** each day has an even share of the latest volume for its month, so this December reads as the last one did until its own volume is out: 2.1 GWh in the 30 days to 25 December 2026.
-- **Output:** the wind output that IPTO reports to ENTSO-E (B19): 1,412 GWh in the same days. The volume does not depend on it.
-- **Source provenance:** `official-lead` — a count from the operator's schedules, and our estimate of its spread over days and fuels.
+- **Volumes:** what the grid operator IPTO's two plans for each day tell wind and solar plants to leave out, by the quarter-hour. The Green Tank, a think tank in Athens, adds up the same plans by the month, and the loader gives its volume for each month from December 2025 to October 2026.
+- **Last 30 days:** 26.0 GWh to 28 December 2026. The two rows together have 56.9.
+- **A year:** 599 GWh to November 2026, a quarter of 2,394.5.
+- **Output:** the wind output that IPTO reports to ENTSO-E (B19): 1,412 GWh in the 30 days to 25 December 2026. The volume does not depend on it.
+- **Source provenance:** `official-lead` — the operator's plans, and an estimate of the split by fuel.
 <!-- END MANUAL -->
 ## Calibration
 
-- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "Greece — the Green Tank's monthly volumes"
+- **Rate source documented in:** [`docs/data-source-log.md`](../data-source-log.md), "Greece — the grid operator's plans for each day"
 - **Uniform across backfill years:** n/a — no backfill
 
 ## Multi-year backfill annual totals
@@ -42,10 +43,10 @@ Last updated: 2026-12-25 · Sprint: Europe on published volumes · Paper section
 
 | # | Item | Verdict | Reason |
 |---|------|---------|--------|
-| 1 | DSM / deviation values used as curtailment | no | The Green Tank adds up output that the operator's schedule told plants to cut, not deviations from a plan |
+| 1 | DSM / deviation values used as curtailment | no | The volumes are output that the operator's plan tells plants to leave out, not deviations from a plan |
 | 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volumes are energy, in GWh |
 | 3 | Instruction percentage without a generation denominator | no | No rate is used |
-| 4 | Blank or dash treated as zero | no | The volumes are typed in from the bulletins |
+| 4 | Blank or dash treated as zero | no | A plan with a quarter-hour missing is refused, and a day without a plan is left out |
 | 5 | Modelled fallback labelled as verified measurement | no | If a feed fails, the last good copy is served as cached or degraded; there is no modelled fallback |
 <!-- END MANUAL -->
 ## Discrepancy analysis
@@ -55,17 +56,16 @@ The bulletins do not say how much was wind. The consultancy [Ricardo](https://ww
 
 Until 2026-12-25 the row was the output × 3%, a rate without a source: 42 GWh in those 30 days. That was too much for a December and too little for a year. The two rows came to 0.64 TWh in the twelve months to November 2026, about a quarter of the volume.
 
-The operator's schedules for every day are public too, at `www.admie.gr`. No loader reads them yet. They would give every hour.
+From 2026-12-25 to 2026-12-29 the two rows had the Green Tank's monthly volumes, spread evenly over the days, and last year's until a month was out: 6.9 GWh for the 30 days to 27 December 2026.
 <!-- END MANUAL -->
 
 ## Known limitations
 
 <!-- BEGIN MANUAL -->
-- No day or hour is measured. The hours follow the height of the sun around noon in Athens, which is when the bulletins put most cuts, in wind as well.
-- Greece keeps adding solar, so a volume of a year ago is probably too low.
-- A month can be split differently from the year. The share of [`greece-solar`](greece-solar.md) moves with this one.
+- A plan is made hours ahead. What plants left out in the end can differ.
+- Nobody publishes the split by fuel. Wind has 24% by day, and everything in the dark, in every month. The share of [`greece-solar`](greece-solar.md) moves with this one.
 - ENTSO-E leaves some builds without an answer. Then the row keeps the output of an earlier build, and the note says up to which day.
-- Every month the new volume goes into `LOST_GWH`, `src/data/greece.json.ts`, and the same month a year older comes out.
+- The yearly figure is typed in: `LOST_GWH` in `src/data/greece.json.ts`.
 <!-- END MANUAL -->
 
 ## Links

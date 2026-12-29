@@ -4,8 +4,8 @@ import { softStopMs } from "../lib/loader-deadline.js";
 import { thirtyDayWindow } from "../lib/profile.js";
 import { withFallback, type LoaderBudget } from "../lib/resilient.js";
 import type { CurtailmentPoint, RegionData } from "../lib/types.js";
-import { unzipFiles } from "../lib/unzip.js";
 import { measuredWasteRegion } from "../lib/waste-status.js";
+import { readFirstSheet } from "../lib/xlsx.js";
 
 // Not "uruguay": the live site's copy of that name is one record of wind and solar together.
 const CACHE_NAME = "uruguay-wind-and-solar";
@@ -192,47 +192,6 @@ export function parseAdmeConsignaPlantNames(html: string): Set<string> {
   return names;
 }
 
-/** The cells of the workbook's one sheet, by row number and then by column. */
-function readWorkbook(zipBytes: Uint8Array): Map<number, Map<number, string>> {
-  const files = unzipFiles(zipBytes, (name) => name === "xl/sharedStrings.xml" || name === "xl/worksheets/sheet1.xml");
-  const strings = files.get("xl/sharedStrings.xml");
-  const sheet = files.get("xl/worksheets/sheet1.xml");
-  if (!strings || !sheet) throw new Error("ADME restrictions workbook without its sheet or its strings");
-  return parseWorksheet(sheet.toString("utf8"), parseSharedStrings(strings.toString("utf8")));
-}
-
-function parseSharedStrings(xml: string): string[] {
-  return Array.from(xml.matchAll(/<si>([\s\S]*?)<\/si>/g)).map((match) =>
-    Array.from(match[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g))
-      .map((part) => decodeHtml(part[1]))
-      .join(""),
-  );
-}
-
-function columnIndex(ref: string): number {
-  const letters = ref.match(/[A-Z]+/)?.[0] ?? "";
-  let out = 0;
-  for (const letter of letters) out = out * 26 + letter.charCodeAt(0) - 64;
-  return out - 1;
-}
-
-function parseWorksheet(xml: string, sharedStrings: string[]): Map<number, Map<number, string>> {
-  const rows = new Map<number, Map<number, string>>();
-  for (const match of xml.matchAll(/<c\s+([^>]*?[^/])>([\s\S]*?)<\/c>/g)) {
-    const attrs = match[1];
-    const ref = attrs.match(/r="([A-Z]+\d+)"/)?.[1];
-    if (!ref) continue;
-    const row = Number(ref.match(/\d+/)?.[0]);
-    const col = columnIndex(ref);
-    const type = attrs.match(/t="([^"]+)"/)?.[1];
-    let value = match[2].match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? "";
-    if (type === "s") value = sharedStrings[Number(value)] ?? value;
-    if (!rows.has(row)) rows.set(row, new Map());
-    rows.get(row)?.set(col, value);
-  }
-  return rows;
-}
-
 /** Start of the hour that a row names by its end: September's rows run from "01-09-2026 01:00" to "01-10-2026 00:00". */
 function parseUruguayLocalHour(value: string): string | null {
   const match = value.match(/^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})$/);
@@ -294,7 +253,7 @@ export function parseAdmeRestrictionsXlsx(
   zipBytes: Uint8Array,
   renewablePlants: Set<string>,
 ): { wind: CurtailmentPoint[]; solar: CurtailmentPoint[] } {
-  const rows = readWorkbook(zipBytes);
+  const rows = readFirstSheet(zipBytes);
   const header = rows.get(1);
   if (!header) throw new Error("ADME restrictions workbook missing header row");
 

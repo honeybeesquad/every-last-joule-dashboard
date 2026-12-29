@@ -122,7 +122,7 @@ Last updated: 2026-12-27
 | Switzerland | anchored | solar | 7 | [switzerland](./switzerland.md) |
 | Switzerland Hydro | estimated | hydro | 0 | [switzerland-hydro](./switzerland-hydro.md) |
 | Atacama | live | solar | 0 | [atacama](./atacama.md) |
-| Chile Hydro | estimated | hydro | 0 | [atacama-hydro](./atacama-hydro.md) |
+| Chile Hydro | live | hydro | 0 | [atacama-hydro](./atacama-hydro.md) |
 | Chile Wind | live | wind | 0 | [chile-wind](./chile-wind.md) |
 | Anhui Hydro | estimated | hydro | 0 | [china-anhui-hydro](./china-anhui-hydro.md) |
 | Anhui Solar | estimated | solar | 0 | [china-anhui-solar](./china-anhui-solar.md) |
@@ -295,8 +295,8 @@ Last updated: 2026-12-27
 | Guinea-Bissau | estimated | solar | 0 | [guinea-bissau](./guinea-bissau.md) |
 | Equatorial Guinea | estimated | hydro | 0 | [equatorial-guinea](./equatorial-guinea.md) |
 | Greece Hydro | estimated | hydro | 0 | [greece-hydro](./greece-hydro.md) |
-| Greece Solar | estimated | solar | 0 | [greece-solar](./greece-solar.md) |
-| Greece Wind | estimated | wind | 0 | [greece-wind](./greece-wind.md) |
+| Greece Solar | live-domestic-anchored | solar | 0 | [greece-solar](./greece-solar.md) |
+| Greece Wind | live-domestic-anchored | wind | 0 | [greece-wind](./greece-wind.md) |
 | Grenada | estimated | solar | 0 | [grenada](./grenada.md) |
 | Guatemala | estimated | solar | 0 | [guatemala](./guatemala.md) |
 | Central America (SIEPAC) | estimated | solar | 0 | [guatemala-siepac](./guatemala-siepac.md) |

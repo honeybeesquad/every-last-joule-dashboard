@@ -92,6 +92,7 @@ export const DATA_LOADERS = [
   { key: "norway",              file: FileAttachment("../data/norway.json"),               label: "Norway" },
   { key: "atacama",             file: FileAttachment("../data/atacama-chile.json"),        label: "Atacama Chile" },
   { key: "chileWind",           file: FileAttachment("../data/chile-wind.json"),           label: "Chile Wind" },
+  { key: "chileHydro",          file: FileAttachment("../data/chile-hydro.json"),          label: "Chile Hydro" },
   { key: "statics",             file: FileAttachment("../data/statics.json"),              label: "Static regions" },
   { key: "publishedVolumes",    file: FileAttachment("../data/published-volumes.json"),    label: "Published volumes" },
   { key: "anchor",              file: FileAttachment("../data/anchor.json"),               label: "Anchor data" },

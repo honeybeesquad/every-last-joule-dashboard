@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildAtacamaRegion } from "../../src/data/atacama-chile.json";
-import { chileDayStartMs, reductionPoints } from "../../src/data/chile-cen-reductions";
+import { addPoints, chileDayStartMs, HYDRO_PLANTS, reductionPoints } from "../../src/data/chile-cen-reductions";
+import { buildChileHydroRegion } from "../../src/data/chile-hydro.json";
 import { dailyReductionsToHourlyPoints, parseDailyReductionText } from "../../src/data/chile-daily-summary";
 import { buildChileWindRegion } from "../../src/data/chile-wind.json";
 import { thirtyDayWindow } from "../../src/lib/profile";
@@ -103,6 +104,22 @@ describe("Chile's monthly workbook", () => {
       expect(build(november, "note", new Date("2026-12-24T12:00:00Z")).sourceStatus).toBe("degraded");
       expect(build(november, "note", new Date("2026-12-04T12:00:00Z")).sourceStatus).toBe("live");
     }
+  });
+
+  it("counts river plants and spilling reservoirs together, and not the header or a day's total", () => {
+    const river = [plant("Central/Hora", { 12: 13 }), plant("AILLÍN", { 12: 40 }), plant("LAJA1-1", { 12: 10 }), plant("Total", { 12: 50 })];
+    const reservoirs = [plant("CURTAILMENT HIDRO EMBALSE", { 12: 1 }), plant("RALCO-1", { 12: 100, 13: 100 }), plant("Total", { 12: 100, 13: 100 })];
+    const month = (plants: Map<number, string>[]) => reductionPoints(sheet(Array.from({ length: 30 }, () => plants)), HYDRO_PLANTS);
+    const points = addPoints(month(river), month(reservoirs));
+    expect(points.slice(12, 14).map((p) => p.mw)).toEqual([150, 100]);
+    expect(() => addPoints(points, points.slice(24))).toThrow(/different hours/);
+
+    const region = buildChileHydroRegion(points, "https://example.test/november.xlsx", new Date("2026-12-28T12:00:00Z"));
+    expect(region.totalTWh).toBeCloseTo(0.0075, 9);
+    expect(region).toMatchObject({ regionId: "atacama-hydro", wasteStatus: "measured", sourceStatus: "live" });
+    expect(region.sourceNote).toContain("The 30 days up to 2026-11-30");
+    // October's workbook came in November and August's in October, and a March without one is late.
+    expect(buildChileHydroRegion(points, "", new Date("2027-03-20T00:00:00Z")).sourceStatus).toBe("degraded");
   });
 
   it("does not pass for 30 days when it is shorter", () => {
