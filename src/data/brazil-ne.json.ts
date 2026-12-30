@@ -141,8 +141,11 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   const out: OnsParsed = { halfHours: [], points, firstEstimates, generation, reasons };
   if (!normalized) return out;
 
-  // The reason for a limit, up to 600 characters, can hold line breaks and semicolons inside quotes. ONS's figures come after it.
-  const lines = normalized.replace(/"[^"]{0,600}"/g, (reason) => reason.replace(/[;\r\n]+/g, " ")).split(/\r?\n/);
+  // The reason for a limit, up to 600 characters, can hold line breaks and semicolons inside quotes, and ONS's figures
+  // come after it. Only quotes around a whole field count: one inside a reason must not pair up with one in a later row.
+  const lines = normalized
+    .replace(/(?<=[;\n])"(?:[^"]|""){0,600}"(?=[;\r\n]|$)/g, (reason) => reason.replace(/[;\r\n]+/g, " "))
+    .split(/\r?\n/);
   if (lines.length < 2) return out;
 
   const headers = lines[0].split(";");
@@ -182,8 +185,10 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     const limitedMw = parseOnsNumber(cells[limitedIndex]);
     const generationMw = parseOnsNumber(cells[generationIndex]);
     const referenceMw = parseOnsNumber(cells[referenceIndex]);
-    const finalMw = finalIndex === -1 ? null : parseOnsNumber(cells[finalIndex]);
-    const firstMw = firstIndex === -1 ? null : parseOnsNumber(cells[firstIndex]);
+    // In a row with a field too many or too few, these two are not where the header says.
+    const whole = cells.length === headers.length;
+    const finalMw = whole && finalIndex !== -1 ? parseOnsNumber(cells[finalIndex]) : null;
+    const firstMw = whole && firstIndex !== -1 ? parseOnsNumber(cells[firstIndex]) : null;
     let curtailedMw: number;
     if (limitedMw === null) {
       // Null cap = ONS set no limit in this interval (per the dictionary) — nothing curtailed.

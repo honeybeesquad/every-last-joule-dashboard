@@ -207,6 +207,10 @@ describe("brazil-ne parser", () => {
   /** The columns that ONS added in 2026, which stand after the reason for the limit. */
   const HEADER_2026 = `${HEADER};id_pontoconexao;nom_pontoconexao;nom_agenteoperador;val_geracaonaorealizadaapurada;val_geracaonaorealizadaapuradafinal;num_minutos_rel;num_minutos_cnf;num_minutos_ene;num_minutos_restricao`;
 
+  /** A row of such a file with a limit, by the reason for it and ONS's final figure. The first estimate is 1.7. */
+  const rowWithReason = (time: string, reason: string, final: number) =>
+    `N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 ${time}:00;1.2;1.5;2.2;3;2.2;CNF;LOC;${reason};X;Y;Z;1.7;${final};0;30;0;30`;
+
   it("takes ONS's final figure, and its first estimate only where the final one is blank", async () => {
     const { parseOnsCurtailmentCsvDetailed } = await import("../../src/data/brazil-ne.json.js");
     // Reference less output is 1.8 in every row.
@@ -220,16 +224,31 @@ describe("brazil-ne parser", () => {
   });
 
   it("reads ONS's figures after a reason with a semicolon, or one that runs over two lines", () => {
-    const row = (time: string, reason: string) =>
-      `N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 ${time}:00;1.2;1.5;2.2;3;2.2;CNF;LOC;${reason};X;Y;Z;1.8;1;0;30;0;30`;
     const sample = [
       HEADER_2026,
-      row("00:00", '"SB 500 kV (05B1)\ne DJ 500 kV; 15E2"'), // as in the file for November 2026
-      row("00:30", '5" busbar'), // a stray quote must not take the rows after it along
-      ...["01:00", "01:30", "02:00", "02:30", "03:00", "03:30", "04:00", "04:30"].map((time) => row(time, "Controle")),
-      row("05:00", '"Line 1\r\nline 2"'),
+      rowWithReason("00:00", '"SB 500 kV (05B1)\ne DJ 500 kV; 15E2"', 1), // as in the file for November 2026
+      rowWithReason("00:30", '"Line 1\r\nline 2"', 2),
+      rowWithReason("01:00", '"The ""north"" line;\nlimit"', 3),
+      rowWithReason("01:30", "Controle", 4),
     ].join("\n");
-    expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"].map((p: any) => p.mw)).toEqual(new Array(11).fill(1));
+    expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"].map((p: any) => p.mw)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps every row where a reason has a quote of its own", () => {
+    const times = ["00:00", "00:30", "01:00", "01:30", "02:00", "02:30"];
+    const reasons = ['5" busbar', '5" busbar', 'busbar 5"', '"North" line', '5" busbar', '"Line 1\nline 2"'];
+    const sample = [HEADER_2026, ...times.map((time, i) => rowWithReason(time, reasons[i], i + 1))].join("\n");
+    expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"]).toEqual(
+      times.map((time, i) => ({ utcTimestamp: `2026-09-01T0${3 + Math.floor(i / 2)}:${time.slice(3)}:00.000Z`, mw: i + 1, intervalHours: 0.5 })),
+    );
+  });
+
+  it("does not take a neighbouring column for ONS's figure when a row has a field too many", async () => {
+    const { parseOnsCurtailmentCsvDetailed } = await import("../../src/data/brazil-ne.json.js");
+    const parsed = parseOnsCurtailmentCsvDetailed([HEADER_2026, rowWithReason("00:00", "one; two", 1)].join("\n"));
+    // Reference less output, which stand before the reason.
+    expect(parsed.points["brazil-maranhao"][0].mw).toBe(1.8);
+    expect(parsed.firstEstimates["brazil-maranhao"][0].mw).toBe(1.8);
   });
 
   it("works out the first estimate for a file from before 2026, whose val_geracaoreferenciafinal was for REL intervals only", () => {
