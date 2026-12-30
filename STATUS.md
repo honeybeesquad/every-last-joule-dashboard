@@ -5,10 +5,10 @@
 
 ## Two jobs on the home servers (2026-12-30)
 
-No tier, golden, loader or data-file change in this entry's PR: notes only. The data came by the relay pull, #2203.
+No tier, golden, loader or data-file change in this entry's PR: notes, and a copy of the script that runs on Britta. The data came by the relay pull, #2203.
 
 - **India's output sheets are current again.** On Britta, `scripts/bootstrap-india-gen-re.py` read CEA's daily sheets from 16 October to 28 December 2026 (74 days, 19 files), and the relay repo has all 19 files from 9 May 2025. The committed rows are unchanged, and `accept_india_gen_daily.py` takes every file. Only the output of the Indian rows moves: every figure for the loss is the same.
-- **They will stand still again.** Nothing fetches the sheets each day. A new run needs the same script and a push to the relay repo.
+- **Fetched every day from now on.** A LaunchAgent on Britta starts `docs/ops/britta-india-cea-daily.sh` at 06:30 New Zealand time. It asks for the days that are missing and pushes them to the relay repo. `relay-freshness.yml` does not watch these files yet.
 - **Colombia's zero days were asked again.** Of 120 zero days among the last 300 rows, XM now has spill for one: 6 December 2026, 0.0009 GWh. The other 119 stay at zero. The daily job on boxy now re-asks the zero days of the last 14 rows.
 - **abed's relay jobs run on boxy.** They moved on 16 December 2026. Colombia's, Puerto Rico's and Argentina's each run in a container on the network of a VPN container. `docs/ops/abed-capture-service.md` says so at the top.
 
