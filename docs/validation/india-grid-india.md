@@ -25,7 +25,7 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 | July to December | nothing | | no figure | |
 | **A year** | | | **6,469** | |
 
-- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year. From August to December there is no figure, because nothing is published.
+- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year. When more than half of the 30 days are in July to December, there is no figure, because nothing is published.
 - **Hours:** a typical solar day.
 - **Output:** the whole country's, from the daily sheets of the Central Electricity Authority: 26,434 GWh in the 30 days to 15 October 2026. It is not shown as a share, because the cuts are for other days.
 <!-- END MANUAL -->

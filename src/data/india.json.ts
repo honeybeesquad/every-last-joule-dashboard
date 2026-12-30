@@ -57,7 +57,7 @@ const ALL_SOLAR_CUTS_GWH: Readonly<Record<string, number>> = { "2026-04": 2417, 
 const INTERSTATE_GWH = 470;
 const INTERSTATE_MONTHS = ["2026-01", "2026-02", "2026-03"];
 
-/** Months for which nothing is published beyond the two tables. The row has no figure in them. */
+/** Months for which nothing is published beyond the two tables. They add nothing to the year. */
 const NOTHING_PUBLISHED = ["2025-12", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 
 const WINDOW_DAYS = 30;
@@ -247,6 +247,22 @@ function outputOnlyState(id: string, sheet: Volume, now: Date): RegionData {
   };
 }
 
+/**
+ * The time whose last 30 days stand for those of `now` in the row of the other cuts. Figures
+ * are published for January to June. When half of the 30 days or more are in these months,
+ * the others are taken to be like them, and with fewer there is no figure.
+ */
+function publishedWindow(now: Date): Date | undefined {
+  const today = now.toISOString().slice(0, 10);
+  const isPublished = (day: string) => Number(day.slice(5, 7)) <= 6;
+  const window = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(today, i - WINDOW_DAYS));
+  const known = window.filter(isPublished).length;
+  if (known === WINDOW_DAYS) return now;
+  if (known < WINDOW_DAYS / 2) return undefined;
+  const year = today.slice(0, 4);
+  return new Date(isPublished(window[0]) ? `${year}-07-01T00:00:00Z` : `${year}-01-31T00:00:00Z`);
+}
+
 /** The national totals less the volumes of the eight states, with the country's output beside them. */
 function otherCuts(counts: readonly Counts[], sheets: readonly Volume[], now: Date): RegionData {
   const gwh: Record<string, number> = Object.fromEntries(NOTHING_PUBLISHED.map((month) => [month, 0]));
@@ -268,19 +284,34 @@ function otherCuts(counts: readonly Counts[], sheets: readonly Volume[], now: Da
     "Cuts in India beyond the daily counts of eight states, for the most part at solar plants with temporary access to the " +
     "interstate grid: the government's answer to parliament for solar in April to June 2026, and Ember's figure for January to " +
     "March. Nothing is published for July to December, so the year's total has only the other months.";
-  const region = buildPublishedRegion(NATIONAL_ID, { gwh, shape: cuts, note }, now);
-  const published = region.totalTWh > 0;
+  const at = publishedWindow(now);
+  const region = buildPublishedRegion(NATIONAL_ID, { gwh, shape: cuts, note }, at ?? now);
+  const unpublished = unpublishedEmptyRegion(NATIONAL_ID, `${note} So there is no figure for the last 30 days.`);
+  const { sourceNote } = at ? region : unpublished;
   return {
-    ...region,
+    ...(at ? region : { ...unpublished, ...upTo(oldest, SHEET_STALE_AFTER_DAYS, now), annualWasteTWh: region.annualWasteTWh }),
     lastSuccessAt,
     sourceStatus,
     sourceNote:
-      `${published ? region.sourceNote : `${note} So there is no figure for the last 30 days.`} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
+      `${sourceNote} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
       `${amount(country.wind + country.solar)} in the 30 days to ${oldest}.`,
     fuelShare: { solar: 1, wind: 0 },
     ...output(country),
-    ...(published ? { generationBasis: "anchor-implied" } : { wasteStatus: "unpublished" }),
+    ...(at && { generationBasis: "anchor-implied" }),
   };
+}
+
+/** TWh cut in each counted state in the 365 days up to the newest report. The cuts of 30 days say little of a year. */
+export function countedYears(read = (file: string) => readFileSync(join(HISTORY, file), "utf8")): Map<string, number> {
+  const [gridLimits, emergencies] = [GRID_LIMITS, EMERGENCIES].map((file) => parseDelimitedRows(read(file)));
+  return new Map(
+    COUNTED_IDS.map((id) => {
+      const tables = [gridLimitCounts(gridLimits, id), emergencyCounts(emergencies, id)];
+      const last = tables.map(lastDay).sort()[0];
+      const volumes = tables.map((days) => volumeUpTo(last, 365, days));
+      return [id, volumes.reduce((sum, { wind, solar }) => sum + wind + solar, 0) / 1000];
+    }),
+  );
 }
 
 /**

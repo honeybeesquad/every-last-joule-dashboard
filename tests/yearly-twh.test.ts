@@ -22,6 +22,11 @@ describe("yearlyTWh", () => {
     }
   });
 
+  it("takes the year of the Indian states with a daily count from the days counted", () => {
+    // The cuts of a quiet December, 20 GWh, would make 0.24 TWh.
+    expect(yearlyTWh(region("india-rajasthan"), { totalTWh: 0.02 })).toBeGreaterThan(1);
+  });
+
   it("does not take a hydro row for its province's wind and solar", () => {
     expect(yearlyTWh(region("sichuan"), { totalTWh: 3 })).toBeCloseTo(36.5, 10);
   });

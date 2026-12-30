@@ -18,7 +18,8 @@ rounding:
 
 - Energy that the highest power could not have made in 24 hours is an error, and the field
   stays empty. On 8 July 2026 Neemuch has 463.82 GWh at 128 MW. When a state's errors are
-  more than a fifth of what is left, too little is known, and its lines stay out.
+  more than a fifth of what is left, too little is known, and its lines stay out. So they do
+  when a station's figures cannot be read and the other lines do not make the sum.
 - A regional grid sometimes gives whole GWh, and the last line, the sum, is not rounded.
   What the lines lack goes to its stations with power and no energy, by their power.
 - Khandwa and Khavda, neighbours in the table and in different states, are sometimes the
@@ -77,14 +78,14 @@ SUM = "SUM"
 CANONICAL = {name.lower(): name for name in STATIONS}
 
 TITLE = "Emergency TRAS Down"
-END = re.compile(r"\n\s*10\s*\.|Significant information|\nNote")
+END = re.compile(r"\n\s*10\s*\.(?!\d)|Significant information|\nNote")
 # From November 2026 the last line reads "down to each Pooling station" in place of SUM.
 NAME = re.compile(
-    rf"(?i)(?<![a-z])(?:({'|'.join(STATIONS)})(?![a-hj-z])(?:[ _]{{0,2}}(\d)(?=\s|$))?|(SUM|each Pooling station)\b)"
+    rf"(?i)(?<![a-z])(?:({'|'.join(STATIONS)})(?![a-hj-z])(?:[ _]{{0,2}}(\d|I{{2,3}}|IV)(?=\s|$))?|(SUM|each Pooling station)\b)"
 )
 # NIL, also with its Hindi word or garbled, is a zero. The width stays, because columns count.
 NIL = re.compile(r"\S*\s?/\s?N?IL(?!\w)")
-VALUE = r"(?:श\s*)?(NIL|IL|-?\d+(?:\.+\d+)?|\.\d+|-{1,2}|à)"
+VALUE = r"(?:श\s*)?(NIL|IL|-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.+\d+)?|\.\d+|-{1,2}|à)"
 FOUR = re.compile(r"(?<=\s)" + rf"{VALUE}\s+" * 3 + VALUE + r"(?=\s|$)")
 TWO = re.compile(r"(?<=\s)(\d+)\s+(\d+\.\d+)\s*$")
 
@@ -100,6 +101,8 @@ HALF_GWH = 0.5
 KHAVDA_WIND_MW = 1000
 # A state's errors against the energy of its other lines.
 MOST_LEFT_OUT = 0.2
+
+ROMAN = {"II": "2", "III": "3", "IV": "4"}
 
 # Wind MW, wind GWh, solar MW, solar GWh.
 Figures = list[float]
@@ -128,7 +131,7 @@ def section(text: str) -> str | None:
 def number(text: str) -> float:
     """A dash is a zero. "0..5" and a minus are slips of the typist."""
     try:
-        return abs(float(re.sub(r"\.\.+", ".", text)))
+        return abs(float(re.sub(r"\.\.+", ".", text.replace(",", ""))))
     except ValueError:
         return 0.0
 
@@ -137,20 +140,25 @@ def warn(day: date, text: str) -> None:
     print(f"{day}: {text}", file=sys.stderr)
 
 
-def read_table(table: str, day: date) -> list[tuple[str, Figures]]:
-    """The lines with their figures. A name and its figures may stand on two lines."""
+def read_table(table: str, day: date) -> list[tuple[str, Figures | None]]:
+    """The lines with their figures, or None for a station without any that can be read.
+    A name and its figures may stand on two lines."""
     table = NIL.sub(lambda nil: "0".rjust(len(nil[0])), table)
     lines = []
     for text in table.splitlines():
         text = f" {text}"
         name = NAME.search(text)
-        four = FOUR.search(text, name.end() if name else 0)
+        station, end = (label(name), name.end()) if name else (None, 0)
+        four = FOUR.search(text, end)
+        if name and name[2] and not four and (four := FOUR.search(text, name.end(1))):
+            # The digit is the first figure, not a part of the name.
+            station = CANONICAL[name[1].lower()]
         if four and not name and (other := re.search(r"[A-Za-z]{3,}.*", text[: four.start()])):
             warn(day, f"unknown station {other[0].strip()}, left out")
         elif name or four:
-            lines.append((text, name, four))
-    names = [label(name) for _, name, _ in lines if name]
-    figures = [[number(value) for value in four.groups()] for _, _, four in lines if four]
+            lines.append((text, station, end, four))
+    names = [station for _, station, _, _ in lines if station]
+    figures = [[number(value) for value in four.groups()] for *_, four in lines if four]
     if len(names) == len(figures):
         return list(zip(names, figures))
     return by_column(lines)
@@ -165,29 +173,32 @@ def label(name: re.Match[str]) -> str:
     if name[3]:
         return SUM
     station = CANONICAL[name[1].lower()]
-    return f"{station} {name[2]}" if name[2] else station
+    part = name[2] and name[2].upper()
+    return f"{station} {ROMAN.get(part, part)}" if part else station
 
 
-def by_column(lines) -> list[tuple[str, Figures]]:
+def by_column(lines) -> list[tuple[str, Figures | None]]:
     """For a table in which some lines have one fuel only: its column says which."""
-    starts = [(four.start(1), four.start(3)) for _, _, four in lines if four]
+    starts = [(four.start(1), four.start(3)) for *_, four in lines if four]
     if not starts:
         return []
     wind, solar = (sum(column) / len(starts) for column in zip(*starts))
     rows, waiting = [], None
-    for text, name, four in lines:
+    for text, station, end, four in lines:
         figures = [number(value) for value in four.groups()] if four else None
-        if name and not figures and (two := TWO.search(text, name.end())):
+        if station and not figures and (two := TWO.search(text, end)):
             pair, at = [float(two[1]), float(two[2])], two.start(1)
             figures = [*pair, 0.0, 0.0] if abs(at - wind) < abs(at - solar) else [0.0, 0.0, *pair]
-        if name and figures:
-            rows.append((label(name), figures))
-        elif name:
-            waiting = label(name)
+        if station:
+            if waiting:
+                rows.append((waiting, None))
+            waiting = None if figures else station
+            if figures:
+                rows.append((station, figures))
         elif waiting:
             rows.append((waiting, figures))
             waiting = None
-    return rows
+    return [*rows, (waiting, None)] if waiting else rows
 
 
 def possible(mw: float, gwh: float) -> bool:
@@ -231,12 +242,16 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
     if day is None or table is None:
         return None
     stations: dict[str, Figures] = {}
+    unread: list[str] = []
     total = None
     for name, figures in read_table(table, day):
         if name == SUM:
             total = figures
-        else:
-            stations.setdefault(name, figures)
+        elif figures is None:
+            unread.append(name)
+        elif stations.setdefault(name, figures) != figures:
+            warn(day, f"two lines for {name}, added up")
+            stations[name] = [sum(pair) for pair in zip(stations[name], figures)]
     if not stations:
         return None
     if total:
@@ -245,8 +260,13 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
             count = sum(figures[energy] for figures in stations.values())
             if abs(count - total[energy]) > max(1, 0.05 * total[energy]):
                 warn(day, f"the {fuel} lines have {count:.2f} GWh and the sum {total[energy]:.2f}")
+        if all(total[energy] - sum(row[energy] for row in stations.values()) <= HALF_GWH for energy in (1, 3)):
+            unread = []  # The sum is reached without them, so nothing was cut there.
     mend(day, stations)
-    return day, list(stations.items())
+    for name in unread:
+        warn(day, f"no figures for {name}, left out {place(name)[1]}")
+    unknown = {place(name)[1] for name in unread}
+    return day, [(name, figures) for name, figures in stations.items() if place(name)[1] not in unknown]
 
 
 def csv_rows(day: date, lines: list[tuple[str, Figures]]) -> list[list[str]]:

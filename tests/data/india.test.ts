@@ -232,6 +232,18 @@ describe("the national row", () => {
     expect(annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH - 3.25 * (90 + 2 * 91), 6);
   });
 
+  it("has a figure when half of the 30 days are in January to June, and takes the others to be like them", () => {
+    const at = (day: string) => build(noCuts, { now: new Date(`${day}T10:00:00Z`) })[NATIONAL];
+    const january = (470 * 30) / 90;
+    expect(at("2027-01-15")).toMatchObject({ totalTWh: 0, wasteStatus: "unpublished" });
+    expect(at("2027-01-16").totalTWh * 1000).toBeCloseTo(january, 6);
+    expect(at("2027-01-16").wasteStatus).toBeUndefined();
+    expect(at("2027-02-15").totalTWh * 1000).toBeCloseTo(january, 6);
+    expect(at("2027-07-16").totalTWh * 1000).toBeCloseTo(2481, 6);
+    expect(at("2027-07-16").sourceNote).toContain("at the rate of 2026-06.");
+    expect(at("2027-07-17")).toMatchObject({ totalTWh: 0, wasteStatus: "unpublished" });
+  });
+
   it("reads as stale with its output, a week after the last sheet", () => {
     const at = (time: string) => build(noCuts, { now: new Date(time) })[NATIONAL];
     expect(at("2026-12-28T00:00:00Z").sourceStatus).toBe("live");

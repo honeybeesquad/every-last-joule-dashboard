@@ -127,6 +127,33 @@ class ParseTrasDown(unittest.TestCase):
         )
         self.assertEqual(too_much["Ramgarh"][3], "0.0000")
 
+    def test_leaves_out_a_state_with_a_line_it_cannot_read(self) -> None:
+        lines = [line("Bhadla", "0", "0.00", "1x579", "5.27"), line("Bikaner", "0", "0.00", "606", "1.12"), line("Bhuj", "26", "0.09", "0", "0.00")]
+        self.assertEqual(list(self.read(*lines)), ["Bhuj"])
+        self.assertIn("no figures for Bhadla, left out india-rajasthan", self.notes.getvalue())
+        self.assertEqual(list(self.read(*lines, line("SUM", "26", "0.09", "2185", "6.39"))), ["Bhuj"])
+        self.assertEqual(list(self.read(*lines, line("SUM", "26", "0.09", "606", "1.12"))), ["Bikaner", "Bhuj"])
+
+    def test_reads_a_comma_in_a_number(self) -> None:
+        self.assertEqual(self.read(line("Bhadla", "0", "0.00", "1,579", "5.27"))["Bhadla"][2:], ["1579", "5.2700"])
+
+    def test_tells_a_first_figure_from_the_number_of_a_station(self) -> None:
+        rows = self.read("  Bhadla  5  0.02  606  1.12", "  Bhadla 2  5  0.02  606  1.12", "  Bikaner II  0  0.00  7  0.01")
+        self.assertEqual(rows, {
+            "Bhadla": ["5", "0.0200", "606", "1.1200"],
+            "Bhadla 2": ["5", "0.0200", "606", "1.1200"],
+            "Bikaner 2": ["0", "0.0000", "7", "0.0100"],
+        })
+
+    def test_adds_up_two_lines_of_one_station(self) -> None:
+        rows = self.read(line("Neemuch", "0", "0.00", "700", "2.00"), line("Neemuch", "0", "0.00", "900", "3.00"))
+        self.assertEqual(rows["Neemuch"][2:], ["1600", "5.0000"])
+        self.assertIn("two lines for Neemuch, added up", self.notes.getvalue())
+
+    def test_reads_on_after_a_line_that_starts_with_ten(self) -> None:
+        rows = self.read(line("Bikaner"), line("", "10.4", "0.05", "500", "1.00"), line("Pavagada", "0", "0.00", "426", "1.00"))
+        self.assertEqual(sorted(rows), ["Bikaner", "Pavagada"])
+
     def test_says_when_the_lines_do_not_make_the_sum(self) -> None:
         self.read(line("Bhadla", "0", "0.00", "606", "1.12"), line("SUM", "0", "0.00", "2606", "5.12"))
         self.assertIn("the solar lines have 1.12 GWh and the sum 5.12", self.notes.getvalue())
