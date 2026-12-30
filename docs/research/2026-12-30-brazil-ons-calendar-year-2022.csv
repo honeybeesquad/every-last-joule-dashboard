@@ -1,0 +1,10 @@
+region_id,state_region,fuel,curtailed_energy_twh,first_estimate_twh,ene_twh,cnf_twh,rel_twh,par_twh,other_reason_twh,constrained_half_hour_rows,positive_half_hour_rows,final_figure_rows,final_mean_abs_diff_mw
+brazil-bahia-wind,brazil-bahia,wind,0.109687,0.198581,0.003451,0.059387,0.046848,0.000000,0.000000,20900,6919,15542,0.000
+brazil-piaui-wind,brazil-piaui,wind,0.026570,0.048279,0.001185,0.000312,0.025073,0.000000,0.000000,5676,1309,3885,0.000
+brazil-rn-wind,brazil-rn,wind,0.022550,0.039520,0.007196,0.001493,0.013862,0.000000,0.000000,6676,1469,3890,0.000
+brazil-ce-wind,brazil-ce,wind,0.004095,0.011458,0.000429,0.000475,0.003190,0.000000,0.000000,1809,330,1060,0.000
+brazil-pernambuco-wind,brazil-pernambuco,wind,0.001495,0.002192,0.000771,0.000670,0.000055,0.000000,0.000000,287,72,170,0.000
+brazil-rs-wind,brazil-rs,wind,0.000561,0.002807,0.000202,0.000000,0.000359,0.000000,0.000000,419,64,280,0.000
+brazil-maranhao-wind,brazil-maranhao,wind,0.000051,0.000211,0.000051,0.000000,0.000000,0.000000,0.000000,29,3,29,0.000
+brazil-paraiba-wind,brazil-paraiba,wind,0.000044,0.000166,0.000009,0.000000,0.000035,0.000000,0.000000,123,9,82,0.000
+brazil-other-wind,brazil-other,wind,0.000001,0.000004,0.000001,0.000000,0.000000,0.000000,0.000000,47,2,42,0.000

@@ -11,6 +11,7 @@ Five operators do count the loss by the hour, plant by plant: Great Britain, Spa
 
 - **26 fleets in 2025:** wind and solar of Spain, Poland, four states of Australia and seven states of Brazil (Minas Gerais without its wind, which was counted only from June), and Great Britain's wind.
 - **Output:** from the same operators. Spain's final programme (REE's daily I3DIA files, sheet 02), Poland's report `his-wlk-cal` (PSE), Great Britain's generation mix (NESO), the dispatched wind and solar in AEMO's `DISPATCHREGIONSUM`, and `val_geracao` in ONS's files on cuts. All of it is output after the cuts, as on the site.
+- **Brazil's count here is ONS's first estimate.** The hourly file has its final figure since 2026-12-30, which moves 2% to 10% of a state's wind loss to other hours of the day. The share around solar noon is about one point higher by it, so what follows still holds.
 - **Error:** for each month, the average day of the model and of the count, in 24 UTC hours, scaled to the same energy. The error is the share of the energy that the model has at the wrong hour (half the sum of the 24 absolute differences). The months are weighted by their counted loss.
 
 ## Results

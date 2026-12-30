@@ -15,6 +15,8 @@
  * data/historical/counted-by-hour.parquet.
  *
  * Usage: OPERATOR_FILES_DIR=<folder> npx tsx scripts/research/counted-by-hour.ts 2025
+ *        With the names of grids after the year, it writes those alone:
+ *        counted-by-hour.ts 2025 brazil-wind brazil-solar
  * Env:   OPERATOR_FILES_DIR keeps the downloads, some 1 GB for a year. Take a new
  *        folder for a new year or a revision (see operator-calendar-year.ts).
  *        OPERATOR_HOURS_DIR is where the CSV goes (default: counted-by-hour in
@@ -117,21 +119,28 @@ async function brazilHydro(year: number): Promise<HourRow[]> {
 
 async function main(): Promise<void> {
   const year = Number(process.argv[2]);
-  if (!Number.isInteger(year)) throw new Error("usage: counted-by-hour.ts <year>");
+  const only = process.argv.slice(3);
+  if (!Number.isInteger(year)) throw new Error("usage: counted-by-hour.ts <year> [<grid> ...]");
   if (new Date().toISOString() < `${year + 1}-01-15`) throw new Error(`the files of ${year} are complete from 15 January ${year + 1}`);
   // The grids have the ids of data/historical/counted-by-year.csv.
-  const grids: Record<string, HourRow[]> = {
-    "great-britain": wholeHours(year, await greatBritain(year)),
-    spain: wholeHours(year, await spain(year)),
-    poland: year >= POLAND_SINCE ? wholeHours(year, await poland(year)) : [],
-    "eastern-australia": wholeHours(year, await australia(year)),
-    "brazil-wind": await brazil(year, "wind"),
-    "brazil-solar": await brazil(year, "solar"),
-    "brazil-hydro": await brazilHydro(year),
+  const grids: Record<string, () => Promise<HourRow[]>> = {
+    "great-britain": async () => wholeHours(year, await greatBritain(year)),
+    spain: async () => wholeHours(year, await spain(year)),
+    poland: async () => (year >= POLAND_SINCE ? wholeHours(year, await poland(year)) : []),
+    "eastern-australia": async () => wholeHours(year, await australia(year)),
+    "brazil-wind": () => brazil(year, "wind"),
+    "brazil-solar": () => brazil(year, "solar"),
+    "brazil-hydro": () => brazilHydro(year),
   };
-  const lines = Object.entries(grids).flatMap(([system, rows]) =>
-    rows.map(({ region, kind, hour, mwh }) => `${system},${region},${kind},${new Date(hour).toISOString().slice(0, 13)}:00Z,${Number(mwh.toFixed(3))}`),
-  );
+  const unknown = only.filter((grid) => !(grid in grids));
+  if (unknown.length > 0) throw new Error(`no grid ${unknown.join(", ")}: there are ${Object.keys(grids).join(", ")}`);
+  const lines: string[] = [];
+  for (const [system, read] of Object.entries(grids)) {
+    if (only.length > 0 && !only.includes(system)) continue;
+    for (const { region, kind, hour, mwh } of await read()) {
+      lines.push(`${system},${region},${kind},${new Date(hour).toISOString().slice(0, 13)}:00Z,${Number(mwh.toFixed(3))}`);
+    }
+  }
   mkdirSync(HOURS_DIR, { recursive: true });
   const path = join(HOURS_DIR, `${year}.csv`);
   writeFileSync(path, ["system,region_id,kind,hour_utc,curtailed_mwh", ...lines].join("\n") + "\n");

@@ -1,14 +1,14 @@
 # Validation: renewable energy lost in 2025, as officially counted
 
-Last updated: 2026-12-26
+Last updated: 2026-12-30
 
-[`data/source-verified-floor/2025.csv`](../../data/source-verified-floor/2025.csv) has 72 rows: 102.6 TWh in 16 countries, of which 80.4 is wind and solar, 21.8 hydro and 0.4 geothermal. The rule for what counts is in the [README](../../data/source-verified-floor/README.md) beside it. 79.5 TWh are added up from the operators' own files. The other 23.0 are yearly totals that an official body printed.
+[`data/source-verified-floor/2025.csv`](../../data/source-verified-floor/2025.csv) has 72 rows: 97.6 TWh in 16 countries, of which 75.4 is wind and solar, 21.8 hydro and 0.4 geothermal. The rule for what counts is in the [README](../../data/source-verified-floor/README.md) beside it. 74.5 TWh are added up from the operators' own files. The other 23.0 are yearly totals that an official body printed.
 
 ## Added up from the operators' files
 
 | Country | TWh | File | What is added up | Not in it | Someone else's count |
 |---|---:|---|---|---|---|
-| Brazil, wind and solar | 28.52 | ONS, [constrained-off](https://dados.ons.org.br/dataset/restricao_coff_eolica_usi) | What the plants could have made less what they made, in half hours with a limit. See [the page on Brazil](brazil-ons-annual-floor-2025.md) | Plants without valid wind, sun or availability data | 4,021 MW on average, or 35.2 TWh ([Volt Robotics](https://agenciainfra.com/blog/wp-content/uploads/2026/01/VoltRobotics_AnaliseCurtailment_Balanco-2025_Janeiro-2026.pdf)), before ONS rewrote its files. They gave 37.2 in September |
+| Brazil, wind and solar | 23.54 | ONS, [constrained-off](https://dados.ons.org.br/dataset/restricao_coff_eolica_usi) | What the plants could have made less what they made, in half hours with a limit, by ONS's final figure. See [the page on Brazil](brazil-ons-annual-floor-2025.md) | Plants without valid wind, sun or availability data, and output above what a plant had declared available | 28.52 by ONS's own first estimate, which was 37.2 in September, before ONS rewrote its files. 4,021 MW on average, or 35.2 TWh, by [Volt Robotics](https://agenciainfra.com/blog/wp-content/uploads/2026/01/VoltRobotics_AnaliseCurtailment_Balanco-2025_Janeiro-2026.pdf), also from the files as they were |
 | Brazil, hydro | 20.94 | ONS, [Energia Vertida Turbinável](https://dados.ons.org.br/dataset/energia-vertida-turbinavel) | Water spilled that idle turbines could have used, by plant and hour, with half of Itaipu | Water that full turbines could not have used | 2.4 GW on average ([CNN Brasil](https://www.cnnbrasil.com.br/infra/brasil-desperdica-energia-hidreletrica-equivalente-a-uma-jirau-por-ano/)). The file gives 2.39 |
 | Paraguay, hydro | 0.03 | The same | The other half of Itaipu | The country's other dams | |
 | Spain, mainland | 4.67 | REE, [I3DIA](https://www.esios.ree.es/en/downloads), sheets 03 and 08 | Wind, solar and hybrids turned down for limits in the grid, after the day-ahead market (3.43) or in real time (1.24) | What plants gave back for balance (see below), offers that found no buyer, solar panels after dark | 3.52 and 1.38 for all renewables (REE, in [APPA's yearly report](https://www.appa.es/wp-content/uploads/2026/02/Informe-anual-Energias-Renovables-2025-EXT.pdf), pp. 25 and 27) |
@@ -43,7 +43,7 @@ The figures are in [a table](../research/2026-12-26-published-volumes-2025.csv),
 
 ## Before you use the total
 
-- **Brazil's count is low, and it will change.** ONS rewrote its files in December 2026 and leaves out plants without valid data. By the same files 2025 had 8.7 TWh more in September. It is also calculating January and early February 2025 anew, for March 2027. The [page on Brazil](brazil-ons-annual-floor-2025.md) has the evidence.
+- **Brazil's count is low, and it will change.** ONS publishes a first estimate and a stricter final figure, and the count has the final one, which is 5.0 TWh lower. ONS also rewrote its files in December 2026 and leaves out plants without valid data. That took 8.7 TWh off the first estimate. It is also calculating January and early February 2025 anew, for March 2027. The [page on Brazil](brazil-ons-annual-floor-2025.md) has the evidence.
 - **It is a floor.** Where no official body has counted, there is no row. The largest gap is China: its official rates and output come to about 132 TWh of wind and solar, but no volume is published. This and the other known gaps are in [2025.md](../../data/source-verified-floor/2025.md), under "Known, but not counted here".
 - **The causes differ from country to country.** Most bodies count only what they ordered. The totals of France and the Netherlands are mostly stops because of a low price, and in Australia, California, New York and New England the dispatch turns plants down by price. A country that seems to lose less may only count less.
 - **Nobody can meter energy that was never made.** Each count sets what the plants made against what the weather allowed or what they had announced. In Great Britain it is what they had announced, and [Bloomberg found in 2024](https://www.bnnbloomberg.ca/why-wind-farms-are-getting-paid-millions-to-turn-off-1.2029637) that about a third of the wind farms it checked had overstated that by at least 10%.
@@ -59,13 +59,15 @@ The five in the [tier guide](../methodology/tier-classification-guide.md#bad-con
 | 1 | Deviations from a schedule used as curtailment | no | Every source counts output that was turned down or switched off, or water spilled. What Spain's plants bought back of their own schedule is not in it |
 | 2 | Capacity at risk used as energy | no | Every volume is energy |
 | 3 | A percentage without the output | no | No row is a percentage, not even one with the output known |
-| 4 | Blank treated as zero | in Brazil's wind and solar, by the operator | ONS counts a plant without valid wind, sun or availability data as if it had lost nothing, which makes that count 7 to 9 TWh too low. Elsewhere no: the scripts stop at a missing day or month. For ONS's spill they allow two days in a year for a basin, and 2025 lacks none. The plants that ONS's files lack are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
+| 4 | Blank treated as zero | in Brazil's wind and solar, by the operator | ONS counts a plant without valid wind, sun or availability data as if it had lost nothing. By the share of the output that it covers, that makes the final figure some 6 TWh too low. Elsewhere no: the scripts stop at a missing day or month. For ONS's spill they allow two days in a year for a basin, and 2025 lacks none. The plants that ONS's files lack are named above and in the rows. NESO and PSE list only the cuts, so a gap in their files would look like a quiet day; their totals agree with the counts of others. In Cyprus the nine days without a report count as zero |
 | 5 | A modelled fallback called a measurement | no | No row is an estimate of ours. Where the official count is itself an estimate, the table above says so |
 
 ## The size, checked against the IEA
 
-The IEA puts the technical curtailment of wind and solar in key markets at almost 200 TWh in 2025 ([Renewables 2026](https://www.iea.org/files/5a08feca-f5fe-4754-87b6-24860baca9c7/Renewables2026.pdf), p. 11). China's 132 by its official rates, and the 53 here for Brazil, Great Britain, Germany and Spain, come to about 185. That only shows that the size is right: we have no volumes by country from the IEA.
+The IEA puts the technical curtailment of wind and solar in key markets at almost 200 TWh in 2025 ([Renewables 2026](https://www.iea.org/files/5a08feca-f5fe-4754-87b6-24860baca9c7/Renewables2026.pdf), p. 11). China's 132 by its official rates, and the 48 here for Brazil, Great Britain, Germany and Spain, come to about 180. That only shows that the size is right: we have no volumes by country from the IEA.
 
 ## Changes
+
+**2026-12-30.** From 102.6 to 97.6 TWh. Brazil's wind and solar went from 28.5 to 23.5, because the count takes ONS's final figure in place of its first estimate. No other row changed.
 
 **2026-12-26.** From 18 rows and 43.2 TWh, which were Brazil's wind and solar and Chile, to 72 rows and 102.6 TWh. Chile's two rows did not change. Brazil's wind and solar went from 37.2 to 28.5 TWh, because ONS rewrote its files.

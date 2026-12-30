@@ -28,6 +28,7 @@ const OUT = "data/historical/counted-by-year.csv";
 const RESEARCH = "docs/research/";
 const STAMP = "2026-12-26";
 const PRINTED = `${RESEARCH}${STAMP}-published-volumes-by-year.csv`;
+const BRAZIL_WIND = (year: number) => `${RESEARCH}2026-12-30-brazil-ons-calendar-year-${year}.csv`;
 const BRAZIL_SPILL = `${RESEARCH}2026-12-24-brazil-ons-usable-hydro-spill.csv`;
 const CHILE_2025 = `${RESEARCH}2026-05-08-chile-cen-annual-floor-2025.csv`;
 const FIRST_YEAR = 2020;
@@ -86,7 +87,7 @@ const SYSTEMS: Record<string, System> = {
   "brazil-wind": {
     name: "Brazil, wind",
     energy: "wind",
-    counts: "Expected output less real output in the half hours in which the grid operator set a limit. The operator's reference covers more plants each year, 61% of their output in 2022 and 89% in 2025, so a part of the rise is only better counting.",
+    counts: "Expected output less real output in the half hours in which the grid operator set a limit, by the operator's final figure. Its reference covers more plants each year, 61% of their output in 2022 and 89% in 2025, and since August 2025 it counts more of the loss at plants that ran well below their limit. So a part of the rise is only better counting.",
   },
   chile: {
     name: "Chile",
@@ -221,7 +222,7 @@ function printedFigures(): Figure[] {
 /** ONS's files have whole years of wind since 2022, and of solar since 2025 only. */
 function brazilianWind(): Figure[] {
   return YEARS.filter((year) => year >= 2022).map((year) => {
-    const table = `${RESEARCH}${STAMP}-brazil-ons-calendar-year-${year}.csv`;
+    const table = BRAZIL_WIND(year);
     return {
       system: "brazil-wind",
       year,

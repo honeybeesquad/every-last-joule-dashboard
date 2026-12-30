@@ -25,7 +25,7 @@ This dashboard estimates how much of current Bitcoin network electricity use is 
 **Curtailment** is electricity that could have been generated from a committed renewable asset but was not, because of a system-operator instruction, a market rule, or a transmission constraint. Five operationally distinct things are treated as one class:
 
 1. **Dispatch-down** — generation instructed below available output (EirGrid SNSP, AEMO SEMIDISPATCHCAP).
-2. **Constrained-off** — generation blocked by a transmission limit (ONS Brazil `restricao_coff`, Eskom Northern Cape).
+2. **Constrained-off** — generation blocked by a transmission limit (ONS Brazil `restricao_coff`, Eskom Northern Cape). For Brazil’s wind and solar it is ONS’s final figure, which is stricter than its first estimate: 23.5 against 28.5 TWh in 2025.
 3. **Spill** — water sent over a dam while turbines that could have used it stood idle (Itaipu and Belo Monte in the wet season, Sichuan in the monsoon). Water beyond what the turbines could take is not counted where the source separates it, as ONS does in Brazil, or where the stations’ output shows how much room they had, as in New Zealand.
 4. **Steam venting** — geothermal generation dumped overnight (Kenya Olkaria, EPRA 2026).
 5. **Stops at low prices** — plants that their owners switch off because the price is about zero or below. Counted where a volume is published for them: by the grid operator in France, by associations in Spain, and by studies and market analysts in Germany, Sweden, the Netherlands, Belgium, Finland, Switzerland, Hungary, Great Britain, Poland and Austria.
@@ -62,7 +62,7 @@ The other 97 T3 regions have a figure. China’s provincial block is the largest
 
 ### 2.2 Fuel-mix attribution
 
-Where a loader sees more than one technology, `fuelShare = { solar, wind, hydro }` is the observed MWh split over the same 30-day window. Single-technology feeds stay single-kind. Ceará, for example, is about 77% solar / 23% wind of curtailment volume (ONS 2025), not the 100% wind the region’s reputation would suggest.
+Where a loader sees more than one technology, `fuelShare = { solar, wind, hydro }` is the observed MWh split over the same 30-day window. Single-technology feeds stay single-kind. Brazil’s states have a row for each. Ceará, for example, lost 1.57 TWh of wind and 0.44 of solar in 2025 (ONS), so it is not the 100% wind that the region’s reputation would suggest.
 
 ### 2.3 Seasonal corrections
 

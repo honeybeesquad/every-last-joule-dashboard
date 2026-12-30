@@ -9,10 +9,10 @@ const RESEARCH_DIR = path.join(ROOT, "docs/research");
 const BRAZIL_VALIDATION_DOC = "docs/validation/brazil-ons-annual-floor-2025.md";
 const URUGUAY_ANNUAL_CSV = path.join(RESEARCH_DIR, "2026-05-08-uruguay-adme-annual-floor.csv");
 
-// Produced by scripts/research/brazil-ons-calendar-year.mjs — ONS's own
-// frustrated-generation definition (GNRa). The table of 2026-09-10 has 37.2 TWh for
-// 2025. ONS has rewritten its files since, and they now have a quarter less.
-const BRAZIL_STAMP = "2026-12-26";
+// Produced by scripts/research/brazil-ons-calendar-year.mjs from ONS's final figure
+// (GNRaf). The tables of 2026-09-10 and 2026-12-26 have ONS's first estimate (GNRa):
+// 37.2 TWh for 2025, and 28.5 after ONS rewrote its files.
+const BRAZIL_STAMP = "2026-12-30";
 const BRAZIL_ANNUAL_CSV = path.join(
   RESEARCH_DIR,
   `${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.csv`,
@@ -28,9 +28,11 @@ const TABLES_STAMP = "2026-12-26";
 const OPERATOR_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-operator-calendar-year-${YEAR}.csv`);
 const PUBLISHED_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-published-volumes-${YEAR}.csv`);
 const CYPRUS_CSV = path.join(RESEARCH_DIR, `${TABLES_STAMP}-cyprus-curtailment-days-${YEAR}.csv`);
+/** The day of the newest table. */
+const GENERATED_AT = [BRAZIL_STAMP, BRAZIL_HYDRO_STAMP, TABLES_STAMP].sort().at(-1);
 const OUTSIDE_CSV = path.join(OUT_DIR, `${YEAR}-outside.csv`);
 const BRAZIL_FORMULA =
-  "sum(max(val_geracaoreferencia - val_geracao, 0) * 0.5h) over half-hours where val_geracaolimitada is non-null (ONS GNRa definition; val_geracaonaorealizadaapurada read directly where the file carries it)";
+  "sum(val_geracaonaorealizadaapuradafinal * 0.5h) over half-hours where val_geracaolimitada is non-null; ONS defines the field as max(val_geracaoreferenciafinal - val_geracao, 0)";
 
 function parseCsvLine(line) {
   const cells = [];
@@ -112,7 +114,7 @@ function brazilRows() {
         definition_status: "source_fields_locked",
         validation_doc: BRAZIL_VALIDATION_DOC,
         research_artifact: `docs/research/${BRAZIL_STAMP}-brazil-ons-calendar-year-${YEAR}.md`,
-        notes: `ONS GNRa definition per the dataset dictionary. Reason split: ENE ${fmt(num(row.ene_twh), 3)} / CNF ${fmt(num(row.cnf_twh), 3)} / REL ${fmt(num(row.rel_twh), 3)} TWh. ONS's reference leaves out plants without valid wind, sun or availability data, so this is low. The settlement's reference (val_geracaoreferenciafinal) and the limit itself (val_geracaolimitada) are not used.`,
+        notes: `ONS's final figure (GNRaf). Reason split: ENE ${fmt(num(row.ene_twh), 3)} / CNF ${fmt(num(row.cnf_twh), 3)} / REL ${fmt(num(row.rel_twh), 3)} TWh. ONS's first estimate (GNRa) is ${fmt(num(row.first_estimate_twh), 3)} TWh. ONS's reference leaves out plants without valid wind, sun or availability data, so both are low. The limit itself (val_geracaolimitada) is not used.`,
       };
     })
     .filter((row) => row.curtailed_energy_twh > 0)
@@ -416,7 +418,7 @@ function main() {
     .reduce((sum, row) => sum + row.curtailed_energy_twh, 0);
 
   const json = {
-    generated_at: TABLES_STAMP,
+    generated_at: GENERATED_AT,
     year: YEAR,
     release_rule:
       "Energy lost over the whole calendar year, counted by the grid operator, the regulator or the official market monitor, or reported to the regulator: output turned down or switched off for a limit in the grid, for balance or because of the price, and water that idle turbines could have used.",

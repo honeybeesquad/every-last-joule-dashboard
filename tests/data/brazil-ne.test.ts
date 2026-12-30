@@ -14,8 +14,9 @@ let parseOnsCurtailmentCsv: any;
 /**
  * `days` days of half hours ending 23:30 on 23 December in Brasília. `mw` gives
  * a plant's cut and output in a half hour, or null when it has no row there.
+ * `first` is ONS's first estimate of a cut for which it has no final figure.
  */
-type Plant = [state: string, mw: (halfHour: number, daysAgo: number) => { cut?: number; output: number | "" } | null];
+type Plant = [state: string, mw: (halfHour: number, daysAgo: number) => { cut?: number; first?: number; output: number | "" } | null];
 function onsFile(days: number, plants: Plant[]): string {
   const newest = Date.UTC(2026, 11, 23, 23, 30);
   const rows: string[] = [];
@@ -24,11 +25,11 @@ function onsFile(days: number, plants: Plant[]): string {
     for (const [state, mw] of plants) {
       const row = mw(47 - (ago % 48), Math.floor(ago / 48));
       if (!row) continue;
-      const limited = row.cut === undefined ? "" : "50";
-      rows.push(`${state};${time};${row.output};${limited};999;${row.cut ?? ""};ENE`);
+      const limited = row.cut !== undefined || row.first !== undefined;
+      rows.push(`${state};${time};${row.output};${limited ? 50 : ""};999;${row.first ?? (limited ? 900 : "")};${row.cut ?? ""};ENE`);
     }
   }
-  return ["id_estado;din_instante;val_geracao;val_geracaolimitada;val_geracaoreferencia;val_geracaonaorealizadaapurada;cod_razaorestricao", ...rows].join("\n");
+  return ["id_estado;din_instante;val_geracao;val_geracaolimitada;val_geracaoreferencia;val_geracaonaorealizadaapurada;val_geracaonaorealizadaapuradafinal;cod_razaorestricao", ...rows].join("\n");
 }
 
 describe("buildBrazilRegions", () => {
@@ -61,6 +62,16 @@ describe("buildBrazilRegions", () => {
     const region = (await build(onsFile(30, [["RN", () => ({ output: 300, cut: 60 })]])))["brazil-rn-wind"];
     expect(region.generationTotalTWh).toBeCloseTo(0.216, 9);
     expect(curtailmentShare(region)).toBeCloseTo(60 / 360, 9);
+  });
+
+  it("says how much of a cut rests on ONS's first estimate", async () => {
+    const note = async (plant: Plant) => (await build(onsFile(30, [plant])))["brazil-rn-wind"].sourceNote;
+    expect(await note(["RN", () => ({ output: 300, cut: 60 })])).toBe(
+      "ONS Brazil direct constrained-off wind curtailment (RN; ONS's final figure for the output lost in half-hours with a limit; reasons ENE 100%)",
+    );
+    // The last three of 30 days have no final figure yet.
+    expect(await note(["RN", (_, daysAgo) => ({ output: 300, ...(daysAgo < 3 ? { first: 60 } : { cut: 60 }) })]))
+      .toContain("; 10% of it by ONS's first estimate, because the file has no final figure for it; reasons");
   });
 
   it("leaves the output out when the file has a blank in it", async () => {
@@ -167,7 +178,7 @@ describe("brazil-ne parser", () => {
   const HEADER =
     "id_subsistema;nom_subsistema;id_estado;nom_estado;nom_usina;id_ons;ceg;din_instante;val_geracao;val_geracaolimitada;val_disponibilidade;val_geracaoreferencia;val_geracaoreferenciafinal;cod_razaorestricao;cod_origemrestricao;dsc_restricao";
 
-  it("counts an unconstrained row (blank val_geracaolimitada) as no cut, and a constrained one as reference minus verified generation (ONS GNRa definition)", () => {
+  it("counts an unconstrained row (blank val_geracaolimitada) as no cut, and a constrained one as reference minus verified generation in a file without ONS's own figures", () => {
     const sample = [
       HEADER,
       "N;NORTE;MA;MARANHAO;PLANT A;A;-;2026-03-01 00:00:00;12.757;;389.1;20.721;;;;",
@@ -193,24 +204,37 @@ describe("brazil-ne parser", () => {
     ]);
   });
 
-  it("reads ONS's own val_geracaonaorealizadaapurada column when the file carries it (2026+ files)", () => {
-    const sample = [
-      HEADER + ";id_pontoconexao;nom_pontoconexao;nom_agenteoperador;val_geracaonaorealizadaapurada;num_minutos_rel;num_minutos_cnf;num_minutos_ene;num_minutos_restricao",
-      // ref − gen would be 1.8; GNRa says 1.7 (ONS applies RO-AO.BR.13 adjustments). GNRa wins.
-      "N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 00:00:00;1.2;1.5;386.265;3;;ENE;SIS;;X;Y;Z;1.7;0;0;30;30",
-      // Constrained row with the column blank falls back to the recomputation.
-      "N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 00:30:00;1.2;1.5;386.265;3;;ENE;SIS;;X;Y;Z;;0;0;30;30",
-    ].join("\n");
-    expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"]).toEqual([
-      { utcTimestamp: "2026-09-01T03:00:00.000Z", mw: 1.7, intervalHours: 0.5 },
-      { utcTimestamp: "2026-09-01T03:30:00.000Z", mw: 1.8, intervalHours: 0.5 },
-    ]);
+  /** The columns that ONS added in 2026, which stand after the reason for the limit. */
+  const HEADER_2026 = `${HEADER};id_pontoconexao;nom_pontoconexao;nom_agenteoperador;val_geracaonaorealizadaapurada;val_geracaonaorealizadaapuradafinal;num_minutos_rel;num_minutos_cnf;num_minutos_ene;num_minutos_restricao`;
+
+  it("takes ONS's final figure, and its first estimate only where the final one is blank", async () => {
+    const { parseOnsCurtailmentCsvDetailed } = await import("../../src/data/brazil-ne.json.js");
+    // Reference less output is 1.8 in every row.
+    const row = (time: string, first: string, final: string) =>
+      `N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 ${time}:00;1.2;1.5;2.2;3;;ENE;SIS;;X;Y;Z;${first};${final};0;0;30;30`;
+    const parsed = parseOnsCurtailmentCsvDetailed(
+      [HEADER_2026, row("00:00", "1.7", "1"), row("00:30", "1.7", "0"), row("01:00", "1.7", ""), row("01:30", "", "")].join("\n"),
+    );
+    expect(parsed.points["brazil-maranhao"].map((p: any) => p.mw)).toEqual([1, 0, 1.7, 1.8]);
+    expect(parsed.firstEstimates["brazil-maranhao"].map((p: any) => p.mw)).toEqual([0, 0, 1.7, 1.8]);
   });
 
-  it("never uses val_geracaoreferenciafinal (REL-only settlement column)", () => {
+  it("reads ONS's figures after a reason with a semicolon, or one that runs over two lines", () => {
+    const row = (time: string, reason: string) =>
+      `N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-09-01 ${time}:00;1.2;1.5;2.2;3;2.2;CNF;LOC;${reason};X;Y;Z;1.8;1;0;30;0;30`;
+    const sample = [
+      HEADER_2026,
+      row("00:00", '"SB 500 kV (05B1)\ne DJ 500 kV; 15E2"'), // as in the file for November 2026
+      row("00:30", '5" busbar'), // a stray quote must not take the rows after it along
+      ...["01:00", "01:30", "02:00", "02:30", "03:00", "03:30", "04:00", "04:30"].map((time) => row(time, "Controle")),
+      row("05:00", '"Line 1\r\nline 2"'),
+    ].join("\n");
+    expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"].map((p: any) => p.mw)).toEqual(new Array(11).fill(1));
+  });
+
+  it("works out the first estimate for a file from before 2026, whose val_geracaoreferenciafinal was for REL intervals only", () => {
     const sample = [
       HEADER,
-      // referenciafinal present and wildly different; result must still be ref − gen = 1.8.
       "N;NORTE;MA;MARANHAO;PLANT B;B;-;2026-03-01 00:00:00;1.2;1.5;386.265;3;99;REL;LOC;",
     ].join("\n");
     expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"][0].mw).toBe(1.8);

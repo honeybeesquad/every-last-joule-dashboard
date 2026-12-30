@@ -1097,6 +1097,19 @@ those with valid wind (or sun) and availability data, and the others count as ze
 - **It will change again.** ONS is calculating September 2023 to 10 February 2025 anew and publishes the result by March 2027
   ([Madrona](https://madronaadvogados.com.br/publicacoes/conhecimento-em-foco/ons-inicia-recebimento-de-dados-para-recalculo-da-apuracao-de-constrained-off-de-usinas-eolicas-e-fotovoltaicas/)).
 
+**2026-12-30, the final figure counts.** By the owner's decision the site, the yearly tables and the hourly file take that second figure (GNRaf), in place of GNRa.
+
+- **What it is.** `max(0, val_geracaoreferenciafinal − val_geracao)`. The final reference is at most what the plant declared available. If the plant ran below its limit by more than 5% or 5 MW,
+  whichever is smaller, then the half hour counts as zero until July 2025. Since 1 August 2025 it counts the loss down to the limit. The dictionary names the two adjustments without these numbers,
+  which are from [Cenário Energia](https://cenarioenergia.com.br/2025/08/18/serena-energia-preve-aumento-de-15-em-ressarcimentos-apos-mudanca-de-criterio-do-ons/).
+  With them the other columns give ONS's figure to within 2 kW in 99.9% of the half hours of 2025.
+- **How much lower it is.** 2025 comes to **23.5 TWh** (wind 18.4, solar 5.2) where GNRa has 28.5. The 30 days to 28 December 2026 come to 2.71 TWh where GNRa has 3.06.
+- **What is weak about it.** Many plants declare less than they have, so a part of what it leaves out was really lost. The evidence is in
+  [the page on Brazil](validation/brazil-ons-annual-floor-2025.md).
+- **Where it is blank.** In half hours with a limit and no loss, and in 61 half hours of one solar plant in Rio Grande do Norte in August 2024 that did have one. There GNRa stands in, and the
+  region's note says what share of the 30 days that is.
+- **Reasons with a line break.** In the wind file of November 2026, 241 rows have a line break inside the quoted reason, and the loader read each as two broken rows. It puts them together now.
+
 ## Global source-elevation closeout (research pass 2026-05-07, landed 2026-09-10)
 
 The May 2026 source-elevation sweep produced a release-gating package rather than a redrafted dashboard claim.
@@ -1118,7 +1131,7 @@ val_geracao, 0)`. ONS's dictionary defines that column as computed only for REL 
 half-hours, for CCEE settlement; it was empty in 97% of 2025 rows and gave 3.8 TWh. The floor now uses ONS's
 own frustrated-generation definition (`val_geracaonaorealizadaapurada`: `max(0, referencia − geracao)` on
 limited half-hours), verified to reproduce ONS's published column to the MW on 2026-08. **Brazil 2025 =
-37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9), and 28.5 since ONS rewrote its files (see above). The 2025 floor was 43.2 TWh over 18
+37.18 TWh** (wind 26.18 / solar 11.00; ENE 19.9 / CNF 12.4 / REL 4.9), 28.5 since ONS rewrote its files, and 23.5 by ONS's final figure since 2026-12-30 (see above). The 2025 floor was 43.2 TWh over 18
 rows until 2026-12-26 (see the next section). The dashboard loader's alignment to the same definition is PR #960.
 
 Layer discipline is unchanged: source-verified floor, measured-feed annualisation backlog, source-derived
@@ -1139,7 +1152,7 @@ are unreconciled; rows are marked `production_ready=no`. Since then the country'
 
 ## Energy lost in a calendar year: the official counts for 2025 (used)
 
-**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 72 rows, 102.6 TWh in 16 countries. The rule for what counts is in the README beside it.
+**Used for:** `data/source-verified-floor/2025.csv`, since 2026-12-26: 72 rows, 97.6 TWh in 16 countries (102.6 until 2026-12-30, with ONS's first estimate for Brazil). The rule for what counts is in the README beside it.
 Each source, what it counts and the check against someone else's count is in [`docs/validation/annual-floor-2025.md`](validation/annual-floor-2025.md). This section has what
 helps to make another year.
 
