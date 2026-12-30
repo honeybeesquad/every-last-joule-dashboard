@@ -1,5 +1,15 @@
 # abed XM capture service
 
+> **On boxy since 2026-12-16.** abed's cron jobs for this project moved to `boxy`, under the same
+> paths (`~/elj-relay`, `~/elj-capture`), and the hourly refresh clock moved with them. Colombia, Puerto
+> Rico and Argentina run there as `<script>-boxy.sh`, in a container that shares the network of a VPN
+> container (`wireguard-elj-co`, `gluetun-nord-us`, `wireguard-nord-ar`). Mexico runs directly. To deploy
+> one of the three, take the script from `scripts/relay/`, change how it reaches the VPN, and save it as
+> the `-boxy.sh` file: in `colombia-vertimientos-fetch.sh` remove the `cleanup` trap and the `wg-quick up`
+> with its `sleep`; in `argentina-cammesa-push.sh` and `puerto-rico-prepa-push.sh` set `--vpn never`,
+> because the container has no `nordvpn` command. The Python fetchers are the same files. The rest of this
+> page describes abed.
+
 The Colombia plant-level **data-spine**: `abed.local` pulls XM per-resource metrics
 through its `elj-co` tunnel into a local Parquet lake, on a daily schedule. This is
 the moat operationalised — we accumulate the per-plant time-series so curtailment
@@ -175,9 +185,9 @@ version recovered in one run.
 Since 2026-12-24 it also **re-asks** for the zero days among the last 14 rows. XM lists
 only the days that had spill, so a day it had not published by the next afternoon was
 stored as dry and never fetched again. Between two days of more than 5 GWh, 3 of 23 days
-since May 2026 read zero; in the series fetched long after the fact, 3 of 1,295 are missing. After
-deploying, run it once with `RECHECK_DAYS=300` to correct the rows since May. The served figure
-does not wait for that: the loader reads XM itself, and this CSV only when XM does not answer.
+since May 2026 read zero; in the series fetched long after the fact, 3 of 1,295 are missing. The
+run with `RECHECK_DAYS=300`, for the rows since May, was done on 2026-12-30: one of 120 zero days
+had spill (6 December, 0.0009 GWh). The served figure did not wait for that: the loader reads XM itself, and this CSV only when XM does not answer.
 
 **Britta's copy has been removed, not just disabled** (`~/code/elj-relay/cron-wrapper.sh`,
 backup at `cron-wrapper.sh.bak-20260819`). Do not re-enable it: both hosts pushing would
