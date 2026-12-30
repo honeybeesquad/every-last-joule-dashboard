@@ -1824,7 +1824,7 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 | January 2026 | 12.0 | 24.9 | 1.5 | 1.2 | 1.0 | 0.6 | 0.3 | 0 | 41.5 |
 | February | 4.8 | 20.0 | 1.4 | 1.4 | 0.8 | 0.8 | 0 | 0.2 | 29.4 |
 | March | 105 | 160 | 32.1 | 29.0 | 22.9 | 7.7 | 0 | 0 | 357 |
-| April | 343 | 295 | 35.6 | 38.8 | 28.0 | 10.0 | 1.0 | 0 | 751 |
+| April | 343 | 297 | 35.6 | 39.6 | 28.0 | 10.0 | 1.0 | 0 | 754 |
 | May | 431 | 313 | 48.9 | 53.1 | 34.8 | 15.0 | 3.7 | 0 | 900 |
 | June | 196 | 204 | 34.5 | 24.3 | 21.9 | 28.0 | 2.0 | 0 | 511 |
 | July | 229 | 361 | 72.6 | 37.9 | 34.7 | 54.6 | 48.4 | 0 | 838 |
@@ -1832,20 +1832,20 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 | September | 92.7 | 268 | 31.6 | 21.1 | 16.8 | 22.0 | 6.4 | 0 | 458 |
 | October | 124 | 114 | 14.9 | 11.0 | 9.9 | 3.2 | 0 | 0.1 | 277 |
 | November | 483 | 256 | 68.4 | 43.7 | 60.9 | 12.3 | 77.1 | 1.5 | 1,003 |
-| **Twelve months** | **2,318** | **2,273** | **403** | **290** | **263** | **193** | **161** | **1.7** | **5,903** |
+| **Twelve months** | **2,318** | **2,275** | **403** | **291** | **263** | **193** | **161** | **1.7** | **5,906** |
 
-**The eight states** have both tables, from 1 December 2025 to 30 November 2026 as above: 1,630 GWh in the first and 4,273 in the second.
+**The eight states** have both tables, from 1 December 2025 to 30 November 2026 as above: 1,630 GWh in the first and 4,277 in the second.
 
 - **The first table** has a row for each state, for plants on the state's own grid. The relay ([`docs/ops/bangalore-nldc-relay.md`](ops/bangalore-nldc-relay.md)) reads them into `data/historical/india-nldc-remc-vre-daily.csv`.
 - **The second table** has the pooling stations of the interstate grid, since 25 May 2025. `scripts/relay/parse_tras_down.py` reads them from the texts of the reports into `data/historical/india-nldc-tras-down-daily.csv`,
   and has the list of the stations and their states. The report does not name the states: each station is placed where it stands, and a plant over the border can be connected to it.
 - **Days without a figure** are taken to be like the others: those of the same month in the table above, and those of the same 30 days on the rows. Each state has a count for 333 to 352 of the 365 days in either table.
 - **Checks.** For April to June 2026 the first table has 473.0 GWh of solar and 111.8 of wind here, and CREA counted 473 and 112. The second has 1,284 and 212 as printed, and CREA counted
-  [1,286 and 211](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf). Of 559 days in the second table, all but three add up to the report's own sums within 1 GWh or 5%, with what rounding took from the lines shared out by power. With the errors below left out or put right, the quarter has 1,271 and 190.
+  [1,286 and 211](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf). Of 559 days in the second table, all but three add up to the report's own sums within 1 GWh or 5%, with what rounding took from the lines shared out by power. With the errors below left out or put right, the quarter has 1,269 and 190.
 - **Repeated figures.** Some reports repeat an earlier day's cuts to the last digit. In the first table the loader does not count such a line, nor a whole table that was printed before. The three regional grids (north, west and south) fill in
   their parts of the second table apart, and a part with the same power at every station as on an earlier day has no count. Those are 20 parts, 99 GWh, among them the west from 5 to 9 June 2026 and the north on 26 September.
-- **An error of the report.** On 8 July 2026 it has 463.82 GWh at Neemuch, where the cut was 128 MW at most, and its sum has them too. Energy that the power could not have made in 24 hours is left out: 34 figures on 13 days, 90 GWh apart from this one, 40 of them from 15 December 2026, where the text is garbled and nothing was cut.
-  When what is left out of a state is more than a fifth of the rest, the state has no count for that day. That is so on 12 days, for one to three states.
+- **An error of the report.** On 8 July 2026 it has 463.82 GWh at Neemuch, where the cut was 128 MW at most, and its sum has them too. Energy that the power could not have made in 24 hours is left out: 30 figures on 12 days, 43 GWh apart from this one.
+  When what is left out of a state is more than a fifth of the rest, the state has no count for that day, and nor has one with a station whose figures cannot be read, when the other lines do not make the sum. That is so on 13 days, for one to four states.
 - **Lines the wrong way round.** On 21 June 2026 and on nine days from 29 October to 8 November the report has the figures of Khavda, India's largest solar park, on the line of Khandwa, its neighbour in the table: 5,065 MW at Khandwa on 8 November, which never had more than 513 MW
   on other days. Khandwa is in Madhya Pradesh and has solar plants only, so wind on its line gives the mix-up away, and the parser puts the two back. That moves 51 GWh to Gujarat. On 21 March and 30 June 2026 Khavda's wind and solar are exchanged, which the parser puts back too.
 - **Others count a little less.** [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) has 1,166.52 GWh for July 2026, which can only be with the 463.82. That was on this site from 25 to
@@ -1859,7 +1859,7 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 
 | | Published, GWh | In the two tables | On this row |
 |---|---:|---:|---:|
-| April 2026, solar | 2,417 | 687 | 1,730 |
+| April 2026, solar | 2,417 | 690 | 1,727 |
 | May, solar | 3,235 | 759 | 2,476 |
 | June, solar | 2,481 | 390 | 2,091 |
 | January to March, interstate plants | 470 | 299 | 171 |
@@ -1868,7 +1868,7 @@ Grid-India tells wind and solar plants to hold back for three reasons. Its daily
 - January to March is from [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/), which leaves out the plants on the states' grids. So only the second table is taken from it.
 - **Nothing is published for July to December.** The year is the sum of the other months, a lower bound, and the 30 days are unpublished when more than half of them are in these six. The same answer to parliament has
   [about 6,900 GWh of solar](https://www.opis.com/resources/energy-market-news-from-opis/india-approves-floating-solar-scheme-with-mandatory-storage-amid-rising-curtailment/) for the year to March 2026, without the months, so the winter is probably far too low. Prayas (Energy Group) estimates
-  [16,038 GWh of solar and wind for January to August 2026](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15), where the rows here have 10,631.
+  [16,038 GWh of solar and wind for January to August 2026](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15), where the rows here have 10,632.
 - Another answer to parliament, of 22 December 2026, has [686.10 GWh for the year to March 2026](https://currentaffairs.decodecivils.com/current-affairs/2026-12-24/grid-curtailed-686-million-units-of-solar-wind-power-in-2025-26-VuU8olqieVjY0W6RAyoKZQBX/),
   462.65 of solar and 223.45 of wind. That is near the first table alone, which has 514 GWh for Gujarat, Maharashtra and Rajasthan.
 

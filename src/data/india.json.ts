@@ -304,14 +304,18 @@ function otherCuts(counts: readonly Counts[], sheets: readonly Volume[], now: Da
 /** TWh cut in each counted state in the 365 days up to the newest report. The cuts of 30 days say little of a year. */
 export function countedYears(read = (file: string) => readFileSync(join(HISTORY, file), "utf8")): Map<string, number> {
   const [gridLimits, emergencies] = [GRID_LIMITS, EMERGENCIES].map((file) => parseDelimitedRows(read(file)));
-  return new Map(
-    COUNTED_IDS.map((id) => {
-      const tables = [gridLimitCounts(gridLimits, id), emergencyCounts(emergencies, id)];
+  const years = new Map<string, number>();
+  for (const id of COUNTED_IDS) {
+    const tables = [gridLimitCounts(gridLimits, id), emergencyCounts(emergencies, id)];
+    try {
       const last = tables.map(lastDay).sort()[0];
       const volumes = tables.map((days) => volumeUpTo(last, 365, days));
-      return [id, volumes.reduce((sum, { wind, solar }) => sum + wind + solar, 0) / 1000];
-    }),
-  );
+      years.set(id, volumes.reduce((sum, { wind, solar }) => sum + wind + solar, 0) / 1000);
+    } catch (err) {
+      console.error(`${id} has no year: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return years;
 }
 
 /**

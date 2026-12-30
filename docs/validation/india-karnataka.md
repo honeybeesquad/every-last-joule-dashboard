@@ -42,7 +42,7 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 - **TSO annual curtailment (latest published):** Grid-India, daily report: 0.40 TWh from December 2025 to November 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,271 and 190, or 1,284 and 212 with the errors of the report
+- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,269 and 190, or 1,284 and 212 with the errors of the report
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check

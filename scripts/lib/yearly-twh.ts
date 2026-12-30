@@ -14,7 +14,7 @@ const CHINA_YEARS = new Map<string, number>(
   ).map((anchor) => [anchor.regionId, anchor.annualTWh]),
 );
 
-/** The Indian states with a daily count: their cuts of the last 365 days. */
+/** The Indian states with a daily count: their cuts of the last 365 days. A state with too few days is not in it. */
 const INDIA_YEARS = countedYears();
 
 /**

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildIndia, COUNTED_IDS, emergencyCounts, gridLimitCounts, OUTPUT_ONLY_IDS } from "../../src/data/india.json.js";
+import { buildIndia, countedYears, COUNTED_IDS, emergencyCounts, gridLimitCounts, OUTPUT_ONLY_IDS } from "../../src/data/india.json.js";
 import { parseDelimitedRows } from "../../src/lib/csv.js";
 import { REGIONS } from "../../src/lib/regions.js";
 import type { RegionData } from "../../src/lib/types.js";
@@ -299,6 +299,14 @@ describe("a row that cannot be made", () => {
   });
 });
 
+it("a year has the counted states only, and leaves out one with too few days", () => {
+  const thin: CutsOf = (day, id) => (id === "india-gujarat" && day < "2026-12-01" ? null : daily(day, 0, 1));
+  const read = (file: string) => (file === "india-nldc-tras-down-daily.csv" ? emergencyReport(noCuts) : report(thin));
+  const years = countedYears(read);
+  expect(years.has("india-gujarat")).toBe(false);
+  expect(years.get("india-rajasthan")).toBeCloseTo(0.365, 10);
+});
+
 it("the rows are India's wind and solar regions", () => {
   const regions = REGIONS.filter((region) => region.country === "IND" && region.kind !== "hydro");
   expect(Object.keys(build()).sort()).toEqual(regions.map((region) => region.id).sort());
@@ -320,11 +328,11 @@ describe("the files in the repo, up to 21 December 2026", () => {
   });
 
   it("have the emergency cuts that CREA counted from April to June 2026, less those that cannot be right", () => {
-    // CREA has 211 GWh of wind and 1,286 of solar. The report's own figures make 212 and 1,284, and on six days the
+    // CREA has 211 GWh of wind and 1,286 of solar. The report's own figures make 212 and 1,284, and on some days the
     // parser leaves out or puts right a part of them.
     const days = COUNTED_IDS.flatMap((id) => emergencyCounts(emergencies(), id)).filter(({ day }) => day >= "2026-04-01" && day <= "2026-06-30");
     expect(Math.abs(sum(days.map((day) => day.wind)) - 190)).toBeLessThan(3);
-    expect(Math.abs(sum(days.map((day) => day.solar)) - 1271)).toBeLessThan(3);
+    expect(Math.abs(sum(days.map((day) => day.solar)) - 1269)).toBeLessThan(3);
   });
 
   it("have energy in the columns for energy, not power", () => {

@@ -70,6 +70,9 @@ class ParseTrasDown(unittest.TestCase):
             line("Bachau", "428", "0.85"),
             line("Khavda", "", "", "108", "0.20"),
         )
+        close = self.read(line("Bhadla", "0", "0.00", "606", "1.12"), "  Bachau  4  0.02", line("Khavda", "", "", "1,579", "5.27"))
+        self.assertEqual(close["Bachau"], ["4", "0.0200", "0", "0.0000"])
+        self.assertEqual(close["Khavda"], ["0", "0.0000", "1579", "5.2700"])
         self.assertEqual(rows["Bachau"], ["428", "0.8500", "0", "0.0000"])
         self.assertEqual(rows["Khavda"], ["0", "0.0000", "108", "0.2000"])
 
@@ -148,7 +151,25 @@ class ParseTrasDown(unittest.TestCase):
     def test_adds_up_two_lines_of_one_station(self) -> None:
         rows = self.read(line("Neemuch", "0", "0.00", "700", "2.00"), line("Neemuch", "0", "0.00", "900", "3.00"))
         self.assertEqual(rows["Neemuch"][2:], ["1600", "5.0000"])
-        self.assertIn("two lines for Neemuch, added up", self.notes.getvalue())
+        self.assertIn("2 lines for Neemuch, added up", self.notes.getvalue())
+        again = [line("Neemuch", "0", "0.00", mw, gwh) for mw, gwh in (("700", "2.00"), ("900", "3.00"), ("700", "2.00"))]
+        self.assertEqual(self.read(*again)["Neemuch"][2:], ["1600", "5.0000"])
+
+    def test_keeps_a_state_when_a_name_is_printed_twice_and_has_figures(self) -> None:
+        rows = self.read(line("Bhadla"), line("Bhadla", "0", "0.00", "606", "1.12"), line("Bikaner", "0", "0.00", "606", "1.13"))
+        self.assertEqual(sorted(rows), ["Bhadla", "Bikaner"])
+
+    def test_takes_the_sum_as_proof_only_when_the_lines_make_it(self) -> None:
+        short = self.read(
+            line("Karur", "0", "0.00", "2x0", "0.40"), line("Pugalur", "0", "0.00", "0", "0.00"),
+            line("Bhadla", "0", "0.00", "606", "1.12"), line("SUM", "0", "0.00", "806", "1.52"),
+        )
+        self.assertEqual(list(short), ["Bhadla"])
+        wrong = self.read(
+            line("Bhadla", "0", "0.00", "1x579", "5.27"), line("Bikaner", "0", "0.00", "606", "1.12"),
+            line("Neemuch", "0", "0.00", "128", "463.82"), line("SUM", "0", "0.00", "2313", "6.80"),
+        )
+        self.assertEqual(wrong, {})
 
     def test_reads_on_after_a_line_that_starts_with_ten(self) -> None:
         rows = self.read(line("Bikaner"), line("", "10.4", "0.05", "500", "1.00"), line("Pavagada", "0", "0.00", "426", "1.00"))

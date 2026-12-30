@@ -36,6 +36,7 @@ import gzip
 import re
 import sys
 import zlib
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -87,7 +88,7 @@ NAME = re.compile(
 NIL = re.compile(r"\S*\s?/\s?N?IL(?!\w)")
 VALUE = r"(?:श\s*)?(NIL|IL|-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.+\d+)?|\.\d+|-{1,2}|à)"
 FOUR = re.compile(r"(?<=\s)" + rf"{VALUE}\s+" * 3 + VALUE + r"(?=\s|$)")
-TWO = re.compile(r"(?<=\s)(\d+)\s+(\d+\.\d+)\s*$")
+TWO = re.compile(r"(?<=\s)(\d{1,3}(?:,\d{3})+|\d+)\s+(\d+\.\d+)\s*$")
 
 FILE_DAY = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})_NLDC_REMC_REPORT")
 REPORTED = re.compile(r"Date of reporting:\s*(\d{1,2})[-/. ]([A-Za-z]{3})[a-z]*[-/. ](\d{2})(\d{2})?\b")
@@ -150,9 +151,11 @@ def read_table(table: str, day: date) -> list[tuple[str, Figures | None]]:
         name = NAME.search(text)
         station, end = (label(name), name.end()) if name else (None, 0)
         four = FOUR.search(text, end)
-        if name and name[2] and not four and (four := FOUR.search(text, name.end(1))):
-            # The digit is the first figure, not a part of the name.
-            station = CANONICAL[name[1].lower()]
+        if name and name[2] and not four:
+            four = FOUR.search(text, name.end(1))
+            if four or (TWO.search(text, name.end(1)) and not TWO.search(text, end)):
+                # The digit is the first figure, not a part of the name.
+                station, end = CANONICAL[name[1].lower()], name.end(1)
         if four and not name and (other := re.search(r"[A-Za-z]{3,}.*", text[: four.start()])):
             warn(day, f"unknown station {other[0].strip()}, left out")
         elif name or four:
@@ -187,7 +190,7 @@ def by_column(lines) -> list[tuple[str, Figures | None]]:
     for text, station, end, four in lines:
         figures = [number(value) for value in four.groups()] if four else None
         if station and not figures and (two := TWO.search(text, end)):
-            pair, at = [float(two[1]), float(two[2])], two.start(1)
+            pair, at = [number(two[1]), number(two[2])], two.start(1)
             figures = [*pair, 0.0, 0.0] if abs(at - wind) < abs(at - solar) else [0.0, 0.0, *pair]
         if station:
             if waiting:
@@ -222,6 +225,13 @@ def share_rounding(stations: dict[str, Figures], total: Figures) -> None:
                 figures[energy] = lacking * figures[power] / mw
 
 
+def reaches(rows: Iterable[Figures], total: Figures, power: int, energy: int) -> bool:
+    """Whether the lines make the sum. A line that cannot be right proves nothing."""
+    rows = list(rows)
+    count = sum(row[energy] for row in rows)
+    return all(possible(row[power], row[energy]) for row in rows) and abs(total[energy] - count) <= ROUNDING_GWH
+
+
 def mend(day: date, stations: dict[str, Figures]) -> None:
     """Put right the two mix-ups of the report that the docstring names."""
     khandwa, khavda = stations.get("Khandwa"), stations.get("Khavda")
@@ -241,7 +251,7 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
     day, table = operating_day(filename, text), section(text)
     if day is None or table is None:
         return None
-    stations: dict[str, Figures] = {}
+    found: dict[str, list[Figures]] = {}
     unread: list[str] = []
     total = None
     for name, figures in read_table(table, day):
@@ -249,18 +259,22 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
             total = figures
         elif figures is None:
             unread.append(name)
-        elif stations.setdefault(name, figures) != figures:
-            warn(day, f"two lines for {name}, added up")
-            stations[name] = [sum(pair) for pair in zip(stations[name], figures)]
-    if not stations:
+        elif figures not in found.setdefault(name, []):
+            found[name].append(figures)
+    if not found:
         return None
+    for name, several in found.items():
+        if len(several) > 1:
+            warn(day, f"{len(several)} lines for {name}, added up")
+    stations = {name: [sum(column) for column in zip(*several)] for name, several in found.items()}
+    unread = [name for name in unread if name not in stations]
     if total:
         share_rounding(stations, total)
         for fuel, energy in (("wind", 1), ("solar", 3)):
             count = sum(figures[energy] for figures in stations.values())
             if abs(count - total[energy]) > max(1, 0.05 * total[energy]):
                 warn(day, f"the {fuel} lines have {count:.2f} GWh and the sum {total[energy]:.2f}")
-        if all(total[energy] - sum(row[energy] for row in stations.values()) <= HALF_GWH for energy in (1, 3)):
+        if all(reaches(stations.values(), total, power, energy) for power, energy in ((0, 1), (2, 3))):
             unread = []  # The sum is reached without them, so nothing was cut there.
     mend(day, stations)
     for name in unread:

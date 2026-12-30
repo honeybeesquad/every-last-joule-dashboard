@@ -19,11 +19,11 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 | Period | Published, GWh | In the two tables | On this row | Source |
 |---|---:|---:|---:|---|
 | January to March 2026 | 470 | 299 | 171 | [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/), interstate plants only, less the emergency cuts |
-| April, solar | 2,417 | 687 | 1,730 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) |
+| April, solar | 2,417 | 690 | 1,727 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) |
 | May, solar | 3,235 | 759 | 2,476 | the same |
 | June, solar | 2,481 | 390 | 2,091 | the same |
 | July to December | nothing | | no figure | |
-| **A year** | | | **6,469** | |
+| **A year** | | | **6,466** | |
 
 - **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year. When more than half of the 30 days are in July to December, there is no figure, because nothing is published.
 - **Hours:** a typical solar day.
@@ -45,7 +45,7 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 - **TSO annual curtailment (latest published):** Government of India, answer to the Rajya Sabha of 28 July 2026, from Grid-India: 8.13 TWh of solar from April to June 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the nine Indian rows with a figure have 10,631
+- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the nine Indian rows with a figure have 10,632
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check

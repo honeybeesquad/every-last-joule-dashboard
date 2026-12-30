@@ -52,8 +52,10 @@ if [[ ! -d "$REPO_DIR/.git" ]]; then
 fi
 
 cd "$REPO_DIR"
-# Other hosts push here too. A commit that an earlier run could not push is kept.
-git pull --rebase origin main
+# Start from what is on GitHub. What an earlier run could not push is made again below, from the PDFs.
+git rebase --abort 2>/dev/null || true
+git fetch origin main
+git reset --hard -q origin/main
 
 cp "$GJ_CSV" "$REPO_DIR/india-gujarat-nldc-curtailed-daily.csv"
 cp "$LONG_CSV" "$REPO_DIR/india-nldc-remc-vre-daily.csv"
@@ -88,6 +90,7 @@ else
   git config user.name "Bangalore NLDC cron"
   git config user.email "bot@everylastjoule.com"
   git commit -q -m "data(india-nldc): daily REMC VRE push ($ROWS Gujarat rows, $NEW_TEXTS new report texts)"
+  # Other hosts push here too.
   git push origin main || { git pull --rebase origin main && git push origin main; }
   echo "$LOG_TAG pushed to relay repo ($ROWS Gujarat rows)"
 fi

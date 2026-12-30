@@ -10609,17 +10609,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-04-22,south,Pugalur,india-tamil-nadu,4,0.0000,0,0.0000
 2026-04-22,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-04-22,south,Tuticorin,india-tamil-nadu,45,0.0500,60,0.0800
-2026-04-22,west,Bachau,india-gujarat,32,0.0400,0,0.0000
-2026-04-22,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-04-22,west,Indore,india-madhya-pradesh,23,0.0300,0,0.0000
-2026-04-22,west,Jamkhambhalia,india-gujarat,22,0.0300,0,0.0000
-2026-04-22,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-04-22,west,Khandwa,india-madhya-pradesh,0,0.0000,57,0.0700
-2026-04-22,west,Khavda,india-gujarat,68,0.0800,1126,1.3600
-2026-04-22,west,Pachora,india-madhya-pradesh,0,0.0000,186,0.2300
-2026-04-22,west,Radhaneshda,india-gujarat,0,0.0000,115,0.1400
 2026-04-22,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-04-22,west,Rewa,india-madhya-pradesh,0,0.0000,135,0.1600
 2026-04-22,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-04-23,north,Bhadla,india-rajasthan,0,0.0000,402,0.3200
 2026-04-23,north,Bhadla 2,india-rajasthan,0,0.0000,309,0.2400
@@ -18178,10 +18168,6 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-12-15,south,Pugalur,india-tamil-nadu,0,0.0000,0,0.0000
 2026-12-15,south,RGDM,india-telangana,0,0.0000,2,0.0000
 2026-12-15,south,Tuticorin,india-tamil-nadu,0,0.0000,6,0.0000
-2026-12-15,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-12-15,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-12-15,west,Khavda,india-gujarat,8,0.0000,171,0.0400
-2026-12-15,west,Radhaneshda,india-gujarat,0,0.0000,11,0.0000
 2026-12-15,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-12-15,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-12-16,north,Bhadla,india-rajasthan,0,0.0000,0,0.0000

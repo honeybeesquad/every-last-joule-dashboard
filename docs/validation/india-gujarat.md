@@ -8,21 +8,21 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** anchored
 - **Kind:** mixed
-- **Source:** Grid-India, daily report on renewables: wind and solar that plants were told to hold back, 2,273 GWh from December 2025 to November 2026, 1,104 for the limits of the grid and 1,169 in emergencies. Days without a report are taken to be like the others. Emergency cuts are counted by grid station, in the state where it stands. Daily totals without hours. Cuts at plants with temporary access to the interstate grid are not in it (see India, other cuts).
+- **Source:** Grid-India, daily report on renewables: wind and solar that plants were told to hold back, 2,275 GWh from December 2025 to November 2026, 1,104 for the limits of the grid and 1,172 in emergencies. Days without a report are taken to be like the others. Emergency cuts are counted by grid station, in the state where it stands. Daily totals without hours. Cuts at plants with temporary access to the interstate grid are not in it (see India, other cuts).
 - **Source URL:** [https://grid-india.in/](https://grid-india.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
 - **What is counted:** two tables of Grid-India's daily report on renewables. The first one, "VRE Curtailment Details due to real time system constraints", has a row "Gujarat" for the state. The second one, "Emergency TRAS Down", has the pooling stations of the interstate grid, and those in Gujarat count here: Bachau, Bhuj, Bhuj 2, Gandhar, Jamkhambhalia, Kawas, Khavda, Radhaneshda. A plant over the border can be connected to such a station.
-- **GWh by month:** 2,273 in twelve months, 563 of wind and 1,710 of solar. 338 of the 365 days have a count in the first table and 340 in the second. The others are taken to be like those of their month.
+- **GWh by month:** 2,275 in twelve months, 563 of wind and 1,712 of solar. 338 of the 365 days have a count in the first table and 339 in the second. The others are taken to be like those of their month.
 
 | | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Limits of the grid | 0 | 20.4 | 11.5 | 78.9 | 172 | 124 | 89.7 | 181 | 118 | 182 | 73.4 | 53.7 |
-| Emergencies | 0.4 | 4.5 | 8.5 | 81.3 | 123 | 190 | 114 | 181 | 139 | 85.7 | 40.6 | 202 |
+| Emergencies | 0.4 | 4.5 | 8.5 | 81.3 | 126 | 190 | 114 | 181 | 139 | 85.7 | 40.6 | 202 |
 
-- **Last 30 days:** the count of the 30 days up to the newest report, 79.2 GWh to 26 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
+- **Last 30 days:** the count of the 30 days up to the newest report, 79.6 GWh to 26 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
 - **Repeated days:** some reports repeat an earlier day's cuts to the last digit. Such a line has no count, and nor has the part of the second table for a whole regional grid. See [`docs/data-source-log.md`](../data-source-log.md), "India".
 <!-- END MANUAL -->
 ## Calibration
@@ -38,10 +38,10 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Grid-India, daily report: 2.27 TWh from December 2025 to November 2026
+- **TSO annual curtailment (latest published):** Grid-India, daily report: 2.28 TWh from December 2025 to November 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,271 and 190, or 1,284 and 212 with the errors of the report
+- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,269 and 190, or 1,284 and 212 with the errors of the report
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
