@@ -248,7 +248,8 @@ export interface RegionData {
    * The year's waste in TWh, on an estimate whose waste changes with the time of
    * year: spill in a wet season, cuts at low prices, or a volume that is
    * published by month or quarter. `totalTWh` is only what fell in the 30 days,
-   * so do not multiply it up to a year: see `scripts/lib/yearly-twh.ts`.
+   * so do not multiply it up to a year: see `scripts/lib/yearly-twh.ts`. When
+   * the published months are not among the 30 days, `wasteStatus` is `unpublished`.
    */
   annualWasteTWh?: number;
   /**
