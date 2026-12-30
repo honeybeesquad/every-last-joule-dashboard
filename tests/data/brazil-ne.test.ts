@@ -235,8 +235,8 @@ describe("brazil-ne parser", () => {
   });
 
   it("keeps every row where a reason has a quote of its own", () => {
-    const times = ["00:00", "00:30", "01:00", "01:30", "02:00", "02:30"];
-    const reasons = ['5" busbar', '5" busbar', 'busbar 5"', '"North" line', '5" busbar', '"Line 1\nline 2"'];
+    const times = ["00:00", "00:30", "01:00", "01:30", "02:00", "02:30", "03:00", "03:30"];
+    const reasons = ['5" busbar', '5" busbar', 'busbar 5"', '"North" line', '"Line 5', 'busbar 5"', '"Line 5', '"Line 1\nline 2"'];
     const sample = [HEADER_2026, ...times.map((time, i) => rowWithReason(time, reasons[i], i + 1))].join("\n");
     expect(parseOnsCurtailmentCsv(sample)["brazil-maranhao"]).toEqual(
       times.map((time, i) => ({ utcTimestamp: `2026-09-01T0${3 + Math.floor(i / 2)}:${time.slice(3)}:00.000Z`, mw: i + 1, intervalHours: 0.5 })),

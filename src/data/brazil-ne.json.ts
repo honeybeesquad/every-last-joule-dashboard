@@ -141,11 +141,7 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   const out: OnsParsed = { halfHours: [], points, firstEstimates, generation, reasons };
   if (!normalized) return out;
 
-  // The reason for a limit, up to 600 characters, can hold line breaks and semicolons inside quotes, and ONS's figures
-  // come after it. Only quotes around a whole field count: one inside a reason must not pair up with one in a later row.
-  const lines = normalized
-    .replace(/(?<=[;\n])"(?:[^"]|""){0,600}"(?=[;\r\n]|$)/g, (reason) => reason.replace(/[;\r\n]+/g, " "))
-    .split(/\r?\n/);
+  const lines = normalized.split(/\r?\n/);
   if (lines.length < 2) return out;
 
   const headers = lines[0].split(";");
@@ -167,17 +163,29 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   }
 
   const times = new Map<string, string | null>();
+  const timeOf = (cells: string[]): string | null => {
+    const localTimestamp = cells[timestampIndex]?.trim() ?? "";
+    let utcTimestamp = times.get(localTimestamp);
+    if (utcTimestamp === undefined) times.set(localTimestamp, (utcTimestamp = utcTime(localTimestamp)));
+    return utcTimestamp;
+  };
   const totals = new Map<string, Map<string, { curtailedMw: number; firstEstimateMw: number; generationMw: number }>>();
   const reasonTotals = new Map<string, Map<string, Record<OnsReason, number>>>();
 
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i];
+    let line = lines[i];
     if (!line) continue;
 
-    const cells = line.split(";");
-    const localTimestamp = cells[timestampIndex]?.trim() ?? "";
-    let utcTimestamp = times.get(localTimestamp);
-    if (utcTimestamp === undefined) times.set(localTimestamp, (utcTimestamp = utcTime(localTimestamp)));
+    // The reason for a limit can hold line breaks and semicolons, inside quotes, and ONS's figures come after it. So a row
+    // with an odd number of quotes goes on in the next line, unless that line has a half hour of its own: then it is a row.
+    while (line.split('"').length % 2 === 0 && i + 1 < lines.length && timeOf(lines[i + 1].split(";")) === null) {
+      line += ` ${lines[++i]}`;
+    }
+    let cells = line.split(";");
+    if (cells.length > headers.length) {
+      cells = line.replace(/(?<=;)"(?:[^"]|"")*"(?=;|$)/g, (reason) => reason.replaceAll(";", " ")).split(";");
+    }
+    const utcTimestamp = timeOf(cells);
     if (utcTimestamp === null) continue;
     const state = cells[stateIndex]?.trim().toUpperCase();
     const regionId = STATE_TO_REGION[state] ?? "brazil-other";
