@@ -5,8 +5,9 @@
 >
 > - **What it does:** `docs/ops/britta-india-cea-daily.sh` fetches the missing days of CEA's daily sheets for 19
 >   states and groups, and pushes the `india-*-gen-daily.csv` files to the relay repo.
-> - **When:** 06:30 each day, by `~/Library/LaunchAgents/com.everylastjoule.india-cea.plist`. After an outage it
->   goes back to the last day on record.
+> - **When:** 06:30 each day, by `~/Library/LaunchAgents/com.everylastjoule.india-cea.plist`. It asks for
+>   every missing day of the last 60, or since the last day on record after a longer outage. A run ends with an
+>   error in the log when nothing newer than seven days is on record.
 > - **Where:** `~/code/elj-relay/india-cea/`, with the script as `run.sh`, its log as `run.log`, copies of
 >   `scripts/bootstrap-india-gen-re.py` and `scripts/lib/india_cea_excel.py` under `scripts/`, and
 >   `data/historical` as a link to `~/code/elj-relay/data-relay-repo`. The copy of the first has a general
