@@ -181,7 +181,8 @@ def label(name: re.Match[str]) -> str:
 
 
 def by_column(lines) -> list[tuple[str, Figures | None]]:
-    """For a table in which some lines have one fuel only: its column says which."""
+    """For a table in which some lines have one fuel only: its column says which. A station
+    whose figures cannot be read has an empty list, and one with a bare name None."""
     starts = [(four.start(1), four.start(3)) for *_, four in lines if four]
     if not starts:
         return []
@@ -195,9 +196,10 @@ def by_column(lines) -> list[tuple[str, Figures | None]]:
         if station:
             if waiting:
                 rows.append((waiting, None))
-            waiting = None if figures else station
-            if figures:
-                rows.append((station, figures))
+            garbled = not figures and re.search(r"\d", text[end:])
+            waiting = None if figures or garbled else station
+            if not waiting:
+                rows.append((station, figures or []))
         elif waiting:
             rows.append((waiting, figures))
             waiting = None
@@ -253,12 +255,13 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
         return None
     found: dict[str, list[Figures]] = {}
     unread: list[str] = []
+    bare: list[str] = []
     total = None
     for name, figures in read_table(table, day):
         if name == SUM:
             total = figures
-        elif figures is None:
-            unread.append(name)
+        elif not figures:
+            (bare if figures is None else unread).append(name)
         elif figures not in found.setdefault(name, []):
             found[name].append(figures)
     if not found:
@@ -267,7 +270,7 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
         if len(several) > 1:
             warn(day, f"{len(several)} lines for {name}, added up")
     stations = {name: [sum(column) for column in zip(*several)] for name, several in found.items()}
-    unread = [name for name in unread if name not in stations]
+    unread += [name for name in bare if name not in stations]
     if total:
         share_rounding(stations, total)
         for fuel, energy in (("wind", 1), ("solar", 3)):

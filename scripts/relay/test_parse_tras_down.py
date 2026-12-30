@@ -158,6 +158,8 @@ class ParseTrasDown(unittest.TestCase):
     def test_keeps_a_state_when_a_name_is_printed_twice_and_has_figures(self) -> None:
         rows = self.read(line("Bhadla"), line("Bhadla", "0", "0.00", "606", "1.12"), line("Bikaner", "0", "0.00", "606", "1.13"))
         self.assertEqual(sorted(rows), ["Bhadla", "Bikaner"])
+        rows = self.read(line("Bhadla", "0", "0.00", "6x6", "1.12"), line("Bhadla", "0", "0.00", "606", "1.12"), line("Bhuj", "0", "0.00", "6", "0.02"))
+        self.assertEqual(list(rows), ["Bhuj"])
 
     def test_takes_the_sum_as_proof_only_when_the_lines_make_it(self) -> None:
         short = self.read(
