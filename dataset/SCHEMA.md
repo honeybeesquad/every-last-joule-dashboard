@@ -23,7 +23,7 @@ A comma-separated file in UTF-8, with a byte-order mark so that Excel reads the 
 | `uncertainty_pct` | number | The margin on `peak_gw`: ± this many percent. |
 | `waste_gwh_30d` | number | Energy lost in the last 30 days, in GWh. |
 | `peak_gw` | number | The highest of `profile_h00` to `profile_h23`, in GW. |
-| `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. |
+| `waste_twh_year` | number | The year's loss in TWh, on an estimate that changes with the time of year. Do not multiply its 30 days up to a year. `india-grid-india` can have it with `waste_gwh_30d` blank, because its volume is only published for January to June. |
 | `output_gwh_30d` | number | What the same fleet produced in the 30 days, in GWh. In China's provinces it is a 30-day part of the output of the same calendar months. Do not add this column up: some fleets have two rows, one for the grid's cuts and one for the hours with negative prices. |
 | `output_basis` | text | `measured-independent`: loss and output are counted apart. `derived-from-generation`: the loss is the output times a rate. `split-by-output`: the loss of wind and solar is counted together, and divided between them by their output. `anchor-implied`: the loss is a published volume, spread over the window. |
 | `waste_share_pct` | number | The loss as a percentage of what the fleet could have produced, which is the loss plus the output. Only where the two are counted apart: elsewhere it would only return the rate that went in. |

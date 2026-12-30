@@ -13,13 +13,17 @@ The table has a line for each pooling station of the interstate grid: the highes
 and the energy in MU (1 MU = 1 GWh), for wind and for solar. STATIONS says which state a
 station stands in. A plant over the border can be connected to it.
 
-The figures are the report's own, with two exceptions:
+The figures are the report's own, with these exceptions, and stderr names each one but the
+rounding:
 
 - Energy that the highest power could not have made in 24 hours is an error, and the field
-  stays empty. On 8 July 2026 Neemuch has 463.82 GWh at 128 MW. Such days are named on
-  stderr.
-- The lines of some reports are rounded to whole GWh, and the last line, the sum, is not.
-  What the lines lack goes to the stations with power and no energy, by their power.
+  stays empty. On 8 July 2026 Neemuch has 463.82 GWh at 128 MW. When a state's errors are
+  more than a fifth of what is left, too little is known, and its lines stay out.
+- A regional grid sometimes gives whole GWh, and the last line, the sum, is not rounded.
+  What the lines lack goes to its stations with power and no energy, by their power.
+- Khandwa and Khavda, neighbours in the table and in different states, are sometimes the
+  wrong way round. Khandwa has only solar plants, so wind on its line is the sign of it.
+- Khavda's wind and solar are sometimes the wrong way round. It has far more solar.
 
 Some reports repeat figures of an earlier day. Those are kept here, and
 src/data/india.json.ts leaves them out.
@@ -30,6 +34,7 @@ import csv
 import gzip
 import re
 import sys
+import zlib
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -89,6 +94,12 @@ REPORTED = re.compile(r"Date of reporting:\s*(\d{1,2})[-/. ]([A-Za-z]{3})[a-z]*[
 # Slack over MW x 24 h: the MW are rounded, and so are the lines in whole GWh.
 SLACK = 1.15
 ROUNDING_GWH = 0.06
+# The most that rounding to a whole GWh takes from a line.
+HALF_GWH = 0.5
+# Khavda's wind never had more power than this, but for two days with solar's figures.
+KHAVDA_WIND_MW = 1000
+# A state's errors against the energy of its other lines.
+MOST_LEFT_OUT = 0.2
 
 # Wind MW, wind GWh, solar MW, solar GWh.
 Figures = list[float]
@@ -122,7 +133,11 @@ def number(text: str) -> float:
         return 0.0
 
 
-def read_table(table: str) -> list[tuple[str, Figures]]:
+def warn(day: date, text: str) -> None:
+    print(f"{day}: {text}", file=sys.stderr)
+
+
+def read_table(table: str, day: date) -> list[tuple[str, Figures]]:
     """The lines with their figures. A name and its figures may stand on two lines."""
     table = NIL.sub(lambda nil: "0".rjust(len(nil[0])), table)
     lines = []
@@ -130,13 +145,20 @@ def read_table(table: str) -> list[tuple[str, Figures]]:
         text = f" {text}"
         name = NAME.search(text)
         four = FOUR.search(text, name.end() if name else 0)
-        if name or four:
+        if four and not name and (other := re.search(r"[A-Za-z]{3,}.*", text[: four.start()])):
+            warn(day, f"unknown station {other[0].strip()}, left out")
+        elif name or four:
             lines.append((text, name, four))
     names = [label(name) for _, name, _ in lines if name]
     figures = [[number(value) for value in four.groups()] for _, _, four in lines if four]
     if len(names) == len(figures):
         return list(zip(names, figures))
     return by_column(lines)
+
+
+def place(station: str) -> tuple[str, str]:
+    """The regional grid and the state."""
+    return STATIONS[re.sub(r" \d$", "", station)]
 
 
 def label(name: re.Match[str]) -> str:
@@ -172,14 +194,35 @@ def possible(mw: float, gwh: float) -> bool:
     return gwh <= mw * 24 / 1000 * SLACK + ROUNDING_GWH
 
 
-def share_rounding(rows: list[Figures], total: Figures) -> None:
+def share_rounding(stations: dict[str, Figures], total: Figures) -> None:
     for power, energy in ((0, 1), (2, 3)):
-        lacking = total[energy] - sum(row[energy] for row in rows)
-        empty = [row for row in rows if row[energy] == 0 and row[power] > 0]
-        mw = sum(row[power] for row in empty)
-        if lacking > ROUNDING_GWH and possible(mw, lacking):
-            for row in empty:
-                row[energy] = lacking * row[power] / mw
+        lacking = total[energy] - sum(figures[energy] for figures in stations.values())
+        rounded = [
+            grid for grid in ("north", "west", "south")
+            if all(figures[energy].is_integer() for name, figures in stations.items() if place(name)[0] == grid)
+        ]
+        empty = [
+            figures for name, figures in stations.items()
+            if place(name)[0] in rounded and figures[energy] == 0 and figures[power] > 0
+        ]
+        mw = sum(figures[power] for figures in empty)
+        if ROUNDING_GWH < lacking <= HALF_GWH * len(empty) and possible(mw, lacking):
+            for figures in empty:
+                figures[energy] = lacking * figures[power] / mw
+
+
+def mend(day: date, stations: dict[str, Figures]) -> None:
+    """Put right the two mix-ups of the report that the docstring names."""
+    khandwa, khavda = stations.get("Khandwa"), stations.get("Khavda")
+    if not khandwa or not khavda:
+        return
+    if khandwa[0] > 0 and khandwa[0] + khandwa[2] > khavda[0] + khavda[2]:
+        warn(day, "Khandwa and Khavda changed places")
+        khandwa, khavda = khavda, khandwa
+        stations.update(Khandwa=khandwa, Khavda=khavda)
+    if khavda[0] > max(KHAVDA_WIND_MW, khavda[2]):
+        warn(day, "Khavda's wind and solar changed places")
+        stations["Khavda"] = [*khavda[2:], *khavda[:2]]
 
 
 def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures]]] | None:
@@ -189,7 +232,7 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
         return None
     stations: dict[str, Figures] = {}
     total = None
-    for name, figures in read_table(table):
+    for name, figures in read_table(table, day):
         if name == SUM:
             total = figures
         else:
@@ -197,25 +240,34 @@ def read_report(filename: str, text: str) -> tuple[date, list[tuple[str, Figures
     if not stations:
         return None
     if total:
-        share_rounding(list(stations.values()), total)
+        share_rounding(stations, total)
         for fuel, energy in (("wind", 1), ("solar", 3)):
             count = sum(figures[energy] for figures in stations.values())
             if abs(count - total[energy]) > max(1, 0.05 * total[energy]):
-                print(f"{day}: the {fuel} lines have {count:.2f} GWh and the sum {total[energy]:.2f}", file=sys.stderr)
+                warn(day, f"the {fuel} lines have {count:.2f} GWh and the sum {total[energy]:.2f}")
+    mend(day, stations)
     return day, list(stations.items())
 
 
 def csv_rows(day: date, lines: list[tuple[str, Figures]]) -> list[list[str]]:
     rows = []
+    kept: dict[str, float] = {}
+    left_out: dict[str, float] = {}
     for name, (wind_mw, wind_gwh, solar_mw, solar_gwh) in lines:
+        grid, state = place(name)
         cells = []
         for fuel, mw, gwh in (("wind", wind_mw, wind_gwh), ("solar", solar_mw, solar_gwh)):
-            if not possible(mw, gwh):
-                print(f"{day}: left out {name}, {fuel}: {gwh:g} GWh at {mw:g} MW", file=sys.stderr)
-            cells += [f"{mw:g}", f"{gwh:.4f}" if possible(mw, gwh) else ""]
-        rows.append([day.isoformat(), *STATIONS[re.sub(r" \d$", "", name)], *cells])
-        rows[-1].insert(2, name)
-    return sorted(rows)
+            fits = possible(mw, gwh)
+            if not fits:
+                warn(day, f"left out {name}, {fuel}: {gwh:g} GWh at {mw:g} MW")
+            part = kept if fits else left_out
+            part[state] = part.get(state, 0) + gwh
+            cells += [f"{mw:g}", f"{gwh:.4f}" if fits else ""]
+        rows.append([day.isoformat(), grid, name, state, *cells])
+    unknown = {state for state, gwh in left_out.items() if gwh > MOST_LEFT_OUT * kept.get(state, 0)}
+    for state in sorted(unknown):
+        warn(day, f"left out {state}, too much of it is wrong")
+    return sorted(row for row in rows if row[3] not in unknown)
 
 
 def read_text(path: Path) -> str:
@@ -231,7 +283,7 @@ def main(argv: list[str]) -> int:
     for path in sorted(Path(argv[1]).glob("*.txt*")):
         try:
             report = read_report(path.name, read_text(path))
-        except (OSError, EOFError, ValueError) as err:
+        except (OSError, EOFError, ValueError, zlib.error) as err:
             print(f"{path.name}: {err}", file=sys.stderr)
             continue
         # Some days have two copies. The first one counts, as in the first table.

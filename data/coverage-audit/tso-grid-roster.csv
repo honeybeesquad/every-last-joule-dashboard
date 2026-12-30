@@ -303,25 +303,25 @@ Tohoku Solar (Japan),JPN,solar,live-tso,,legacy-unspecified,japan-tohoku-solar,E
 Tohoku Wind (Japan),JPN,wind,live-tso,,legacy-unspecified,japan-tohoku-wind,Existing live waste or Path-B generation×rate.
 Vietnam,VNM,solar,not-collecting,statics,unpublished,vietnam,Country/T3 stub — Ember/IRENA is not TSO collection.
 Thailand,THA,solar,no-public-series,tso-grid-markers,unpublished,thailand,Grid present; no public ops series wired.
-Rajasthan,IND,mixed,relay-tso,india,measured,india-rajasthan,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Gujarat,IND,mixed,relay-tso,india,measured,india-gujarat,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Tamil Nadu,IND,mixed,relay-tso,india,measured,india-tamil-nadu,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Karnataka,IND,mixed,relay-tso,india,measured,india-karnataka,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Andhra Pradesh,IND,mixed,relay-tso,india,measured,india-andhra-pradesh,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Maharashtra,IND,mixed,relay-tso,india,measured,india-maharashtra,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-India East,IND,solar,relay-tso,india,unpublished,india-east,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Madhya Pradesh,IND,mixed,relay-tso,india,measured,india-madhya-pradesh,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Telangana,IND,mixed,relay-tso,india,measured,india-telangana,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Uttar Pradesh,IND,solar,relay-tso,india,unpublished,india-uttar-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Punjab,IND,solar,relay-tso,india,unpublished,india-punjab,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Odisha,IND,solar,relay-tso,india,unpublished,india-odisha,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Chhattisgarh,IND,solar,relay-tso,india,unpublished,india-chhattisgarh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Kerala,IND,mixed,relay-tso,india,unpublished,india-kerala,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Haryana,IND,solar,relay-tso,india,unpublished,india-haryana,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Assam,IND,solar,relay-tso,india,unpublished,india-assam,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Himachal Pradesh,IND,solar,relay-tso,india,unpublished,india-himachal-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Uttarakhand,IND,solar,relay-tso,india,unpublished,india-uttarakhand,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-India rest,IND,solar,relay-tso,india,unpublished,india-rest,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Rajasthan,IND,mixed,relay-tso,india,measured,india-rajasthan,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Gujarat,IND,mixed,relay-tso,india,measured,india-gujarat,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Tamil Nadu,IND,mixed,relay-tso,india,measured,india-tamil-nadu,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Karnataka,IND,mixed,relay-tso,india,measured,india-karnataka,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Andhra Pradesh,IND,mixed,relay-tso,india,measured,india-andhra-pradesh,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Maharashtra,IND,mixed,relay-tso,india,measured,india-maharashtra,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+India East,IND,solar,relay-tso,india,unpublished,india-east,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Madhya Pradesh,IND,mixed,relay-tso,india,measured,india-madhya-pradesh,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Telangana,IND,mixed,relay-tso,india,measured,india-telangana,"Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station."
+Uttar Pradesh,IND,solar,relay-tso,india,unpublished,india-uttar-pradesh,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Punjab,IND,solar,relay-tso,india,unpublished,india-punjab,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Odisha,IND,solar,relay-tso,india,unpublished,india-odisha,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Chhattisgarh,IND,solar,relay-tso,india,unpublished,india-chhattisgarh,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Kerala,IND,mixed,relay-tso,india,unpublished,india-kerala,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Haryana,IND,solar,relay-tso,india,unpublished,india-haryana,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Assam,IND,solar,relay-tso,india,unpublished,india-assam,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Himachal Pradesh,IND,solar,relay-tso,india,unpublished,india-himachal-pradesh,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+Uttarakhand,IND,solar,relay-tso,india,unpublished,india-uttarakhand,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
+India rest,IND,solar,relay-tso,india,unpublished,india-rest,CEA's daily output by state. Grid-India's daily report has next to no cuts here.
 Cyprus,CYP,solar,live-tso,cyprus-curtailment,measured,cyprus,"EAC monthly reports: the energy cut each day at the plants on its distribution grid, and at the rooftop systems that it switches off by remote control. Cuts on the transmission grid are not in them."
 Cyprus Wind,CYP,wind,not-collecting,statics,legacy-unspecified,cyprus-wind,A named report has the volume; it is typed in. No feed.
 Ethiopia,ETH,hydro,no-public-series,tso-grid-markers,unpublished,ethiopia,Grid present; no public ops series wired.

@@ -259,10 +259,10 @@ function classify(id: string, tier: string, provenance: string | undefined): Pic
     return { collectStatus: "no-public-series", loaderKey: "tso-grid-markers", wasteStatus: "unpublished", notes: "Grid present; no public ops series wired." };
   }
   if (INDIA_COUNTED.has(id)) {
-    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "measured", notes: "Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it." };
+    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "measured", notes: "Grid-India's daily report: cuts for the limits of the grid by state, and emergency cuts by grid station." };
   }
   if (INDIA_OUTPUT_ONLY.has(id)) {
-    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "unpublished", notes: "CEA's daily output by state. Cuts are only published for the country, or by state for a few months." };
+    return { collectStatus: "relay-tso", loaderKey: "india", wasteStatus: "unpublished", notes: "CEA's daily output by state. Grid-India's daily report has next to no cuts here." };
   }
   if (RELAY_TSO.has(id)) {
     const loaderKey = id.startsWith("mexico")

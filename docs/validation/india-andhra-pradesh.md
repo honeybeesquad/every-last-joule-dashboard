@@ -15,12 +15,12 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 
 <!-- BEGIN MANUAL -->
 - **What is counted:** two tables of Grid-India's daily report on renewables. The first one, "VRE Curtailment Details due to real time system constraints", has a row "Andhra Pradesh" for the state. The second one, "Emergency TRAS Down", has the pooling stations of the interstate grid, and those in Andhra Pradesh count here: Anantapur, Kurnool, Kurnool 3, NPKunta, Simhadri. A plant over the border can be connected to such a station.
-- **GWh by month:** 263 in twelve months, 20.8 of wind and 242 of solar. 350 of the 365 days have a count in the first table and 352 in the second. The others are taken to be like those of their month.
+- **GWh by month:** 263 in twelve months, 20.6 of wind and 242 of solar. 350 of the 365 days have a count in the first table and 352 in the second. The others are taken to be like those of their month.
 
 | | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Limits of the grid | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Emergencies | 0.1 | 1.0 | 0.8 | 22.9 | 28.0 | 34.8 | 21.9 | 34.7 | 30.9 | 16.8 | 10.0 | 61.0 |
+| Emergencies | 0.1 | 1.0 | 0.8 | 22.9 | 28.0 | 34.8 | 21.9 | 34.7 | 30.9 | 16.8 | 9.9 | 60.9 |
 
 - **Last 30 days:** the count of the 30 days up to the newest report, 2.9 GWh to 26 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
 - **Repeated days:** some reports repeat an earlier day's cuts to the last digit. Such a line has no count, and nor has the part of the second table for a whole regional grid. See [`docs/data-source-log.md`](../data-source-log.md), "India".
@@ -42,7 +42,7 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 - **TSO annual curtailment (latest published):** Grid-India, daily report: 0.26 TWh from December 2025 to November 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,286 and 212
+- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,271 and 190, or 1,284 and 212 with the errors of the report
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
@@ -52,7 +52,7 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 | # | Item | Verdict | Reason |
 |---|------|---------|--------|
 | 1 | DSM / deviation values used as curtailment | no | The tables are Grid-India's lists of cuts, not of deviations from a schedule |
-| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it: energy that it could not have made in 24 hours is left out |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it: energy that it could not have made in 24 hours is left out, and so is the state on a day when too much is wrong |
 | 3 | Instruction percentage without a generation denominator | no | The report has energy, not percentages |
 | 4 | Blank or dash treated as zero | no | A line with 0 MU is a zero. A day without a line, or with a repeated one, has no figure, and the 30 days are scaled up for it |
 | 5 | Modelled fallback labelled as verified measurement | no | No estimate stands in for the count: with too few days the row keeps its last record, and the site marks it as stale. The even hours are stated in the note |

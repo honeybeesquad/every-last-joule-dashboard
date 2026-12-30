@@ -172,6 +172,9 @@ describe("the emergency table", () => {
       "2026-07-08,west,Bhuj,india-gujarat,180,0.3500,0,0.0000",
     ].join("\n");
     expect(emergencyCounts(parseDelimitedRows(table), "india-madhya-pradesh")).toEqual([{ day: "2026-07-08", wind: 0.02, solar: 0.47 }]);
+    // On this day too much of Karnataka's part was wrong, and the parser left the state out.
+    expect(emergencyCounts(parseDelimitedRows(`${table}\n2026-07-07,south,Gadag,india-karnataka,5,0.0100,0,0.0000\n2026-07-08,south,Karur,india-tamil-nadu,5,0.0100,0,0.0000`), "india-karnataka"))
+      .toEqual([{ day: "2026-07-07", wind: 0.01, solar: 0 }]);
   });
 });
 
@@ -223,7 +226,8 @@ describe("the national row", () => {
 
   it("has a year's volume, and nothing in the months without a published figure", () => {
     expect(build()[NATIONAL].annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH, 6);
-    expect(build()[NATIONAL].totalTWh).toBe(0);
+    expect(build()[NATIONAL]).toMatchObject({ totalTWh: 0, wasteStatus: "unpublished" });
+    expect(build()[NATIONAL].sourceNote).toContain("So there is no figure for the last 30 days.");
     const { annualWasteTWh } = build(twoADay, { emergencies: twoADay })[NATIONAL];
     expect(annualWasteTWh! * 1000).toBeCloseTo(YEAR_GWH - 3.25 * (90 + 2 * 91), 6);
   });
@@ -235,11 +239,11 @@ describe("the national row", () => {
   });
 
   it("is an estimate, beside the output of the whole country", () => {
-    const row = build()[NATIONAL];
+    const row = build(noCuts, { now: new Date("2026-05-31T10:00:00Z") })[NATIONAL];
     expect(row.wasteStatus).toBeUndefined();
     expect(row.generationBasis).toBe("anchor-implied");
     expect(row.generationTotalTWh).toBeCloseTo(0.15 * (COUNTED_IDS.length + OUTPUT_ONLY_IDS.length), 10);
-    expect(row.sourceNote).toContain("at the rate of 2026-11 and 2025-12");
+    expect(row.sourceNote).toContain("at the rate of 2026-05");
   });
 
   it("is solar, on the hours of the day", () => {
@@ -303,10 +307,12 @@ describe("the files in the repo, up to 21 December 2026", () => {
     expect(annualWasteTWh).toBeLessThan(7);
   });
 
-  it("have the emergency cuts that CREA counted from April to June 2026: 211 GWh of wind and 1,286 of solar", () => {
+  it("have the emergency cuts that CREA counted from April to June 2026, less those that cannot be right", () => {
+    // CREA has 211 GWh of wind and 1,286 of solar. The report's own figures make 212 and 1,284, and on six days the
+    // parser leaves out or puts right a part of them.
     const days = COUNTED_IDS.flatMap((id) => emergencyCounts(emergencies(), id)).filter(({ day }) => day >= "2026-04-01" && day <= "2026-06-30");
-    expect(Math.abs(sum(days.map((day) => day.wind)) - 211)).toBeLessThan(5);
-    expect(Math.abs(sum(days.map((day) => day.solar)) - 1286)).toBeLessThan(5);
+    expect(Math.abs(sum(days.map((day) => day.wind)) - 190)).toBeLessThan(3);
+    expect(Math.abs(sum(days.map((day) => day.solar)) - 1271)).toBeLessThan(3);
   });
 
   it("have energy in the columns for energy, not power", () => {

@@ -63,14 +63,15 @@ cp "$LONG_CSV" "$REPO_DIR/india-nldc-remc-vre-daily.csv"
 TEXT_DIR="$REPO_DIR/india-nldc-remc-text"
 mkdir -p "$TEXT_DIR"
 TMP_TEXT="$(mktemp)"
-trap 'rm -f "$TMP_TEXT"' EXIT
+trap 'rm -f "$TMP_TEXT" "$TMP_TEXT.gz"' EXIT
 NEW_TEXTS=0
 for pdf in "$PDF_DIR"/*.pdf; do
   [[ -e "$pdf" ]] || continue
   text="$TEXT_DIR/$(basename "$pdf" .pdf).txt.gz"
   [[ -s "$text" ]] && continue
   if pdftotext -layout "$pdf" "$TMP_TEXT" 2>/dev/null && [[ -s "$TMP_TEXT" ]]; then
-    gzip -9nc "$TMP_TEXT" > "$text"
+    # Moved into place when whole: a file that is there is not written again.
+    gzip -9nc "$TMP_TEXT" > "$TMP_TEXT.gz" && mv "$TMP_TEXT.gz" "$text"
     NEW_TEXTS=$((NEW_TEXTS + 1))
   else
     echo "$LOG_TAG WARN: no text in $(basename "$pdf")" >&2

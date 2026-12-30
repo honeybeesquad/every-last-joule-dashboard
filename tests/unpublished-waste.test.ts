@@ -11,7 +11,8 @@ import { snapshotRecords } from "./lib/snapshot-records";
 describe("regions without a waste figure", () => {
   it("are the ones whose loader serves the waste as unpublished", () => {
     const served = [...snapshotRecords(), ...Object.values(buildAllStatics())]
-      .filter((record) => record.wasteStatus === "unpublished")
+      // India's other cuts have a published volume for the first half of the year, so the region has a figure.
+      .filter((record) => record.wasteStatus === "unpublished" && record.annualWasteTWh === undefined)
       .map((record) => record.regionId);
     // The committed ENTSO-E snapshot is older than its zones without a waste figure.
     const zones = ZONES.filter((zone) => "wasteStatus" in zone && zone.wasteStatus === "unpublished")

@@ -57,7 +57,7 @@ const ALL_SOLAR_CUTS_GWH: Readonly<Record<string, number>> = { "2026-04": 2417, 
 const INTERSTATE_GWH = 470;
 const INTERSTATE_MONTHS = ["2026-01", "2026-02", "2026-03"];
 
-/** Months for which nothing is published beyond the two tables. */
+/** Months for which nothing is published beyond the two tables. The row has no figure in them. */
 const NOTHING_PUBLISHED = ["2025-12", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 
 const WINDOW_DAYS = 30;
@@ -131,14 +131,16 @@ export function gridLimitCounts(report: readonly Row[], id: string): Day[] {
  * three regional grids fill in their parts of the table apart, and any of them can repeat
  * an earlier day. The energy of a repeat can differ, where the relay's parser has shared
  * out what rounding took. An empty field is a figure that cannot be right, and adds nothing.
+ * The parser leaves a state's lines out of a day when too much of them is wrong.
  */
 export function emergencyCounts(report: readonly Row[], id: string): Day[] {
   const grid = report.find((row) => row.region_id === id)?.grid;
   const parts = byDay(report.filter((row) => row.grid === grid));
-  return withoutRepeats(parts, POWER).map((lines) => {
+  return withoutRepeats(parts, POWER).flatMap((lines) => {
     const stations = lines.filter((row) => row.region_id === id);
+    if (stations.length === 0) return [];
     const gwh = (column: string) => stations.reduce((sum, row) => sum + Number(row[column]), 0);
-    return { day: lines[0].date, wind: gwh("wind_curtailed_gwh"), solar: gwh("solar_curtailed_gwh") };
+    return [{ day: lines[0].date, wind: gwh("wind_curtailed_gwh"), solar: gwh("solar_curtailed_gwh") }];
   });
 }
 
@@ -265,18 +267,19 @@ function otherCuts(counts: readonly Counts[], sheets: readonly Volume[], now: Da
   const note =
     "Cuts in India beyond the daily counts of eight states, for the most part at solar plants with temporary access to the " +
     "interstate grid: the government's answer to parliament for solar in April to June 2026, and Ember's figure for January to " +
-    "March. Nothing is published for July to December, so these months count as zero, and the year is a lower bound.";
+    "March. Nothing is published for July to December, so the year's total has only the other months.";
   const region = buildPublishedRegion(NATIONAL_ID, { gwh, shape: cuts, note }, now);
+  const published = region.totalTWh > 0;
   return {
     ...region,
     lastSuccessAt,
     sourceStatus,
     sourceNote:
-      `${region.sourceNote} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
+      `${published ? region.sourceNote : `${note} So there is no figure for the last 30 days.`} The output is the whole country's, from the daily sheets of the Central Electricity Authority (CEA): ` +
       `${amount(country.wind + country.solar)} in the 30 days to ${oldest}.`,
     fuelShare: { solar: 1, wind: 0 },
     ...output(country),
-    generationBasis: "anchor-implied",
+    ...(published ? { generationBasis: "anchor-implied" } : { wasteStatus: "unpublished" }),
   };
 }
 

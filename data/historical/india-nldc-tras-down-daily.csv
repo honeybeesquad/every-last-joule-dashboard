@@ -4242,16 +4242,11 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2025-10-10,west,Bhuj,india-gujarat,9,0.0340,0,0.0000
 2025-10-10,west,Bhuj 2,india-gujarat,26,0.0880,0,0.0000
 2025-10-10,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2025-10-10,west,Indore,india-madhya-pradesh,0,0.0000,0,0.0000
 2025-10-10,west,Jamkhambhalia,india-gujarat,0,0.0000,0,0.0000
 2025-10-10,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2025-10-10,west,Khandwa,india-madhya-pradesh,0,0.0000,165,
 2025-10-10,west,Khavda,india-gujarat,222,0.6750,2526,8.4100
-2025-10-10,west,Neemuch,india-madhya-pradesh,0,0.0000,188,0.6300
-2025-10-10,west,Pachora,india-madhya-pradesh,0,0.0000,607,1.9600
 2025-10-10,west,Radhaneshda,india-gujarat,0,0.0000,313,1.0000
 2025-10-10,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2025-10-10,west,Rewa,india-madhya-pradesh,0,0.0000,353,1.1400
 2025-10-10,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2025-10-11,north,Bhadla,india-rajasthan,0,0.0000,1515,5.5100
 2025-10-11,north,Bhadla 2,india-rajasthan,0,0.0000,1631,6.2100
@@ -8392,20 +8387,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-02-13,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-02-13,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-02-13,south,Tuticorin,india-tamil-nadu,0,0.0000,0,0.0000
-2026-02-13,west,Bachau,india-gujarat,5,0.0010,0,0.0000
-2026-02-13,west,Bhuj,india-gujarat,21,0.0050,0,0.0000
-2026-02-13,west,Bhuj 2,india-gujarat,6,0.0020,0,0.0000
-2026-02-13,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-02-13,west,Indore,india-madhya-pradesh,0,0.0000,0,0.0000
-2026-02-13,west,Jamkhambhalia,india-gujarat,3,0.0000,0,
-2026-02-13,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-02-13,west,Khandwa,india-madhya-pradesh,17,0.0000,0,
-2026-02-13,west,Khavda,india-gujarat,21,0.0050,287,0.0700
-2026-02-13,west,Neemuch,india-madhya-pradesh,0,0.0000,0,0.0000
-2026-02-13,west,Pachora,india-madhya-pradesh,56,0.0000,0,
-2026-02-13,west,Radhaneshda,india-gujarat,33,0.0000,0,0.0000
 2026-02-13,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-02-13,west,Rewa,india-madhya-pradesh,39,0.0000,0,
 2026-02-13,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-02-14,north,Bhadla,india-rajasthan,0,0.0000,0,0.0000
 2026-02-14,north,Bhadla 2,india-rajasthan,0,0.0000,0,0.0000
@@ -9588,7 +9570,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-03-21,west,Jamkhambhalia,india-gujarat,54,0.0700,0,0.0000
 2026-03-21,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-03-21,west,Khandwa,india-madhya-pradesh,0,0.0000,300,0.7100
-2026-03-21,west,Khavda,india-gujarat,3833,9.3700,185,0.2700
+2026-03-21,west,Khavda,india-gujarat,185,0.2700,3833,9.3700
 2026-03-21,west,Neemuch,india-madhya-pradesh,0,0.0000,303,0.4200
 2026-03-21,west,Pachora,india-madhya-pradesh,0,0.0000,923,2.1100
 2026-03-21,west,Radhaneshda,india-gujarat,0,0.0000,528,1.1100
@@ -10306,18 +10288,10 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-04-12,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-04-12,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-04-12,south,Tuticorin,india-tamil-nadu,144,0.2800,191,0.6100
-2026-04-12,west,Bachau,india-gujarat,29,,0,0.0000
-2026-04-12,west,Bhuj,india-gujarat,112,,0,0.0000
-2026-04-12,west,Bhuj 2,india-gujarat,28,,0,0.0000
-2026-04-12,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
 2026-04-12,west,Indore,india-madhya-pradesh,26,0.1000,0,0.0000
-2026-04-12,west,Jamkhambhalia,india-gujarat,40,1.1300,0,0.0000
-2026-04-12,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-04-12,west,Khandwa,india-madhya-pradesh,0,0.0000,513,0.1600
-2026-04-12,west,Khavda,india-gujarat,151,0.4700,2757,9.4100
 2026-04-12,west,Neemuch,india-madhya-pradesh,0,0.0000,151,0.2300
 2026-04-12,west,Pachora,india-madhya-pradesh,0,0.0000,514,1.7000
-2026-04-12,west,Radhaneshda,india-gujarat,0,0.0000,312,1.0100
 2026-04-12,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-04-12,west,Rewa,india-madhya-pradesh,0,0.0000,371,1.2100
 2026-04-12,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
@@ -10627,12 +10601,12 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-04-22,north,Fatehgarh 3,india-rajasthan,0,0.0000,0,0.0000
 2026-04-22,south,Gadag,india-karnataka,8,0.0100,0,0.0000
 2026-04-22,south,Hiriyur,india-karnataka,6,0.0100,0,0.0000
-2026-04-22,south,Karur,india-tamil-nadu,5,0.1667,0,0.0000
+2026-04-22,south,Karur,india-tamil-nadu,5,0.0000,0,0.0000
 2026-04-22,south,Koppal,india-karnataka,7,0.0100,45,0.0600
 2026-04-22,south,Kurnool,india-andhra-pradesh,13,0.0200,109,0.1300
 2026-04-22,south,NPKunta,india-andhra-pradesh,0,0.0000,190,0.2300
 2026-04-22,south,Pavagada,india-karnataka,0,0.0000,339,0.4100
-2026-04-22,south,Pugalur,india-tamil-nadu,4,0.1333,0,0.0000
+2026-04-22,south,Pugalur,india-tamil-nadu,4,0.0000,0,0.0000
 2026-04-22,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-04-22,south,Tuticorin,india-tamil-nadu,45,0.0500,60,0.0800
 2026-04-22,west,Bachau,india-gujarat,32,0.0400,0,0.0000
@@ -11043,13 +11017,6 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-05-04,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-05-04,west,Rewa,india-madhya-pradesh,0,0.0000,280,0.8700
 2026-05-04,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
-2026-05-05,north,Bhadla,india-rajasthan,177,1.0000,0,
-2026-05-05,north,Bhadla 2,india-rajasthan,35,0.0000,0,0.0000
-2026-05-05,north,Bikaner,india-rajasthan,167,1.0000,0,0.0000
-2026-05-05,north,Bikaner 2,india-rajasthan,23,,0,0.0000
-2026-05-05,north,Fatehgarh 1,india-rajasthan,167,1.0000,0,
-2026-05-05,north,Fatehgarh 2,india-rajasthan,242,1.0000,0,
-2026-05-05,north,Fatehgarh 3,india-rajasthan,0,0.0000,0,0.0000
 2026-05-05,south,Gadag,india-karnataka,21,0.0400,0,0.0000
 2026-05-05,south,Hiriyur,india-karnataka,12,0.0300,0,0.0000
 2026-05-05,south,Karur,india-tamil-nadu,17,0.0300,0,0.0000
@@ -11076,13 +11043,6 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-05-05,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-05-05,west,Rewa,india-madhya-pradesh,0,0.0000,192,0.4200
 2026-05-05,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
-2026-05-06,north,Bhadla,india-rajasthan,174,1.0000,0,
-2026-05-06,north,Bhadla 2,india-rajasthan,0,0.0000,0,0.0000
-2026-05-06,north,Bikaner,india-rajasthan,167,1.0000,0,0.0000
-2026-05-06,north,Bikaner 2,india-rajasthan,23,,0,0.0000
-2026-05-06,north,Fatehgarh 1,india-rajasthan,177,1.0000,0,
-2026-05-06,north,Fatehgarh 2,india-rajasthan,41,1.0000,0,
-2026-05-06,north,Fatehgarh 3,india-rajasthan,0,0.0000,0,0.0000
 2026-05-06,south,Gadag,india-karnataka,40,0.0800,0,0.0000
 2026-05-06,south,Hiriyur,india-karnataka,11,0.0300,0,0.0000
 2026-05-06,south,Karur,india-tamil-nadu,7,0.0200,0,0.0000
@@ -11898,9 +11858,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-05-30,west,Neemuch,india-madhya-pradesh,0,0.0000,135,0.3100
 2026-05-30,west,Pachora,india-madhya-pradesh,0,0.0000,452,1.7700
 2026-05-30,west,Radhaneshda,india-gujarat,0,0.0000,314,1.2200
-2026-05-30,west,Raipur,india-chhattisgarh,0,0.0000,0,
 2026-05-30,west,Rewa,india-madhya-pradesh,0,0.0000,397,1.5200
-2026-05-30,west,Solapur,india-maharashtra,0,0.0000,0,
 2026-05-31,north,Bhadla,india-rajasthan,0,0.0000,1918,5.8800
 2026-05-31,north,Bhadla 2,india-rajasthan,0,0.0000,1562,5.0000
 2026-05-31,north,Bikaner,india-rajasthan,0,0.0000,1579,5.0300
@@ -11985,21 +11943,11 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-06-02,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-06-02,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-06-02,south,Tuticorin,india-tamil-nadu,0,0.0000,6,0.0000
-2026-06-02,west,Bachau,india-gujarat,1,0.0000,0,0.0000
-2026-06-02,west,Bhuj,india-gujarat,2,0.0000,0,0.0000
-2026-06-02,west,Bhuj 2,india-gujarat,2,0.0000,0,0.0000
-2026-06-02,west,Gandhar,india-gujarat,0,0.0000,0,
 2026-06-02,west,Indore,india-madhya-pradesh,2,0.0000,0,0.0000
-2026-06-02,west,Jamkhambhalia,india-gujarat,0,0.0000,0,0.0000
-2026-06-02,west,Kawas,india-gujarat,0,0.0000,0,
 2026-06-02,west,Khandwa,india-madhya-pradesh,0,0.0000,5,0.0000
-2026-06-02,west,Khavda,india-gujarat,5,0.0000,78,0.0200
 2026-06-02,west,Neemuch,india-madhya-pradesh,0,0.0000,0,0.0000
 2026-06-02,west,Pachora,india-madhya-pradesh,0,0.0000,15,0.0000
-2026-06-02,west,Radhaneshda,india-gujarat,0,0.0000,8,0.0000
-2026-06-02,west,Raipur,india-chhattisgarh,0,0.0000,0,
 2026-06-02,west,Rewa,india-madhya-pradesh,0,0.0000,9,0.0000
-2026-06-02,west,Solapur,india-maharashtra,0,0.0000,0,
 2026-06-03,north,Bhadla,india-rajasthan,0,0.0000,58,0.0100
 2026-06-03,north,Bhadla 2,india-rajasthan,0,0.0000,48,0.0100
 2026-06-03,north,Bikaner,india-rajasthan,0,0.0000,57,0.0100
@@ -12410,17 +12358,6 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-06-15,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-06-15,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-06-15,south,Tuticorin,india-tamil-nadu,96,0.3800,131,0.4800
-2026-06-15,west,Bachau,india-gujarat,158,0.5800,0,0.0000
-2026-06-15,west,Bhuj,india-gujarat,613,2.4000,0,0.0000
-2026-06-15,west,Bhuj 2,india-gujarat,226,0.9100,0,0.0000
-2026-06-15,west,Indore,india-madhya-pradesh,75,0.2800,0,0.0000
-2026-06-15,west,Jamkhambhalia,india-gujarat,122,0.4700,0,0.0000
-2026-06-15,west,Khandwa,india-madhya-pradesh,0,0.0000,98,0.3500
-2026-06-15,west,Khavda,india-gujarat,151,0.6200,1796,6.8400
-2026-06-15,west,Neemuch,india-madhya-pradesh,0,0.0000,113,
-2026-06-15,west,Pachora,india-madhya-pradesh,0,0.0000,354,1.2800
-2026-06-15,west,Radhaneshda,india-gujarat,0,0.0000,190,
-2026-06-15,west,Rewa,india-madhya-pradesh,0,0.0000,257,0.9500
 2026-06-16,north,Bhadla,india-rajasthan,0,0.0000,83,0.0800
 2026-06-16,north,Bhadla 2,india-rajasthan,0,0.0000,91,0.0900
 2026-06-16,north,Bikaner,india-rajasthan,0,0.0000,83,0.0800
@@ -12608,16 +12545,11 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-06-21,west,Bhuj,india-gujarat,180,0.3500,0,0.0000
 2026-06-21,west,Bhuj 2,india-gujarat,97,0.1800,0,0.0000
 2026-06-21,west,Gandhar,india-gujarat,0,0.0000,207,0.3800
-2026-06-21,west,Indore,india-madhya-pradesh,62,0.1100,0,0.0000
 2026-06-21,west,Jamkhambhalia,india-gujarat,0,0.0000,0,0.0000
 2026-06-21,west,Kawas,india-gujarat,0,0.0000,92,0.1800
-2026-06-21,west,Khandwa,india-madhya-pradesh,936,1.8300,2672,5.0300
-2026-06-21,west,Khavda,india-gujarat,0,0.0000,108,0.2000
-2026-06-21,west,Neemuch,india-madhya-pradesh,55,0.1200,0,0.0000
-2026-06-21,west,Pachora,india-madhya-pradesh,0,,0,0.0000
+2026-06-21,west,Khavda,india-gujarat,936,1.8300,2672,5.0300
 2026-06-21,west,Radhaneshda,india-gujarat,114,0.2200,1749,3.3000
 2026-06-21,west,Raipur,india-chhattisgarh,0,0.0000,317,0.6100
-2026-06-21,west,Rewa,india-madhya-pradesh,0,0.0000,0,0.0000
 2026-06-21,west,Solapur,india-maharashtra,0,0.0000,199,0.3600
 2026-06-22,north,Bhadla,india-rajasthan,0,0.0000,14,0.0000
 2026-06-22,north,Bhadla 2,india-rajasthan,0,0.0000,20,0.0100
@@ -12909,7 +12841,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-06-30,west,Jamkhambhalia,india-gujarat,140,0.4000,0,0.0000
 2026-06-30,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-06-30,west,Khandwa,india-madhya-pradesh,0,0.0000,60,0.1900
-2026-06-30,west,Khavda,india-gujarat,2311,7.0700,173,0.5400
+2026-06-30,west,Khavda,india-gujarat,173,0.5400,2311,7.0700
 2026-06-30,west,Neemuch,india-madhya-pradesh,0,0.0000,149,0.4600
 2026-06-30,west,Pachora,india-madhya-pradesh,0,0.0000,289,0.8600
 2026-06-30,west,Radhaneshda,india-gujarat,0,0.0000,308,0.9200
@@ -13169,16 +13101,11 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-07-08,west,Bhuj,india-gujarat,934,3.2700,0,0.0000
 2026-07-08,west,Bhuj 2,india-gujarat,296,0.9700,0,0.0000
 2026-07-08,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-07-08,west,Indore,india-madhya-pradesh,121,0.4400,0,0.0000
 2026-07-08,west,Jamkhambhalia,india-gujarat,186,0.6600,0,0.0000
 2026-07-08,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-07-08,west,Khandwa,india-madhya-pradesh,0,0.0000,32,0.1000
 2026-07-08,west,Khavda,india-gujarat,168,0.6300,2265,8.2500
-2026-07-08,west,Neemuch,india-madhya-pradesh,0,0.0000,128,
-2026-07-08,west,Pachora,india-madhya-pradesh,0,0.0000,300,0.9100
 2026-07-08,west,Radhaneshda,india-gujarat,0,0.0000,272,1.0000
 2026-07-08,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-07-08,west,Rewa,india-madhya-pradesh,0,0.0000,258,0.9200
 2026-07-08,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-07-09,north,Bhadla,india-rajasthan,0,0.0000,1258,4.7600
 2026-07-09,north,Bhadla 2,india-rajasthan,0,0.0000,1546,5.4100
@@ -14756,13 +14683,13 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-08-26,west,Indore,india-madhya-pradesh,14,0.0084,0,0.0000
 2026-08-26,west,Jamkhambhalia,india-gujarat,12,0.0072,0,0.0000
 2026-08-26,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-08-26,west,Khandwa,india-madhya-pradesh,0,0.0000,5,0.0032
+2026-08-26,west,Khandwa,india-madhya-pradesh,0,0.0000,5,0.0000
 2026-08-26,west,Khavda,india-gujarat,21,0.0126,297,0.2000
-2026-08-26,west,Neemuch,india-madhya-pradesh,0,0.0000,12,0.0076
-2026-08-26,west,Pachora,india-madhya-pradesh,0,0.0000,40,0.0255
-2026-08-26,west,Radhaneshda,india-gujarat,0,0.0000,34,0.0216
+2026-08-26,west,Neemuch,india-madhya-pradesh,0,0.0000,12,0.0000
+2026-08-26,west,Pachora,india-madhya-pradesh,0,0.0000,40,0.0000
+2026-08-26,west,Radhaneshda,india-gujarat,0,0.0000,34,0.0000
 2026-08-26,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-08-26,west,Rewa,india-madhya-pradesh,0,0.0000,19,0.0121
+2026-08-26,west,Rewa,india-madhya-pradesh,0,0.0000,19,0.0000
 2026-08-26,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-08-27,north,Bhadla,india-rajasthan,0,0.0000,306,0.4600
 2026-08-27,north,Bhadla 2,india-rajasthan,0,0.0000,291,0.4500
@@ -15098,34 +15025,34 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-09-06,north,Bhadla 2,india-rajasthan,0,0.0000,184,0.2000
 2026-09-06,north,Bikaner,india-rajasthan,0,0.0000,197,0.2000
 2026-09-06,north,Bikaner 2,india-rajasthan,0,0.0000,144,0.1000
-2026-09-06,north,Fatehgarh 1,india-rajasthan,6,0.0036,0,0.0000
-2026-09-06,north,Fatehgarh 2,india-rajasthan,2,0.0012,219,0.2000
+2026-09-06,north,Fatehgarh 1,india-rajasthan,6,0.0091,0,0.0000
+2026-09-06,north,Fatehgarh 2,india-rajasthan,2,0.0030,219,0.2000
 2026-09-06,north,Fatehgarh 3,india-rajasthan,0,0.0000,96,0.1000
-2026-09-06,south,Gadag,india-karnataka,8,0.0047,0,0.0000
-2026-09-06,south,Hiriyur,india-karnataka,3,0.0018,0,0.0000
-2026-09-06,south,Karur,india-tamil-nadu,6,0.0036,0,0.0000
-2026-09-06,south,Koppal,india-karnataka,10,0.0059,30,0.0112
-2026-09-06,south,Kurnool,india-andhra-pradesh,6,0.0036,30,0.0112
+2026-09-06,south,Gadag,india-karnataka,8,0.0121,0,0.0000
+2026-09-06,south,Hiriyur,india-karnataka,3,0.0045,0,0.0000
+2026-09-06,south,Karur,india-tamil-nadu,6,0.0091,0,0.0000
+2026-09-06,south,Koppal,india-karnataka,10,0.0152,30,0.0000
+2026-09-06,south,Kurnool,india-andhra-pradesh,6,0.0091,30,0.0000
 2026-09-06,south,NPKunta,india-andhra-pradesh,0,0.0000,57,0.1000
 2026-09-06,south,Pavagada,india-karnataka,0,0.0000,104,0.1000
-2026-09-06,south,Pugalur,india-tamil-nadu,5,0.0030,0,0.0000
+2026-09-06,south,Pugalur,india-tamil-nadu,5,0.0076,0,0.0000
 2026-09-06,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-09-06,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
-2026-09-06,south,Tuticorin,india-tamil-nadu,20,0.0118,19,0.0071
-2026-09-06,west,Bachau,india-gujarat,18,0.0107,0,0.0000
+2026-09-06,south,Tuticorin,india-tamil-nadu,20,0.0303,19,0.0000
+2026-09-06,west,Bachau,india-gujarat,18,0.0000,0,0.0000
 2026-09-06,west,Bhuj,india-gujarat,95,0.1000,0,0.0000
-2026-09-06,west,Bhuj 2,india-gujarat,36,0.0213,0,0.0000
+2026-09-06,west,Bhuj 2,india-gujarat,36,0.0000,0,0.0000
 2026-09-06,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-09-06,west,Indore,india-madhya-pradesh,9,0.0053,0,0.0000
-2026-09-06,west,Jamkhambhalia,india-gujarat,15,0.0089,0,0.0000
+2026-09-06,west,Indore,india-madhya-pradesh,9,0.0000,0,0.0000
+2026-09-06,west,Jamkhambhalia,india-gujarat,15,0.0000,0,0.0000
 2026-09-06,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-09-06,west,Khandwa,india-madhya-pradesh,0,0.0000,15,0.0056
-2026-09-06,west,Khavda,india-gujarat,25,0.0148,326,0.3000
-2026-09-06,west,Neemuch,india-madhya-pradesh,0,0.0000,14,0.0052
-2026-09-06,west,Pachora,india-madhya-pradesh,0,0.0000,21,0.0078
-2026-09-06,west,Radhaneshda,india-gujarat,0,0.0000,33,0.0123
+2026-09-06,west,Khandwa,india-madhya-pradesh,0,0.0000,15,0.0000
+2026-09-06,west,Khavda,india-gujarat,25,0.0000,326,0.3000
+2026-09-06,west,Neemuch,india-madhya-pradesh,0,0.0000,14,0.0000
+2026-09-06,west,Pachora,india-madhya-pradesh,0,0.0000,21,0.0000
+2026-09-06,west,Radhaneshda,india-gujarat,0,0.0000,33,0.0000
 2026-09-06,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-09-06,west,Rewa,india-madhya-pradesh,0,0.0000,26,0.0097
+2026-09-06,west,Rewa,india-madhya-pradesh,0,0.0000,26,0.0000
 2026-09-06,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-09-07,north,Bhadla,india-rajasthan,0,0.0000,50,0.0120
 2026-09-07,north,Bhadla 2,india-rajasthan,0,0.0000,48,0.0115
@@ -15866,28 +15793,28 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-09-29,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-09-29,west,Rewa,india-madhya-pradesh,0,0.0000,0,0.0000
 2026-09-29,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
-2026-09-30,north,Bhadla,india-rajasthan,0,0.0000,113,0.0281
-2026-09-30,north,Bhadla 2,india-rajasthan,0,0.0000,149,0.0370
-2026-09-30,north,Bhadla 3,india-rajasthan,0,0.0000,13,0.0032
-2026-09-30,north,Bikaner,india-rajasthan,0,0.0000,123,0.0306
-2026-09-30,north,Bikaner 2,india-rajasthan,0,0.0000,107,0.0266
+2026-09-30,north,Bhadla,india-rajasthan,0,0.0000,113,0.0312
+2026-09-30,north,Bhadla 2,india-rajasthan,0,0.0000,149,0.0412
+2026-09-30,north,Bhadla 3,india-rajasthan,0,0.0000,13,0.0036
+2026-09-30,north,Bikaner,india-rajasthan,0,0.0000,123,0.0340
+2026-09-30,north,Bikaner 2,india-rajasthan,0,0.0000,107,0.0296
 2026-09-30,north,Bikaner 3,india-rajasthan,0,0.0000,0,0.0000
 2026-09-30,north,Fatehgarh 1,india-rajasthan,2,0.0000,0,0.0000
-2026-09-30,north,Fatehgarh 2,india-rajasthan,2,0.0000,136,0.0338
-2026-09-30,north,Fatehgarh 3,india-rajasthan,0,0.0000,137,0.0341
-2026-09-30,north,Fatehgarh 4,india-rajasthan,0,0.0000,15,0.0037
-2026-09-30,north,Ramgarh,india-rajasthan,0,0.0000,3,0.0007
+2026-09-30,north,Fatehgarh 2,india-rajasthan,2,0.0000,136,0.0376
+2026-09-30,north,Fatehgarh 3,india-rajasthan,0,0.0000,137,0.0379
+2026-09-30,north,Fatehgarh 4,india-rajasthan,0,0.0000,15,0.0041
+2026-09-30,north,Ramgarh,india-rajasthan,0,0.0000,3,0.0008
 2026-09-30,south,Gadag,india-karnataka,0,0.0000,0,0.0000
 2026-09-30,south,Hiriyur,india-karnataka,1,0.0000,0,0.0000
 2026-09-30,south,Karur,india-tamil-nadu,0,0.0000,0,0.0000
-2026-09-30,south,Koppal,india-karnataka,1,0.0000,19,0.0047
-2026-09-30,south,Kurnool,india-andhra-pradesh,0,0.0000,18,0.0045
+2026-09-30,south,Koppal,india-karnataka,1,0.0000,19,0.0000
+2026-09-30,south,Kurnool,india-andhra-pradesh,0,0.0000,18,0.0000
 2026-09-30,south,NPKunta,india-andhra-pradesh,0,0.0000,28,0.0100
 2026-09-30,south,Pavagada,india-karnataka,0,0.0000,53,0.0100
 2026-09-30,south,Pugalur,india-tamil-nadu,2,0.0000,0,0.0000
 2026-09-30,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-09-30,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
-2026-09-30,south,Tuticorin,india-tamil-nadu,9,0.0000,11,0.0027
+2026-09-30,south,Tuticorin,india-tamil-nadu,9,0.0000,11,0.0000
 2026-09-30,west,Bachau,india-gujarat,0,0.0000,0,0.0000
 2026-09-30,west,Bhuj,india-gujarat,3,0.0000,0,0.0000
 2026-09-30,west,Bhuj 2,india-gujarat,3,0.0000,0,0.0000
@@ -15895,11 +15822,11 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-09-30,west,Indore,india-madhya-pradesh,1,0.0000,0,0.0000
 2026-09-30,west,Jamkhambhalia,india-gujarat,0,0.0000,0,0.0000
 2026-09-30,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-09-30,west,Khandwa,india-madhya-pradesh,0,0.0000,11,0.0027
+2026-09-30,west,Khandwa,india-madhya-pradesh,0,0.0000,11,0.0000
 2026-09-30,west,Khavda,india-gujarat,5,0.0000,208,0.0500
-2026-09-30,west,Neemuch,india-madhya-pradesh,0,0.0000,11,0.0027
+2026-09-30,west,Neemuch,india-madhya-pradesh,0,0.0000,11,0.0000
 2026-09-30,west,Pachora,india-madhya-pradesh,0,0.0000,36,0.0100
-2026-09-30,west,Radhaneshda,india-gujarat,0,0.0000,19,0.0047
+2026-09-30,west,Radhaneshda,india-gujarat,0,0.0000,19,0.0000
 2026-09-30,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-09-30,west,Rewa,india-madhya-pradesh,0,0.0000,22,0.0100
 2026-09-30,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
@@ -15943,19 +15870,19 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-02,north,Bikaner,india-rajasthan,0,0.0000,731,2.0000
 2026-10-02,north,Bikaner 2,india-rajasthan,0,0.0000,673,2.0000
 2026-10-02,north,Bikaner 3,india-rajasthan,0,0.0000,23,0.0000
-2026-10-02,north,Fatehgarh 1,india-rajasthan,22,0.0275,0,0.0000
-2026-10-02,north,Fatehgarh 2,india-rajasthan,8,0.0100,805,2.0000
+2026-10-02,north,Fatehgarh 1,india-rajasthan,22,0.0513,0,0.0000
+2026-10-02,north,Fatehgarh 2,india-rajasthan,8,0.0187,805,2.0000
 2026-10-02,north,Fatehgarh 3,india-rajasthan,0,0.0000,799,2.0000
 2026-10-02,north,Fatehgarh 4,india-rajasthan,0,0.0000,87,0.0000
 2026-10-02,north,Ramgarh,india-rajasthan,0,0.0000,17,0.0000
 2026-10-02,south,Gadag,india-karnataka,24,0.1000,0,0.0000
-2026-10-02,south,Hiriyur,india-karnataka,7,0.0087,0,0.0000
-2026-10-02,south,Karur,india-tamil-nadu,6,0.0075,0,0.0000
+2026-10-02,south,Hiriyur,india-karnataka,7,0.0000,0,0.0000
+2026-10-02,south,Karur,india-tamil-nadu,6,0.0000,0,0.0000
 2026-10-02,south,Koppal,india-karnataka,29,0.1000,115,0.2700
-2026-10-02,south,Kurnool,india-andhra-pradesh,8,0.0100,121,0.2800
+2026-10-02,south,Kurnool,india-andhra-pradesh,8,0.0000,121,0.2800
 2026-10-02,south,NPKunta,india-andhra-pradesh,0,0.0000,205,0.4700
 2026-10-02,south,Pavagada,india-karnataka,0,0.0000,345,0.8300
-2026-10-02,south,Pugalur,india-tamil-nadu,5,0.0062,0,0.0000
+2026-10-02,south,Pugalur,india-tamil-nadu,5,0.0000,0,0.0000
 2026-10-02,south,RGDM,india-telangana,0,0.0000,0,0.0000
 2026-10-02,south,Simhadri,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-10-02,south,Tuticorin,india-tamil-nadu,72,0.1000,60,0.1500
@@ -16605,34 +16532,23 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-19,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
 2026-10-19,west,Rewa,india-madhya-pradesh,0,0.0000,67,0.0700
 2026-10-19,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
-2026-10-20,north,Bhadla,india-rajasthan,0,0.0000,0,
-2026-10-20,north,Bhadla 2,india-rajasthan,0,0.0000,1352,5.0000
-2026-10-20,north,Bhadla 3,india-rajasthan,0,0.0000,1788,0.0000
-2026-10-20,north,Bikaner,india-rajasthan,0,0.0000,176,4.0000
-2026-10-20,north,Bikaner 2,india-rajasthan,0,0.0000,1354,4.0000
-2026-10-20,north,Bikaner 3,india-rajasthan,0,0.0000,1328,0.0000
-2026-10-20,north,Fatehgarh 1,india-rajasthan,7,0.0129,0,0.0000
-2026-10-20,north,Fatehgarh 2,india-rajasthan,26,0.0478,0,
-2026-10-20,north,Fatehgarh 3,india-rajasthan,0,0.0000,1563,5.0000
-2026-10-20,north,Fatehgarh 4,india-rajasthan,0,0.0000,1741,0.0000
-2026-10-20,north,Ramgarh,india-rajasthan,0,0.0000,187,0.0000
 2026-10-20,south,Anantapur,india-andhra-pradesh,0,0.0000,0,0.0000
-2026-10-20,south,Gadag,india-karnataka,19,0.0349,0,0.0000
-2026-10-20,south,Hiriyur,india-karnataka,12,0.0221,0,0.0000
-2026-10-20,south,Karur,india-tamil-nadu,15,0.0276,0,0.0000
+2026-10-20,south,Gadag,india-karnataka,19,0.0000,0,0.0000
+2026-10-20,south,Hiriyur,india-karnataka,12,0.0000,0,0.0000
+2026-10-20,south,Karur,india-tamil-nadu,15,0.0000,0,0.0000
 2026-10-20,south,Koppal,india-karnataka,30,0.1000,217,0.5800
-2026-10-20,south,Kurnool,india-andhra-pradesh,16,0.0294,236,0.6300
+2026-10-20,south,Kurnool,india-andhra-pradesh,16,0.0000,236,0.6300
 2026-10-20,south,Kurnool 3,india-andhra-pradesh,0,0.0000,0,0.0000
 2026-10-20,south,NPKunta,india-andhra-pradesh,0,0.0000,371,0.9600
 2026-10-20,south,Pavagada,india-karnataka,0,0.0000,646,1.7500
-2026-10-20,south,Pugalur,india-tamil-nadu,12,0.0221,0,0.0000
+2026-10-20,south,Pugalur,india-tamil-nadu,12,0.0000,0,0.0000
 2026-10-20,south,RGDM,india-telangana,0,0.0000,0,0.0000
-2026-10-20,south,Tuticorin,india-tamil-nadu,18,0.0331,150,0.3800
+2026-10-20,south,Tuticorin,india-tamil-nadu,18,0.0000,150,0.3800
 2026-10-20,west,Bachau,india-gujarat,22,0.1000,0,0.0000
 2026-10-20,west,Bhuj,india-gujarat,72,0.2000,0,0.0000
 2026-10-20,west,Bhuj 2,india-gujarat,23,0.1000,0,0.0000
 2026-10-20,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-10-20,west,Indore,india-madhya-pradesh,11,0.0202,0,0.0000
+2026-10-20,west,Indore,india-madhya-pradesh,11,0.0000,0,0.0000
 2026-10-20,west,Jamkhambhalia,india-gujarat,20,0.1000,0,0.0000
 2026-10-20,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-10-20,west,Khandwa,india-madhya-pradesh,0,0.0000,114,0.3000
@@ -16763,12 +16679,12 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-28,north,Bikaner,india-rajasthan,0,0.0000,1025,2.3700
 2026-10-28,north,Bikaner 2,india-rajasthan,0,0.0000,1098,2.5900
 2026-10-28,north,Bikaner 3,india-rajasthan,0,0.0000,90,0.2400
-2026-10-28,north,Fatehgarh 1,india-rajasthan,33,0.0733,0,0.0000
-2026-10-28,north,Fatehgarh 2,india-rajasthan,8,0.0178,1186,2.7700
-2026-10-28,north,Fatehgarh 3,india-rajasthan,21,0.0467,1357,3.2200
-2026-10-28,north,Fatehgarh 4,india-rajasthan,15,0.0333,138,0.3300
+2026-10-28,north,Fatehgarh 1,india-rajasthan,33,0.1029,0,0.0000
+2026-10-28,north,Fatehgarh 2,india-rajasthan,8,0.0249,1186,2.7700
+2026-10-28,north,Fatehgarh 3,india-rajasthan,21,0.0655,1357,3.2200
+2026-10-28,north,Fatehgarh 4,india-rajasthan,15,0.0468,138,0.3300
 2026-10-28,north,Ramgarh,india-rajasthan,0,0.0000,31,0.0700
-2026-10-28,south,Anantapur,india-andhra-pradesh,17,0.0378,0,0.0000
+2026-10-28,south,Anantapur,india-andhra-pradesh,17,0.0000,0,0.0000
 2026-10-28,south,Gadag,india-karnataka,61,0.1000,48,0.1100
 2026-10-28,south,Hiriyur,india-karnataka,46,0.1000,10,0.0200
 2026-10-28,south,Karur,india-tamil-nadu,25,0.1000,0,0.0000
@@ -16780,7 +16696,7 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-28,south,Pugalur,india-tamil-nadu,29,0.1000,0,0.0000
 2026-10-28,south,RGDM,india-telangana,0,0.0000,9,0.0200
 2026-10-28,south,Tuticorin,india-tamil-nadu,127,0.3000,118,0.2800
-2026-10-28,west,Bachau,india-gujarat,14,0.0311,0,0.0000
+2026-10-28,west,Bachau,india-gujarat,14,0.0000,0,0.0000
 2026-10-28,west,Bhuj,india-gujarat,64,0.1000,0,0.0000
 2026-10-28,west,Bhuj 2,india-gujarat,24,0.1000,0,0.0000
 2026-10-28,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
@@ -16801,32 +16717,32 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-29,north,Bikaner,india-rajasthan,0,0.0000,563,1.1600
 2026-10-29,north,Bikaner 2,india-rajasthan,0,0.0000,577,1.2000
 2026-10-29,north,Bikaner 3,india-rajasthan,0,0.0000,61,0.1300
-2026-10-29,north,Fatehgarh 1,india-rajasthan,17,0.0225,0,0.0000
-2026-10-29,north,Fatehgarh 2,india-rajasthan,4,0.0053,636,1.3300
-2026-10-29,north,Fatehgarh 3,india-rajasthan,16,0.0212,735,1.5500
-2026-10-29,north,Fatehgarh 4,india-rajasthan,3,0.0040,80,0.1500
+2026-10-29,north,Fatehgarh 1,india-rajasthan,17,0.0935,0,0.0000
+2026-10-29,north,Fatehgarh 2,india-rajasthan,4,0.0220,636,1.3300
+2026-10-29,north,Fatehgarh 3,india-rajasthan,16,0.0880,735,1.5500
+2026-10-29,north,Fatehgarh 4,india-rajasthan,3,0.0165,80,0.1500
 2026-10-29,north,Ramgarh,india-rajasthan,0,0.0000,17,0.0400
-2026-10-29,south,Anantapur,india-andhra-pradesh,3,0.0040,0,0.0000
-2026-10-29,south,Gadag,india-karnataka,21,0.0278,27,0.0600
+2026-10-29,south,Anantapur,india-andhra-pradesh,3,0.0000,0,0.0000
+2026-10-29,south,Gadag,india-karnataka,21,0.0000,27,0.0600
 2026-10-29,south,Hiriyur,india-karnataka,29,0.1000,8,0.0200
-2026-10-29,south,Karur,india-tamil-nadu,14,0.0186,0,0.0000
-2026-10-29,south,Koppal,india-karnataka,17,0.0225,87,0.1800
-2026-10-29,south,Kurnool,india-andhra-pradesh,12,0.0159,213,0.4300
+2026-10-29,south,Karur,india-tamil-nadu,14,0.0000,0,0.0000
+2026-10-29,south,Koppal,india-karnataka,17,0.0000,87,0.1800
+2026-10-29,south,Kurnool,india-andhra-pradesh,12,0.0000,213,0.4300
 2026-10-29,south,Kurnool 3,india-andhra-pradesh,0,0.0000,88,0.1700
 2026-10-29,south,NPKunta,india-andhra-pradesh,0,0.0000,175,0.3600
 2026-10-29,south,Pavagada,india-karnataka,0,0.0000,354,0.7200
-2026-10-29,south,Pugalur,india-tamil-nadu,8,0.0106,0,0.0000
+2026-10-29,south,Pugalur,india-tamil-nadu,8,0.0000,0,0.0000
 2026-10-29,south,RGDM,india-telangana,0,0.0000,9,0.0200
-2026-10-29,south,Tuticorin,india-tamil-nadu,22,0.0292,60,0.1200
-2026-10-29,west,Bachau,india-gujarat,16,0.0212,0,0.0000
+2026-10-29,south,Tuticorin,india-tamil-nadu,22,0.0000,60,0.1200
+2026-10-29,west,Bachau,india-gujarat,16,0.0000,0,0.0000
 2026-10-29,west,Bhuj,india-gujarat,0,0.0000,0,0.0000
 2026-10-29,west,Bhuj 2,india-gujarat,50,0.1000,0,0.0000
 2026-10-29,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
 2026-10-29,west,Indore,india-madhya-pradesh,30,0.1000,0,0.0000
-2026-10-29,west,Jamkhambhalia,india-gujarat,13,0.0172,0,0.0000
+2026-10-29,west,Jamkhambhalia,india-gujarat,13,0.0000,0,0.0000
 2026-10-29,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-10-29,west,Khandwa,india-madhya-pradesh,82,0.2000,1540,3.1400
-2026-10-29,west,Khavda,india-gujarat,22,0.5000,0,0.0000
+2026-10-29,west,Khandwa,india-madhya-pradesh,22,0.5000,0,0.0000
+2026-10-29,west,Khavda,india-gujarat,82,0.2000,1540,3.1400
 2026-10-29,west,Neemuch,india-madhya-pradesh,0,0.0000,100,0.2100
 2026-10-29,west,Pachora,india-madhya-pradesh,0,0.0000,35,0.0600
 2026-10-29,west,Radhaneshda,india-gujarat,0,0.0000,182,0.3700
@@ -16863,8 +16779,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-10-30,west,Indore,india-madhya-pradesh,4,0.0000,0,0.0000
 2026-10-30,west,Jamkhambhalia,india-gujarat,3,0.0000,0,0.0000
 2026-10-30,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-10-30,west,Khandwa,india-madhya-pradesh,45,0.1000,671,0.8900
-2026-10-30,west,Khavda,india-gujarat,3,0.0000,0,0.0000
+2026-10-30,west,Khandwa,india-madhya-pradesh,3,0.0000,0,0.0000
+2026-10-30,west,Khavda,india-gujarat,45,0.1000,671,0.8900
 2026-10-30,west,Neemuch,india-madhya-pradesh,0,0.0000,45,0.0600
 2026-10-30,west,Pachora,india-madhya-pradesh,0,0.0000,16,0.0200
 2026-10-30,west,Radhaneshda,india-gujarat,0,0.0000,25,0.0400
@@ -16916,31 +16832,31 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-01,north,Bikaner 2,india-rajasthan,0,0.0000,943,2.7100
 2026-11-01,north,Bikaner 3,india-rajasthan,0,0.0000,911,2.6700
 2026-11-01,north,Fatehgarh 1,india-rajasthan,0,0.0000,167,0.5000
-2026-11-01,north,Fatehgarh 2,india-rajasthan,3,0.0059,0,0.0000
-2026-11-01,north,Fatehgarh 3,india-rajasthan,18,0.0353,1131,3.2300
+2026-11-01,north,Fatehgarh 2,india-rajasthan,3,0.0250,0,0.0000
+2026-11-01,north,Fatehgarh 3,india-rajasthan,18,0.1500,1131,3.2300
 2026-11-01,north,Fatehgarh 4,india-rajasthan,0,0.0000,1218,3.6000
-2026-11-01,north,Ramgarh,india-rajasthan,3,0.0059,133,0.3800
-2026-11-01,south,Anantapur,india-andhra-pradesh,5,0.0098,0,0.0000
+2026-11-01,north,Ramgarh,india-rajasthan,3,0.0250,133,0.3800
+2026-11-01,south,Anantapur,india-andhra-pradesh,5,0.0000,0,0.0000
 2026-11-01,south,Gadag,india-karnataka,25,0.1000,48,0.1400
-2026-11-01,south,Hiriyur,india-karnataka,16,0.0314,20,0.0600
-2026-11-01,south,Karur,india-tamil-nadu,3,0.0059,0,0.0000
+2026-11-01,south,Hiriyur,india-karnataka,16,0.0000,20,0.0600
+2026-11-01,south,Karur,india-tamil-nadu,3,0.0000,0,0.0000
 2026-11-01,south,Koppal,india-karnataka,33,0.1000,133,0.3900
 2026-11-01,south,Kurnool,india-andhra-pradesh,28,0.1000,399,1.1600
 2026-11-01,south,Kurnool 3,india-andhra-pradesh,0,0.0000,136,0.4100
 2026-11-01,south,NPKunta,india-andhra-pradesh,0,0.0000,273,0.8100
 2026-11-01,south,Pavagada,india-karnataka,0,0.0000,582,1.7000
-2026-11-01,south,Pugalur,india-tamil-nadu,8,0.0157,0,0.0000
+2026-11-01,south,Pugalur,india-tamil-nadu,8,0.0000,0,0.0000
 2026-11-01,south,RGDM,india-telangana,0,0.0000,29,0.0900
 2026-11-01,south,Tuticorin,india-tamil-nadu,34,0.1000,95,0.2800
-2026-11-01,west,Bachau,india-gujarat,17,0.0333,0,0.0000
+2026-11-01,west,Bachau,india-gujarat,17,0.0000,0,0.0000
 2026-11-01,west,Bhuj,india-gujarat,0,0.0000,0,0.0000
 2026-11-01,west,Bhuj 2,india-gujarat,55,0.1000,0,0.0000
 2026-11-01,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
 2026-11-01,west,Indore,india-madhya-pradesh,32,0.1000,0,0.0000
-2026-11-01,west,Jamkhambhalia,india-gujarat,15,0.0294,0,0.0000
+2026-11-01,west,Jamkhambhalia,india-gujarat,15,0.0000,0,0.0000
 2026-11-01,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-01,west,Khandwa,india-madhya-pradesh,160,0.5000,2577,7.3900
-2026-11-01,west,Khavda,india-gujarat,14,0.0275,0,0.0000
+2026-11-01,west,Khandwa,india-madhya-pradesh,14,0.0000,0,0.0000
+2026-11-01,west,Khavda,india-gujarat,160,0.5000,2577,7.3900
 2026-11-01,west,Neemuch,india-madhya-pradesh,0,0.0000,177,0.5200
 2026-11-01,west,Pachora,india-madhya-pradesh,0,0.0000,139,0.4000
 2026-11-01,west,Radhaneshda,india-gujarat,0,0.0000,288,0.8400
@@ -16977,8 +16893,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-02,west,Indore,india-madhya-pradesh,2,0.0000,0,0.0000
 2026-11-02,west,Jamkhambhalia,india-gujarat,0,0.0000,0,0.0000
 2026-11-02,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-02,west,Khandwa,india-madhya-pradesh,15,0.0000,288,0.0700
-2026-11-02,west,Khavda,india-gujarat,0,0.0000,0,0.0000
+2026-11-02,west,Khandwa,india-madhya-pradesh,0,0.0000,0,0.0000
+2026-11-02,west,Khavda,india-gujarat,15,0.0000,288,0.0700
 2026-11-02,west,Neemuch,india-madhya-pradesh,0,0.0000,19,0.0000
 2026-11-02,west,Pachora,india-madhya-pradesh,0,0.0000,17,0.0000
 2026-11-02,west,Radhaneshda,india-gujarat,0,0.0000,34,0.0100
@@ -17015,8 +16931,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-03,west,Indore,india-madhya-pradesh,13,0.0078,0,0.0000
 2026-11-03,west,Jamkhambhalia,india-gujarat,8,0.0048,0,0.0000
 2026-11-03,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-03,west,Khandwa,india-madhya-pradesh,59,0.0355,1109,0.8700
-2026-11-03,west,Khavda,india-gujarat,4,0.0024,0,0.0000
+2026-11-03,west,Khandwa,india-madhya-pradesh,4,0.0024,0,0.0000
+2026-11-03,west,Khavda,india-gujarat,59,0.0355,1109,0.8700
 2026-11-03,west,Neemuch,india-madhya-pradesh,0,0.0000,77,0.0600
 2026-11-03,west,Pachora,india-madhya-pradesh,0,0.0000,74,0.0600
 2026-11-03,west,Radhaneshda,india-gujarat,0,0.0000,129,0.1000
@@ -17030,31 +16946,31 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-04,north,Bikaner 2,india-rajasthan,0,0.0000,523,0.6400
 2026-11-04,north,Bikaner 3,india-rajasthan,0,0.0000,95,0.1200
 2026-11-04,north,Fatehgarh 1,india-rajasthan,0,0.0000,0,0.0000
-2026-11-04,north,Fatehgarh 2,india-rajasthan,3,0.0026,601,0.7300
+2026-11-04,north,Fatehgarh 2,india-rajasthan,3,0.0041,601,0.7300
 2026-11-04,north,Fatehgarh 3,india-rajasthan,0,0.0000,651,0.7900
-2026-11-04,north,Fatehgarh 4,india-rajasthan,2,0.0018,71,0.0900
+2026-11-04,north,Fatehgarh 4,india-rajasthan,2,0.0027,71,0.0900
 2026-11-04,north,Ramgarh,india-rajasthan,0,0.0000,14,0.0200
 2026-11-04,south,Anantapur,india-andhra-pradesh,0,0.0000,0,0.0000
-2026-11-04,south,Gadag,india-karnataka,18,0.0158,21,0.0300
-2026-11-04,south,Hiriyur,india-karnataka,19,0.0167,2,0.0000
+2026-11-04,south,Gadag,india-karnataka,18,0.0247,21,0.0300
+2026-11-04,south,Hiriyur,india-karnataka,19,0.0261,2,0.0000
 2026-11-04,south,Karur,india-tamil-nadu,0,0.0000,0,0.0000
-2026-11-04,south,Koppal,india-karnataka,9,0.0079,81,0.1000
-2026-11-04,south,Kurnool,india-andhra-pradesh,5,0.0044,164,0.2000
+2026-11-04,south,Koppal,india-karnataka,9,0.0124,81,0.1000
+2026-11-04,south,Kurnool,india-andhra-pradesh,5,0.0069,164,0.2000
 2026-11-04,south,Kurnool 3,india-andhra-pradesh,0,0.0000,89,0.1000
 2026-11-04,south,NPKunta,india-andhra-pradesh,0,0.0000,135,0.1700
 2026-11-04,south,Pavagada,india-karnataka,0,0.0000,293,0.3700
-2026-11-04,south,Pugalur,india-tamil-nadu,4,0.0035,0,0.0000
+2026-11-04,south,Pugalur,india-tamil-nadu,4,0.0055,0,0.0000
 2026-11-04,south,RGDM,india-telangana,0,0.0000,11,0.0100
-2026-11-04,south,Tuticorin,india-tamil-nadu,20,0.0176,32,0.0500
-2026-11-04,west,Bachau,india-gujarat,6,0.0053,0,0.0000
+2026-11-04,south,Tuticorin,india-tamil-nadu,20,0.0275,32,0.0500
+2026-11-04,west,Bachau,india-gujarat,6,0.0000,0,0.0000
 2026-11-04,west,Bhuj,india-gujarat,0,0.0000,0,0.0000
-2026-11-04,west,Bhuj 2,india-gujarat,25,0.0220,0,0.0000
+2026-11-04,west,Bhuj 2,india-gujarat,25,0.0000,0,0.0000
 2026-11-04,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-04,west,Indore,india-madhya-pradesh,6,0.0053,0,0.0000
-2026-11-04,west,Jamkhambhalia,india-gujarat,4,0.0035,0,0.0000
+2026-11-04,west,Indore,india-madhya-pradesh,6,0.0000,0,0.0000
+2026-11-04,west,Jamkhambhalia,india-gujarat,4,0.0000,0,0.0000
 2026-11-04,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-04,west,Khandwa,india-madhya-pradesh,78,0.1000,1453,1.7500
-2026-11-04,west,Khavda,india-gujarat,4,0.0035,0,0.0000
+2026-11-04,west,Khandwa,india-madhya-pradesh,4,0.0000,0,0.0000
+2026-11-04,west,Khavda,india-gujarat,78,0.1000,1453,1.7500
 2026-11-04,west,Neemuch,india-madhya-pradesh,0,0.0000,100,0.1200
 2026-11-04,west,Pachora,india-madhya-pradesh,0,0.0000,100,0.1200
 2026-11-04,west,Radhaneshda,india-gujarat,0,0.0000,165,0.2000
@@ -17091,8 +17007,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-05,west,Indore,india-madhya-pradesh,12,0.0000,0,0.0000
 2026-11-05,west,Jamkhambhalia,india-gujarat,10,0.0000,0,0.0000
 2026-11-05,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-05,west,Khandwa,india-madhya-pradesh,114,0.2000,2192,3.3500
-2026-11-05,west,Khavda,india-gujarat,8,0.0000,0,0.0000
+2026-11-05,west,Khandwa,india-madhya-pradesh,8,0.0000,0,0.0000
+2026-11-05,west,Khavda,india-gujarat,114,0.2000,2192,3.3500
 2026-11-05,west,Neemuch,india-madhya-pradesh,0,0.0000,149,0.2300
 2026-11-05,west,Pachora,india-madhya-pradesh,0,0.0000,165,0.2500
 2026-11-05,west,Radhaneshda,india-gujarat,0,0.0000,254,0.3900
@@ -17129,8 +17045,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-06,west,Indore,india-madhya-pradesh,5,0.0000,0,0.0000
 2026-11-06,west,Jamkhambhalia,india-gujarat,3,0.0000,0,0.0000
 2026-11-06,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-06,west,Khandwa,india-madhya-pradesh,29,0.0000,591,0.4000
-2026-11-06,west,Khavda,india-gujarat,2,0.0000,0,0.0000
+2026-11-06,west,Khandwa,india-madhya-pradesh,2,0.0000,0,0.0000
+2026-11-06,west,Khavda,india-gujarat,29,0.0000,591,0.4000
 2026-11-06,west,Neemuch,india-madhya-pradesh,0,0.0000,38,0.0300
 2026-11-06,west,Pachora,india-madhya-pradesh,0,0.0000,43,0.0300
 2026-11-06,west,Radhaneshda,india-gujarat,0,0.0000,68,0.0500
@@ -17144,14 +17060,14 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-08,north,Bikaner 2,india-rajasthan,0,0.0000,2361,10.1900
 2026-11-08,north,Bikaner 3,india-rajasthan,0,0.0000,2275,9.8900
 2026-11-08,north,Fatehgarh 1,india-rajasthan,0,0.0000,411,1.8200
-2026-11-08,north,Fatehgarh 2,india-rajasthan,8,0.0308,0,0.0000
-2026-11-08,north,Fatehgarh 3,india-rajasthan,4,0.0154,2540,11.0500
-2026-11-08,north,Fatehgarh 4,india-rajasthan,3,0.0115,2750,12.0100
-2026-11-08,north,Ramgarh,india-rajasthan,3,0.0115,293,1.2900
-2026-11-08,south,Anantapur,india-andhra-pradesh,11,0.0423,0,0.0000
+2026-11-08,north,Fatehgarh 2,india-rajasthan,8,0.0667,0,0.0000
+2026-11-08,north,Fatehgarh 3,india-rajasthan,4,0.0333,2540,11.0500
+2026-11-08,north,Fatehgarh 4,india-rajasthan,3,0.0250,2750,12.0100
+2026-11-08,north,Ramgarh,india-rajasthan,3,0.0250,293,1.2900
+2026-11-08,south,Anantapur,india-andhra-pradesh,11,0.0000,0,0.0000
 2026-11-08,south,Gadag,india-karnataka,144,0.6000,128,0.5500
 2026-11-08,south,Hiriyur,india-karnataka,137,0.7000,15,0.0700
-2026-11-08,south,Karur,india-tamil-nadu,10,0.0385,0,0.0000
+2026-11-08,south,Karur,india-tamil-nadu,10,0.0000,0,0.0000
 2026-11-08,south,Koppal,india-karnataka,213,1.0000,331,1.2500
 2026-11-08,south,Kurnool,india-andhra-pradesh,30,0.1000,1051,4.3800
 2026-11-08,south,Kurnool 3,india-andhra-pradesh,0,0.0000,356,1.5900
@@ -17167,8 +17083,8 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-08,west,Indore,india-madhya-pradesh,30,0.1000,0,0.0000
 2026-11-08,west,Jamkhambhalia,india-gujarat,21,0.1000,0,0.0000
 2026-11-08,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-11-08,west,Khandwa,india-madhya-pradesh,307,1.3000,5065,23.7900
-2026-11-08,west,Khavda,india-gujarat,22,0.1000,0,0.0000
+2026-11-08,west,Khandwa,india-madhya-pradesh,22,0.1000,0,0.0000
+2026-11-08,west,Khavda,india-gujarat,307,1.3000,5065,23.7900
 2026-11-08,west,Neemuch,india-madhya-pradesh,0,0.0000,401,1.8100
 2026-11-08,west,Pachora,india-madhya-pradesh,0,0.0000,503,1.9800
 2026-11-08,west,Radhaneshda,india-gujarat,0,0.0000,757,3.2700
@@ -17410,28 +17326,28 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-16,north,Bikaner 2,india-rajasthan,0,0.0000,394,0.5400
 2026-11-16,north,Bikaner 3,india-rajasthan,0,0.0000,47,0.0600
 2026-11-16,north,Fatehgarh 1,india-rajasthan,0,0.0000,0,0.0000
-2026-11-16,north,Fatehgarh 2,india-rajasthan,3,0.0027,520,0.7200
+2026-11-16,north,Fatehgarh 2,india-rajasthan,3,0.0040,520,0.7200
 2026-11-16,north,Fatehgarh 3,india-rajasthan,0,0.0000,570,0.7900
-2026-11-16,north,Fatehgarh 4,india-rajasthan,2,0.0018,63,0.0900
+2026-11-16,north,Fatehgarh 4,india-rajasthan,2,0.0026,63,0.0900
 2026-11-16,north,Ramgarh,india-rajasthan,0,0.0000,18,0.0200
 2026-11-16,south,Anantapur,india-andhra-pradesh,0,0.0000,14,0.0200
-2026-11-16,south,Gadag,india-karnataka,12,0.0108,26,0.0400
-2026-11-16,south,Hiriyur,india-karnataka,15,0.0135,3,0.0000
+2026-11-16,south,Gadag,india-karnataka,12,0.0158,26,0.0400
+2026-11-16,south,Hiriyur,india-karnataka,15,0.0198,3,0.0000
 2026-11-16,south,Karur,india-tamil-nadu,0,0.0000,0,0.0000
-2026-11-16,south,Koppal,india-karnataka,7,0.0063,80,0.1100
-2026-11-16,south,Kurnool,india-andhra-pradesh,8,0.0072,210,0.2800
+2026-11-16,south,Koppal,india-karnataka,7,0.0092,80,0.1100
+2026-11-16,south,Kurnool,india-andhra-pradesh,8,0.0106,210,0.2800
 2026-11-16,south,Kurnool 3,india-andhra-pradesh,0,0.0000,67,0.0900
 2026-11-16,south,NPKunta,india-andhra-pradesh,0,0.0000,136,0.1800
 2026-11-16,south,Pavagada,india-karnataka,0,0.0000,324,0.4400
-2026-11-16,south,Pugalur,india-tamil-nadu,5,0.0045,0,0.0000
+2026-11-16,south,Pugalur,india-tamil-nadu,5,0.0066,0,0.0000
 2026-11-16,south,RGDM,india-telangana,0,0.0000,16,0.0200
-2026-11-16,south,Tuticorin,india-tamil-nadu,1,0.0009,31,0.0500
-2026-11-16,west,Bachau,india-gujarat,2,0.0018,0,0.0000
-2026-11-16,west,Bhuj,india-gujarat,10,0.0090,0,0.0000
-2026-11-16,west,Bhuj 2,india-gujarat,7,0.0063,0,0.0000
+2026-11-16,south,Tuticorin,india-tamil-nadu,1,0.0013,31,0.0500
+2026-11-16,west,Bachau,india-gujarat,2,0.0000,0,0.0000
+2026-11-16,west,Bhuj,india-gujarat,10,0.0000,0,0.0000
+2026-11-16,west,Bhuj 2,india-gujarat,7,0.0000,0,0.0000
 2026-11-16,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-16,west,Indore,india-madhya-pradesh,4,0.0036,0,0.0000
-2026-11-16,west,Jamkhambhalia,india-gujarat,2,0.0018,0,0.0000
+2026-11-16,west,Indore,india-madhya-pradesh,4,0.0000,0,0.0000
+2026-11-16,west,Jamkhambhalia,india-gujarat,2,0.0000,0,0.0000
 2026-11-16,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-11-16,west,Khandwa,india-madhya-pradesh,0,0.0000,38,0.0500
 2026-11-16,west,Khavda,india-gujarat,57,0.1000,1204,1.6600
@@ -17447,29 +17363,29 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-17,north,Bikaner,india-rajasthan,0,0.0000,1112,2.2700
 2026-11-17,north,Bikaner 2,india-rajasthan,0,0.0000,1051,2.1400
 2026-11-17,north,Bikaner 3,india-rajasthan,0,0.0000,104,0.2300
-2026-11-17,north,Fatehgarh 1,india-rajasthan,2,0.0021,0,0.0000
-2026-11-17,north,Fatehgarh 2,india-rajasthan,7,0.0075,1302,2.6400
-2026-11-17,north,Fatehgarh 3,india-rajasthan,2,0.0021,1352,2.8300
-2026-11-17,north,Fatehgarh 4,india-rajasthan,7,0.0075,145,0.2900
+2026-11-17,north,Fatehgarh 1,india-rajasthan,2,0.0144,0,0.0000
+2026-11-17,north,Fatehgarh 2,india-rajasthan,7,0.0506,1302,2.6400
+2026-11-17,north,Fatehgarh 3,india-rajasthan,2,0.0144,1352,2.8300
+2026-11-17,north,Fatehgarh 4,india-rajasthan,7,0.0506,145,0.2900
 2026-11-17,north,Ramgarh,india-rajasthan,0,0.0000,43,0.0900
-2026-11-17,south,Anantapur,india-andhra-pradesh,4,0.0043,38,0.0800
+2026-11-17,south,Anantapur,india-andhra-pradesh,4,0.0000,38,0.0800
 2026-11-17,south,Gadag,india-karnataka,26,0.1000,61,0.1300
 2026-11-17,south,Hiriyur,india-karnataka,47,0.1000,7,0.0100
-2026-11-17,south,Karur,india-tamil-nadu,4,0.0043,0,0.0000
+2026-11-17,south,Karur,india-tamil-nadu,4,0.0000,0,0.0000
 2026-11-17,south,Koppal,india-karnataka,29,0.1000,188,0.3900
-2026-11-17,south,Kurnool,india-andhra-pradesh,16,0.0172,510,1.0500
+2026-11-17,south,Kurnool,india-andhra-pradesh,16,0.0000,510,1.0500
 2026-11-17,south,Kurnool 3,india-andhra-pradesh,0,0.0000,187,0.3800
 2026-11-17,south,NPKunta,india-andhra-pradesh,0,0.0000,324,0.6700
 2026-11-17,south,Pavagada,india-karnataka,0,0.0000,820,1.6800
-2026-11-17,south,Pugalur,india-tamil-nadu,12,0.0129,0,0.0000
+2026-11-17,south,Pugalur,india-tamil-nadu,12,0.0000,0,0.0000
 2026-11-17,south,RGDM,india-telangana,0,0.0000,41,0.0900
-2026-11-17,south,Tuticorin,india-tamil-nadu,12,0.0129,116,0.2400
-2026-11-17,west,Bachau,india-gujarat,11,0.0118,0,0.0000
+2026-11-17,south,Tuticorin,india-tamil-nadu,12,0.0000,116,0.2400
+2026-11-17,west,Bachau,india-gujarat,11,0.0000,0,0.0000
 2026-11-17,west,Bhuj,india-gujarat,48,0.1000,0,0.0000
-2026-11-17,west,Bhuj 2,india-gujarat,14,0.0150,0,0.0000
+2026-11-17,west,Bhuj 2,india-gujarat,14,0.0000,0,0.0000
 2026-11-17,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-17,west,Indore,india-madhya-pradesh,24,0.0258,0,0.0000
-2026-11-17,west,Jamkhambhalia,india-gujarat,6,0.0064,0,0.0000
+2026-11-17,west,Indore,india-madhya-pradesh,24,0.0000,0,0.0000
+2026-11-17,west,Jamkhambhalia,india-gujarat,6,0.0000,0,0.0000
 2026-11-17,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-11-17,west,Khandwa,india-madhya-pradesh,0,0.0000,88,0.1800
 2026-11-17,west,Khavda,india-gujarat,140,0.3000,2869,5.9100
@@ -17485,29 +17401,29 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-18,north,Bikaner,india-rajasthan,0,0.0000,1039,2.1700
 2026-11-18,north,Bikaner 2,india-rajasthan,0,0.0000,951,2.0000
 2026-11-18,north,Bikaner 3,india-rajasthan,0,0.0000,112,0.2500
-2026-11-18,north,Fatehgarh 1,india-rajasthan,5,0.0079,0,0.0000
-2026-11-18,north,Fatehgarh 2,india-rajasthan,7,0.0110,1218,2.5300
-2026-11-18,north,Fatehgarh 3,india-rajasthan,11,0.0173,1290,2.6900
-2026-11-18,north,Fatehgarh 4,india-rajasthan,25,0.0394,125,0.2600
+2026-11-18,north,Fatehgarh 1,india-rajasthan,5,0.0208,0,0.0000
+2026-11-18,north,Fatehgarh 2,india-rajasthan,7,0.0292,1218,2.5300
+2026-11-18,north,Fatehgarh 3,india-rajasthan,11,0.0458,1290,2.6900
+2026-11-18,north,Fatehgarh 4,india-rajasthan,25,0.1042,125,0.2600
 2026-11-18,north,Ramgarh,india-rajasthan,0,0.0000,39,0.0800
-2026-11-18,south,Anantapur,india-andhra-pradesh,7,0.0110,42,0.0900
+2026-11-18,south,Anantapur,india-andhra-pradesh,7,0.0000,42,0.0900
 2026-11-18,south,Gadag,india-karnataka,45,0.1000,57,0.1200
 2026-11-18,south,Hiriyur,india-karnataka,55,0.1000,10,0.0200
-2026-11-18,south,Karur,india-tamil-nadu,3,0.0047,0,0.0000
+2026-11-18,south,Karur,india-tamil-nadu,3,0.0000,0,0.0000
 2026-11-18,south,Koppal,india-karnataka,58,0.1000,175,0.3700
-2026-11-18,south,Kurnool,india-andhra-pradesh,9,0.0142,452,0.9500
+2026-11-18,south,Kurnool,india-andhra-pradesh,9,0.0000,452,0.9500
 2026-11-18,south,Kurnool 3,india-andhra-pradesh,0,0.0000,187,0.4000
 2026-11-18,south,NPKunta,india-andhra-pradesh,0,0.0000,323,0.6800
 2026-11-18,south,Pavagada,india-karnataka,0,0.0000,748,1.5900
-2026-11-18,south,Pugalur,india-tamil-nadu,12,0.0189,0,0.0000
+2026-11-18,south,Pugalur,india-tamil-nadu,12,0.0000,0,0.0000
 2026-11-18,south,RGDM,india-telangana,0,0.0000,37,0.0800
 2026-11-18,south,Tuticorin,india-tamil-nadu,37,0.1000,117,0.2500
-2026-11-18,west,Bachau,india-gujarat,16,0.0252,0,0.0000
+2026-11-18,west,Bachau,india-gujarat,16,0.0000,0,0.0000
 2026-11-18,west,Bhuj,india-gujarat,74,0.2000,0,0.0000
 2026-11-18,west,Bhuj 2,india-gujarat,30,0.1000,0,0.0000
 2026-11-18,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-18,west,Indore,india-madhya-pradesh,17,0.0268,0,0.0000
-2026-11-18,west,Jamkhambhalia,india-gujarat,15,0.0236,0,0.0000
+2026-11-18,west,Indore,india-madhya-pradesh,17,0.0000,0,0.0000
+2026-11-18,west,Jamkhambhalia,india-gujarat,15,0.0000,0,0.0000
 2026-11-18,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-11-18,west,Khandwa,india-madhya-pradesh,0,0.0000,87,0.1800
 2026-11-18,west,Khavda,india-gujarat,143,0.3000,2757,5.8200
@@ -17523,21 +17439,21 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-19,north,Bikaner,india-rajasthan,0,0.0000,1175,2.5200
 2026-11-19,north,Bikaner 2,india-rajasthan,0,0.0000,1151,2.5200
 2026-11-19,north,Bikaner 3,india-rajasthan,0,0.0000,114,0.3000
-2026-11-19,north,Fatehgarh 1,india-rajasthan,9,0.0129,0,0.0000
-2026-11-19,north,Fatehgarh 2,india-rajasthan,25,0.0357,1535,3.3200
-2026-11-19,north,Fatehgarh 3,india-rajasthan,18,0.0257,1601,3.4900
-2026-11-19,north,Fatehgarh 4,india-rajasthan,27,0.0386,159,0.3100
+2026-11-19,north,Fatehgarh 1,india-rajasthan,9,0.0171,0,0.0000
+2026-11-19,north,Fatehgarh 2,india-rajasthan,25,0.0475,1535,3.3200
+2026-11-19,north,Fatehgarh 3,india-rajasthan,18,0.0342,1601,3.4900
+2026-11-19,north,Fatehgarh 4,india-rajasthan,27,0.0513,159,0.3100
 2026-11-19,north,Ramgarh,india-rajasthan,0,0.0000,34,0.0800
-2026-11-19,south,Anantapur,india-andhra-pradesh,4,0.0057,52,0.1200
+2026-11-19,south,Anantapur,india-andhra-pradesh,4,0.0000,52,0.1200
 2026-11-19,south,Gadag,india-karnataka,61,0.1000,70,0.1600
 2026-11-19,south,Hiriyur,india-karnataka,61,0.1000,9,0.0200
-2026-11-19,south,Karur,india-tamil-nadu,3,0.0043,0,0.0000
+2026-11-19,south,Karur,india-tamil-nadu,3,0.0000,0,0.0000
 2026-11-19,south,Koppal,india-karnataka,58,0.1000,214,0.4900
 2026-11-19,south,Kurnool,india-andhra-pradesh,33,0.1000,600,1.3600
 2026-11-19,south,Kurnool 3,india-andhra-pradesh,0,0.0000,230,0.5000
 2026-11-19,south,NPKunta,india-andhra-pradesh,0,0.0000,400,0.8900
 2026-11-19,south,Pavagada,india-karnataka,0,0.0000,924,2.0900
-2026-11-19,south,Pugalur,india-tamil-nadu,19,0.0271,0,0.0000
+2026-11-19,south,Pugalur,india-tamil-nadu,19,0.0000,0,0.0000
 2026-11-19,south,RGDM,india-telangana,0,0.0000,43,0.1100
 2026-11-19,south,Tuticorin,india-tamil-nadu,27,0.1000,147,0.3300
 2026-11-19,west,Bachau,india-gujarat,19,0.1000,0,0.0000
@@ -17599,29 +17515,29 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-22,north,Bikaner,india-rajasthan,0,0.0000,651,1.3700
 2026-11-22,north,Bikaner 2,india-rajasthan,0,0.0000,609,1.3000
 2026-11-22,north,Bikaner 3,india-rajasthan,0,0.0000,73,0.1600
-2026-11-22,north,Fatehgarh 1,india-rajasthan,4,0.0045,0,0.0000
-2026-11-22,north,Fatehgarh 2,india-rajasthan,2,0.0023,748,1.5900
-2026-11-22,north,Fatehgarh 3,india-rajasthan,3,0.0034,792,1.7000
+2026-11-22,north,Fatehgarh 1,india-rajasthan,4,0.0489,0,0.0000
+2026-11-22,north,Fatehgarh 2,india-rajasthan,2,0.0244,748,1.5900
+2026-11-22,north,Fatehgarh 3,india-rajasthan,3,0.0367,792,1.7000
 2026-11-22,north,Fatehgarh 4,india-rajasthan,0,0.0000,81,0.1800
 2026-11-22,north,Ramgarh,india-rajasthan,0,0.0000,26,0.0500
 2026-11-22,south,Anantapur,india-andhra-pradesh,0,0.0000,28,0.0600
-2026-11-22,south,Gadag,india-karnataka,20,0.0227,34,0.0700
+2026-11-22,south,Gadag,india-karnataka,20,0.0000,34,0.0700
 2026-11-22,south,Hiriyur,india-karnataka,28,0.1000,5,0.0100
-2026-11-22,south,Karur,india-tamil-nadu,1,0.0011,0,0.0000
-2026-11-22,south,Koppal,india-karnataka,12,0.0136,116,0.2500
-2026-11-22,south,Kurnool,india-andhra-pradesh,19,0.0215,194,0.4200
+2026-11-22,south,Karur,india-tamil-nadu,1,0.0000,0,0.0000
+2026-11-22,south,Koppal,india-karnataka,12,0.0000,116,0.2500
+2026-11-22,south,Kurnool,india-andhra-pradesh,19,0.0000,194,0.4200
 2026-11-22,south,Kurnool 3,india-andhra-pradesh,0,0.0000,100,0.2200
 2026-11-22,south,NPKunta,india-andhra-pradesh,0,0.0000,192,0.4100
 2026-11-22,south,Pavagada,india-karnataka,0,0.0000,467,1.0000
-2026-11-22,south,Pugalur,india-tamil-nadu,9,0.0102,0,0.0000
+2026-11-22,south,Pugalur,india-tamil-nadu,9,0.0000,0,0.0000
 2026-11-22,south,RGDM,india-telangana,0,0.0000,23,0.0400
 2026-11-22,south,Tuticorin,india-tamil-nadu,53,0.1000,71,0.1500
 2026-11-22,west,Bachau,india-gujarat,11,0.2000,0,0.0000
 2026-11-22,west,Bhuj,india-gujarat,31,0.1000,0,0.0000
-2026-11-22,west,Bhuj 2,india-gujarat,9,0.0102,0,0.0000
+2026-11-22,west,Bhuj 2,india-gujarat,9,0.0000,0,0.0000
 2026-11-22,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-22,west,Indore,india-madhya-pradesh,7,0.0079,0,0.0000
-2026-11-22,west,Jamkhambhalia,india-gujarat,11,0.0125,0,0.0000
+2026-11-22,west,Indore,india-madhya-pradesh,7,0.0000,0,0.0000
+2026-11-22,west,Jamkhambhalia,india-gujarat,11,0.0000,0,0.0000
 2026-11-22,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-11-22,west,Khandwa,india-madhya-pradesh,0,0.0000,54,0.1200
 2026-11-22,west,Khavda,india-gujarat,125,0.3000,1791,3.8800
@@ -17827,29 +17743,29 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-11-29,north,Bikaner,india-rajasthan,0,0.0000,674,1.5700
 2026-11-29,north,Bikaner 2,india-rajasthan,0,0.0000,570,1.3300
 2026-11-29,north,Bikaner 3,india-rajasthan,0,0.0000,88,0.2100
-2026-11-29,north,Fatehgarh 1,india-rajasthan,10,0.0064,0,0.0000
-2026-11-29,north,Fatehgarh 2,india-rajasthan,4,0.0025,735,1.7100
-2026-11-29,north,Fatehgarh 3,india-rajasthan,16,0.0102,787,1.8500
-2026-11-29,north,Fatehgarh 4,india-rajasthan,4,0.0025,88,0.2000
+2026-11-29,north,Fatehgarh 1,india-rajasthan,10,0.0206,0,0.0000
+2026-11-29,north,Fatehgarh 2,india-rajasthan,4,0.0082,735,1.7100
+2026-11-29,north,Fatehgarh 3,india-rajasthan,16,0.0329,787,1.8500
+2026-11-29,north,Fatehgarh 4,india-rajasthan,4,0.0082,88,0.2000
 2026-11-29,north,Ramgarh,india-rajasthan,0,0.0000,28,0.0600
-2026-11-29,south,Anantapur,india-andhra-pradesh,4,0.0025,26,0.0600
+2026-11-29,south,Anantapur,india-andhra-pradesh,4,0.0000,26,0.0600
 2026-11-29,south,Gadag,india-karnataka,25,0.1000,32,0.0800
 2026-11-29,south,Hiriyur,india-karnataka,36,0.1000,8,0.0100
-2026-11-29,south,Karur,india-tamil-nadu,6,0.0038,0,0.0000
+2026-11-29,south,Karur,india-tamil-nadu,6,0.0000,0,0.0000
 2026-11-29,south,Koppal,india-karnataka,40,0.1000,114,0.2700
-2026-11-29,south,Kurnool,india-andhra-pradesh,12,0.0076,346,0.8000
+2026-11-29,south,Kurnool,india-andhra-pradesh,12,0.0000,346,0.8000
 2026-11-29,south,Kurnool 3,india-andhra-pradesh,0,0.0000,89,0.2300
 2026-11-29,south,NPKunta,india-andhra-pradesh,0,0.0000,225,0.5100
 2026-11-29,south,Pavagada,india-karnataka,0,0.0000,506,1.1800
-2026-11-29,south,Pugalur,india-tamil-nadu,8,0.0051,0,0.0000
+2026-11-29,south,Pugalur,india-tamil-nadu,8,0.0000,0,0.0000
 2026-11-29,south,RGDM,india-telangana,0,0.0000,30,0.0700
 2026-11-29,south,Tuticorin,india-tamil-nadu,156,0.4000,73,0.1700
-2026-11-29,west,Bachau,india-gujarat,21,0.0134,0,0.0000
+2026-11-29,west,Bachau,india-gujarat,21,0.0000,0,0.0000
 2026-11-29,west,Bhuj,india-gujarat,65,0.2000,0,0.0000
 2026-11-29,west,Bhuj 2,india-gujarat,24,0.1000,0,0.0000
 2026-11-29,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
-2026-11-29,west,Indore,india-madhya-pradesh,7,0.0045,0,0.0000
-2026-11-29,west,Jamkhambhalia,india-gujarat,18,0.0115,0,0.0000
+2026-11-29,west,Indore,india-madhya-pradesh,7,0.0000,0,0.0000
+2026-11-29,west,Jamkhambhalia,india-gujarat,18,0.0000,0,0.0000
 2026-11-29,west,Kawas,india-gujarat,0,0.0000,0,0.0000
 2026-11-29,west,Khandwa,india-madhya-pradesh,0,0.0000,62,0.1400
 2026-11-29,west,Khavda,india-gujarat,137,0.3000,2001,4.6100
@@ -18264,13 +18180,9 @@ date,grid,entity_name,region_id,wind_max_mw,wind_curtailed_gwh,solar_max_mw,sola
 2026-12-15,south,Tuticorin,india-tamil-nadu,0,0.0000,6,0.0000
 2026-12-15,west,Gandhar,india-gujarat,0,0.0000,0,0.0000
 2026-12-15,west,Kawas,india-gujarat,0,0.0000,0,0.0000
-2026-12-15,west,Khandwa,india-madhya-pradesh,0,,0,0.0000
 2026-12-15,west,Khavda,india-gujarat,8,0.0000,171,0.0400
-2026-12-15,west,Neemuch,india-madhya-pradesh,0,0.0000,6,0.0000
-2026-12-15,west,Pachora,india-madhya-pradesh,0,,0,0.0000
 2026-12-15,west,Radhaneshda,india-gujarat,0,0.0000,11,0.0000
 2026-12-15,west,Raipur,india-chhattisgarh,0,0.0000,0,0.0000
-2026-12-15,west,Rewa,india-madhya-pradesh,0,,0,0.0000
 2026-12-15,west,Solapur,india-maharashtra,0,0.0000,0,0.0000
 2026-12-16,north,Bhadla,india-rajasthan,0,0.0000,0,0.0000
 2026-12-16,north,Bhadla 2,india-rajasthan,0,0.0000,0,0.0000

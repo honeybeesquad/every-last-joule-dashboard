@@ -74,9 +74,34 @@ class ParseTrasDown(unittest.TestCase):
         self.assertEqual(rows["Khavda"], ["0", "0.0000", "108", "0.2000"])
 
     def test_leaves_out_energy_that_the_power_cannot_make(self) -> None:
-        rows = self.read(line("नीमच/Neemuch", "0", "0.00", "128", "463.82"), line("SUM", "0", "0.00", "128", "463.82"))
-        self.assertEqual(rows, {"Neemuch": ["0", "0.0000", "128", ""]})
-        self.assertIn("2026-11-20: left out Neemuch, solar: 463.82 GWh at 128 MW", self.notes.getvalue())
+        rows = self.read(line("Bhuj", "128", "4.20", "0", "0.00"), line("Khavda", "0", "0.00", "5000", "24.00"))
+        self.assertEqual(rows["Bhuj"], ["128", "", "0", "0.0000"])
+        self.assertIn("2026-11-20: left out Bhuj, wind: 4.2 GWh at 128 MW", self.notes.getvalue())
+
+    def test_leaves_out_a_state_when_too_much_of_it_is_wrong(self) -> None:
+        rows = self.read(
+            line("नीमच/Neemuch", "0", "0.00", "128", "463.82"),
+            line("Rewa", "0", "0.00", "181", "0.47"),
+            line("Khavda", "0", "0.00", "2000", "9.00"),
+        )
+        self.assertEqual(list(rows), ["Khavda"])
+        self.assertIn("left out india-madhya-pradesh", self.notes.getvalue())
+
+    def test_puts_khandwa_and_khavda_back(self) -> None:
+        rows = self.read(line("Khandwa", "307", "1.30", "5065", "23.79"), line("Khavda", "22", "0.10", "0", "0.00"))
+        self.assertEqual(rows["Khavda"], ["307", "1.3000", "5065", "23.7900"])
+        self.assertEqual(rows["Khandwa"], ["22", "0.1000", "0", "0.0000"])
+        rows = self.read(line("Khandwa", "0", "0.00", "452", "1.39"), line("Khavda", "0", "0.00", "126", "0.34"))
+        self.assertEqual(rows["Khandwa"][2], "452")
+
+    def test_puts_the_fuels_of_khavda_back(self) -> None:
+        rows = self.read(line("Khandwa", "0", "0.00", "17", "0.04"), line("Khavda", "3833", "9.37", "185", "0.27"))
+        self.assertEqual(rows["Khavda"], ["185", "0.2700", "3833", "9.3700"])
+
+    def test_names_a_station_it_does_not_know(self) -> None:
+        rows = self.read(line("Bhadla", "0", "0.00", "606", "1.12"), line("Newstation", "0", "0.00", "500", "1.00"))
+        self.assertEqual(list(rows), ["Bhadla"])
+        self.assertIn("unknown station Newstation, left out", self.notes.getvalue())
 
     def test_shares_what_rounding_took_by_power(self) -> None:
         rows = self.read(
@@ -84,9 +109,23 @@ class ParseTrasDown(unittest.TestCase):
             line("Fatehgarh 1", "0", "0", "300", "0"),
             line("Fatehgarh 4", "0", "0", "100", "0"),
             line("Ramgarh", "0", "0", "0", "0"),
-            line("each Pooling station", "0", "0", "1620", "6.2"),
+            line("each Pooling station", "0", "0", "1620", "5.8"),
         )
-        self.assertEqual([row[3] for row in rows.values()], ["5.0000", "0.9000", "0.3000", "0.0000"])
+        self.assertEqual([row[3] for row in rows.values()], ["5.0000", "0.6000", "0.2000", "0.0000"])
+
+    def test_does_not_share_out_what_rounding_cannot_have_taken(self) -> None:
+        exact = self.read(
+            line("Bhadla", "0", "0", "1220", "5.12"),
+            line("Ramgarh", "0", "0", "100", "0"),
+            line("SUM", "0", "0", "1320", "5.40"),
+        )
+        self.assertEqual(exact["Ramgarh"][3], "0.0000")
+        too_much = self.read(
+            line("Bhadla", "0", "0", "1220", "5"),
+            line("Ramgarh", "0", "0", "100", "0"),
+            line("SUM", "0", "0", "1320", "6"),
+        )
+        self.assertEqual(too_much["Ramgarh"][3], "0.0000")
 
     def test_says_when_the_lines_do_not_make_the_sum(self) -> None:
         self.read(line("Bhadla", "0", "0.00", "606", "1.12"), line("SUM", "0", "0.00", "2606", "5.12"))
@@ -106,9 +145,13 @@ class ParseTrasDown(unittest.TestCase):
             (texts / "20.11.2026_NLDC_REMC_REPORT_9.txt").write_text(new)  # a second copy
             (texts / "01.01.2025_NLDC_REMC_REPORT_1.txt").write_text("VRE Curtailment Details")
             (texts / "03.01.2027_NLDC_REMC_REPORT_1.txt.gz").write_bytes(b"not gzip")
+            damaged = bytearray(gzip.compress(new.encode()))
+            damaged[10:40] = b"\xff" * 30
+            (texts / "04.01.2027_NLDC_REMC_REPORT_1.txt.gz").write_bytes(damaged)
             with contextlib.redirect_stderr(io.StringIO()) as notes, contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(parser.main(["x", str(texts), str(out)]), 0)
             self.assertIn("03.01.2027", notes.getvalue())
+            self.assertIn("04.01.2027", notes.getvalue())
             header, *rows = csv.reader(io.StringIO(out.read_text()))
         self.assertEqual(header, parser.HEADER)
         self.assertEqual(rows, [

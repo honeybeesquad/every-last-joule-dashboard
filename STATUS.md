@@ -5,12 +5,13 @@
 
 ## India's emergency cuts, by state and day (2026-12-30)
 
-**#2200.** Five rows change tier, T3 → **T2**: `india-andhra-pradesh`, `india-karnataka`, `india-madhya-pradesh`, `india-tamil-nadu` and `india-telangana`. Golden T2 22 → **27**, T3 526 → **521**, total 730. 306 rows have a figure for the loss, and 424 have none. India goes from 162 to 111 GWh in the 30 days of December, and from 12.3 to 12.4 TWh a year.
+**#2200.** Five rows change tier, T3 → **T2**: `india-andhra-pradesh`, `india-karnataka`, `india-madhya-pradesh`, `india-tamil-nadu` and `india-telangana`. Golden T2 22 → **27**, T3 526 → **521**, total 730. 306 rows have a figure for the loss, and 424 have none. India goes from 162 to 112 GWh in the 30 days of December, and from 12.3 to 12.4 TWh a year.
 
-- **The second table.** Grid-India's daily report has the cuts in emergencies by station of the interstate grid. The server in Bangalore now sends the text of each report, and `scripts/relay/parse_tras_down.py` reads 559 days from it. For April to June 2026 that gives 1,286 GWh of solar and 212 of wind. CREA counted 1,286 and 211.
-- **Where the energy is.** Of 5.9 TWh in both tables from December 2025 to November 2026, 2.32 are in Rajasthan, 2.23 in Gujarat, 0.40 in Karnataka, 0.35 in Madhya Pradesh, 0.26 in Andhra Pradesh, 0.19 in Tamil Nadu and 0.16 in Maharashtra.
+- **The second table.** Grid-India's daily report has the cuts in emergencies by station of the interstate grid. The server in Bangalore now sends the text of each report, and `scripts/relay/parse_tras_down.py` reads 559 days from it. For April to June 2026 that gives 1,284 GWh of solar and 212 of wind as printed, where CREA counted 1,286 and 211, and 1,271 and 190 without the errors.
+- **Where the energy is.** Of 5.9 TWh in both tables from December 2025 to November 2026, 2.32 are in Rajasthan, 2.27 in Gujarat, 0.40 in Karnataka, 0.29 in Madhya Pradesh, 0.26 in Andhra Pradesh, 0.19 in Tamil Nadu and 0.16 in Maharashtra.
 - **An error of 0.46 TWh is gone.** The report for 8 July 2026 has 463.82 GWh at a station where at most 128 MW were cut. JMK Research's total for July has it too, and the site had that total since 25 December.
-- **"India, other cuts" goes from 10.7 to 6.5 TWh a year.** It has only what is published beyond the two tables: the government's figure for solar from April to June, and Ember's for January to March. Nothing is published for July to December, so the row is zero in these months, where it had 90 GWh for the 30 days of December.
+- **Other errors of the report.** On ten days it has India's largest solar park, Khavda in Gujarat, on the line of Khandwa in Madhya Pradesh (51 GWh). The parser puts them back. On 12 days one to three states have no count, because too much of their energy is more than the power could have made.
+- **"India, other cuts" goes from 10.7 to 6.5 TWh a year.** It has only what is published beyond the two tables: the government's figure for solar from April to June, and Ember's for January to March. Nothing is published for July to December, so in these months the row has a year's volume and no figure for the 30 days, where it had 90 GWh in December.
 - **Every day by itself.** `colombia-relay-pull.yml` makes the table from the texts and merges it by day, and `relay-freshness.yml` watches its age.
 - **Open.** The state sheets of output still end on 15 October 2026 and need re-seeding on Britta.
 

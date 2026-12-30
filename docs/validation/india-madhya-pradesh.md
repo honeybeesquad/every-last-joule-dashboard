@@ -8,21 +8,21 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** anchored
 - **Kind:** mixed
-- **Source:** Grid-India, daily report on renewables: wind and solar that plants were told to hold back, 353 GWh from December 2025 to November 2026, nearly all of it in emergencies. Days without a report are taken to be like the others. Emergency cuts are counted by grid station, in the state where it stands. Daily totals without hours. Cuts at plants with temporary access to the interstate grid are not in it (see India, other cuts).
+- **Source:** Grid-India, daily report on renewables: wind and solar that plants were told to hold back, 290 GWh from December 2025 to November 2026, nearly all of it in emergencies. Days without a report are taken to be like the others. Emergency cuts are counted by grid station, in the state where it stands. Daily totals without hours. Cuts at plants with temporary access to the interstate grid are not in it (see India, other cuts).
 - **Source URL:** [https://grid-india.in/](https://grid-india.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
 - **What is counted:** two tables of Grid-India's daily report on renewables. The first one, "VRE Curtailment Details due to real time system constraints", has a row "Madhya Pradesh" for the state. The second one, "Emergency TRAS Down", has the pooling stations of the interstate grid, and those in Madhya Pradesh count here: Indore, Khandwa, Neemuch, Pachora, Rewa. A plant over the border can be connected to such a station.
-- **GWh by month:** 354 in twelve months, 25.0 of wind and 329 of solar. 343 of the 365 days have a count in the first table and 344 in the second. The others are taken to be like those of their month.
+- **GWh by month:** 290 in twelve months, 19.7 of wind and 271 of solar. 343 of the 365 days have a count in the first table and 340 in the second. The others are taken to be like those of their month.
 
 | | Dec 2025 | Jan 2026 | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Limits of the grid | 0 | 0 | 0 | 0 | 0.1 | 0.1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Emergencies | 0.1 | 1.2 | 1.3 | 29.0 | 38.7 | 53.0 | 34.3 | 39.1 | 28.8 | 21.1 | 15.4 | 91.3 |
+| Emergencies | 0.1 | 1.2 | 1.4 | 29.0 | 38.7 | 53.0 | 24.3 | 37.9 | 28.8 | 21.1 | 11.0 | 43.7 |
 
-- **Last 30 days:** the count of the 30 days up to the newest report, 2.1 GWh to 26 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
+- **Last 30 days:** the count of the 30 days up to the newest report, 2.2 GWh to 26 December 2026. A day without a count is taken to be like the others. Fewer than 15 days with a count are refused.
 - **Repeated days:** some reports repeat an earlier day's cuts to the last digit. Such a line has no count, and nor has the part of the second table for a whole regional grid. See [`docs/data-source-log.md`](../data-source-log.md), "India".
 - **Output:** the State-Wise sheet of the Central Electricity Authority's daily workbook: 909 GWh in the 30 days to 15 October 2026, and 7.0 TWh of solar and 4.6 of wind in the year before that date (362 days with a sheet).
 <!-- END MANUAL -->
@@ -39,10 +39,10 @@ Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section:
 
 ## Published anchors
 
-- **TSO annual curtailment (latest published):** Grid-India, daily report: 0.35 TWh from December 2025 to November 2026
+- **TSO annual curtailment (latest published):** Grid-India, daily report: 0.29 TWh from December 2025 to November 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,286 and 212
+- **Other:** CREA counted 473 GWh of solar and 112 of wind in the first table for April to June 2026, and 1,286 and 211 in the second, all states together. Here they are 473.0 and 111.8, and 1,271 and 190, or 1,284 and 212 with the errors of the report
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
@@ -52,7 +52,7 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 | # | Item | Verdict | Reason |
 |---|------|---------|--------|
 | 1 | DSM / deviation values used as curtailment | no | The tables are Grid-India's lists of cuts, not of deviations from a schedule |
-| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it: energy that it could not have made in 24 hours is left out |
+| 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The energy is the report's own column in MU (1 MU = 1 GWh). The power column only serves to check it: energy that it could not have made in 24 hours is left out, and so is the state on a day when too much is wrong |
 | 3 | Instruction percentage without a generation denominator | no | The report has energy, not percentages |
 | 4 | Blank or dash treated as zero | no | A line with 0 MU is a zero. A day without a line, or with a repeated one, has no figure, and the 30 days are scaled up for it |
 | 5 | Modelled fallback labelled as verified measurement | no | No estimate stands in for the count: with too few days the row keeps its last record, and the site marks it as stale. The even hours are stated in the note |
@@ -61,12 +61,13 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 
 Until December 2026 the row showed 12 GWh for 30 days: 2% of the solar output, as a share of what could have been made. The rate was credited to "Ember India 2024", and no document with it was found. Ember's reports on cuts in India have national and regional totals only.
 
-JMK Research has less for this state in October 2026: 3.72 GWh, where the reports add up to 13.4.
+JMK Research has less for this state in October 2026: 3.72 GWh, where the reports add up to 9.6.
 
 From 25 to 30 December 2026 the emergency cuts of all states were on the row [India, other cuts](./india-grid-india.md), because only the first table was read.
 
 ## Known limitations
 
+- The report sometimes has the figures of Khandwa (Madhya Pradesh) and Khavda (Gujarat) the wrong way round, as on nine days from 29 October to 8 November 2026. They are put back, by the wind: there are only solar plants at Khandwa.
 - Cuts at plants with temporary access to the interstate grid are in neither table. They are known for the whole country only, for some months: [India, other cuts](./india-grid-india.md).
 - The report has no hours, so the row is even over the day. Most cuts are of solar and must fall in daylight.
 - A report comes out two to four days later, and its files can only be read from India, so a relay there collects them. Not T1.
