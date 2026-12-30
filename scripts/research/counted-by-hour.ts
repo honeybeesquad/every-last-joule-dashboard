@@ -15,8 +15,8 @@
  * data/historical/counted-by-hour.parquet.
  *
  * Usage: OPERATOR_FILES_DIR=<folder> npx tsx scripts/research/counted-by-hour.ts 2025
- *        With the names of grids after the year, it writes those alone:
- *        counted-by-hour.ts 2025 brazil-wind brazil-solar
+ *        With the names of grids after the year, it writes those alone, to a
+ *        file with their names: counted-by-hour.ts 2025 brazil-wind brazil-solar
  * Env:   OPERATOR_FILES_DIR keeps the downloads, some 1 GB for a year. Take a new
  *        folder for a new year or a revision (see operator-calendar-year.ts).
  *        OPERATOR_HOURS_DIR is where the CSV goes (default: counted-by-hour in
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
     }
   }
   mkdirSync(HOURS_DIR, { recursive: true });
-  const path = join(HOURS_DIR, `${year}.csv`);
+  const path = join(HOURS_DIR, `${[year, ...only].join("-")}.csv`);
   writeFileSync(path, ["system,region_id,kind,hour_utc,curtailed_mwh", ...lines].join("\n") + "\n");
   console.error(`wrote ${lines.length} hours to ${path}`);
 }

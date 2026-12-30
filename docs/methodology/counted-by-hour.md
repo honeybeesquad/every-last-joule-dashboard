@@ -81,6 +81,6 @@ python3 scripts/build_counted_by_hour.py /tmp/counted-by-hour/2026.csv
 
 The second script needs `pandas` and `pyarrow`. It puts the year in, or replaces it, and writes the Parquet file and `counted-by-hour.json`, from which the page is drawn.
 
-To make only some grids again, name them after the year: `counted-by-hour.ts 2025 brazil-wind brazil-solar`. The second script then replaces those grids and leaves the others as they are.
+To make only some grids again, name them after the year: `counted-by-hour.ts 2025 brazil-wind brazil-solar`. They go into a file of their own, `2025-brazil-wind-brazil-solar.csv`. The second script then replaces those grids and leaves the others as they are.
 
 The operators revise their files. When ONS has calculated 2023 to 2025 anew, make those years again, the yearly count first. The downloads are kept in the folder for the next script or a second run. A newer version of NESO's and ONS's files is fetched, but a month from REE, PSE or AEMO that is there is not fetched again. So start with an empty folder.
