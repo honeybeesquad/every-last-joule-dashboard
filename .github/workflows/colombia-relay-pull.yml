@@ -8,7 +8,7 @@ name: Relay pull (Colombia + India + Peru + PREPA)
 #           A relay copy is kept only when scripts/relay/accept_india_gen_daily.py
 #           accepts it (daily GWh inside 0..400, and no committed day dropped).
 #           Britta's copies still carry Excel serial 45944 and a shorter tail.
-#           Grid-India's daily counts for Gujarat, Maharashtra and Rajasthan:
+#           Grid-India's daily counts of cuts in eight states:
 #           Bangalore droplet fetches at 02:00 UTC
 #           (docs/ops/bangalore-nldc-push.sh) into the same relay repo.
 # Peru:     COES per-plant generation (www.coes.org.pe); Britta fetches weekly
@@ -108,6 +108,15 @@ jobs:
           if [ -f /tmp/relay/india-nldc-remc-vre-daily.csv ]; then
             python3 scripts/relay/merge_days.py /tmp/relay/india-nldc-remc-vre-daily.csv \
               data/historical/india-nldc-remc-vre-daily.csv
+          fi
+          # The report's second table, emergency cuts, from the texts of all reports.
+          if [ -d /tmp/relay/india-nldc-remc-text ]; then
+            if python3 scripts/relay/parse_tras_down.py /tmp/relay/india-nldc-remc-text /tmp/india-nldc-tras-down-daily.csv; then
+              python3 scripts/relay/merge_days.py /tmp/india-nldc-tras-down-daily.csv \
+                data/historical/india-nldc-tras-down-daily.csv
+            else
+              echo "::warning::The texts of Grid-India's reports could not be read."
+            fi
           fi
           # The same for Gujarat alone. No loader reads it now.
           if [ -f /tmp/relay/india-gujarat-nldc-curtailed-daily.csv ]; then

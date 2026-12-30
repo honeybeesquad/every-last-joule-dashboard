@@ -1,6 +1,6 @@
 # Validation — India, other cuts (`india-grid-india`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,30 +8,25 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** estimated
 - **Kind:** mixed
-- **Source:** Wind and solar cut in India beyond the daily counts of Gujarat, Maharashtra and Rajasthan, about 10.7 TWh from December 2025 to November 2026: the government's answer to parliament for April to June 2026, and counts of Grid-India's reports by CREA, Ember and JMK Research for the other months. A lower bound: from July on, cuts at plants with temporary access to the interstate grid are missing. The output is the whole country's (CEA).
+- **Source:** Wind and solar cut in India beyond the daily counts of eight states, about 6.5 TWh a year, for the most part at solar plants with temporary access to the interstate grid: the government's answer to parliament for solar in April to June 2026, and Ember's figure for January to March. A lower bound: nothing is published for July to December, which count as zero. The output is the whole country's (CEA).
 - **Source URL:** [https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
 
 <!-- BEGIN MANUAL -->
-- **What is counted:** what plants in India were told to hold back, less the volumes of [Gujarat](./india-gujarat.md), [Maharashtra](./india-maharashtra.md) and [Rajasthan](./india-rajasthan.md), which have rows of their own. So India's rows add up to the published totals.
+- **What is counted:** what is published for the country beyond the two tables of Grid-India's daily report, which are on the rows of eight states. Most of it is solar at plants with temporary access to the interstate grid.
 
-| Period | All of India, GWh | Less the three states | On this row | Source of the total |
+| Period | Published, GWh | In the two tables | On this row | Source |
 |---|---:|---:|---:|---|
-| December 2025 | 50 | 0 | 50 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/): "below 50" |
-| January to March 2026 | 470 | (not in it) | 470 | [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/), interstate plants only |
-| April | 2,523.5 | 249.3 | 2,274.2 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) for solar, [CREA](https://energyandcleanair.org/wp/wp-content/uploads/2026/07/Q1-2026-27-India-Energy-Snapshot.pdf) for wind |
-| May | 3,345.0 | 216.8 | 3,128.2 | the same |
-| June | 2,587.5 | 149.2 | 2,438.3 | the same |
-| July | 1,166.5 | 273.8 | 892.7 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-august-2026/) |
-| August | 667.8 | 169.1 | 498.7 | the same page |
-| September | 378.5 | 188.7 | 189.8 | [JMK Research](https://jmkresearch.com/96-9-gw-of-solar-and-21-7-gw-of-wind-capacity-affected-by-curtailment-in-september-2026/) |
-| October | 189.2 | 93.9 | 95.3 | [JMK Research](https://jmkresearch.com/monthly-renewable-sector-update-utility-scale-solar-wind/monthly-re-update-november-2026/) |
-| November | 824.7 | 159.0 | 665.7 | the same page |
-| **Twelve months** | | | **10,703** | |
+| January to March 2026 | 470 | 298 | 172 | [Ember](https://ember-energy.org/latest-insights/transmission-gaps-are-beginning-to-constrain-indias-rapid-renewables-integration/), interstate plants only, less the emergency cuts |
+| April, solar | 2,417 | 694 | 1,723 | [government](https://www.energetica-india.net/news/india-curtails-8133-gwh-of-solar-power-in-april-june-amid-grid-constraints) |
+| May, solar | 3,235 | 736 | 2,499 | the same |
+| June, solar | 2,481 | 386 | 2,095 | the same |
+| July to December | nothing | | 0 | |
+| **A year** | | | **6,488** | |
 
-- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year, 172 GWh on 25 December 2026.
-- **Fuels:** 95% solar and 5% wind, the split of what is on this row from April to October 2026. The hours are a typical solar day, with the wind even.
+- **Last 30 days:** each day has an even share of the latest volume for the same month or quarter of the year. In December that is zero, because nothing is published.
+- **Hours:** a typical solar day.
 - **Output:** the whole country's, from the daily sheets of the Central Electricity Authority: 26,434 GWh in the 30 days to 15 October 2026. It is not shown as a share, because the cuts are for other days.
 <!-- END MANUAL -->
 ## Calibration
@@ -50,7 +45,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **TSO annual curtailment (latest published):** Government of India, answer to the Rajya Sabha of 28 July 2026, from Grid-India: 8.13 TWh of solar from April to June 2026
 - **Ember annual:** —
 - **IRENA annual:** —
-- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the four Indian rows have 10,890
+- **Other:** [Prayas (Energy Group)](https://www.businesstoday.in/industry/story/bt-big-story-wasted-green-power-and-rising-coal-define-indias-energy-paradox-573137-2026-12-15) estimates 16,038 GWh for January to August 2026, where the nine Indian rows with a figure have 10,652
 
 <!-- BEGIN MANUAL -->
 ## Bad-conversions check
@@ -62,22 +57,23 @@ See [`docs/methodology/tier-classification-guide.md#bad-conversions-you-must-rej
 | 1 | DSM / deviation values used as curtailment | no | All sources count curtailed energy. The authority's table of deviations is not used |
 | 2 | Capacity-at-risk MW used as curtailed energy MWh | no | The volumes are published as energy (GWh or MU) |
 | 3 | Instruction percentage without a generation denominator | no | No percentage is used |
-| 4 | Blank or dash treated as zero | no | December 2025 is known only as "below 50" and is taken as 50, not zero. A month with a count for less than half of its days is refused |
+| 4 | Blank or dash treated as zero | **yes, and stated** | Nothing is published for July to December, and these months count as zero, so the year is a lower bound. The note says so. A month with a count for less than half of its days is refused |
 | 5 | Modelled fallback labelled as verified measurement | no | The row is T3 with the provenance `official-lead`, and the note calls it an estimate and a lower bound |
 <!-- END MANUAL -->
 ## Discrepancy analysis
 
-Until December 2026 the row showed the output only, and its waste was unpublished. The site had 274 GWh for all of India in 30 days: 77 on the three states with a count and 197 at assumed rates. That is about 3.3 TWh a year. The published volumes come to 12.3 TWh for December 2025 to November 2026 with the three states.
+From 25 to 30 December 2026 the row also had the emergency cuts of all states, 10.7 TWh a year in all. They came from national totals by CREA and JMK Research, because only the first table of the daily report was read. Now eight states have both tables. Before that the row showed the output only.
 
-The figure is a lower bound. The government's answer has about 6,900 GWh of solar for the year to March 2026, without the months ([OPIS](https://www.opis.com/resources/energy-market-news-from-opis/india-approves-floating-solar-scheme-with-mandatory-storage-amid-rising-curtailment/)). December to March have 520 GWh on this row, so the winter is probably far too low.
+JMK Research's 1,166.52 GWh for July 2026 has an error of Grid-India's report in it: 463.82 GWh at Neemuch on 8 July, where the cut was 128 MW at most. That was on this row and is gone.
+
+The figure is a lower bound. The government's answer has about 6,900 GWh of solar for the year to March 2026, without the months ([OPIS](https://www.opis.com/resources/energy-market-news-from-opis/india-approves-floating-solar-scheme-with-mandatory-storage-amid-rising-curtailment/)). January to March have 172 GWh on this row, so the winter is probably far too low.
 
 ## Known limitations
 
-- From July 2026 on, cuts at plants with temporary access to the interstate grid are missing. No source has them by month.
-- The output sheets end on 15 October 2026, so the site marks the row as stale. The volumes of the cuts are newer.
+- Cuts at plants with temporary access to the interstate grid are missing from July 2026 on, and in December 2025. No source has them by month.
+- The output sheets end on 15 October 2026, so the site marks the row as stale.
 - January to March 2026 has the plants on the interstate grid only.
-- The volumes come from four publishers with their own ways of counting. JMK Research has 23 GWh less than the daily table for September 2026, in the part that can be compared.
-- The last 30 days take the newest volume for the same part of the year, up to a year old. For December that is the winter of 2025, before many new solar plants.
+- The last 30 days take the newest volume for the same part of the year, up to a year old.
 - The cuts are shown at one point, near Delhi. Most of them are in Rajasthan and Gujarat: Ember has 178 GWh in the north and 122 in the west for plants with temporary access from January to March 2026.
 
 ## Links

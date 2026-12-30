@@ -456,7 +456,8 @@ describe("regions", () => {
     // The same day: eight territories that Ember's table leaves out, and Orkney's wind. 548 + 9 = 557.
     // 2026-12-29: 28 rows of the American West leave, for T1b. 557 − 28 = 529.
     // 2026-12-29: Chile's hydro and Greece's two rows leave. 529 − 3 = 526.
-    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(526);
+    // 2026-12-30: five Indian states leave, on Grid-India's daily count. 526 − 5 = 521.
+    expect(REGIONS.filter(r => r.tier === "estimated").length).toBe(521);
   });
 
   it("has 22 anchored regions", () => {
@@ -483,7 +484,8 @@ describe("regions", () => {
     // The three Indian states stay, all on Grid-India's daily count since that day.
     // 2026-12-26: Sweden's wind in four price areas, on a study's volume for 2025. 15 -> 19.
     // 2026-12-27: stops at low prices in Great Britain, Poland and Austria, on Montel's counts. 19 -> 22.
-    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(22);
+    // 2026-12-30: five more Indian states on Grid-India's daily count, with its emergency cuts. 22 -> 27.
+    expect(REGIONS.filter(r => r.tier === "anchored").length).toBe(27);
   });
 
   it("keeps remaining mixed rows explicit so no new bundled curtailment slips in", () => {

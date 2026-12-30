@@ -1,6 +1,6 @@
 # Validation — Himachal Pradesh (`india-himachal-pradesh`)
 
-Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
+Last updated: 2026-12-30 · Sprint: Every figure with a source · Paper section: Technical Validation §4.2
 
 ## Source
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 - **Country:** IND
 - **Tier:** estimated
 - **Kind:** solar
-- **Source:** Central Electricity Authority (CEA): daily output of solar. Waste unpublished: any cuts are only in the national total (see India, other cuts). The former loss, 1% of the output, was credited to Ember without a document.
+- **Source:** Central Electricity Authority (CEA): daily output of solar. Waste unpublished: Grid-India's daily report has next to no cuts here, and leaves out plants with temporary access to the interstate grid. The former loss, 1% of the output, was credited to Ember without a document.
 - **Source URL:** [https://gen-re.cea.gov.in/](https://gen-re.cea.gov.in/)
 - **Loader:** [`india.json.ts`](../../src/data/india.json.ts)
 - **Structural gap:** no
@@ -16,7 +16,7 @@ Last updated: 2026-12-25 · Sprint: Every figure with a source · Paper section:
 
 <!-- BEGIN MANUAL -->
 - **Output:** the State-Wise sheet of the Central Electricity Authority's daily workbook: 13 GWh in the 30 days to 15 October 2026, and 0.13 TWh of solar in the year before that date (362 days with a sheet).
-- **Cuts:** the first table of Grid-India's daily report has no cut here since January 2025. The second one, for emergencies, is not in the repo yet. Any cuts there are in the national total on the row [India, other cuts](./india-grid-india.md).
+- **Cuts:** the first table of Grid-India's daily report has no cut here since January 2025. The second one, for emergencies, has no station of the interstate grid here. Cuts at plants with temporary access to the interstate grid are in neither, and are only known for the whole country ([India, other cuts](./india-grid-india.md)).
 <!-- END MANUAL -->
 ## Calibration
 
@@ -55,7 +55,7 @@ Until December 2026 the row showed 0.1 GWh for 30 days: 1% of the solar output, 
 
 ## Known limitations
 
-- The published cuts are not split by state for most months, so the row has no figure.
+- Grid-India's report has next to no cuts here. That is not taken as a zero, because it leaves out plants with temporary access to the interstate grid.
 - The output sheets end on 15 October 2026, and the site marks the row as stale. The relay's copies are refused, because they end earlier and hold wrong values.
 - The sheets have daily energy. The solar part follows a typical solar day and the wind part is even.
 

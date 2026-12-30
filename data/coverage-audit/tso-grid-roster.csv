@@ -305,13 +305,13 @@ Vietnam,VNM,solar,not-collecting,statics,unpublished,vietnam,Country/T3 stub —
 Thailand,THA,solar,no-public-series,tso-grid-markers,unpublished,thailand,Grid present; no public ops series wired.
 Rajasthan,IND,mixed,relay-tso,india,measured,india-rajasthan,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
 Gujarat,IND,mixed,relay-tso,india,measured,india-gujarat,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
-Tamil Nadu,IND,mixed,relay-tso,india,unpublished,india-tamil-nadu,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Karnataka,IND,mixed,relay-tso,india,unpublished,india-karnataka,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Andhra Pradesh,IND,mixed,relay-tso,india,unpublished,india-andhra-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Tamil Nadu,IND,mixed,relay-tso,india,measured,india-tamil-nadu,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+Karnataka,IND,mixed,relay-tso,india,measured,india-karnataka,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+Andhra Pradesh,IND,mixed,relay-tso,india,measured,india-andhra-pradesh,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
 Maharashtra,IND,mixed,relay-tso,india,measured,india-maharashtra,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
 India East,IND,solar,relay-tso,india,unpublished,india-east,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Madhya Pradesh,IND,mixed,relay-tso,india,unpublished,india-madhya-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
-Telangana,IND,mixed,relay-tso,india,unpublished,india-telangana,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
+Madhya Pradesh,IND,mixed,relay-tso,india,measured,india-madhya-pradesh,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
+Telangana,IND,mixed,relay-tso,india,measured,india-telangana,"Grid-India's daily report, first table: cuts for the limits of the grid in real time, by state. Emergency cuts are not in it."
 Uttar Pradesh,IND,solar,relay-tso,india,unpublished,india-uttar-pradesh,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
 Punjab,IND,solar,relay-tso,india,unpublished,india-punjab,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
 Odisha,IND,solar,relay-tso,india,unpublished,india-odisha,"CEA's daily output by state. Cuts are only published for the country, or by state for a few months."
@@ -741,7 +741,7 @@ NTDC / NPCC,PAK,"wind,solar",not-collecting,published-volumes,legacy-unspecified
 PGCB / BPDB,BGD,solar,live-tso,bangladesh,unpublished,bangladesh,PGCB hourly solar generation collected. Waste unpublished. Invented 0.1 TWh dropped.
 PREPA / LUMA / Genera,PRI,"wind,solar",relay-tso,puerto-rico,unpublished,puerto-rico-wind;puerto-rico-solar,operationdata.prepa.pr.gov dataSource.js utility-scale PPOA SiteTotal MW. abed NordVPN on 403 → relay CSV. EIA-930 has no PR BA. Waste unpublished. Not T1a. Lake needs ≥24 snapshots before a diurnal is emitted.
 Landsnet,ISL,hydro,not-collecting,,unpublished,iceland,No public Landsnet time series. The served 2.5 TWh/yr of spill is an estimate from Landsvirkjun's 2010 utilisation figure; replace it when a TSO series exists.
-Grid-India / RLDCs,IND,"solar,wind",relay-tso,india,measured,india-gujarat;india-maharashtra;india-rajasthan;india-grid-india,"Daily report on renewables (DAILY_VRE_REPORT), first table, by state. The emergency table is not read yet; its volumes are in the national totals that others publish."
+Grid-India / RLDCs,IND,"solar,wind",relay-tso,india,measured,india-andhra-pradesh;india-gujarat;india-karnataka;india-madhya-pradesh;india-maharashtra;india-rajasthan;india-tamil-nadu;india-telangana;india-grid-india,"Daily report on renewables (DAILY_VRE_REPORT): cuts for the limits of the grid by state, and emergency cuts by grid station."
 SGCC North,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch. Provincial Ember×NEA is not this TSO.
 SGCC Central,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.
 SGCC East,CHN,"wind,solar,hydro",no-public-series,,unpublished,,No machine-readable dispatch.

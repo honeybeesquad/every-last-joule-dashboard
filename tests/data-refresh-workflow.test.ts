@@ -183,6 +183,13 @@ describe("data-refresh.yml runs on pushes to main, but not on the automation's o
     expect(text).not.toContain(`cp /tmp/relay/${table}`);
   });
 
+  it("makes the table of India's emergency cuts from the reports' texts, and merges it by day", () => {
+    const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
+    const made = "/tmp/india-nldc-tras-down-daily.csv";
+    expect(text).toContain(`python3 scripts/relay/parse_tras_down.py /tmp/relay/india-nldc-remc-text ${made}; then`);
+    expect(text).toContain(`python3 scripts/relay/merge_days.py ${made} \\\n                data/historical/india-nldc-tras-down-daily.csv\n`);
+  });
+
   it("copies a CEA gen-daily file only through the overwrite guard", () => {
     const text = readFileSync(join(WORKFLOWS, "colombia-relay-pull.yml"), "utf8");
     expect(text).toContain('python3 scripts/relay/accept_india_gen_daily.py "$src" "$dst"');
