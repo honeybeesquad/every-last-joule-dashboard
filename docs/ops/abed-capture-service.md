@@ -3,9 +3,11 @@
 > **On boxy since 2026-12-16.** abed's cron jobs for this project moved to `boxy`, under the same
 > paths (`~/elj-relay`, `~/elj-capture`), and the hourly refresh clock moved with them. Colombia, Puerto
 > Rico and Argentina run there as `<script>-boxy.sh`, in a container that shares the network of a VPN
-> container (`wireguard-elj-co`, `gluetun-nord-us`, `wireguard-nord-ar`), so these copies leave out
-> `wg-quick`. Mexico runs directly. To deploy one of the three, take the script from `scripts/relay/`,
-> remove the lines that start and stop the tunnel, and save it as the `-boxy.sh` file. The rest of this
+> container (`wireguard-elj-co`, `gluetun-nord-us`, `wireguard-nord-ar`). Mexico runs directly. To deploy
+> one of the three, take the script from `scripts/relay/`, change how it reaches the VPN, and save it as
+> the `-boxy.sh` file: in `colombia-vertimientos-fetch.sh` remove the `cleanup` trap and the `wg-quick up`
+> with its `sleep`; in `argentina-cammesa-push.sh` and `puerto-rico-prepa-push.sh` set `--vpn never`,
+> because the container has no `nordvpn` command. The Python fetchers are the same files. The rest of this
 > page describes abed.
 
 The Colombia plant-level **data-spine**: `abed.local` pulls XM per-resource metrics
