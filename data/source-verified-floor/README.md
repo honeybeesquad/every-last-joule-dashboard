@@ -16,7 +16,9 @@ These are not in the count:
 - Power that a plant had sold and then bought back. In Spain, wind and solar plants do that when others are turned up for the grid (10.1 TWh in 2025). The grid operator does not call it lost, and most of it was never there.
 - Fiscal years, and years with missing months.
 
-**Operators revise their files,** so a count holds for the day in the name of its table. Brazil's files for 2025 had 37.2 TWh of wind and solar in September 2026 and have 28.5 in December.
+**Operators revise their files,** so a count holds for the day in the name of its table. Brazil's first estimate for 2025 was 37.2 TWh of wind and solar in September 2026 and is 28.5 since December.
+
+**Where an operator publishes two figures, the final one counts.** For Brazil's wind and solar that is 23.5 TWh. The difference to the first estimate is in the list of what is outside.
 
 **A missing row is not a zero.** It means that no such count is known. That is why this is a floor, and why it cannot be compared with the site's 30-day total: the site also shows estimates.
 

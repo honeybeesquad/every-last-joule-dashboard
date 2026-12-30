@@ -83,6 +83,8 @@ export interface OnsParsed {
    * there: zero where ONS set no limit.
    */
   points: Record<BrazilStateId, CurtailmentPoint[]>;
+  /** The part of that cut for which the file has no final figure, so that ONS's first estimate stands in. */
+  firstEstimates: Record<BrazilStateId, CurtailmentPoint[]>;
   /** What the same plants generated in the same half hours. NaN where the file leaves a plant's output blank. */
   generation: Record<BrazilStateId, CurtailmentPoint[]>;
   reasons: Record<BrazilStateId, OnsReasonPoint[]>;
@@ -112,26 +114,31 @@ function utcTime(local: string): string | null {
  * until 2026-12, made each hour's average an average over the limited half
  * hours alone, 1.4 times too high for the country.
  *
- * Curtailed MW follows ONS's own definition of frustrated generation —
- * `val_geracaonaorealizadaapurada` (GNRa) in the dictionary published with the
- * dataset: `max(0, val_geracaoreferencia − val_geracao)` on intervals where ONS
- * set a generation limit (`val_geracaolimitada` non-null; null means no limit).
- * Files from 2026 carry GNRa as a column and it is read directly; older files
- * are recomputed from the definition, which reproduces the column to the MW
- * where both exist (checked on 2026-08 wind and solar).
+ * Curtailed MW is ONS's final figure for the output that a limit cost
+ * (`val_geracaonaorealizadaapuradafinal`, GNRaf in the dictionary published with
+ * the dataset), on intervals where ONS set a limit (`val_geracaolimitada`
+ * non-null; null means no limit). ONS works it out as
+ * `max(0, val_geracaoreferenciafinal − val_geracao)`. The final reference is its
+ * estimate of what the plant could have made, at most what the plant declared
+ * available, and with a tolerance for a plant that ran below its limit. Until
+ * December 2026 ONS filled it in for REL intervals only. Now it comes with every
+ * limit, in the same file and on the same day as the rest.
  *
- * `val_geracaoreferenciafinal` is deliberately unused: the dictionary defines
- * it as computed only for REL intervals, for CCEE settlement — a fraction of
- * curtailment. `val_geracaolimitada` is the cap ONS imposed, not lost energy;
- * `reference − cap` (this loader's formula until 2026-09) undercounts by ~4%
- * because the cap binds in fewer than half of constrained intervals.
+ * Where the final figure is blank or missing, ONS's first estimate stands in:
+ * `val_geracaonaorealizadaapurada` (GNRa), or the same by its definition,
+ * `max(0, val_geracaoreferencia − val_geracao)`. It is higher, by 13% for the
+ * country in December 2026, and this loader used it until 2026-12-30. So the
+ * region's note says how much of a figure rests on it.
+ *
+ * `val_geracaolimitada` is the cap ONS imposed, not lost energy.
  */
 export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   const normalized = csv.replace(/^﻿/, "").trim();
   const points = makeEmptyBuckets();
+  const firstEstimates = makeEmptyBuckets();
   const generation = makeEmptyBuckets();
   const reasons = makeEmptyReasonBuckets();
-  const out: OnsParsed = { halfHours: [], points, generation, reasons };
+  const out: OnsParsed = { halfHours: [], points, firstEstimates, generation, reasons };
   if (!normalized) return out;
 
   const lines = normalized.split(/\r?\n/);
@@ -142,7 +149,9 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   const generationIndex = headers.indexOf("val_geracao");
   const limitedIndex = headers.indexOf("val_geracaolimitada");
   const referenceIndex = headers.indexOf("val_geracaoreferencia");
-  const gnraIndex = headers.indexOf("val_geracaonaorealizadaapurada"); // absent before 2026
+  // ONS's own figures for the loss. Files from before 2026 have neither.
+  const finalIndex = headers.indexOf("val_geracaonaorealizadaapuradafinal");
+  const firstIndex = headers.indexOf("val_geracaonaorealizadaapurada");
   const reasonIndex = headers.indexOf("cod_razaorestricao");
   const stateIndex = headers.indexOf("id_estado");
 
@@ -154,17 +163,29 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   }
 
   const times = new Map<string, string | null>();
-  const totals = new Map<string, Map<string, { curtailedMw: number; generationMw: number }>>();
-  const reasonTotals = new Map<string, Map<string, Record<OnsReason, number>>>();
-
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line) continue;
-
-    const cells = line.split(";");
+  const timeOf = (cells: string[]): string | null => {
     const localTimestamp = cells[timestampIndex]?.trim() ?? "";
     let utcTimestamp = times.get(localTimestamp);
     if (utcTimestamp === undefined) times.set(localTimestamp, (utcTimestamp = utcTime(localTimestamp)));
+    return utcTimestamp;
+  };
+  const totals = new Map<string, Map<string, { curtailedMw: number; firstEstimateMw: number; generationMw: number }>>();
+  const reasonTotals = new Map<string, Map<string, Record<OnsReason, number>>>();
+
+  for (let i = 1; i < lines.length; i++) {
+    let line = lines[i];
+    if (!line) continue;
+
+    // The reason for a limit can hold line breaks and semicolons, inside quotes, and ONS's figures come after it. So a row
+    // with an odd number of quotes goes on in the next line, unless that line has a half hour of its own: then it is a row.
+    while (line.split('"').length % 2 === 0 && i + 1 < lines.length && timeOf(lines[i + 1].split(";")) === null) {
+      line += ` ${lines[++i]}`;
+    }
+    let cells = line.split(";");
+    if (cells.length > headers.length) {
+      cells = line.replace(/(?<=;)"(?:[^"]|"")*"(?=;|$)/g, (reason) => reason.replaceAll(";", " ")).split(";");
+    }
+    const utcTimestamp = timeOf(cells);
     if (utcTimestamp === null) continue;
     const state = cells[stateIndex]?.trim().toUpperCase();
     const regionId = STATE_TO_REGION[state] ?? "brazil-other";
@@ -172,13 +193,18 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     const limitedMw = parseOnsNumber(cells[limitedIndex]);
     const generationMw = parseOnsNumber(cells[generationIndex]);
     const referenceMw = parseOnsNumber(cells[referenceIndex]);
-    const gnraMw = gnraIndex === -1 ? null : parseOnsNumber(cells[gnraIndex]);
+    // In a row with a field too many or too few, these two are not where the header says.
+    const whole = cells.length === headers.length;
+    const finalMw = whole && finalIndex !== -1 ? parseOnsNumber(cells[finalIndex]) : null;
+    const firstMw = whole && firstIndex !== -1 ? parseOnsNumber(cells[firstIndex]) : null;
     let curtailedMw: number;
     if (limitedMw === null) {
       // Null cap = ONS set no limit in this interval (per the dictionary) — nothing curtailed.
       curtailedMw = 0;
-    } else if (gnraMw !== null) {
-      curtailedMw = Math.max(0, gnraMw);
+    } else if (finalMw !== null) {
+      curtailedMw = Math.max(0, finalMw);
+    } else if (firstMw !== null) {
+      curtailedMw = Math.max(0, firstMw);
     } else if (generationMw !== null && referenceMw !== null) {
       curtailedMw = Math.max(0, referenceMw - generationMw);
     } else {
@@ -189,8 +215,9 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
     let bucket = totals.get(regionId);
     if (!bucket) totals.set(regionId, (bucket = new Map()));
     let halfHour = bucket.get(utcTimestamp);
-    if (!halfHour) bucket.set(utcTimestamp, (halfHour = { curtailedMw: 0, generationMw: 0 }));
+    if (!halfHour) bucket.set(utcTimestamp, (halfHour = { curtailedMw: 0, firstEstimateMw: 0, generationMw: 0 }));
     halfHour.curtailedMw += curtailedMw;
+    if (finalMw === null) halfHour.firstEstimateMw += curtailedMw;
     halfHour.generationMw += generationMw === null ? NaN : Math.max(0, generationMw);
 
     const reason = (reasonIndex === -1 ? "" : cells[reasonIndex]?.trim().toUpperCase() ?? "") as OnsReason;
@@ -211,6 +238,7 @@ export function parseOnsCurtailmentCsvDetailed(csv: string): OnsParsed {
   for (const regionId of Object.keys(points) as BrazilStateId[]) {
     const rows = Array.from(totals.get(regionId)?.entries() ?? []).sort(([a], [b]) => a.localeCompare(b));
     points[regionId] = rows.map(([utcTimestamp, { curtailedMw }]) => ({ utcTimestamp, mw: curtailedMw, intervalHours }));
+    firstEstimates[regionId] = rows.map(([utcTimestamp, { firstEstimateMw }]) => ({ utcTimestamp, mw: firstEstimateMw, intervalHours }));
     generation[regionId] = rows.map(([utcTimestamp, { generationMw }]) => ({ utcTimestamp, mw: generationMw, intervalHours }));
     reasons[regionId] = Array.from(reasonTotals.get(regionId)?.entries() ?? [])
       .sort(([a], [b]) => a.localeCompare(b))
@@ -248,6 +276,13 @@ function describeReasonShares(shares: Partial<Record<OnsReason, number>>): strin
     .filter((reason) => (shares[reason] ?? 0) > 0)
     .map((reason) => `${reason} ${Math.round((shares[reason] ?? 0) * 100)}%`);
   return parts.length ? `; reasons ${parts.join(" / ")}` : "";
+}
+
+/** "; 12% of it by ONS's first estimate, …" for the sourceNote; empty string when that share rounds to zero. */
+function describeFirstEstimates(cut: CurtailmentPoint[], firstEstimates: CurtailmentPoint[]): string {
+  const sum = (points: CurtailmentPoint[]) => points.reduce((total, { mw }) => total + mw, 0);
+  const percent = Math.round((sum(firstEstimates) / sum(cut)) * 100);
+  return percent > 0 ? `; ${percent}% of it by ONS's first estimate, because the file has no final figure for it` : "";
 }
 
 function makeEmptyBuckets(): Record<BrazilStateId, CurtailmentPoint[]> {
@@ -341,17 +376,18 @@ export function buildBrazilRegions(
       continue;
     }
 
-    const series = (kind: "points" | "generation"): CurtailmentPoint[] => {
+    const series = (kind: "points" | "firstEstimates" | "generation"): CurtailmentPoint[] => {
       const mw = new Map(files.flatMap((file) => file[kind][stateId]).map((p) => [p.utcTimestamp, p.mw]));
       return covered.map((halfHour) => ({ ...halfHour, mw: mw.get(halfHour.utcTimestamp) ?? 0 }));
     };
     const reasons = files.flatMap((file) => file.reasons[stateId]).filter((p) => inWindow.has(p.utcTimestamp));
+    const cut = series("points");
     const generation = series("generation");
     out[regionId] = measuredWasteRegion(
       regionId,
-      series("points"),
-      `ONS Brazil direct constrained-off ${fuel} curtailment (${state}; ONS GNRa definition, ` +
-        `reference − verified generation on limited half-hours${describeReasonShares(reasonShares(reasons))})`,
+      cut,
+      `ONS Brazil direct constrained-off ${fuel} curtailment (${state}; ONS's final figure for the output lost in ` +
+        `half-hours with a limit${describeFirstEstimates(cut, series("firstEstimates"))}${describeReasonShares(reasonShares(reasons))})`,
       {
         now,
         staleAfterDays: ONS_PUBLICATION_LAG_DAYS,

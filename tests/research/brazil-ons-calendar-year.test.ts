@@ -3,15 +3,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkPlants, filesOf, parseRemoteCsv } from "../../scripts/research/brazil-ons-calendar-year.mjs";
 
 const URL_OF_JUNE = "https://example.test/RESTRICAO_COFF_EOLICA_2025_06.csv";
-const HEADER = "id_estado;din_instante;val_geracao;val_geracaolimitada;val_geracaoreferencia;cod_razaorestricao;dsc_restricao;val_geracaonaorealizadaapurada";
+const HEADER =
+  "id_estado;din_instante;val_geracao;val_geracaolimitada;val_disponibilidade;val_geracaoreferencia;val_geracaoreferenciafinal;" +
+  "cod_razaorestricao;dsc_restricao;val_geracaonaorealizadaapurada;val_geracaonaorealizadaapuradafinal";
 
-/** A plant in Bahia with a limit in the first half hour of each day, when it loses 20 MW. The reason runs over two lines. */
-const june = (halfHours = 30 * 48) =>
+/**
+ * A plant in Bahia with a limit in the first half hour of each day. ONS first estimates a loss of 20 MW, and then 15,
+ * because the plant declared 95 available. The reason runs over two lines.
+ */
+const june = (halfHours = 30 * 48, final = "15") =>
   [
     HEADER,
     ...Array.from({ length: halfHours }, (_, i) => {
       const at = new Date(Date.UTC(2025, 5, 1) + i * 30 * 60_000).toISOString().slice(0, 19).replace("T", " ");
-      return i % 48 === 0 ? `BA;${at};80;80;100;ENE;"Line 1; line 2\n - IO-ON.NE.2OE";20` : `BA;${at};95;;100;;;`;
+      return i % 48 === 0 ? `BA;${at};80;80;95;100;95;ENE;"Line 1; line 2\n - IO-ON.NE.2OE";20;${final}` : `BA;${at};95;;95;100;;;;;`;
     }),
   ].join("\n");
 
@@ -22,13 +27,28 @@ afterEach(() => {
 });
 
 describe("a month of ONS's cuts", () => {
-  it("adds up the lost energy of the half hours with a limit", async () => {
+  it("adds up ONS's final figure for the half hours with a limit, with its first estimate beside it", async () => {
     answer(new Response(june()));
     const totals = new Map();
     await parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", totals, []);
-    expect(totals.get("brazil-bahia-wind").curtailedTWh * 1e6).toBeCloseTo(30 * 20 * 0.5, 6);
-    expect(totals.get("brazil-bahia-wind").gnraRows).toBe(30);
+    const bahia = totals.get("brazil-bahia-wind");
+    expect(bahia.curtailedTWh * 1e6).toBeCloseTo(30 * 15 * 0.5, 6);
+    expect(bahia.firstEstimateTWh * 1e6).toBeCloseTo(30 * 20 * 0.5, 6);
+    expect(bahia).toMatchObject({ finalRows: 30, finalAbsDiffMW: 0 });
     expect([...totals.keys()]).toEqual(["brazil-bahia-wind"]);
+  });
+
+  it("takes the first estimate where ONS left the final figure blank, and counts those half hours", async () => {
+    answer(new Response(june(undefined, "")));
+    const [totals, files] = [new Map(), []];
+    await parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", totals, files);
+    expect(totals.get("brazil-bahia-wind").curtailedTWh * 1e6).toBeCloseTo(30 * 20 * 0.5, 6);
+    expect(files).toMatchObject([{ withoutFinal: 30 }]);
+  });
+
+  it("stops at a file without the column for the final figure", async () => {
+    answer(new Response(june().replace(";val_geracaonaorealizadaapuradafinal", "")));
+    await expect(parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [])).rejects.toThrow("missing val_geracaonaorealizadaapuradafinal");
   });
 
   it("hands on every record, with a zero where there was no limit", async () => {
@@ -36,7 +56,7 @@ describe("a month of ONS's cuts", () => {
     const records: [string, string, number][] = [];
     await parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [], (...record: [string, string, number]) => records.push(record));
     expect(records).toHaveLength(30 * 48);
-    expect(records.slice(0, 2)).toEqual([["brazil-bahia-wind", "2025-06-01 00:00:00", 10], ["brazil-bahia-wind", "2025-06-01 00:30:00", 0]]);
+    expect(records.slice(0, 2)).toEqual([["brazil-bahia-wind", "2025-06-01 00:00:00", 7.5], ["brazil-bahia-wind", "2025-06-01 00:30:00", 0]]);
   });
 
   it("stops at a file that does not come", async () => {
@@ -50,7 +70,7 @@ describe("a month of ONS's cuts", () => {
   });
 
   it("stops at a file that ends within a record", async () => {
-    answer(new Response(`${june()}\nBA;2025-06-01 00:00:00;80;80;100;ENE;"Line 1`));
+    answer(new Response(`${june()}\nBA;2025-06-01 00:00:00;80;80;95;100;95;ENE;"Line 1`));
     await expect(parseRemoteCsv(URL_OF_JUNE, "wind", "2025-06", new Map(), [])).rejects.toThrow("An open quote");
   });
 

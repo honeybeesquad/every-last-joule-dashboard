@@ -79,7 +79,7 @@ describe("data/historical/counted-by-year.csv", () => {
       expect(regions.length, id).toBeGreaterThan(0);
       const difference = gwh.get(2025)! - sum(regions.map((row) => Number(row.curtailed_energy_mwh))) / 1000;
       // Germany's yearly counts include biomass, gas and hydro, and a few turbines in Brazil stand in no region of the site.
-      const known = { germany: 99, "brazil-wind": 1.9 }[id] ?? 0;
+      const known = { germany: 99, "brazil-wind": 1.2 }[id] ?? 0;
       expect(Math.abs(difference - known), id).toBeLessThan(0.1);
     }
   });

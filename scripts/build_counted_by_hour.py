@@ -6,7 +6,8 @@ history page draws, `data/historical/counted-by-hour.json`.
 
 The hours come from `scripts/research/counted-by-hour.ts`, which reads the
 operators' own files and writes a CSV for each year. This script puts one or
-more of those years into the dataset, in place of what it had for them:
+more of those years into the dataset, in place of what it had for the same grids
+and years:
 
     npx tsx scripts/research/counted-by-hour.ts 2026
     python3 scripts/build_counted_by_hour.py /tmp/counted-by-hour/2026.csv
@@ -87,6 +88,10 @@ def with_local_time(hours: pd.DataFrame) -> pd.DataFrame:
         local = own.hour_utc.dt.tz_convert(TIME_ZONES[system])
         parts.append(own.assign(year=local.dt.year, month=local.dt.month, hour=local.dt.hour))
     return pd.concat(parts)
+
+
+def grid_year(hours: pd.DataFrame) -> pd.Series:
+    return hours.system.astype(str) + " " + hours.year.astype(str)
 
 
 def read_years(paths: list[Path]) -> pd.DataFrame:
@@ -205,7 +210,7 @@ def main() -> None:
     if args.years:
         new = read_years(args.years)
         if hours is not None:
-            new = pd.concat([hours[~hours.year.isin(new.year.unique())], new])
+            new = pd.concat([hours[~grid_year(hours).isin(grid_year(new).unique())], new])
         hours = new.sort_values(["system", "region_id", "hour_utc"], ignore_index=True)
         hours["curtailed_mwh"] = hours.curtailed_mwh.astype("float32")
 

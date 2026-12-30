@@ -1,6 +1,6 @@
 # Lost wind, solar and hydro by hour, as counted
 
-Last updated: 2026-12-26
+Last updated: 2026-12-30
 
 [`data/historical/counted-by-hour.parquet`](../../data/historical/counted-by-hour.parquet) has the energy that five grid operators turned away in each hour from 2020 to 2025: 1,776,508 hours in 50 regions of Great Britain, Spain, Poland, eastern Australia and Brazil. Every figure is a sum of the operator's own. The [history page](https://www.everylastjoule.com/history) draws the average day of each year from it. The columns are in the [schema](../../dataset/SCHEMA.md).
 
@@ -24,7 +24,7 @@ Hour by hour, the two go together only loosely: a correlation of 0.39, and 0.14 
 | `spain` | REE, [I3DIA](https://www.esios.ree.es/en/downloads) | Quarter hours, and hours until 23 May 2022 | January 2020 | Wind and solar turned down for limits in the grid, after the day-ahead market and in real time |
 | `poland` | PSE, [poze-redoze](https://raporty.pse.pl/) | Quarter hours | 24 September 2024 | Wind and solar turned down on PSE's order, for balance or for the network |
 | `eastern-australia` | AEMO, [DISPATCHREGIONSUM](https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/) | Five minutes, by state | January 2020 | What the wind or sun allowed, less what the dispatch set |
-| `brazil-wind` | ONS, [constrained-off files](https://dados.ons.org.br/dataset/restricao_coff_eolica_usi) | Half hours, by plant | October 2021 | What the plants could have made, less what they made, while a limit was set |
+| `brazil-wind` | ONS, [constrained-off files](https://dados.ons.org.br/dataset/restricao_coff_eolica_usi) | Half hours, by plant | October 2021 | What the plants could have made, less what they made, while a limit was set, by ONS's final figure |
 | `brazil-solar` | ONS, the same for solar | Half hours, by plant | April 2024 | The same |
 | `brazil-hydro` | ONS, [Energia Vertida Turbinável](https://dados.ons.org.br/dataset/energia-vertida-turbinavel) | Hours, by plant | January 2020 | Water spilled that idle turbines could have used |
 
@@ -49,7 +49,7 @@ What each count takes in and leaves out is described with the [yearly counts](co
 | Brazil, wind in Minas Gerais | Until 23 June 2025 | It is not in ONS's files before |
 | `brazil-lower-amazon-hydro` | 23 to 29 October 2025 | A main plant is not in ONS's file |
 
-**Brazil's wind and solar are too low, and the early years most.** ONS counts a loss only for plants with a valid reference. In half hours without a limit the reference covers 61% of the wind output in 2022, 70% in 2023, 73% in 2024 and 89% in 2025, and 50% and 62% of the solar output in 2024 and 2025. So use its hours for the shape of a day, and be careful with the growth from year to year. ONS is calculating September 2023 to 10 February 2025 anew, for March 2027.
+**Brazil's wind and solar are too low, and the early years most.** ONS counts a loss only for plants with a valid reference. In half hours without a limit the reference covers 61% of the wind output in 2022, 70% in 2023, 73% in 2024 and 89% in 2025, and 50% and 62% of the solar output in 2024 and 2025. The hours are ONS's final figure since 2026-12-30, which also stops at the availability that plants declare, and since 1 August 2025 counts more of the loss at plants that ran well below their limit ([the page on Brazil](../validation/brazil-ons-annual-floor-2025.md)). So use its hours for the shape of a day, and be careful with the growth from year to year. ONS is calculating September 2023 to 10 February 2025 anew, for March 2027.
 
 **Not here yet:** Germany's transmission operators, California and Chile also publish what they turn away by the hour. The site reads their files for the last 30 days.
 
@@ -80,5 +80,7 @@ python3 scripts/build_counted_by_hour.py /tmp/counted-by-hour/2026.csv
 ```
 
 The second script needs `pandas` and `pyarrow`. It puts the year in, or replaces it, and writes the Parquet file and `counted-by-hour.json`, from which the page is drawn.
+
+To make only some grids again, name them after the year: `counted-by-hour.ts 2025 brazil-wind brazil-solar`. They go into a file of their own, `2025-brazil-wind-brazil-solar.csv`. The second script then replaces those grids and leaves the others as they are.
 
 The operators revise their files. When ONS has calculated 2023 to 2025 anew, make those years again, the yearly count first. The downloads are kept in the folder for the next script or a second run. A newer version of NESO's and ONS's files is fetched, but a month from REE, PSE or AEMO that is there is not fetched again. So start with an empty folder.

@@ -124,13 +124,15 @@ ONS constrained-off dictionaries define the relevant fields:
 - `val_geracao`: verified generation, MWmed (SCADA, may be revised post-operation).
 - `val_geracaolimitada`: the generation limit ONS set in real time, MWmed. *Null means ONS set no limit in that half-hour*; zero means ONS asked for zero injection.
 - `val_geracaoreferencia`: estimated generation had there been no limit (RO-AO.BR.13), MWmed.
-- `val_geracaoreferenciafinal`: reference after RO-AO.BR.13 settlement rules — **computed only for REL (external-unavailability) half-hours and sent to CCEE for constrained-off ESS**. It is a settlement input covering one restriction reason, not a curtailment measure.
-- `val_geracaonaorealizadaapurada` (GNRa, in files from 2026): ONS's own frustrated-generation figure — *"diferença entre a geração de referência e a geração verificada (se menor que zero, GNRa = 0), nos períodos em que houve limitação de geração"*.
+- `val_disponibilidade`: what the plant declared available, MWmed.
+- `val_geracaoreferenciafinal`: that reference with two adjustments, *"limitação à disponibilidade eletromecânica e critério de tolerância entre geração verificada e geração limitada"*. ONS sends it to CCEE for the settlement. Since December 2026 it is filled for every reason. Before, it was **computed only for REL (external-unavailability) half-hours**, so it covered one restriction reason and was no curtailment measure.
+- `val_geracaonaorealizadaapurada` (GNRa, in all files since December 2026): ONS's first estimate of the loss — *"diferença entre a geração de referência e a geração verificada (se menor que zero, GNRa = 0), nos períodos em que houve limitação de geração"*.
+- `val_geracaonaorealizadaapuradafinal` (GNRaf, in all files since December 2026): ONS's final figure for the loss, from the final reference — *"diferença entre val_geracaoreferenciafinal e val_geracao (se menor que zero, GNRaf = 0)"*.
 - `cod_razaorestricao`: ENE (energy/surplus), CNF (reliability), REL (external unavailability), PAR (access-opinion restriction). `cod_origemrestricao`: LOC / SIS.
 
 ### Curtailment formula
 
-The loader follows ONS's GNRa definition: `max(0, val_geracaoreferencia − val_geracao)` on half-hours where `val_geracaolimitada` is non-null, at 0.5 h per row. Where a file carries the GNRa column it is read directly; the recomputation reproduces that column to the MW on the 2026-08 wind and solar files (119,581 and 40,772 populated rows, mean absolute difference 0 MW).
+The loader takes ONS's final figure, GNRaf, on half-hours where `val_geracaolimitada` is non-null, at 0.5 h per row. Where ONS left it blank, the first estimate stands in: GNRa, or `max(0, val_geracaoreferencia − val_geracao)` if a file has no such column. The region's note then says what share of the 30 days that is. The two rules that make the final figure lower, how they were checked and what is weak about them are in [the validation page](../validation/brazil-ons-annual-floor-2025.md).
 
 History of the formula, because each step was a real bug class:
 
@@ -138,11 +140,12 @@ History of the formula, because each step was a real bug class:
 |---|---|---|
 | to 2026-05-17 | `Σ val_geracaolimitada` | Summed the cap as if it were lost energy — ~2.3× overcount on 2025 |
 | 2026-05-17 (`eabf8e5`) to 2026-09 | `max(0, referencia − limitada)`, limited rows only | Right row filter; ~4% undercount because the cap binds in only 37–42% of limited half-hours and ONS subtracts actual generation |
-| from 2026-09 | GNRa definition above | Matches ONS's published figure |
+| 2026-09 to 2026-12-30 | `max(0, referencia − geracao)`, limited rows only (GNRa) | Matches ONS's first estimate |
+| from 2026-12-30 | GNRaf, ONS's final figure | 17% lower on 2025: at most the declared availability, and a tolerance for plants that ran below their limit |
 
-A May-2026 research branch tried `max(0, referenciafinal − geracao)` on all rows; per the dictionary that column exists only for REL half-hours, so it captured ~13% of curtailment (2025: 3.8 TWh vs 37.2 TWh). It was never merged.
+A May-2026 research branch tried `max(0, referenciafinal − geracao)` on all rows. At the time that column was filled only for REL half-hours, so it captured ~13% of curtailment (2025: 3.8 TWh vs 37.2 TWh). It was never merged. Since December 2026 the same formula is ONS's final figure, for every reason.
 
-Calendar-2025 totals under the GNRa definition (all 24 monthly files; `scripts/research/brazil-ons-calendar-year.mjs`): wind 22.5 TWh, solar 6.0 TWh, total **28.5 TWh** in the files as they are since 2026-12-23. In September 2026 the same files came to 37.2 TWh (wind 26.2, solar 11.0), with ENE 20.0 / CNF 12.4 / REL 4.8. ONS now leaves plants without valid data out of the reference: see [the source log](../data-source-log.md), "Brazil ONS". Under `referencia − limitada` the files of September gave 35.4 TWh. Public reporting for 2025 puts curtailment above 20% of wind+solar generation (ENGIE), consistent with this magnitude.
+Calendar-2025 totals (all 24 monthly files; `scripts/research/brazil-ons-calendar-year.mjs`): wind 18.4 TWh, solar 5.2 TWh, total **23.5 TWh** by the final figure, and 22.5 + 6.0 = 28.5 TWh by the first estimate, in the files as they are since 2026-12-23. In September 2026 the first estimate in the same files came to 37.2 TWh (wind 26.2, solar 11.0), with ENE 20.0 / CNF 12.4 / REL 4.8. ONS now leaves plants without valid data out of the reference: see [the source log](../data-source-log.md), "Brazil ONS". Under `referencia − limitada` the files of September gave 35.4 TWh. Public reporting for 2025 puts curtailment above 20% of wind+solar generation (ENGIE). The files of September fit that, with 21% of what the plants could have made. By the files as they are now it is 17% by the first estimate and 14% by the final figure.
 
 ONS also publishes a supervised wind/solar plant table stating that it lists wind and photovoltaic plants under centralized ONS dispatch control, with subsystem, state, connection point, plant set, installed capacity, operating dates, location, and ANEEL code. The ONS Open Data Portal on AWS identifies the S3 source and provides the installed-generation-capacity dataset used for the state capacity cross-check.
 
