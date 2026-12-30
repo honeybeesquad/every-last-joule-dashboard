@@ -36,6 +36,7 @@ describe("relay-freshness.yml", () => {
     expect([...limits.matchAll(/"data\/historical\/(\S+)": (\d+),/g)].map(([, file, days]) => [file, Number(days)])).toEqual([
       ["colombia-vertimientos-daily.csv", 4],
       ["india-nldc-remc-vre-daily.csv", 10],
+      ["india-nldc-tras-down-daily.csv", 10],
       ["hydro-quebec/*.csv", 4],
       ["ercot-hsl/*.csv", 4],
       ["nicaragua-cndc-solar-hourly.csv", 4],
@@ -53,7 +54,7 @@ describe("relay-freshness.yml", () => {
     const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
     const save = (name: string, lines: string[]) => writeFileSync(join(dir, "data/historical", name), `${lines.join("\n")}\n`);
     const hours = (day: string, last: number) => Array.from({ length: last + 1 }, (_, h) => `${day},${h},1,x`);
-    for (const name of ["colombia-vertimientos-daily.csv", "india-nldc-remc-vre-daily.csv"]) save(name, ["date,x", `${daysAgo(1)},1`]);
+    for (const name of ["colombia-vertimientos-daily.csv", "india-nldc-remc-vre-daily.csv", "india-nldc-tras-down-daily.csv"]) save(name, ["date,x", `${daysAgo(1)},1`]);
     const check = (lines: string[]) => {
       save("nicaragua-cndc-solar-hourly.csv", ["date_local,hour_local,solar_mw,captured_at", ...lines]);
       return execFileSync("python3", ["-"], { cwd: dir, input: script, encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: join(dir, "output") } });

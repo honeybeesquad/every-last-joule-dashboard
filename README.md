@@ -1,6 +1,6 @@
 # Every Last Joule
 
-Hourly renewable-electricity curtailment across **730 regions** in 230 countries and territories: solar, wind, hydro and geothermal. 301 of them have a figure for the lost energy. For the others no published loss was found, so they show their output. Live dashboard at **[everylastjoule.com](https://everylastjoule.com)**.
+Hourly renewable-electricity curtailment across **730 regions** in 230 countries and territories: solar, wind, hydro and geothermal. 306 of them have a figure for the lost energy. For the others no published loss was found, so they show their output. Live dashboard at **[everylastjoule.com](https://everylastjoule.com)**.
 
 This repository contains both the published dataset (the academic artefact) and the dashboard build that produces it (the engineering artefact).
 

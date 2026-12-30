@@ -76,9 +76,14 @@ export const FLEETS_WITH_LOSS: Readonly<Record<string, Fleet>> = {
   // Ember, by province: pumped storage is in it.
   sichuan: part(382.8, 2025),
   // Ember, by state.
+  "india-andhra-pradesh": part(17.1, 2025, WIND_AND_SOLAR),
   "india-gujarat": part(61.5, 2025, WIND_AND_SOLAR),
+  "india-karnataka": part(35.1, 2025, WIND_AND_SOLAR),
+  "india-madhya-pradesh": part(13.1, 2025, WIND_AND_SOLAR),
   "india-maharashtra": part(18.1, 2025, WIND_AND_SOLAR),
   "india-rajasthan": part(64.3, 2025, WIND_AND_SOLAR),
+  "india-tamil-nadu": part(42.7, 2025, WIND_AND_SOLAR),
+  "india-telangana": part(7.3, 2025, WIND_AND_SOLAR),
   // Cabeólica's four wind farms, whose loss it is.
   "cabo-verde-wind": part(0.0892, 2025),
   "russia-murmansk-wind": part(0.443, 2025),

@@ -192,13 +192,14 @@ function validate(obj: unknown, ctx: string): string[] {
     }
   }
 
-  // annualWasteTWh is optional. It is the year of an estimate, so it needs one.
+  // annualWasteTWh is optional. It is the year of an estimate, so it needs one. A volume that is
+  // only published for some months stands beside 30 days that are unpublished.
   if ("annualWasteTWh" in r && r.annualWasteTWh !== undefined) {
     if (!isNonNegNumber(r.annualWasteTWh)) {
       errs.push(`annualWasteTWh = ${JSON.stringify(r.annualWasteTWh)} is not a non-negative number`);
     }
     const isEstimate = r.confidenceTier === "T3-modelled" || r.generationBasis !== "measured-independent";
-    if (!isEstimate || r.wasteStatus !== undefined) {
+    if (!isEstimate || (r.wasteStatus !== undefined && r.wasteStatus !== "unpublished")) {
       errs.push("annualWasteTWh on a record that is not an estimate of waste");
     }
   }

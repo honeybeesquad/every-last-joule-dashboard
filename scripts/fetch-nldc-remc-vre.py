@@ -10,7 +10,7 @@ This is genuinely measured operator data. It is NOT a live feed: the PDFs
 publish daily in arrears, the CDN is TLS-reset from outside India, and the
 table is a daily energy total with no hourly shape. Regions that use it land
 at T2-annual-calibrated, not T1. src/data/india.json.ts reads the long CSV for
-Gujarat, Maharashtra and Rajasthan.
+eight states.
 
 Two table layouts exist in the series:
 
@@ -18,7 +18,8 @@ Two table layouts exist in the series:
   2025-06 → present: Wind MW, Wind MU, Solar MW, Solar MU
 
 The parser detects the layout from the section header. It does not read the
-second table yet: Emergency TRAS Down, the cuts in emergencies. It has the
+second table: Emergency TRAS Down, the cuts in emergencies, which
+scripts/relay/parse_tras_down.py makes from the texts of the reports. It has the
 larger part of the energy (1,497 GWh from April to June 2026 against 585 GWh
 in the first table, by CREA's count). Cuts at plants with temporary access to
 the interstate grid are in neither table.
@@ -29,7 +30,7 @@ summed into a state. Neither must the rows named "Total Curtailment", which
 are totals of the table.
 
 The row india-grid-india has the published national totals less the counts of
-the three states, so nothing of this series is counted twice.
+the states, so nothing of this series is counted twice.
 
 The Grid-India CDN (webcdn.grid-india.in) TLS-resets from NZ. Fetch from an
 Indian IP (Bangalore relay). Parse of a local PDF/text dir works anywhere.

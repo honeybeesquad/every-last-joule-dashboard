@@ -68,7 +68,8 @@ const COLUMNS: Column[] = [
   ["uncertainty_pct", (r, d) => withFigure(r, d) && envelopeFraction(tierOf(r, d), r.id) * 100],
   ["waste_gwh_30d", (r, d) => gwh(withFigure(r, d)?.totalTWh)],
   ["peak_gw", (r, d) => withFigure(r, d)?.peakGW],
-  ["waste_twh_year", (r, d) => withFigure(r, d)?.annualWasteTWh],
+  // Also without a figure for the 30 days: India's other cuts are only published for a half of the year.
+  ["waste_twh_year", (_, d) => d?.annualWasteTWh],
   ["output_gwh_30d", (_, d) => gwh(outputTWh(d))],
   ["output_basis", (_, d) => (outputTWh(d) === undefined ? undefined : d?.generationBasis)],
   ["waste_share_pct", (r, d) => {
