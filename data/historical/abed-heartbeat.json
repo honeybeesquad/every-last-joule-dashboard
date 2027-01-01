@@ -1,7 +1,7 @@
 {
   "host": "boxy",
-  "at": "2026-12-30T10:30:05Z",
+  "at": "2026-12-31T10:30:04Z",
   "ok": true,
-  "lake_newest_age_hours": 0,
+  "lake_newest_age_hours": 1,
   "issues": []
 }
